@@ -75,7 +75,7 @@
                             </td>
                             <td class="text-center p-0">
                                 @foreach($truckingItem->sizes as $size)
-                                    {{ $size->pivot->total }}
+                                    {{ round($size->pivot->total, 3) }}
                                 @endforeach
                                 @if($truckingItem->piece_quantity > 0)
                                     {{ $truckingItem->piece_quantity }}

@@ -103,7 +103,7 @@ class ReceiptEntryController extends Controller
         $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
 
         Validator::make($request->all(), [
-            'quantity' => ['bail', 'required', 'numeric', 'min:1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity'))]
+            'quantity' => ['bail', 'required', 'numeric', 'min:0.1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->receiptEntryInventories->sum('quantity'))]
         ])->validate();
 
         $receiptEntryInventory->user()->associate($request->user())->save();
@@ -118,6 +118,8 @@ class ReceiptEntryController extends Controller
         foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
             $inventory = new Inventory($receiptEntryInventory->getOriginal());
             $inventory->purchase_price = $receiptEntry->cost_per_unit;
+            $inventory->source_type = get_class($receiptEntryInventory->purchaseOrderItem);
+            $inventory->source_id = $receiptEntryInventory->purchaseOrderItem->id;
             $inventory->save();
 
             if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date) {

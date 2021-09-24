@@ -35,6 +35,61 @@
         </div>
     </div>
 </div>
+
+<div class="row">
+    <div class="col-xl-4">
+        <div class="card card-custom card-stretch gutter-b">
+            <!--begin::Header-->
+            <div class="card-header align-items-center border-0 mt-4">
+                <h3 class="card-title align-items-start flex-column">
+                    <span class="font-weight-bolder text-dark">Sales by Category Chart</span>
+                    <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                </h3>
+            </div>
+            <!--end::Header-->
+            <!--begin::Body-->
+            <div class="card-body pt-2">
+                <div id="category_chart" style="height: 300px;"></div>
+            </div>
+            <!--end::Body-->
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card card-custom card-stretch gutter-b">
+            <!--begin::Header-->
+            <div class="card-header align-items-center border-0 mt-4">
+                <h3 class="card-title align-items-start flex-column">
+                    <span class="font-weight-bolder text-dark">Sales by Section Chart</span>
+                    <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                </h3>
+            </div>
+            <!--end::Header-->
+            <!--begin::Body-->
+            <div class="card-body pt-2">
+                <div id="section_chart" style="height: 300px;"></div>
+            </div>
+            <!--end::Body-->
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card card-custom card-stretch gutter-b">
+            <!--begin::Header-->
+            <div class="card-header align-items-center border-0 mt-4">
+                <h3 class="card-title align-items-start flex-column">
+                    <span class="font-weight-bolder text-dark">Sales by Brand Chart</span>
+                    <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                </h3>
+            </div>
+            <!--end::Header-->
+            <!--begin::Body-->
+            <div class="card-body pt-2">
+                <div id="brand_chart" style="height: 300px;"></div>
+            </div>
+            <!--end::Body-->
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-xl-6">
         @include('dashboard.top_selling')
@@ -70,6 +125,46 @@
                 'bar',
             ])
             .axis(true)
+            .tooltip()
+    });
+
+    const chart1 = new Chartisan({
+        el: '#category_chart',
+        url: "@chart('category_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#ABDEE6', '#CBAACB', '#FFFFB5', '#FFCCB6', '#F3B0C3', '#C6DBDA', '#FED7C3', '#F6EAC2', '#ECD5E3', '#FF968A', '#FFAEA5', '#FFC5BF', '#FFD8BE', '#FFC8A2', '#D4F0F0', '#8FCACA', '#CCE2CB', '#B6CFB6', '#97C1A9',
+            '#FCB9AA', '#FFDBCC', '#ECEAE4', '#A2E1DB', '#55CBCD'])
+            .datasets([{
+                type: 'pie',
+                radius: ['40%', '80%']
+            }, ])
+            .axis(false)
+            .tooltip()
+    });
+
+    const chart2 = new Chartisan({
+        el: '#section_chart',
+        url: "@chart('section_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#55CBCD', '#A2E1DB', '#ECEAE4', '#FFDBCC', '#FCB9AA', '#D4F0F0', '#8FCACA', '#CCE2CB', '#B6CFB6', '#97C1A9', '#FFC8A2', '#ABDEE6', '#CBAACB', '#FFFFB5', '#FFCCB6', '#F3B0C3', '#C6DBDA', '#FED7C3', '#F6EAC2', '#ECD5E3', '#FF968A', '#FFAEA5', '#FFC5BF', '#FFD8BE'])
+            .datasets([{
+                type: 'pie',
+                radius: ['40%', '80%']
+            }, ])
+            .axis(false)
+            .tooltip()
+    });
+
+    const chart3 = new Chartisan({
+        el: '#brand_chart',
+        url: "@chart('brand_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF', '#ABDEE6', '#CBAACB', '#FFFFB5', '#FFCCB6', '#F3B0C3', '#C6DBDA', '#FED7C3', '#F6EAC2', '#ECD5E3', '#FF968A', '#FFAEA5', '#FFC5BF', '#FFD8BE'])
+            .datasets([{
+                type: 'pie',
+                radius: ['40%', '80%']
+            }, ])
+            .axis(false)
             .tooltip()
     });
     </script>

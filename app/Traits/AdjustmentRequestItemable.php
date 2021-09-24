@@ -282,7 +282,8 @@ trait AdjustmentRequestItemable
             $adjustmentAmount = $this->getAmount($request, $adjustment);
             $adjustmentRequestItem = new AdjustmentRequestItem($request->all());
             $adjustmentRequestItem->quantity              = ($request->adjustment_state == AdjustmentStateEnum::ADJUSTMENT_PRICE) 
-                ? $transactionItem->quantity : collect($request->selected_sizes)->sum('total_quantity');
+                                                            ? $transactionItem->quantity
+                                                            : collect($request->selected_sizes)->sum('total_quantity');
             $adjustmentRequestItem->adjustment_request_id = $adjustmentRequest->id;
             $adjustmentRequestItem->item_id               = $transactionItem->id;
             $adjustmentRequestItem->item_type             = get_class($transactionItem);

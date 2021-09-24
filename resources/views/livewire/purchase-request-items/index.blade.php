@@ -110,7 +110,7 @@
                                         <td class="text-center">
                                             @foreach($purchaseRequestItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $size->pivot->total }}
+                                                    {{ round($size->pivot->total, 3) }}
                                                 </span>
                                             @endforeach
 
@@ -152,15 +152,15 @@
                                                 $discountedPrice = $purchaseRequestItem->price;
                                                 if (isset($purchaseRequestItem->supplierItem->supplierItemDiscounts)) {
                                                     foreach ($purchaseRequestItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
-																												if ($supplierItemDiscount->discount > 0) {
-																														if ($supplierItemDiscount->is_percentage) {
-																																$discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-																																echo "Less $supplierItemDiscount->discount% ($discountedPrice) <br>";
-																														}else{
-																																$discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-																																echo "Less $supplierItemDiscount->discount ($discountedPrice) <br>";
-																														}
-																												}
+                                                        if ($supplierItemDiscount->discount > 0) {
+                                                                if ($supplierItemDiscount->is_percentage) {
+                                                                        $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                                                                        echo "Less $supplierItemDiscount->discount% ($discountedPrice) <br>";
+                                                                }else{
+                                                                        $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                                                                        echo "Less $supplierItemDiscount->discount ($discountedPrice) <br>";
+                                                                }
+                                                        }
                                                     }
                                                 }
                                             @endphp

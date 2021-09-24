@@ -6,7 +6,6 @@ use App\Enums\GeneralInventoryType;
 use App\Enums\InventoryState;
 use App\Enums\ItemType;
 use App\Models\CartItem;
-use App\Models\CartItemInventory;
 use App\Models\FloatingInventory;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -45,25 +44,13 @@ trait CheckoutTrait
             'quantity' => $floatingInventory->quantity,
         ]);
         $inventory->item_id = $item->id;
-        $inventory->floating_inventory_id = $floatingInventory->id;
+        $inventory->source_type = get_class($floatingInventory);
+        $inventory->source_id = $floatingInventory->id;
         $inventory->purchase_price = 0;
         $inventory->quantity = $floatingInventory->quantity;
         $inventory->state = InventoryState::DRAFT;
         $inventory->save();
-
-        $this->createCartItemInventory($cartItem, $inventory, $item);        
-    }
-
-    public function createCartItemInventory(CartItem $cartItem, Inventory $inventory, Item $item)
-    {
-        $cartItemInventory = CartItemInventory::firstOrNew([
-            'cart_item_id' => $cartItem->id,
-            'inventory_id' => $inventory->id,
-            'item_id' => $item->id
-        ]);
-        $cartItemInventory->quantity = $inventory->quantity;
-        $cartItemInventory->save();
-
+        
         $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity, $item->id);
     }
 
@@ -82,15 +69,14 @@ trait CheckoutTrait
                     foreach($cartItem->item->promoItems as $promoItem) {
                         $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
                         $this->createFloatingInventory($cartItem, $promoItem, $promoItemFloatingQuantity);
-
-												$inventories = $this->getItemInventories($promoItem);
-                        $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
+                        
+                        $inventories = $this->getItemInventories($promoItem);
                         $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
                     }
                 } else {
                     $this->createFloatingInventory($cartItem, $cartItem->item, $floatingQuantity);
 
-										$inventories = $this->getItemInventories($cartItem->item);
+                    $inventories = $this->getItemInventories($cartItem->item);
                     $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
                 }
             } else {

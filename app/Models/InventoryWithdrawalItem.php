@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,6 +15,11 @@ class InventoryWithdrawalItem extends Model
         'item_id',
         'quantity'
     ];
+
+    public function getQuantityAttribute($value)
+    {
+        return AttributeAccessor::format_quantity($value);
+    }
 
     public function inventoryWithdrawal()
     {

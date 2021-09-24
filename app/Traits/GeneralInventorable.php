@@ -19,7 +19,7 @@ trait GeneralInventorable
     {
         try {
             DB::beginTransaction();
-
+            
             $itemAdjustmentTypes = ItemAdjustmentType::getValues();
 
             $referenceNumber = strtoupper(Str::substr(class_basename($sourceModel), 0, 3)) . '-' 
@@ -53,7 +53,7 @@ trait GeneralInventorable
                 if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $quantity)) {
                     $generalInventory->debit = $quantity;
                 } else {
-                    $generalInventory->debit = $sourceModel->{$quantity};
+                    $generalInventory->debit = $sourceModel->{$quantity} ?? $quantity;
                 }
             }
             
@@ -61,7 +61,7 @@ trait GeneralInventorable
                 if(preg_match('/^[0-9]+(\.[0-9]{1,2})?$/', $quantity)) {
                     $generalInventory->credit = $quantity;
                 } else {
-                    $generalInventory->credit = $sourceModel->{$quantity};
+                    $generalInventory->credit = $sourceModel->{$quantity} ?? $quantity;
                 }
             }
             $generalInventory->save();

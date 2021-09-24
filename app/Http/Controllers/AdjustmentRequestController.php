@@ -70,6 +70,12 @@ class AdjustmentRequestController extends Controller
      */
     public function destroy(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
+        foreach ($adjustmentRequest->adjustmentRequestItems as $adjustmentRequestItem) {
+            $adjustmentRequestItem->sizes()->detach();
+
+            $adjustmentRequestItem->delete();
+        }
+
         $adjustmentRequest->delete();
 
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request was deleted!');

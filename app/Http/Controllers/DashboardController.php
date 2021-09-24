@@ -70,7 +70,7 @@ class DashboardController extends Controller
                         ->whereDate('created_at', '<=', $request->end);
                 }]);
             $expenses->whereDate('expense_at', '>=', $request->start)
-                ->whereDate('created_at', '<=', $request->end);
+                ->whereDate('expense_at', '<=', $request->end);
             $refunds->whereDate('created_at', '>=' , request()->start)
                 ->whereDate('created_at', '<=' , request()->end);
         } else {

@@ -28,7 +28,7 @@
 $(document).ready(function() {
 	$(".decimal-input").inputmask({
 		"alias": "decimal",
-		"digits": 2,
+		"digits": 3,
 		"autoGroup": true,
 		"allowMinus": false,
 		"rightAlign": true,

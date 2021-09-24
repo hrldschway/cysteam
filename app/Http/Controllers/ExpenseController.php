@@ -155,6 +155,11 @@ class ExpenseController extends Controller
         $expense->is_submitted = 1;
         $expense->save();
 
+        foreach($expense->expenseDistributions as $expenseDistribution) {
+            $expenseDistribution->expense_at = $expense->expense_at;
+            $expenseDistribution->save();
+        }
+
         return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
     }
 

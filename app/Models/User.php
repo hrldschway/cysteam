@@ -162,6 +162,11 @@ class User extends Authenticatable
         return $this->isRole(UserRole::ACCOUNTANT());
     }
 
+    public function isSupplier()
+    {
+        return $this->isRole(UserRole::SUPPLIER());
+    }
+
     /**
      * Get the documents of user.
      *
@@ -583,5 +588,10 @@ class User extends Authenticatable
     public function payments()
     {
       return $this->hasMany(Payment::class);
+    }
+
+    public function supplier()
+    {
+        return $this->hasOne(Supplier::class);
     }
 }

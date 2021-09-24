@@ -183,34 +183,34 @@
                               </td>
 
                               <td class="text-right">
-                                    @if (!$badOrder->is_submitted)
-                                        <div class="dropdown dropdown-inline">
-                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <i class="ki ki-bold-more-ver"></i>
-                                            </a>
-                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                <ul class="navi navi-hover">
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('badOrderItems.edit', [$badOrder->id, $badOrderItem->id]) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit</span>
-                                                            </a>
-                                                        </li>
+                                @if (!$badOrder->is_submitted)
+                                    <div class="dropdown dropdown-inline">
+                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                            <i class="ki ki-bold-more-ver"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                            <ul class="navi navi-hover">
+                                                <li class="navi-item">
+                                                    <a href="{{ route('badOrderItems.edit', [$badOrder->id, $badOrderItem->id]) }}" class="navi-link">
+                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                        <span class="navi-text">Edit</span>
+                                                    </a>
+                                                </li>
 
-                                                        <li class="navi-item">
-                                                            <form class="navi-link" action="{{ route('badOrderItems.destroy', [$badOrder->id, $badOrderItem->id]) }}" method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button class="btn-delete-bad-order-item">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                                </button>
-                                                            </form>
-                                                        </li>
-                                                </ul>
-                                            </div>
+                                                <li class="navi-item">
+                                                    <form class="navi-link" action="{{ route('badOrderItems.destroy', [$badOrder->id, $badOrderItem->id]) }}" method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn-delete-bad-order-item">
+                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                        <span class="navi-text">Delete</span>
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
                                         </div>
-                                    @endif
+                                    </div>
+                                  @endif
                               </td>
                           </tr>
                           @endforeach

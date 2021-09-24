@@ -58,7 +58,7 @@
             @foreach($purchaseOrderItem->sizes as $size)
                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                     <span class="form-control border-0 flex-fill">
-                        {{ $size->pivot->total }}
+                        {{ round($size->pivot->total, 3) }}
                     </span>
                 </span>
             @endforeach
@@ -134,7 +134,7 @@
                 @foreach($receiptEntry->sizes as $size)
                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                         <span class="form-control border-0 flex-fill">
-                            {{ object_get($size->pivot, 'total', 0) }}
+                            {{ round(object_get($size->pivot, 'total', 0), 3) }}
                         </span>
                     </span>
                 @endforeach
