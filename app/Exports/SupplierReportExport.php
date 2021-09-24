@@ -32,8 +32,8 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
 
     public function query()
     {
-        return ReceiptItem::select('item_id', 'total_amount')
-                        ->selectRaw('sum(quantity * size_quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
+        return ReceiptItem::select('item_id')
+                        ->selectRaw('sum(quantity * size_quantity) as quantity,sum(total_amount) as total_amount, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
                         ->whereHas('item', function ($query) {
                             $query->whereHas('supplierItems', function ($query) {
                                 $query->whereHas('supplier', function ($query) {
@@ -49,7 +49,7 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
                             ->whereDate('created_at', '<=' , $this->request->end);
                         })->when($this->request->filter == 'today', function ($query) {
                             $query->whereDate('created_at', now());
-                        })->groupBy('item_id', 'total_amount')
+                        })->groupBy('item_id')
                         ->orderByDesc('quantity');
     }
 
