@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Exports\CustomerSalesReportExport;
+use App\Exports\SupplierAreaExport;
+use App\Exports\SupplierChannelExport;
 use App\Exports\SupplierReportExport;
 use App\Models\CartItem;
 use App\Models\Customer;
@@ -137,5 +139,15 @@ class SupplierReportController extends Controller
     public function exportCustomerSalesReport(Request $request)
     {
         return new CustomerSalesReportExport($request);
+    }
+
+    public function exportSupplierChannel(Request $request)
+    {
+        return new SupplierChannelExport($request);
+    }
+
+    public function exportSupplierArea(Request $request)
+    {
+        return new SupplierAreaExport($request);
     }
 }
