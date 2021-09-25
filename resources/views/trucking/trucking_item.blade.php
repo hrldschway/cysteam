@@ -51,6 +51,7 @@
                                 <tr>
                                     <th width="40%">Item</th>
                                     <th class="text-center">Quantity</th>
+                                    <th class="text-center">Price</th>
                                     <th class="text-center">Total Price</th>
                                     <th></th>
                                 </tr>
@@ -78,6 +79,7 @@
                                             </div>
                                         </div>
                                     </td>
+
                                     <td>
                                         <div class="text-center">
                                             {{ $truckingItem->quantity }}
@@ -86,7 +88,13 @@
 
                                     <td>
                                         <div class="text-center">
-                                            @money($truckingItem->price ?? 0, 'PHP')
+                                            @money($truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            @money(($truckingItem->item->price_with_tax  * $truckingItem->quantity) ?? 0, 'PHP')
                                         </div>
                                     </td>
                                     @if ($trucking->is_closed != 1 && $truckingItem->inventories->isEmpty())
