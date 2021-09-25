@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\JobDescription;
+use App\Exports\TruckingEndingExport;
 use App\Http\Requests\TruckingRequest;
 use App\Models\BatchDelivery;
 use App\Models\Cart;
@@ -153,5 +154,10 @@ class TruckingController extends Controller
         $trucking->employees()->attach($employee, ['job_description' => $request->job_description]);
 
         return redirect()->route('truckings.show', $trucking->id)->withStatus('Agent was added!');
+    }
+
+    public function export(Trucking $trucking)
+    {
+        return new TruckingEndingExport($trucking);
     }
 }
