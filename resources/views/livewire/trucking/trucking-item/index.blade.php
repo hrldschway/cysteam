@@ -105,13 +105,14 @@
                             <tr>
                                 <th class="text-center" style="width: 20%">Item</th>
                                 <th class="text-center">Qty</th>
-                                <th class="text-center">Ending Inventory</th>
+                                <th class="text-center" data-toggle="tooltip" title="Ending Inventory">EI</th>
                                 <th class="text-center">Qty Sold</th>
-                                <th class="text-center">Cart Qty Sold</th>
+                                <th class="text-center" data-toggle="tooltip" title="Cart Quantity Sold">CQS</th>
                                 <th class="text-center">Oversold</th>
+                                <th class="text-center">Cost</th>
                                 <th class="text-center" data-toggle="tooltip" title="Amount of Quantity Sold">AQS</th>
                                 <th class="text-center" data-toggle="tooltip" title="Amount of Cart Quantity Sold">ACQS</th>
-                                <th class="text-center">DIFFERENCE</th>
+                                <th class="text-center">Difference</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -174,6 +175,12 @@
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
                                             {{ $truckingItem->oversold }}
+                                        </div>
+                                    </td>
+
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        <div class="text-center">
+                                            @money(($truckingItem->item->purchase_price) * ($truckingItem->quantity) ?? 0, 'PHP')
                                         </div>
                                     </td>
 
