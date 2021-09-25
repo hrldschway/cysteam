@@ -64,8 +64,11 @@
                     <span class="col-3 text-dark text-nowrap text-lg">Billing Address:</span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'street', null) }}
-                        {{ object_get($cart->customer->barangay, 'name', null) }}
-                        {{ object_get($cart->customer->municipality, 'name', null) }}
+						@if ($cart->customer && isset($cart->customer->barangay)) {
+							{{ object_get($cart->customer->barangay, 'name', null) }}
+							{{ object_get($cart->customer->municipality, 'name', null) }}
+						@endif
+                        
                     </span>
                 </div>
             </div>
@@ -80,7 +83,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
                     <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        @if ($cart->customer->payment_terms)
+                        @if (isset($cart->customer) && $cart->customer->payment_terms)
                             {{ $cart->customer->payment_terms }}
                         @else
                             Due date at {{ Carbon\Carbon::parse($cart->due_date_at)->format('F j, Y') }}
