@@ -103,7 +103,7 @@
         el: '#sales_chart',
         url: "@chart('sales_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
-            .colors('#34eb59')
+            .colors(['#34eb59', '#ff6961'])
             .datasets([
                 {
                 type: 'line',
@@ -122,10 +122,27 @@
                         }])
                     }
                 },
-                'bar',
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(255, 105, 97, .9)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(255, 105, 97, .9)'
+                        }])
+                    }
+                },
             ])
             .axis(true)
             .tooltip()
+            .legend()
     });
 
     const chart1 = new Chartisan({
