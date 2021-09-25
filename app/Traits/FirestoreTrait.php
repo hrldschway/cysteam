@@ -16,21 +16,20 @@ trait FirestoreTrait
 
     public function updateItemInFirestore($item)
     {
-		$firestoreDatabase = $this->firestore->database();
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = str_replace(' ', '_', strtolower(trim($item->name)));
+        $myItem = [
+            "id" => $item->id,
+            "query_name" => $queryName,
+            "name" => $item->name,
+            "item_code" => $item->item_code,
+            "price" => $item->price,
+            "price_with_tax" => $item->price_with_tax,
+            "category_id" => $item->category->id,
+            "category_name" => $item->category->name,
+            "item_code" => $item->item_code
+        ];
 
-		$myItem = [
-			"id" => $item->id,
-			"display_name" => $item->name,
-			"name" => strtolower($item->name),
-			"item_code" => $item->item_code,
-			"price" => $item->price,
-			"price_with_tax" => $item->price_with_tax,
-			"category_id" => $item->category->id,
-			"category_name" => $item->category->name,
-			"item_code" => $item->item_code,
-			"updated_at" => date($item->updated_at)
-		];
-
-		$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
     }
 }
