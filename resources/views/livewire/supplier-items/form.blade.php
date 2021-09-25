@@ -206,7 +206,7 @@
                                 </div>
 
                                 <small class="form-text text-muted d-block font-italic">
-                                    Input item price per piece.
+                                    Input item price per unit.
                                 </small>
                                 @error('price')
                                     <span class="invalid-feedback ml-4" role="alert">
