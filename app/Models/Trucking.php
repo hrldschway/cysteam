@@ -48,7 +48,15 @@ class Trucking extends Model
 
     public function getValueOfItemsAttribute()
     {
-        return $this->truckingItems->sum('price_with_tax');
+        $totalTruckingValue = 0;
+
+        foreach ($this->truckingItems as $truckingItem) {
+            $item = $truckingItem->item;
+            
+            $totalTruckingValue += ($truckingItem->quantity) * ($item->price_with_tax);
+        }
+
+        return $totalTruckingValue;
     }
 
     public function getPotentialProfitAttribute()

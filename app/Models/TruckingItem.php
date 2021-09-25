@@ -23,6 +23,7 @@ class TruckingItem extends Model
         'cart_sold_quantity',
         'remaining',
         'oversold',
+        'difference'
     ];
 
     public function scopeSearchTruckingItems($query, $search = '')
@@ -30,6 +31,13 @@ class TruckingItem extends Model
         return $query->whereHas('item', function($query) use($search) {
             $query->where('name', 'LIKE', '%' . $search . '%');
         });
+    }
+
+    public function getDifferenceAttribute() 
+    {
+        $diferrence = ($this->cart_sold_quantity * $this->item->price_with_tax) - ($this->actual_quantity * $this->item->price_with_tax );
+
+        return $diferrence;
     }
 
     public function getPriceWithTaxAttribute()

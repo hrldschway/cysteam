@@ -62,11 +62,14 @@
                     <thead>
                       <tr>
                         <th class="text-left">Item </th>
-                        <th class="text-center">Quantity</th>
+                        <th class="text-center">Qty</th>
                         <th class="text-center">Ending Inventory</th>
-                        <th class="text-center">Quantity Sold</th>
+                        <th class="text-center">Qty Sold</th>
                         <th class="text-center">Cart Qty Sold</th>
-                        <th class="text-center">Remaining</th>
+                        <th class="text-center">Cost</th>
+                        <th class="text-center">AQS</th>
+                        <th class="text-center">ACQS</th>
+                        <th class="text-center">Difference</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -106,19 +109,37 @@
     
                             <td class="align-middle font-weight-bolder d-flex-inline">
                                 <div class="text-center">
-                                    @php
-                                        $totalQuantitySold = 0;
-                                        foreach ($truckingItem->bookingItems as $bookingItem) {
-                                            $totalQuantitySold += $bookingItem->quantity;
-                                        }
-                                    @endphp
-                                    {{ $totalQuantitySold }}
+                                    <span>{{ $truckingItem->cart_sold_quantity }}</span>
                                 </div>
                             </td>
     
                             <td class="align-middle font-weight-bolder d-flex-inline">
                                 <div class="text-center">
-                                    {{ abs($truckingItem->quantity - $totalQuantitySold) }}
+                                    @money(($truckingItem->item->purchase_price) * ($truckingItem->quantity) ?? 0, 'PHP')
+                                </div>
+                            </td>
+                            
+                            <td class="align-middle font-weight-bolder d-flex-inline">
+                                <div class="text-center">
+                                    @money($truckingItem->actual_quantity * $truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                </div>
+                            </td>
+
+                            <td class="align-middle font-weight-bolder d-flex-inline">
+                                <div class="text-center">
+                                    @money($truckingItem->cart_sold_quantity * $truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                </div>
+                            </td>
+
+                            <td class="align-middle font-weight-bolder d-flex-inline">
+                                <div class="text-center">
+                                    @if ($truckingItem->difference < 0)
+                                        <span class="text-danger">@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                    @elseif ($truckingItem->difference == 0)
+                                        <span>@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                    @else
+                                        <span class="text-success">@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                    @endif
                                 </div>
                             </td>
                           </tr>
