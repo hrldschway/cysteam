@@ -65,7 +65,7 @@ class FirebaseItemJob extends Command
             $myItem = [
                 "id" => $item->id,
                 "query_name" => $queryName,
-                "name" => strtolower($item->name),
+                "name" => $item->name,
                 "item_code" => $item->item_code,
                 "price" => $item->price,
                 "price_with_tax" => $item->price_with_tax,
