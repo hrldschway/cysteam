@@ -104,13 +104,13 @@
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 20%">Item</th>
-                                <th class="text-center">Quantity</th>
+                                <th class="text-center">Qty</th>
                                 <th class="text-center">Ending Inventory</th>
-                                <th class="text-center">Quantity Sold</th>
+                                <th class="text-center">Qty Sold</th>
                                 <th class="text-center">Cart Qty Sold</th>
                                 <th class="text-center">Oversold</th>
-                                <th class="text-center">AFE</th>
-                                <th class="text-center">ACE</th>
+                                <th class="text-center" data-toggle="tooltip" title="Amount of Quantity Sold">AQS</th>
+                                <th class="text-center" data-toggle="tooltip" title="Amount of Cart Quantity Sold">ACQS</th>
                                 <th class="text-center">DIFFERENCE</th>
                                 <th></th>
                             </tr>
@@ -191,7 +191,13 @@
 
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
-                                            @money(($truckingItem->cart_sold_quantity * $truckingItem->item->price_with_tax) - ($truckingItem->actual_quantity * $truckingItem->item->price_with_tax ) ?? 0, 'PHP')
+                                            @if ($truckingItem->difference < 0)
+                                                <span class="text-danger">@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                            @elseif ($truckingItem->difference == 0)
+                                                <span>@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                            @else
+                                                <span class="text-success">@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                            @endif
                                         </div>
                                     </td>
 
