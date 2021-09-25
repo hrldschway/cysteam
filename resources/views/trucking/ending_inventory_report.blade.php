@@ -66,6 +66,7 @@
                         <th class="text-center">Ending Inventory</th>
                         <th class="text-center">Qty Sold</th>
                         <th class="text-center">Cart Qty Sold</th>
+                        <th class="text-center">Cost</th>
                         <th class="text-center">AQS</th>
                         <th class="text-center">ACQS</th>
                         <th class="text-center">Difference</th>
@@ -112,6 +113,12 @@
                                 </div>
                             </td>
     
+                            <td class="align-middle font-weight-bolder d-flex-inline">
+                                <div class="text-center">
+                                    @money(($truckingItem->item->purchase_price) * ($truckingItem->quantity) ?? 0, 'PHP')
+                                </div>
+                            </td>
+                            
                             <td class="align-middle font-weight-bolder d-flex-inline">
                                 <div class="text-center">
                                     @money($truckingItem->actual_quantity * $truckingItem->item->price_with_tax ?? 0, 'PHP')
