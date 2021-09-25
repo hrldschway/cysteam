@@ -4,6 +4,10 @@
             <a href="{{ route('truckings.endingInventoryReport', $trucking->id) }}" class="btn btn-primary m-2">
                 <i class="icon-xl la la-receipt"></i> Print
             </a>
+
+            <a href="{{ route('truckings.export', $trucking->id) }}" class="btn btn-primary m-2">
+                <i class="icon-xl la la-receipt"></i> Export
+            </a>
         </div>
     @endif
 
