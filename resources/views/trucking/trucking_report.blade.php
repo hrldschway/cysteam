@@ -65,6 +65,7 @@
                         <th class="text-center">Quantity</th>
                         <th class="text-center">UOM</th>
                         <th class="text-right">Price</th>
+                        <th class="text-right">Total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -83,6 +84,9 @@
                                         <td class="text-right p-0">
                                             @money($truckingItem->item->price_with_tax ?? 0, 'PHP')
                                         </td>
+                                        <td class="text-right p-0">
+                                            @money(($truckingItem->item->price_with_tax  * $truckingItem->quantity) ?? 0, 'PHP')
+                                        </td>
                                     </tr>
                             @endforeach
 
@@ -100,11 +104,18 @@
                                         <td class="text-right p-0">
                                             @money($truckingItem->item->price_with_tax ?? 0, 'PHP')
                                         </td>
+                                        <td class="text-right p-0">
+                                            @money(($truckingItem->item->price_with_tax  * $truckingItem->quantity) ?? 0, 'PHP')
+                                        </td>
                                     </tr>
                             @endIf
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+            <div class="d-flex justify-content-end mt-2">
+                <span class="text-xl font-medium text-muted">Total Trucking Amount</span>
+                <span class="text-xl font-bold mx-2">@money($trucking->value_of_items ?? 0, 'PHP' )</span>
             </div>
             <div class="mt-4">
                 <span class="text-xl font-medium">Trucking Agent</span>
