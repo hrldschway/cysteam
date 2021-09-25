@@ -17,7 +17,7 @@ trait FirestoreTrait
     public function updateItemInFirestore($item)
     {
         $firestoreDatabase = $this->firestore->database();
-        $queryName = str_replace(' ', '_', strtolower(trim($item->name)));
+        $queryName = strtolower(trim($item->name));
         $myItem = [
             "id" => $item->id,
             "query_name" => $queryName,
