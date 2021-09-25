@@ -20,7 +20,8 @@ trait FirestoreTrait
 
 		$myItem = [
 			"id" => $item->id,
-			"name" => $item->name,
+			"display_name" => $item->name,
+			"name" => strtolower($item->name),
 			"item_code" => $item->item_code,
 			"price" => $item->price,
 			"price_with_tax" => $item->price_with_tax,
