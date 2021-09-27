@@ -167,7 +167,7 @@
                     </div>
 
                 </div>
-                <div class="d-flex flex-col mt-4">
+                {{-- <div class="d-flex flex-col mt-4">
                     <div class="d-flex justify-content-start">
                         <span class="text-dark text-sm font-medium col-4 text-left">WHITE</span>
                         <span class="text-dark text-sm font-medium col-9 text-left">- Collection Copy</span>
@@ -184,7 +184,7 @@
                         <span class="text-dark text-sm font-medium col-4 text-left">YELLOW</span>
                         <span class="text-dark text-sm font-medium col-9 text-left">- Distribution Copy</span>
                     </div>
-                </div>
+                </div> --}}
             </div>
             <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4" style="height: 28.5rem; width: 24rem">
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
@@ -272,6 +272,16 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+        <div class="mt-2">
+            <div>
+                <span class="font-weight-bold text-lg">Cash:</span>  
+                <span>@money($receipt->cash ?? 0, 'PHP')</span>
+            </div>   
+            <div>
+                <span class="font-weight-bold text-lg">Change:</span> 
+                 <span>@money($receipt->change ?? 0, 'PHP')</span>
+            </div> 
         </div>
         <div class="text-center my-20">
             <span class="text-lg text-dark">
