@@ -29,8 +29,7 @@ trait CheckoutTrait
         $newCart->salesman_id = $cart['user_id'];
         $newCart->customer_id = $cart['customer_id'];
         $newCart->reference_number = $cart['reference_number'];
-        $newCart->vatable_sales = $cart['vat_amount'];
-        $newCart->receipt_date = $cart['created_at'];
+        $newCart->receipt_date = date('Y-m-d H:i:s', round('1632647637514'/1000));
         $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
 
         if ($newCart->payment_type == CartPaymentType::CHEQUE) {
@@ -52,6 +51,7 @@ trait CheckoutTrait
         $newCart->gross_amount = $cart['sales']['gross_amount'];
         $newCart->vat_amount = $cart['sales']['vat_amount'];
         $newCart->total_sales = $cart['sales']['total_sales'];
+        $newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
 
         $newCart->state = CartState::DRAFT;
         $newCart->pos_state = PosState::VALIDATION;
