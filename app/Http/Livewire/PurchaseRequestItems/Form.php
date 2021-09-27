@@ -103,11 +103,17 @@ class Form extends Component
         $this->getDiscountRate();
 
         $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
-
+        
         if ($purchaseRequest->supplier) {
             $this->supplierItems = SupplierItem::whereItemId($value)
                     ->where('supplier_id', object_get($purchaseRequest, 'supplier_id', 0))                
                     ->orderBy('price')->get();
+
+            $supplierItem = SupplierItem::whereItemId($value)->where('supplier_id', $purchaseRequest->supplier->id)->first();
+            $this->selectedSupplier = $purchaseRequest->supplier->id;
+            $this->supplierItemPrice = $supplierItem->price;
+            $this->isDiscountRate = $supplierItem->is_discount_rate;
+            $this->getDiscountRate();
         } else {
             $this->supplierItems = SupplierItem::whereItemId($value)->orderBy('price')->get();
         }
