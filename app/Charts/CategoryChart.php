@@ -37,7 +37,10 @@ class CategoryChart extends BaseChart
                         ->selectRaw('categories.id, categories.name, SUM(receipt_items.total_amount) as total_sales')
                         ->join('items', 'items.category_id', '=', 'categories.id')
                         ->join('receipt_items', 'receipt_items.item_id', '=', 'items.id')
-                        ->whereDate('receipt_items.receipt_date', '>=', $startDate)
+                        ->join('receipts', function ($query) {
+                            $query->on('receipts.id', '=', 'receipt_items.receipt_id')
+                                ->where('is_first_receipt', true);
+                        })->whereDate('receipt_items.receipt_date', '>=', $startDate)
                         ->whereDate('receipt_items.receipt_date', '<=', $endDate)
                         ->groupBy('categories.id', 'categories.name')->get();
 
