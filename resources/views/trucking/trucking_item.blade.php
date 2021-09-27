@@ -74,7 +74,7 @@
                                             @endif
                                             <div class="ml-3">
                                                 <a href="{{ route('items.show', $truckingItem->item->id) }}">
-                                                    {{ $truckingItem->item->name }}
+                                                    {{ $truckingItem->item->name }} {{ $truckingItem->item->brand ? '(' . $truckingItem->item->brand->name . ')' : '' }}
                                                 </a>
                                             </div>
                                         </div>

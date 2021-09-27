@@ -7,7 +7,7 @@
     <div class="col-md-6">
         <div class="form-control border-0">
             <a href="{{ route('items.show', $item->id) }}">
-                {{ $item->name }}
+                {{ $item->name }} {{ $item->brand ? '(' . $item->brand->name . ')' : '' }}
             </a>
             <input type="hidden" name="item_id" value="{{ $item->id }}">
         </div>

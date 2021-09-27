@@ -353,7 +353,7 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         <a href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
-                                                            {{ $purchaseOrderItem->item->name }}
+                                                            {{ $purchaseOrderItem->item->name }} {{ $purchaseOrderItem->item->brand ? '(' . $purchaseOrderItem->item->brand->name . ')' : '' }}
                                                         </a>
                                                     </span>
                                                     <span class="text-muted font-weight-bold">

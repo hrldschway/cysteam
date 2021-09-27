@@ -63,8 +63,11 @@ class TruckingEndingExport implements FromQuery, Responsable, WithMapping, WithH
      */
     public function map($truckingItem): array
     {
+        $brand = $truckingItem->item->brand ? ' (' . $truckingItem->item->brand->name . ')' : '';
+        $item = $truckingItem->item->name . $brand;
+
         return [
-            $truckingItem->item->name,
+            $item,
             $truckingItem->quantity,
             $truckingItem->ending_inventory,
             $truckingItem->actual_quantity,

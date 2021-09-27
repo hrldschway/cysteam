@@ -251,7 +251,7 @@ class AddItem extends Component
 
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems->pluck('item_id');
 
-        $items = Item::select('id', 'name')->whereNotIn('id', $purchaseOrderItems)
+        $items = Item::select('id', 'name', 'brand_id')->whereNotIn('id', $purchaseOrderItems)
             ->whereHas('supplierItems', function ($query) {
               $query->where('supplier_id', $this->supplierId);
             })->orderBy('name')->get();

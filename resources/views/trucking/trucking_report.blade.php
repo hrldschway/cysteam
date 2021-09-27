@@ -73,7 +73,7 @@
                           @foreach ($truckingItem->sizes as $size)
                                     <tr>
                                         <td class="text-left text-xl p-0">
-                                            {{ $truckingItem->item->name }}
+                                            {{ $truckingItem->item->name }}  {{ $truckingItem->item->brand ? '(' . $truckingItem->item->brand->name . ')' : '' }}
                                         </td>
                                         <td class="text-center text-xl p-0">
                                             {{ round($size->pivot->total, 3) }}
@@ -93,7 +93,7 @@
                             @if ($truckingItem->piece_quantity > 0)
                                     <tr>
                                         <td class="text-left text-xl p-0">
-                                            {{ $truckingItem->item->name }}
+                                            {{ $truckingItem->item->name }} {{ $truckingItem->item->brand ? '(' . $truckingItem->item->brand->name . ')' : '' }}
                                         </td>
                                         <td class="text-center text-xl p-0">
                                             {{ $truckingItem->piece_quantity }}
