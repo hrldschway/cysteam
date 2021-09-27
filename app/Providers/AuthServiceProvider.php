@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
+use App\Models\BadOrder;
 use App\Models\Barangay;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
@@ -71,6 +72,7 @@ use App\Models\Waybill;
 use App\Policies\AdjustmentPolicy;
 use App\Policies\AdjustmentRequestItemPolicy;
 use App\Policies\AdjustmentRequestPolicy;
+use App\Policies\BadOrderPolicy;
 use App\Policies\BarangayPolicy;
 use App\Policies\BatchDeliveryPolicy;
 use App\Policies\BookingItemPolicy;
@@ -149,6 +151,7 @@ class AuthServiceProvider extends ServiceProvider
         Adjustment::class => AdjustmentPolicy::class,
         AdjustmentRequest::class => AdjustmentRequestPolicy::class,
         AdjustmentRequestItem::class => AdjustmentRequestItemPolicy::class,
+        BadOrder::class => BadOrderPolicy::class,
         Barangay::class => BarangayPolicy::class,
         BatchDelivery::class => BatchDeliveryPolicy::class,
         Booking::class => BookingPolicy::class,
