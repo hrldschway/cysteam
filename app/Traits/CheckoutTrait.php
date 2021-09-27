@@ -49,10 +49,16 @@ trait CheckoutTrait
         }
 
         $newCart->gross_amount = $cart['sales']['gross_amount'];
-        $newCart->vat_amount = $cart['sales']['vat_amount'];
         $newCart->total_sales = $cart['sales']['total_sales'];
-        $newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
 
+				if (env('VATABLE') == 1) {
+					$newCart->vat_amount = $cart['sales']['vat_amount'];
+					$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
+				}else{
+					$newCart->vat_amount = 0;
+					$newCart->vatable_sales = 0;
+				}
+				
         $newCart->state = CartState::DRAFT;
         $newCart->pos_state = PosState::VALIDATION;
         $newCart->module = CartModule::POS_APP;
