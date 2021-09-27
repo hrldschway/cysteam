@@ -70,7 +70,7 @@ trait CheckoutTrait
             $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
             $cartItem->is_item_discount_percentage = 0;
             $cartItem->discount = $item['item_discount'];
-			$cartItem->receipt_date = $newCart->receipt_date;
+            $cartItem->receipt_date = $newCart->receipt_date;
             $cartItem->save();
 
             // Check inventory, create floating inventory if has needed
