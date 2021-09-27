@@ -21,20 +21,15 @@ use Illuminate\Support\Facades\Log;
 trait CheckoutTrait
 {
     use GeneralInventorable, CartItemInventorable, CompletePosCart;
-
+	// Todo: ilipat
 	public function processCart($cart) {
 		$newCart = new Cart();
         $newCart->user_id = $cart['user_id'];
+		$newCart->salesman_id = $cart['user_id'];
         $newCart->customer_id = $cart['customer_id'];
-
-        $salesDiscount = 0;
-        foreach ($cart['sales']['discounts'] as $discount) {
-            $salesDiscount += $discount['discount'];
-            $newCart->discount = $salesDiscount;
-            $newCart->sales_discount = $discount['sales_discount'] ?? 0;
-            $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
-        }
-
+		$newCart->reference_number = $cart['reference_number'];
+		$newCart->vatable_sales = $cart['vat_amount'];
+		$newCart->receipt_date = $cart['created_at'];
         $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
 
         if ($newCart->payment_type == CartPaymentType::CHEQUE) {
@@ -48,7 +43,12 @@ trait CheckoutTrait
             $newCart->change = $cart['payment']['change'];
         }
 
-        $newCart->gross_amount = $cart['sales']['gross_amount']; // Non vatable
+        if ($newCart->payment_type == CartPaymentType::CREDIT) {
+			$newCart->cash = 0;
+            $newCart->change = 0;
+        }
+
+        $newCart->gross_amount = $cart['sales']['gross_amount'];
         $newCart->vat_amount = $cart['sales']['vat_amount'];
         $newCart->total_sales = $cart['sales']['total_sales'];
 
@@ -59,6 +59,7 @@ trait CheckoutTrait
         $newCart->save();
 
 		$totalCostOfSales = 0;
+		$totalItemDiscount = 0;
         foreach ($cart['items'] as $item) {
             $cartItem = new CartItem();
             $cartItem->cart_id = $newCart->id;
@@ -67,7 +68,7 @@ trait CheckoutTrait
             $cartItem->price = $item['price'];
             $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
             $cartItem->is_item_discount_percentage = 0;
-            $cartItem->discount = $item['item_discount']; // Todo: Computed discount
+            $cartItem->discount = $item['item_discount'];
             $cartItem->save();
 
 			// Check inventory, create floating inventory if has needed
@@ -78,18 +79,28 @@ trait CheckoutTrait
 			$cartItem->cost_of_sales = $cost['cartItemCostOfSales'];
 			$cartItem->cost = $cost['cartItemCost'];
 			$cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax'] ) - $cartItem->cost_of_sales;
-			
+
 			$cartItem->save();
 
 			$totalCostOfSales += $cartItem->cost_of_sales;
+			$totalItemDiscount += $cartItem->discount;
         }
 
-		// save total cost
+		$salesDiscount = 0;
+        foreach ($cart['sales']['discounts'] as $discount) {
+            $salesDiscount += $discount['discount'];
+            $newCart->discount = $salesDiscount;
+            $newCart->sales_discount = $discount['sales_discount'] ?? 0;
+            $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
+        }
+
+		// Update cart
     	$newCart->cost_of_sales = $totalCostOfSales;
+		$newCart->total_item_discount = $totalItemDiscount;
+		$newCart->gross_profit = $newCart->total_sales - $totalCostOfSales;
 		$newCart->save();
 
-
-        // Complete cart transaction
+        // Complete cart transaction & generate receipts
         $this->completeCart($newCart);
 	}
 
