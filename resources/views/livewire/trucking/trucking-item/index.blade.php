@@ -133,7 +133,7 @@
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-1">
                                                     <a href="{{ route('items.show', $truckingItem->item->id) }}">
-                                                        {{ $truckingItem->item->name }}
+                                                        {{ $truckingItem->item->name }} {{ $truckingItem->item->brand ? '(' . $truckingItem->item->brand->name . ')' : '' }}
                                                     </a>
                                                 </span>
                                             </div>

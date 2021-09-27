@@ -76,7 +76,9 @@
                         @foreach ($trucking->truckingItems as $truckingItem)
                         <tr>
                             <td class="text-left p-0">
-                                <span>{{ $truckingItem->item->name }}</span>
+                                <span>
+                                    {{ $truckingItem->item->name }} {{ $truckingItem->item->brand ? '(' . $truckingItem->item->brand->name . ')' : '' }}
+                                </span>
                             </td>
     
                             <td class="align-middle">

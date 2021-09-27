@@ -27,7 +27,7 @@
                         <div class="form-group row">
                             <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
                             <label for="item_id" class="col-md-6 col-form-label pr-7">
-                                {{ object_get($truckingItem->item, 'name', null) }}
+                                {{ object_get($truckingItem->item, 'name', null) }} {{ $truckingItem->item->brand ? '(' . $truckingItem->item->brand->name . ')' : '' }}
                             </label>
                             <input type="hidden" id="item_id" value="{{ $truckingItem->item_id }}"/>
                         </div>
@@ -36,16 +36,15 @@
                             <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
                             <div class="col-md-6">
                                 <div wire:ignore>
-                                    <select id="item" class="form-control 
-                                        @error('selectedItem') is-invalid @enderror">
+                                    <select id="item" class="form-control @error('selectedItem') is-invalid @enderror">
                                         <option value=""></option>
                                         @foreach($items as $item)
                                             <option value="{{ $item->id }}"
                                                 @if($selectedItem == $item->id)
                                                     selected="selected"
                                                 @endif>
-                                                    {{ $item->name }}
-                                                </option>
+                                                    {{ $item->name }} {{ $item->brand ? '(' . $item->brand->name . ')' : '' }}
+                                            </option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -237,7 +236,7 @@
             $('#item').select2({
                 placeholder: 'Select an item.',
                 width: 'resolve',
-                dropdownAutoWidth: true,
+                dropdownAutoWidth: false,
             });
         });
 
