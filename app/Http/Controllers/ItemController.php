@@ -105,6 +105,7 @@ class ItemController extends Controller
 
             return redirect()->route('items.index')->withStatus('Item was added!');
         } catch(\Throwable $th) {
+					dd($th);
             DB::rollback();
             return redirect()->route('items.index')
                 ->withError('Something went wrong when creating the item!');
