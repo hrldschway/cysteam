@@ -40,7 +40,8 @@
         </div>
     </div>
 
-    <div class="card card-custom mb-8" style="height: 52.9rem; width: 40rem">
+    {{-- <div class="card card-custom mb-8" style="height: 52.9rem; width: 40rem"> --}}
+    <div class="card card-custom mb-8" style="height: 59.2rem; width: 40rem">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
@@ -49,61 +50,137 @@
             </div>
         </div>
         <div class="ml-9 mt-3">
-            <h5>Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}</h5>
+            <h5>
+                Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}
+            </h5>
         </div>
-        <div class="card-body overflow-auto">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-md-12 table-responsive">
-                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th class="text-left">Quantity</th>
-                                    <th class="text-left">Lot</th>
-                                    <th class="text-right">Expiration</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($receiptEntry->purchaseOrderItem->receiptEntryInventories()->latest()->get() as $inventory)
-                                <tr>
-                                    <td class="text-left">
-                                        <div class="ml-3">
-                                            <span class="line-height-sm d-block pb-2">
-                                                {{ $inventory->quantity }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="text-left">
-                                        <div class="ml-3">
-                                            <span class="line-height-sm d-block pb-2">
-                                                @if ($inventory->lot_number)
-                                                    {{ $inventory->lot_number }}
-                                                @else
-                                                    No lot attached
-                                                @endif
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="text-right">
-                                        <div class="ml-3">
-                                            <span class="line-height-sm d-block pb-2">
-                                                @if ($inventory->lot_expiration_date)
-                                                    {{ date('F j, Y', strtotime($inventory->lot_expiration_date)) }}
-                                                @else
-                                                    No lot attached
-                                                @endif
-                                            </span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+        @if ($receiptEntryInventories->isNotEmpty())
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-md-12 table-responsive">
+                            <table class="table table-separate no-footer dtr-inline">
+                                <thead>
+                                    <tr>
+                                        <th class="text-left">Quantity</th>
+                                        <th class="text-left">Lot</th>
+                                        <th class="text-right">Expiration</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($receiptEntryInventories as $inventory)
+                                    <tr>
+                                        <td class="text-left">
+                                            <div class="ml-3">
+                                                <span class="line-height-sm d-block pb-2">
+                                                    {{ $inventory->quantity }}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-left">
+                                            <div class="ml-3">
+                                                <span class="line-height-sm d-block pb-2">
+                                                    @if ($inventory->lot_number)
+                                                        {{ $inventory->lot_number }}
+                                                    @else
+                                                        No lot attached
+                                                    @endif
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-right">
+                                            <div class="ml-3">
+                                                <span class="line-height-sm d-block pb-2">
+                                                    @if ($inventory->lot_expiration_date)
+                                                        {{ date('F j, Y', strtotime($inventory->lot_expiration_date)) }}
+                                                    @else
+                                                        No lot attached
+                                                    @endif
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            @if(method_exists($receiptEntryInventories, 'links'))
+                                <div class="d-flex justify-content-center">
+                                    {{ $receiptEntryInventories->withQueryString()->links() }}
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endif
+        
+        @if ($freeReceiptEntryInventories->isNotEmpty())
+        <hr><div class="ml-9 mt-2">
+                <h5>
+                    Free
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-md-12 table-responsive">
+                            <table class="table table-separate no-footer dtr-inline">
+                                <thead>
+                                    <tr>
+                                        <th class="text-left">Quantity</th>
+                                        <th class="text-left">Lot</th>
+                                        <th class="text-right">Expiration</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($freeReceiptEntryInventories as $freeInventory)
+                                    <tr>
+                                        <td class="text-left">
+                                            <div class="ml-3">
+                                                <span class="line-height-sm d-block pb-2">
+                                                    {{ $freeInventory->quantity }}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-left">
+                                            <div class="ml-3">
+                                                <span class="line-height-sm d-block pb-2">
+                                                    @if ($freeInventory->lot_number)
+                                                        {{ $freeInventory->lot_number }}
+                                                    @else
+                                                        No lot attached
+                                                    @endif
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-right">
+                                            <div class="ml-3">
+                                                <span class="line-height-sm d-block pb-2">
+                                                    @if ($freeInventory->lot_expiration_date)
+                                                        {{ date('F j, Y', strtotime($freeInventory->lot_expiration_date)) }}
+                                                    @else
+                                                        No lot attached
+                                                    @endif
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            @if(method_exists($freeReceiptEntryInventories, 'links'))
+                                <div class="d-flex justify-content-center">
+                                    {{ $freeReceiptEntryInventories->withQueryString()->links() }}
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         @if ($receiptEntry->received_quantity == $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity'))
             <a href="{{ route('receiptEntries.receiptEntryInventoryStore', $receiptEntry->id) }}" class="btn btn-primary m-5" data-toggle="tooltip" title="Save to Inventory"> 
                 Save to Inventory
