@@ -25,8 +25,8 @@ trait FirestoreTrait
             "item_code" => $item->item_code,
             "price" => $item->price,
             "price_with_tax" => $item->price_with_tax,
-            "category_id" => $item->category->id,
-            "category_name" => $item->category->name,
+            "category_id" => $item->category ? $item->category->id : '',
+            "category_name" => $item->category ? $item->category->name : '',
             "item_code" => $item->item_code
         ];
 
