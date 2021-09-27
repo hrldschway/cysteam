@@ -29,7 +29,7 @@ trait CheckoutTrait
         $newCart->salesman_id = $cart['user_id'];
         $newCart->customer_id = $cart['customer_id'];
         $newCart->reference_number = $cart['reference_number'];
-        $newCart->receipt_date = date('Y-m-d H:i:s', round('1632647637514'/1000));
+        $newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at']/1000));
         $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
 
         if ($newCart->payment_type == CartPaymentType::CHEQUE) {
