@@ -51,7 +51,7 @@ trait CheckoutTrait
         $newCart->gross_amount = $cart['sales']['gross_amount'];
         $newCart->vat_amount = $cart['sales']['vat_amount'];
         $newCart->total_sales = $cart['sales']['total_sales'];
-		$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
+        $newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
 
         $newCart->state = CartState::DRAFT;
         $newCart->pos_state = PosState::VALIDATION;
