@@ -21,15 +21,16 @@ use Illuminate\Support\Facades\Log;
 trait CheckoutTrait
 {
     use GeneralInventorable, CartItemInventorable, CompletePosCart;
-	// Todo: ilipat
-	public function processCart($cart) {
-		$newCart = new Cart();
+    // Todo: ilipat
+    public function processCart($cart)
+    {
+        $newCart = new Cart();
         $newCart->user_id = $cart['user_id'];
-		$newCart->salesman_id = $cart['user_id'];
+        $newCart->salesman_id = $cart['user_id'];
         $newCart->customer_id = $cart['customer_id'];
-		$newCart->reference_number = $cart['reference_number'];
-		$newCart->vatable_sales = $cart['vat_amount'];
-		$newCart->receipt_date = $cart['created_at'];
+        $newCart->reference_number = $cart['reference_number'];
+        $newCart->vatable_sales = $cart['vat_amount'];
+        $newCart->receipt_date = $cart['created_at'];
         $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
 
         if ($newCart->payment_type == CartPaymentType::CHEQUE) {
@@ -44,7 +45,7 @@ trait CheckoutTrait
         }
 
         if ($newCart->payment_type == CartPaymentType::CREDIT) {
-			$newCart->cash = 0;
+            $newCart->cash = 0;
             $newCart->change = 0;
         }
 
@@ -58,8 +59,8 @@ trait CheckoutTrait
 
         $newCart->save();
 
-		$totalCostOfSales = 0;
-		$totalItemDiscount = 0;
+        $totalCostOfSales = 0;
+        $totalItemDiscount = 0;
         foreach ($cart['items'] as $item) {
             $cartItem = new CartItem();
             $cartItem->cart_id = $newCart->id;
@@ -71,22 +72,22 @@ trait CheckoutTrait
             $cartItem->discount = $item['item_discount'];
             $cartItem->save();
 
-			// Check inventory, create floating inventory if has needed
+            // Check inventory, create floating inventory if has needed
             $this->checkInventory($cartItem);
 
-			// Get item cost
-			$cost = $this->getCartItemCostOfSales($cartItem);
-			$cartItem->cost_of_sales = $cost['cartItemCostOfSales'];
-			$cartItem->cost = $cost['cartItemCost'];
-			$cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax'] ) - $cartItem->cost_of_sales;
+            // Get item cost
+            $cost = $this->getCartItemCostOfSales($cartItem);
+            $cartItem->cost_of_sales = $cost['cartItemCostOfSales'];
+            $cartItem->cost = $cost['cartItemCost'];
+            $cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax']) - $cartItem->cost_of_sales;
 
-			$cartItem->save();
+            $cartItem->save();
 
-			$totalCostOfSales += $cartItem->cost_of_sales;
-			$totalItemDiscount += $cartItem->discount;
+            $totalCostOfSales += $cartItem->cost_of_sales;
+            $totalItemDiscount += $cartItem->discount;
         }
 
-		$salesDiscount = 0;
+        $salesDiscount = 0;
         foreach ($cart['sales']['discounts'] as $discount) {
             $salesDiscount += $discount['discount'];
             $newCart->discount = $salesDiscount;
@@ -94,34 +95,34 @@ trait CheckoutTrait
             $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
         }
 
-		// Update cart
-    	$newCart->cost_of_sales = $totalCostOfSales;
-		$newCart->total_item_discount = $totalItemDiscount;
-		$newCart->gross_profit = $newCart->total_sales - $totalCostOfSales;
-		$newCart->save();
+        // Update cart
+        $newCart->cost_of_sales = $totalCostOfSales;
+        $newCart->total_item_discount = $totalItemDiscount;
+        $newCart->gross_profit = $newCart->total_sales - $totalCostOfSales;
+        $newCart->save();
 
         // Complete cart transaction & generate receipts
         $this->completeCart($newCart);
-	}
+    }
 
-	public function checkInventory(CartItem $cartItem) 
+    public function checkInventory(CartItem $cartItem)
     {
-        if($cartItem->item->item_type == ItemType::RENTAL
+        if ($cartItem->item->item_type == ItemType::RENTAL
             || $cartItem->item->item_type == ItemType::SERVICES) {
             return;
         }
 
-		$floatingInventoryQuantity = $cartItem->item->total_inventory - $cartItem->quantity;
-		if ($floatingInventoryQuantity < 0) {
-			$this->createFloatingInventory($cartItem, $cartItem->item, $floatingInventoryQuantity);
-		}
+        $floatingInventoryQuantity = $cartItem->item->total_inventory - $cartItem->quantity;
+        if ($floatingInventoryQuantity < 0) {
+            $this->createFloatingInventory($cartItem, $cartItem->item, $floatingInventoryQuantity);
+        }
 
-		$inventories = $this->getItemInventories($cartItem->item);
-		$this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
+        $inventories = $this->getItemInventories($cartItem->item);
+        $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
 
-		// Todo: handle promo items
+        // Todo: handle promo items
         // DB::transaction(function() use($cartItem) {
-			// create floating inventory
+            // create floating inventory
             // if($cartItem->quantity > $cartItem->item->total_inventory) {
             //     if($cartItem->item->is_promo) {
             //         foreach($cartItem->item->promoItems as $promoItem) {
@@ -145,18 +146,18 @@ trait CheckoutTrait
             //             $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
             //         }
             //     } else {
-			// 		Log::warning("message");
+            // 		Log::warning("message");
                     // $inventories = $this->getItemInventories($cartItem->item);
                     // $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-            //     }    
+            //     }
             // }
         // });
     }
 
     private function createFloatingInventory(CartItem $cartItem, Item $item, $floatingInventoryQuantity)
     {
-		$floatingInventoryQuantity = abs($floatingInventoryQuantity); // convert negative to positive
-		// Todo: Why firstOrNew?
+        $floatingInventoryQuantity = abs($floatingInventoryQuantity); // convert negative to positive
+        // Todo: Why firstOrNew?
         $floatingInventory = FloatingInventory::firstOrNew([
             'cart_id' => $cartItem->cart_id,
             'cart_item_id' => $cartItem->id,
@@ -172,7 +173,7 @@ trait CheckoutTrait
 
     private function createInventory(Item $item, FloatingInventory $floatingInventory, CartItem $cartItem)
     {
-		// Todo: Why firstOrNew?
+        // Todo: Why firstOrNew?
         $inventory = Inventory::firstOrNew([
             'item_id' => $item->id,
             'floating_inventory_id' => $floatingInventory->id,
