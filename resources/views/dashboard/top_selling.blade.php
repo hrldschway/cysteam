@@ -28,7 +28,9 @@
                     <!--begin::Title-->
                     <div>
                         <span class="font-size-h6 text-dark-75 primary font-weight-bolder">{{ $topSellingItem->item->name }}</span>
-                        <div class="font-size-sm text-muted font-weight-bold mt-1">{{ $topSellingItem->item->brand->name }}</div>
+                        @if ($topSellingItem->item->brand)
+                            <div class="font-size-sm text-muted font-weight-bold mt-1">{{ $topSellingItem->item->brand->name }}</div>
+                        @endif
                     </div>
                     <!--end::Title-->
                 </div>
