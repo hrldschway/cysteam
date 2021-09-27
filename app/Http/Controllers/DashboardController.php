@@ -50,7 +50,6 @@ class DashboardController extends Controller
         $this->redirectToLandingPage();
 
         $receipts = Receipt::where('is_first_receipt', true);
-        $items = Item::withCount('cartItems');
         $users = User::withCount('sales');
         $expenses = Expense::query();
         $refunds = Refund::query();
@@ -58,10 +57,6 @@ class DashboardController extends Controller
         if(isValidDate($request->start) && isValidDate($request->end)) {
             $receipts->whereDate('created_at', '>=', $request->start)
                 ->whereDate('created_at', '<=', $request->end);
-            $items->whereHas('cartItems', function($query) use($request) {
-                    $query->whereDate('created_at', '>=', $request->start)
-                        ->whereDate('created_at', '<=', $request->end);
-                });
             $users->whereHas('sales', function($query) use ($request) {
                     $query->whereDate('created_at', '>=', $request->start)
                         ->whereDate('created_at', '<=', $request->end);
@@ -75,9 +70,6 @@ class DashboardController extends Controller
                 ->whereDate('created_at', '<=' , request()->end);
         } else {
             $receipts->whereDate('created_at', Carbon::now());
-            $items->whereHas('cartItems', function($query) {
-                $query->whereDate('created_at', Carbon::now());
-            });
             $users->whereHas('sales', function($query) {
                 $query->whereDate('created_at', Carbon::now());
             });
@@ -85,8 +77,19 @@ class DashboardController extends Controller
             $refunds->whereDate('created_at', Carbon::now());
         }
 
+        $items = ReceiptItem::with('item')
+            ->select('item_id as item_id')
+            ->selectRaw("sum(total_amount) as total_amount")
+            ->whereHas('item', function($query) use($request) {
+                $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
+            })->groupBy('item_id');
+
+        $items = filterByDate($items, 'receipt_date');
+
+        $topSellingItems = $items->groupBy('item_id')
+            ->orderByDesc('total_amount')->take(5)->get();
+
         $receipts = $receipts->where('is_first_receipt', true)->get();
-        $topSellingItems = $items->orderByDesc('cart_items_count')->take(5)->get();
         $expenses = $expenses->sum('amount');
         $refunds = $refunds->sum('amount');
         $lots = Lot::where('expiration_date', '>=', Carbon::now())
