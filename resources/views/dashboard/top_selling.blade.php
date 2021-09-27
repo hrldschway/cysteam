@@ -20,15 +20,15 @@
                     <!--begin::Symbol-->
                     <div class="symbol symbol-50 mr-3 symbol-light-success">
                         <div class="symbol-label">
-                            {{ strToUpper(substr($topSellingItem->name, 0, 3)) }}
+                            {{ strToUpper(substr($topSellingItem->item->name, 0, 3)) }}
                         </div>
                     </div>
                     <!--end::Symbol-->
 
                     <!--begin::Title-->
                     <div>
-                        <span class="font-size-h6 text-dark-75 primary font-weight-bolder">{{ $topSellingItem->name }}</span>
-                        <div class="font-size-sm text-muted font-weight-bold mt-1">{{ $topSellingItem->generic_name }}</div>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-bolder">{{ $topSellingItem->item->name }}</span>
+                        <div class="font-size-sm text-muted font-weight-bold mt-1">{{ $topSellingItem->item->brand->name }}</div>
                     </div>
                     <!--end::Title-->
                 </div>
@@ -36,7 +36,7 @@
 
                 <!--begin::Label-->
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-base">
-                    @money($topSellingItem->receiptItems->sum('gross_profit') ?? 0, 'PHP')
+                    @money($topSellingItem->total_amount ?? 0, 'PHP')
                 </div>
                 <!--end::Label-->
             </div>
