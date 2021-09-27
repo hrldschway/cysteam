@@ -380,6 +380,11 @@ class PermissionSeeder extends Seeder
             'claims_show',
             'claims_delete',
             'claims_access',
+            'bad_orders_create',
+            'bad_orders_edit',
+            'bad_orders_show',
+            'bad_orders_delete',
+            'bad_orders_access',
         ];
 
         foreach ($permissions as $permission)   {
@@ -720,6 +725,11 @@ class PermissionSeeder extends Seeder
             'claims_show',
             'claims_delete',
             'claims_access',
+            'bad_orders_create',
+            'bad_orders_edit',
+            'bad_orders_show',
+            'bad_orders_delete',
+            'bad_orders_access',
         ];
 
         foreach ($managerPermissions as $permission)   {
@@ -1014,6 +1024,11 @@ class PermissionSeeder extends Seeder
             'claims_show',
             'claims_delete',
             'claims_access',
+            'bad_orders_create',
+            'bad_orders_edit',
+            'bad_orders_show',
+            'bad_orders_delete',
+            'bad_orders_access',
         ];
 
         foreach ($adminPermissions as $permission)   {
@@ -1170,6 +1185,11 @@ class PermissionSeeder extends Seeder
             'claims_show',
             'claims_delete',
             'claims_access',
+            'bad_orders_create',
+            'bad_orders_edit',
+            'bad_orders_show',
+            'bad_orders_delete',
+            'bad_orders_access',
         ];
 
         foreach ($purchaserPermissions as $permission)   {
@@ -1342,6 +1362,11 @@ class PermissionSeeder extends Seeder
             'claims_show',
             'claims_delete',
             'claims_access',
+            'bad_orders_create',
+            'bad_orders_edit',
+            'bad_orders_show',
+            'bad_orders_delete',
+            'bad_orders_access',
         ];
 
         foreach ($cashierPermissions as $permission) {
