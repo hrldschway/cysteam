@@ -121,7 +121,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Salesman Sales
+                Sales by Salesperson
             </h3>
         </div>
     </div>
