@@ -20,13 +20,13 @@
             </div>
 
             <div class="card-body">
-                <form id="expense-distribution-form" method="POST" action="{{ route('expenseDistributions.store', $expense->id) }}">
+                <form class="form-app-create" id="expense-distribution-form" method="POST" action="{{ route('expenseDistributions.store', $expense->id) }}">
                     @csrf
                     @include('expense_distribution._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button id="create-expense-distribution" type="submit" class="btn btn-primary">
+                            <button id="create-expense-distribution" type="submit" class="btn btn-primary btn-app-create">
                                 Create
                             </button>
                         </div>
