@@ -74,6 +74,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\AppDiscountController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
@@ -1541,6 +1542,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('supplier-reports/customer-sales-report/export', [SupplierReportController::class, 'exportCustomerSalesReport'])->name('exportCustomerSalesReport');
         Route::get('supplier-reports/supplier-channel/export', [SupplierReportController::class, 'exportSupplierChannel'])->name('exportSupplierChannel');
         Route::get('supplier-reports/supplier-area/export', [SupplierReportController::class, 'exportSupplierArea'])->name('exportSupplierArea');
+    });
+
+    /**
+     * Routes for App Discount
+     *
+     * @return route
+     */
+    Route::name('appDiscounts.')->group(function () {
+        Route::get('app-discounts', [AppDiscountController::class, 'index'])->name('index');
+        Route::get('app-discounts/create', [AppDiscountController::class, 'create'])->name('create');
+        Route::get('app-discounts/edit/{appDiscount}', [AppDiscountController::class, 'edit'])->name('edit');
+        Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->name('show');
+
+        Route::post('app-discounts', [AppDiscountController::class, 'store'])->name('store');
+
+        Route::put('app-discounts/{appDiscount}', [AppDiscountController::class, 'update'])->name('update');
+
+        Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->name('destroy');
     });
 
     /**
