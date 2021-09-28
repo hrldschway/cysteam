@@ -485,7 +485,7 @@ class ReportController extends Controller
         $users = filterByDate($users, 'carts.created_at');
 
         $topSalespersons = $users->groupBy('users.id')
-            ->orderByDesc('carts_gross_profit')->take(5)->get();
+            ->orderByDesc('carts_total_sales')->take(5)->get();
         
         $users = $users->groupBy('users.id')->paginate();
 

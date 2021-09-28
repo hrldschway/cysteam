@@ -16,7 +16,7 @@
                     </td>
 
                     <td class="label label-light label-inline font-weight-bold text-dark-50 font-size-base border-top-0">
-                       <div> @money($topSalesperson->carts_gross_profit ?? 0, 'PHP')</div>
+                       <div> @money($topSalesperson->carts_total_sales ?? 0, 'PHP')</div>
                     </td>
                 </tr>
                 @endforeach
