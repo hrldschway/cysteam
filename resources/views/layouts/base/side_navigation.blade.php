@@ -725,16 +725,46 @@
                 </li>
                 {{-- User --}}
 
-                {{-- Company Details --}}
-                @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager())
-                    <li class="menu-item menu-item-submenu @route('companyDetails.*') menu-item-active @endroute"
-                        aria-haspopup="true" data-menu-toggle="hover">
-                        <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
-                            <span class="menu-text">Company Details</span>
-                        </a>
-                    </li>
-                @endif
-                {{-- Company Details --}}
+                {{-- Settings --}}
+                <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*']) menu-item-active menu-item-open @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="javascript:;" class="menu-link menu-toggle">
+                        <span class="menu-text">Settings</span>
+                        <i class="menu-arrow"></i>
+                    </a>
+
+                    <div class="menu-submenu ">
+                        <ul class="menu-subnav">
+                            <i class="menu-arrow"></i>
+                            {{-- App Discount --}}
+                            <li class="menu-item menu-item-submenu @route(['appDiscounts.*']) menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('appDiscounts.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">App Discount</span>
+                                </a>
+                            </li>
+                            {{-- App Discount --}}
+
+                            {{-- Company Details --}}
+                            @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager())
+                                <li class="menu-item menu-item-submenu @route('companyDetails.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                    <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
+                                        <i class="menu-bullet menu-bullet-line">
+                                            <span></span>
+                                        </i>
+                                        <span class="menu-text">Company Details</span>
+                                    </a>
+                                </li>
+                            @endif
+                            {{-- Company Details --}}
+                        </ul>
+                    </div>
+                </li>
+                {{-- Settings --}}
             </ul>
             <!--end::Menu Nav-->
         </div>
