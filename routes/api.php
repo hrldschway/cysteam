@@ -34,7 +34,6 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
 });
 
 Route::name('api.')->middleware('auth:api')->group(function () {
-
     /**
      * Routes for Truckings.
      *
@@ -82,6 +81,9 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 });
 
+
+// For firestore
+// Todo: add some security stuff here
 Route::name('api')->group(function () {
 	Route::name('carts.')->group(function () {
         Route::post('carts', [CartController::class, 'store']);

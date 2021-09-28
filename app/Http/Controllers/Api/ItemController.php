@@ -24,17 +24,6 @@ class ItemController extends Controller
 
     public function show(Item $item)
     {
-        $receiptItems = ReceiptItem::where('item_id', $item->id)
-            ->whereHas('receipt', function ($query) {
-                $query->where('is_first_receipt', true);
-            })->where('receipt_date', '>=', Carbon::today()->subDays(7))
-            ->where('receipt_date', '<=', Carbon::today())
-            ->get();
-        
-        return response()->json([
-            new ItemResource($item),
-            'average_cost' => $receiptItems->avg('cost'),
-            'gross_sales' => round($receiptItems->sum('total_amount'), 2)
-        ]);
+		return new ItemResource($item);
     }
 }

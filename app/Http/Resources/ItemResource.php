@@ -3,7 +3,7 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-
+use Illuminate\Support\Carbon;
 class ItemResource extends JsonResource
 {
     /**
@@ -14,28 +14,23 @@ class ItemResource extends JsonResource
      */
     public function toArray($request)
     {
+		$cartItems = $this->cartItems()->whereDate('receipt_date', Carbon::now()->subDays(7))->orderByDesc('id')->get();
+
         return [
             'id' => $this->id,
-            'brand_id' => $this->brand_id,
-            'section_id' => $this->section_id,
-            'category_id' => $this->category_id,
+            'brand' => $this->brand ? $this->brand->name : '',
+            'section' => $this->section ? $this->section->name : '',
+            'category' => $this->category ? $this->category->name : '',
             'name' => $this->name,
-            'item_code' => $this->item_code,
-            'box_code' => $this->box_code,
-            'package_code' => $this->package_code,
-            'generic_name' => $this->generic_name,
-            'effects' => $this->effects,
-            'price' => $this->price,
-            'costing_method' => $this->costing_method,
-            'is_prescribed' => $this->is_prescribed,
-            'reorder_point' => $this->reorder_point,
-            'unit_of_measurement' => $this->unit_of_measurement,
-            'duration_before_expiration' => $this->duration_before_expiration,
-            'item_type' => $this->item_type,
-            'is_display_pos' => $this->is_display_pos,
-            'is_promo' => $this->is_promo,
-            'is_available' => $this->is_available,
-            'description' => $this->description,
+            'item_code' => $this->item_code ?? '',
+            'box_code' => $this->box_code ?? '',
+            'package_code' => $this->package_code ?? '',
+            'price' => $this->price_with_tax ?? '',
+            'costing_method' => $this->costing_method ?? '',
+            'reorder_point' => $this->reorder_point ?? '',
+            'item_type' => $this->item_type ?? '',
+            'description' => $this->description ?? '',
+			'cartItems' => new CartItemCollection($cartItems)
         ];
     }
 }
