@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Http\Resources\MedicineResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class ItemResourceCollection extends ResourceCollection
