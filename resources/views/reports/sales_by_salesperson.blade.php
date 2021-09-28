@@ -153,7 +153,7 @@
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                         <thead>
                             <tr>
-                                <th>Salesman Name</th>
+                                <th>Salesperson</th>
                                 <th>Total Sales</th>
                                 <th>Cost Sales</th>
                                 <th>Gross Profit</th>
