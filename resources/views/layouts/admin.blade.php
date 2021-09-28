@@ -238,6 +238,11 @@
     <!-- Chartisan -->
     <script src="{{ asset('js/charts/chartisan_echarts.js') }}"></script>
     <!-- Your application script -->
+    <script>
+        $('.form-app-create').on('submit', function() {
+            $('.btn-app-create').attr('disabled', 'true');
+        })
+    </script>
 
     @yield('scripts')
     @yield('script1')
