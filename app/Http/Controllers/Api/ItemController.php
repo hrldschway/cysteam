@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Item;
-use App\Http\Resources\MedicineResourceCollection;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ItemResource;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
@@ -18,5 +18,10 @@ class ItemController extends Controller
     public function index(Request $request)
     {
         // return response()->json(new ItemResourceCollection(Item::searchItems($request->searchItem)->orderByDesc('created_at')->get()));
+    }
+
+    public function show(Item $item)
+    {
+        return new ItemResource($item);
     }
 }
