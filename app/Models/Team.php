@@ -17,4 +17,9 @@ class Team extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class);
+    }
 }
