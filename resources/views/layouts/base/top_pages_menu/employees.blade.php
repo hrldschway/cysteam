@@ -44,6 +44,13 @@
                 </a>
             </li>
         @endif
+
+        <li class="menu-item">
+            <a href="{{ route('teams.index') }}" class="menu-link">
+                <span class="menu-text">Team</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->
