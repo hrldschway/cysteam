@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use App\Models\Item;
 use Kreait\Firebase\Firestore;
 
 trait FirestoreTrait
@@ -31,5 +30,37 @@ trait FirestoreTrait
         ];
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
+    }
+
+    public function updateAppDiscountInFirestore($appDiscount)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($appDiscount->name));
+        $myAppDiscount = [
+            "id" => $appDiscount->id,
+            "query_name" => $queryName,
+            "name" => $appDiscount->name,
+            "discount" => $appDiscount->discount,
+            "is_percentage" => $appDiscount->is_percentage,
+            "type" => $appDiscount->type,
+        ];
+        
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($appDiscount->id)->set($myAppDiscount);
+    }
+
+    public function updateCustomerInFirestore($customer)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($customer->name));
+        $myCustomer = [
+            "id" => $customer->id,
+            "query_name" => $queryName,
+            "name" => $customer->personnel_name,
+            "contact_number" => $customer->contact_number,
+            "email" => $customer->email,
+            "credit_limit" => $customer->credit_limit,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
     }
 }
