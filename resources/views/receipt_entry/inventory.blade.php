@@ -51,7 +51,7 @@
         </div>
         <div class="ml-9 mt-3">
             <h5>
-                Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}
+                Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity')) }}
             </h5>
         </div>
         @if ($receiptEntryInventories->isNotEmpty())
@@ -84,7 +84,7 @@
                                                     @if ($inventory->lot_number)
                                                         {{ $inventory->lot_number }}
                                                     @else
-                                                        No lot attached
+                                                        N/A
                                                     @endif
                                                 </span>
                                             </div>
@@ -95,7 +95,7 @@
                                                     @if ($inventory->lot_expiration_date)
                                                         {{ date('F j, Y', strtotime($inventory->lot_expiration_date)) }}
                                                     @else
-                                                        No lot attached
+                                                        N/A
                                                     @endif
                                                 </span>
                                             </div>
@@ -118,7 +118,7 @@
         @if ($freeReceiptEntryInventories->isNotEmpty())
         <hr><div class="ml-9 mt-2">
                 <h5>
-                    Free
+                    Quantity w/o Cost
                 </h5>
             </div>
             <div class="card-body">
@@ -150,7 +150,7 @@
                                                     @if ($freeInventory->lot_number)
                                                         {{ $freeInventory->lot_number }}
                                                     @else
-                                                        No lot attached
+                                                        N/A
                                                     @endif
                                                 </span>
                                             </div>
@@ -161,7 +161,7 @@
                                                     @if ($freeInventory->lot_expiration_date)
                                                         {{ date('F j, Y', strtotime($freeInventory->lot_expiration_date)) }}
                                                     @else
-                                                        No lot attached
+                                                        N/A
                                                     @endif
                                                 </span>
                                             </div>
@@ -181,7 +181,7 @@
             </div>
         @endif
 
-        @if ($receiptEntry->received_quantity == $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity'))
+        @if ($receiptEntry->received_quantity == $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity'))
             <a href="{{ route('receiptEntries.receiptEntryInventoryStore', $receiptEntry->id) }}" class="btn btn-primary m-5" data-toggle="tooltip" title="Save to Inventory"> 
                 Save to Inventory
             </a>  
