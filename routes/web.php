@@ -1573,12 +1573,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('teams/create', [TeamController::class, 'create'])->name('create');
         Route::get('teams/edit/{team}', [TeamController::class, 'edit'])->name('edit');
         Route::get('teams/{team}', [TeamController::class, 'show'])->name('show');
+        Route::get('teams/{team}/users/attach', [TeamController::class, 'attachUserForm'])->name('attachUserForm');
 
         Route::post('teams', [TeamController::class, 'store'])->name('store');
+        Route::post('teams/{team}/user', [TeamController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::put('teams/{team}', [TeamController::class, 'update'])->name('update');
 
         Route::delete('teams/{team}', [TeamController::class, 'destroy'])->name('destroy');
+        Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->name('detachUser');
     });
 
     /**
