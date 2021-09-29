@@ -47,7 +47,7 @@
                 </div>
                 {{-- Outstanding Balance --}}
                 
-                <form method="POST" action="{{ route('payments.store', [$collection, $collectionTransaction]) }}">
+                <form class="form-app-create" method="POST" action="{{ route('payments.store', [$collection, $collectionTransaction]) }}">
                     @csrf
                     @include('payment._form')
 
@@ -57,7 +57,7 @@
                                 Create and redirect to Receipt
                             </button>
 
-                            <button name="redirectTo" value="soa" type="submit" class="btn btn-primary">
+                            <button name="redirectTo" value="soa" type="submit" class="btn btn-primary btn-app-create">
                                 Create
                             </button>
                         </div>
