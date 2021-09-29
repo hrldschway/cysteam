@@ -7,7 +7,6 @@ use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\CustomerResource;
 use App\Http\Resources\ItemResource;
-use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Models\Booking;
 use App\Models\BookingItem;
@@ -331,7 +330,7 @@ class BookingController extends Controller
 
         $items = $items->orderBy('items.name')->simplePaginate(5);
         return response()->json([
-            'results' => ItemResourceCollection::collection($items),
+            'results' => ItemResource::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }
