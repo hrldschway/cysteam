@@ -6,6 +6,7 @@ use App\Enums\CartPaymentType;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\StockAdjustmentTransaction;
 use App\Enums\UserRole;
+use App\Models\AppDiscount;
 use App\Models\Cart;
 use App\Models\Item;
 use App\Models\Label;
@@ -16,6 +17,7 @@ use App\Models\Debt;
 use App\Models\ExpenseDistribution;
 use App\Models\PurchaseRequestItem;
 use App\Models\Supplier;
+use App\Observers\AppDiscountObserver;
 use App\Observers\CartObserver;
 use App\Observers\ItemObserver;
 use App\Observers\CustomerObserver;
@@ -151,6 +153,7 @@ class AppServiceProvider extends ServiceProvider
         PurchaseRequestItem::observe(PurchaseRequestItemObserver::class);
         Supplier::observe(SupplierObserver::class);
         ExpenseDistribution::observe(ExpenseDistributionObserver::class);
-		Item::observe(ItemObserver::class);
+        Item::observe(ItemObserver::class);
+        AppDiscount::observe(AppDiscountObserver::class);
     }
 }
