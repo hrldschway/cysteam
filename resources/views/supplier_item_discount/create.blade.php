@@ -20,13 +20,13 @@
                 </div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ route('supplierItemDiscounts.store', [$supplier->id, $supplierItem->id]) }}">
+                    <form class="form-app-create" method="POST" action="{{ route('supplierItemDiscounts.store', [$supplier->id, $supplierItem->id]) }}">
                         @csrf
                         @include('supplier_item_discount._form')
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary btn-app-create">
                                     Create
                                 </button>
                             </div>
