@@ -2,13 +2,15 @@
 
 namespace App\Observers;
 
-use Illuminate\Database\Eloquent\Builder;
 use App\Models\Customer;
 use App\Models\Payable;
 use App\Models\Wallet;
+use App\Traits\FirestoreTrait;
 
 class CustomerObserver
 {
+    use FirestoreTrait;
+
     public function created(Customer $customer)
     {
         $payable = new Payable();
@@ -22,5 +24,16 @@ class CustomerObserver
         $wallet->partner_id = $customer->id;
         $wallet->partner_type = get_class($customer);
         $wallet->save();
+        
+        if (env('APP_ENABLED') == 1) {
+            $this->updateCustomerInFirestore($customer);
+        }
+    }
+
+    public function updated(Customer $customer)
+    {
+        if (env('APP_ENABLED') == 1) {
+            $this->updateCustomerInFirestore($customer);
+        }
     }
 }
