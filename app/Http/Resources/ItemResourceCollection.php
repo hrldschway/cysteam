@@ -15,5 +15,11 @@ class ItemResourceCollection extends ResourceCollection
     public function toArray($request)
     {
         return ItemResource::collection($this->collection);
+        // return [
+        //     "id" => $this->id,
+        //     "name" => $this->name,
+        //     "text" => $this->text,
+        //     "price" => $this->price,
+        // ];
     }
 }

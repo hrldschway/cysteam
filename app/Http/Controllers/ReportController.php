@@ -28,6 +28,7 @@ use App\Models\Label;
 use App\Models\ReceiptItem;
 use App\Models\Refund;
 use App\Models\Supplier;
+use App\Models\Team;
 use App\Models\Trucking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -472,6 +473,14 @@ class ReportController extends Controller
             ")->join('carts', 'users.id', '=', 'carts.salesman_id');
             
         $totalUsers = filterByDate($totalUsers, 'carts.created_at')->first();
+
+        $teams = Team::select('teams.id', 'teams.name')
+            ->selectRaw("sum(carts.total_sales) as carts_total_sales
+            ")->join('team_user', 'team_user.team_id', '=', 'teams.id')
+            ->join('users', 'users.id', '=' , 'team_user.user_id')
+            ->join('carts', 'carts.salesman_id', '=', 'users.id')->groupBy('teams.id');
+
+        dd($teams);
 
         $users = User::select('users.id', 'users.name')
             ->selectRaw("sum(carts.total_sales) as carts_total_sales,
