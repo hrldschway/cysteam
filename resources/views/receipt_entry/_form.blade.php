@@ -48,8 +48,8 @@
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
     <div class="col-md-6">
-        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" required>
-        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->sum('quantity')) }}</i>
+        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity">
+        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->where('purchase_price', '!=', 0)->sum('quantity')) }}</i>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -59,6 +59,22 @@
     </div>
 </div>
 {{-- Quantity --}}
+
+{{-- Free Quantity --}}
+<div class="form-group row">
+    <label for="free_quantity" class="col-md-4 col-form-label text-md-right">Quantity w/o Cost:</label>
+
+    <div class="col-md-6">
+        <input id="free_quantity" type="number" step=".001" min="0" class="form-control @error('free_quantity') is-invalid @enderror" name="free_quantity" placeholder="Free Quantity">
+
+        @error('free_quantity')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+{{-- Free Quantity --}}
 
 {{-- Warehouse --}}
 <div class="form-group row">
