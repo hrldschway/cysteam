@@ -2,9 +2,10 @@
 
 namespace App\Http\Resources;
 
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
-class ItemResourceCollection extends ResourceCollection
+class ItemResourceCollection extends JsonResource
 {
     /**
      * Transform the resource collection into an array.
@@ -14,6 +15,12 @@ class ItemResourceCollection extends ResourceCollection
      */
     public function toArray($request)
     {
-        return ItemResource::collection($this->collection);
+        // return ItemResource::collection($this->collection);
+        return [
+            "id" => $this->id,
+            "name" => $this->name,
+            "text" => $this->text,
+            "price" => $this->price,
+        ];
     }
 }
