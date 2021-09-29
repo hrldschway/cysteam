@@ -22,14 +22,14 @@
 
                 <div class="card-body">
                     <!--begin::Form-->
-                    <form method="POST" action="{{ route('purchaseOrders.store') }}">
+                    <form class="form-app-create" method="POST" action="{{ route('purchaseOrders.store') }}">
                         @csrf
 
                         @include('purchaseOrder._form')
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary btn-app-create">
                                     Create
                                 </button>
                             </div>

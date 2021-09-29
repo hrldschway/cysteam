@@ -20,13 +20,13 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('stockAdjustments.store') }}">
+                <form class="form-app-create" method="POST" action="{{ route('stockAdjustments.store') }}">
                     @csrf
                     @include('stock_adjustment._form')
 
                     <div class="form-group row mb-0">
                         <div class="col-md-7 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary btn-app-create">
                                 Save
                             </button>
                         </div>
