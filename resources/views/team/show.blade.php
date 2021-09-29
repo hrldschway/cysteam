@@ -61,6 +61,9 @@
     </div>
 </div>
 <!--end::Card-->
+<div class="col-12">
+    @livewire('team.users', ['teamId' => $team->id], key(now()))
+</div>
 @endsection
 
 @push('scripts')
