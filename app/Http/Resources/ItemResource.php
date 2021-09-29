@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
+
 class ItemResource extends JsonResource
 {
     /**
@@ -14,7 +15,7 @@ class ItemResource extends JsonResource
      */
     public function toArray($request)
     {
-		$cartItems = $this->cartItems()->whereDate('receipt_date', '>=', Carbon::today()->subDays(7))->orderByDesc('id')->get();
+        $cartItems = $this->cartItems()->whereDate('receipt_date', '>=', Carbon::today()->subDays(7))->orderByDesc('id')->get();
 
         return [
             'id' => $this->id,
@@ -30,7 +31,7 @@ class ItemResource extends JsonResource
             'reorder_point' => $this->reorder_point ?? '',
             'item_type' => $this->item_type ?? '',
             'description' => $this->description ?? '',
-			'cartItems' => new CartItemCollection($cartItems)
+            'cartItems' => new CartItemCollection($cartItems)
         ];
     }
 }

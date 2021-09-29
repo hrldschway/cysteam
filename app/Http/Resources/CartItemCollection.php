@@ -23,7 +23,7 @@ class CartItemCollection extends ResourceCollection
                 'quantity' => $collection->quantity,
                 'sales' => $collection->quantity * $collection->price,
                 'cost_of_sales' => $collection->cost_of_sales,
-				'receipt_date' => $collection->receipt_date
+                'receipt_date' => $collection->receipt_date
             ];
         }, $this->collection->all());
     }

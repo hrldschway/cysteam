@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Models\Item;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ItemResource;
-use App\Models\ReceiptItem;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
@@ -24,6 +22,6 @@ class ItemController extends Controller
 
     public function show(Item $item)
     {
-		return new ItemResource($item);
+        return new ItemResource($item);
     }
 }
