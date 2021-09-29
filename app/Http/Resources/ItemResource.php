@@ -14,7 +14,7 @@ class ItemResource extends JsonResource
      */
     public function toArray($request)
     {
-		$cartItems = $this->cartItems()->whereDate('receipt_date', Carbon::now()->subDays(7))->orderByDesc('id')->get();
+		$cartItems = $this->cartItems()->whereDate('receipt_date', '>=', Carbon::today()->subDays(7))->orderByDesc('id')->get();
 
         return [
             'id' => $this->id,
