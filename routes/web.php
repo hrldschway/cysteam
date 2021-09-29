@@ -104,6 +104,7 @@ use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
 use App\Http\Controllers\SupplierReportController;
+use App\Http\Controllers\TeamController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1560,6 +1561,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('app-discounts/{appDiscount}', [AppDiscountController::class, 'update'])->name('update');
 
         Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for App Discount
+     *
+     * @return route
+     */
+    Route::name('teams.')->group(function () {
+        Route::get('teams', [TeamController::class, 'index'])->name('index');
+        Route::get('teams/create', [TeamController::class, 'create'])->name('create');
+        Route::get('teams/edit/{team}', [TeamController::class, 'edit'])->name('edit');
+        Route::get('teams/{team}', [TeamController::class, 'show'])->name('show');
+
+        Route::post('teams', [TeamController::class, 'store'])->name('store');
+
+        Route::put('teams/{team}', [TeamController::class, 'update'])->name('update');
+
+        Route::delete('teams/{team}', [TeamController::class, 'destroy'])->name('destroy');
     });
 
     /**
