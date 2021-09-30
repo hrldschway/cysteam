@@ -399,12 +399,16 @@ class ReportController extends Controller
             $query->where('id', request()->id);
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
+        $totalRefunds = $refunds->sum('amount');
+
+        $numberOfRefunds = $refunds->count();
+
         $refunds->appends(['filter' => $request->filter,
                          'start' => $request->start,
                          'end' => $request->end,
                          'searchQuery' => $request->searchQuery]);
 
-        return $refunds->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('refunds')) : view('reports.refunds', compact('refunds', 'filter'));
+        return $refunds->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('refunds')) : view('reports.refunds', compact('refunds', 'filter', 'totalRefunds', 'numberOfRefunds'));
     }
 
     public function refundShow(Refund $refund)
@@ -433,11 +437,13 @@ class ReportController extends Controller
             })->orWhereHas('customer', function ($query) use ($request) {
                 $query->searchCustomers($request->searchQuery);
             });
-        })->
-        
-        when($request->id, function ($query) {
+        })->when($request->id, function ($query) {
             $query->where('id', request()->id);
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+
+        $totalBadOrders = $badOrders->sum('total_amount');
+
+        $numberOfBadOrders = $badOrders->count();
 
         $badOrders->appends([
                 'filter' => $request->filter,
@@ -445,7 +451,7 @@ class ReportController extends Controller
                 'end' => $request->end,
                 'searchQuery' => $request->searchQuery]);
 
-        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter'));
+        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter', 'totalBadOrders', 'numberOfBadOrders'));
     }
 
     public function badOrderShow(BadOrder $badOrder)
