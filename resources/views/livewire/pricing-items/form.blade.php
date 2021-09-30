@@ -127,7 +127,6 @@
                 placeholder: 'Select an item.',
                 width: "100%",
                 allowClear: true,
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('pricingItems.items', $pricing->id) }}",
                     data: function(params) {

@@ -88,7 +88,6 @@
             $('#items').select2({
                 placeholder: 'Select an item.',
                 width: '100%',
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('items.related', ['item', $item->id]) }}",
                     data: function (params) {
