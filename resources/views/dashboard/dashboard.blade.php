@@ -25,6 +25,26 @@
                     <span class="font-weight-bolder text-dark">Gross Sales Graph</span>
                     <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                 </h3>
+                <div class="dropdown dropdown-inline">
+                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                        <i class="ki ki-bold-more-ver"></i>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                        <ul class="navi navi-hover">
+                            <li class="navi-item">
+                                <a href="{{ route('dashboard.cartItems', [
+                                    'filter' => request()->filter,
+                                    'start' => request()->start,
+                                    'end' => request()->end
+                                    ]) }}" class="navi-link">
+                                    <span class="navi-icon"><i class="la la-eye"></i></span>
+                                    <span class="navi-text">View Cart Items</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
             <!--end::Header-->
             <!--begin::Body-->
