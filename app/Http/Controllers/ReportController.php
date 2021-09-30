@@ -28,6 +28,7 @@ use App\Models\Label;
 use App\Models\ReceiptItem;
 use App\Models\Refund;
 use App\Models\Supplier;
+use App\Models\Team;
 use App\Models\Trucking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -473,6 +474,17 @@ class ReportController extends Controller
             
         $totalUsers = filterByDate($totalUsers, 'carts.created_at')->first();
 
+        $teams = Team::select('teams.id', 'teams.name')
+            ->selectRaw("sum(carts.total_sales) as carts_total_sales
+            ")->join('team_user', 'team_user.team_id', '=', 'teams.id')
+            ->join('users', 'users.id', '=' , 'team_user.user_id')
+            ->join('carts', 'carts.salesman_id', '=', 'users.id')
+            ->groupBy('teams.id', 'teams.name');
+
+        $teams = filterByDate($teams, 'carts.created_at');
+
+        $teams = $teams->groupBy('teams.id')->paginate();
+
         $users = User::select('users.id', 'users.name')
             ->selectRaw("sum(carts.total_sales) as carts_total_sales,
                 sum(carts.vatable_sales) as carts_vatable_sales,
@@ -483,6 +495,7 @@ class ReportController extends Controller
             ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%')->groupBy('users.id', 'users.name');
 
         $users = filterByDate($users, 'carts.created_at');
+        // dd($users);
 
         $topSalespersons = $users->groupBy('users.id')
             ->orderByDesc('carts_total_sales')->take(5)->get();
@@ -494,7 +507,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons'));
+        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons', 'teams'));
     }
 
     public function salesBySalespersonDetails(Request $request, User $user)
