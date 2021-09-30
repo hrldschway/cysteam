@@ -478,7 +478,12 @@ class ReportController extends Controller
             ->selectRaw("sum(carts.total_sales) as carts_total_sales
             ")->join('team_user', 'team_user.team_id', '=', 'teams.id')
             ->join('users', 'users.id', '=' , 'team_user.user_id')
-            ->join('carts', 'carts.salesman_id', '=', 'users.id')->groupBy('teams.id');
+            ->join('carts', 'carts.salesman_id', '=', 'users.id')
+            // ->whereDate('carts.created_at', '>=', request()->start)
+            // ->whereDate('carts.created_at', '<=', request()->end)
+            ->groupBy('teams.id', 'teams.name')->get();
+
+        // $teams = filterByDate($teams, 'carts.created_at');
 
         dd($teams);
 
