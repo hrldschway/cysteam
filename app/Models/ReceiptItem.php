@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use Carbon\Carbon;
 
 class ReceiptItem extends Model
 {
@@ -97,5 +98,21 @@ class ReceiptItem extends Model
     public function bookingItem()
     {
         return $this->belongsTo(BookingItem::class);
+    }
+
+    public function scopeFilterByDate($query, $filter = null)
+    {
+        switch($filter) {
+            case "today":
+                $query->whereDate('created_at', Carbon::now());
+                break;
+            case "range":
+                $query->whereDate('created_at', '>=' , request()->start)
+                      ->whereDate('created_at', '<=' , request()->end);
+                break;
+            default:
+                $query->whereDate('created_at', Carbon::now());
+                break;
+        }
     }
 }

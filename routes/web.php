@@ -139,6 +139,7 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('cart-items', [DashboardController::class, 'cartItems'])->name('dashboard.cartItems');
 
     /**
      * Routes for Brand model.
