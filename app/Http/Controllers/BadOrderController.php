@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\WalletTransactionType;
 use App\Http\Requests\BadOrderRequest;
 use App\Http\Resources\CategoryResource;
-use App\Http\Resources\ItemResource;
+use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Models\BadOrder;
 use App\Models\BadOrderItem;
@@ -190,7 +190,7 @@ class BadOrderController extends Controller
 
         $items = $items->orderBy('name')->simplePaginate(5);
         return response()->json([
-            'results' => ItemResource::collection($items),
+            'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }

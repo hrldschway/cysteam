@@ -6,7 +6,6 @@ use App\Enums\BookingModule;
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\CustomerResource;
-use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Models\Booking;

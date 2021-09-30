@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CollectionTransactionType;
 use App\Enums\DocumentType;
 use App\Http\Requests\AdjustmentRequestRequest;
-use App\Http\Resources\ItemResource;
+use App\Http\Resources\ItemResourceCollection;
 use App\Models\Item;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
@@ -131,7 +131,7 @@ class AdjustmentRequestController extends Controller
             ->simplePaginate(5);
 
         return response()->json([
-            'results' => ItemResource::collection($items),
+            'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }

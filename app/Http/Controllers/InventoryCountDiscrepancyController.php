@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\GeneralInventoryType;
 use App\Models\Item;
 use App\Models\InventoryCountDiscrepancy;
-use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemResourceCollection;
 use App\Traits\GeneralInventorable;
 use Carbon\Carbon;
