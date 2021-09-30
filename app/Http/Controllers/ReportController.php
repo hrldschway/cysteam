@@ -479,13 +479,11 @@ class ReportController extends Controller
             ")->join('team_user', 'team_user.team_id', '=', 'teams.id')
             ->join('users', 'users.id', '=' , 'team_user.user_id')
             ->join('carts', 'carts.salesman_id', '=', 'users.id')
-            // ->whereDate('carts.created_at', '>=', request()->start)
-            // ->whereDate('carts.created_at', '<=', request()->end)
-            ->groupBy('teams.id', 'teams.name')->get();
+            ->groupBy('teams.id', 'teams.name');
 
-        // $teams = filterByDate($teams, 'carts.created_at');
+        $teams = filterByDate($teams, 'carts.created_at');
 
-        dd($teams);
+        $teams = $teams->groupBy('teams.id')->paginate();
 
         $users = User::select('users.id', 'users.name')
             ->selectRaw("sum(carts.total_sales) as carts_total_sales,
@@ -497,6 +495,7 @@ class ReportController extends Controller
             ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%')->groupBy('users.id', 'users.name');
 
         $users = filterByDate($users, 'carts.created_at');
+        // dd($users);
 
         $topSalespersons = $users->groupBy('users.id')
             ->orderByDesc('carts_total_sales')->take(5)->get();

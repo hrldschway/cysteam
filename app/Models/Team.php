@@ -25,7 +25,7 @@ class Team extends Model
     }
 
     /**
-     * Local scope for filtering users by date.
+     * Local scope for filtering teams by date.
      *
      * @param object $query
      * @param string $filter
