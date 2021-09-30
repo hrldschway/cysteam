@@ -507,7 +507,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons'));
+        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons', 'teams'));
     }
 
     public function salesBySalespersonDetails(Request $request, User $user)
