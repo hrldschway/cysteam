@@ -23,7 +23,7 @@
                                       <option value=""></option>
                                       @foreach ($items as $item)
                                           <option value="{{ $item->id }}">
-                                              {{ ucwords($item->name) }}
+                                              {{ ucwords($item->name) }} {{ $item->brand ? '(' . $item->brand->name . ')' : '' }}
                                           </option>
                                       @endforeach
                                   </select>

@@ -74,6 +74,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\AppDiscountController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
@@ -102,6 +103,8 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
+use App\Http\Controllers\SupplierReportController;
+use App\Http\Controllers\TeamController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -136,6 +139,7 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('cart-items', [DashboardController::class, 'cartItems'])->name('dashboard.cartItems');
 
     /**
      * Routes for Brand model.
@@ -319,6 +323,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('truckings/{trucking}/trucking-report', [TruckingController::class, 'truckingReport'])->name('truckingReport');
         Route::get('truckings/{trucking}/trucking-items/ending-inventory/ending-inventory-report', [TruckingController::class, 'endingInventoryReport'])->name('endingInventoryReport');
         Route::get('truckings/{trucking}/employee/attach', [TruckingController::class, 'attachEmployeeForm'])->name('attachEmployeeForm');
+        Route::get('truckings/{trucking}/trucking-items/export', [TruckingController::class, 'export'])->name('export');
 
         Route::post('truckings', [TruckingController::class, 'store'])->name('store');
         Route::post('truckings/{trucking}/batch-delivery', [TruckingController::class, 'attachBatchDeliveryStore'])->name('attachBatchDeliveryStore');
@@ -503,6 +508,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
+
+        Route::get('suppliers/{supplier}/users/attach', [SupplierController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('suppliers/{supplier}/users/detach', [SupplierController::class, 'detachUser'])->name('detachUser');
+        Route::put('suppliers/{supplier}/users', [SupplierController::class, 'attachUserStore'])->name('attachUserStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');
 
@@ -1183,6 +1192,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'update'])->name('update');
 
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'destroy'])->name('destroy');
+
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/create-inventory', [InventoryWithdrawalController::class, 'createInventory'])->name('createInventory');
+        Route::post('inventory-withdrawals/{inventoryWithdrawal}/save-to-inventory', [InventoryWithdrawalController::class, 'storeInventory'])->name('storeInventory');
     });
 
     /**
@@ -1518,6 +1530,59 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->name('update');
 
         Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for claim type
+     *
+     * @return route
+     */
+    Route::name('supplierReports.')->group(function () {
+        Route::get('supplier-reports', [SupplierReportController::class, 'index'])->name('index');
+        Route::get('supplier-reports/export', [SupplierReportController::class, 'export'])->name('export');
+        Route::get('supplier-reports/{item}/sales-by-item-details', [SupplierReportController::class, 'salesByItemDetails'])->name('salesByItemDetails');
+        Route::get('supplier-reports/customer-sales-report/export', [SupplierReportController::class, 'exportCustomerSalesReport'])->name('exportCustomerSalesReport');
+        Route::get('supplier-reports/supplier-channel/export', [SupplierReportController::class, 'exportSupplierChannel'])->name('exportSupplierChannel');
+        Route::get('supplier-reports/supplier-area/export', [SupplierReportController::class, 'exportSupplierArea'])->name('exportSupplierArea');
+    });
+
+    /**
+     * Routes for App Discount
+     *
+     * @return route
+     */
+    Route::name('appDiscounts.')->group(function () {
+        Route::get('app-discounts', [AppDiscountController::class, 'index'])->name('index');
+        Route::get('app-discounts/create', [AppDiscountController::class, 'create'])->name('create');
+        Route::get('app-discounts/edit/{appDiscount}', [AppDiscountController::class, 'edit'])->name('edit');
+        Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->name('show');
+
+        Route::post('app-discounts', [AppDiscountController::class, 'store'])->name('store');
+
+        Route::put('app-discounts/{appDiscount}', [AppDiscountController::class, 'update'])->name('update');
+
+        Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for App Discount
+     *
+     * @return route
+     */
+    Route::name('teams.')->group(function () {
+        Route::get('teams', [TeamController::class, 'index'])->name('index');
+        Route::get('teams/create', [TeamController::class, 'create'])->name('create');
+        Route::get('teams/edit/{team}', [TeamController::class, 'edit'])->name('edit');
+        Route::get('teams/{team}', [TeamController::class, 'show'])->name('show');
+        Route::get('teams/{team}/users/attach', [TeamController::class, 'attachUserForm'])->name('attachUserForm');
+
+        Route::post('teams', [TeamController::class, 'store'])->name('store');
+        Route::post('teams/{team}/user', [TeamController::class, 'attachUserStore'])->name('attachUserStore');
+
+        Route::put('teams/{team}', [TeamController::class, 'update'])->name('update');
+
+        Route::delete('teams/{team}', [TeamController::class, 'destroy'])->name('destroy');
+        Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->name('detachUser');
     });
 
     /**

@@ -61,15 +61,14 @@ class FirebaseItemJob extends Command
                 $category_id = $item->category->id;
                 $category_name = $item->category->name;
             }
-
+			$queryName = strtolower(trim($item->name));
             $myItem = [
                 "id" => $item->id,
+                "query_name" => $queryName,
                 "name" => $item->name,
                 "item_code" => $item->item_code,
                 "price" => $item->price,
                 "price_with_tax" => $item->price_with_tax,
-                "quantity" => 0,
-                "updated_at" => date($item->updated_at),
                 "category_id"=> $category_id,
                 "category_name"=> $category_name
             ];

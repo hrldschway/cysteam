@@ -18,6 +18,7 @@ class PurchaseRequestRequest extends FormRequest
         return [
             'name' => ['bail', 'required'],
             'description' => ['bail', 'nullable'],
+            'supplier_id' => ['bail', 'nullable', 'exists:suppliers,id']
         ];
     }
 

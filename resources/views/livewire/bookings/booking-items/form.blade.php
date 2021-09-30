@@ -393,7 +393,6 @@
             $('#item').select2({
                 placeholder: 'Select an item.',
                 width: "100%",
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.items', [$booking->id]) }}",
                     data: function (params) {

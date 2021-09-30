@@ -40,7 +40,8 @@ class SalesChart extends BaseChart
         }
 
         $labels = [];
-        $data = [];
+        $data1 = [];
+        $data2 = [];
 
         if($request->start == $request->end) {
             $receipts = filterByDate($receipts);
@@ -54,7 +55,7 @@ class SalesChart extends BaseChart
                     '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
                     '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'];
 
-            $data = [
+            $data1 = [
                 isset($receipts['00']) ? $receipts['00']->sum('total_sales') : 0,
                 isset($receipts['01']) ? $receipts['01']->sum('total_sales') : 0,
                 isset($receipts['02']) ? $receipts['02']->sum('total_sales') : 0,
@@ -80,10 +81,38 @@ class SalesChart extends BaseChart
                 isset($receipts['22']) ? $receipts['22']->sum('total_sales') : 0,
                 isset($receipts['23']) ? $receipts['23']->sum('total_sales') : 0,
             ];
+
+            $data2 = [
+                isset($receipts['00']) ? $receipts['00']->sum('cost_of_sales') : 0,
+                isset($receipts['01']) ? $receipts['01']->sum('cost_of_sales') : 0,
+                isset($receipts['02']) ? $receipts['02']->sum('cost_of_sales') : 0,
+                isset($receipts['03']) ? $receipts['03']->sum('cost_of_sales') : 0,
+                isset($receipts['04']) ? $receipts['04']->sum('cost_of_sales') : 0,
+                isset($receipts['05']) ? $receipts['05']->sum('cost_of_sales') : 0,
+                isset($receipts['06']) ? $receipts['06']->sum('cost_of_sales') : 0,
+                isset($receipts['07']) ? $receipts['07']->sum('cost_of_sales') : 0,
+                isset($receipts['08']) ? $receipts['08']->sum('cost_of_sales') : 0,
+                isset($receipts['09']) ? $receipts['09']->sum('cost_of_sales') : 0,
+                isset($receipts['10']) ? $receipts['10']->sum('cost_of_sales') : 0,
+                isset($receipts['11']) ? $receipts['11']->sum('cost_of_sales') : 0,
+                isset($receipts['12']) ? $receipts['12']->sum('cost_of_sales') : 0,
+                isset($receipts['13']) ? $receipts['13']->sum('cost_of_sales') : 0,
+                isset($receipts['14']) ? $receipts['14']->sum('cost_of_sales') : 0,
+                isset($receipts['15']) ? $receipts['15']->sum('cost_of_sales') : 0,
+                isset($receipts['16']) ? $receipts['16']->sum('cost_of_sales') : 0,
+                isset($receipts['17']) ? $receipts['17']->sum('cost_of_sales') : 0,
+                isset($receipts['18']) ? $receipts['18']->sum('cost_of_sales') : 0,
+                isset($receipts['19']) ? $receipts['19']->sum('cost_of_sales') : 0,
+                isset($receipts['20']) ? $receipts['20']->sum('cost_of_sales') : 0,
+                isset($receipts['21']) ? $receipts['21']->sum('cost_of_sales') : 0,
+                isset($receipts['22']) ? $receipts['22']->sum('cost_of_sales') : 0,
+                isset($receipts['23']) ? $receipts['23']->sum('cost_of_sales') : 0,
+            ];
             
             return Chartisan::build()
                 ->labels($labels)
-                ->dataset('Gross Sales', $data);
+                ->dataset('Gross Sales', $data1)
+                ->dataset('Cost of Sales', $data2);
         }
 
         $receipts = filterByDate($receipts)->get()->groupBy(function($date) {
@@ -97,14 +126,17 @@ class SalesChart extends BaseChart
 
         foreach ($labels as $label) {
             if (isset($receipts[$label]) && $receipts[$label]) {
-                $data[] = money($receipts[$label]->sum('total_sales') ?? 0, 'PHP');
+                $data1[] = money($receipts[$label]->sum('total_sales') ?? 0, 'PHP');
+                $data2[] = money($receipts[$label]->sum('cost_of_sales') ?? 0, 'PHP');
             } else {
-                $data[] = money(0, 'PHP');
+                $data1[] = money(0, 'PHP');
+                $data2[] = money(0, 'PHP');
             }
         }
           
         return Chartisan::build()
             ->labels($labels)
-            ->dataset('Gross Sales', $data);
+            ->dataset('Gross Sales', $data1)
+            ->dataset('Cost of Sales', $data2);
     }
 }

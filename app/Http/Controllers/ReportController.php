@@ -21,12 +21,14 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\ExpenseDistribution;
 use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
 use App\Models\ReceiptItem;
 use App\Models\Refund;
 use App\Models\Supplier;
+use App\Models\Team;
 use App\Models\Trucking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -373,33 +375,41 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $expenses = Expense::where('expense_category', 'LIKE', '%' . $request->searchQuery . '%')
-            ->select('expense_category')->selectRaw('SUM(amount) as amount')
+        $expenses = Expense::where('employee_id', 'LIKE', '%' . $request->searchQuery . '%')
+            ->select('employee_id')->selectRaw('SUM(amount) as amount')
             ->filterByDate($filter)
-            ->groupBy('expense_category')->paginate(15);
+            ->groupBy('employee_id')->paginate(10);
 
         $totalExpenses = $expenses->sum('amount');
 
-        $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
-        
+        $expenseDistributions = ExpenseDistribution::select('account_title_id')
+            ->selectRaw('SUM(amount) as amount')
+            ->filterByDate($filter)
+            ->groupBy('account_title_id')->get();
 
-        return $expenses->isEmpty() ? view('reports.empty_blades.empty_expenses', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses'));
+        $expenses->appends(['filter' => $request->filter, 'searchQuery' => $request->searchQuery]);
+
+        return $expenses->isEmpty() ? view('reports.empty_blades.empty_expenses', compact('expenses')) : view('reports.expenses', compact('totalExpenses', 'filter', 'expenses', 'expenseDistributions'));
     }
 
     public function refunds(Request $request)
     {
         $filter = $request->filter;
 
-        $refunds = Refund::when($request->id, function ($query) {
+        $refunds = Refund::when($request->id, function ($query) { 
             $query->where('id', request()->id);
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+
+        $totalRefunds = $refunds->sum('amount');
+
+        $numberOfRefunds = $refunds->count();
 
         $refunds->appends(['filter' => $request->filter,
                          'start' => $request->start,
                          'end' => $request->end,
                          'searchQuery' => $request->searchQuery]);
 
-        return $refunds->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('refunds')) : view('reports.refunds', compact('refunds', 'filter'));
+        return $refunds->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('refunds')) : view('reports.refunds', compact('refunds', 'filter', 'totalRefunds', 'numberOfRefunds'));
     }
 
     public function refundShow(Refund $refund)
@@ -428,11 +438,13 @@ class ReportController extends Controller
             })->orWhereHas('customer', function ($query) use ($request) {
                 $query->searchCustomers($request->searchQuery);
             });
-        })->
-        
-        when($request->id, function ($query) {
+        })->when($request->id, function ($query) {
             $query->where('id', request()->id);
         })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+
+        $totalBadOrders = $badOrders->sum('total_amount');
+
+        $numberOfBadOrders = $badOrders->count();
 
         $badOrders->appends([
                 'filter' => $request->filter,
@@ -440,7 +452,7 @@ class ReportController extends Controller
                 'end' => $request->end,
                 'searchQuery' => $request->searchQuery]);
 
-        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter'));
+        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter', 'totalBadOrders', 'numberOfBadOrders'));
     }
 
     public function badOrderShow(BadOrder $badOrder)
@@ -468,6 +480,17 @@ class ReportController extends Controller
             
         $totalUsers = filterByDate($totalUsers, 'carts.created_at')->first();
 
+        $teams = Team::select('teams.id', 'teams.name')
+            ->selectRaw("sum(carts.total_sales) as carts_total_sales
+            ")->join('team_user', 'team_user.team_id', '=', 'teams.id')
+            ->join('users', 'users.id', '=' , 'team_user.user_id')
+            ->join('carts', 'carts.salesman_id', '=', 'users.id')
+            ->groupBy('teams.id', 'teams.name');
+
+        $teams = filterByDate($teams, 'carts.created_at');
+
+        $teams = $teams->groupBy('teams.id')->paginate();
+
         $users = User::select('users.id', 'users.name')
             ->selectRaw("sum(carts.total_sales) as carts_total_sales,
                 sum(carts.vatable_sales) as carts_vatable_sales,
@@ -478,9 +501,10 @@ class ReportController extends Controller
             ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%')->groupBy('users.id', 'users.name');
 
         $users = filterByDate($users, 'carts.created_at');
+        // dd($users);
 
         $topSalespersons = $users->groupBy('users.id')
-            ->orderByDesc('carts_gross_profit')->take(5)->get();
+            ->orderByDesc('carts_total_sales')->take(5)->get();
         
         $users = $users->groupBy('users.id')->paginate();
 
@@ -489,7 +513,7 @@ class ReportController extends Controller
             'end' => $request->end, 'searchQuery' => $request->searchQuery
         ]);
 
-        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons'));
+        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons', 'teams'));
     }
 
     public function salesBySalespersonDetails(Request $request, User $user)

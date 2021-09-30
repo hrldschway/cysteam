@@ -148,6 +148,21 @@
                                     </tr>
                                     {{-- State --}}
 
+                                    {{-- Supplier --}}
+                                    @if ($purchaseRequest->supplier)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Supplier</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('suppliers.show', $purchaseRequest->supplier->id) }}">
+                                                    {{ $purchaseRequest->supplier->name }}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endif
+                                    {{-- Supplier --}}
+
                                     @if ($purchaseRequest->purchasePlannings->isNotEmpty())
                                         @php
                                             $purchasePlanning = $purchaseRequest->purchasePlannings()->first();

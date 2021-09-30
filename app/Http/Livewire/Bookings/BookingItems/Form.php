@@ -339,7 +339,7 @@ class Form extends Component
                     $currentSize = $truckingItem->sizes()->where('sizes.id', $size->id)->first();
                     $this->selectedSizes[$size->id] = [
                         'id' => $size->id,
-                        'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                        'total' => round($currentSize ? object_get($currentSize->pivot, 'total', 0) : 0, 3),
                     ];
                 }
                 $this->truckingItemQuantity = $truckingItem->quantity;
@@ -349,7 +349,7 @@ class Form extends Component
                     $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
                     $this->selectedSizes[$size->id] = [
                         'id' => $size->id,
-                        'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                        'total' => round($currentSize ? object_get($currentSize->pivot, 'total', 0) : 0, 3),
                     ];
                 }
             }

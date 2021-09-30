@@ -46,8 +46,9 @@ class PurchaseRequestController extends Controller
     public function create()
     {
         $purchasePlannings = PurchasePlanning::where('to_at', '>=', Carbon::today())->get();
+        $suppliers = Supplier::where('is_principal', true)->get();
 
-        return view('purchase_requests.create', compact('purchasePlannings'));
+        return view('purchase_requests.create', compact('purchasePlannings', 'suppliers'));
     }
 
     public function createFromRange($dateRange = null)

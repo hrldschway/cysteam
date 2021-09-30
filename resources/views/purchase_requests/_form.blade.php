@@ -14,6 +14,40 @@
 </div>
 {{-- Name --}}
 
+
+{{-- Supplier --}}
+@route('purchaseRequests.create')
+    <div class="form-group row">
+        <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>
+
+        <div class="col-md-6">
+            <select name="supplier_id" class="form-control clearable-searchable-select @error('supplier_id') is-invalid @enderror" data-placeholder="Select supplier (OPTIONAL)">
+                <option value=""></option>
+                @foreach ($suppliers as $supplier)
+                    <option value="{{ $supplier->id }}"
+                        @if((isset($purchaseRequest) && $purchaseRequest->supplier_id == $supplier->id)
+                        || (request()->supplierId && request()->supplierId == $supplier->id))
+                        selected="selected"
+                        @endif>
+                        {{ ucwords($supplier->name) }}
+                    </option>
+                @endforeach
+            </select>
+
+            @error('supplier_id')
+                <span class="invalid-feedback d-block" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+
+        <a href="{{ route('suppliers.create', ['from' => url()->current()]) }}" class="btn-sm btn-light">
+            <i class="icon-xl la la-plus"></i>
+        </a>
+    </div>
+@endroute
+{{-- Supplier --}}
+
 {{-- Description --}}
 <div class="form-group row">
     <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>

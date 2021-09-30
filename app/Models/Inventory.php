@@ -20,6 +20,8 @@ class Inventory extends Model
         'quantity',
         'purchase_date',
         'state',
+        'source_type',
+        'source_id'
     ];
 
     protected $dates = [
@@ -157,5 +159,10 @@ class Inventory extends Model
     public function floatingInventory()
     {
         return $this->belongsTo(FloatingInventory::class);
+    }
+
+    public function source()
+    {
+        return $this->morphTo();
     }
 }

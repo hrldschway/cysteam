@@ -176,21 +176,21 @@
                       </div> --}}
                     {{-- Use Discount Rate --}}
                     @elseif ($from)
-                      <div class="form-group row">
-                          <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
-                          <div class="col-md-6">
-                              @if($supplierItem->item)
-                                  <a href="{{ route('items.show', $supplierItem->item->id) }}">
-                                      {{ object_get($supplierItem->item, 'name', null) }}
-                                  </a>
-                              @else
-                                  <span>{{ object_get($supplierItem->item, 'name', null) }}</span>
-                              @endif
-                          </div>
-                          <input type="hidden" id="item_id" value="{{ $supplierItem->item_id }}"/>
-                      </div>
+                        <div class="form-group row">
+                            <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
+                            <div class="col-md-6">
+                                @if($supplierItem->item)
+                                    <a href="{{ route('items.show', $supplierItem->item->id) }}">
+                                        {{ object_get($supplierItem->item, 'name', null) }}
+                                    </a>
+                                @else
+                                    <span>{{ object_get($supplierItem->item, 'name', null) }}</span>
+                                @endif
+                            </div>
+                            <input type="hidden" id="item_id" value="{{ $supplierItem->item_id }}"/>
+                        </div>
 
-                      {{-- Price --}}
+                        {{-- Price --}}
                         <div class="form-group row">
                             <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
                             <div class="col-md-6">
@@ -204,6 +204,10 @@
                                         placeholder="Enter price."
                                         wire:model.debounce.1500ms="price">
                                 </div>
+
+                                <small class="form-text text-muted d-block font-italic">
+                                    Input item price per unit.
+                                </small>
                                 @error('price')
                                     <span class="invalid-feedback ml-4" role="alert">
                                         <strong>{{ $message }}</strong>
