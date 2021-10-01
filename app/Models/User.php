@@ -598,4 +598,9 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Team::class);
     }
+
+    public function announcements()
+    {
+      return $this->hasMany(Announcement::class);
+    }
 }
