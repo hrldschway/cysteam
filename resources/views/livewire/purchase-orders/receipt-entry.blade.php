@@ -34,6 +34,7 @@
                                         <td style="width: 25%;">
                                             <span class="text-muted"> Purchase Order No.</span>
                                         </td>
+
                                         <td>
                                             <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}">
                                                 {{ $purchaseOrder->purchase_order_no }}
@@ -45,6 +46,7 @@
                                         <td style="width: 25%;">
                                             <span class="text-muted"> Name</span>
                                         </td>
+
                                         <td>
                                             {{ $purchaseOrder->name }}
                                         </td>
@@ -54,21 +56,43 @@
                                         <td style="width: 25%;">
                                             <span class="text-muted"> State</span>
                                         </td>
+
                                         <td>
                                             {{ $purchaseOrder->state }}
                                         </td>
                                     </tr>
 
                                     <tr>
-                                      <td style="width: 25%;">
-                                          <span class="text-muted"> Supplier</span>
-                                      </td>
-                                      <td>
-                                        <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
-                                          {{ $purchaseOrder->supplier->name }}
-                                        </a>
-                                      </td>
-                                  </tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Supplier</span>
+                                        </td>
+
+                                         <td>
+                                            <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
+                                            {{ $purchaseOrder->supplier->name }}
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Ordered Amount</span>
+                                        </td>
+
+                                         <td>
+                                            @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Cost Amount</span>
+                                        </td>
+
+                                         <td>
+                                            @money($purchaseOrder->receiptEntries->sum('total_cost') ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
 
                                     @if($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
                                         <tr>

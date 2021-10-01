@@ -15,7 +15,7 @@ class Index extends Component
 
     public $searchQuery;
 
-    public $selectedState;
+    public $selectedState = PurchaseRequestState::IN_PROGRESS;
 
     public $purchaseRequestStates;
 
@@ -36,6 +36,11 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['purchaseRequestId' => $purchaseRequestId]);
     }
 
+    public function updatedSelectedState()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
         $this->purchaseRequestStates = PurchaseRequestState::getValues();
@@ -43,8 +48,9 @@ class Index extends Component
 
     public function render()
     {
-        $purchaseRequests = PurchaseRequest::purchaseRequests($this->selectedState, $this->searchQuery)
-            ->orderByDesc('created_at')->orderBy('state')->paginate();
+        $purchaseRequests = PurchaseRequest::when($this->selectedState != 'All', function ($query) {
+                $query->where('state', $this->selectedState);
+            })->orderByDesc('created_at')->orderBy('state')->paginate();
 
         return view('livewire.purchase-requests.index', compact('purchaseRequests'));
     }

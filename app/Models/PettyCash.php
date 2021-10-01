@@ -17,32 +17,53 @@ class PettyCash extends Model
     ];
 
     protected $appends = [
-        'disbursement_amount',
+        'payable_disbursement_amount',
         'total_disbursement_amount',
-        'remaining_amount'
+        'remaining_amount',
+        'payable_transaction_balance'
     ];
 
-    public function getDisbursementAmountAttribute()
+    public function getPayableTransactionBalanceAttribute()
+    {
+        $balance = 0;
+        
+        if ($this->liquidations) {
+            $liquidations = $this->liquidations()->whereHas('payableTransaction', function ($query) {
+                $query->where('balance', '>', 0);
+            })->get();
+
+            foreach ($liquidations as $liquidation) {
+                $balance += $liquidation->payableTransaction->balance;
+            }
+        }
+
+        return $balance;
+    }
+
+    public function getPayableDisbursementAmountAttribute()
+    {
+        if ($this->pettyCashDisbursements->isNotEmpty()) {
+            return $this->pettyCashDisbursements()->where('is_liquidated', false)
+                    ->whereHas('liquidation', function ($query) {
+                        $query->whereDoesntHave('payableTransaction');
+                    })->sum('amount') + $this->payable_transaction_balance;
+        } else {
+            return 0;
+        }
+    }
+    
+    public function getRemainingAmountAttribute()
+    {
+        return $this->amount - $this->payable_disbursement_amount;
+    }
+
+    public function getTotalDisbursementAmountAttribute()
     {
         if ($this->pettyCashDisbursements->isNotEmpty()) {
             return $this->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
         } else {
             return 0;
         }
-    }
-
-    public function getTotalDisbursementAmountAttribute()
-    {
-        if ($this->pettyCashDisbursements->isNotEmpty()) {
-            return $this->pettyCashDisbursements()->sum('amount');
-        } else {
-            return 0;
-        }
-    }
-
-    public function getRemainingAmountAttribute()
-    {
-        return $this->amount - $this->pettyCashDisbursements()->where('is_liquidated', false)->sum('amount');
     }
 
     public function employee()
@@ -64,5 +85,10 @@ class PettyCash extends Model
     public function pettyCashDisbursements()
     {
         return $this->hasMany(PettyCashDisbursement::class);
+    }
+
+    public function liquidations()
+    {
+        return $this->hasMany(Liquidation::class);
     }
 }

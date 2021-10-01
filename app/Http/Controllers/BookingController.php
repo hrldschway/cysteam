@@ -6,7 +6,7 @@ use App\Enums\BookingModule;
 use App\Http\Requests\BookingRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\CustomerResource;
-use App\Http\Resources\ItemResource;
+use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Models\Booking;
 use App\Models\BookingItem;
@@ -272,10 +272,31 @@ class BookingController extends Controller
                     ->whereHas('inventories', function($query) {
                         $query->where('quantity', '>=', 'promo_items.quantity');
                     });
+            })->when($supplier && !$category, function ($query) use ($supplier) {
+                $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                });
+            })->when($category && !$supplier, function ($query) use ($category) {
+                $query->where('category_id', $category->id);
+            })->when($category && $supplier, function ($query) use ($category, $supplier) {
+                $query->whereHas('supplierItems', function($query) use($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                })->where('category_id', $category->id);
             })->pluck('id')->toArray();
 
         $notPromoItems = Item::where('is_promo', false)->withCount('inventories')
-            ->having('inventories_count', '>', 0)->pluck('id')->toArray();
+            ->having('inventories_count', '>', 0)
+            ->when($supplier && !$category, function ($query) use ($supplier) {
+                $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                });
+            })->when($category && !$supplier, function ($query) use ($category) {
+                $query->where('category_id', $category->id);
+            })->when($category && $supplier, function ($query) use ($category, $supplier) {
+                $query->whereHas('supplierItems', function($query) use($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                })->where('category_id', $category->id);
+            })->pluck('id')->toArray();
 
         $items = Item::select('items.id as id')
             ->selectRaw("CONCAT(
@@ -286,42 +307,34 @@ class BookingController extends Controller
             ->leftJoin('brands', 'brands.id', '=', 'items.brand_id')
             ->whereIn('items.id', array_merge($availablePromoItems, $notPromoItems))
             ->where('items.name', 'LIKE', '%' . $request->search . '%')
-						->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
+            ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%')
+            ->when($supplier && !$category, function($query) use($supplier) {
+                $query->whereHas('supplierItems', function($query) use($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                });
+            })->when($category && !$supplier, function($query) use($category) {
+                $query->where('category_id', $category->id);
+            })->when($category && $supplier, function($query) use($category, $supplier) {
+                $query->whereHas('supplierItems', function($query) use($supplier) {
+                    $query->where('supplier_id', $supplier->id);
+                })->where('category_id', $category->id);
+            });
 
         if($booking->trucking) {
             $itemIds = $booking->trucking->truckingItems
                 ->pluck('item_id')->diff($bookingItems);
-            $items->whereIn('items.id', $itemIds)
-                ->when($supplier && !$category, function($query) use($supplier) {
-                    $query->whereHas('supplierItems', function($query) use($supplier) {
-                        $query->where('supplier_id', $supplier->id);
-                    });
-                })->when($category && !$supplier, function($query) use($category) {
-                    $query->where('category_id', $category->id);
-                })->when($category && $supplier, function($query) use($category, $supplier) {
-                    $supplierItemIds = $supplier->supplierItems->pluck('item_id');
-                    $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
-                });
+            $items->whereIn('items.id', $itemIds);
         } else {
-            $items->whereNotIn('items.id', $bookingItems)
-                ->when($supplier && !$category, function($query) use($supplier, $bookingItems) {
-                    $supplierItems = $supplier->supplierItems()
-                        ->pluck('item_id')->diff($bookingItems);
-                    $query->whereIn('id', $supplierItems);
-                })->when($category && !$supplier, function($query) use($category) {
-                    $query->where('category_id', $category->id);
-                })->when($category && $supplier, function($query) use($category, $supplier) {
-                    $supplierItemIds = $supplier->supplierItems->pluck('item_id');
-                    $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
-                });
+            $items->whereNotIn('items.id', $bookingItems);
         }
 
         $items = $items->orderBy('items.name')->simplePaginate(5);
         return response()->json([
-            'results' => ItemResource::collection($items),
+            'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }
+
     public function quotationToBooking(Booking $booking)
     {
         $booking->booking_module = BookingModule::BOOKING;

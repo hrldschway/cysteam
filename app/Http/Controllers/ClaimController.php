@@ -131,7 +131,7 @@ class ClaimController extends Controller
         foreach($suppliers as $supplier) {
             $partners->push([
                 'id' => $supplier->id . '-' . get_class($supplier),
-				        'partner_id' => $supplier->id,
+                'partner_id' => $supplier->id,
                 'partner_type' => get_class($supplier),
                 'text' => $supplier->name . ' (' . class_basename($supplier) . ')',
                 'tin' => $supplier->tin,

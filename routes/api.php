@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\TruckingController;
 use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
+use App\Http\Controllers\Api\CartController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,7 +24,7 @@ use App\Http\Controllers\Api\ExpenseController;
 Route::name('api.auth.')->prefix('auth')->group(function () {
     Route::post('login', [AuthenticationController::class, 'login'])->name('login');
     Route::post('register', [AuthenticationController::class, 'register'])->name('register');
-
+ 
     Route::group([
       'middleware' => 'auth:api'
     ], function () {
@@ -33,7 +34,6 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
 });
 
 Route::name('api.')->middleware('auth:api')->group(function () {
-
     /**
      * Routes for Truckings.
      *
@@ -59,6 +59,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->name('index');
+        Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
     });
         
     /**
@@ -77,5 +78,18 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('expenses.')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
+    });
+});
+
+
+// For firestore
+// Todo: add some security stuff here
+Route::name('api')->group(function () {
+	Route::name('carts.')->group(function () {
+        Route::post('carts', [CartController::class, 'store']);
+    });
+
+	Route::name('customers.')->group(function () {
+        Route::post('customers', [CustomerController::class, 'store']);
     });
 });

@@ -2,7 +2,7 @@
     <div class="card-body">
         {{-- Supplier --}}
         <div class="form-group row">
-            <label for="" class="col-md-4 col-form-label font-weight-bolder text-md-right">Supplier:</label>
+            <label for="" class="col-md-4 col-form-label font-weight-bolder text-md-right">Partner:</label>
 
             <div class="col-md-8">
                 <select id="partner" name="partner_id" class="form-control"></select>

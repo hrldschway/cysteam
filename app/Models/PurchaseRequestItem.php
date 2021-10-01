@@ -37,6 +37,7 @@ class PurchaseRequestItem extends Model
         'supplier_price',
         'total_size_quantity',
         'piece_quantity',
+        'discounted_unit_price',
     ];
 
     /**
@@ -69,6 +70,27 @@ class PurchaseRequestItem extends Model
     public function getPieceQuantityAttribute()
     {
         return AttributeAccessor::getPieceQuantity($this->sizes, $this);
+    }
+
+    public function getDiscountedUnitPriceAttribute()
+    {
+        if ($this->supplierItem) {
+            $supplierItemDiscounts = $this->supplierItem->supplierItemDiscounts;
+
+            $discountedPrice = $this->price;
+
+            foreach($supplierItemDiscounts as $supplierItemDiscount) {
+                if($supplierItemDiscount->is_percentage) {
+                    $discountedPrice -= ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                } else {
+                    $discountedPrice -= $supplierItemDiscount->discount;
+                }
+            }
+
+            return $discountedPrice;
+        } else {
+            return 0;
+        }
     }
 
     /**

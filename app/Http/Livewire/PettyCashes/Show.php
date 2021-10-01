@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\PettyCashes;
 
 use App\Models\PettyCash;
-use App\Models\PettyCashDisbursement;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,22 +15,12 @@ class Show extends Component
     public $pettyCashId;
 
     public $search;
+    
+    public $sortBy = 'unliquidated';
 
     public function updatingSearch()
     {
         $this->resetPage();
-    }
-    
-    public function confirmDeletePettyCashDisbursement($pettyCashDisbursementId)
-    {
-        session()->flash('status', 'Petty Cash Disbursement was deleted!');
-
-        PettyCashDisbursement::find($pettyCashDisbursementId)->delete();
-    }
-
-    public function confirm($pettyCashDisbursementId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['pettyCashDisbursementId' => $pettyCashDisbursementId]);
     }
     
     public function mount($pettyCashId)
@@ -45,7 +34,12 @@ class Show extends Component
 
         $pettyCashDisbursements = $pettyCash->pettyCashDisbursements()
                                     ->searchPettyCashDisbursements($this->search)
-                                    ->paginate();
+                                    ->orderByDesc('created_at')
+                                    ->when($this->sortBy == 'unliquidated', function ($query) {
+                                        $query->where('is_liquidated', false);
+                                    })->when($this->sortBy == 'liquidated', function ($query) {
+                                        $query->where('is_liquidated', true);
+                                    })->paginate();
 
         return view('livewire.petty-cashes.show', compact('pettyCash', 'pettyCashDisbursements'));
     }

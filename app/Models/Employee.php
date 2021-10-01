@@ -77,4 +77,14 @@ class Employee extends Model
     {
         return $this->belongsTo(Department::class);
     }
+
+    public function payslip()
+    {
+        return $this->hasMany(Payslip::class);
+    }
+
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
 }

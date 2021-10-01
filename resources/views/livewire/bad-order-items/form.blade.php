@@ -355,7 +355,6 @@
           $('#item').select2({
               placeholder: 'Select an item.',
               width: "100%",
-              minimumInputLength: 3,
               ajax: {
                   url: "{{ route('badOrders.items', [$badOrder->id]) }}",
                   data: function (params) {

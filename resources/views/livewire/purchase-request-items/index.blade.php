@@ -83,7 +83,7 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         <a href="{{ route('items.show', $purchaseRequestItem->item->id) }}">
-                                                            {{ $purchaseRequestItem->item->name }}
+                                                            {{ $purchaseRequestItem->item->name }} {{ $purchaseRequestItem->item->brand ? '(' . $purchaseRequestItem->item->brand->name . ')' : '' }}
                                                         </a>
                                                     </span>
                                                     <span class="text-muted font-weight-bold">
@@ -110,7 +110,7 @@
                                         <td class="text-center">
                                             @foreach($purchaseRequestItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    {{ $size->pivot->total }}
+                                                    {{ round($size->pivot->total, 3) }}
                                                 </span>
                                             @endforeach
 
@@ -152,12 +152,14 @@
                                                 $discountedPrice = $purchaseRequestItem->price;
                                                 if (isset($purchaseRequestItem->supplierItem->supplierItemDiscounts)) {
                                                     foreach ($purchaseRequestItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
-                                                        if ($supplierItemDiscount->is_percentage) {
-                                                            $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                                                            echo "Less $supplierItemDiscount->discount%: $discountedPrice <br>";
-                                                        }else{
-                                                            $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                                                            echo "Less $supplierItemDiscount->discount: $discountedPrice <br>";
+                                                        if ($supplierItemDiscount->discount > 0) {
+                                                                if ($supplierItemDiscount->is_percentage) {
+                                                                        $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
+                                                                        echo "Less $supplierItemDiscount->discount% ($discountedPrice) <br>";
+                                                                }else{
+                                                                        $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                                                                        echo "Less $supplierItemDiscount->discount ($discountedPrice) <br>";
+                                                                }
                                                         }
                                                     }
                                                 }

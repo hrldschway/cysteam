@@ -21,7 +21,8 @@ class PurchaseRequest extends Model
     protected $fillable = [
         'name',
         'description',
-        'state'
+        'state',
+        'supplier_id'
     ];
 
     protected $appends = [
@@ -34,7 +35,7 @@ class PurchaseRequest extends Model
 
         foreach($this->purchaseRequestItems as $purchaseRequestItem) {
             $totalAmount += object_get($purchaseRequestItem, 'quantity', 0)
-                * object_get($purchaseRequestItem, 'discounted_price', 0);
+                * object_get($purchaseRequestItem, 'discounted_unit_price', 0);
         }
 
         return $totalAmount;
@@ -106,5 +107,10 @@ class PurchaseRequest extends Model
     public function purchasePlannings()
     {
         return $this->belongsToMany(PurchasePlanning::class)->withTimestamps();
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
     }
 }

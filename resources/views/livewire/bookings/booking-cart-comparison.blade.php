@@ -59,7 +59,7 @@
                                             <td>
                                                 @foreach($bookingItem->sizes as $size)
                                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                        {{ $size->pivot->total }} {{ $size->unit_of_measurement }}
+                                                        {{ round($size->pivot->total, 3) }} {{ $size->unit_of_measurement }}
                                                     </span>
                                                 @endforeach
             

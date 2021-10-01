@@ -25,7 +25,7 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        @if (!$pettyCash->is_submitted)
+                        @if (!$pettyCash->is_submitted && !$pettyCashDisbursement->liquidation->payableTransaction)
                             <a href="{{ route('pettyCashDisbursements.edit', [$pettyCash->id, $pettyCashDisbursement->id]) }}" class="btn btn-primary font-weight-bolder m-2">
                                 <i class="icon-xl la la-pencil" text-success mr-5></i>
                             </a>
@@ -105,6 +105,15 @@
                                                 @if ($pettyCashDisbursement->series_id)
                                                     {{ $pettyCashDisbursement->series_id }}
                                                 @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Date Created</span>
+                                            </td>
+                                            <td>
+                                                {{ Carbon\Carbon::parse($pettyCashDisbursement->created_at)->format('F j, Y') }}
                                             </td>
                                         </tr>
                                         

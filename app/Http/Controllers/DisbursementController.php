@@ -8,6 +8,7 @@ use App\Http\Requests\DisbursementRequest;
 use App\Models\Disbursement;
 use App\Models\Supplier;
 use App\Http\Resources\SupplierResource;
+use App\Models\Liquidation;
 use App\Traits\PayableTransactionTrait;
 
 class DisbursementController extends Controller
@@ -48,6 +49,20 @@ class DisbursementController extends Controller
 				} else {
 					$disbursement->amount = $payment;
 					$payableTransaction->balance = $balance;
+				}
+			}
+
+			if ($payableTransaction->source_type == Liquidation::class) {
+				$liquidation = $payableTransaction->source;
+				$pettyCash = $liquidation->pettyCash;
+
+				$liquidation->pettyCashDisbursements()->update([
+					'is_liquidated' => true, 
+				]);
+				
+				if ($payableTransaction->disbursements->isEmpty()) {
+					$pettyCash->is_submitted = false;
+					$pettyCash->save();
 				}
 			}
 

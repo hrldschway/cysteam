@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\GeneralInventoryType;
 use App\Models\Item;
 use App\Models\InventoryCountDiscrepancy;
-use App\Http\Resources\ItemResource;
+use App\Http\Resources\ItemResourceCollection;
 use App\Traits\GeneralInventorable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -44,7 +44,7 @@ class InventoryCountDiscrepancyController extends Controller
             ->orderBy('name')
             ->simplePaginate(5);
         
-        return response()->json(['results' => ItemResource::collection($items), 
+        return response()->json(['results' => ItemResourceCollection::collection($items), 
             'hasMorePages' => $items->hasMorePages()]);
     }
 }

@@ -42,7 +42,16 @@ class PettyCashDisbursement extends Model
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 })->orWhereHas('accountTitle', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                })->orWhereHas('pettyCash', function ($query) use ($searchQuery) {
+                    $query->whereHas('liquidations', function ($query) use ($searchQuery) {
+                        $query->where('series_id', 'LIKE' , '%' . $searchQuery . '%');
+                    });
                 });
         });
+    }
+
+    public function liquidation()
+    {
+        return $this->belongsTo(Liquidation::class);
     }
 }

@@ -32,4 +32,9 @@ class EmployeeBenefit extends Model
     {
         return $this->belongsTo(EmployeeBenefitType::class);
     }
+
+    public function payslips()
+    {
+        return $this->belongsToMany(Payslip::class)->withTimestamps();
+    }
 }

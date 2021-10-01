@@ -37,7 +37,7 @@
                                 <tr>
                                     <th class="text-left">Name</th>
                                     <th class="text-left">Price</th>
-                                    <th class="text-center">Discount Rate</th>
+                                    <th class="text-center">Discount</th>
                                     <th class="text-left">Remarks</th>
                                     <th></th>
                                 </tr>
@@ -67,7 +67,14 @@
                                     </td>
 
                                     <td class="text-center">
-                                        {{ $supplierItem->discount_rate }}
+                                        @foreach ( $supplierItem->supplierItemDiscounts as $supplierItemDiscount)
+                                            <span>
+                                                {{ $supplierItemDiscount->discount }}
+                                                @if ($supplierItemDiscount->is_percentage == 1)
+                                                    %
+                                                @endif      
+                                            </span> <br>
+                                        @endforeach
                                     </td>
 
                                     <td class="text-left">

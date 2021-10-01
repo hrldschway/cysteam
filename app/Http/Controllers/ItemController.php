@@ -8,7 +8,7 @@ use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemRequest;
 use App\Http\Resources\CategoryResource;
-use App\Http\Resources\ItemResource;
+use App\Http\Resources\ItemResourceCollection;
 use App\Imports\ItemsImport;
 use App\Imports\BeginningInventory;
 use App\Models\Brand;
@@ -105,6 +105,7 @@ class ItemController extends Controller
 
             return redirect()->route('items.index')->withStatus('Item was added!');
         } catch(\Throwable $th) {
+					dd($th);
             DB::rollback();
             return redirect()->route('items.index')
                 ->withError('Something went wrong when creating the item!');
@@ -412,7 +413,7 @@ class ItemController extends Controller
                     ->whereNotIn('id', $attachedPromoItemIds)
                     ->orderBy('name')->simplePaginate();
 
-                return response()->json(['results' => ItemResource::collection($relatedModels), 
+                return response()->json(['results' => ItemResourceCollection::collection($relatedModels), 
                     'hasMorePages' => $relatedModels->hasMorePages()]);
                 break;
         }

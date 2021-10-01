@@ -84,7 +84,7 @@
                               <td class="text-center">
                                   @foreach($badOrderItem->sizes as $size)
                                     <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                        {{ $size->pivot->total }}
+                                        {{ round($size->pivot->total, 3) }}
                                     </span>
                                   @endforeach
 
@@ -183,17 +183,17 @@
                               </td>
 
                               <td class="text-right">
-                                  <div class="dropdown dropdown-inline">
-                                      <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                          <i class="ki ki-bold-more-ver"></i>
-                                      </a>
-                                      <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                          <ul class="navi navi-hover">
-                                              @if (!$badOrder->is_submitted)
+                                @if (!$badOrder->is_submitted)
+                                    <div class="dropdown dropdown-inline">
+                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                            <i class="ki ki-bold-more-ver"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                            <ul class="navi navi-hover">
                                                 <li class="navi-item">
                                                     <a href="{{ route('badOrderItems.edit', [$badOrder->id, $badOrderItem->id]) }}" class="navi-link">
                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                        <span class="navi-text">Edit Bad Order Item</span>
+                                                        <span class="navi-text">Edit</span>
                                                     </a>
                                                 </li>
 
@@ -202,15 +202,15 @@
                                                         @csrf
                                                         @method('DELETE')
                                                         <button class="btn-delete-bad-order-item">
-                                                          <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                          <span class="navi-text">Delete Bad Order Item</span>
+                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                        <span class="navi-text">Delete</span>
                                                         </button>
                                                     </form>
                                                 </li>
-                                              @endif
-                                          </ul>
-                                      </div>
-                                  </div>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                  @endif
                               </td>
                           </tr>
                           @endforeach

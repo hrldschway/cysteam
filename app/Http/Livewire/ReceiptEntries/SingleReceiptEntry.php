@@ -26,7 +26,7 @@ class SingleReceiptEntry extends Component
     {
         $this->sizes[$sizeId] = [
             'id' => $sizeId,
-            'total' => $total,
+            'total' => round($total, 3),
         ];
     }
 

@@ -64,7 +64,7 @@ class CartItem extends Model
         $unitDiscount = 0;
 
         if($this->discount && $this->quantity) {
-            $unitDiscount = $this->discount / $this->quantity;
+            $unitDiscount = AttributeAccessor::divnum($this->discount, $this->quantity);
         }
 
         return round($unitDiscount, 3);
