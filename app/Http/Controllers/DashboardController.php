@@ -57,7 +57,7 @@ class DashboardController extends Controller
 
         if (isValidDate($request->start) && isValidDate($request->end)) {
             $receipts->whereDate('receipt_date', '>=', $request->start)
-                ->whereDate('created_at', '<=', $request->end);
+                ->whereDate('receipt_date', '<=', $request->end);
             $users->whereHas('sales', function ($query) use ($request) {
                 $query->whereDate('created_at', '>=', $request->start)
                         ->whereDate('created_at', '<=', $request->end);
@@ -124,7 +124,7 @@ class DashboardController extends Controller
         $totalItemSold = ReceiptItem::select('receipt_items.*')
             ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
             ->where('receipts.is_first_receipt', true)
-            ->whereDate('receipt_items.created_at', Carbon::today())
+            ->whereDate('receipt_items.receipt_date', Carbon::today())
             ->get()->sum('total_quantity');
 
         $totalPurchase = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
