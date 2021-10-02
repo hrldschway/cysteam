@@ -70,7 +70,7 @@ if(!function_exists('isValidDate')) {
 };
 
 if(!function_exists('filterByDate')) {
-    function filterByDate($query, $columnName = 'created_at') {
+    function filterByDate($query, $columnName = 'receipt_date') {
         if(isValidDate(request()->start) && isValidDate(request()->end)) {
             $query->whereDate($columnName, '>=', request()->start)
                 ->whereDate($columnName, '<=', request()->end);

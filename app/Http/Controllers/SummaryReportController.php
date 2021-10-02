@@ -47,9 +47,10 @@ class SummaryReportController extends Controller
             $itemIds = $supplier->supplierItems->pluck('item_id');
                         
             if ($filter == "range") {
-                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $request->start)                            ->whereDate('created_at', '<=' , $request->end)->get();
+                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', '>=' , $request->start)                            
+                ->whereDate('receipt_date', '<=' , $request->end)->get();
             } else {
-                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
+                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', now())->get();
             }
                     
             $totalSales = $cartItems->sum('gross_profit');

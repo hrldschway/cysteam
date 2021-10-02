@@ -39,10 +39,10 @@ class DiscountsExport implements FromQuery, Responsable, WithHeadings, WithMappi
         return Cart::whereHas('cartItems', function ($query) {
             $query->where('discount', '>', 0);
             })->when($this->request->filter == 'range', function ($query) {
-                $query->whereDate('created_at', '>=' , $this->request->start)
-                        ->whereDate('created_at', '<=' , $this->request->end);
+                $query->whereDate('receipt_date', '>=' , $this->request->start)
+                        ->whereDate('receipt_date', '<=' , $this->request->end);
             })->when($this->request->filter == 'today', function ($query) {
-                $query->whereDate('created_at', now());
+                $query->whereDate('receipt_date', now());
             });
     }
 

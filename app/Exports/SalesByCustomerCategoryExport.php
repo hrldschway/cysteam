@@ -44,10 +44,10 @@ class SalesByCustomerCategoryExport implements FromCollection, Responsable, With
                     $totalSales += $customer->customerCarts()
                         ->where('state', CartState::COMPLETED)
                         ->when($this->request->filter == 'range', function ($query) {
-                            $query->whereDate('created_at', '>=' , $this->request->start)
-                                    ->whereDate('created_at', '<=' , $this->request->end);
+                            $query->whereDate('receipt_date', '>=' , $this->request->start)
+                                    ->whereDate('receipt_date', '<=' , $this->request->end);
                         })->when($this->request->filter == 'today', function ($query) {
-                            $query->whereDate('created_at', now());
+                            $query->whereDate('receipt_date', now());
                         })->sum('gross_profit');
                 }
 

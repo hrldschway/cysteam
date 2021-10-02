@@ -113,7 +113,7 @@
                                 <th>Customer</th>
                                 <th>Vatable Sales</th>
                                 <th>Vat Amount</th>
-                                <th>Created At</th>
+                                <th>Receipt Date</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -133,7 +133,7 @@
                                 </td>
                                 <td>@money($cart->vatable_sales ?? 0, 'PHP')</td>
                                 <td>@money($cart->vat_amount ?? 0, 'PHP')</td>
-                                <td>{{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}</td>
+                                <td>{{ date('F j, Y H:i:s A', strtotime($cart->receipt_date)) }}</td>
                                 <td nowrap="">
                                     <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">
                                         <i class="la la-eye"></i>

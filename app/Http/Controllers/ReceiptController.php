@@ -28,10 +28,10 @@ class ReceiptController extends Controller
                     });
                     })->whereNotNull('si_number')
                     ->when($filter == 'today', function ($query) {
-                        $query->whereDate('created_at', Carbon::now());
+                        $query->whereDate('receipt_date', Carbon::now());
                     })->when($filter == 'range', function ($query) {
-                        $query->whereDate('created_at', '>=' , request()->start)
-                            ->whereDate('created_at', '<=' , request()->end);
+                        $query->whereDate('receipt_date', '>=' , request()->start)
+                            ->whereDate('receipt_date', '<=' , request()->end);
                     })->orderByDesc('id')->paginate();
         }else if ($request->receipt_type  == "dr"){
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
@@ -47,10 +47,10 @@ class ReceiptController extends Controller
                     });
                     })->whereNotNull('dr_number')
                     ->when($filter == 'today', function ($query) {
-                        $query->whereDate('created_at', Carbon::now());
+                        $query->whereDate('receipt_date', Carbon::now());
                     })->when($filter == 'range', function ($query) {
-                        $query->whereDate('created_at', '>=' , request()->start)
-                            ->whereDate('created_at', '<=' , request()->end);
+                        $query->whereDate('receipt_date', '>=' , request()->start)
+                            ->whereDate('receipt_date', '<=' , request()->end);
                     })->orderByDesc('id')->paginate();
         }else{
             $carts = Cart::whereState(CartState::COMPLETED)->where(function ($query) use ($request) {
@@ -66,19 +66,19 @@ class ReceiptController extends Controller
                             ->orWhere('personnel_name', 'LIKE', '%' . $request->searchQuery . "%");
                     });
                     })->when($filter == 'today', function ($query) {
-                        $query->whereDate('created_at', Carbon::now());
+                        $query->whereDate('receipt_date', Carbon::now());
                     })->when($filter == 'range', function ($query) {
-                        $query->whereDate('created_at', '>=' , request()->start)
-                            ->whereDate('created_at', '<=' , request()->end);
+                        $query->whereDate('receipt_date', '>=' , request()->start)
+                            ->whereDate('receipt_date', '<=' , request()->end);
                     })->orderByDesc('id')->paginate();
         }
 
         $totalCarts = Cart::where('state', CartState::COMPLETED)
                 ->when($filter == 'today', function ($query) {
-                    $query->whereDate('created_at', Carbon::now());
+                    $query->whereDate('receipt_date', Carbon::now());
                 })->when($filter == 'range', function ($query) {
-                    $query->whereDate('created_at', '>=' , request()->start)
-                        ->whereDate('created_at', '<=' , request()->end);
+                    $query->whereDate('receipt_date', '>=' , request()->start)
+                        ->whereDate('receipt_date', '<=' , request()->end);
                 })->get();
 
         $totalCartsCount = $totalCarts->count();
