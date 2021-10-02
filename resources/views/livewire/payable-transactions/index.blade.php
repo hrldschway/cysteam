@@ -25,19 +25,6 @@
             </div>
 
             <div class="mt-4 mb-2" wire:ignore>
-                <div>
-                    <div class="input-group">
-                        <span>
-                            View Purchase Order with COD
-                        </span>
-
-                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in ml-3">
-                            <input wire:model="isPurchaseOrderCod" type="checkbox" name="toggle" id="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
-                            <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
-                        </div>
-                    </div>
-                </div>
-                
                 <div class="input-group">
                     <select wire:model="sourceType" name="filter" id="filter"
                         class="form-control searchable-select">
@@ -160,7 +147,7 @@
                             </td>
 
                             <td class="text-right">
-                                @if ($payableTransaction->source_type != App\Models\Disbursement::class && $payableTransaction->id)
+                                @if ($payableTransaction->source_type != App\Models\Disbursement::class)
                                     <div class="dropdown dropdown-inline">
                                         <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                             <i class="ki ki-bold-more-ver"></i>
@@ -239,17 +226,3 @@
       });
     </script>
 @endpush
-
-<style>
-    /* CHECKBOX TOGGLE SWITCH */
-    /* @apply rules for documentation, these do not work as inline style */
-    .toggle-checkbox:checked {
-      @apply: right-0 border-green-400;
-      right: 0;
-      border-color: #68D391;
-    }
-    .toggle-checkbox:checked + .toggle-label {
-      @apply: bg-green-400;
-      background-color: #68D391;
-    }
-</style>

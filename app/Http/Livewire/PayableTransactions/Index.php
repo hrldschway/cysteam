@@ -3,14 +3,11 @@
 namespace App\Http\Livewire\PayableTransactions;
 
 use App\Enums\PayableTransactionSourceType;
-use App\Enums\PaymentTerms;
-use App\Enums\PurchaseOrderState;
 use App\Models\Customer;
 use App\Models\Disbursement;
 use App\Models\PayableTransaction;
 use App\Models\Supplier;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -25,8 +22,6 @@ class Index extends Component
     public $sourceType;
 
     public $dueDateType;
-
-    public $isPurchaseOrderCod = false;
 
     public $queryString = [
         'search' => ['except' => ''],
@@ -79,24 +74,9 @@ class Index extends Component
                         $query->whereNull('due_date_at');
                         break;
                 }
-            })->when($sourceType != Disbursement::class && $this->isPurchaseOrderCod == false, function ($query) {
+            })->when($sourceType != Disbursement::class, function ($query) {
                 $query->where('balance', '>', 0);
-            })->when($this->isPurchaseOrderCod == true, function ($query) {
-                $query->select(
-                    'payable_transactions.payable_id',
-                    DB::raw('"App\\\Models\\\PurchaseOrder" as source_type,
-                    purchase_orders.total_item_amount as amount,
-                    purchase_orders.total_item_amount as balance'),
-                    'purchase_orders.id as source_id',
-                    'purchase_orders.due_date_at')
-                        ->join('payables', 'payables.id', '=', 'payable_transactions.payable_id')
-                        ->join('purchase_orders', 'purchase_orders.supplier_id', '=', 'payables.partner_id')
-                        ->where('purchase_orders.terms', PaymentTerms::COD)
-                        ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS)
-                        ->where('payables.partner_type', 'App\Models\Supplier')
-                        ->groupBy('payable_transactions.payable_id', 'purchase_orders.total_item_amount', 'purchase_orders.id', 'purchase_orders.due_date_at');
-            })->orderBy('payable_transactions.due_date_at')
-            ->paginate();
+            })->orderBy('due_date_at')->paginate();
 
         return $payableTransactions;
     }
@@ -104,15 +84,6 @@ class Index extends Component
     public function updatedSearch($value)
     {
         $this->reset('page');
-    }
-    
-    public function updatedIsPurchaseOrderCod($value)
-    {
-        if ($value == true) {
-            $this->isPurchaseOrderCod = true;
-        } else {
-            $this->isPurchaseOrderCod = false;
-        }
     }
 
     public function confirmCancel($payableId, $payableTransactionId)
