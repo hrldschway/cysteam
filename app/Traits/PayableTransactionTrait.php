@@ -104,6 +104,9 @@ trait PayableTransactionTrait
             case PaymentTerms::NET_90:
                 $dueDate = Carbon::now()->addDays(90)->toDateString();
                 break;
+
+            default:
+                $dueDate = Carbon::now();
         }
 
         return $dueDate;
