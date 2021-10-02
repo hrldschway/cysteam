@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Models\Item;
 use App\Enums\CartState;
+use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseRequestState;
 use App\Models\CartItem;
 use App\Models\Collection;
@@ -126,6 +127,10 @@ class DashboardController extends Controller
             ->whereDate('receipt_items.created_at', Carbon::today())
             ->get()->sum('total_quantity');
 
+        $totalPurchase = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
+            ->whereDate('due_date_at', Carbon::now())
+            ->get()->sum('total_amount');
+
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
         }
@@ -154,7 +159,8 @@ class DashboardController extends Controller
             'productsReturned',
             'refunds',
             'payables',
-            'totalItemSold'
+            'totalItemSold',
+            'totalPurchase'
         ));
     }
 

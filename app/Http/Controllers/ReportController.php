@@ -136,7 +136,8 @@ class ReportController extends Controller
                 sum(cost_of_sales) as cost_of_sales, 
                 sum(gross_profit) as gross_profit, 
                 sum(discount) as item_discount,
-                avg(price) as price
+                avg(price) as price,
+                avg(cost) as cost
             ")->whereHas('item', function($query) use($request) {
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
             });
