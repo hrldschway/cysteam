@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\TruckingController;
 use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\ApiReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +80,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('expenses.')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
     });
+
+	
 });
 
 
@@ -92,4 +95,6 @@ Route::name('api')->group(function () {
 	Route::name('customers.')->group(function () {
         Route::post('customers', [CustomerController::class, 'store']);
     });
+
+	Route::get('sales-and-cost', [ApiReportController::class, 'salesAndCost'])->name('salesAndCost');
 });
