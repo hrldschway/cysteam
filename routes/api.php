@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -81,20 +82,27 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
     });
 
-	
+    /**
+     * Routes for Users
+     *
+     * @return route
+     */
+    Route::name('users.')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('index');
+    });
 });
 
 
 // For firestore
 // Todo: add some security stuff here
 Route::name('api')->group(function () {
-	Route::name('carts.')->group(function () {
+    Route::name('carts.')->group(function () {
         Route::post('carts', [CartController::class, 'store']);
     });
 
-	Route::name('customers.')->group(function () {
+    Route::name('customers.')->group(function () {
         Route::post('customers', [CustomerController::class, 'store']);
     });
 
-	Route::get('sales-and-cost', [ApiReportController::class, 'salesAndCost'])->name('salesAndCost');
+    Route::get('sales-and-cost', [ApiReportController::class, 'salesAndCost'])->name('salesAndCost');
 });
