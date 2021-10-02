@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Supplier;
 
+use App\Enums\Principal;
 use App\Models\Supplier;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -10,7 +11,7 @@ class Index extends Component
 {
     use WithPagination;
 
-    public $selectedStatus;
+    public $selectedStatus = Principal::PRINCIPAL;
     
     protected $paginationTheme = 'bootstrap';
 
@@ -43,8 +44,8 @@ class Index extends Component
     public function render()
     {
         $suppliers = Supplier::searchSuppliers($this->search)
-            ->when($this->selectedStatus == 'Principal', function($query){
-                $query->where('is_principal', 1);
+            ->when($this->selectedStatus == Principal::PRINCIPAL, function($query){
+                $query->where('is_principal', true);
             })->orderByDesc('created_at')->paginate();
 
         return view('livewire.supplier.index', compact('suppliers'));

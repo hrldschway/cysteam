@@ -53,11 +53,13 @@
                     <tr>
                         <td class="text-left">
                             @if($payable->partner_type == App\Models\Customer::class)
-                                <a href="{{ route('customers.show', $payable->partner_id) }}">
+                                <a href="{{ route('customers.show', $payable->partner->id) }}">
                             @elseif($payable->partner_type == App\Models\Supplier::class)
-                                <a href="{{ route('suppliers.show', $payable->partner_id) }}">
+                                <a href="{{ route('suppliers.show', $payable->partner->id) }}">
+                            @elseif($payable->partner_type == App\Models\Employee::class)
+                                <a href="{{ route('employees.show', $payable->partner->id) }}">
                             @endif
-                                {{ $payable->partner->name }}
+                                {{ $payable->partner->name ?? $payable->partner->full_name }}
                             </a>
                         </td>
                         <td class="text-center"> @money($payable->balance ?? 0, 'PHP') </td>

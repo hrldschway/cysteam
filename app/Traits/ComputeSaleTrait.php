@@ -13,7 +13,7 @@ use Throwable;
 use Illuminate\Support\Facades\Log;
 
 trait ComputeSaleTrait {
-    
+    // Todo: Ginagamit pa ba ito??
     public function computeSales(Request $request, Cart $cart) {
         try {
             DB::transaction(function () use ($request, $cart) {

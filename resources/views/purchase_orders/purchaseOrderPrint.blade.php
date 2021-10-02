@@ -115,7 +115,7 @@
               <td class="text-center">
                   @foreach($purchaseOrderItem->sizes as $size)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                        {{ object_get($size->pivot, 'total', 0) }}
+                        {{ round(object_get($size->pivot, 'total', 0), 3) }}
                       </span>
                   @endforeach
 
@@ -143,8 +143,11 @@
               <td>
                   <div class="d-flex align-items-center">
                     <div class="ml-3">
-                      <span class="text-dark-75 line-height-sm d-block pb-1">
-                        {{ $purchaseOrderItem->item->name }}
+                      <span class="text-dark-75 line-height-sm d-block pb-1 
+                        @if (!$purchaseOrderItem->item->brand)
+                          pt-3
+                        @endif">
+                          {{ $purchaseOrderItem->item->name }}
                         </a>
                       </span>
                       @if($purchaseOrderItem->item->brand)

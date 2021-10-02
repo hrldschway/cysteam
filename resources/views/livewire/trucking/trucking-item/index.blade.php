@@ -4,6 +4,10 @@
             <a href="{{ route('truckings.endingInventoryReport', $trucking->id) }}" class="btn btn-primary m-2">
                 <i class="icon-xl la la-receipt"></i> Print
             </a>
+
+            <a href="{{ route('truckings.export', $trucking->id) }}" class="btn btn-primary m-2">
+                <i class="icon-xl la la-receipt"></i> Export
+            </a>
         </div>
     @endif
 
@@ -104,12 +108,15 @@
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 20%">Item</th>
-                                <th class="text-center">Quantity</th>
-                                <th class="text-center">Ending Inventory</th>
-                                <th class="text-center">Quantity Sold</th>
-                                <th class="text-center">Cart Qty Sold</th>
-                                <th class="text-center">Remaining</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-center" data-toggle="tooltip" title="Ending Inventory">EI</th>
+                                <th class="text-center">Qty Sold</th>
+                                <th class="text-center" data-toggle="tooltip" title="Cart Quantity Sold">CQS</th>
                                 <th class="text-center">Oversold</th>
+                                <th class="text-center">Cost</th>
+                                <th class="text-center" data-toggle="tooltip" title="Amount of Quantity Sold">AQS</th>
+                                <th class="text-center" data-toggle="tooltip" title="Amount of Cart Quantity Sold">ACQS</th>
+                                <th class="text-center">Difference</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -126,7 +133,7 @@
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-1">
                                                     <a href="{{ route('items.show', $truckingItem->item->id) }}">
-                                                        {{ $truckingItem->item->name }}
+                                                        {{ $truckingItem->item->name }} {{ $truckingItem->item->brand ? '(' . $truckingItem->item->brand->name . ')' : '' }}
                                                     </a>
                                                 </span>
                                             </div>
@@ -171,13 +178,37 @@
 
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
-                                            {{ $truckingItem->remaining }}
+                                            {{ $truckingItem->oversold }}
                                         </div>
                                     </td>
 
                                     <td class="align-middle font-weight-bolder d-flex-inline">
                                         <div class="text-center">
-                                            {{ $truckingItem->oversold }}
+                                            @money(($truckingItem->item->purchase_price) * ($truckingItem->quantity) ?? 0, 'PHP')
+                                        </div>
+                                    </td>
+
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        <div class="text-center">
+                                            @money($truckingItem->actual_quantity * $truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                        </div>
+                                    </td>
+
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        <div class="text-center">
+                                            @money($truckingItem->cart_sold_quantity * $truckingItem->item->price_with_tax ?? 0, 'PHP')
+                                        </div>
+                                    </td>
+
+                                    <td class="align-middle font-weight-bolder d-flex-inline">
+                                        <div class="text-center">
+                                            @if ($truckingItem->difference < 0)
+                                                <span class="text-danger">@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                            @elseif ($truckingItem->difference == 0)
+                                                <span>@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                            @else
+                                                <span class="text-success">@money($truckingItem->difference ?? 0, 'PHP')</span>
+                                            @endif
                                         </div>
                                     </td>
 

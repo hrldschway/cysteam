@@ -10,8 +10,28 @@
 @section('showDateFilter', true)
 
 @section('content')
-
-<!--begin::Card-->
+<div class="row">
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $numberOfRefunds }}</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Total Refund
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3">
+        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money( $totalRefunds ?? 0 , 'PHP')</span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    Total Amount of Refund
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -43,7 +63,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    <a href="{{ route('reports.receiptDetail', $refund->id) }}">{{ $refund->cartItem->cart->reference_number }}</a>
+                                                    <a href="{{ route('reports.receiptDetail', $refund->cartItem->cart->id) }}">{{ $refund->cartItem->cart->reference_number }}</a>
                                                 </span>
                                             </div>
                                         </div>

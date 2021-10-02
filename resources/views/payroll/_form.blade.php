@@ -1,29 +1,27 @@
 <div class="form-group row">
-    <label for="employee_id" class="col-md-4 col-form-label text-md-right">Employee:</label>
+    <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
 
-    <div class="col-md-6 d-inline">
-        <select name="employee_id" class="form-control searchable-select @error('employee_id') is-invalid @enderror" id="employee_id" data-placeholder="Select Employee">
-            <option val=""></option>
-            @foreach ($employees as $employee)
-                <option value="{{ $employee->id }}" 
-                    @if((isset($payroll) && $payroll->employee_id == $employee->id)
-                    || (request()->employeeId && request()->employeeId == $employee->id))
-                    selected="selected"
-                    @endif>
-                    {{ ucwords($employee->first_name) }} {{ ucwords($employee->last_name)}}
-                </option>
-            @endforeach
-        </select>
+    <div class="col-md-6">
+        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $payroll->name ?? null) }}" placeholder="Enter Name" required autofocus>
 
-        @error('employee_id')
+        @error('name')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
+
+    <div class="col-md-6">
+        <textarea id="description" placeholder="Enter description." class="form-control @error('description') is-invalid @enderror" rows="3" name="description">{{ old('description', $payroll->description ?? null) }}</textarea>
+
+        @error('description')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
         @enderror
     </div>
-
-    <a href="{{ route('employees.create', [request()->from, 
-    'employeeId' => isset($payroll) && $payroll->employee_id ? $payroll->employee_id : request()->employeeId]) }}" class="btn-sm btn-light">
-        <i class="icon-xl la la-plus"></i>
-    </a>
 </div>

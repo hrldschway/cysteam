@@ -268,7 +268,7 @@
                                         <td class="text-center">
                                             @foreach($cartItem->sizes as $size)
                                                 <span class="line-height-sm d-block pt-3 pb-3">
-                                                    {{ $size->pivot->total }}
+                                                    {{ round($size->pivot->total, 3) }}
                                                 </span>
                                             @endforeach
                                             @if($cartItem->quantity_by_piece)

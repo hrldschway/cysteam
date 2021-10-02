@@ -43,7 +43,7 @@
                   <div wire:ignore>
                       <div class="input-group">
                           <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
-                              <option value="all">All</option>
+                              <option value="All">All</option>
                               @foreach($purchaseOrderStates as $purchaseOrderState)
                                   <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
                               @endforeach
@@ -126,7 +126,7 @@
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2 total-sales">
-                                                @money($purchaseOrder->total_amount ?? 0, 'PHP')
+                                                @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
                                             </span>
                                         </div>
                                     </div>
@@ -185,6 +185,15 @@
                                                     <a href="{{ route('purchaseOrders.setDueDate', $purchaseOrder->id) }}" class="navi-link">
                                                         <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                         <span class="navi-text">Set Due Date</span>
+                                                    </a>
+                                                </li>
+
+                                                <li class="navi-item">
+                                                    <a wire:click="confirm({{ $purchaseOrder->id }})" class="navi-link" type="submit">
+                                                      <span class="navi-icon">
+                                                        <i class="las la-window-close"></i>
+                                                      </span>
+                                                      <span class="navi-text">Cancel Purchase Order</span>
                                                     </a>
                                                 </li>
                                               @endif
@@ -286,5 +295,22 @@
             document.getElementById('closeDateFilter').style.display = "none";
           });
         })
+    </script>
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Cancel Purchase Order!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Confirm!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmCancel(event.detail.purchaseOrderId);
+                }
+            });
+        });
     </script>
 @endpush

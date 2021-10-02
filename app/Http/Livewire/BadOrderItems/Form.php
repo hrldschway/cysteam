@@ -166,7 +166,7 @@ class Form extends Component
     public function manualSelectedSize($totalValue, $size)
     {
         if($size == 'piece') {
-            if($totalValue > 1 && $this->totalQuantity > 1) {
+            if($totalValue > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece = $totalValue;
             } else {
                 $this->quantityByPiece = 1;
@@ -257,7 +257,7 @@ class Form extends Component
                 $currentSize = $badOrderItem->sizes()->where('sizes.id', $size->id)->first();
                 $this->selectedSizes[$size->id] = [
                     'id' => $size->id,
-                    'total' => $currentSize ? object_get($currentSize->pivot, 'total', 0) : 0,
+                    'total' => round($currentSize ? object_get($currentSize->pivot, 'total', 0) : 0, 3),
                 ];
             }
         }

@@ -36,9 +36,18 @@
             </a>
         </li>
 
+        @if(env("PAYROLL"))
+            <li class="menu-item">
+                <a href="{{ route('payrolls.index') }}" class="menu-link">
+                    <span class="menu-text">Payroll</span>
+                    <i class="menu-arrow"></i>
+                </a>
+            </li>
+        @endif
+
         <li class="menu-item">
-            <a href="{{ route('payrolls.index') }}" class="menu-link">
-                <span class="menu-text">Payroll</span>
+            <a href="{{ route('teams.index') }}" class="menu-link">
+                <span class="menu-text">Team</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>

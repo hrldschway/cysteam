@@ -71,46 +71,55 @@
             <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
                 <!--begin::Content-->
                 <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
-
                     @include('layouts.base.top_header')
 
-                    @yield('header')
+                    @hasSection ('showDateFilter')
+                        <div class="d-flex justify-content-end my-2 mr-8">
+                            <x-date-filter :filter="request()->filter"/>
+                        </div>
+                    @endif
+                   
+                    <div class="d-flex flex-column-fluid">
+                        <div class="container">
+                            <!-- Display the status session message. -->
+                            @if(session()->has('status'))
+                                <!-- Status alert -->
+                                <div class="alert alert-success alert-styled-left alert-dismissible">
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    {{ session()->get('status') }}
+                                </div>
+                                <!-- Status alert -->
+                            @endif
+                            <!-- Display the status session message. -->
 
-                    <div class="container-fluid">
+                            <!-- Display the info status message. -->
+                            @if(session()->has('info'))
+                                <!-- Info alert -->
+                                <div class="alert alert-info alert-styled-left alert-dismissible">
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    {{ session()->get('info') }}
+                                </div>
+                                <!-- Info alert -->
+                            @endif
 
-                        @if(session()->has('status'))
-                            <!-- Status alert -->
-                            <div class="alert alert-success alert-styled-left alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                                {{ session()->get('status') }}
-                            </div>
-                            <!-- Status alert -->
-                        @endif
+                            <!-- Display the info status message. -->
+                            @if(session()->has('error'))
+                                <!-- Info alert -->
+                                <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    {{ session()->get('error') }}
+                                </div>
+                                <!-- Info alert -->
+                            @endif
 
-                        @if(session()->has('info'))
-                            <!-- Info alert -->
-                            <div class="alert alert-info alert-styled-left alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                                {{ session()->get('info') }}
-                            </div>
-                            <!-- Info alert -->
-                        @endif
-
-                        @if(session()->has('error'))
-                            <!-- Info alert -->
-                            <div class="alert alert-danger alert-styled-left alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                                {{ session()->get('error') }}
-                            </div>
-                            <!-- Info alert -->
-                        @endif
-
-                        @yield('content')
+                            <!-- Display the info status message. -->
+                            @yield('content')
+                        </div>
                     </div>
                 </div>
                 <!--end::Content-->
                 @include('layouts.base.footer')
-            </div>
+            </div>  
             <!--end::Wrapper-->
 
         <!--end::Page-->
@@ -194,6 +203,12 @@
     {{-- <script src="{{ asset('metronic/js/pages/widgets.js') }}"></script> --}}
     <!--end::Page Scripts-->
 
+    <!-- Charting library -->
+    <script src="{{ asset('js/charts/echarts.min.js') }}"></script>
+    <!-- Chartisan -->
+    <script src="{{ asset('js/charts/chartisan_echarts.js') }}"></script>
+    <!-- Your application script -->
+    
     <script src="{{ asset('js/Chart.min.js') }}" defer></script>
     @yield('scripts')
     @yield('script1')

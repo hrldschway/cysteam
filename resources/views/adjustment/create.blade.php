@@ -19,7 +19,7 @@
                 <h3>Are you sure you want to create this adjustment?</h3>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ route('adjustments.store', $customer->id) }}">
+                <form class="form-app-create" method="POST" action="{{ route('adjustments.store', $customer->id) }}">
                     @csrf
                     @include('adjustment._form')
 
@@ -30,7 +30,7 @@
                             </a>
                         </div>
                         <div class=" d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary btn-app-create">
                                 Yes
                             </button>
                         </div>

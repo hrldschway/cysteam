@@ -9,7 +9,7 @@
             <div class="card-header">Adjustment</div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('cart.adjustmentCartItem', [$cart->id, $cartItem->id]) }}">
+                <form class="form-adjustment" method="POST" action="{{ route('cart.adjustmentCartItem', [$cart->id, $cartItem->id]) }}">
                     @csrf
 
                     <div class="form-group row">
@@ -82,7 +82,7 @@
 
                     <div class="form-group row mb-0">
                         <div class="col-md-7 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary"> Save </button>
+                            <button type="submit" class="btn btn-primary btn-adjustment-save"> Save </button>
                         </div>
                     </div>
 
@@ -104,5 +104,11 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        $('.form-adjustment').on('submit', function() {
+            $('.btn-adjustment-save').attr('disabled', 'true');
+        })
     </script>
 @endpush

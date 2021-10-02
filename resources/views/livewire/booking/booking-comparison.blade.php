@@ -50,7 +50,7 @@
                                     <td class="text-right">
                                         @foreach($bookingItem->sizes as $size)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                            {{ $size->pivot->total }}
+                                            {{ round($size->pivot->total, 3) }}
                                         </span>
                                         @endforeach
 

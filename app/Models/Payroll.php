@@ -10,21 +10,21 @@ class Payroll extends Model
     use HasFactory;
 
     protected $fillable = [
-        'employee_id',
+        'name',
+        'description',
         'amount',
         'is_submitted'
     ];
 
     public function scopeSearchPayrolls($query, $search = '')
     {
-        return $query->whereHas('employee', function($query) use($search) {
-            $query->where('first_name', 'LIKE', '%' . $search . '%')
-                ->orWhere('last_name', 'LIKE', '%' . $search . '%');
+        return $query->where(function($query) use($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
         });
     }
 
-    public function employee()
+    public function payslips()
     {
-        return $this->belongsTo(Employee::class);
+        return $this->hasMany(Payslip::class);
     }
 }
