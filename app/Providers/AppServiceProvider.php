@@ -114,6 +114,7 @@ class AppServiceProvider extends ServiceProvider
 
         $charts->register([
             \App\Charts\SalesChart::class,
+			\App\Charts\ApiSalesAndCostChart::class,
             \App\Charts\ModeOfPaymentChart::class,
             \App\Charts\TermsChart::class,
             \App\Charts\CustomerCategoryChart::class,
