@@ -42,11 +42,11 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
             })->when($this->request->receipt_type == 'dr', function($query) {
                 $query->whereNotNull('dr_number');
             })->when($this->request->filter == 'range', function ($query) {
-                $query->whereDate('created_at', '>=' , $this->request->start)
-                ->whereDate('created_at', '<=' , $this->request->end);
+                $query->whereDate('receipt_date', '>=' , $this->request->start)
+                ->whereDate('receipt_date', '<=' , $this->request->end);
             })->when($this->request->filter == 'today', function ($query) {
-                $query->whereDate('created_at', now());
-            })->orderByDesc('created_at');
+                $query->whereDate('receipt_date', now());
+            })->orderByDesc('receipt_date');
     }
 
     /**

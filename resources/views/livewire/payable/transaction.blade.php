@@ -117,6 +117,7 @@
                                     <th>Particulars</th>
                                     <th>Amount</th>
                                     <th>Balance</th>
+                                    <th>Bank Details</th>
                                     <th>Due Date At</th>
                                     <th>Remarks</th>
                                     <th></th>
@@ -219,6 +220,13 @@
                                         @if ($payableTransaction->source_type != 'App\Models\Disbursement' && $payableTransaction->source_type != 'App\Models\CancelTransaction')
                                           @money($payableTransaction->balance ?? 0, 'PHP')
                                         @endif
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span>{{ $payableTransaction->source->bank_name }}</span>
+                                            <span>{{ $payableTransaction->source->check_number}}</span>
+                                        </div>
                                     </td>
 
                                     <td>

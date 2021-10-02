@@ -47,10 +47,10 @@ class Index extends Component
         $sourceType = 'App\\Models\\' . trim($this->sourceType);
 
         $payableTransactions = PayableTransaction::with('payable', 'payable.partner')
-            ->when(in_array($sourceType, $this->getPayableTransactionSourceTypes()), function($query) use($sourceType) {
+            ->when(in_array($sourceType, $this->getPayableTransactionSourceTypes()), function ($query) use ($sourceType) {
                 $query->where('source_type', $sourceType);
-            })->when(trim($this->search), function($query) {
-                $query->whereHas('payable.partner', function($query) {
+            })->when(trim($this->search), function ($query) {
+                $query->whereHas('payable.partner', function ($query) {
                     switch (get_class($query->getModel())) {
                         case Supplier::class:
                             $query->where('name', 'LIKE', '%' . trim($this->search) . '%');
@@ -62,7 +62,7 @@ class Index extends Component
                             break;
                     }
                 });
-            })->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function($query) {
+            })->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function ($query) {
                 switch ($this->dueDateType) {
                     case 'current_and_upcoming':
                         $query->whereDate('due_date_at', '>=', Carbon::today());
@@ -74,7 +74,7 @@ class Index extends Component
                         $query->whereNull('due_date_at');
                         break;
                 }
-            })->when($sourceType != Disbursement::class, function($query) {
+            })->when($sourceType != Disbursement::class, function ($query) {
                 $query->where('balance', '>', 0);
             })->orderBy('due_date_at')->paginate();
 
@@ -88,7 +88,7 @@ class Index extends Component
 
     public function confirmCancel($payableId, $payableTransactionId)
     {
-      return redirect()->route('payableTransactions.cancel', [$payableId, $payableTransactionId]);
+        return redirect()->route('payableTransactions.cancel', [$payableId, $payableTransactionId]);
     }
 
     public function confirm($payableId, $payableTransactionId)
@@ -104,7 +104,9 @@ class Index extends Component
 
         $dueDateTypes = $this->getDueDateTypes();
 
-        return view('livewire.payable-transactions.index',
-            compact('payableTransactions', 'payableTransactionSourceTypes', 'dueDateTypes'));
+        return view(
+            'livewire.payable-transactions.index',
+            compact('payableTransactions', 'payableTransactionSourceTypes', 'dueDateTypes')
+        );
     }
 }

@@ -44,8 +44,8 @@ class CustomerReport extends Component
                     ->join('carts', 'carts.customer_id', '=', 'customers.id')
                     ->join('cart_items', 'cart_items.cart_id', '=', 'carts.id')
                     ->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
-                    ->whereDate('carts.created_at', '>=', $this->startDate)
-                    ->whereDate('carts.created_at', '<=', $this->endDate)
+                    ->whereDate('carts.receipt_date', '>=', $this->startDate)
+                    ->whereDate('carts.receipt_date', '<=', $this->endDate)
                     ->where(function ($query) {
                         $query->where('personnel_name', 'LIKE', '%' . $this->search . '%')
                         ->orWhere('company', 'LIKE', '%' . $this->search . '%')

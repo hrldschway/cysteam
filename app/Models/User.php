@@ -455,14 +455,14 @@ class User extends Authenticatable
 
         switch (request()->filter) {
             case "today":
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('total_sales');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('total_sales');
                 break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('total_sales');
+                    $total = $this->sales()->whereDate('receipt_date', '>=', request()->start)
+                    ->whereDate('receipt_date', '<=', request()->end)->sum('total_sales');
                 break;
             default:
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('total_sales');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('total_sales');
                 break;
         }
 
@@ -480,14 +480,14 @@ class User extends Authenticatable
 
         switch (request()->filter) {
             case "today":
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('vatable_sales');
                 break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('vatable_sales');
+                    $total = $this->sales()->whereDate('receipt_date', '>=', request()->start)
+                    ->whereDate('receipt_date', '<=', request()->end)->sum('vatable_sales');
                 break;
             default:
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vatable_sales');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('vatable_sales');
                 break;
         }
 
@@ -505,14 +505,14 @@ class User extends Authenticatable
 
         switch (request()->filter) {
             case "today":
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vat_amount');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('vat_amount');
                 break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('vat_amount');
+                    $total = $this->sales()->whereDate('receipt_date', '>=', request()->start)
+                    ->whereDate('receipt_date', '<=', request()->end)->sum('vat_amount');
                 break;
             default:
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('vat_amount');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('vat_amount');
                 break;
         }
 
@@ -530,14 +530,14 @@ class User extends Authenticatable
 
         switch (request()->filter) {
             case "today":
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('gross_profit');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('gross_profit');
                 break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('gross_profit');
+                    $total = $this->sales()->whereDate('receipt_date', '>=', request()->start)
+                    ->whereDate('receipt_date', '<=', request()->end)->sum('gross_profit');
                 break;
             default:
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('gross_profit');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('gross_profit');
                 break;
         }
 
@@ -555,14 +555,14 @@ class User extends Authenticatable
 
         switch (request()->filter) {
             case "today":
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('cost_of_sales');
                 break;
             case "range":
-                    $total = $this->sales()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('cost_of_sales');
+                    $total = $this->sales()->whereDate('receipt_date', '>=', request()->start)
+                    ->whereDate('receipt_date', '<=', request()->end)->sum('cost_of_sales');
                 break;
             default:
-                    $total = $this->sales()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
+                    $total = $this->sales()->whereDate('receipt_date', Carbon::now())->sum('cost_of_sales');
                 break;
         }
 
@@ -597,5 +597,10 @@ class User extends Authenticatable
     public function team()
     {
         return $this->belongsToMany(Team::class);
+    }
+
+    public function announcements()
+    {
+      return $this->hasMany(Announcement::class);
     }
 }

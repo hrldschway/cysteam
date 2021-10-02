@@ -87,7 +87,7 @@
                                 <th>Customer</th>
                                 <th>Employee</th>
                                 <th>Amount</th>
-                                <th>Date</th>
+                                <th>Receipt Date</th>
                             </tr>
                         </thead>
 
@@ -106,7 +106,7 @@
                                         <td>
                                             @if(isset($cart->customer))
                                                 <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
+                                                    <div>
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
                                                             <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->company }}</a>
                                                         </span>
@@ -117,7 +117,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
                                                         <a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a>
                                                     </span>
@@ -127,7 +127,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             @money($cart->cartItems->sum('discount') ?? 0, 'PHP')
                                                     </span>
@@ -137,9 +137,9 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}
+                                                        {{ date('F j, Y H:i:s A', strtotime($cart->receipt_date)) }}
                                                     </span>
                                                 </div>
                                             </div>

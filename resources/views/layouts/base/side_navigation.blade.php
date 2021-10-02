@@ -726,7 +726,7 @@
                 {{-- User --}}
 
                 {{-- Settings --}}
-                <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*', 'announcements.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Settings</span>
@@ -761,6 +761,18 @@
                                 </li>
                             @endif
                             {{-- Company Details --}}
+
+                            {{-- App Discount --}}
+                            <li class="menu-item menu-item-submenu @route(['announcements.*']) menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('announcements.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Announcements</span>
+                                </a>
+                            </li>
+                            {{-- App Discount --}}
                         </ul>
                     </div>
                 </li>

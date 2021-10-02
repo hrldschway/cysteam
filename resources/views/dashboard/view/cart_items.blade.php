@@ -146,7 +146,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ Carbon\Carbon::parse($receiptItem->created_at)->format('F j, Y') . ' ' . Carbon\Carbon::parse($receiptItem->created_at)->format('h:i A') }}
+                                                    {{ Carbon\Carbon::parse($receiptItem->receipt_date)->format('F j, Y') . ' ' . Carbon\Carbon::parse($receiptItem->created_at)->format('h:i A') }}
                                                 </span>
                                             </div>
                                         </td>

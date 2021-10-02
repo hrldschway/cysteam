@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Models\Item;
 use App\Enums\CartState;
+use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseRequestState;
 use App\Models\CartItem;
 use App\Models\Collection;
@@ -55,7 +56,7 @@ class DashboardController extends Controller
         $refunds = Refund::query();
 
         if (isValidDate($request->start) && isValidDate($request->end)) {
-            $receipts->whereDate('created_at', '>=', $request->start)
+            $receipts->whereDate('receipt_date', '>=', $request->start)
                 ->whereDate('created_at', '<=', $request->end);
             $users->whereHas('sales', function ($query) use ($request) {
                 $query->whereDate('created_at', '>=', $request->start)
@@ -69,7 +70,7 @@ class DashboardController extends Controller
             $refunds->whereDate('created_at', '>=', request()->start)
                 ->whereDate('created_at', '<=', request()->end);
         } else {
-            $receipts->whereDate('created_at', Carbon::now());
+            $receipts->whereDate('receipt_date', Carbon::now());
             $users->whereHas('sales', function ($query) {
                 $query->whereDate('created_at', Carbon::now());
             });
@@ -126,6 +127,10 @@ class DashboardController extends Controller
             ->whereDate('receipt_items.created_at', Carbon::today())
             ->get()->sum('total_quantity');
 
+        $totalPurchase = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
+            ->whereDate('due_date_at', Carbon::now())
+            ->get()->sum('total_amount');
+
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
         }
@@ -154,7 +159,8 @@ class DashboardController extends Controller
             'productsReturned',
             'refunds',
             'payables',
-            'totalItemSold'
+            'totalItemSold',
+            'totalPurchase'
         ));
     }
 

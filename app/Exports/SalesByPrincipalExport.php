@@ -37,7 +37,7 @@ class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, Wi
      */
     public function query()
     {
-        return Supplier::query();
+        return Supplier::query()->whereHas('supplierItems')->orWhere('is_principal', true);
     }
 
     /**
@@ -68,10 +68,10 @@ class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, Wi
         $itemIds = $supplier->supplierItems->pluck('item_id');
             
         if ($this->request->filter == "range") {
-            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', '>=' , $this->request->start)
-                ->whereDate('created_at', '<=' , $this->request->end)->get();
+            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', '>=' , $this->request->start)
+                ->whereDate('receipt_date', '<=' , $this->request->end)->get();
         } elseif ($this->request->filter == "today") {
-            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('created_at', now())->get();
+            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', now())->get();
         } else {
             $cartItems = CartItem::whereIn('item_id', $itemIds)->get();
         }

@@ -130,7 +130,7 @@
                                         No DR/SR No. attached
                                     @endif
                                 </td>
-                                <td>{{ $cart->created_at }}</td>
+                                <td>{{ $cart->receipt_date }}</td>
                                 <td>
                                     @if ($cart->salesman)
                                          <a href="{{ route('users.show', $cart->salesman->id) }}">{{ $cart->salesman->name }}</a>

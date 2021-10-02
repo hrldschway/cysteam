@@ -74,6 +74,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppDiscountController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
@@ -1583,6 +1584,24 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('teams/{team}', [TeamController::class, 'destroy'])->name('destroy');
         Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->name('detachUser');
+    });
+
+    /**
+     * Routes for Announcement
+     *
+     * @return route
+     */
+    Route::name('announcements.')->group(function () {
+        Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
+        Route::get('announcements/create', [AnnouncementController::class, 'create'])->name('create');
+        Route::get('announcements/edit/{announcement}', [AnnouncementController::class, 'edit'])->name('edit');
+        Route::get('announcements/{announcement}', [AnnouncementController::class, 'show'])->name('show');
+
+        Route::post('announcements', [AnnouncementController::class, 'store'])->name('store');
+
+        Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('update');
+
+        Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('destroy');
     });
 
     /**

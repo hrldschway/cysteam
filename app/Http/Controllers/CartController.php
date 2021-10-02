@@ -509,6 +509,20 @@ class CartController extends Controller
 
         $cart->user()->associate($request->user())->save();
 
+        foreach ($cart->cartItems as $cartItem) {
+            $cartItem->receipt_date = $cart->receipt_date;
+            $cartItem->save();
+        }
+
+        $receipt = $cart->receipts()->where('is_first_receipt', true)->first();
+        $receipt->receipt_date = $cart->receipt_date;   
+        $receipt->save();
+
+        foreach ($receipt->receiptItems as $receiptItem) {
+            $receiptItem->receipt_date = $receipt->receipt_date;
+            $receiptItem->save();
+        }
+
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Receipt date was set!');
     }
 

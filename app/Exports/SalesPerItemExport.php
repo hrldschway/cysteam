@@ -43,10 +43,10 @@ class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHea
         ->join('customers', 'customers.id', '=', 'carts.customer_id')
         ->where('cart_items.item_id', $this->request->item)
         ->when($this->request->filter == 'range', function ($query) {
-            $query->whereDate('cart_items.created_at', '>=' , $this->request->start)
-            ->whereDate('cart_items.created_at', '<=' , $this->request->end);
+            $query->whereDate('cart_items.receipt_date', '>=' , $this->request->start)
+            ->whereDate('cart_items.receipt_date', '<=' , $this->request->end);
         })->when($this->request->filter == 'today', function ($query) {
-            $query->whereDate('cart_items.created_at', now());
+            $query->whereDate('cart_items.receipt_date', now());
         })->orderByDesc('cart_items.quantity');
 
     }
@@ -64,6 +64,7 @@ class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHea
             'Customer',
             'Quantity',
             'Item Price',
+            'Item Cost',
             'Total Sales',
             'Cost of Sale',
             'Discount',
@@ -84,6 +85,7 @@ class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHea
             $cartItem->cart->customer->name,
             $cartItem->quantity,
             $cartItem->price_with_tax,
+            $cartItem->cost,
             $cartItem->gross_amount,
             $cartItem->cost_of_sales,
             $cartItem->discount,

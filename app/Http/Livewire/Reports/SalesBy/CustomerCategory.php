@@ -44,8 +44,8 @@ class CustomerCategory extends Component
             foreach($customerCategory as $customer) {
                 $totalSales += $customer->customerCarts()
                     ->where('state', CartState::COMPLETED)
-                    ->whereDate('created_at', '>=', $this->startDate)
-                    ->whereDate('created_at', '<=', $this->endDate)
+                    ->whereDate('receipt_date', '>=', $this->startDate)
+                    ->whereDate('receipt_date', '<=', $this->endDate)
                     ->when($this->selectedSalesperson != 'All', function ($query) {
                         $query->whereHas('salesman', function ($query) {
                             $query->where('name', $this->selectedSalesperson);

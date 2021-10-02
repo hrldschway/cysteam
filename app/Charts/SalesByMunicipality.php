@@ -40,8 +40,8 @@ class SalesByMunicipality extends BaseChart
                     ->selectRaw('municipalities.id, municipalities.name, SUM(carts.total_sales) as total_sales')
                     ->leftJoin('customers', 'customers.id', '=', 'carts.customer_id')
                     ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
-                    ->whereDate('carts.created_at', '>=', $startDate)
-                    ->whereDate('carts.created_at', '<=', $endDate)
+                    ->whereDate('carts.receipt_date', '>=', $startDate)
+                    ->whereDate('carts.receipt_date', '<=', $endDate)
                     ->where('carts.state', '!=', CartState::DRAFT)
                     ->groupBy('municipalities.id', 'municipalities.name')
                     ->get();
