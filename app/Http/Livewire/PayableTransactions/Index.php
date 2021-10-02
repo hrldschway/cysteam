@@ -85,8 +85,8 @@ class Index extends Component
                 $query->select(
                     'payable_transactions.payable_id',
                     DB::raw('"App\\\Models\\\PurchaseOrder" as source_type,
-                    purchase_orders.total_amount as amount,
-                    purchase_orders.total_amount as balance'),
+                    purchase_orders.total_item_amount as amount,
+                    purchase_orders.total_item_amount as balance'),
                     'purchase_orders.id as source_id',
                     'purchase_orders.due_date_at')
                         ->join('payables', 'payables.id', '=', 'payable_transactions.payable_id')
@@ -94,7 +94,7 @@ class Index extends Component
                         ->where('purchase_orders.terms', PaymentTerms::COD)
                         ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS)
                         ->where('payables.partner_type', 'App\Models\Supplier')
-                        ->groupBy('payable_transactions.payable_id', 'purchase_orders.total_amount', 'purchase_orders.id', 'purchase_orders.due_date_at');
+                        ->groupBy('payable_transactions.payable_id', 'purchase_orders.total_item_amount', 'purchase_orders.id', 'purchase_orders.due_date_at');
             })->orderBy('payable_transactions.due_date_at')
             ->paginate();
 
