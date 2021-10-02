@@ -135,7 +135,7 @@
                                         {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
                                         @break
                                     @default
-                                        {{-- {{ $payableTransaction->source->particulars }} --}}
+                                        {{ $payableTransaction->source->particulars }}
                                 @endswitch
                             </td>
 
