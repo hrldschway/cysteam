@@ -33,15 +33,15 @@ class BrandChart extends BaseChart
         }
 
         $brands = DB::table('brands')
-                        ->selectRaw('brands.id, brands.name, SUM(receipt_items.total_amount) as total_sales')
+                        ->selectRaw('brands.id, brands.name, SUM(cart_items.total_amount) as total_sales')
                         ->join('items', 'items.brand_id', '=', 'brands.id')
-                        ->join('receipt_items', 'receipt_items.item_id', '=', 'items.id')
-                        ->join('receipts', function ($query) {
-                            $query->on('receipts.id', '=', 'receipt_items.receipt_id')
-                                ->where('is_first_receipt', true);
+                        ->join('cart_items', 'cart_items.item_id', '=', 'items.id')
+                        ->join('carts', function ($query) {
+                            $query->on('carts.id', '=', 'cart_items.cart_id');
+                                // ->where('is_first_receipt', true);
                         })
-                        ->whereDate('receipt_items.receipt_date', '>=', $startDate)
-                        ->whereDate('receipt_items.receipt_date', '<=', $endDate)
+                        ->whereDate('cart_items.receipt_date', '>=', $startDate)
+                        ->whereDate('cart_items.receipt_date', '<=', $endDate)
                         ->groupBy('brands.id', 'brands.name')->get();
 
         $labels = [];
