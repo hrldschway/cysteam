@@ -213,18 +213,29 @@
                                 </i>
                                 <span class="menu-text">Sizes</span>
                             </a>
-                        {{-- Sizes --}}
-                        {{-- Pricings --}}
-                        <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                            <a href="{{ route('pricings.index') }}" class="menu-link menu-toggle">
-                                <i class="menu-bullet menu-bullet-line">
-                                    <span></span>
-                                </i>
-                                <span class="menu-text">Pricing</span>
-                            </a>
-                        </li>
-                        {{-- Pricings --}}
+                            {{-- Sizes --}}
+                            {{-- Pricings --}}
+                            <li class="menu-item menu-item-submenu @route('pricings.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('pricings.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Pricing</span>
+                                </a>
+                            </li>
+                            {{-- Pricings --}}
+                            {{-- Variants --}}
+                            <li class="menu-item menu-item-submenu @route('variants.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('variants.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Variants</span>
+                                </a>
+                            </li>
+                            {{-- Variants --}}
                         </ul>
                     </div>
                 </li>
