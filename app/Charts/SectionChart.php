@@ -33,14 +33,13 @@ class SectionChart extends BaseChart
         }
 
         $sections = DB::table('sections')
-                        ->selectRaw('sections.id, sections.name, SUM(receipt_items.total_amount) as total_sales')
+                        ->selectRaw('sections.id, sections.name, SUM(cart_items.total_amount) as total_sales')
                         ->join('items', 'items.section_id', '=', 'sections.id')
-                        ->join('receipt_items', 'receipt_items.item_id', '=', 'items.id')
-                        ->join('receipts', function ($query) {
-                            $query->on('receipts.id', '=', 'receipt_items.receipt_id')
-                                ->where('is_first_receipt', true);
-                        })->whereDate('receipt_items.receipt_date', '>=', $startDate)
-                        ->whereDate('receipt_items.receipt_date', '<=', $endDate)
+                        ->join('cart_items', 'cart_items.item_id', '=', 'items.id')
+                        ->join('carts', function ($query) {
+                            $query->on('carts.id', '=', 'cart_items.cart_id');
+                        })->whereDate('cart_items.receipt_date', '>=', $startDate)
+                        ->whereDate('cart_items.receipt_date', '<=', $endDate)
                         ->groupBy('sections.id', 'sections.name')->get();
 
         $labels = [];

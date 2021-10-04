@@ -38,9 +38,7 @@ class BrandChart extends BaseChart
                         ->join('cart_items', 'cart_items.item_id', '=', 'items.id')
                         ->join('carts', function ($query) {
                             $query->on('carts.id', '=', 'cart_items.cart_id');
-                                // ->where('is_first_receipt', true);
-                        })
-                        ->whereDate('cart_items.receipt_date', '>=', $startDate)
+                        })->whereDate('cart_items.receipt_date', '>=', $startDate)
                         ->whereDate('cart_items.receipt_date', '<=', $endDate)
                         ->groupBy('brands.id', 'brands.name')->get();
 
