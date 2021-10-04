@@ -120,6 +120,7 @@ class InventoryWithdrawalController extends Controller
         return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->with($response['type'], $response['message']);
     }
 
+	// Todo: Add validation. Item with type of goods only.
     public function createInventory(Request $request, InventoryWithdrawal $inventoryWithdrawal)
     {
         $items = Item::where('item_type', ItemType::GOODS)->get();
@@ -133,6 +134,7 @@ class InventoryWithdrawalController extends Controller
         return view('inventory_withdrawal.add_inventory.inventory', compact('items', 'inventoryStates', 'warehouses', 'waybills', 'inventoryWithdrawal'));
     }
 
+	// Todo: Add validation. Item with type of goods only.
     public function storeInventory(InventoryRequest $request, InventoryWithdrawal $inventoryWithdrawal)
     {
         $inventory = new Inventory($request->validated());

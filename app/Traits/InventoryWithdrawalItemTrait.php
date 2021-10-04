@@ -42,7 +42,8 @@ trait InventoryWithdrawalItemTrait
                     DB::beginTransaction();
 
                     $quantity = $inventoryWithdrawalItem->quantity;
-                    
+                    // Todo: Store source of inventory. Create new table: inventory_withrawal_item_inventories
+					// Ticket: https://gitlab.com/cyrusjayson.dev/business-system/-/issues/983
                     foreach ($inventories as $inventory) {
                         if ($inventory->quantity >= $quantity) {
                             $removeQuantity = $inventory->quantity - $quantity;
