@@ -100,12 +100,14 @@ use App\Http\Controllers\InventoryWithdrawalController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
+use App\Http\Controllers\ItemVariantController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
 use App\Http\Controllers\SupplierReportController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\VariantController;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\ChartOfAccount;
@@ -1280,7 +1282,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     /**
      * Routes for petty cash disbursement
-     * 
+     *
      * @return route
      */
     Route::name('pettyCashDisbursements.')->group(function () {
@@ -1433,7 +1435,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->name('edit');
         Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->name('show');
         Route::get('bad-orders/{badOrder}/print', [BadOrderController::class, 'badOrderPrint'])->name('badOrderPrint');
-        
+
         Route::get('bad-orders/{badOrder}/cart-item', [BadOrderController::class, 'showCartItem'])->name('showCartItem');
 
         Route::get('bad-orders/{badOrder}/categories', [BadOrderController::class, 'categories'])->name('categories');
@@ -1584,6 +1586,24 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('teams/{team}', [TeamController::class, 'destroy'])->name('destroy');
         Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->name('detachUser');
+    });
+
+    Route::name('variants.')->group(function() {
+        Route::get('variants', [VariantController::class, 'index'])->name('index');
+        Route::get('variants/create', [VariantController::class, 'create'])->name('create');
+        Route::get('variants/{variant}/edit', [VariantController::class, 'edit'])->name('edit');
+        Route::get('variants/{variant}', [VariantController::class, 'show'])->name('show');
+
+        Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('itemVariants.')->group(function() {
+        Route::get('items/{item}/item-variants/create', [ItemVariantController::class, 'create'])->name('create');
+        Route::get('items/{item}/item-variants/variants', [ItemVariantController::class, 'variants'])->name('variants');
+        Route::get('items/{item}/item-variants/{itemVariant}/edit', [ItemVariantController::class, 'edit'])->name('edit');
+        Route::get('items/{item}/item-variants/{variant}', [ItemVariantController::class, 'show'])->name('show');
+
+        Route::delete('items/{item}/item-variants/{variant}', [ItemVariantController::class, 'destroy'])->name('destroy');
     });
 
     /**
