@@ -569,4 +569,9 @@ class Item extends Model
     {
         return $this->hasMany(BadOrderItem::class);
     }
+
+    public function itemVariants()
+    {
+        return $this->hasMany(ItemVariant::class);
+    }
 }
