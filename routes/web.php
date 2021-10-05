@@ -1601,9 +1601,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/{item}/item-variants/create', [ItemVariantController::class, 'create'])->name('create');
         Route::get('items/{item}/item-variants/variants', [ItemVariantController::class, 'variants'])->name('variants');
         Route::get('items/{item}/item-variants/{itemVariant}/edit', [ItemVariantController::class, 'edit'])->name('edit');
-        Route::get('items/{item}/item-variants/{variant}', [ItemVariantController::class, 'show'])->name('show');
+        Route::get('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'show'])->name('show');
 
-        Route::delete('items/{item}/item-variants/{variant}', [ItemVariantController::class, 'destroy'])->name('destroy');
+        Route::delete('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'destroy'])->name('destroy');
     });
 
     /**
