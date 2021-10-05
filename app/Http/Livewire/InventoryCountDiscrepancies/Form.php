@@ -107,6 +107,17 @@ class Form extends Component
                 $inventory->item_id = $item->id;
                 $inventory->user_id = auth()->user()->id;
                 $inventory->purchase_price = 0;
+                
+                if ($item->inventories->isNotEmpty()) {
+                    $existingInventory = $item->inventories()->where('purchase_price', '!=', 0)
+                        ->where('quantity', '>', 0)
+                        ->orderByDesc('id')->latest()->get()->first();
+
+                    if ($existingInventory) {
+                        $inventory->purchase_price = $existingInventory->purchase_price;
+                    }
+                }
+
                 $inventory->quantity = $discrepancyQuantity;
                 $inventory->source_type = get_class($inventoryCountDiscrepancy);
                 $inventory->source_id = $inventoryCountDiscrepancy->id;

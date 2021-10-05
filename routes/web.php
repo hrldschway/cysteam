@@ -1021,6 +1021,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
         Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
         Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])->name('items');
+        Route::get('inventory-count-discrepancies/{inventoryCountDiscrepancy}/update-purchase-price', 
+            [InventoryCountDiscrepancyController::class, 'inventoryPurchasePrice'])->name('inventoryPurchasePrice');
+
+        Route::put('inventory-count-discrepancies/{inventoryCountDiscrepancy}',
+            [InventoryCountDiscrepancyController::class, 'inventoryPurchasePriceStore'])->name('inventoryPurchasePriceStore');
     });
 
     Route::name('batchDeliveries.')->group(function () {
