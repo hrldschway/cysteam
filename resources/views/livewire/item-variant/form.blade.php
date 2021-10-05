@@ -14,9 +14,9 @@
                 </div>
 
                 @error('itemVariant.variant_id')
-                <span class="invalid-feedback d-block" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
+                  <span class="invalid-feedback d-block" role="alert">
+                      <strong>{{ $message }}</strong>
+                  </span>
                 @enderror
             @else
                 <div class="form-control border-0">
@@ -26,6 +26,10 @@
                 </div>
             @endif
         </div>
+
+        <a href="{{ route('variants.create') }}" class="btn-sm btn-light" target="_blank">
+            <i class="icon-xl la la-plus"></i>
+        </a>
     </div>
 
 
@@ -54,33 +58,17 @@
         </label>
 
         <div class="col-md-6">
-            <input wire:model="itemVariant.price" id="itemVariant.price" type="text"
-                class="form-control text-right @error('itemVariant.price') is-invalid @enderror"
-                name="itemVariant.price" value="{{ old('itemVariant.price', $itemVariant->price ?? null) }}"
-                placeholder="Price" required>
+            <input wire:model="itemVariant.price" id="itemVariant.price" type="text"class="form-control
+                text-right @error('itemVariant.price') is-invalid @enderror" name="itemVariant.price"
+                value="{{ old('itemVariant.price', $itemVariant->price ?? null) }}" placeholder="Price">
+            <small class="form-text text-muted d-block font-italic">
+                If left empty, it will use the variant price.
+            </small>
 
             @error('itemVariant.price')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-            @enderror
-        </div>
-    </div>
-
-    <div class="form-group row">
-        <label for="itemVariant.cost" class="col-md-4 col-form-label text-md-right">
-            Cost:
-        </label>
-
-        <div class="col-md-6">
-            <input wire:model="itemVariant.cost" id="itemVariant.cost" type="text"
-                class="form-control text-right @error('itemVariant.cost') is-invalid @enderror" name="itemVariant.cost"
-                value="{{ old('itemVariant.cost', $itemVariant->cost ?? null) }}" placeholder="Cost" required>
-
-            @error('itemVariant.cost')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
             @enderror
         </div>
     </div>
