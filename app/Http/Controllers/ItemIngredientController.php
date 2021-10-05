@@ -7,6 +7,7 @@ use App\Enums\UnitOfMeasurement;
 use App\Http\Requests\ItemIngredientRequest;
 use App\Models\Item;
 use App\Models\ItemIngredient;
+use App\Models\ItemVariant;
 use Illuminate\Http\Request;
 
 class ItemIngredientController extends Controller
@@ -16,16 +17,20 @@ class ItemIngredientController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create(Item $item)
+    public function create(ItemVariant $itemVariant)
     {
-        $excludedItems = $item->itemIngredients->pluck('ingredient_id');
+        $itemVariant->item;
+
+        $itemVariant->variant;
+
+        $excludedItems = $itemVariant->itemIngredients()->pluck('ingredient_id');
 
         $ingredients = Item::where('item_type', ItemType::GOODS)->whereNotIn('id', $excludedItems)
                     ->orderBy('name')->get();
 
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item_ingredient.create', compact('item', 'unitOfMeasurements', 'ingredients'));
+        return view('item_ingredient.create', compact('itemVariant', 'unitOfMeasurements', 'ingredients'));
     }
 
     /**
@@ -34,16 +39,18 @@ class ItemIngredientController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ItemIngredientRequest $request, Item $item)
+    public function store(ItemIngredientRequest $request, ItemVariant $itemVariant)
     {
         $itemIngredient = new ItemIngredient($request->validated());
+        $itemIngredient->item_variant_id = $itemVariant->id;
         $itemIngredient->save();
 
         $ingredient = $itemIngredient->ingredient;
         $ingredient->is_display_pos = false;
         $ingredient->save();
 
-        return redirect()->route('items.show', $item->id)->withStatus('Item ingredient was added!');
+        return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
+            ->withStatus('Item variant ingredient was added!');
     }
 
     /**
@@ -52,11 +59,11 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function edit(Item $item, ItemIngredient $itemIngredient)
+    public function edit(ItemVariant $itemVariant, ItemIngredient $itemIngredient)
     {
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item_ingredient.edit', compact('item', 'itemIngredient','unitOfMeasurements'));
+        return view('item_ingredient.edit', compact('itemVariant', 'itemIngredient','unitOfMeasurements'));
     }
 
     /**
@@ -66,15 +73,18 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function update(ItemIngredientRequest $request, Item $item, ItemIngredient $itemIngredient)
+    public function update(ItemIngredientRequest $request, ItemVariant $itemVariant, ItemIngredient $itemIngredient)
     {
-        $itemIngredient->fill($request->validated())->save();
-        
+        $itemIngredient->fill($request->validated());
+        $itemIngredient->item_variant_id = $itemVariant->id;
+        $itemIngredient->save();
+
         $ingredient = $itemIngredient->ingredient;
         $ingredient->is_display_pos = false;
         $ingredient->save();
 
-        return redirect()->route('items.show', $item->id)->withStatus('Item ingredient was updated!');
+        return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
+            ->withStatus('Item variant ingredient was updated!');
     }
 
     /**
@@ -83,12 +93,11 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Item $item, ItemIngredient $itemIngredient)
+    public function destroy(ItemVariant $itemVariant, ItemIngredient $itemIngredient)
     {
-        $item = $itemIngredient->item;
-
         $itemIngredient->delete();
 
-        return redirect()->route('items.show', $item->id)->withStatus('Item ingredient was deleted!');
+        return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
+            ->withStatus('Item variant ingredient was deleted!');
     }
 }
