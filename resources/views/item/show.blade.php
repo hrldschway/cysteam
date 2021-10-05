@@ -233,17 +233,11 @@
                 @include('item.related.promo-items')
             </div>
         @else
-            @if ($item->item_type == 'Services')
+            @if ($item->item_type === App\Enums\ItemType::SERVICES)
                 <div class="col-12">
                     @livewire('item.variants', ['itemId' => $item->id])
                 </div>
-
-                <div class="col-12">
-                    @livewire('item-ingredients.show', ['itemId' => $item->id])
-                </div>
-            @endif
-
-            @if ($item->item_type != 'Services')
+            @else
                 <div class="col-12">
                     @include('item.related.inventories')
                 </div>
