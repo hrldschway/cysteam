@@ -167,28 +167,24 @@ class DashboardController extends Controller
         $filter = $request->filter;
         $search = $request->search;
 
-        $receiptItems = ReceiptItem::whereHas('receipt', function ($query) {
-            $query->where('is_first_receipt', true);
-        })->when($search, function ($query) use ($search) {
-            $query->whereHas('receipt', function ($query) use ($search) {
+        $cartItems = CartItem::when($search, function ($query) use ($search) {
+            $query->whereHas('cart', function ($query) use ($search) {
                 $query->where('reference_number', 'LIKE', '%' . $search . '%')
-                        ->orWhereHas('cart', function ($query) use ($search) {
-                            $query->whereHas('salesman', function ($query) use ($search) {
-                                $query->where('name', 'LIKE', '%' . $search . '%');
-                            });
+                        ->orWhereHas('salesman', function ($query) use ($search) {
+                            $query->where('name', 'LIKE', '%' . $search . '%');
                         });
             });
         })->filterByDate($filter)
             ->orderByDesc('id')
             ->paginate();
 
-        $receiptItems->appends([
+        $cartItems->appends([
             'filter' => $filter,
             'start' => $request->start,
             'end' => $request->end,
             'search' => $search,
         ]);
 
-        return view('dashboard.view.cart_items', compact('receiptItems'));
+        return view('dashboard.view.cart_items', compact('cartItems'));
     }
 }
