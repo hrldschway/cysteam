@@ -17,9 +17,15 @@ class ItemVariantController extends Controller
         return view('itemVariant.edit', compact('item', 'itemVariant'));
     }
 
+    public function show(Item $item, ItemVariant $itemVariant) {
+        return view('itemVariant.show', compact('item', 'itemVariant'));
+    }
+
     public function destroy(Item $item, ItemVariant $itemVariant) {
-        dd($itemVariant);
-        return redirect()->route('items.show', $item->id)->withStatus('The item variant was deleted.');
+        $itemVariant->delete();
+
+        return redirect()->route('items.show', $item->id)
+            ->withStatus('The item variant was deleted.');
     }
 
     public function variants(Request $request, Item $item) {
