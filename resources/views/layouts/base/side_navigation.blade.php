@@ -184,7 +184,7 @@
                 {{-- Inventory --}}
 
                 {{-- Items --}}
-                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'variants.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Items</span>
