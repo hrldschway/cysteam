@@ -103,7 +103,7 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('floatingInventories.cartItemCost', [$floatingInventory->id,$floatingInventory->cartItem->id]) }}" class="navi-link">
+                                                            <a href="{{ route('floatingInventories.cartItemCost', $floatingInventory->id) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
                                                                 <span class="navi-text">Update Item Cost</span>
                                                             </a>

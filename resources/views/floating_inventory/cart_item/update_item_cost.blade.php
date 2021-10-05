@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Updated Unit Cost')
+@section('title', 'Updated Item Cost')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
         <a href="{{ route('floatingInventories.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Update Unit Cost</a>
+        <a class="text-muted">Update Item Cost</a>
     </li>
 @endsection
 
@@ -16,11 +16,12 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
-                    <h3>Update Unit Cost</h3>
+                    <h3>Update Item Cost</h3>
                 </div>
 
                 <div class="card-body">
-                    <form class="form-app-create" method="POST" action="{{ route('floatingInventories.cartItemCostStore', [$floatingInventory->id,$floatingInventory->cartItem->id]) }}">
+                    <form class="form-app-create" method="POST"
+                        action="{{ route('floatingInventories.cartItemCostStore', $floatingInventory->id) }}">
                         @csrf
                         @method('PUT')
 
@@ -36,8 +37,8 @@
                         <div class="form-group row d-flex align-items-center">
                             <label class="col-md-4 col-form-label text-md-right">Item:</label>
                             <div class="col-md-6">
-                                <a href="{{ route('items.show', $cartItem->item->id) }}">
-                                    {{ object_get($cartItem->item, 'name', null) }}
+                                <a href="{{ route('items.show', $floatingInventory->cartItem->item->id) }}">
+                                    {{ object_get($floatingInventory->cartItem->item, 'name', null) }}
                                 </a>
                             </div>
                         </div>
@@ -49,7 +50,7 @@
                             <div class="col-md-6">
                                 <div class="input-group">
                                     <input id="cost" type="text" class="form-control @error('cost') is-invalid @enderror" 
-                                        name="cost" value="{{ old('cost', $cartItem->cost ?? null) }}"
+                                        name="cost" value="{{ old('cost', $floatingInventory->cartItem->cost ?? null) }}"
                                         placeholder="Item Cost" required>
 
                                     @error('cost')
