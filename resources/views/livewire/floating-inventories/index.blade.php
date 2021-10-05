@@ -34,7 +34,9 @@
                                         <th>Cart</th>
                                         <th>Cart Item</th>
                                         <th>Quantity</th>
+                                        <th>Cost</th>
                                         <th>Date Created</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -76,8 +78,37 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($floatingInventory->cartItem->cost ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ Carbon\Carbon::parse($floatingInventory->created_at)->format('F j, Y') }}
                                                     </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        
+                                        <td class="text-right">
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
+                                                </a>
+  
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('floatingInventories.cartItemCost', [$floatingInventory->id,$floatingInventory->cartItem->id]) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                <span class="navi-text">Update Item Cost</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
                                                 </div>
                                             </div>
                                         </td>
