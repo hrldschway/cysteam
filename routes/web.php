@@ -1257,9 +1257,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('floatingInventories.')->group(function () {
         Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
-        Route::get('floating-inventories/{floatingInventory}/cart-item/{cartItem}/update-item-cost', [FloatingInventoryController::class, 'cartItemCost'])->name('cartItemCost');
+        Route::get('floating-inventories/{floatingInventory}/update-item-cost', [FloatingInventoryController::class, 'cartItemCost'])->name('cartItemCost');
 
-        Route::put('floating-inventories/{floatingInventory}/cart-item/{cartItem}', [FloatingInventoryController::class, 'cartItemCostStore'])->name('cartItemCostStore');
+        Route::put('floating-inventories/{floatingInventory}', [FloatingInventoryController::class, 'cartItemCostStore'])->name('cartItemCostStore');
     });
 
     /**
