@@ -36,9 +36,8 @@ class BrandChart extends BaseChart
                         ->selectRaw('brands.id, brands.name, SUM(cart_items.total_amount) as total_sales')
                         ->join('items', 'items.brand_id', '=', 'brands.id')
                         ->join('cart_items', 'cart_items.item_id', '=', 'items.id')
-                        ->join('carts', function ($query) {
-                            $query->on('carts.id', '=', 'cart_items.cart_id');
-                        })->whereDate('cart_items.receipt_date', '>=', $startDate)
+                        ->join('carts','carts.id', '=', 'cart_items.cart_id')
+                        ->whereDate('cart_items.receipt_date', '>=', $startDate)
                         ->whereDate('cart_items.receipt_date', '<=', $endDate)
                         ->groupBy('brands.id', 'brands.name')->get();
 

@@ -36,9 +36,8 @@ class SectionChart extends BaseChart
                         ->selectRaw('sections.id, sections.name, SUM(cart_items.total_amount) as total_sales')
                         ->join('items', 'items.section_id', '=', 'sections.id')
                         ->join('cart_items', 'cart_items.item_id', '=', 'items.id')
-                        ->join('carts', function ($query) {
-                            $query->on('carts.id', '=', 'cart_items.cart_id');
-                        })->whereDate('cart_items.receipt_date', '>=', $startDate)
+                        ->join('carts','carts.id', '=', 'cart_items.cart_id')
+                        ->whereDate('cart_items.receipt_date', '>=', $startDate)
                         ->whereDate('cart_items.receipt_date', '<=', $endDate)
                         ->groupBy('sections.id', 'sections.name')->get();
 
