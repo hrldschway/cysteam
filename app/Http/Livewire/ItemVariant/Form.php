@@ -31,8 +31,7 @@ class Form extends Component
                 },
             ],
             'itemVariant.quantity' => ['required', 'numeric'],
-            'itemVariant.price' => ['required', 'numeric'],
-            'itemVariant.cost' => ['required', 'numeric']
+            'itemVariant.price' => ['nullable', 'numeric'],
         ];
     }
 
@@ -44,6 +43,8 @@ class Form extends Component
     public function save()
     {
         $this->validate();
+        $variant = Variant::find($this->itemVariant->variant_id);
+        $this->itemVariant->price = $this->itemVariant->price ? $this->itemVariant->price : $variant->price;
         $this->itemVariant->item_id = $this->item->id;
         $this->itemVariant->save();
 
