@@ -34,6 +34,7 @@
                         <thead>
                             <tr>
                                 <th width="40%">Name</th>
+                                <th>Quantity</th>
                                 <th>Price</th>
                                 <th></th>
                             </tr>
@@ -59,20 +60,30 @@
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        @money($itemVariant->quantity ?? 0, 'PHP')
+                                        {{ $itemVariant->quantity }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @money($itemVariant->price ?? 0, 'PHP')
                                     </div>
                                 </td>
                                 <td class="text-right">
                                     <div>
                                         <div class="d-inline-flex">
-                                            <a href="{{ route('itemVariants.edit', [$itemVariant->item_id, $itemVariant->variant_id]) }}"
+                                            <a href="{{ route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id]) }}"
+                                                class="btn btn-sm btn-clean btn-icon">
+                                                <i class="la la-eye"></i>
+                                            </a>
+
+                                            <a href="{{ route('itemVariants.edit', [$itemVariant->item_id, $itemVariant->id]) }}"
                                                 class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip"
                                                 title="Edit Item Variant">
                                                 <i class="la la-edit"></i>
                                             </a>
 
                                             <form class="d-inline"
-                                                action="{{ route('itemVariants.destroy', [$itemVariant->item_id, $itemVariant->variant_id]) }}"
+                                                action="{{ route('itemVariants.destroy', [$itemVariant->item_id, $itemVariant->id]) }}"
                                                 method="post">
                                                 @csrf
                                                 @method('DELETE')
