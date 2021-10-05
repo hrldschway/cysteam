@@ -10,15 +10,15 @@ class ItemIngredient extends Model
     use HasFactory;
 
     protected $fillable = [
-        'item_id',
+        'item_variant_id',
         'ingredient_id',
         'quantity',
         'unit_of_measurement',
     ];
 
-    public function item()
+    public function itemVariant()
     {
-        return $this->belongsTo(Item::class, 'item_id');
+        return $this->belongsTo(ItemVariant::class, 'item_variant_id');
     }
 
     public function ingredient()
