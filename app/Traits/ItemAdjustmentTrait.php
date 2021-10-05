@@ -157,6 +157,7 @@ trait ItemAdjustmentTrait
             $cartItem->cost_of_sales = 0;
             $cartItem->discount      = 0;
             $cartItem->cost          = 0;
+            $cartItem->total_amount  = 0;
             $cartItem->save();
         }
 
@@ -174,6 +175,7 @@ trait ItemAdjustmentTrait
         $cartItem->cost_of_sales = $cartItemCostOfSales;
         $cartItem->discount      = $cartItemDiscount;
         $cartItem->cost          = $cartItemCost;
+        $cartItem->total_amount  = $cartItemGrossAmount - $cartItem->discount;
         $cartItem->save();
 
         return [
