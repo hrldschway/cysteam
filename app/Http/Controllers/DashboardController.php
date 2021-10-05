@@ -170,9 +170,11 @@ class DashboardController extends Controller
         $cartItems = CartItem::when($search, function ($query) use ($search) {
             $query->whereHas('cart', function ($query) use ($search) {
                 $query->where('reference_number', 'LIKE', '%' . $search . '%')
-                        ->orWhereHas('salesman', function ($query) use ($search) {
-                            $query->where('name', 'LIKE', '%' . $search . '%');
-                        });
+                    ->orWhereHas('salesman', function ($query) use ($search) {
+                        $query->where('name', 'LIKE', '%' . $search . '%');
+                    });
+            })->orWhereHas('item', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
             });
         })->filterByDate($filter)
             ->orderByDesc('id')
