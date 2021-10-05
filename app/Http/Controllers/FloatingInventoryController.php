@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CartItem;
 use App\Models\FloatingInventory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class FloatingInventoryController extends Controller
 {
@@ -17,69 +19,25 @@ class FloatingInventoryController extends Controller
         return view('floating_inventory.index');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function cartItemCost(FloatingInventory $floatingInventory, CartItem $cartItem)
     {
-        //
+        return view('floating_inventory.cart_item.update_item_cost', compact('floatingInventory', 'cartItem'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function cartItemCostStore(Request $request, FloatingInventory $floatingInventory, CartItem $cartItem)
     {
-        //
-    }
+        Validator::make($request->all(), [
+            'cost' => ['required', 'numeric']
+        ])->validate();
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function show(FloatingInventory $floatingInventory)
-    {
-        //
-    }
+        $cartItem->cost = $request->cost;
+        $cartItem->cost_of_sales = $cartItem->quantity * $request->cost;
+        $cartItem->save();
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(FloatingInventory $floatingInventory)
-    {
-        //
-    }
+        $cart = $cartItem->cart;
+        $cart->cost_of_sales = $cart->cartItems->sum('cost_of_sales');
+        $cart->save();
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, FloatingInventory $floatingInventory)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(FloatingInventory $floatingInventory)
-    {
-        //
+        return redirect()->route('floatingInventories.index')->withStatus('Item cost was updated!');
     }
 }
