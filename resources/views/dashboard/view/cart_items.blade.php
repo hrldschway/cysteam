@@ -52,7 +52,6 @@
                                     <tr>
                                         <th>Receipt No.</th>
                                         <th>Item</th>
-                                        <th>UOM</th>
                                         <th>Quantity</th>
                                         <th>Cost</th>
                                         <th>Unit Price</th>
@@ -78,15 +77,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->item_with_brand }}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->unit_of_measurement }}
+                                                    {{ $cartItem->item->name_with_brand }}
                                                 </span>
                                             </div>
                                         </td>
