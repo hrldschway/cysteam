@@ -45,7 +45,7 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        @if ($receiptItems->isNotEmpty())
+                        @if ($cartItems->isNotEmpty())
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
@@ -63,13 +63,13 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($receiptItems as $receiptItem)
+                                    @foreach ($cartItems as $cartItem)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    <a href="{{ route('reports.receiptDetail', $receiptItem->receipt->cart->id) }}">
-                                                        {{ $receiptItem->receipt->reference_number }}
+                                                    <a href="{{ route('reports.receiptDetail', $cartItem->cart->id) }}">
+                                                        {{ $cartItem->cart->reference_number }}
                                                     </a>
                                                 </span>
                                             </div>
@@ -78,7 +78,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $receiptItem->item_with_brand }}
+                                                    {{ $cartItem->item_with_brand }}
                                                 </span>
                                             </div>
                                         </td>
@@ -86,7 +86,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $receiptItem->unit_of_measurement }}
+                                                    {{ $cartItem->unit_of_measurement }}
                                                 </span>
                                             </div>
                                         </td>
@@ -94,7 +94,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $receiptItem->quantity }}
+                                                    {{ $cartItem->quantity }}
                                                 </span>
                                             </div>
                                         </td>
@@ -102,7 +102,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($receiptItem->cost ?? 0, 'PHP')
+                                                    @money($cartItem->cost ?? 0, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
@@ -110,7 +110,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($receiptItem->price_with_tax ?? 0 , 'PHP')
+                                                    @money($cartItem->price_with_tax ?? 0 , 'PHP')
                                                 </span>
                                             </div>
                                         </td>
@@ -118,7 +118,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($receiptItem->discount ?? 0 , 'PHP')
+                                                    @money($cartItem->discount ?? 0 , 'PHP')
                                                 </span>
                                             </div>
                                         </td>
@@ -126,7 +126,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($receiptItem->total_quantity * $receiptItem->unit_price_with_discount ?? 0, 'PHP')
+                                                    @money($cartItem->total_amount ?? 0, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
@@ -134,9 +134,9 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @if ($receiptItem->receipt->cart->salesman)
-                                                        <a href="{{ route('users.show', $receiptItem->receipt->cart->salesman->id) }}">
-                                                            {{ $receiptItem->receipt->cart->salesman->name }}
+                                                    @if ($cartItem->cart->salesman)
+                                                        <a href="{{ route('users.show', $cartItem->cart->salesman->id) }}">
+                                                            {{ $cartItem->cart->salesman->name }}
                                                         </a>
                                                     @endif
                                                 </span>
@@ -146,7 +146,7 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ Carbon\Carbon::parse($receiptItem->receipt_date)->format('F j, Y') . ' ' . Carbon\Carbon::parse($receiptItem->created_at)->format('h:i A') }}
+                                                    {{ Carbon\Carbon::parse($cartItem->receipt_date)->format('F j, Y') . ' ' . Carbon\Carbon::parse($cartItem->created_at)->format('h:i A') }}
                                                 </span>
                                             </div>
                                         </td>
@@ -156,7 +156,7 @@
                             </table>
 
                             <div class="d-flex justify-content-center">
-                                {{ $receiptItems->links() }}
+                                {{ $cartItems->links() }}
                             </div>
                         @endif
                     </div>
