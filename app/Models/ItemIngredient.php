@@ -13,6 +13,7 @@ class ItemIngredient extends Model
         'item_variant_id',
         'ingredient_id',
         'quantity',
+        'cost',
         'unit_of_measurement',
     ];
 
