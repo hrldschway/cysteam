@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\CompanyDetailType;
+use App\Enums\PurchaseOrderDetailType;
+use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
@@ -59,6 +61,26 @@ if(!function_exists('companyDetails')) {
             ->first();
 
         return object_get($companyDetail, 'content', null);
+    }
+}
+
+if(!function_exists('companyPurchaseOrderDetails')) {
+    function companyPurchaseOrderDetails($companyPurchaseOrderDetailKey) {
+        $companyPurchaseOrderDetailKey = Str::upper($companyPurchaseOrderDetailKey);
+        $companyPurchaseOrderDetail = CompanyDetail::where('type', PurchaseOrderDetailType::getValue($companyPurchaseOrderDetailKey))
+            ->first();
+
+        return object_get($companyPurchaseOrderDetail, 'content', null);
+    }
+}
+
+if(!function_exists('companyReceiptDetails')) {
+    function companyReceiptDetails($companyReceiptDetailKey) {
+        $companyReceiptDetailKey = Str::upper($companyReceiptDetailKey);
+        $companyReceiptDetail = CompanyDetail::where('type', ReceiptDetailType::getValue($companyReceiptDetailKey))
+            ->first();
+
+        return object_get($companyReceiptDetail, 'content', null);
     }
 }
 
