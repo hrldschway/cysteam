@@ -26,6 +26,8 @@ class BookingCart extends Component
     public function updatedSelectedReceiptType($receipt)
     {
         $this->receipt = $receipt;
+        
+        // return redirect(request()->header('Referer'));
     }
 
     public function updatedDrNumber($value)
@@ -36,6 +38,8 @@ class BookingCart extends Component
 
         $this->emit('attachDrNumber', 'Delivery number was attached to '
                 . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
+                
+        return redirect(request()->header('Referer'));
     }
 
     public function updatedSiNumber($value)
@@ -46,6 +50,8 @@ class BookingCart extends Component
 
         $this->emit('attachSiNumber', 'Sales Invoice number was attached to '
                 . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
+                        
+        return redirect(request()->header('Referer'));
     }
 
     public function getSelectedDueDate($date)
