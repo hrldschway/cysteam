@@ -101,6 +101,7 @@ use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
 use App\Http\Controllers\ItemVariantController;
+use App\Http\Controllers\ModifierController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
@@ -1025,7 +1026,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
         Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
         Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])->name('items');
-        Route::get('inventory-count-discrepancies/{inventoryCountDiscrepancy}/update-purchase-price', 
+        Route::get('inventory-count-discrepancies/{inventoryCountDiscrepancy}/update-purchase-price',
             [InventoryCountDiscrepancyController::class, 'inventoryPurchasePrice'])->name('inventoryPurchasePrice');
 
         Route::put('inventory-count-discrepancies/{inventoryCountDiscrepancy}',
@@ -1616,6 +1617,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'show'])->name('show');
 
         Route::delete('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('modifiers.')->group(function() {
+        Route::get('modifiers', [ModifierController::class, 'index'])->name('index');
+        Route::get('modifiers/create', [ModifierController::class, 'create'])->name('create');
+        Route::get('modifiers/{modifier}/edit', [ModifierController::class, 'edit'])->name('edit');
+        Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->name('show');
+
+        Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->name('destroy');
     });
 
     /**
