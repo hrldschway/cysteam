@@ -28,6 +28,7 @@ class ItemIngredientRequest extends FormRequest
         return [
             'ingredient_id' => ['bail', 'required', 'exists:items,id'],
             'quantity' => ['bail', 'required', 'numeric', 'gte:0'],
+            'cost' => ['nullable', 'numeric', 'gte:0'],
             'unit_of_measurement' => ['nullable', new EnumValue(UnitOfMeasurement::class)],
         ];
     }
