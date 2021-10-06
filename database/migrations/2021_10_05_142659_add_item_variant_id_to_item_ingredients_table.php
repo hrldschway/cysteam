@@ -14,7 +14,8 @@ class AddItemVariantIdToItemIngredientsTable extends Migration
     public function up()
     {
         Schema::table('item_ingredients', function (Blueprint $table) {
-            $table->foreignId('item_variant_id')->after('id')->constrained();
+            $table->foreignId('item_variant_id')->nullable()->after('id');
+            $table->foreign('item_variant_id')->references('id')->on('item_variants');
         });
     }
 
