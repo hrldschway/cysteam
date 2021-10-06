@@ -57,8 +57,8 @@ class InventoryCountDiscrepancy extends Model
         return $this->hasOne(InventoryExpense::class);
     }
 
-    public function inventories()
+    public function inventory()
     {
-        return $this->morphMany(Inventory::class, 'source');
+        return $this->morphOne(Inventory::class, 'source');
     }
 }
