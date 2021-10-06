@@ -49,6 +49,8 @@ class ItemIngredientController extends Controller
         $ingredient->is_display_pos = false;
         $ingredient->save();
 
+        $this->calculateItemVariantCost($itemVariant);
+
         return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
             ->withStatus('Item variant ingredient was added!');
     }
@@ -83,6 +85,8 @@ class ItemIngredientController extends Controller
         $ingredient->is_display_pos = false;
         $ingredient->save();
 
+        $this->calculateItemVariantCost($itemVariant);
+
         return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
             ->withStatus('Item variant ingredient was updated!');
     }
@@ -97,7 +101,18 @@ class ItemIngredientController extends Controller
     {
         $itemIngredient->delete();
 
+        $this->calculateItemVariantCost($itemVariant);
+
         return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
             ->withStatus('Item variant ingredient was deleted!');
+    }
+
+    protected function calculateItemVariantCost(ItemVariant $itemVariant) {
+        $totalCost = 0;
+        foreach($itemVariant->itemIngredients as $itemIngredient) {
+            $totalCost += $itemIngredient->cost ?? 0;
+        }
+        $itemVariant->cost = $totalCost;
+        $itemVariant->save();
     }
 }
