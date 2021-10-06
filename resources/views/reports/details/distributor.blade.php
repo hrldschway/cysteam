@@ -190,7 +190,7 @@
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
                 <div class="border-bottom border-dark w-100 mt-2"></div>
                 <p class="mt-2 text-justify" style="font-size: 12px; text-align: left">
-                    {{ companyDetails('TERMS_AND_CONDITIONS') }}
+                    {{ companyReceiptDetails('TERMS_AND_CONDITIONS') }}
                 </p>
             </div>
             <div class="d-flex flex-col mr-4">
@@ -285,10 +285,10 @@
         </div>
         <div class="text-center my-20">
             <span class="text-lg text-dark">
-                @if (companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') && companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
+                @if (companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') && companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
                     "THIS SALES INVOICE SHALL BE VALID FOR 
-                    {{ strtoupper(companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS')) }} 
-                    ({{ companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }}) 
+                    {{ strtoupper(companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_WORDS')) }} 
+                    ({{ companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }}) 
                     YEARS FROM THE DATE OF ATP"
                 @else
                     "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"

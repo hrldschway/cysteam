@@ -50,13 +50,13 @@ class DashboardController extends Controller
     {
         $this->redirectToLandingPage();
 
-        $receipts = Receipt::where('is_first_receipt', true);
+        $carts = Cart::query();
         $users = User::withCount('sales');
         $expenses = Expense::query();
         $refunds = Refund::query();
 
         if (isValidDate($request->start) && isValidDate($request->end)) {
-            $receipts->whereDate('receipt_date', '>=', $request->start)
+            $carts->whereDate('receipt_date', '>=', $request->start)
                 ->whereDate('receipt_date', '<=', $request->end);
             $users->whereHas('sales', function ($query) use ($request) {
                 $query->whereDate('created_at', '>=', $request->start)
@@ -70,7 +70,7 @@ class DashboardController extends Controller
             $refunds->whereDate('created_at', '>=', request()->start)
                 ->whereDate('created_at', '<=', request()->end);
         } else {
-            $receipts->whereDate('receipt_date', Carbon::now());
+            $carts->whereDate('receipt_date', Carbon::now());
             $users->whereHas('sales', function ($query) {
                 $query->whereDate('created_at', Carbon::now());
             });
@@ -78,7 +78,7 @@ class DashboardController extends Controller
             $refunds->whereDate('created_at', Carbon::now());
         }
 
-        $items = ReceiptItem::with('item')
+        $items = CartItem::with('item')
             ->select('item_id as item_id')
             ->selectRaw("sum(total_amount) as total_amount")
             ->whereHas('item', function ($query) use ($request) {
@@ -90,23 +90,22 @@ class DashboardController extends Controller
         $topSellingItems = $items->groupBy('item_id')
             ->orderByDesc('total_amount')->take(5)->get();
 
-        $receipts = $receipts->where('is_first_receipt', true)->get();
         $expenses = $expenses->sum('amount');
         $refunds = $refunds->sum('amount');
         $lots = Lot::where('expiration_date', '>=', Carbon::now())
             ->whereHas('inventories')->orderBy('expiration_date')
             ->take(5)->get();
 
-        $grossAmount = $receipts->sum('gross_amount');
-        $totalSales = $receipts->sum('total_sales');
-        $costOfSales = $receipts->sum('cost_of_sales');
+        $grossAmount = $carts->sum('gross_amount');
+        $totalSales = $carts->sum('total_sales');
+        $costOfSales = $carts->sum('cost_of_sales');
         $grossProfit = $totalSales - $costOfSales;
-        $vatableSales = $receipts->sum('vatable_sales');
-        $discount = $receipts->sum('discount') + $receipts->sum('total_item_discount');
+        $vatableSales = $carts->sum('vatable_sales');
+        $discount = $carts->sum('discount') + $carts->sum('total_item_discount');
         $netSales = $vatableSales - $discount ?? 0;
-        $vatAmount = $receipts->sum('vat_amount');
-        $cash = $receipts->where('payment_type', CartPaymentType::CASH);
-        $credit = $receipts->where('payment_type', CartPaymentType::CREDIT);
+        $vatAmount = $carts->sum('vat_amount');
+        $cash = $carts->where('payment_type', CartPaymentType::CASH);
+        $credit = $carts->where('payment_type', CartPaymentType::CREDIT);
         $collections = Collection::all();
         $payables = Payable::all();
         $receivables = $collections->sum('balance');
@@ -121,11 +120,10 @@ class DashboardController extends Controller
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
         $cartItems = CartItem::whereHas('cart')->filterByDate($request->filter)->get();
 
-        $totalItemSold = ReceiptItem::select('receipt_items.*')
-            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
-            ->where('receipts.is_first_receipt', true)
-            ->whereDate('receipt_items.receipt_date', Carbon::today())
-            ->get()->sum('total_quantity');
+        $totalItemSold = CartItem::select('cart_items.*')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->whereDate('cart_items.receipt_date', Carbon::today())
+            ->get()->sum('quantity');
 
         $totalPurchase = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
             ->whereDate('due_date_at', Carbon::now())
@@ -169,28 +167,26 @@ class DashboardController extends Controller
         $filter = $request->filter;
         $search = $request->search;
 
-        $receiptItems = ReceiptItem::whereHas('receipt', function ($query) {
-            $query->where('is_first_receipt', true);
-        })->when($search, function ($query) use ($search) {
-            $query->whereHas('receipt', function ($query) use ($search) {
+        $cartItems = CartItem::when($search, function ($query) use ($search) {
+            $query->whereHas('cart', function ($query) use ($search) {
                 $query->where('reference_number', 'LIKE', '%' . $search . '%')
-                        ->orWhereHas('cart', function ($query) use ($search) {
-                            $query->whereHas('salesman', function ($query) use ($search) {
-                                $query->where('name', 'LIKE', '%' . $search . '%');
-                            });
-                        });
+                    ->orWhereHas('salesman', function ($query) use ($search) {
+                        $query->where('name', 'LIKE', '%' . $search . '%');
+                    });
+            })->orWhereHas('item', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
             });
         })->filterByDate($filter)
             ->orderByDesc('id')
             ->paginate();
 
-        $receiptItems->appends([
+        $cartItems->appends([
             'filter' => $filter,
             'start' => $request->start,
             'end' => $request->end,
             'search' => $search,
         ]);
 
-        return view('dashboard.view.cart_items', compact('receiptItems'));
+        return view('dashboard.view.cart_items', compact('cartItems'));
     }
 }

@@ -20,7 +20,8 @@ class CartItem extends Model
     ];
 
     protected $fillable = [
-        'quantity'
+        'quantity',
+		'total_amount'
     ];
 
     protected $appends = [

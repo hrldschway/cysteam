@@ -37,7 +37,7 @@
                 <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR No.:</label>
 
                 <div class="col-md-7">
-                    <input wire:model.debounce.1500ms="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" placeholder="Delivery Receipt Number" required autofocus>
+                    <input wire:model.debounce.1600ms="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" placeholder="Delivery Receipt Number" required autofocus>
 
                     @error('dr_number')
                         <span class="invalid-feedback" role="alert">
@@ -51,7 +51,7 @@
                 <label for="si_number" class="col-md-4 col-form-label text-md-right">SI No:</label>
 
                 <div class="col-md-7">
-                    <input wire:model.debounce.1500ms="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" placeholder="Sales Invoice Number" required autofocus>
+                    <input wire:model.debounce.1600ms="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" placeholder="Sales Invoice Number" required autofocus>
 
                     @error('si_number')
                         <span class="invalid-feedback" role="alert">
@@ -89,7 +89,7 @@
             <div class="col-md-7">
                 <div class="input-group date" id="datetimepicker" data-target-input="nearest">
                     <input name="receipt_date" type="text" class="form-control datetimepicker-input receipt_date" placeholder="Select date &amp; time" 
-                    data-toggle="datetimepicker" data-target="#datetimepicker"
+                    data-toggle="datetimepicker" data-target="#datetimepicker" autocomplete="off"
                     @if ($booking->receipt_date)
                         value="{{ old('receipt_date', date('m/d/Y h:i A', strtotime($selectedReceiptDate))) }}"
                     @endif>
@@ -138,10 +138,6 @@
             toastr.success(message);
         });
 
-        Livewire.on('setReceiptDate', message => {
-            toastr.success(message);
-        });
-
         Livewire.on('attachDescription', message => {
             toastr.success(message);
         });
@@ -160,7 +156,10 @@
             
         $(document).ready(function () {
             $('#datetimepicker').on('change.datetimepicker', function (e) {
-                livewire.emit('selectedReceiptDate', e.date);
+                setTimeout(function() { 
+                    livewire.emit('selectedReceiptDate', e.date);
+                    $('#datetimepicker').datetimepicker('hide');
+                }, 3000);
             });
         });
 

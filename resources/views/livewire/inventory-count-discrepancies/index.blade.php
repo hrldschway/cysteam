@@ -62,6 +62,7 @@
                                 <tr>
                                     <th>Item</th>
                                     <th class="text-center">Quantity</th>
+                                    <th class="text-center">Cost</th>
                                     <th class="text-center">Date</th>
                                     <th class="text-center">Actual Inventory</th>
                                     <th class="text-center">Discrepancy</th>
@@ -95,6 +96,7 @@
                                                 </div>
                                             </div>
                                         </td>
+
                                         <td>
                                             <div class="text-center">
                                                 <span class="text-dark-75 line-height-md d-block mt-4">
@@ -102,6 +104,15 @@
                                                 </span>
                                             </div>
                                         </td>
+
+                                        <td>
+                                            <div class="text-center">
+                                                <span class="text-dark-75 line-height-md d-block mt-4">
+                                                    @money($inventoryCountDiscrepancy->inventory->purchase_price ?? 0, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
                                         <td>
                                             <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block mt-4">
@@ -119,8 +130,24 @@
                                                 <span>{{ $inventoryCountDiscrepancy->discrepancy }}</span>
                                             </div>
                                         </td>
-                                        <td>
 
+                                        <td class="text-right">
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
+                                                </a>
+  
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('inventoryCountDiscrepancies.inventoryPurchasePrice', $inventoryCountDiscrepancy->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                <span class="navi-text">Update Purchase Price</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

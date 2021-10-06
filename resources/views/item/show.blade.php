@@ -227,19 +227,17 @@
             </div>
             <!--end::Card-->
         </div>
-    
+
         @if($item->is_promo)
             <div class="col-12">
                 @include('item.related.promo-items')
             </div>
         @else
-            @if ($item->item_type == 'Services')
+            @if ($item->item_type === App\Enums\ItemType::SERVICES)
                 <div class="col-12">
-                    @livewire('item-ingredients.show', ['itemId' => $item->id])
+                    @livewire('item.variants', ['itemId' => $item->id])
                 </div>
-            @endif
-
-            @if ($item->item_type != 'Services')
+            @else
                 <div class="col-12">
                     @include('item.related.inventories')
                 </div>
@@ -252,7 +250,7 @@
             <div class="col-sm-6 table-responsive">
                 @include('item.related.supplier')
             </div>
-            
+
             <div class="col-sm-6 table-responsive">
                 <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
             </div>

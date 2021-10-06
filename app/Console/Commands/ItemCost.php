@@ -61,7 +61,7 @@ class ItemCost extends Command
             return;
         }
 
-        if ($this->confirm('Receipts will be generated for ' . $cartItemsCount . ' cart items' . ' and ' . $receiptItemsCount . ' receipt items ' .  '.' . PHP_EOL . 'Do you wish to continue?')) {
+        if ($this->confirm('Item cost will be generated for ' . $cartItemsCount . ' cart items' . ' and ' . $receiptItemsCount . ' receipt items ' .  '.' . PHP_EOL . 'Do you wish to continue?')) {
             if ($cartItemsCount && $receiptItemsCount) {
                 $this->info('Generating item cost for cart items and receipt items...');
 
@@ -77,7 +77,7 @@ class ItemCost extends Command
                 $this->info('No item cost needed to generate for cart items and receipt items');
             }
             $this->newLine();
-            $this->info('Finished generating receipts.');
+            $this->info('Finished generating item cost.');
         }
     }
 }
