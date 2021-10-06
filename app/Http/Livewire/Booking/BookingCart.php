@@ -74,9 +74,6 @@ class BookingCart extends Component
         $booking = Booking::find($this->bookingId);
         $booking->receipt_date = $date;
         $booking->save();
-
-        $this->emit('setReceiptDate', 'Receipt date was set for '
-                . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($booking))) . '.');
     }
 
     public function updatedDescription($value)

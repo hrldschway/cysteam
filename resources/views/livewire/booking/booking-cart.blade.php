@@ -138,10 +138,6 @@
             toastr.success(message);
         });
 
-        Livewire.on('setReceiptDate', message => {
-            toastr.success(message);
-        });
-
         Livewire.on('attachDescription', message => {
             toastr.success(message);
         });
