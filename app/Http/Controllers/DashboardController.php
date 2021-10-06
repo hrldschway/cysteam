@@ -23,11 +23,14 @@ use App\Models\Refund;
 use App\Models\User;
 use App\Models\Receipt;
 use App\Models\ReceiptItem;
+use App\Traits\CartItemUpdateCostTrait;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
 class DashboardController extends Controller
 {
+    use CartItemUpdateCostTrait;
+
     private function redirectToLandingPage()
     {
         if (auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
@@ -193,28 +196,18 @@ class DashboardController extends Controller
 
     public function cartItemCost(CartItem $cartItem)
     {
-        return view('dashboard.view.cart_item.update_item_cost', compact('cartItem'));
+        return view('cart_item.update_item_cost', compact('cartItem'));
     }
 
     public function cartItemCostStore(Request $request, CartItem $cartItem)
     {
-        Validator::make($request->all(), [
-            'cost' => ['required', 'numeric', 'min:0.1']
-        ])->validate();
-
-        $cartItem->cost = $request->cost;
-        $cartItem->cost_of_sales = $cartItem->quantity * $request->cost;
-        $cartItem->save();
-
-        $cart = $cartItem->cart;
-        $cart->cost_of_sales = $cart->cartItems->sum('cost_of_sales');
-        $cart->save();
+        $this->updateItemCost($request, $cartItem);
 
         $statusMessage = 'The cost of ' 
             . $cartItem->item->name . ($cartItem->item->brand 
                     ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')' 
                     : null)
-            . ' of cart ' . $cart->reference_number . ' was updated!';
+            . ' of cart ' . $cartItem->cart->reference_number . ' was updated!';
         
         session()->flash('status', $statusMessage);
 
