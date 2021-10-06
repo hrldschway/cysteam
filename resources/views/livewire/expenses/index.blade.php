@@ -173,12 +173,6 @@
                                                                 <span class="navi-text">View Expense Details</span>
                                                             </a>
                                                         </li>
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('expenses.edit', $expense->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit Expense</span>
-                                                            </a>
-                                                        </li>
                                                     </ul>
                                                 </div>
                                             </div>
