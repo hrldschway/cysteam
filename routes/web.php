@@ -191,6 +191,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('company-details/{companyDetail}', [CompanyDetailController::class, 'destroy'])->middleware('can:forceDelete,companyDetail')->name('destroy');
     });
 
+    Route::get('purchase-order-details', [CompanyDetailController::class, 'purchaseOrderDetails'])->middleware('can:viewAny,' . CompanyDetail::class)->name('companyPurchaseOrderDetails.purchaseOrderDetails');
+
+    Route::get('receipt-details', [CompanyDetailController::class, 'receiptDetails'])->middleware('can:viewAny,' . CompanyDetail::class)->name('companyReceiptDetails.receiptDetails');
+
     /**
      * Routes for Item model.
      */
