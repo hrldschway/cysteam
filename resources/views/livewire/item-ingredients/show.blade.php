@@ -35,6 +35,7 @@
                                 <tr>
                                     <th width="40%">Ingredients</th>
                                     <th>Quantity</th>
+                                    <th>Cost</th>
                                     <th>UOM</th>
                                     <th></th>
                                 </tr>
@@ -66,9 +67,16 @@
                                             </div>
                                         </div>
                                     </td>
+
                                     <td>
                                         <div class="d-flex align-items-center">
                                             {{ $itemIngredient->quantity }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {{ $itemIngredient->cost }}
                                         </div>
                                     </td>
 
