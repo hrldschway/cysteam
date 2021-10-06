@@ -71,6 +71,7 @@
 </div>
 {{-- Ingredient --}}
 
+{{-- Quantity --}}
 <div class="form-group row">
     <label for="quantity" class="col-md-4 col-form-label text-md-right">
         Quantity:
@@ -88,8 +89,28 @@
         @enderror
     </div>
 </div>
+{{-- Quantity --}}
 
+{{-- Cost --}}
+<div class="form-group row">
+    <label for="cost" class="col-md-4 col-form-label text-md-right">
+        Cost:
+    </label>
 
+    <div class="col-md-6">
+        <input id="cost" type="text" class="form-control text-right @error('cost') is-invalid @enderror"
+            name="cost" value="{{ old('cost', $itemIngredient->cost ?? null) }}" placeholder="Cost">
+
+        @error('cost')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Cost --}}
+
+{{-- Unit Of Measurement --}}
 <div class="form-group row">
     <label for="unit_of_measurement" class="col-md-4 col-form-label text-md-right">
         Unit Of Measurement:
@@ -115,3 +136,4 @@
         @enderror
     </div>
 </div>
+{{-- Unit Of Measurement --}}
