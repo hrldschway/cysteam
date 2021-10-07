@@ -51,6 +51,8 @@ class FirebaseItemJob extends Command
      */
     public function handle()
     {
+		$input = $this->getInput();
+
         $firestoreDatabase = $this->firestore->database();
 
         $items = Item::all();
@@ -62,6 +64,16 @@ class FirebaseItemJob extends Command
                 $category_name = $item->category->name;
             }
 			$queryName = strtolower(trim($item->name));
+
+			$variants = [];
+			foreach ($item->itemVariants as $itemVariant) {
+				array_push($variants, [
+					"id" => $itemVariant->id,
+					"name" => $itemVariant->variant->name,
+					"price" => $itemVariant->price
+				]);
+			}
+
             $myItem = [
                 "id" => $item->id,
                 "query_name" => $queryName,
@@ -70,12 +82,13 @@ class FirebaseItemJob extends Command
                 "price" => $item->price,
                 "price_with_tax" => $item->price_with_tax,
                 "category_id"=> $category_id,
-                "category_name"=> $category_name
+                "category_name"=> $category_name,
+				"variants" => $variants,
             ];
 
             $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('items')->document($item->id);
             $snapshot = $docRef->snapshot();
-            if (!$snapshot->exists()) {
+            if (!$snapshot->exists() || $input['action'] == 'yes') {
                 $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
             }
         }
@@ -89,5 +102,12 @@ class FirebaseItemJob extends Command
         // ]);
 
         return "Items sync to firebase";
+    }
+
+	private function getInput(): array
+    {
+        return [
+            'action' => $this->choice('Do you want to force update the items in firestore?', ['yes', 'no'])
+        ];
     }
 }
