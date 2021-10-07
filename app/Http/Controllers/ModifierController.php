@@ -17,6 +17,11 @@ class ModifierController extends Controller
         return view('modifiers.create');
     }
 
+    public function show(Modifier $modifier)
+    {
+        return view('modifiers.show', compact('modifier'));
+    }
+
     public function edit(Modifier $modifier)
     {
         return view('modifiers.edit', compact('modifier'));
@@ -24,6 +29,8 @@ class ModifierController extends Controller
 
     public function destroy(Modifier $modifier)
     {
+        $modifier->delete();
+
         return redirect()->route('modifiers.index')
             ->withStatus('The modifier was deleted.');
     }
