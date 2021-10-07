@@ -102,6 +102,7 @@ use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
 use App\Http\Controllers\ItemVariantController;
 use App\Http\Controllers\ModifierController;
+use App\Http\Controllers\ModifierItemController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
@@ -1647,6 +1648,22 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('update');
 
         Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for modifier items
+     * 
+     * @return route
+     */
+    Route::name('modifierItems.')->group(function () {
+        Route::get('modifiers/{modifier}/modifier-items/create', [ModifierItemController::class, 'create'])->name('create');
+        Route::get('modifiers/{modifier}/modifier-items/edit/{modifierItem}', [ModifierItemController::class, 'edit'])->name('edit');
+
+        Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store'])->name('store');
+        
+        Route::put('modifiers/{modifier}/modifier-items/edit', [ModifierItemController::class, 'update'])->name('update');
+
+        Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->name('destroy');
     });
 
     /**
