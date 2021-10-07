@@ -70,8 +70,10 @@ trait CartItemInventorable
             $cartItemTotalInventoryCount += $inventory->pivot->quantity;
         }
 
-        $cartItemCost = $cartItemCostOfSales / $cartItemTotalInventoryCount;
-
+		if ($cartItemTotalInventoryCount > 0) {
+			$cartItemCost = $cartItemCostOfSales / $cartItemTotalInventoryCount;
+		}
+        
         return [
             'cartItemCostOfSales' => $cartItemCostOfSales,
             'cartItemCost' => $cartItemCost,
