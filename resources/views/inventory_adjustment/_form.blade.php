@@ -117,6 +117,24 @@
 </div>
 {{-- Reason --}}
 
+<div class="form-group row">
+    <label for="is_subtracted" class="col-md-4 text-md-right">Deducted:</label>
+
+    <div class="col-md-6">
+        <label class="checkbox">
+            <input type="hidden" name="is_subtracted" value="0">
+            <input type="checkbox" id="is_subtracted" name="is_subtracted" value="1"
+            @if(old('is_subtracted', $inventoryAdjustment->is_subtracted ?? 1)) checked @endif >
+            <span></span>
+        </label>
+        @error('is_subtracted')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
 <script>
     $(document).ready(function() {
         $('#item_id').select2({
