@@ -4,7 +4,14 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('floatingInventories.index') }}" class="text-primary">Overview</a>
+        <a  
+            @if (isset($floatingInventory))
+                href="{{ route('floatingInventories.index') }}"
+            @else
+                href="{{ route('dashboard.cartItems') }}"
+            @endif class="text-primary">
+            Overview
+        </a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Update Item Cost</a>
@@ -20,8 +27,13 @@
                 </div>
 
                 <div class="card-body">
-                    <form class="form-app-create" method="POST"
-                        action="{{ route('dashboard.cartItemCostStore', $cartItem->id) }}">
+                    <form class="form-app-create" method="POST" 
+                        @if (isset($floatingInventory))
+                            action="{{ route('floatingInventories.cartItemCostStore', $floatingInventory->id) }}"
+                        @else
+                            action="{{ route('dashboard.cartItemCostStore', $cartItem->id) }}"
+                        @endif>
+
                         @csrf
                         @method('PUT')
 
