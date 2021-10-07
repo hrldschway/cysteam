@@ -17,7 +17,7 @@ class AnnouncementController extends Controller
     public function index()
     {
         $announcements = Announcement::orderByDesc('created_at')->take(5)->get();
-
-        return response()->json(new AnnouncementResourceCollection($announcements));
+        
+        return new AnnouncementResourceCollection($announcements);
     }
 }
