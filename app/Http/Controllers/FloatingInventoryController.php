@@ -23,18 +23,20 @@ class FloatingInventoryController extends Controller
 
     public function cartItemCost(FloatingInventory $floatingInventory)
     {
-        return view('cart_item.update_item_cost', compact('floatingInventory'));
+        $cartItem = $floatingInventory->cartItem;
+        
+        return view('cart_item.update_item_cost', compact('floatingInventory', 'cartItem'));
     }
 
     public function cartItemCostStore(Request $request, FloatingInventory $floatingInventory)
     {
-        $this->updateItemCost($request, $floatingInventory->cartItem);
-
         $cartItem = $floatingInventory->cartItem;
 
-        $statusMessage = 'The cost of ' 
-            . $cartItem->item->name . ($cartItem->item->brand 
-                    ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')' 
+        $this->updateItemCost($request, $cartItem);
+
+        $statusMessage = 'The cost of '
+            . $cartItem->item->name . ($cartItem->item->brand
+                    ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')'
                     : null)
             . ' of cart ' . $cartItem->cart->reference_number . ' was updated!';
         
