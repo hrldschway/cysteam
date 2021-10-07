@@ -24,7 +24,10 @@ class VariantController extends Controller
     }
 
     public function destroy(Variant $variant) {
-        $variant->itemVariants()->detach();
+        foreach($variant->itemVariants as $itemVariant) {
+            $itemVariant->itemIngredients()->delete();
+        }
+        $variant->itemVariants()->delete();
         $variant->delete();
         return redirect()->route('variants.index')
             ->withStatus('The variant was deleted.');
