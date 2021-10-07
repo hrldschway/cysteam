@@ -14,7 +14,7 @@ class AnnouncementController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
         $announcements = Announcement::orderByDesc('created_at')->take(5)->get();
 
