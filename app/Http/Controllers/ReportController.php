@@ -49,9 +49,8 @@ class ReportController extends Controller
     public function receiptDetail(Cart $cart)
     {
         $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
-        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
 
-        return view('reports.details.receipt_detail', compact('cart', 'receipt', 'companyLogo'));
+        return view('reports.details.receipt_detail', compact('cart', 'receipt'));
     }
     
     /**
