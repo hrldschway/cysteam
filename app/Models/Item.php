@@ -574,4 +574,9 @@ class Item extends Model
     {
         return $this->hasMany(ItemVariant::class);
     }
+
+    public function modifierItems()
+    {
+        return $this->hasMany(ModifierItem::class);
+    }
 }
