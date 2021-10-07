@@ -10,4 +10,9 @@ class Modifier extends Model
     use HasFactory;
 
     protected $fillable = ['name'];
+
+    public function modifierItems()
+    {
+        return $this->hasMany(ModifierItem::class);
+    }
 }
