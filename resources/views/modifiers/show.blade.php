@@ -61,6 +61,9 @@
         </div>
     </div>
     <!--end::Card-->
+    
+@livewire('modifiers.modifier-item', ['modifierId' => $modifier->id])
+
 @endsection
 
 @push('scripts')
