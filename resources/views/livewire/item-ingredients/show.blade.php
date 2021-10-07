@@ -2,12 +2,12 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Item Ingredients
+                Item Variant Ingredients
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('itemIngredients.create', $item->id) }}" class="ml-3 btn btn-primary">
-                <i class="icon-xl la la-plus" text-success mr-5></i>Add Item Ingredient
+            <a href="{{ route('itemIngredients.create', $itemVariant->id) }}" class="ml-3 btn btn-primary">
+                <i class="icon-xl la la-plus" text-success mr-5></i>Add Item Variant Ingredient
             </a>
         </div>
     </div>
@@ -16,8 +16,8 @@
             <form action="" method="GET">
                 <div class="form-group">
                     <div class="input-group">
-                        <input wire:model="search" type="text" class="form-control" name="search"
-                            value="{{ request()->get('search') }}" placeholder="Search for..." />
+                        <input wire:model="search" type="text" class="form-control"
+                            name="search" placeholder="Search for..." />
                         <div class="input-group-append">
                             <button class="btn btn-secondary" type="submit">Search</button>
                         </div>
@@ -35,6 +35,7 @@
                                 <tr>
                                     <th width="40%">Ingredients</th>
                                     <th>Quantity</th>
+                                    <th>Cost</th>
                                     <th>UOM</th>
                                     <th></th>
                                 </tr>
@@ -43,7 +44,7 @@
                                 @foreach ($itemIngredients as $itemIngredient)
                                 <tr>
                                     <td>
-                                        <div class="d-flex align-items-center">                                                
+                                        <div class="d-flex align-items-center">
                                             @if((method_exists($itemIngredient->ingredient, 'thumbnails') && $itemIngredient->ingredient->thumbnails()->isNotEmpty()))
                                             <img src="{{ $itemIngredient->ingredient->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
                                             @else
@@ -66,33 +67,40 @@
                                             </div>
                                         </div>
                                     </td>
+
                                     <td>
-                                        <div class="d-flex align-items-center">                                                
+                                        <div class="d-flex align-items-center">
                                             {{ $itemIngredient->quantity }}
                                         </div>
                                     </td>
 
                                     <td>
-                                        <div class="d-flex align-items-center">                                                
+                                        <div class="d-flex align-items-center">
+                                            {{ $itemIngredient->cost }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
                                             {{ $itemIngredient->unit_of_measurement }}
                                         </div>
                                     </td>
                                     <td class="text-right">
-                                        <div>    
+                                        <div>
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('itemIngredients.edit', [$item->id, $itemIngredient->id]) }}"
+                                                <a href="{{ route('itemIngredients.edit', [$itemVariant->id, $itemIngredient->id]) }}"
                                                     class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Item Ingredient">
                                                     <i class="la la-edit"></i>
                                                 </a>
-        
-                                                <form class="d-inline" action="{{ route('itemIngredients.destroy', [$item->id, $itemIngredient->id]) }}" method="post">
+
+                                                <form class="d-inline" action="{{ route('itemIngredients.destroy', [$itemVariant->id, $itemIngredient->id]) }}" method="post">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Item Ingredient'>
                                                         <i class="la la-trash"></i>
                                                     </button>
                                                 </form>
-                                            </div>                                            
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>

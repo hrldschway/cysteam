@@ -51,13 +51,13 @@ trait CheckoutTrait
         $newCart->gross_amount = $cart['sales']['gross_amount'];
         $newCart->total_sales = $cart['sales']['total_sales'];
 
-				if (env('VATABLE') == 1) {
-					$newCart->vat_amount = $cart['sales']['vat_amount'];
-					$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
-				}else{
-					$newCart->vat_amount = 0;
-					$newCart->vatable_sales = 0;
-				}
+		if (env('VATABLE') == 1) {
+			$newCart->vat_amount = $cart['sales']['vat_amount'];
+			$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
+		}else{
+			$newCart->vat_amount = 0;
+			$newCart->vatable_sales = 0;
+		}
 				
         $newCart->state = CartState::DRAFT;
         $newCart->pos_state = PosState::VALIDATION;
@@ -72,11 +72,12 @@ trait CheckoutTrait
             $cartItem->cart_id = $newCart->id;
             $cartItem->item_id = $item['id'];
             $cartItem->quantity = $item['quantity'];
-            $cartItem->price = $item['price'];
+            $cartItem->price = floatval($item['price']);
             $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
             $cartItem->is_item_discount_percentage = 0;
             $cartItem->discount = $item['item_discount'];
             $cartItem->receipt_date = $newCart->receipt_date;
+			$cartItem->total_amount = $item['quantity'] * $item['price_with_tax'];
             $cartItem->save();
 
             // Check inventory, create floating inventory if has needed

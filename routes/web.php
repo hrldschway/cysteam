@@ -143,6 +143,9 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('cart-items', [DashboardController::class, 'cartItems'])->name('dashboard.cartItems');
+    Route::get('cart-items/{cartItem}/update-item-cost', [DashboardController::class, 'cartItemCost'])->name('dashboard.cartItemCost');
+
+    Route::put('cart-items/{cartItem}', [DashboardController::class, 'cartItemCostStore'])->name('dashboard.cartItemCostStore');
 
     /**
      * Routes for Brand model.
@@ -190,6 +193,10 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('company-details/{companyDetail}', [CompanyDetailController::class, 'destroy'])->middleware('can:forceDelete,companyDetail')->name('destroy');
     });
+
+    Route::get('purchase-order-details', [CompanyDetailController::class, 'purchaseOrderDetails'])->middleware('can:viewAny,' . CompanyDetail::class)->name('companyPurchaseOrderDetails.purchaseOrderDetails');
+
+    Route::get('receipt-details', [CompanyDetailController::class, 'receiptDetails'])->middleware('can:viewAny,' . CompanyDetail::class)->name('companyReceiptDetails.receiptDetails');
 
     /**
      * Routes for Item model.
@@ -1227,14 +1234,14 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('itemIngredients.')->group(function () {
-        Route::get('items/{item}/ingredients/create', [ItemIngredientController::class, 'create'])->name('create');
-        Route::get('items/{item}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->name('edit');
+        Route::get('items-variants/{itemVariant}/ingredients/create', [ItemIngredientController::class, 'create'])->name('create');
+        Route::get('items-variants/{itemVariant}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->name('edit');
 
-        Route::post('items/{item}/ingredients', [ItemIngredientController::class, 'store'])->name('store');
+        Route::post('items-variants/{itemVariant}/ingredients', [ItemIngredientController::class, 'store'])->name('store');
 
-        Route::put('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
+        Route::put('items-variants/{itemVariant}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
 
-        Route::delete('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
+        Route::delete('items-variants/{itemVariant}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
     });
 
     /**
@@ -1264,6 +1271,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('floatingInventories.')->group(function () {
         Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
+        Route::get('floating-inventories/{floatingInventory}/update-item-cost', [FloatingInventoryController::class, 'cartItemCost'])->name('cartItemCost');
+
+        Route::put('floating-inventories/{floatingInventory}', [FloatingInventoryController::class, 'cartItemCostStore'])->name('cartItemCostStore');
     });
 
     /**

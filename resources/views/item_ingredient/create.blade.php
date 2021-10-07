@@ -1,16 +1,17 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Item Ingredient')
+@section('title', 'Add Item Variant Ingredient')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('items.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('items.show', $itemVariant->item_id) }}" class="text-primary">Item Details</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('items.show', $item->id) }}" class="text-primary">Item Details</a>
+        <a href="{{ route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id]) }}"
+            class="text-primary">Item Variant Details</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Create Item Ingredient</a>
+        <a class="text-muted">Create Item Variant Ingredient</a>
     </li>
 @endsection
 
@@ -19,11 +20,11 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
-                    <h3>Create Item Ingredient</h3>
+                    <h3>Create Item Variant Ingredient</h3>
                 </div>
 
                 <div class="card-body">
-                    <form class="form-app-create" method="POST" action="{{ route('itemIngredients.store', $item->id) }}">
+                    <form class="form-app-create" method="POST" action="{{ route('itemIngredients.store', $itemVariant->id) }}">
                         @csrf
                         @include('item_ingredient._form')
 

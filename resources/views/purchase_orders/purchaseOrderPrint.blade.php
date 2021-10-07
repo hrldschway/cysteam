@@ -234,26 +234,26 @@
                   <td class="w-25">
                       <p class="font-weight-bold"><u>Requested By</u></p>
                       <p>
-                          {{ companyDetails('REQUESTED_BY') }}
+                          {{ companyPurchaseOrderDetails('REQUESTED_BY') }}
                       </p>
                   </td>
                   <td class="w-25">
                       <p class="font-weight-bold"><u>Prepared By</u></p>
                       <p>
-                          {{ companyDetails('PREPARED_BY') }}
+                          {{ companyPurchaseOrderDetails('PREPARED_BY') }}
                       </p>
                   </td>
                   <td class="w-25">
                       <p class="font-weight-bold"><u>Checked By</u></p>
                       <p>
-                          {{ companyDetails('CHECKED_BY') }}
+                          {{ companyPurchaseOrderDetails('CHECKED_BY') }}
                       </p>
                   </td>
                   <td class="w-25">
                       <div>
                       <p class="font-weight-bold"><u>Approved By</u></p>
                       <p>
-                          {{ companyDetails('APPROVED_BY') }}
+                          {{ companyPurchaseOrderDetails('APPROVED_BY') }}
                       </p>
                   </td>
               </tr>

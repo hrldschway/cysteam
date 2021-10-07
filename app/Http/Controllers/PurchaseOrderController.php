@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Enums\CompanyDetailType;
 use App\Enums\PaymentTerms;
+use App\Enums\PurchaseOrderDetailType;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
+use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
 use App\Traits\AttachTrait;
@@ -229,11 +231,11 @@ class PurchaseOrderController extends Controller
         $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
         $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
         $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-        $preparedBy = CompanyDetail::where('type', CompanyDetailType::PREPARED_BY())->first();
-        $checkedBy = CompanyDetail::where('type', CompanyDetailType::CHECKED_BY())->first();
-        $requestedBy = CompanyDetail::where('type', CompanyDetailType::REQUESTED_BY())->first();
-        $approvedBy = CompanyDetail::where('type', CompanyDetailType::APPROVED_BY())->first();
-        $footNote = CompanyDetail::where('type', CompanyDetailType::FOOT_NOTE())->first();
+        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
+        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
+        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
+        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
 
         return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
                 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',

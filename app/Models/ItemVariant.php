@@ -24,4 +24,8 @@ class ItemVariant extends Model
     public function variant() {
         return $this->belongsTo(Variant::class);
     }
+
+    public function itemIngredients() {
+        return $this->hasMany(ItemIngredient::class);
+    }
 }

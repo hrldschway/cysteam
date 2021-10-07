@@ -1,0 +1,78 @@
+@extends('layouts.admin')
+
+@section('title', 'Updated Item Cost')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('floatingInventories.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Update Item Cost</a>
+    </li>
+@endsection
+
+@section('content')
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Update Item Cost</h3>
+                </div>
+
+                <div class="card-body">
+                    <form class="form-app-create" method="POST"
+                        action="{{ route('floatingInventories.cartItemCostStore', $floatingInventory->id) }}">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="form-group row d-flex align-items-center">
+                            <label class="col-md-4 col-form-label text-md-right">Cart:</label>
+                            <div class="col-md-6">
+                                <a href="{{ route('reports.receiptDetail', $floatingInventory->cart->id) }}">
+                                    {{ object_get($floatingInventory->cart, 'reference_number', null) }}
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="form-group row d-flex align-items-center">
+                            <label class="col-md-4 col-form-label text-md-right">Item:</label>
+                            <div class="col-md-6">
+                                <a href="{{ route('items.show', $floatingInventory->cartItem->item->id) }}">
+                                    {{ object_get($floatingInventory->cartItem->item, 'name', null) }}
+                                </a>
+                            </div>
+                        </div>
+
+                        {{-- Cost --}}
+                        <div class="form-group row d-flex align-items-center">
+                            <label for="cost" class="col-md-4 col-form-label text-md-right">Cost:</label>
+
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <input id="cost" type="text" class="form-control @error('cost') is-invalid @enderror" 
+                                        name="cost" value="{{ old('cost', $floatingInventory->cartItem->cost ?? null) }}"
+                                        placeholder="Item Cost" required>
+
+                                    @error('cost')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        {{-- Cost --}}
+
+                        <div class="form-group row mb-0">
+                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary btn-app-create">
+                                    Update
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

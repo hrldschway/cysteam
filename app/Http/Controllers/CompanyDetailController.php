@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CompanyDetailType;
+use App\Enums\PurchaseOrderDetailType;
+use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
 use App\Http\Requests\CompanyDetailRequest;
 use Illuminate\Http\Request;
@@ -20,6 +22,20 @@ class CompanyDetailController extends Controller
         $companyDetailTypes = CompanyDetailType::getValues();
 
         return view('companyDetail.index', compact('companyDetailTypes'));
+    }
+
+    public function purchaseOrderDetails()
+    {
+        $purchaseOrderDetails = PurchaseOrderDetailType::getValues();
+
+        return view('companyDetail.purchase_order_detail', compact('purchaseOrderDetails'));
+    }
+
+    public function receiptDetails()
+    {
+        $receiptDetails = ReceiptDetailType::getValues();
+        
+        return view('companyDetail.receipt_detail', compact('receiptDetails'));
     }
 
     /**
@@ -43,8 +59,29 @@ class CompanyDetailController extends Controller
         $type = ucwords(str_replace('-', ' ', $type));
         $requestName = Str::slug($type);
 
+        $companyDetailType = CompanyDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+        $purchaseOrderDetailType = PurchaseOrderDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+        $receiptDetailType = ReceiptDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+
         $companyDetail = new CompanyDetail();
-        $companyDetail->type = CompanyDetailType::getValue(Str::upper(str_replace(' ', '_', $type)));
+
+        if ($companyDetailType) {
+            $companyDetail->type = $companyDetailType;
+
+            $indexRoute = 'companyDetails.index';
+            $status = 'Company ' . ucwords($type) . ' was created.';
+        } elseif ($purchaseOrderDetailType) {
+            $companyDetail->type = $purchaseOrderDetailType;
+
+            $indexRoute = 'companyPurchaseOrderDetails.purchaseOrderDetails';
+            $status = 'Purchase Order ' . ucwords($type) . ' was created.';
+        } elseif ($receiptDetailType) {
+            $companyDetail->type = $receiptDetailType;
+            
+            $indexRoute = 'companyReceiptDetails.receiptDetails';
+            $status = 'Receipt ' . ucwords($type) . ' was created.';
+        }
+
         $companyDetail->content = $request->{$requestName};
 
         if($type == CompanyDetailType::LOGO() && $request->hasFile($requestName)) {
@@ -55,7 +92,7 @@ class CompanyDetailController extends Controller
 
         $companyDetail->save();
 
-        return redirect()->route('companyDetails.index')->withStatus('Company ' . ucwords($type) . ' was created.');
+        return redirect()->route($indexRoute)->withStatus($status);
     }
 
     /**
@@ -98,7 +135,22 @@ class CompanyDetailController extends Controller
         
         $type = strtolower(str_replace('-', ' ', $type));
 
-        return redirect()->route('companyDetails.index')->withStatus('The company ' . $type . ' was updated.');
+        $companyDetailType = CompanyDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+        $purchaseOrderDetailType = PurchaseOrderDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+        $receiptDetailType = ReceiptDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+
+        if ($companyDetailType) {
+            $indexRoute = 'companyDetails.index';
+            $status = 'Company ' . ucwords($type) . ' was updated.';
+        } elseif ($purchaseOrderDetailType) {
+            $indexRoute = 'companyPurchaseOrderDetails.purchaseOrderDetails';
+            $status = 'Purchase Order ' . ucwords($type) . ' was updated.';
+        } elseif ($receiptDetailType) {
+            $indexRoute = 'companyReceiptDetails.receiptDetails';
+            $status = 'Receipt ' . ucwords($type) . ' was updated.';
+        }
+
+        return redirect()->route($indexRoute)->withStatus($status);
     }
 
     /**
@@ -113,6 +165,21 @@ class CompanyDetailController extends Controller
 
         $companyDetail->delete();
 
-        return redirect()->route('companyDetails.index')->withStatus('The company ' . strtolower($type) . ' was deleted.');
+        $companyDetailType = CompanyDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+        $purchaseOrderDetailType = PurchaseOrderDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+        $receiptDetailType = ReceiptDetailType::coerce(Str::upper(str_replace(' ', '_', $type)));
+
+        if ($companyDetailType) {
+            $indexRoute = 'companyDetails.index';
+            $status = 'Company ' . ucwords($type) . ' was deleted.';
+        } elseif ($purchaseOrderDetailType) {
+            $indexRoute = 'companyPurchaseOrderDetails.purchaseOrderDetails';
+            $status = 'Purchase Order ' . ucwords($type) . ' was deleted.';
+        } elseif ($receiptDetailType) {
+            $indexRoute = 'companyReceiptDetails.receiptDetails';
+            $status = 'Receipt ' . ucwords($type) . ' was deleted.';
+        }
+
+        return redirect()->route($indexRoute)->withStatus($status);
     }
 }
