@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnnouncementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
@@ -89,6 +90,15 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('users.')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('index');
+    });
+
+    /**
+     * Routes for Announcements
+     * 
+     * @return route
+     */
+    Route::name('announcements.')->group(function () {
+        Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
     });
 });
 
