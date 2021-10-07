@@ -3,6 +3,9 @@
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
+            <div style="height: 200px; width: 200px">
+                <img src="@if($companyLogo && $companyLogo->content){{ $companyLogo->content }}@endif">
+            </div>
             <div>
                 <h1 class="text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">{{ companyDetails('NAME') }}</h1>
             </div>
