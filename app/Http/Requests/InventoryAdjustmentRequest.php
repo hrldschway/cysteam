@@ -33,6 +33,7 @@ class InventoryAdjustmentRequest extends FormRequest
             'transaction_type' => ['bail', 'required', new EnumValue(TransactionType::class)],
             'quantity' => ['bail', 'required', 'numeric'],
             'reason' => ['bail', 'nullable'],
+            'is_subtracted' => ['bail', 'boolean', 'required'],
         ];
     }
 }
