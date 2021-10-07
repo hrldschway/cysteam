@@ -16,6 +16,7 @@ class InventoryAdjustment extends Model
         'transaction_type',
         'quantity',
         'reason',
+        'is_subtracted'
     ];
 
     public function item()
