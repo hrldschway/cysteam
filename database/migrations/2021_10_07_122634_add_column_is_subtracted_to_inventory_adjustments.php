@@ -15,7 +15,7 @@ class AddColumnIsSubtractedToInventoryAdjustments extends Migration
     {
         Schema::table('inventory_adjustments', function (Blueprint $table) {
             $table->boolean('is_subtracted')->default(1)->after('reason');
-            $table->text('reason')->nullable(false)->change();
+            $table->text('reason')->change();
         });
     }
 
@@ -28,7 +28,7 @@ class AddColumnIsSubtractedToInventoryAdjustments extends Migration
     {
         Schema::table('inventory_adjustments', function (Blueprint $table) {
             $table->dropColumn('is_subtracted');
-            $table->text('reason')->nullable(true)->change();
+            $table->text('reason')->nullable()->change();
         });
     }
 }
