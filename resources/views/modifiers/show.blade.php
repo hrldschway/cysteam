@@ -20,22 +20,26 @@
                     Modifier Details
                 </h3>
             </div>
+
             <div class="card-toolbar">
                 <!--begin::Button-->
                 <a href="{{ route('modifiers.edit', $modifier->id) }}" class="btn btn-primary font-weight-bolder m-2">
                     <i class="icon-xl la la-pencil" text-success mr-5></i>
                 </a>
 
-                <form class="d-inline" action="{{ route('modifiers.destroy', $modifier->id)}}" method="post">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-danger btn-delete-modifier font-weight-bolder m-2" type="submit">
-                        <i class="icon-xl la la-trash"></i>
-                    </button>
-                </form>
+                @if ($modifier->modifierItems->isEmpty())
+                    <form class="d-inline" action="{{ route('modifiers.destroy', $modifier->id)}}" method="post">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-danger btn-delete-modifier font-weight-bolder m-2" type="submit">
+                            <i class="icon-xl la la-trash"></i>
+                        </button>
+                    </form>
+                @endif
                 <!--end::Button-->
             </div>
         </div>
+
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer d-flex flex-col">
                 <div class="row">
