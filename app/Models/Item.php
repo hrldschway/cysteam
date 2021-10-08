@@ -88,9 +88,12 @@ class Item extends Model
     public function getNameWithBrandAttribute()
     {
 		// Todo: make this per account setting
-        $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = '';
+		$brand = '';
+		if ($this->brand && isset($this->brand)) {
+			$brand = ' (' . $this->brand->name . ')';
+		}
 
-        return $this->name;
+        return $this->name . $brand;
     }
 
     public function getVatablePriceAttribute()
