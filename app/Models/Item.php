@@ -89,9 +89,9 @@ class Item extends Model
     {
 		// Todo: make this per account setting
 		$brand = '';
-		if ($this->brand && isset($this->brand)) {
+		// if ($this->brand && isset($this->brand)) {
 			// $brand = ' (' . $this->brand->name . ')';
-		}
+		// }
 
         return $this->name . $brand;
     }
