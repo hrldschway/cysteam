@@ -15,4 +15,9 @@ class Modifier extends Model
     {
         return $this->hasMany(ModifierItem::class);
     }
+
+    public function items()
+    {
+        return $this->belongsToMany(Item::class)->withTimestamps();
+    }
 }

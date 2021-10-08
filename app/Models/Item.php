@@ -583,4 +583,9 @@ class Item extends Model
     {
         return $this->hasMany(ModifierItem::class);
     }
+
+    public function modifiers()
+    {
+        return $this->belongsToMany(Modifier::class)->withTimestamps();
+    }
 }

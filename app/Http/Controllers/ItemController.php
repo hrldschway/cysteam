@@ -16,6 +16,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\Label;
 use App\Models\Manufacturer;
+use App\Models\Modifier;
 use App\Models\Section;
 use App\Models\Size;
 use App\Models\SupplierItem;
@@ -136,13 +137,17 @@ class ItemController extends Controller
 
         $supplierItems->appends(['searchSupplierItem' => $request->get('searchSupplierItem')]);
 
+        $modifiers = $item->modifiers($request->get('searchModifier'))->paginate(15, ['*'], 'modifiers_page');
+
+        $modifiers->appends(['searchModifier' => $request->get('searchModifier')]);
+
         $promoItems = $item->promoItems()->when($request->searchPromoItem, function($query) use($request) {
                 $query->where('name', 'LIKE', '%' . $request->searchPromoItem . '%');
             })->orderBy('name')->paginate(15, ['*'], 'promo_items_page');
 
         $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems'));
+        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems', 'modifiers'));
     }
 
     /**
@@ -464,5 +469,28 @@ class ItemController extends Controller
 
         return redirect()->route('items.show', $item->id)
             ->withStatus('The promo item was detached.');
+    }
+
+    public function attachModifierForm(Item $item)
+    {
+        $modifiers = Modifier::all('id', 'name');
+
+        if ($modifiers->isEmpty()) return redirect()->route('modifiers.create')->withStatus('Create a Modifier first!');
+
+        return view('item.attach.modifier', compact('item', 'modifiers'));
+    }
+
+    public function attachModifierStore(Request $request, Item $item)
+    {
+        $this->attach($request, $item, 'modifier', 'multiple');
+
+        return redirect()->route(($request->submit === 'Add' ? 'items.show' : 'items.attachModifierForm'), compact('item'))->withStatus('Modifier was attached to the item!');
+    }
+
+    public function detachModifier(Item $item, Modifier $modifier)
+    {
+        $this->detach($item, $modifier);
+
+        return redirect()->route('items.show', compact('item'))->withStatus('Modifier was detached to the item!');
     }
 }
