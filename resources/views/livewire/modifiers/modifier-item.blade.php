@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10 row">
+<div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -6,11 +6,9 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            {{-- @if ($expense->is_submitted == 0) --}}
-                <a href="{{ route('modifierItems.create', $modifier->id) }}" class="ml-3 btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Add Modifier Item
-                </a>
-            {{-- @endif --}}
+            <a href="{{ route('modifierItems.create', $modifier->id) }}" class="ml-3 btn btn-primary">
+                <i class="icon-xl la la-plus" text-success mr-5></i>Add Modifier Item
+            </a>
         </div>
     </div>
     <div class="card-body">
