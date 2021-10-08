@@ -87,7 +87,11 @@ class Item extends Model
 
     public function getNameWithBrandAttribute()
     {
-        $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = null;
+		// Todo: make this per account setting
+		$brand = '';
+		if ($this->brand && isset($this->brand) && isset($this->brand->name)) {
+			$brand = ' (' . $this->brand->name . ')';
+		}
 
         return $this->name . $brand;
     }
@@ -573,5 +577,10 @@ class Item extends Model
     public function itemVariants()
     {
         return $this->hasMany(ItemVariant::class);
+    }
+
+    public function modifierItems()
+    {
+        return $this->hasMany(ModifierItem::class);
     }
 }

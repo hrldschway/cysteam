@@ -78,7 +78,9 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->item->name_with_brand }}
+													@if (isset($cartItem->item) && isset($cartItem->item->name_with_brand))
+													{{ $cartItem->item->name_with_brand }}
+													@endif
                                                 </span>
                                             </div>
                                         </td>

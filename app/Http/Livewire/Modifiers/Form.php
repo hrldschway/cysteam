@@ -31,7 +31,7 @@ class Form extends Component
 
         request()->session()->flash('status', $message);
 
-        return redirect()->route('modifiers.index');
+        return redirect()->route('modifiers.show', $this->modifier->id);
     }
 
     public function mount($modifierId = null) {
