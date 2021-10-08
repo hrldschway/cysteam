@@ -19,7 +19,7 @@
                     <h3>Create Modifier</h3>
                 </div>
                 <div class="card-body">
-                    @livewire('modifiers.form');
+                    @livewire('modifiers.form')
                 </div>
             </div>
         </div>

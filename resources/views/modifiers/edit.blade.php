@@ -7,6 +7,9 @@
         <a href="{{ route('modifiers.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('modifiers.show', $modifier->id) }}" class="text-primary">Modifiers Details</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-muted">Edit Modifier</a>
     </li>
 @endsection
@@ -19,7 +22,7 @@
                     <h3>Edit Modifier</h3>
                 </div>
                 <div class="card-body">
-                    @livewire('modifiers.form', ['modifierId' => $modifier->id]);
+                    @livewire('modifiers.form', ['modifierId' => $modifier->id])
                 </div>
             </div>
         </div>
