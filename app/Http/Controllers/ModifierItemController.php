@@ -12,16 +12,6 @@ use Illuminate\Http\Request;
 class ModifierItemController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
@@ -50,17 +40,6 @@ class ModifierItemController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\ModifierItem  $modifierItem
-     * @return \Illuminate\Http\Response
-     */
-    public function show(ModifierItem $modifierItem)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      *
      * @param  \App\Models\ModifierItem  $modifierItem
@@ -80,7 +59,6 @@ class ModifierItemController extends Controller
      */
     public function update(ModifierItemRequest $request, Modifier $modifier, ModifierItem $modifierItem)
     {
-        dd($request->all());
         $modifierItem->fill($request->validated())->save();
 
         return redirect()->route('modifiers.show', $modifier->id)->withStatus('Modifier item was updated!');
