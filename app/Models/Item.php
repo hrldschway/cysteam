@@ -90,7 +90,7 @@ class Item extends Model
 		// Todo: make this per account setting
         $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = '';
 
-        return $this->name . $brand;
+        return $this->name;
     }
 
     public function getVatablePriceAttribute()
