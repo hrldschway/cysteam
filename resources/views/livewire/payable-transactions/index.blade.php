@@ -73,13 +73,22 @@
                     @foreach ($payableTransactions as $payableTransaction)
                         <tr>
                             <td class="text-left">
-                                @if($payableTransaction->payable->partner_type == App\Models\Customer::class)
-                                    <a href="{{ route('customers.show', $payableTransaction->payable->partner_id) }}">
-                                @elseif($payableTransaction->payable->partner_type == App\Models\Supplier::class)
-                                    <a href="{{ route('suppliers.show', $payableTransaction->payable->partner_id) }}">
-                                @endif
-                                        {{ $payableTransaction->payable->partner->name }}
+                                @if (!is_null($payableTransaction->payable))
+                                    @if($payableTransaction->payable->partner_type == App\Models\Customer::class)
+                                        <a href="{{ route('customers.show', $payableTransaction->payable->partner_id) }}">
+                                    @elseif($payableTransaction->payable->partner_type == App\Models\Supplier::class)
+                                        <a href="{{ route('suppliers.show', $payableTransaction->payable->partner_id) }}">
+                                    @endif
+                                            {{ $payableTransaction->payable->partner->name }}
+                                        </a>
+                                @else
+                                    @php
+                                        $supplier = App\Models\Supplier::find($payableTransaction->payable_id);
+                                    @endphp
+                                    <a href="{{ route('suppliers.show', $supplier->id) }}">
+                                        {{ $supplier->name }}
                                     </a>
+                                @endif
                             </td>
                             <td>
                                 @switch($payableTransaction->source_type)
