@@ -4,6 +4,9 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
+        <a href="{{ route('modifiers.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
         <a href="{{ route('modifiers.show', $modifier->id) }}" class="text-primary">Modifiers Details</a>
     </li>
     <li class="breadcrumb-item">
