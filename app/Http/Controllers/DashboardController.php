@@ -203,9 +203,9 @@ class DashboardController extends Controller
     {
         $this->updateItemCost($request, $cartItem);
 
-        $statusMessage = 'The cost of ' 
-            . $cartItem->item->name . ($cartItem->item->brand 
-                    ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')' 
+        $statusMessage = 'The cost of '
+            . $cartItem->item->name . ($cartItem->item->brand
+                    ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')'
                     : null)
             . ' of cart ' . $cartItem->cart->reference_number . ' was updated!';
         
