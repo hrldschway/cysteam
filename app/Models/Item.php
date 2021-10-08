@@ -87,7 +87,8 @@ class Item extends Model
 
     public function getNameWithBrandAttribute()
     {
-        $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = null;
+		// Todo: make this per account setting
+        $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = '';
 
         return $this->name . $brand;
     }
