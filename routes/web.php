@@ -1661,7 +1661,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store'])->name('store');
         
-        Route::put('modifiers/{modifier}/modifier-items/edit', [ModifierItemController::class, 'update'])->name('update');
+        Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->name('update');
 
         Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->name('destroy');
     });
