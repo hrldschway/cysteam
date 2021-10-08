@@ -34,8 +34,12 @@ class ModifierItem extends Component
     {
         $modifier = Modifier::find($this->modifierId);
 
-        $modifierItems = $modifier->modifierItems()->paginate();
-        // dd($modifierItems);
+        $modifierItems = $modifier->modifierItems()
+            ->when($this->search, function ($query) {
+                $query->whereHas('item', function ($query) {
+                    $query->searchItems($this->search);
+                });
+            })->paginate();
 
         return view('livewire.modifiers.modifier-item', compact('modifier', 'modifierItems'));
     }
