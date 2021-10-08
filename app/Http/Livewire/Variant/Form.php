@@ -12,7 +12,8 @@ class Form extends Component
     protected function rules() {
         return [
             'variant.name' => ['required', 'unique:variants,name,' . $this->variant->id],
-            'variant.price' => ['nullable', 'numeric']
+            'variant.price' => ['nullable', 'numeric'],
+            'variant.acronym' => ['nullable'],
         ];
     }
 
