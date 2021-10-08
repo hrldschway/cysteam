@@ -33,7 +33,7 @@
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
     <div class="col-md-6">
-        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $modifierItem->quantity ?? null) }}" placeholder="Quantity" required autofocus>
+        <input id="quantity" type="text" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', trimTrailingZeroes($modifierItem->quantity ?? null)) }}" placeholder="Quantity" required autofocus>
         @error('quantity')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -46,7 +46,7 @@
     <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
 
     <div class="col-md-6">
-        <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', $modifierItem->price ?? null) }}" placeholder="Price" required autofocus>
+        <input id="price" type="text" class="form-control @error('price') is-invalid @enderror" name="price" value="{{ old('price', trimTrailingZeroes($modifierItem->price ?? null)) }}" placeholder="Price" required autofocus>
 
         @error('price')
             <span class="invalid-feedback" role="alert">
