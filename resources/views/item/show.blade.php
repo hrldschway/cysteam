@@ -247,6 +247,10 @@
                 @livewire('items.sizes', ['itemId' => $item->id], key(now()))
             </div>
 
+            <div class="col-12">
+                @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
+            </div>
+
             <div class="col-sm-6 table-responsive">
                 @include('item.related.supplier')
             </div>

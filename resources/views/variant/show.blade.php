@@ -54,6 +54,14 @@
                             </tr>
                             <tr>
                                 <td style="width: 25%;">
+                                    <span class="text-muted"> Acronym </span>
+                                </td>
+                                <td>
+                                    {{ $variant->acronym }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width: 25%;">
                                     <span class="text-muted"> Price</span>
                                 </td>
                                 <td>
