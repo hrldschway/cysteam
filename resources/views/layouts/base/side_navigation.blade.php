@@ -184,7 +184,7 @@
                 {{-- Inventory --}}
 
                 {{-- Items --}}
-                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'variants.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'variants.*', 'modifiers.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Items</span>
@@ -236,6 +236,17 @@
                                 </a>
                             </li>
                             {{-- Variants --}}
+                            {{-- Modifiers --}}
+                            <li class="menu-item menu-item-submenu @route('modifiers.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('modifiers.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Modifiers</span>
+                                </a>
+                            </li>
+                            {{-- Modifiers --}}
                         </ul>
                     </div>
                 </li>

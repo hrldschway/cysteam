@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
+use App\Enums\CompanyDetailType;
 use App\Exports\CustomersReportExport;
 use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
@@ -19,6 +20,7 @@ use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution;

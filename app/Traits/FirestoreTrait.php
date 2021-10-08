@@ -17,6 +17,16 @@ trait FirestoreTrait
     {
         $firestoreDatabase = $this->firestore->database();
         $queryName = strtolower(trim($item->name));
+
+        $variants = [];
+        foreach ($item->itemVariants as $itemVariant) {
+            array_push($variants, [
+                "id" => $itemVariant->id,
+                "name" => $itemVariant->variant->name,
+                "price" => $itemVariant->price
+            ]);
+        }
+        
         $myItem = [
             "id" => $item->id,
             "query_name" => $queryName,
@@ -26,7 +36,8 @@ trait FirestoreTrait
             "price_with_tax" => $item->price_with_tax,
             "category_id" => $item->category ? $item->category->id : '',
             "category_name" => $item->category ? $item->category->name : '',
-            "item_code" => $item->item_code
+            "item_code" => $item->item_code,
+            "variants" => $variants
         ];
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
