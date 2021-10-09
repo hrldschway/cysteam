@@ -34,7 +34,6 @@
                         <thead>
                             <tr>
                                 <th width="40%">Name</th>
-                                <th>Quantity</th>
                                 <th>Price</th>
                                 <th></th>
                             </tr>
@@ -56,11 +55,6 @@
                                                 </a>
                                             </span>
                                         </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        {{ $itemVariant->quantity }}
                                     </div>
                                 </td>
                                 <td>

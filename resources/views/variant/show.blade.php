@@ -59,15 +59,7 @@
                                 <td>
                                     {{ $variant->acronym }}
                                 </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Price</span>
-                                </td>
-                                <td>
-                                    @money($variant->price ?? 0, 'PHP')
-                                </td>
-                            </tr>
+                            </tr> 
                         </tbody>
 
                     </table>

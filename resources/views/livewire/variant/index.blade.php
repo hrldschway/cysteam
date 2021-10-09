@@ -36,7 +36,6 @@
                                     <tr>
                                         <th>Name</th>
                                         <th>Acronym</th>
-                                        <th>Price</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -63,15 +62,6 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $variant->acronym }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($variant->price ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
