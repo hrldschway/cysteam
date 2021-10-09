@@ -22,7 +22,7 @@ class Index extends Component
 
     public function render()
     {
-        $announcements = Announcement::searchAnnouncements($this->search)->orderBy('title')->paginate(15);
+        $announcements = Announcement::searchAnnouncements($this->search)->orderByDesc('created_at')->paginate(5);
 
         return view('livewire.announcement.index', compact('announcements'));
     }
