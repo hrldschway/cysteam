@@ -14,12 +14,22 @@ class AnnouncementResource extends JsonResource
      */
     public function toArray($request)
     {
+		$images = [];
+
+		foreach($this->images() as $image) {
+			array_push($images, [
+				'url' => env('APP_URL') . $image->imageUrl,
+				'thumbnailUrl' => env('APP_URL') . $image->thumbnailUrl,
+				'mime_type' => $image->mime_type,
+			]);
+		}
+
         return [
             "id" => $this->id,
             "user" => $this->when($this->relationLoaded('user'), new UserResource($this->user), $this->user->name ?? null),
             "title" => $this->title,
             "details" => $this->details,
-        	"images" => $this->images(),
+        	"images" => $images,
         ];
     }
 }
