@@ -25,6 +25,19 @@
             </div>
 
             <div class="mt-4 mb-2" wire:ignore>
+                <div>
+                    <div class="input-group">
+                        <span>
+                            View Purchase Order with COD
+                        </span>
+
+                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in ml-3">
+                            <input wire:model="isPurchaseOrderCod" type="checkbox" name="toggle" id="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                            <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="input-group">
                     <select wire:model="sourceType" name="filter" id="filter"
                         class="form-control searchable-select">
@@ -71,9 +84,11 @@
 
                 <tbody>
                     @foreach ($payableTransactions as $payableTransaction)
-                        <tr>
+                        <tr  @if (is_null($payableTransaction->payable_id))
+                            class="table-secondary"
+                        @endif>
                             <td class="text-left">
-                                @if (!is_null($payableTransaction->payable))
+                                @if (!is_null($payableTransaction->payable_id))
                                     @if($payableTransaction->payable->partner_type == App\Models\Customer::class)
                                         <a href="{{ route('customers.show', $payableTransaction->payable->partner_id) }}">
                                     @elseif($payableTransaction->payable->partner_type == App\Models\Supplier::class)
@@ -83,7 +98,7 @@
                                         </a>
                                 @else
                                     @php
-                                        $supplier = App\Models\Supplier::find($payableTransaction->payable_id);
+                                        $supplier = App\Models\Supplier::find($payableTransaction->partner_id);
                                     @endphp
                                     <a href="{{ route('suppliers.show', $supplier->id) }}">
                                         {{ $supplier->name }}
@@ -128,7 +143,16 @@
                                         {{ $payableTransaction->source->particulars }}
                                         @break
                                     @case(App\Models\PurchaseOrder::class)
-                                        {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
+                                        @if (!is_null($payableTransaction->source))
+                                            {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
+                                        @else
+                                            @php
+                                                $purchaseOrder = App\Models\PurchaseOrder::find($payableTransaction->id);
+                                            @endphp
+
+                                            {{ $purchaseOrder->name }} ({{ $purchaseOrder->purchase_order_no }})
+                                        @endif
+
                                         @break
                                     @default
                                         {{ $payableTransaction->source->particulars }}
@@ -161,35 +185,67 @@
                                         <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                             <i class="ki ki-bold-more-ver"></i>
                                         </a>
-                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
-                                            <ul class="navi navi-hover">
-                                                <li class="navi-item">
-                                                    <a href="{{ route('payables.setDueDate', [$payableTransaction->payable_id, $payableTransaction->id]) }}"
-                                                        class="navi-link" target="_blank">
-                                                        <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                        <span class="navi-text">Set Due Date</span>
-                                                    </a>
-                                                </li>
 
-                                                <li class="navi-item">
-                                                    <a href="{{ route('payables.addRemarks', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link">
-                                                        <span class="navi-icon"><i class="la la-pen"></i></span>
-                                                        <span class="navi-text">Remarks</span>
-                                                    </a>
-                                                </li>
+                                        @if (!is_null($payableTransaction->payable_id))
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('payables.setDueDate', [$payableTransaction->payable_id, $payableTransaction->id]) }}"
+                                                            class="navi-link" target="_blank">
+                                                            <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                            <span class="navi-text">Set Due Date</span>
+                                                        </a>
+                                                    </li>
 
-                                                @if ($payableTransaction->balance > 0)
-                                                  <li class="navi-item">
-                                                      <a wire:click="confirm('{{ $payableTransaction->payable_id }}', '{{ $payableTransaction->id }}')" class="navi-link" type="submit">
-                                                        <span class="navi-icon">
-                                                          <i class="las la-window-close"></i>
-                                                        </span>
-                                                        <span class="navi-text">Cancel Transaction</span>
-                                                      </a>
-                                                  </li>
-                                                @endif
-                                            </ul>
-                                        </div>
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('payables.addRemarks', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                            <span class="navi-text">Remarks</span>
+                                                        </a>
+                                                    </li>
+
+                                                    @if ($payableTransaction->balance > 0)
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirm('{{ $payableTransaction->payable_id }}', '{{ $payableTransaction->id }}')" class="navi-link" type="submit">
+                                                            <span class="navi-icon">
+                                                            <i class="las la-window-close"></i>
+                                                            </span>
+                                                            <span class="navi-text">Cancel Transaction</span>
+                                                        </a>
+                                                    </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
+                                        @elseif (is_null($payableTransaction->payable_id))
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('purchaseOrders.edit', $payableTransaction->id) }}"
+                                                            class="navi-link" target="_blank">
+                                                            <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                            <span class="navi-text">Set Due Date</span>
+                                                        </a>
+                                                    </li>
+
+                                                    @php
+                                                        $purchaseOrder = App\Models\PurchaseOrder::find($payableTransaction->id);
+                                                    @endphp
+
+                                                    @if ($purchaseOrder && $purchaseOrder->state == 'In Progress' 
+                                                        && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0 
+                                                        && $purchaseOrder->terms == App\Enums\PaymentTerms::COD)
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirm('{{ $payableTransaction->payable_id }}', '{{ $payableTransaction->id }}')" class="navi-link" type="submit">
+                                                            <span class="navi-icon">
+                                                            <i class="las la-window-close"></i>
+                                                            </span>
+                                                            <span class="navi-text">Cancel Transaction</span>
+                                                        </a>
+                                                    </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
+                                        @endif
                                     </div>
                                 @endif
                             </td>
@@ -235,3 +291,16 @@
       });
     </script>
 @endpush
+
+<style>
+    /* CHECKBOX TOGGLE SWITCH */
+    .toggle-checkbox:checked {
+      @apply: right-0 border-green-400;
+      right: 0;
+      border-color: #68D391;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      @apply: bg-green-400;
+      background-color: #68D391;
+    }
+</style>
