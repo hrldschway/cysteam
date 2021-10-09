@@ -5,13 +5,15 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\Item;
 use Kreait\Firebase\Firestore;
-
+use App\Traits\FirestoreTrait;
 class FirebaseItemJob extends Command
 {
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
     // https://firebase-php.readthedocs.io/en/stable/cloud-firestore.html
     // https://cloud.google.com/php/grpc#macos
     // https://firebase.google.com/docs/firestore/quickstart#php
+
+	use FirestoreTrait;
 
     protected $database;
     protected $firestore;
@@ -55,51 +57,69 @@ class FirebaseItemJob extends Command
 
         $firestoreDatabase = $this->firestore->database();
 
-        $items = Item::all();
+        $items = Item::where('id', 106)->get(); //all();
         foreach ($items as $item) {
-            $category_id = null;
-            $category_name = '';
-            if ($item->category) {
-                $category_id = $item->category->id;
-                $category_name = $item->category->name;
-            }
-			$queryName = strtolower(trim($item->name));
 
-			$variants = [];
-			foreach ($item->itemVariants as $itemVariant) {
-				array_push($variants, [
-					"id" => $itemVariant->id,
-					"name" => $itemVariant->variant->name,
-					"price" => $itemVariant->price
-				]);
-			}
+			$this->updateItemInFirestore($item);
+            // $category_id = null;
+            // $category_name = '';
+			// $variants = [];
+			// $modefiers = [];
 
-            $myItem = [
-                "id" => $item->id,
-                "query_name" => $queryName,
-                "name" => $item->name,
-                "item_code" => $item->item_code,
-                "price" => $item->price,
-                "price_with_tax" => $item->price_with_tax,
-                "category_id"=> $category_id,
-                "category_name"=> $category_name,
-				"variants" => $variants,
-            ];
+            // if ($item->category) {
+            //     $category_id = $item->category->id;
+            //     $category_name = $item->category->name;
+            // }
 
-            $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('items')->document($item->id);
-            $snapshot = $docRef->snapshot();
-            if (!$snapshot->exists() || $input['action'] == 'yes') {
-                $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
-            }
+			// $queryName = strtolower(trim($item->name));
+
+			// foreach ($item->itemVariants as $itemVariant) {
+			// 	array_push($variants, [
+			// 		"id" => $itemVariant->id,
+			// 		"name" => $itemVariant->variant->name,
+			// 		"acronym" => $itemVariant->variant->acronym,
+			// 		"price" => $itemVariant->price
+			// 	]);
+			// }
+
+			// foreach ($item->modifiers as $modifier) {
+			// 	$modifierItems = [];
+			// 	foreach ($modifier->modifierItems as $modifierItem) {
+			// 		array_push($modifierItems, [
+			// 			"id" => $modifierItem->id,
+			// 			"item_id" => $modifierItem->item->id,
+			// 			"name" => $modifierItem->item->name,
+			// 			"quantity" => $modifierItem->quantity,
+			// 			"price" => $modifierItem->price,
+			// 		]);
+			// 	}
+
+			// 	$modefier = [
+			// 		"name" => $modifier,
+			// 		"items" => $modifierItems
+			// 	];
+
+			// 	array_push($modefiers, $modefier);
+			// }
+
+            // $myItem = [
+            //     "id" => $item->id,
+            //     "query_name" => $queryName,
+            //     "name" => $item->name,
+            //     "item_code" => $item->item_code,
+            //     "price" => $item->price,
+            //     "price_with_tax" => $item->price_with_tax,
+            //     "category_id"=> $category_id,
+            //     "category_name"=> $category_name,
+			// 	"variants" => $variants,
+            // ];
+
+            // $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('items')->document($item->id);
+            // $snapshot = $docRef->snapshot();
+            // if (!$snapshot->exists() || $input['action'] == 'yes') {
+            //     $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
+            // }
         }
-
-        // Search collection by id
-        // $itemRef = $firestoreDatabase->collection('bestlife/items/1');
-
-        // Update document
-        // $itemRef->document('item')->set([
-        // 	"name" => "edit name"
-        // ]);
 
         return "Items sync to firebase";
     }

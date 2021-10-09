@@ -16,17 +16,48 @@ trait FirestoreTrait
     public function updateItemInFirestore($item)
     {
         $firestoreDatabase = $this->firestore->database();
+
+        $category_id = '';
+        $category_name = '';
+        $variants = [];
+        $modefiers = [];
+
+        if ($item->category) {
+            $category_id = $item->category->id;
+            $category_name = $item->category->name;
+        }
+
         $queryName = strtolower(trim($item->name));
 
-        $variants = [];
         foreach ($item->itemVariants as $itemVariant) {
             array_push($variants, [
                 "id" => $itemVariant->id,
                 "name" => $itemVariant->variant->name,
+                "acronym" => $itemVariant->variant->acronym,
                 "price" => $itemVariant->price
             ]);
         }
         
+        foreach ($item->modifiers as $modifier) {
+            $modifierItems = [];
+            foreach ($modifier->modifierItems as $modifierItem) {
+                array_push($modifierItems, [
+                    "id" => $modifierItem->id,
+                    "item_id" => $modifierItem->item->id,
+                    "name" => $modifierItem->item->name,
+                    "quantity" => $modifierItem->quantity,
+                    "price" => $modifierItem->price,
+                ]);
+            }
+
+            $modefier = [
+                "name" => $modifier,
+                "items" => $modifierItems
+            ];
+
+            array_push($modefiers, $modefier);
+        }
+
         $myItem = [
             "id" => $item->id,
             "query_name" => $queryName,
@@ -34,11 +65,34 @@ trait FirestoreTrait
             "item_code" => $item->item_code,
             "price" => $item->price,
             "price_with_tax" => $item->price_with_tax,
-            "category_id" => $item->category ? $item->category->id : '',
-            "category_name" => $item->category ? $item->category->name : '',
-            "item_code" => $item->item_code,
-            "variants" => $variants
+            "category_id"=> $category_id,
+            "category_name"=> $category_name,
+            "variants" => $variants,
         ];
+
+        // $queryName = strtolower(trim($item->name));
+
+        // $variants = [];
+        // foreach ($item->itemVariants as $itemVariant) {
+        //     array_push($variants, [
+        //         "id" => $itemVariant->id,
+        //         "name" => $itemVariant->variant->name,
+        //         "price" => $itemVariant->price
+        //     ]);
+        // }
+        
+        // $myItem = [
+        //     "id" => $item->id,
+        //     "query_name" => $queryName,
+        //     "name" => $item->name,
+        //     "item_code" => $item->item_code,
+        //     "price" => $item->price,
+        //     "price_with_tax" => $item->price_with_tax,
+        //     "category_id" => $item->category ? $item->category->id : '',
+        //     "category_name" => $item->category ? $item->category->name : '',
+        //     "item_code" => $item->item_code,
+        //     "variants" => $variants
+        // ];
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
     }
