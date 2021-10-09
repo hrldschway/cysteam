@@ -27,6 +27,8 @@ class Index extends Component
 
     public $dueDateType;
 
+    public $isPurchaseOrderCod = false;
+
     public $queryString = [
         'search' => ['except' => ''],
         'sourceType' => ['except' => 'All'],
@@ -102,12 +104,9 @@ class Index extends Component
 
     public function render()
     {
-        // $this->test();
-        // dd('wtf');
+        $payableTransactions = $this->test();
 
         // $payableTransactions = $this->getPayableTransactions();
-
-        $payableTransactions = $this->test();
 
         $payableTransactionSourceTypes = $this->getPayableTransactionSourceTypes();
 
@@ -119,24 +118,45 @@ class Index extends Component
         );
     }
 
-    public function test()
+    public function updatedIsPurchaseOrderCod($value)
+    {
+        if ($value == true) {
+            $this->isPurchaseOrderCod = true;
+        } else {
+            $this->isPurchaseOrderCod = false;
+        }
+
+        $this->resetPage();
+    }
+    
+    public function updatedSourceType()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedDueDateType()
+    {
+        $this->resetPage();
+    }
+
+    private function test()
     {
         $sourceType = 'App\\Models\\' . trim($this->sourceType);
 
-        $transactions = PayableTransaction::select('payable_transactions.id', 
+        $transactions = PayableTransaction::select(
+                                    'payable_transactions.id',
                                     'payable_transactions.due_date_at',
                                     'payable_transactions.payable_id',
+                                    'payables.partner_id',
                                     'payable_transactions.source_id',
                                     'payable_transactions.source_type',
                                     'payable_transactions.amount',
                                     'payable_transactions.balance',
-                                    'payable_transactions.remarks',
-                                    // DB::raw('payable_transactions.balance as amount')
-                                )
-                                ->join('payables', function ($query) {
+                                    'payable_transactions.remarks'
+                                )->join('payables', function ($query) {
                                     $query->on('payables.id', '=', 'payable_transactions.payable_id')
                                         ->when(trim($this->search), function ($query) {
-                                            $query->whereHas('payables.partner', function ($query) {
+                                            $query->whereHas('partner', function ($query) {
                                                 switch (get_class($query->getModel())) {
                                                     case Supplier::class:
                                                         $query->where('name', 'LIKE', '%' . trim($this->search) . '%');
@@ -149,17 +169,7 @@ class Index extends Component
                                                 }
                                             });
                                         });
-                                })
-                                // ->join('suppliers', function ($query) {
-                                //     $query->on('suppliers.id', '=', 'payable_transaction+s.payable_id')
-                                //         ->when(trim($this->search), function ($query) {
-                                //             $query->where('name', 'LIKE', '%' . trim($this->search) . '%');
-                                //         });
-                                // })
-                                // ->where('payable_transactions.due_date_at', '!=', null)
-                                // ->where('payable_transactions.due_date_at', today())
-                                ->where('payable_transactions.balance', '>', 0)
-                                // ->where('payable_transactions.source_type', 'App\Models\PurchaseOrder')
+                                })->where('payable_transactions.balance', '>', 0)
                                 ->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function ($query) {
                                     switch ($this->dueDateType) {
                                         case 'current_and_upcoming':
@@ -172,80 +182,87 @@ class Index extends Component
                                             $query->whereNull('payable_transactions.due_date_at');
                                             break;
                                     }
-                                })
-                                ->when(in_array($sourceType, $this->getPayableTransactionSourceTypes()), function ($query) use ($sourceType) {
+                                })->when(in_array($sourceType, $this->getPayableTransactionSourceTypes()), function ($query) use ($sourceType) {
                                     $query->where('payable_transactions.source_type', $sourceType);
-                                })
-                                ->when($sourceType != Disbursement::class, function ($query) {
+                                }) ->when($sourceType != Disbursement::class, function ($query) {
                                     $query->where('payable_transactions.balance', '>', 0);
-                                })
-                                ->groupBy('payable_transactions.id', 
-                                'payable_transactions.due_date_at', 'payable_transactions.remarks', 'payable_transactions.amount',
-                                'payable_transactions.payable_id', 'payable_transactions.balance', 'payable_transactions.source_type'
-                                , 'payable_transactions.source_id')
-                                ->orderBy('payable_transactions.due_date_at')
-                                // ->get()
-                                ;
+                                })->groupBy(
+                                    'payable_transactions.id',
+                                    'payable_transactions.due_date_at',
+                                    'payable_transactions.payable_id',
+                                    'payables.partner_id',
+                                    'payable_transactions.source_id',
+                                    'payable_transactions.source_type',
+                                    'payable_transactions.amount',
+                                    'payable_transactions.balance',
+                                    'payable_transactions.remarks'
+                                )->orderBy('payable_transactions.due_date_at');
 
-        // dump($transactions->get());
 
-        $purchaseOrders = PurchaseOrder::select('purchase_orders.id',
-                            // 'purchase_orders.supplier_id', 
-                            // 'suppliers.name',
-                            'purchase_orders.due_date_at', 
-                            DB::raw('
-                            purchase_orders.supplier_id as payable_id,
-                            purchase_orders.id as source_id,  
-                            "App\\\Models\\\PurchaseOrder" as source_type,
-                            purchase_orders.total_amount as amount, 
-                            purchase_orders.total_amount as balance,
-                            purchase_orders.description as remarks'))
-                            ->join('suppliers', function ($query) {
-                                $query->on('suppliers.id', '=', 'purchase_orders.supplier_id')
-                                    ->when(trim($this->search), function ($query) {
-                                        $query->where('name', 'LIKE', '%' . trim($this->search) . '%');
-                                    });
-                            })
-                            ->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function ($query) {
-                                switch ($this->dueDateType) {
-                                    case 'current_and_upcoming':
-                                        $query->whereDate('payable_transactions.due_date_at', '>=', Carbon::today());
-                                        break;
-                                    case 'past':
-                                        $query->whereDate('payable_transactions.due_date_at', '<', Carbon::today());
-                                        break;
-                                    case 'no_due_date':
-                                        $query->whereNull('payable_transactions.due_date_at');
-                                        break;
-                                }
-                            })
-                            ->when($sourceType == PayableTransactionSourceType::PURCHASE_ORDER(), function ($query) use ($sourceType) {
-                                $query->where('payable_transactions.source_type', $sourceType);
-                            })
-                            ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS())
-                            ->where('purchase_orders.terms', PaymentTerms::COD)
-                            ->orWhere('purchase_orders.terms', PaymentTerms::CBS)
-                            ->groupBy('purchase_orders.id',
-                            'purchase_orders.supplier_id',
-                            // 'suppliers.name',
-                            'purchase_orders.due_date_at', 'purchase_orders.total_amount', 'purchase_orders.description')
-                            ->orderBy('purchase_orders.due_date_at')
-                            // ->get()
-                            ;
+        $purchaseOrders = PurchaseOrder::select(
+                                'purchase_orders.id',
+                                'purchase_orders.due_date_at',
+                                DB::raw('null as payable_id'),
+                                DB::raw('purchase_orders.supplier_id as partner_id,
+                                    purchase_orders.id as source_id,
+                                    "App\\\Models\\\PurchaseOrder" as source_type,
+                                    purchase_orders.total_amount as amount, 
+                                    purchase_orders.total_amount as balance,
+                                    purchase_orders.description as remarks')
+                                )->join('suppliers', function ($query) {
+                                    $query->on('suppliers.id', '=', 'purchase_orders.supplier_id')
+                                        ->when(trim($this->search), function ($query) {
+                                            $query->where('suppliers.name', 'LIKE', '%' . trim($this->search) . '%');
+                                        });
+                                })->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function ($query) {
+                                    switch ($this->dueDateType) {
+                                        case 'current_and_upcoming':
+                                            $query->whereDate('purchase_orders.due_date_at', '>=', Carbon::today());
+                                            break;
+                                        case 'past':
+                                            $query->whereDate('purchase_orders.due_date_at', '<', Carbon::today());
+                                            break;
+                                        case 'no_due_date':
+                                            $query->whereNull('purchase_orders.due_date_at');
+                                            break;
+                                    }
+                                })->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS())
+                                ->where(function ($query) {
+                                    $query->where('purchase_orders.terms', PaymentTerms::COD)
+                                        ->orWhere('purchase_orders.terms', PaymentTerms::CBS);
+                                })->groupBy('purchase_orders.id',
+                                    'purchase_orders.due_date_at', 
+                                    'purchase_orders.supplier_id',
+                                    'purchase_orders.total_amount',
+                                    'purchase_orders.description'
+                                )->orderBy('purchase_orders.due_date_at');
 
+        // dump// ransactions->get());
         // dd($purchaseOrders->get());
-        // dd($transactions->union($purchaseOrders)->get());
+        // dd($transact// s->union($purchaseOrders)->get());
         // dd($transactions->merge($purchaseOrders));
+
+        // foreach ($purchaseOrders->get() as $purchaseOrder) {
+        //     dump($purchaseOrder->source_id);
+        // }
 
         // foreach ($transactions->union($purchaseOrders)->get() as $transaction) {
         //     dump($transaction);
         // }
+
         // dd('wtf');
 
-        // return $transactions;
+        // return $transactions->get();
+
+        // return $purchaseOrders->get();
 
         // return $transactions->merge($purchaseOrders);
+        
+        $payableTransactions = $transactions
+            ->when($this->isPurchaseOrderCod == true, function ($query) use ($purchaseOrders, $sourceType) {
+                $query->union($purchaseOrders);
+            })->paginate();
 
-        return $transactions->union($purchaseOrders)->get();
+        return $payableTransactions;
     }
 }
