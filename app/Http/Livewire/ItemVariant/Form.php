@@ -30,7 +30,6 @@ class Form extends Component
                     }
                 },
             ],
-            'itemVariant.quantity' => ['required', 'numeric'],
             'itemVariant.price' => ['nullable', 'numeric'],
         ];
     }
