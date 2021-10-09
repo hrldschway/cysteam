@@ -23,7 +23,7 @@
                                     <h4>{{ $announcement->title}}</h4>
                                     <div>
                                         <span class="text-md text-primary">Created by: {{ $announcement->user->name }},</span>
-                                        <span class="text-md text-info">{{ Carbon\Carbon::parse($announcement->create_at)->format('F j, Y') }}</span>
+                                        <span class="text-md text-info">{{ Carbon\Carbon::parse($announcement->create_at)->format('F j, Y H:i:s A') }}</span>
                                     </div>
                                 </div>
 
