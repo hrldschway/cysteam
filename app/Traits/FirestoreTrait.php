@@ -68,6 +68,7 @@ trait FirestoreTrait
             "category_id"=> $category_id,
             "category_name"=> $category_name,
             "variants" => $variants,
+			"modefiers" => $modefiers,
         ];
 
         // $queryName = strtolower(trim($item->name));
