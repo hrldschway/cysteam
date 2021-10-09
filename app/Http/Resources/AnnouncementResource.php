@@ -19,7 +19,7 @@ class AnnouncementResource extends JsonResource
             "user" => $this->when($this->relationLoaded('user'), new UserResource($this->user), $this->user->name ?? null),
             "title" => $this->title,
             "details" => $this->details,
-            // "images" => $this->images,
+        	"images" => $this->images(),
         ];
     }
 }
