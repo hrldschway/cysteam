@@ -1,0 +1,31 @@
+<?php declare(strict_types = 1);
+
+namespace App\Observers;
+
+use App\Models\Item;
+use App\Models\Variant;
+use App\Traits\FirestoreTrait;
+use Illuminate\Support\Facades\Log;
+
+class VariantObserver
+{
+    use FirestoreTrait;
+
+    public function updated(Variant $variant)
+    {
+        if (env('APP_ENABLED') == 1) {
+			foreach ($variant->itemVariants as $itemVariant) {
+				$this->updateItemInFirestore($itemVariant->item);
+			}
+        }
+    }
+
+    public function created(Variant $variant)
+    {
+        if (env('APP_ENABLED') == 1) {
+            foreach ($variant->itemVariants as $itemVariant) {
+				$this->updateItemInFirestore($itemVariant->item);
+			}
+        }
+    }
+}
