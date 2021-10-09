@@ -59,14 +59,6 @@
                                         </tr>
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted"> Quantity</span>
-                                            </td>
-                                            <td>
-                                                {{ $itemVariant->quantity }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Price</span>
                                             </td>
                                             <td>
