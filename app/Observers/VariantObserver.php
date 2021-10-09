@@ -15,7 +15,7 @@ class VariantObserver
     {
         if (env('APP_ENABLED') == 1) {
 			foreach ($variant->itemVariants as $itemVariant) {
-				$this->updateItemInFirestore($itemVariant->item);
+				// $this->updateItemInFirestore($itemVariant->item);
 			}
         }
     }
@@ -24,7 +24,7 @@ class VariantObserver
     {
         if (env('APP_ENABLED') == 1) {
             foreach ($variant->itemVariants as $itemVariant) {
-				$this->updateItemInFirestore($itemVariant->item);
+				// $this->updateItemInFirestore($itemVariant->item);
 			}
         }
     }
