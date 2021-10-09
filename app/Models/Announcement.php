@@ -57,9 +57,4 @@ class Announcement extends Model
     {
         return $this->getMedia('thumbnails');
     }
-
-    // public function profilePhoto()
-    // {
-    //     return $this->getMedia('profile-photo');
-    // }
 }
