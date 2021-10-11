@@ -66,7 +66,7 @@
         <div class="d-flex align-items-center mr-2">
             <div>
                 <i class="la la-clipboard-list text-warning font-size-h5"></i>
-                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Purchase Request</span>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Purchase Request (Review)</span>
             </div>
         </div>
         <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
