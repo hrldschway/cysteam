@@ -1,10 +1,4 @@
 .sales {
-
-
-    &:not(:last-child) {
-        border-bottom: 1px solid #DCDCDC;
-    }
-
     &:hover {
         box-shadow: 0px 10px 13px -7px #acacac;
         border-bottom: hidden;

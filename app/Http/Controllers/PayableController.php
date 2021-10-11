@@ -23,7 +23,9 @@ class PayableController extends Controller
     {
         $payables = Payable::all();
 
-        return $payables->isEmpty() ? view('payable.empty') : view('payable.index');
+        $totalPayables = $payables->sum('balance');
+
+        return $payables->isEmpty() ? view('payable.empty') : view('payable.index', compact('totalPayables'));
     }
 
     public function transactions(Payable $payable)
