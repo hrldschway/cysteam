@@ -97,6 +97,7 @@
     </div>
     <div class="col-xl-4">
         @include('dashboard.todays_statistic')
+        @include('dashboard.this_month')
     </div>
 </div>
 @endsection
