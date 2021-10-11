@@ -1,0 +1,16 @@
+<div class="card card-custom gutter-b p-5">
+    <h3 class="card-title align-items-start flex-column">
+        <span class="font-size-h5 font-weight-bold text-dark">This Month</span>
+    </h3>
+    <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-money-bill-wave text-info font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Purchases & Expenses</span>
+            </div>
+        </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            @money($sumOfExpensesAndPurchases ?? 0, 'PHP') 
+        </div>
+    </div>
+</div>
