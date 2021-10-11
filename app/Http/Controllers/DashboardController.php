@@ -120,16 +120,8 @@ class DashboardController extends Controller
         $availableProducts = Item::whereHas('inventories', function ($query) {
             $query->where('quantity', '>', 0);
         })->count();
-        $productsReturned = Refund::whereDate('created_at', Carbon::today())->count();
-        $expiredProducts = ExpiredInventory::whereDate('expiration_date', Carbon::today())->count();
         $purchaseRequests = PurchaseRequest::where('state', PurchaseRequestState::REVIEW)->count();
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
-        $cartItems = CartItem::whereHas('cart')->filterByDate($request->filter)->get();
-
-        $totalItemSold = CartItem::select('cart_items.*')
-            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
-            ->whereDate('cart_items.receipt_date', Carbon::today())
-            ->get()->sum('quantity');
 
         $totalPurchaseThisMonth = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
             ->whereMonth('due_date_at', Carbon::now()->month)
@@ -165,17 +157,13 @@ class DashboardController extends Controller
             'cash',
             'credit',
             'lots',
-            'cartItems',
             'newCustomers',
             'purchaseRequests',
             'purchaseOrders',
-            'expiredProducts',
             'availableProducts',
             'receivables',
-            'productsReturned',
             'refunds',
             'payables',
-            'totalItemSold',
             'sumOfExpensesAndPurchases'
         ));
     }

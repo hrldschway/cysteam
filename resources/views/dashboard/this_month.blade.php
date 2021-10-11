@@ -5,7 +5,7 @@
     <div class="d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center mr-2">
             <div>
-                <i class="la la-money-bill-wave text-info font-size-h5"></i>
+                <i class="la la-money-bill-wave text-primary font-size-h5"></i>
                 <span class="font-size-h6 text-dark-75 primary font-weight-normal">Purchases & Expenses</span>
             </div>
         </div>
