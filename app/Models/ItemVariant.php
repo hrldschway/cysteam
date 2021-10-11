@@ -12,7 +12,6 @@ class ItemVariant extends Model
     protected $fillable = [
         'variant_id',
         'item_id',
-        'quantity',
         'price',
         'cost'
     ];

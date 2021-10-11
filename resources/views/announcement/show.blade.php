@@ -41,21 +41,6 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
-                         @if($announcement->profilePhoto()->first())
-                            <img src="{{ $announcement->profilePhoto()->first()->image_url }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
-
-                            <div class="col-4 offset-4 d-flex justify-content-around">
-                                <a href="{{ route('medias.attachProfilePhotoForm', ['announcements', $announcement->id]) }}" class="btn btn-sm btn-primary"><i class="icon-xl la la-refresh"></i>Update</a>
-
-                                <a href="{{ route('medias.detachDocument', ['announcements', $announcement->id, $announcement->profilePhoto()->first()->id]) }}" class="btn btn-sm btn-danger"><i class="icon-xl la la-remove"></i>Remove</a>
-                            </div>
-                        @else
-                            <img src="{{ asset('images/avatar.jpg') }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
-
-                            <div class="col-4 offset-4 d-flex justify-content-around">
-                                <a href="{{ route('medias.attachProfilePhotoForm', ['announcements', $announcement->id]) }}" class="btn btn-sm btn-primary"><i class="icon-xl la la-plus"></i>Upload</a>
-                            </div>
-                        @endif
                     <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
