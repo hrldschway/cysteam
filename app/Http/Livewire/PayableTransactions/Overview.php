@@ -32,7 +32,7 @@ class Overview extends Component
     {
         return [
             "All", "current_and_upcoming",
-            "past", "no_due_date",
+            "past", "no_due_date", "created_today"
         ];
     }
 
@@ -44,26 +44,6 @@ class Overview extends Component
     public function updatedDueDateType()
     {
         $this->resetPage();
-    }
-
-    public function confirmCancel($payableId, $payableTransactionId)
-    {
-        return redirect()->route('payableTransactions.cancel', [$payableId, $payableTransactionId]);
-    }
-
-    public function confirm($payableId, $payableTransactionId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['payableId' => $payableId, 'payableTransactionId' => $payableTransactionId]);
-    }
-
-    public function cancelPurchaseOrder($purchaseOrderId)
-    {
-      return redirect()->route('purchaseOrders.cancel', $purchaseOrderId);
-    }
-
-    public function confirmCancelPurchaseOrder($purchaseOrderId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmCancelPurchaseOrder', ['purchaseOrderId' => $purchaseOrderId]);
     }
 
     public function render()
@@ -103,6 +83,9 @@ class Overview extends Component
                                     case 'no_due_date':
                                         $query->whereNull('due_date_at');
                                         break;
+                                    case 'created_today':
+                                        $query->whereDate('purchase_orders.created_at', Carbon::today());
+                                        break;
                                 }
                             });
 
@@ -133,6 +116,9 @@ class Overview extends Component
                                         break;
                                     case 'no_due_date':
                                         $query->whereNull('due_date_at');
+                                        break;
+                                    case 'created_today':
+                                        $query->whereDate('payable_transactions.created_at', Carbon::today());
                                         break;
                                 }
                             })->when(trim($this->search), function ($query) {
