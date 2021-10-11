@@ -131,9 +131,21 @@ class DashboardController extends Controller
             ->whereDate('cart_items.receipt_date', Carbon::today())
             ->get()->sum('quantity');
 
-        $totalPurchase = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
-            ->whereDate('due_date_at', Carbon::now())
-            ->get()->sum('total_amount');
+        $totalPurchaseThisMonth = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
+            ->whereMonth('due_date_at', Carbon::now()->month)
+            ->whereYear('due_date_at', Carbon::now()->year)
+            ->get(['total_amount', 'due_date_at']);
+
+        $totalPurchaseThisMonth = $totalPurchaseThisMonth->sum('total_amount');
+
+        $totalExpensesThisMonth = Expense::whereMonth('expense_at', Carbon::now()->month)
+            ->whereYear('expense_at', Carbon::now()->year)
+            ->where('expense_at', '!=', null)
+            ->get();
+
+        $totalExpensesThisMonth = $totalExpensesThisMonth->sum('amount');
+
+        $sumOfExpensesAndPurchases = $totalPurchaseThisMonth + $totalExpensesThisMonth;
 
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
@@ -164,7 +176,7 @@ class DashboardController extends Controller
             'refunds',
             'payables',
             'totalItemSold',
-            'totalPurchase'
+            'sumOfExpensesAndPurchases'
         ));
     }
 
