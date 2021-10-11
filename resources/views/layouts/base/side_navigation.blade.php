@@ -258,7 +258,7 @@
                 </li>
                 {{-- Items --}}
                 {{-- Purchases --}}
-                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'purchasePlannings.*', 'expenses.*', 'expenseDistributions.*', 'purchasePlannings.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'purchasePlannings.*', 'purchasePlannings.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Purchases</span>
@@ -287,21 +287,16 @@
                                     <span class="menu-text">Purchase Planning</span>
                                 </a>
                             </li>
-
-                            <li class="menu-item menu-item-submenu @route('expenses.*', 'expenseDistributions.*') menu-item-active @endroute" aria-haspopup="true"
-                                data-menu-toggle="hover">
-                                <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Expenses</span>
-                                </a>
-                            </li>
                         </ul>
                     </div>
                 </li>
                 {{-- Purchases --}}
-
+                <li class="menu-item menu-item-submenu @route('expenses.*', 'expenseDistributions.*') menu-item-active @endroute" aria-haspopup="true"
+                    data-menu-toggle="hover">
+                    <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Expenses</span>
+                    </a>
+                 </li>
                 {{-- Collection --}}
                 <li class="menu-item menu-item-submenu @route(['collections.*', 'debts.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
