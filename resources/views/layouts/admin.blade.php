@@ -104,7 +104,7 @@
                     @yield('header')
 
                     <div class="d-flex flex-column-fluid">
-                        <div class="container">
+                        <div class="{{ isset($disabledContentWrapper) && $disabledContentWrapper ? '' : 'container' }}">
                             <!-- Display the status session message. -->
                             @if(session()->has('status'))
                                 <!-- Status alert -->

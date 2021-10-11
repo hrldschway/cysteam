@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.admin', ["disabledContentWrapper" => 1])
 
 @section('title', 'Dashboard')
 
@@ -10,8 +10,8 @@
         <div class="row">
             <div class="col-xl-12">
                 <div class="card card-custom card-stretch gutter-b p-5">
-                    <h5>Sales Summary and Graph</h5>
-                    <div class="d-flex">
+                    <h5>Sales Summary</h5>
+                    <div class="row">
                         <div class="col-xl-3">
                             @include('dashboard.stats')
                         </div>
@@ -31,13 +31,13 @@
                                                 'end' => request()->end
                                                 ]) }}" class="navi-link">
                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                <span class="navi-text">View Cart Items</span>
+                                                <span class="navi-text">View Details</span>
                                             </a>
                                         </li>
                                     </ul>
                                 </div>
                             </div>
-                            <div class="card-body pt-2">
+                            <div class="card-body p-0">
                                 <div id="sales_chart" style="height: 400px;"></div>
                             </div>
                         </div>

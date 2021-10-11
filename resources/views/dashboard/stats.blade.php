@@ -1,3 +1,63 @@
+<div class="bg-light-warning p-8 rounded-xl flex-grow-1">
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($grossAmount ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Gross Sales</div>
+		</div>
+	</div>
+
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($discount ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Discount</div>
+		</div>
+	</div>
+
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($refunds ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Refunds</div>
+		</div>
+	</div>
+
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($grossAmount - $discount  ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Net Sales</div>
+		</div>
+	</div>
+
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($costOfSales  ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Cost Of Sales</div>
+		</div>
+	</div>
+
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($grossProfit  ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Gross Profit</div>
+		</div>
+	</div>
+
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($vatableSales  ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Vatable Sales</div>
+		</div>
+	</div>
+
+	<div class="d-flex align-items-center mb-5">
+		<div>
+			<div class="font-size-sm font-weight-bold">@money($vatAmount  ?? 0, 'PHP')</div>
+			<div class="font-size-sm text-muted">Output VAT</div>
+		</div>
+	</div>
+</div>
+
+
+{{-- 
 <div class="col card card-custom card-stretch gutter-b bg-light-warning p-4 rounded-xl">
     <div class="col m-0">
         <div class=" px-0 d-flex flex-column justify-content-between sales">
@@ -47,4 +107,4 @@
             </div>
         </div>
     </div>
-</div>
+</div> --}}
