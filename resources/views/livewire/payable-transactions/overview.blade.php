@@ -46,6 +46,7 @@
                         <th class="text-left">Balance</th>
                         <th class="text-left">Due Date</th>
                         <th class="text-left">Remarks</th>
+                        <th></th>
                     </tr>
                 </thead>
 
@@ -179,6 +180,83 @@
                             <td>
                                 {{ $payableTransaction->remarks }}
                             </td> 
+
+                            <td class="text-right">
+                                @if ($payableTransaction->source_type != App\Models\Disbursement::class)
+                                    <div class="dropdown dropdown-inline">
+                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                            <i class="ki ki-bold-more-ver"></i>
+                                        </a>
+
+                                        @if (!is_null($payableTransaction->payable_id))
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('payables.setDueDate', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link" target="_blank">
+                                                            <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                            <span class="navi-text">Set Due Date</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('payables.addRemarks', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link" target="_blank">
+                                                            <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                            <span class="navi-text">Remarks</span>
+                                                        </a>
+                                                    </li>
+
+                                                    @if ($payableTransaction->balance > 0)
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirm('{{ $payableTransaction->payable_id }}', '{{ $payableTransaction->id }}')" class="navi-link" type="submit">
+                                                            <span class="navi-icon">
+                                                            <i class="las la-window-close"></i>
+                                                            </span>
+                                                            <span class="navi-text">Cancel Transaction</span>
+                                                        </a>
+                                                    </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
+                                        @elseif (is_null($payableTransaction->payable_id))
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('purchaseOrders.edit', $payableTransaction->id) }}"
+                                                            class="navi-link" target="_blank">
+                                                            <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                            <span class="navi-text">Set Due Date</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('purchaseOrders.addDescription', $purchaseOrder->id) }}" class="navi-link" target="_blank">
+                                                            <span class="navi-icon"><i class="la la-pen"></i></span>
+                                                            <span class="navi-text">Description</span>
+                                                        </a>
+                                                    </li>
+
+                                                    @php
+                                                        $purchaseOrder = App\Models\PurchaseOrder::find($payableTransaction->id);
+                                                    @endphp
+
+                                                    @if ($purchaseOrder && $purchaseOrder->state == 'In Progress' 
+                                                        && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0 
+                                                        && $purchaseOrder->terms == App\Enums\PaymentTerms::COD)
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirmCancelPurchaseOrder({{ $purchaseOrder->id }})" class="navi-link" type="submit">
+                                                            <span class="navi-icon">
+                                                                <i class="las la-window-close"></i>
+                                                            </span>
+                                                            <span class="navi-text">Cancel Purchase Order</span>
+                                                        </a>
+                                                    </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -196,6 +274,42 @@
     <script>
         $('#filterByDueDate').on('change', function (e) {
             @this.set('dueDateType', e.target.value);
+        });
+    </script>
+
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Cancel Transaction!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Confirm!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmCancel(event.detail.payableId, event.detail.payableTransactionId);
+                }
+            });
+        });
+    </script>
+
+    <script>
+        window.addEventListener('swal:confirmCancelPurchaseOrder', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Cancel Purchase Order!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Confirm!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.cancelPurchaseOrder(event.detail.purchaseOrderId);
+                }
+            });
         });
     </script>
 @endpush
