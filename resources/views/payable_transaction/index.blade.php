@@ -12,5 +12,6 @@
 @endsection
 
 @section('content')
-    @livewire('payable-transactions.index')
+    {{-- @livewire('payable-transactions.index') --}}
+    @livewire('payable-transactions.overview')
 @endsection

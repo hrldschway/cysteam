@@ -21,17 +21,17 @@
     </div>
 
     <div class="form-group row">
-        <label for="variant.price" class="col-md-4 col-form-label text-md-right">
-            Price:
+        <label for="variant.acronym" class="col-md-4 col-form-label text-md-right">
+            Acronym:
         </label>
 
         <div class="col-md-6">
-            <input wire:model="variant.price" id="variant.price" type="text"
-                class="form-control text-right @error('variant.price') is-invalid @enderror"
-                name="variant.price" value="{{ old('variant.price', $variant->price ?? null) }}"
-                placeholder="Price" required>
+            <input wire:model="variant.acronym" id="variant.acronym" type="text" class="form-control
+                @error('variant.acronym') is-invalid @enderror" name="variant.acronym"
+                value="{{ old('variant.acronym', $variant->acronym ?? null) }}"
+                placeholder="Acronym" required autofocus>
 
-            @error('variant.price')
+            @error('variant.acronym')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>

@@ -54,12 +54,12 @@
                             </tr>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Price</span>
+                                    <span class="text-muted"> Acronym </span>
                                 </td>
                                 <td>
-                                    @money($variant->price ?? 0, 'PHP')
+                                    {{ $variant->acronym }}
                                 </td>
-                            </tr>
+                            </tr> 
                         </tbody>
 
                     </table>

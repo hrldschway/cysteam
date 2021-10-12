@@ -3,11 +3,16 @@
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
-            <div>
+            <div class="col-xl-4">
+                @if (companyDetails('LOGO'))
+                    <img src="{{ companyDetails('LOGO') }}" style="height: 150px; width: auto">
+                @endif
+            </div>
+            <div class="col-xl-4">
                 <h1 class="text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">{{ companyDetails('NAME') }}</h1>
             </div>
 
-            <div class="">
+            <div class="col-xl-4">
                 @if ($cart->si_number)
                     <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
                     <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem"> SI Date: 

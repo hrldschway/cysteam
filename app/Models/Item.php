@@ -87,7 +87,11 @@ class Item extends Model
 
     public function getNameWithBrandAttribute()
     {
-        $this->brand ? $brand = ' (' . $this->brand->name . ')' : $brand = null;
+		// Todo: make this per account setting
+		$brand = '';
+		if ($this->brand && isset($this->brand) && isset($this->brand->name)) {
+			$brand = ' (' . $this->brand->name . ')';
+		}
 
         return $this->name . $brand;
     }
@@ -549,9 +553,9 @@ class Item extends Model
     public function getTotalInventoryAttribute()
     {
         $totalInventory = $this->inventories()->sum('quantity');
-        if($this->is_promo) {
+        if ($this->is_promo) {
             $promoItemQuantities = [];
-            foreach($this->promoItems as $promoItem) {
+            foreach ($this->promoItems as $promoItem) {
                 $promoItemQuantities[] = floor($promoItem->inventories()->sum('quantity') / $promoItem->pivot->quantity);
             }
             $totalInventory = min($promoItemQuantities);
@@ -573,5 +577,15 @@ class Item extends Model
     public function itemVariants()
     {
         return $this->hasMany(ItemVariant::class);
+    }
+
+    public function modifierItems()
+    {
+        return $this->hasMany(ModifierItem::class);
+    }
+
+    public function modifiers()
+    {
+        return $this->belongsToMany(Modifier::class)->withTimestamps();
     }
 }

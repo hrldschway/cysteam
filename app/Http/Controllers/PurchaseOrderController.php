@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
 use App\Traits\DiscountTrait;
+use Illuminate\Support\Facades\Validator;
 
 class PurchaseOrderController extends Controller
 {
@@ -240,5 +241,22 @@ class PurchaseOrderController extends Controller
         return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
                 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',
                 'requestedBy', 'approvedBy', 'footNote'));
+    }
+
+    public function addDescription(PurchaseOrder $purchaseOrder)
+    {
+        return view('purchase_orders.description', compact('purchaseOrder'));
+    }
+
+    public function storeDescription(Request $request, PurchaseOrder $purchaseOrder)
+    {
+        Validator::make($request->all(), [
+            'description' => ['bail', 'required']
+        ])->validate();
+        
+        $purchaseOrder->description = $request->description;
+        $purchaseOrder->save();
+
+        return redirect()->route('payableTransactions.index')->withStatus('Description was added!');
     }
 }

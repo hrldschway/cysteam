@@ -22,6 +22,12 @@
                         <span class="menu-text">Dashboard</span>
                     </a>
                 </li>
+                <li class="menu-item  @route(['announcements.*']) menu-item-active @endroute"
+                aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="{{ route('announcements.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Announcement</span>
+                    </a>
+                </li>
                 {{-- Main Application --}}
                 <li class="menu-section ">
                     <h4 class="menu-text">Main Application</h4>
@@ -184,7 +190,7 @@
                 {{-- Inventory --}}
 
                 {{-- Items --}}
-                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'variants.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'variants.*', 'modifiers.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Items</span>
@@ -236,12 +242,23 @@
                                 </a>
                             </li>
                             {{-- Variants --}}
+                            {{-- Modifiers --}}
+                            <li class="menu-item menu-item-submenu @route('modifiers.*') menu-item-active @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('modifiers.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Modifiers</span>
+                                </a>
+                            </li>
+                            {{-- Modifiers --}}
                         </ul>
                     </div>
                 </li>
                 {{-- Items --}}
                 {{-- Purchases --}}
-                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'purchasePlannings.*', 'expenses.*', 'expenseDistributions.*', 'purchasePlannings.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'purchasePlannings.*', 'purchasePlannings.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Purchases</span>
@@ -270,21 +287,16 @@
                                     <span class="menu-text">Purchase Planning</span>
                                 </a>
                             </li>
-
-                            <li class="menu-item menu-item-submenu @route('expenses.*', 'expenseDistributions.*') menu-item-active @endroute" aria-haspopup="true"
-                                data-menu-toggle="hover">
-                                <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Expenses</span>
-                                </a>
-                            </li>
                         </ul>
                     </div>
                 </li>
                 {{-- Purchases --}}
-
+                <li class="menu-item menu-item-submenu @route('expenses.*', 'expenseDistributions.*') menu-item-active @endroute" aria-haspopup="true"
+                    data-menu-toggle="hover">
+                    <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
+                        <span class="menu-text">Expenses</span>
+                    </a>
+                 </li>
                 {{-- Collection --}}
                 <li class="menu-item menu-item-submenu @route(['collections.*', 'debts.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
@@ -737,7 +749,7 @@
                 {{-- User --}}
 
                 {{-- Settings --}}
-                <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*', 'announcements.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Settings</span>
@@ -772,18 +784,6 @@
                                 </li>
                             @endif
                             {{-- Company Details --}}
-
-                            {{-- App Discount --}}
-                            <li class="menu-item menu-item-submenu @route(['announcements.*']) menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('announcements.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Announcements</span>
-                                </a>
-                            </li>
-                            {{-- App Discount --}}
                         </ul>
                     </div>
                 </li>

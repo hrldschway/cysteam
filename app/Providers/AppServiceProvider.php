@@ -17,9 +17,11 @@ use App\Models\Debt;
 use App\Models\ExpenseDistribution;
 use App\Models\PurchaseRequestItem;
 use App\Models\Supplier;
+use App\Models\Variant;
 use App\Observers\AppDiscountObserver;
 use App\Observers\CartObserver;
 use App\Observers\ItemObserver;
+use App\Observers\VariantObserver;
 use App\Observers\CustomerObserver;
 use App\Observers\DeductionObserver;
 use App\Observers\DebtObserver;
@@ -114,7 +116,7 @@ class AppServiceProvider extends ServiceProvider
 
         $charts->register([
             \App\Charts\SalesChart::class,
-			\App\Charts\ApiSalesAndCostChart::class,
+            \App\Charts\ApiSalesAndCostChart::class,
             \App\Charts\ModeOfPaymentChart::class,
             \App\Charts\TermsChart::class,
             \App\Charts\CustomerCategoryChart::class,
@@ -156,5 +158,6 @@ class AppServiceProvider extends ServiceProvider
         ExpenseDistribution::observe(ExpenseDistributionObserver::class);
         Item::observe(ItemObserver::class);
         AppDiscount::observe(AppDiscountObserver::class);
+        Variant::observe(VariantObserver::class);
     }
 }

@@ -64,27 +64,29 @@ class InventoryAdjustmentController extends Controller
     
             $inventoryAdjustment->save();
     
-            $inventories = $inventoryAdjustment->item->inventories()->oldest()->get();
+            if ($inventoryAdjustment->is_subtracted == true) {
+                $inventories = $inventoryAdjustment->item->inventories()->oldest()->get();
 
-            $quantity = $inventoryAdjustment->quantity;
+                $quantity = $inventoryAdjustment->quantity;
 
-            foreach ($inventories as $inventory) {
-                if($quantity > $inventory->quantity) {
-                    $quantity -= $inventory->quantity;
-                    $inventory->quantity = 0;
-                } else {
-                    $inventory->quantity -= $quantity;
-                    $quantity = 0;
+                foreach ($inventories as $inventory) {
+                    if($quantity > $inventory->quantity) {
+                        $quantity -= $inventory->quantity;
+                        $inventory->quantity = 0;
+                    } else {
+                        $inventory->quantity -= $quantity;
+                        $quantity = 0;
+                    }
+
+                    $inventory->save();
+
+                    if($quantity === 0) {
+                        continue;
+                    }
                 }
 
-                $inventory->save();
-
-                if($quantity === 0) {
-                    continue;
-                }
+                $this->generateGeneralInventory($inventoryAdjustment, GeneralInventoryType::CREDIT());
             }
-
-            $this->generateGeneralInventory($inventoryAdjustment, GeneralInventoryType::CREDIT());
         });
 
         return redirect()->route('inventoryAdjustments.index')->withStatus('Inventory Adjustment was added!');

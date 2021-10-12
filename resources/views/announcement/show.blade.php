@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('appDiscounts.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('announcements.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Announcement Details</a>
@@ -62,7 +62,7 @@
                             </tr>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Type</span>
+                                    <span class="text-muted">User</span>
                                 </td>
                                 <td>
                                     {{ $announcement->user->name }}

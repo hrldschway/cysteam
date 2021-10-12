@@ -101,6 +101,8 @@ use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
 use App\Http\Controllers\ItemVariantController;
+use App\Http\Controllers\ModifierController;
+use App\Http\Controllers\ModifierItemController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
@@ -143,6 +145,9 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('cart-items', [DashboardController::class, 'cartItems'])->name('dashboard.cartItems');
+    Route::get('cart-items/{cartItem}/update-item-cost', [DashboardController::class, 'cartItemCost'])->name('dashboard.cartItemCost');
+
+    Route::put('cart-items/{cartItem}', [DashboardController::class, 'cartItemCostStore'])->name('dashboard.cartItemCostStore');
 
     /**
      * Routes for Brand model.
@@ -212,6 +217,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])->middleware('can:update,item')->name('attachSizeForm');
+        Route::get('items/{item}/modifiers/attach', [ItemController::class, 'attachModifierForm'])->middleware('can:update,item')->name('attachModifierForm');
         Route::get('items/{item}/item-suppliers/create', [ItemController::class, 'itemSupplierCreate'])->name('itemSupplierCreate');
 
         Route::post('items', [ItemController::class, 'store'])->middleware('can:create,' . Item::class)->name('store');
@@ -221,6 +227,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('items/{item}/label', [ItemController::class, 'attachLabelStore'])->middleware('can:update,item')->name('attachLabelStore');
         Route::post('items/{item}/manufacturer', [ItemController::class, 'attachManufacturerStore'])->middleware('can:update,item')->name('attachManufacturerStore');
         Route::post('items/{item}/size', [ItemController::class, 'attachSizeStore'])->middleware('can:update,item')->name('attachSizeStore');
+        Route::post('items/{item}/modifier', [ItemController::class, 'attachModifierStore'])->middleware('can:update,item')->name('attachModifierStore');
 
         Route::put('items/{item}', [ItemController::class, 'update'])->middleware('can:update,item')->name('update');
         Route::put('items/{item}/attach-promo-items', [ItemController::class, 'attachPromoItemStore'])->middleware('can:update,item')->name('attachPromoItemStore');
@@ -229,6 +236,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
         Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])->middleware('can:update,item')->name('detachManufacturer');
         Route::delete('items/{item}/size/{size}/detach', [ItemController::class, 'detachSize'])->middleware('can:update,item')->name('detachSize');
+        Route::delete('items/{item}/modifier/{modifier}/detach', [ItemController::class, 'detachModifier'])->middleware('can:update,item')->name('detachModifier');
         Route::delete('items/{item}/item-supplier/{supplierItem}', [ItemController::class, 'deleteItemSupplier'])->name('deleteItemSupplier');
         Route::delete('items/{item}/promo-items/{promoItem}/detach', [ItemController::class, 'detachPromoItem'])
             ->middleware('can:update,item')->name('detachPromoItem');
@@ -641,6 +649,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->name('setDueDate');
         Route::get('purchase-orders/cancel/{purchaseOrder}', [PurchaseOrderController::class, 'cancel'])->name('cancel');
+        Route::get('purchase-orders/{purchaseOrder}/add/description', [PurchaseOrderController::class, 'addDescription'])->name('addDescription');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
@@ -648,6 +657,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('can:update,purchaseOrder')->name('update');
         Route::put('purchase-orders/{purchaseOrder}/set', [PurchaseOrderController::class, 'storeDueDate'])->name('storeDueDate');
+        Route::put('purchase-orders/{purchaseOrder}/description', [PurchaseOrderController::class, 'storeDescription'])->name('storeDescription');
 
         Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('can:forceDelete,purchaseOrder')->name('destroy');
     });
@@ -1025,7 +1035,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
         Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
         Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])->name('items');
-        Route::get('inventory-count-discrepancies/{inventoryCountDiscrepancy}/update-purchase-price', 
+        Route::get('inventory-count-discrepancies/{inventoryCountDiscrepancy}/update-purchase-price',
             [InventoryCountDiscrepancyController::class, 'inventoryPurchasePrice'])->name('inventoryPurchasePrice');
 
         Route::put('inventory-count-discrepancies/{inventoryCountDiscrepancy}',
@@ -1618,6 +1628,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'destroy'])->name('destroy');
     });
 
+    Route::name('modifiers.')->group(function() {
+        Route::get('modifiers', [ModifierController::class, 'index'])->name('index');
+        Route::get('modifiers/create', [ModifierController::class, 'create'])->name('create');
+        Route::get('modifiers/{modifier}/edit', [ModifierController::class, 'edit'])->name('edit');
+        Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->name('show');
+
+        Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->name('destroy');
+    });
+
     /**
      * Routes for Announcement
      *
@@ -1634,6 +1653,22 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('update');
 
         Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Routes for modifier items
+     * 
+     * @return route
+     */
+    Route::name('modifierItems.')->group(function () {
+        Route::get('modifiers/{modifier}/modifier-items/create', [ModifierItemController::class, 'create'])->name('create');
+        Route::get('modifiers/{modifier}/modifier-items/edit/{modifierItem}', [ModifierItemController::class, 'edit'])->name('edit');
+
+        Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store'])->name('store');
+        
+        Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->name('update');
+
+        Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->name('destroy');
     });
 
     /**

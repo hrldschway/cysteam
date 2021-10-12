@@ -59,6 +59,7 @@
                                         <th>Amount</th>
                                         <th>Salesman</th>
                                         <th>Date</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -77,7 +78,9 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $cartItem->item->name_with_brand }}
+													@if (isset($cartItem->item) && isset($cartItem->item->name_with_brand))
+													{{ $cartItem->item->name_with_brand }}
+													@endif
                                                 </span>
                                             </div>
                                         </td>
@@ -139,6 +142,15 @@
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ Carbon\Carbon::parse($cartItem->receipt_date)->format('F j, Y') . ' ' . Carbon\Carbon::parse($cartItem->created_at)->format('h:i A') }}
                                                 </span>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-right">
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('dashboard.cartItemCost', $cartItem->id) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-edit"></i>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>

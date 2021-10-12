@@ -10,7 +10,7 @@ class Variant extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'price'
+        'name', 'acronym'
     ];
 
     public function itemVariants() {

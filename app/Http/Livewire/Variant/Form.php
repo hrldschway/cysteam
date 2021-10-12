@@ -12,7 +12,7 @@ class Form extends Component
     protected function rules() {
         return [
             'variant.name' => ['required', 'unique:variants,name,' . $this->variant->id],
-            'variant.price' => ['nullable', 'numeric']
+            'variant.acronym' => ['nullable'],
         ];
     }
 
@@ -23,6 +23,8 @@ class Form extends Component
     public function save() {
         $this->validate();
 
+        $this->variant->save();
+
         $message = 'The variant was created.';
         if($this->variant->id) {
             $message = 'The variant was updated.';
@@ -30,7 +32,6 @@ class Form extends Component
 
         request()->session()->flash('status', $message);
 
-        $this->variant->save();
         return redirect()->route('variants.index');
     }
 

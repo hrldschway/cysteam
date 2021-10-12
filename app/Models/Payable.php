@@ -26,6 +26,10 @@ class Payable extends Model
                 $query->where('personnel_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('extension_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('company', 'LIKE', '%' . $search . '%');
+            })->when(in_array('first_name', $query->getModel()->getFillable()), function ($query) use ($search) {
+                $query->where('first_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('middle_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('last_name', 'LIKE', '%' . $search . '%');
             });     
         });
     }

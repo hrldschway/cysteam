@@ -1,120 +1,104 @@
-@extends('layouts.admin')
+@extends('layouts.admin', ["disabledContentWrapper" => 1])
 
 @section('title', 'Dashboard')
 
 @section('showDateFilter', true)
 
 @section('content')
-<div class="row">
-    <div class="col-xl-12">
-        @include('dashboard.todays_statistic')
-    </div>
-</div>
-
-<!--begin::Row-->
-<div class="row">
-    <div class="col-xl-3">
-        @include('dashboard.stats')
-    </div>
-
-    <div class="col-xl-9">
-        <div class="card card-custom card-stretch gutter-b">
-            <!--begin::Header-->
-            <div class="card-header align-items-center border-0 mt-4">
-                <h3 class="card-title align-items-start flex-column">
-                    <span class="font-weight-bolder text-dark">Gross Sales Graph</span>
-                    <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
-                </h3>
-                <div class="dropdown dropdown-inline">
-                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                        <i class="ki ki-bold-more-ver"></i>
-                    </a>
-
-                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                        <ul class="navi navi-hover">
-                            <li class="navi-item">
-                                <a href="{{ route('dashboard.cartItems', [
-                                    'filter' => request()->filter,
-                                    'start' => request()->start,
-                                    'end' => request()->end
-                                    ]) }}" class="navi-link">
-                                    <span class="navi-icon"><i class="la la-eye"></i></span>
-                                    <span class="navi-text">View Cart Items</span>
+<div class="col-xl-12 d-flex">
+    <div class="col-xl-8">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card card-custom card-stretch gutter-b p-5">
+                    <h5>Sales Summary</h5>
+                    <div class="row">
+                        <div class="col-xl-3">
+                            @include('dashboard.stats')
+                        </div>
+                
+                        <div class="col-xl-9">
+                            <div class="dropdown dropdown-inline d-flex justify-content-end">
+                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                    <i class="ki ki-bold-more-ver"></i>
                                 </a>
-                            </li>
-                        </ul>
+            
+                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                    <ul class="navi navi-hover">
+                                        <li class="navi-item">
+                                            <a href="{{ route('dashboard.cartItems', [
+                                                'filter' => request()->filter,
+                                                'start' => request()->start,
+                                                'end' => request()->end
+                                                ]) }}" class="navi-link">
+                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                <span class="navi-text">View Details</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div id="sales_chart" style="height: 400px;"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <!--end::Header-->
-            <!--begin::Body-->
-            <div class="card-body pt-2">
-                <div id="sales_chart" style="height: 400px;"></div>
+        </div>
+        
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card card-custom card-stretch gutter-b">
+                    <div class="card-header align-items-center border-0 mt-4">
+                        <h3 class="card-title align-items-start flex-column">
+                            <span class="font-weight-bolder text-dark">Sales by Category Chart</span>
+                            <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                        </h3>
+                    </div>
+                    <div class="card-body pt-2">
+                        <div id="category_chart" style="height: 300px;"></div>
+                    </div>
+                </div>
             </div>
-            <!--end::Body-->
+            <div class="col-xl-12">
+                <div class="card card-custom card-stretch gutter-b">
+                    <div class="card-header align-items-center border-0 mt-4">
+                        <h3 class="card-title align-items-start flex-column">
+                            <span class="font-weight-bolder text-dark">Sales by Section Chart</span>
+                            <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                        </h3>
+                    </div>
+                    <div class="card-body pt-2">
+                        <div id="section_chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card card-custom card-stretch gutter-b">
+                    <div class="card-header align-items-center border-0 mt-4">
+                            <h3 class="card-title align-items-start flex-column">
+                                    <span class="font-weight-bolder text-dark">Sales by Brand Chart</span>
+                                    <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                            </h3>
+                    </div>
+                    <div class="card-body pt-2">
+                            <div id="brand_chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12">
+                @include('dashboard.top_selling')
+            </div>
+        
         </div>
     </div>
-</div>
-
-<div class="row">
-    <div class="col-xl-6">
-        <div class="card card-custom card-stretch gutter-b">
-            <!--begin::Header-->
-            <div class="card-header align-items-center border-0 mt-4">
-                <h3 class="card-title align-items-start flex-column">
-                    <span class="font-weight-bolder text-dark">Sales by Category Chart</span>
-                    <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
-                </h3>
-            </div>
-            <!--end::Header-->
-            <!--begin::Body-->
-            <div class="card-body pt-2">
-                <div id="category_chart" style="height: 300px;"></div>
-            </div>
-            <!--end::Body-->
-        </div>
+    <div class="col-xl-4">
+        @include('dashboard.todays_statistic')
+        @include('dashboard.this_month')
     </div>
-    <div class="col-xl-6">
-        <div class="card card-custom card-stretch gutter-b">
-            <!--begin::Header-->
-            <div class="card-header align-items-center border-0 mt-4">
-                <h3 class="card-title align-items-start flex-column">
-                    <span class="font-weight-bolder text-dark">Sales by Section Chart</span>
-                    <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
-                </h3>
-            </div>
-            <!--end::Header-->
-            <!--begin::Body-->
-            <div class="card-body pt-2">
-                <div id="section_chart" style="height: 300px;"></div>
-            </div>
-            <!--end::Body-->
-        </div>
-    </div>
-</div>
-
-<div class="row">
-	<div class="col-xl-6">
-		<div class="card card-custom card-stretch gutter-b">
-			<!--begin::Header-->
-			<div class="card-header align-items-center border-0 mt-4">
-					<h3 class="card-title align-items-start flex-column">
-							<span class="font-weight-bolder text-dark">Sales by Brand Chart</span>
-							<span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
-					</h3>
-			</div>
-			<!--end::Header-->
-			<!--begin::Body-->
-			<div class="card-body pt-2">
-					<div id="brand_chart" style="height: 300px;"></div>
-			</div>
-			<!--end::Body-->
-		</div>
-	</div>
-    <div class="col-xl-6">
-        @include('dashboard.top_selling')
-    </div>
-
 </div>
 @endsection
 
