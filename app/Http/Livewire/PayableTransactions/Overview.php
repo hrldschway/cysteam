@@ -46,6 +46,26 @@ class Overview extends Component
         $this->resetPage();
     }
 
+    public function confirmCancel($payableId, $payableTransactionId)
+    {
+        return redirect()->route('payableTransactions.cancel', [$payableId, $payableTransactionId]);
+    }
+
+    public function confirm($payableId, $payableTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['payableId' => $payableId, 'payableTransactionId' => $payableTransactionId]);
+    }
+
+    public function cancelPurchaseOrder($purchaseOrderId)
+    {
+      return redirect()->route('purchaseOrders.cancel', $purchaseOrderId);
+    }
+
+    public function confirmCancelPurchaseOrder($purchaseOrderId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmCancelPurchaseOrder', ['purchaseOrderId' => $purchaseOrderId]);
+    }
+
     public function render()
     {
         $purchaseOrders = PurchaseOrder::select(
