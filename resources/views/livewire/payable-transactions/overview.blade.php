@@ -98,9 +98,18 @@
                                     @case(App\Models\PurchaseOrder::class)
                                         <a href="{{ route('purchaseOrders.show', $payableTransaction->source_id) }}"
                                             target="_blank">
-                                            Purchase Order
+                                            Purchase Order 
+                                            
                                             @if ($payableTransaction->type == 'purchase_order')
-                                                (COD)
+                                                @php
+                                                    $purchaseOrder = App\Models\PurchaseOrder::find($payableTransaction->source_id);
+                                                @endphp
+                                                
+                                                @if ($purchaseOrder->terms == App\Enums\PaymentTerms::COD())
+                                                    (COD)
+                                                @else
+                                                    (CBS)
+                                                @endif
                                             @endif
                                         </a>
                                         @break
