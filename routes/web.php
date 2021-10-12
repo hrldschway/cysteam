@@ -102,10 +102,12 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
+use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\BadOrder;
+use App\Models\BadOrderItem;
 use App\Models\Barangay;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
@@ -115,6 +117,7 @@ use App\Models\Claim;
 use App\Models\ClaimType;
 use App\Models\CollectionTransaction;
 use App\Models\CustomerCategory;
+use App\Models\DateTimeRecord;
 use App\Models\Debt;
 use App\Models\Deduction;
 use App\Models\Delivery;
@@ -140,6 +143,8 @@ use App\Models\Package;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Models\Payment;
+use App\Models\Payroll;
+use App\Models\Payslip;
 use App\Models\PettyCash;
 use App\Models\PettyCashDisbursement;
 use App\Models\Pricing;
@@ -1477,10 +1482,10 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('badOrderItems.')->group(function () {
-        Route::get('bad-orders/{badOrder}/bad-order-items/create', [BadOrderItemController::class, 'create'])->name('create');
-        Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->name('edit');
+        Route::get('bad-orders/{badOrder}/bad-order-items/create', [BadOrderItemController::class, 'create'])->middleware('can:create,' . BadOrderItem::class)->name('create');
+        Route::get('bad-orders/{badOrder}/bad-order-items/edit/{badOrderItem}', [BadOrderItemController::class, 'edit'])->middleware('can:update,badOrderItem')->name('edit');
 
-        Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->name('destroy');
+        Route::delete('bad-orders/{badOrder}/bad-order-items/{badOrderItem}', [BadOrderItemController::class, 'destroy'])->middleware('can:delete,badOrderItem')->name('destroy');
     });
 
     /**
@@ -1489,16 +1494,16 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('accountTitles.')->group(function () {
-        Route::get('account-titles', [AccountTitleController::class, 'index'])->name('index');
-        Route::get('account-titles/create', [AccountTitleController::class, 'create'])->name('create');
-        Route::get('account-titles/edit/{accountTitle}', [AccountTitleController::class, 'edit'])->name('edit');
-        Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->name('show');
+        Route::get('account-titles', [AccountTitleController::class, 'index'])->middleware('can:viewAny,' . AccountTitle::class)->name('index');
+        Route::get('account-titles/create', [AccountTitleController::class, 'create'])->middleware('can:create,' . AccountTitle::class)->name('create');
+        Route::get('account-titles/edit/{accountTitle}', [AccountTitleController::class, 'edit'])->middleware('can:update,accountTitle')->name('edit');
+        Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->middleware('can:view,accountTitle')->name('show');
 
-        Route::post('account-titles', [AccountTitleController::class, 'store'])->name('store');
+        Route::post('account-titles', [AccountTitleController::class, 'store'])->middleware('can:create,' . AccountTitle::class)->name('store');
 
-        Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->name('update');
+        Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->middleware('can:update,accountTitle')->name('update');
 
-        Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->name('destroy');
+        Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->middleware('can:delete,accountTitle')->name('destroy');
     });
 
      /**
@@ -1507,17 +1512,17 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('payrolls.')->group(function () {
-        Route::get('payrolls', [PayrollController::class, 'index'])->name('index');
-        Route::get('payrolls/create', [PayrollController::class, 'create'])->name('create');
-        Route::get('payrolls/edit/{payroll}', [PayrollController::class, 'edit'])->name('edit');
-        Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->name('show');
-        Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->name('submit');
+        Route::get('payrolls', [PayrollController::class, 'index'])->middleware('can:viewAny,' . Payroll::class)->name('index');
+        Route::get('payrolls/create', [PayrollController::class, 'create'])->middleware('can:create,' . Payroll::class)->name('create');
+        Route::get('payrolls/edit/{payroll}', [PayrollController::class, 'edit'])->middleware('can:update,payroll')->name('edit');
+        Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->middleware('can:view,payroll')->name('show');
+        Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->middleware('can:update,payroll')->name('submit');
 
-        Route::post('payrolls', [PayrollController::class, 'store'])->name('store');
+        Route::post('payrolls', [PayrollController::class, 'store'])->middleware('can:create,' . Payroll::class)->name('store');
 
-        Route::put('payrolls/{payroll}', [PayrollController::class, 'update'])->name('update');
+        Route::put('payrolls/{payroll}', [PayrollController::class, 'update'])->middleware('can:update,payroll')->name('update');
 
-        Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->name('destroy');
+        Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->middleware('can:delete,payroll')->name('destroy');
     });
 
      /**
@@ -1526,17 +1531,17 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('payslips.')->group(function () {
-        Route::get('payrolls/{payroll}/payslip/create', [PayslipController::class, 'create'])->name('create');
-        Route::get('payrolls/{payroll}/payslip/edit/{payslip}', [PayslipController::class, 'edit'])->name('edit');
-        Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->name('show');
+        Route::get('payrolls/{payroll}/payslip/create', [PayslipController::class, 'create'])->middleware('can:create,' . Payslip::class)->name('create');
+        Route::get('payrolls/{payroll}/payslip/edit/{payslip}', [PayslipController::class, 'edit'])->middleware('can:update,payslip')->name('edit');
+        Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->middleware('can:view,payslip')->name('show');
 
-        Route::post('payrolls/{payroll}/payslip', [PayslipController::class, 'store'])->name('store');
-        Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->name('attachEmployeeBenefitStore');
+        Route::post('payrolls/{payroll}/payslip', [PayslipController::class, 'store'])->middleware('can:create,' . Payslip::class)->name('store');
+        Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->middleware('can:update,payslip')->name('attachEmployeeBenefitStore');
 
-        Route::put('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->name('update');
+        Route::put('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->middleware('can:update,payslip')->name('update');
 
-        Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->name('destroy');
-        Route::delete('payrolls/{payroll}/payslip/{payslip}/employee-benefit/{employeeBenefit}', [PayslipController::class, 'detachEmployeeBenefit'])->name('detachEmployeeBenefit');
+        Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->middleware('can:delete,payslip')->name('destroy');
+        Route::delete('payrolls/{payroll}/payslip/{payslip}/employee-benefit/{employeeBenefit}', [PayslipController::class, 'detachEmployeeBenefit'])->middleware('can:update,payslip')->name('detachEmployeeBenefit');
     });
 
     /**
@@ -1545,15 +1550,15 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('dateTimeRecords.')->group(function () {
-        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/create', [DateTimeRecordController::class, 'create'])->name('create');
-        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/edit/{dateTimeRecord}', [DateTimeRecordController::class, 'edit'])->name('edit');
-        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'show'])->name('show');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/create', [DateTimeRecordController::class, 'create'])->middleware('can:create,' . DateTimeRecord::class)->name('create');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/edit/{dateTimeRecord}', [DateTimeRecordController::class, 'edit'])->middleware('can:update,dateTimeRecord')->name('edit');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'show'])->middleware('can:view,dateTimeRecord')->name('show');
 
-        Route::post('payrolls/{payroll}/payslip/{payslip}/date-time-record', [DateTimeRecordController::class, 'store'])->name('store');
+        Route::post('payrolls/{payroll}/payslip/{payslip}/date-time-record', [DateTimeRecordController::class, 'store'])->middleware('can:create,' . DateTimeRecord::class)->name('store');
 
-        Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->name('update');
+        Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->middleware('can:update,dateTimeRecord')->name('update');
 
-        Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->name('destroy');
+        Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->middleware('can:delete,dateTimeRecord')->name('destroy');
     });
 
     /**
