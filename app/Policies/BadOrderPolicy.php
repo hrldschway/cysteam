@@ -87,7 +87,6 @@ class BadOrderPolicy
      */
     public function restore(User $user, BadOrder $badOrder)
     {
-        
         return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
