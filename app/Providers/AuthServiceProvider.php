@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\BadOrder;
+use App\Models\BadOrderItem;
 use App\Models\Barangay;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
@@ -16,6 +18,7 @@ use App\Models\Claim;
 use App\Models\ClaimType;
 use App\Models\Customer;
 use App\Models\CustomerCategory;
+use App\Models\DateTimeRecord;
 use App\Models\Debt;
 use App\Models\Deduction;
 use App\Models\Delivery;
@@ -47,6 +50,8 @@ use App\Models\Package;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Models\Payment;
+use App\Models\Payroll;
+use App\Models\Payslip;
 use App\Models\PettyCash;
 use App\Models\PettyCashDisbursement;
 use App\Models\PurchaseOrder;
@@ -69,9 +74,11 @@ use App\Models\TruckingItem;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Models\Waybill;
+use App\Policies\AccountTitlePolicy;
 use App\Policies\AdjustmentPolicy;
 use App\Policies\AdjustmentRequestItemPolicy;
 use App\Policies\AdjustmentRequestPolicy;
+use App\Policies\BadOrderItemPolicy;
 use App\Policies\BadOrderPolicy;
 use App\Policies\BarangayPolicy;
 use App\Policies\BatchDeliveryPolicy;
@@ -83,6 +90,7 @@ use App\Policies\ClaimPolicy;
 use App\Policies\ClaimTypePolicy;
 use App\Policies\CustomerCategoryPolicy;
 use App\Policies\CustomerPolicy;
+use App\Policies\DateTimeRecordPolicy;
 use App\Policies\DebtPolicy;
 use App\Policies\DeductionPolicy;
 use App\Policies\DeliveryPolicy;
@@ -114,6 +122,8 @@ use App\Policies\PackagePolicy;
 use App\Policies\PayablePolicy;
 use App\Policies\PayableTransactionPolicy;
 use App\Policies\PaymentPolicy;
+use App\Policies\PayrollPolicy;
+use App\Policies\PayslipPolicy;
 use App\Policies\PettyCashDisbursementPolicy;
 use App\Policies\PettyCashPolicy;
 use App\Policies\PurchaseOrderItemPolicy;
@@ -148,10 +158,12 @@ class AuthServiceProvider extends ServiceProvider
      * @var array
      */
     protected $policies = [
+        AccountTitle::class => AccountTitlePolicy::class,
         Adjustment::class => AdjustmentPolicy::class,
         AdjustmentRequest::class => AdjustmentRequestPolicy::class,
         AdjustmentRequestItem::class => AdjustmentRequestItemPolicy::class,
         BadOrder::class => BadOrderPolicy::class,
+        BadOrderItem::class => BadOrderItemPolicy::class,
         Barangay::class => BarangayPolicy::class,
         BatchDelivery::class => BatchDeliveryPolicy::class,
         Booking::class => BookingPolicy::class,
@@ -162,6 +174,7 @@ class AuthServiceProvider extends ServiceProvider
         ClaimType::class => ClaimTypePolicy::class,
         Customer::class => CustomerPolicy::class,
         CustomerCategory::class => CustomerCategoryPolicy::class,
+        DateTimeRecord::class => DateTimeRecordPolicy::class,
         Debt::class => DebtPolicy::class,
         Deduction::class => DeductionPolicy::class,
         Delivery::class => DeliveryPolicy::class,
@@ -193,6 +206,8 @@ class AuthServiceProvider extends ServiceProvider
         Payable::class => PayablePolicy::class,
         PayableTransaction::class => PayableTransactionPolicy::class,
         Payment::class => PaymentPolicy::class,
+        Payroll::class => PayrollPolicy::class,
+        Payslip::class => PayslipPolicy::class,
         PettyCash::class => PettyCashPolicy::class,
         PettyCashDisbursement::class => PettyCashDisbursementPolicy::class,
         PurchasePlanning::class => PurchasePlanningPolicy::class,
