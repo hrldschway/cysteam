@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
 use App\Enums\CartPaymentType;
 use Illuminate\Http\Request;
 use App\Models\Cart;
@@ -139,6 +140,23 @@ class DashboardController extends Controller
 
         $sumOfExpensesAndPurchases = $totalPurchaseThisMonth + $totalExpensesThisMonth;
 
+        $sales = Cart::whereMonth('receipt_date', Carbon::now()->month)
+            ->whereYear('receipt_date', Carbon::now()->year)
+            ->get();
+
+        $countOfDays = Cart::select(DB::raw('DATE(receipt_date) as date'), DB::raw('count(*) as carts'))
+        ->whereMonth('receipt_date', Carbon::now()->month)
+        ->whereYear('receipt_date', Carbon::now()->year)
+        ->groupBy('date')
+        ->orderBy('receipt_date')
+        ->get()->count();
+
+        $totalGrossAmount = $sales->sum('gross_amount');
+
+        $totalDiscount = $sales->sum('discount') + $sales->sum('total_item_discount');
+
+        $averageSales = ($totalGrossAmount - $totalDiscount) / $countOfDays;
+
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
         }
@@ -164,7 +182,8 @@ class DashboardController extends Controller
             'receivables',
             'refunds',
             'payables',
-            'sumOfExpensesAndPurchases'
+            'sumOfExpensesAndPurchases',
+            'averageSales',
         ));
     }
 
