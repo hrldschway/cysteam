@@ -11,12 +11,14 @@ use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseRequestState;
 use App\Models\CartItem;
 use App\Models\Collection;
+use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\ExpiredInventory;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\Payable;
+use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\Refund;
@@ -110,28 +112,32 @@ class DashboardController extends Controller
         $vatAmount = $carts->sum('vat_amount');
         $cash = $carts->where('payment_type', CartPaymentType::CASH);
         $credit = $carts->where('payment_type', CartPaymentType::CREDIT);
-        $collections = Collection::all();
-        $payables = Payable::all();
+        $collections = CollectionTransaction::whereDate('due_date_at', Carbon::today());
+        $payables = PayableTransaction::whereDate('due_date_at', Carbon::today());
         $receivables = $collections->sum('balance');
         $payables = $payables->sum('balance');
         $newCustomers = Customer::whereDate('created_at', Carbon::today())->count();
         $availableProducts = Item::whereHas('inventories', function ($query) {
             $query->where('quantity', '>', 0);
         })->count();
-        $productsReturned = Refund::whereDate('created_at', Carbon::today())->count();
-        $expiredProducts = ExpiredInventory::whereDate('expiration_date', Carbon::today())->count();
         $purchaseRequests = PurchaseRequest::where('state', PurchaseRequestState::REVIEW)->count();
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
-        $cartItems = CartItem::whereHas('cart')->filterByDate($request->filter)->get();
 
-        $totalItemSold = CartItem::select('cart_items.*')
-            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
-            ->whereDate('cart_items.receipt_date', Carbon::today())
-            ->get()->sum('quantity');
+        $totalPurchaseThisMonth = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
+            ->whereMonth('due_date_at', Carbon::now()->month)
+            ->whereYear('due_date_at', Carbon::now()->year)
+            ->get(['total_amount', 'due_date_at']);
 
-        $totalPurchase = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
-            ->whereDate('due_date_at', Carbon::now())
-            ->get()->sum('total_amount');
+        $totalPurchaseThisMonth = $totalPurchaseThisMonth->sum('total_amount');
+
+        $totalExpensesThisMonth = Expense::whereMonth('expense_at', Carbon::now()->month)
+            ->whereYear('expense_at', Carbon::now()->year)
+            ->where('expense_at', '!=', null)
+            ->get();
+
+        $totalExpensesThisMonth = $totalExpensesThisMonth->sum('amount');
+
+        $sumOfExpensesAndPurchases = $totalPurchaseThisMonth + $totalExpensesThisMonth;
 
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
@@ -151,18 +157,14 @@ class DashboardController extends Controller
             'cash',
             'credit',
             'lots',
-            'cartItems',
             'newCustomers',
             'purchaseRequests',
             'purchaseOrders',
-            'expiredProducts',
             'availableProducts',
             'receivables',
-            'productsReturned',
             'refunds',
             'payables',
-            'totalItemSold',
-            'totalPurchase'
+            'sumOfExpensesAndPurchases'
         ));
     }
 
