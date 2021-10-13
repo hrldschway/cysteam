@@ -1,6 +1,6 @@
 <div class="card card-custom gutter-b p-5">
     <h3 class="card-title align-items-start flex-column">
-        <span class="font-size-h5 font-weight-bold text-dark">Today's Statistic</span>
+        <span class="font-size-h5 font-weight-bold text-dark">Today Statistic</span>
     </h3>
     <div class="d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center mr-2">

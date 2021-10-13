@@ -649,6 +649,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->name('setDueDate');
         Route::get('purchase-orders/cancel/{purchaseOrder}', [PurchaseOrderController::class, 'cancel'])->name('cancel');
+        Route::get('purchase-orders/{purchaseOrder}/add/description', [PurchaseOrderController::class, 'addDescription'])->name('addDescription');
 
         Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:update,' . PurchaseOrder::class)->name('store');
         Route::post('purchase-orders/in-progress/{purchaseOrder}', [PurchaseOrderController::class, 'inProgress'])->middleware('can:setToInProgress,purchaseOrder')->name('inProgress');
@@ -656,6 +657,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->middleware('can:update,purchaseOrder')->name('update');
         Route::put('purchase-orders/{purchaseOrder}/set', [PurchaseOrderController::class, 'storeDueDate'])->name('storeDueDate');
+        Route::put('purchase-orders/{purchaseOrder}/description', [PurchaseOrderController::class, 'storeDescription'])->name('storeDescription');
 
         Route::delete('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'destroy'])->middleware('can:forceDelete,purchaseOrder')->name('destroy');
     });
