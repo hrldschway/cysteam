@@ -111,7 +111,6 @@
                                 <th>Total Sales</th>
                                 <th>Payment Type</th>
                                 <th></th>
-                                <th></th>
                             </tr>
                         </thead>
 
@@ -146,9 +145,11 @@
                                 <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                 <td>{{ $cart->payment_type }}</td>
                                 <td nowrap="">
-                                    <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
-                                        <i class="la la-eye"></i>
-                                    </a>
+                                    @can('carts_show')
+                                        <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
+                                            <i class="la la-eye"></i>
+                                        </a>
+                                    @endcan
                                 </td>
                             </tr>
                             @endforeach
