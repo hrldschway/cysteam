@@ -190,30 +190,7 @@ class DashboardController extends Controller
 
     public function cartItems(Request $request)
     {
-        $filter = $request->filter;
-        $search = $request->search;
-
-        $cartItems = CartItem::when($search, function ($query) use ($search) {
-            $query->whereHas('cart', function ($query) use ($search) {
-                $query->where('reference_number', 'LIKE', '%' . $search . '%')
-                    ->orWhereHas('salesman', function ($query) use ($search) {
-                        $query->where('name', 'LIKE', '%' . $search . '%');
-                    });
-            })->orWhereHas('item', function ($query) use ($search) {
-                $query->where('name', 'LIKE', '%' . $search . '%');
-            });
-        })->filterByDate($filter)
-            ->orderByDesc('id')
-            ->paginate();
-
-        $cartItems->appends([
-            'filter' => $filter,
-            'start' => $request->start,
-            'end' => $request->end,
-            'search' => $search,
-        ]);
-
-        return view('dashboard.view.cart_items', compact('cartItems'));
+        return view('dashboard.view.cart_items');
     }
 
     public function cartItemCost(CartItem $cartItem)
