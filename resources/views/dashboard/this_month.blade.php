@@ -29,7 +29,7 @@
         </div>
     </div>
 
-    <div class="bg-light-warning p-2 rounded mt-4">
+    <div class="bg-light-primary p-2 rounded mt-4">
         <div class="d-flex align-items-center justify-content-between mt-2">
             <div class="d-flex align-items-center mr-2">
                 <div>
