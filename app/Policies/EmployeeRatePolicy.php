@@ -18,7 +18,7 @@ class EmployeeRatePolicy
      */
     public function viewAny(User $user)
     {
-        if ($user->can('employee_rate_access')) {
+        if ($user->can('employee_rates_access')) {
             return true;
         }
     }
@@ -32,7 +32,7 @@ class EmployeeRatePolicy
      */
     public function view(User $user, EmployeeRate $employeeRate)
     {
-        if ($user->can('employee_rate_show')) {
+        if ($user->can('employee_rates_show')) {
             return true;
         }
     }
@@ -45,7 +45,7 @@ class EmployeeRatePolicy
      */
     public function create(User $user)
     {
-        if ($user->can('employee_rate_create')) {
+        if ($user->can('employee_rates_create')) {
             return true;
         }
     }
@@ -59,7 +59,7 @@ class EmployeeRatePolicy
      */
     public function update(User $user, EmployeeRate $employeeRate)
     {
-        if ($user->can('employee_rate_edit')) {
+        if ($user->can('employee_rates_edit')) {
             return true;
         }
     }
@@ -73,7 +73,7 @@ class EmployeeRatePolicy
      */
     public function delete(User $user, EmployeeRate $employeeRate)
     {
-        if ($user->can('employee_rate_delete')) {
+        if ($user->can('employee_rates_delete')) {
             return true;
         }
     }
