@@ -150,7 +150,11 @@ class DashboardController extends Controller
 
         $totalDiscount = $sales->sum('discount') + $sales->sum('total_item_discount');
 
+        $totalSalesThisMonth = $totalGrossAmount - $totalDiscount;
+
         $averageSales = ($totalGrossAmount - $totalDiscount) / $countOfDays;
+
+        $averageExpenses = $sumOfExpensesAndPurchases / $countOfDays;
 
         if (($request->start && $request->end) && (!isValidDate($request->start) || !isValidDate($request->end))) {
             request()->session()->flash('error', 'Invalid filter date range supplied. Select a valid date.');
@@ -179,6 +183,8 @@ class DashboardController extends Controller
             'payables',
             'sumOfExpensesAndPurchases',
             'averageSales',
+            'totalSalesThisMonth',
+            'averageExpenses'
         ));
     }
 
