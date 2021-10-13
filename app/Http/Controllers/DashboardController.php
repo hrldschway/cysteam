@@ -144,7 +144,9 @@ class DashboardController extends Controller
             ->whereYear('receipt_date', Carbon::now()->year)
             ->get();
 
-        $countOfDays = Carbon::now()->daysInMonth;
+        $countOfDays = Carbon::now()->day;
+
+        // dd($countOfDays);
 
         $totalGrossAmount = $sales->sum('gross_amount');
 
