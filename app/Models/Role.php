@@ -28,8 +28,8 @@ class Role extends Model
     /**
      * The users that belong to the role.
      */
-    public function users()
-    {
-        return $this->belongsToMany(User::class)->withTimestamps();
-    }
+    // public function users()
+    // {
+    //     return $this->belongsToMany(User::class)->withTimestamps();
+    // }
 }
