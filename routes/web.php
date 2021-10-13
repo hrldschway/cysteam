@@ -74,6 +74,7 @@ use App\Http\Controllers\ToolController;
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\AdjustmentRequestController;
 use App\Http\Controllers\AdjustmentRequestItemController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
@@ -241,12 +242,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
         Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
-        Route::get('items/{item}/attach-promo-items/{promoItemId?}', [ItemController::class, 'attachPromoItemForm'])->name('attachPromoItemForm');
+        Route::get('items/{item}/attach-promo-items/{promoItemId?}', [ItemController::class, 'attachPromoItemForm'])->middleware('can:update,item')->name('attachPromoItemForm');
         Route::get('items/{item}/promo-items', [ItemController::class, 'promoItems'])->middleware('can:view,item')->name('promoItems');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])->middleware('can:update,item')->name('attachSizeForm');
-        Route::get('items/{item}/item-suppliers/create', [ItemController::class, 'itemSupplierCreate'])->name('itemSupplierCreate');
+        Route::get('items/{item}/item-suppliers/create', [ItemController::class, 'itemSupplierCreate'])->middleware('can:update,item')->name('itemSupplierCreate');
 
         Route::post('items', [ItemController::class, 'store'])->middleware('can:create,' . Item::class)->name('store');
         Route::post('items/import', [ItemController::class, 'import'])->middleware('can:create,' . Item::class)->name('import');
@@ -263,9 +264,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
         Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])->middleware('can:update,item')->name('detachManufacturer');
         Route::delete('items/{item}/size/{size}/detach', [ItemController::class, 'detachSize'])->middleware('can:update,item')->name('detachSize');
-        Route::delete('items/{item}/item-supplier/{supplierItem}', [ItemController::class, 'deleteItemSupplier'])->name('deleteItemSupplier');
-        Route::delete('items/{item}/promo-items/{promoItem}/detach', [ItemController::class, 'detachPromoItem'])
-            ->middleware('can:update,item')->name('detachPromoItem');
+        Route::delete('items/{item}/item-supplier/{supplierItem}', [ItemController::class, 'deleteItemSupplier'])->middleware('can:update,item')->name('deleteItemSupplier');
+        Route::delete('items/{item}/promo-items/{promoItem}/detach', [ItemController::class, 'detachPromoItem'])->middleware('can:update,item')->name('detachPromoItem');
     });
 
     /**
@@ -689,7 +689,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}', [PurchaseOrderItemController::class, 'show'])->middleware('can:view,purchaseOrderItem')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/comment', [PurchaseOrderItemController::class, 'comment'])->middleware('can:update,purchaseOrderItem')->name('comment');
 
-        Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->name('store');
+        Route::post('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'store'])->middleware('can:create,' . PurchaseOrderItem::class)->name('store');
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/addToInventory', [PurchaseOrderItemController::class, 'addToInventory'])->middleware('can:update,purchaseOrderItem')->name('addToInventory');
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/comment', [PurchaseOrderItemController::class, 'commentStore'])->middleware('can:update,purchaseOrderItem')->name('commentStore');
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/completed', [PurchaseOrderItemController::class, 'completed'])->middleware('can:update,purchaseOrderItem')->name('completed');
@@ -778,8 +778,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/receipt-date/set', [CartController::class, 'setReceiptDate'])->middleware('can:update,cart')->name('setReceiptDate');
         Route::get('cart/{cart}/purchaseOrderNumber/add', [CartController::class, 'addPurchaseOrderNumber'])->middleware('can:update,cart')->name('addPurchaseOrderNumber');
         Route::get('cart/{cart}/remarks/add', [CartController::class, 'addRemarks'])->middleware('can:update,cart')->name('addRemarks');
-        Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])->middleware('can:view,cart')
-            ->name('generateReceipt');
+        Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])->middleware('can:view,cart')->name('generateReceipt');
 
         Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->middleware('can:update,cart')->name('detachSalesman');
 
@@ -1559,6 +1558,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->middleware('can:update,dateTimeRecord')->name('update');
 
         Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->middleware('can:delete,dateTimeRecord')->name('destroy');
+    });
+
+    Route::name('admin.')->group(function () {
+        Route::get('admin/roles', [AdminController::class, 'rolesIndex'])->name('roles.index');
+
+        Route::get('admin/permissions', [AdminController::class, 'permissionsIndex'])->name('permissions.index');
+        Route::get('admin/permissions/{permission}', [AdminController::class, 'permissionsShow'])->name('permissions.show');
+        
+        Route::get('admin/permissions/{permission}/add/role', [AdminController::class, 'permissionsAddRole'])->name('permissions.add-role');
+        Route::put('admin/permissions/{permission}/add', [AdminController::class, 'permissionsAddRoleStore'])->name('permissions.add-role-store');
     });
 
     /**
