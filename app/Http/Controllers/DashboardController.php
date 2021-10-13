@@ -146,8 +146,6 @@ class DashboardController extends Controller
 
         $countOfDays = Carbon::now()->day;
 
-        // dd($countOfDays);
-
         $totalGrossAmount = $sales->sum('gross_amount');
 
         $totalDiscount = $sales->sum('discount') + $sales->sum('total_item_discount');
