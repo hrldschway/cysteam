@@ -2,20 +2,6 @@
 <div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
     <ul class="menu-nav">
         <li class="menu-item">
-            <a href="{{ route('categories.index') }}" class="menu-link active">
-                <span class="menu-text">Category</span>
-                <i class="menu-arrow"></i>
-            </a>
-        </li>
-        
-        <li class="menu-item">
-            <a href="{{ route('brands.index') }}" class="menu-link">
-                <span class="menu-text">Brand</span>
-                <i class="menu-arrow"></i>
-            </a>
-        </li>
-
-        <li class="menu-item">
             <a href="{{ route('items.index') }}" class="menu-link">
                 <span class="menu-text">Item</span>
                 <i class="menu-arrow"></i>
