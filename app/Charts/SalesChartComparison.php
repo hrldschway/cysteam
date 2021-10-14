@@ -25,7 +25,8 @@ class SalesChartComparison extends BaseChart
         $endDate = Carbon::today();
 
         $firstDayofPreviousMonth = Carbon::now()->startOfMonth()->subMonthsNoOverflow()->toDateString();
-        $endDate = Carbon::today();
+        $lastMonthEndDate = Carbon::now();
+
 
         $labels = [];
         $data1 = [];
@@ -38,7 +39,7 @@ class SalesChartComparison extends BaseChart
                 });
                 
         $carts2 = Cart::where('receipt_date', '>=', Carbon::parse($firstDayofPreviousMonth)->format('Y-m-d'))
-            ->where('receipt_date', '<=', Carbon::parse($endDate)->format('Y-m-d'))->get()
+            ->where('receipt_date', '<=', Carbon::parse($lastMonthEndDate)->format('Y-m-d'))->get()
             ->groupBy(function($date) {
                 return Carbon::parse($date->receipt_date)->format('d');
             });
