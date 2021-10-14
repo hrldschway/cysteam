@@ -48,6 +48,79 @@
                 </div>
             </div>
 
+            <div class="col-md-12 row d-flex justify-content-center">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="category" name="category" id="category"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Category
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model.lazy="brand" name="name" id="brand" 
+                            class="form-control searchable-select">
+                                <option>All</option>
+                                @foreach($brands as $brand)
+                                    <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Brand<i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 row d-flex justify-content-center mt-5">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model.lazy="section" name="name" id="section" 
+                            class="form-control searchable-select">
+                                <option>All</option>
+                                @foreach($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Section<i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach($itemTypes as $itemType)
+                                    <option value="{{ $itemType }}">{{ $itemType }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit"><i class="la la-filter"></i>Type</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
@@ -189,6 +262,20 @@
 </div>
 
 @push('scripts')
+    <script>
+        $('#category').on('change', function (e) {
+            @this.set('category', e.target.value);
+        });
+        $('#brand').on('change', function (e) {
+            @this.set('brand', e.target.value);
+        });
+        $('#section').on('change', function (e) {
+            @this.set('section', e.target.value);
+        });
+        $('#state').on('change', function (e) {
+          @this.set('selectedState', e.target.value);
+        });
+    </script>
     <script>
         window.addEventListener('swal:confirm', event => {
             Swal.fire({
