@@ -24,7 +24,7 @@ class Index extends Component
 
     public $brand = 'All';
 
-    public $selectedState = ItemType::GOODS;
+    public $selectedState = 'All';
 
     public $itemTypes;
 
