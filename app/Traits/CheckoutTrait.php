@@ -16,6 +16,8 @@ use App\Enums\CartPaymentType;
 use App\Enums\PosState;
 use App\Enums\CartState;
 use App\Models\Cart;
+use App\Models\ItemIngredient;
+use App\Models\ItemVariant;
 use Illuminate\Support\Facades\Log;
 
 trait CheckoutTrait
@@ -67,6 +69,9 @@ trait CheckoutTrait
 
         $totalCostOfSales = 0;
         $totalItemDiscount = 0;
+
+        // dump($cart['items']);
+
         foreach ($cart['items'] as $item) {
             $cartItem = new CartItem();
             $cartItem->cart_id = $newCart->id;
@@ -77,16 +82,58 @@ trait CheckoutTrait
             $cartItem->is_item_discount_percentage = 0;
             $cartItem->discount = $item['item_discount'];
             $cartItem->receipt_date = $newCart->receipt_date;
-			$cartItem->total_amount = $item['quantity'] * $item['price_with_tax'];
+            $cartItem->total_amount = $item['quantity'] * $item['price_with_tax'];
             $cartItem->save();
 
             // Check inventory, create floating inventory if has needed
             $this->checkInventory($cartItem);
 
+            // dump($item);
+            // dump('-----------');
+
+            $itemCost = 0;
+            if (array_key_exists('variant', $item)) {
+                // dump($item['variant']);
+                // $itemIngredient = $catItem->item->itemIngredients()->where('variant_id')
+
+                $product = Item::find($item['id']);
+                // dump($product);
+
+                $itemVariant = $product->itemVariants()->where('id', $item['variant']['id'])->first();
+                // dump($itemVariant->id);
+                
+                $itemIngredients = ItemIngredient::where('item_variant_id', $itemVariant->id)->get();
+                // dump($itemIngredients);
+
+                foreach ($itemIngredients as $itemIngredient) {
+                    // dump($itemIngredient->ingredient);
+                    // dump($itemIngredient->cost);
+
+                    $itemCost += $itemIngredient->cost;
+                    
+                    if ($itemIngredient->cost == null && $itemIngredient->ingredient->inventories->isNotEmpty()) {
+                        // dump($itemIngredient->ingredient->name);
+
+                        $inventories = $this->getItemInventories($itemIngredient->ingredient);
+                        $inventory = $inventories->first();
+
+                        // $inventory = $itemIngredient->ingredient->inventories()->where('purchase_price', '!=', 0)
+                        //                 ->where('quantity', '>', 0)
+                        //                 ->orderByDesc('id')->latest()->get()->first();
+                        // dump($inventory);
+                        
+                        if ($inventory) {
+                            $itemCost += $inventory->purchase_price * $itemIngredient->quantity;
+                        }
+                    }
+                    // dump($itemCost);
+                }
+            }
+
             // Get item cost
             $cost = $this->getCartItemCostOfSales($cartItem);
-            $cartItem->cost_of_sales = $cost['cartItemCostOfSales'];
-            $cartItem->cost = $cost['cartItemCost'];
+            $cartItem->cost_of_sales = $cost['cartItemCostOfSales'] + $itemCost;
+            $cartItem->cost = $cost['cartItemCost'] + $itemCost;
             $cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax']) - $cartItem->cost_of_sales;
 
             $cartItem->save();
@@ -94,6 +141,7 @@ trait CheckoutTrait
             $totalCostOfSales += $cartItem->cost_of_sales;
             $totalItemDiscount += $cartItem->discount;
         }
+        // dd('wtf');
 
         $salesDiscount = 0;
         foreach ($cart['sales']['discounts'] as $discount) {
