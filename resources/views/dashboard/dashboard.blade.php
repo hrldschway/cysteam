@@ -92,12 +92,27 @@
             <div class="col-xl-12">
                 @include('dashboard.top_selling')
             </div>
-        
         </div>
     </div>
     <div class="col-xl-4">
         @include('dashboard.todays_statistic')
         @include('dashboard.this_month')
+
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card card-custom card-stretch gutter-b">
+                    <div class="card-header align-items-center border-0 mt-4">
+                        <h3 class="card-title align-items-start flex-column">
+                            <span class="font-weight-bolder text-dark">Sales Comparison</span>
+                            <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="sales_comparison_chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 @endsection
@@ -188,6 +203,32 @@
             }, ])
             .axis(false)
             .tooltip()
+    });
+
+    const chart4 = new Chartisan({
+        el: '#sales_comparison_chart',
+        url: "@chart('sales_chart_comparison')",
+        hooks: new ChartisanHooks()
+            .colors(['#34eb59', '#ff6961'])
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                },
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                },
+            ])
+            .axis(true)
+            .tooltip()
+            .legend()
     });
     </script>
 @endsection
