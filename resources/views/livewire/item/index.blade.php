@@ -32,24 +32,8 @@
         </div>
 
         <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input wire:model="search" type="text" class="form-control" name="searchItem" placeholder="Search for..." />
-
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <div class="col-md-12 row d-flex justify-content-center">
-                <div class="col-md-6">
+            <div class="row d-flex mb-5">
+                <div class="col-md-3">
                     <div wire:ignore>
                         <div class="input-group">
                             <select wire:model="category" name="category" id="category"
@@ -67,7 +51,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                     <div wire:ignore>
                         <div class="input-group">
                             <select wire:model.lazy="brand" name="name" id="brand" 
@@ -84,10 +68,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="col-md-12 row d-flex justify-content-center mt-5">
-                <div class="col-md-6">
+                <div class="col-md-3">
                     <div wire:ignore>
                         <div class="input-group">
                             <select wire:model.lazy="section" name="name" id="section" 
@@ -104,7 +86,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                     <div wire:ignore>
                         <div class="input-group">
                             <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
@@ -118,6 +100,22 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div class="row px-3">
+                <div class="w-100">
+                    <form action="" method="GET">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input wire:model="search" type="text" class="form-control" name="searchItem" placeholder="Search for..." />
+
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
 
