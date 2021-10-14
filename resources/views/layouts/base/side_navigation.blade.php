@@ -190,7 +190,7 @@
                 {{-- Inventory --}}
 
                 {{-- Items --}}
-                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'variants.*', 'modifiers.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['items.*', 'sizes.*', 'pricings.*', 'variants.*', 'modifiers.*', 'categories.*', 'brands.*', 'sections.*', 'manufacturers.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Items</span>
@@ -210,6 +210,26 @@
                                 </a>
                             </li>
                             {{-- Item --}}
+                            {{-- Categories --}}
+                            <li class="menu-item menu-item-submenu @route('categories.*') menu-item-active @endroute"
+                            aria-haspopup="true" data-menu-toggle="hover">
+                            <a href="{{ route('categories.index') }}" class="menu-link menu-toggle">
+                                <i class="menu-bullet menu-bullet-line">
+                                    <span></span>
+                                </i>
+                                <span class="menu-text">Categories</span>
+                            </a>
+                            {{-- Categories --}}
+                            {{-- Brands --}}
+                            <li class="menu-item menu-item-submenu @route('brands.*') menu-item-active @endroute"
+                            aria-haspopup="true" data-menu-toggle="hover">
+                            <a href="{{ route('brands.index') }}" class="menu-link menu-toggle">
+                                <i class="menu-bullet menu-bullet-line">
+                                    <span></span>
+                                </i>
+                                <span class="menu-text">Brands</span>
+                            </a>
+                            {{-- Brands --}}
                             {{-- Sizes --}}
                             <li class="menu-item menu-item-submenu @route('sizes.*') menu-item-active @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
