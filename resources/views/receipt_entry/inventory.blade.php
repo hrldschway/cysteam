@@ -59,26 +59,26 @@
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-md-12 table-responsive">
-                            <table class="table table-separate no-footer dtr-inline">
+                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
-                                        <th class="text-left">Quantity</th>
-                                        <th class="text-left">Lot</th>
-                                        <th class="text-right">Expiration</th>
+                                        <th class="text-center">Quantity</th>
+                                        <th class="text-center">Lot</th>
+                                        <th class="text-center">Expiration</th>
                                         <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach ($receiptEntryInventories as $inventory)
                                     <tr>
-                                        <td class="text-left">
+                                        <td class="text-center">
                                             <div class="ml-3">
                                                 <span class="line-height-sm d-block pb-2">
                                                     {{ $inventory->quantity }}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td class="text-left">
+                                        <td class="text-center">
                                             <div class="ml-3">
                                                 <span class="line-height-sm d-block pb-2">
                                                     @if ($inventory->lot_number)
@@ -89,15 +89,27 @@
                                                 </span>
                                             </div>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-center"> 
                                             <div class="ml-3">
-                                                <span class="line-height-sm d-block pb-2">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @if ($inventory->lot_expiration_date)
                                                         {{ date('F j, Y', strtotime($inventory->lot_expiration_date)) }}
                                                     @else
                                                         N/A
                                                     @endif
                                                 </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-right">
+                                            <div class="d-inline-flex">
+                                                <form class="d-inline form-app-create" action="{{ route('receiptEntries.deleteReceiptEntryInventory', $inventory->id) }}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon btn-app-create" type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>
@@ -164,6 +176,18 @@
                                                         N/A
                                                     @endif
                                                 </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-right">
+                                            <div class="d-inline-flex">
+                                                <form class="d-inline form-app-create" action="{{ route('receiptEntries.deleteReceiptEntryInventory', $freeInventory->id) }}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon btn-app-create" type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>
