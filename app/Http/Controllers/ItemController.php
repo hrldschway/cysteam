@@ -38,11 +38,15 @@ class ItemController extends Controller
      */
     public function index(Request $request)
     {
-        $items = Item::searchItems($request->get('searchItem'))->orderBy('name')->paginate(15);
+        $items = Item::all();
 
-        $items->appends(['searchItem' => $request->get('searchItem')]);
+        $itemGoods = $items->where('item_type', ItemType::GOODS)->count();
 
-        return $items->isEmpty() ? view('item.empty') : view('item.index'); 
+        $itemServices = $items->where('item_type', ItemType::SERVICES)->count();
+
+        $itemRentals = $items->where('item_type', ItemType::RENTAL)->count();
+
+        return $items->isEmpty() ? view('item.empty') : view('item.index', compact('itemGoods', 'itemServices', 'itemRentals')); 
     }
 
     /**
