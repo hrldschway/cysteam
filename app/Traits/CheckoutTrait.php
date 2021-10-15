@@ -27,7 +27,7 @@ trait CheckoutTrait
         $newCart = new Cart();
         $newCart->user_id = $cart['user_id'];
         $newCart->salesman_id = $cart['user_id'];
-        $newCart->customer_id = $cart['customer_id'];
+        $newCart->customer_id = $cart['customer_id'] ?? null;
         $newCart->reference_number = $cart['reference_number'];
         $newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at']/1000));
         $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
@@ -98,16 +98,18 @@ trait CheckoutTrait
         }
 
         $salesDiscount = 0;
-        foreach ($cart['sales']['discounts'] as $discount) {
-            $salesDiscount += $discount['amount'];
-            $newCart->discount = $salesDiscount;
+        // foreach ($cart['sales']['discounts'] as $discount) {
+        //     $salesDiscount += $discount['amount'];
+        //     $newCart->discount = $salesDiscount;
+        //     $newCart->sales_discount = $discount['sales_discount'] ?? 0;
+        //     $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
+        // }
 
-			// Todo: store as json object
-            $newCart->sales_discount = $discount['sales_discount'] ?? 0;
-            $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
-        }
+		// Todo: store as object in table
+		// $cart['sales']['discounts']
 
         // Update cart
+		$newCart->discount = $cart['sales']['discount'] ?? 0;
         $newCart->cost_of_sales = $totalCostOfSales;
         $newCart->total_item_discount = $totalItemDiscount;
         $newCart->gross_profit = $newCart->total_sales - $totalCostOfSales;
