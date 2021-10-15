@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\PurchaseRequestItems;
 
+use App\Enums\ItemType;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
@@ -302,12 +303,12 @@ class Form extends Component
         }
 
         if ($purchaseRequest->supplier) {
-            $items = Item::select('id', 'name', 'brand_id')->whereNotIn('id', $purchaseRequestItems)
+            $items = Item::select('id', 'name', 'brand_id')->where('item_type', ItemType::GOODS)->whereNotIn('id', $purchaseRequestItems)
                 ->whereHas('supplierItems', function ($query) use ($purchaseRequest) {
                     $query->where('supplier_id', object_get($purchaseRequest, 'supplier_id', 0));
                 })->orderBy('name')->get();
         } else {
-            $items = Item::select('id', 'name', 'brand_id')->whereNotIn('id', $purchaseRequestItems)
+            $items = Item::select('id', 'name', 'brand_id')->where('item_type', ItemType::GOODS)->whereNotIn('id', $purchaseRequestItems)
             ->whereHas('supplierItems')->orderBy('name')->get();
         }
 
