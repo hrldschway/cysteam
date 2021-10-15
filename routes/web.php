@@ -983,6 +983,8 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('receipt-entries/{receiptEntry}/save-to-inventory', [ReceiptEntryController::class, 'receiptEntryInventoryStore'])->name('receiptEntryInventoryStore');
         Route::post('receipt-entries/receipt-entry-inventory', [ReceiptEntryController::class, 'receiptEntryInventory'])->name('receiptEntryInventory');
+
+        Route::delete('receipt-entries/receipt-entry-inventory/{receiptEntryInventory}', [ReceiptEntryController::class, 'deleteReceiptEntryInventory'])->name('deleteReceiptEntryInventory');
     });
 
     Route::name('supplierDiscounts.')->group(function () {
