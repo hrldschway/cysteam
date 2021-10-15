@@ -73,9 +73,9 @@ trait CheckoutTrait
             $cartItem->item_id = $item['id'];
             $cartItem->quantity = $item['quantity'];
             $cartItem->price = floatval($item['price']);
-            $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
-            $cartItem->is_item_discount_percentage = 0;
-            $cartItem->discount = $item['item_discount'];
+            $cartItem->item_discount = $item['item_discount'];
+            $cartItem->is_item_discount_percentage = 0; // Todo: check ito
+            $cartItem->discount = $item['item_discount'] * $item['quantity'];
             $cartItem->receipt_date = $newCart->receipt_date;
 			$cartItem->total_amount = $item['quantity'] * $item['price_with_tax'];
             $cartItem->save();
