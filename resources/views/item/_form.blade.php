@@ -21,7 +21,7 @@
     <div class="col-md-6">
         <input id="item_code" type="text" class="form-control @error('item_code') is-invalid @enderror" 
             name="item_code" value="{{ old('item_code', $item->item_code ?? null) }}" 
-            placeholder="Item Code">
+            placeholder="Item Code (Optional)">
 
         @error('item_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -39,7 +39,7 @@
     <div class="col-md-6">
         <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" 
             name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" 
-            placeholder="Box Code" autofocus>
+            placeholder="Box Code (Optional)" autofocus>
 
         @error('box_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -57,7 +57,7 @@
     <div class="col-md-6">
         <input id="package_code" type="text" class="form-control @error('package_code') is-invalid @enderror" 
             name="package_code" value="{{ old('package_code', $item->package_code ?? null) }}" 
-            placeholder="Package Code">
+            placeholder="Package Code (Optional)">
 
         @error('package_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -99,6 +99,32 @@
 </div>
 {{-- Price --}}
 
+
+{{-- Item Type --}}
+<div class="form-group row">
+    <label for="item_type" class="col-md-4 col-form-label text-md-right">Item Type:</label>
+
+    <div class="col-md-6">
+        <select name="item_type" class="form-control @error('item_type') is-invalid @enderror" id="item_type">
+            <option value=""></option>
+            @foreach ($itemTypes as $itemType)
+                <option value="{{ $itemType }}" 
+                    {{ (old('item_type', $item->item_type ?? null) == $itemType 
+                    ? 'selected' : null) }}>
+                    {{ ucwords($itemType) }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('item_type')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Item Type --}}
+
 {{-- Costing Method --}}
 <div class="form-group row">
     <label for="costing_method" class="col-md-4 col-form-label text-md-right">Costing Method:</label>
@@ -131,7 +157,7 @@
     <div class="col-md-6">
         <input id="reorder_point" type="text" class="form-control @error('reorder_point') is-invalid @enderror" 
             name="reorder_point" value="{{ old('reorder_point', $item->reorder_point ?? null) }}" 
-            placeholder="Reorder Point">
+            placeholder="Reorder Point (Optional)">
         <small class="form-text text-muted d-block font-italic">
             A reorder point is the unit quantity that triggers the purchase of a particular stock item.
         </small>
@@ -245,31 +271,6 @@
 </div>
 {{-- Brand --}}
 
-{{-- Item Type --}}
-<div class="form-group row">
-    <label for="item_type" class="col-md-4 col-form-label text-md-right">Item Type:</label>
-
-    <div class="col-md-6">
-        <select name="item_type" class="form-control @error('item_type') is-invalid @enderror" id="item_type">
-            <option value=""></option>
-            @foreach ($itemTypes as $itemType)
-                <option value="{{ $itemType }}" 
-                    {{ (old('item_type', $item->item_type ?? null) == $itemType 
-                    ? 'selected' : null) }}>
-                    {{ ucwords($itemType) }}
-                </option>
-            @endforeach
-        </select>
-
-        @error('item_type')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-</div>
-{{-- Item Type --}}
-
 {{-- Months before expiration --}}
 <div class="form-group row">
     <label for="duration_before_expiration" class="col-md-4 col-form-label text-md-right">Months before expiration:</label>
@@ -277,7 +278,7 @@
     <div class="col-md-6">
         <input id="duration_before_expiration" type="text" class="form-control @error('duration_before_expiration') is-invalid @enderror" 
             name="duration_before_expiration" value="{{ old('duration_before_expiration', $item->duration_before_expiration ?? null) }}" 
-            placeholder="Month/s to notify before expiration">
+            placeholder="Month/s to notify before expiration (Optional)">
 
         @error('duration_before_expiration')
             <span class="invalid-feedback mr-2" role="alert">
@@ -330,7 +331,7 @@
         {
             $('#unit_of_measurement').select2({
                 'val': null,
-                placeholder: 'Select a unit of measurement.',
+                placeholder: 'Select a unit of measurement. (Optional)',
                 width: '100%',
             });
         }
@@ -347,7 +348,7 @@
         function renderBrandsSelect()
         {
             $('#brand').select2({
-                placeholder: 'Select a brand.',
+                placeholder: 'Select a brand. (Optional)',
                 width: "100%",
                 allowClear: true,
                 minimumInputLength: 3,
@@ -383,7 +384,7 @@
         function renderCategoriesSelect(supplierId = null)
         {
             $('#category').select2({
-                placeholder: 'Select a category.',
+                placeholder: 'Select a category. (Optional)',
                 width: "100%",
                 allowClear: true,
                 minimumInputLength: 3,
@@ -419,7 +420,7 @@
         function renderSectionsSelect()
         {
             $('#section').select2({
-                placeholder: 'Select a section.',
+                placeholder: 'Select a section. (Optional)',
                 width: "100%",
                 allowClear: true,
                 minimumInputLength: 3,

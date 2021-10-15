@@ -147,6 +147,15 @@ class ReceiptEntryController extends Controller
         return redirect()->route('receiptEntries.inventory', $purchaseOrderItem->receiptEntry->id)->withStatus('Receipt entry is ready to be saved to inventory');
     }
 
+    public function deleteReceiptEntryInventory(ReceiptEntryInventory $receiptEntryInventory)
+    {
+        $receiptEntryId = $receiptEntryInventory->receiptEntry->id;
+        
+        $receiptEntryInventory->delete();
+
+        return redirect()->route('receiptEntries.inventory', $receiptEntryId)->withStatus('Receipt entry Inventory was deleted');
+    }
+
     public function receiptEntryInventoryStore(ReceiptEntry $receiptEntry)
     {
         if ($receiptEntry->received_quantity != $receiptEntry->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity')) {
