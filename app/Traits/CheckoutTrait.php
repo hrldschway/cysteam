@@ -51,12 +51,12 @@ trait CheckoutTrait
         $newCart->gross_amount = $cart['sales']['gross_amount'];
         $newCart->total_sales = $cart['sales']['total_sales'];
 
+		$newCart->vat_amount = 0;
+		$newCart->vatable_sales = 0;
+
 		if (env('VATABLE') == 1) {
 			$newCart->vat_amount = $cart['sales']['vat_amount'];
 			$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
-		}else{
-			$newCart->vat_amount = 0;
-			$newCart->vatable_sales = 0;
 		}
 				
         $newCart->state = CartState::DRAFT;
@@ -80,6 +80,8 @@ trait CheckoutTrait
 			$cartItem->total_amount = $item['quantity'] * $item['price_with_tax'];
             $cartItem->save();
 
+			// Todo: 
+			// Check item type. If services, Check variants ingredient inventory
             // Check inventory, create floating inventory if has needed
             $this->checkInventory($cartItem);
 
@@ -97,8 +99,10 @@ trait CheckoutTrait
 
         $salesDiscount = 0;
         foreach ($cart['sales']['discounts'] as $discount) {
-            $salesDiscount += $discount['discount'];
+            $salesDiscount += $discount['amount'];
             $newCart->discount = $salesDiscount;
+
+			// Todo: store as json object
             $newCart->sales_discount = $discount['sales_discount'] ?? 0;
             $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
         }
