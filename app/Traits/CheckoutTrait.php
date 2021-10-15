@@ -29,7 +29,7 @@ trait CheckoutTrait
             $newCart = new Cart();
             $newCart->user_id = $cart['user_id'];
             $newCart->salesman_id = $cart['user_id'];
-            $newCart->customer_id = $cart['customer_id'];
+            $newCart->customer_id = $cart['customer_id'] ?? null;
             $newCart->reference_number = $cart['reference_number'];
             $newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at']/1000));
             $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
@@ -53,12 +53,12 @@ trait CheckoutTrait
             $newCart->gross_amount = $cart['sales']['gross_amount'];
             $newCart->total_sales = $cart['sales']['total_sales'];
 
+            $newCart->vat_amount = 0;
+		    $newCart->vatable_sales = 0;
+
             if (env('VATABLE') == 1) {
                 $newCart->vat_amount = $cart['sales']['vat_amount'];
                 $newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
-            }else{
-                $newCart->vat_amount = 0;
-                $newCart->vatable_sales = 0;
             }
                     
             $newCart->state = CartState::DRAFT;
@@ -76,11 +76,11 @@ trait CheckoutTrait
                 $cartItem->item_id = $item['id'];
                 $cartItem->quantity = $item['quantity'];
                 $cartItem->price = floatval($item['price']);
-                $cartItem->item_discount = $item['item_discount']; // Todo: based on percentage or fixed
-                $cartItem->is_item_discount_percentage = 0;
-                $cartItem->discount = $item['item_discount'];
+                $cartItem->item_discount = $item['item_discount'];
+                $cartItem->is_item_discount_percentage = 0; // Todo: check ito
+                $cartItem->discount = $item['item_discount'] * $item['quantity'];
                 $cartItem->receipt_date = $newCart->receipt_date;
-                $cartItem->total_amount = $item['quantity'] * $item['price_with_tax'];
+                $cartItem->total_amount = ($item['quantity'] * $item['price_with_tax']) - $cartItem->discount;
                 $cartItem->save();
 
                 // Check inventory, create floating inventory if has needed
@@ -111,14 +111,15 @@ trait CheckoutTrait
             }
 
             $salesDiscount = 0;
-            foreach ($cart['sales']['discounts'] as $discount) {
-                $salesDiscount += $discount['discount'];
-                $newCart->discount = $salesDiscount;
-                $newCart->sales_discount = $discount['sales_discount'] ?? 0;
-                $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
-            }
+            // foreach ($cart['sales']['discounts'] as $discount) {
+            //     $salesDiscount += $discount['discount'];
+            //     $newCart->discount = $salesDiscount;
+            //     $newCart->sales_discount = $discount['sales_discount'] ?? 0;
+            //     $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
+            // }
 
             // Update cart
+		    $newCart->discount = $cart['sales']['discount'] ?? 0;
             $newCart->cost_of_sales = $totalCostOfSales;
             $newCart->total_item_discount = $totalItemDiscount;
             $newCart->gross_profit = $newCart->total_sales - $totalCostOfSales;
