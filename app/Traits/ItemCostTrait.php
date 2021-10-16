@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 trait ItemCostTrait
 {
-    use CartItemInventorable;
+    use CartItemInventorable, FloatingInventoryTrait;
 
     public function generateItemCost()
     {
@@ -111,8 +111,19 @@ trait ItemCostTrait
         foreach ($itemIngredients as $itemIngredient) {
             $itemVariantCost += $itemIngredient->cost;
             
-            if ($itemIngredient->cost == null && $itemIngredient->ingredient->inventories->isNotEmpty()) {
+            if ($itemIngredient->cost == null) {
+                $floatingInventoryQuantity = $itemIngredient->ingredient->total_inventory - $itemIngredient->quantity;
+                dump('Inventory Quantity: ' . $itemIngredient->ingredient->total_inventory);
+                dump('Item Ingredient: ' . $itemIngredient->ingredient);
+
+                if($floatingInventoryQuantity < 0) {
+                    dump('Floating Quantity: ' . $floatingInventoryQuantity);
+                    $this->createFloatingInventory($cartItem, $itemIngredient->ingredient, $floatingInventoryQuantity);
+                }
+
                 $inventories = $this->getItemInventories($itemIngredient->ingredient);
+                dd($inventories);
+
                 $inventory = $inventories->first();
                 $this->assignInventories($cartItem, $inventories, $itemIngredient->quantity, $itemIngredient->ingredient->id);
 
@@ -129,7 +140,14 @@ trait ItemCostTrait
     {
         $modifierItemCost = 0;
 
-        if ($modifierItem->item->inventories->isNotEmpty()) {
+        $floatingInventoryQuantity = $modifierItem->item->total_inventory - $modifierItem->quantity;
+
+        if($floatingInventoryQuantity < 0) {
+            $this->createFloatingInventory($cartItem, $modifierItem->item, $floatingInventoryQuantity);
+        }
+        dump('Modifier Item: ' . $modifierItem->item);
+
+        // if ($modifierItem->item->inventories->isNotEmpty()) {
             $inventories = $this->getItemInventories($modifierItem->item);
             $inventory = $inventories->first();
             $this->assignInventories($cartItem, $inventories, $modifierItem->quantity, $modifierItem->item->id);
@@ -137,7 +155,7 @@ trait ItemCostTrait
             if ($inventory) {
                 $modifierItemCost += $inventory->purchase_price * $modifierItem->quantity;
             }
-        }
+        // }
 
         return $modifierItemCost;
     }
