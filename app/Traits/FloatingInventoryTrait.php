@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Traits;
+
+use App\Enums\GeneralInventoryType;
+use App\Enums\InventoryState;
+use App\Models\CartItem;
+use App\Models\FloatingInventory;
+use App\Models\Inventory;
+use App\Models\Item;
+
+trait FloatingInventoryTrait
+{
+    use GeneralInventorable;
+
+    public function createFloatingInventory(CartItem $cartItem, Item $item, $floatingInventoryQuantity)
+    {
+        dd('Cart Item: ' . $cartItem);
+        $floatingInventoryQuantity = abs($floatingInventoryQuantity); // convert negative to positive
+        // Todo: Why firstOrNew?
+        $floatingInventory = FloatingInventory::firstOrNew([
+            'cart_id' => $cartItem->cart_id,
+            'cart_item_id' => $cartItem->id,
+            'item_id' => $item->id,
+            'quantity' => $floatingInventoryQuantity,
+        ]);
+        $floatingInventory->cart_id = $cartItem->cart_id;
+        $floatingInventory->cart_item_id = $cartItem->id;
+        $floatingInventory->item_id = $item->id;
+        $floatingInventory->quantity = $floatingInventoryQuantity;
+        $floatingInventory->save();
+        dump('Floating');
+
+        $this->createInventory($item, $floatingInventory, $cartItem);
+    }
+
+    public function createInventory(Item $item, FloatingInventory $floatingInventory, CartItem $cartItem)
+    {
+        // Todo: Why firstOrNew?
+        $inventory = Inventory::firstOrNew([
+            'item_id' => $item->id,
+            'floating_inventory_id' => $floatingInventory->id,
+            'quantity' => $floatingInventory->quantity,
+        ]);
+        $inventory->item_id = $item->id;
+        $inventory->source_type = get_class($floatingInventory);
+        $inventory->source_id = $floatingInventory->id;
+        $inventory->purchase_price = 0;
+        $inventory->quantity = $floatingInventory->quantity;
+        $inventory->state = InventoryState::PUBLISHED;
+        $inventory->save();
+        dump('Inventory');
+        
+        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity, $item->id);
+    }
+}
