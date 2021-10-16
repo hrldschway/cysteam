@@ -13,6 +13,7 @@ class FloatingInventory extends Model
     protected $fillable = [
         'cart_id',
         'cart_item_id',
+        'item_id',
         'quantity'
     ];
 
@@ -34,5 +35,10 @@ class FloatingInventory extends Model
     public function inventory()
     {
         return $this->hasOne(Inventory::class);
+    }
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
     }
 }
