@@ -134,6 +134,7 @@ trait CheckoutTrait
             // Complete cart transaction & generate receipts
             $this->completeCart($newCart);
         });
+        dd('wtf');
     }
 
     public function checkInventory(CartItem $cartItem)
