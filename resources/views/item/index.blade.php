@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="row">
+<div class="row mb-5">
     <div class="col-xl-3">
         <div class="card card-custom card-stretch">
           <div class="card-body">
