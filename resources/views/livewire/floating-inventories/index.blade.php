@@ -33,6 +33,7 @@
                                     <tr>
                                         <th>Cart</th>
                                         <th>Cart Item</th>
+                                        <th>Item</th>
                                         <th>Quantity</th>
                                         <th>Cost</th>
                                         <th>Date Created</th>
@@ -59,6 +60,16 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $floatingInventory->cartItem->item->name }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $floatingInventory->item->name ?? '' }}
                                                     </span>
                                                 </div>
                                             </div>
