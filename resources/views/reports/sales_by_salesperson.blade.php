@@ -25,13 +25,19 @@
             <div class="row">
                 {{-- Salespeople --}}
                 <div class="col-xl-4">
-                    <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card card-custom  gutter-b">
                         <div class="card-body">
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">
-                                {{ number_format($totalUsers->users) }}</span>
-                            <span class="font-weight-bold text-muted  font-size-sm">
-                                @if($totalUsers->users > 1) Salespersons @else Salesperson @endif
-                            </span>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="font-size-h3 font-weight-bolder">{{ number_format($totalUsers->users) }}</div>
+                                    <div class="text-black-50 font-size-lg font-weight-bold">
+                                        @if($totalUsers->users > 1) Salespersons @else Salesperson @endif
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-end">
+                                    <i class="fa fa-user text-primary icon-lg"></i>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -39,14 +45,19 @@
         
                 {{-- Total Sales --}}
                 <div class="col-xl-4">
-                    <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card card-custom  gutter-b">
                         <div class="card-body">
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">
-                                @money($totalUsers->carts_total_sales ?? 0, 'PHP')
-                            </span>
-                            <span class="font-weight-bold text-muted font-size-sm">
-                                Total Sales
-                            </span>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="font-size-h3 font-weight-bolder">@money($totalUsers->carts_total_sales ?? 0, 'PHP')</div>
+                                    <div class="text-black-50 font-size-lg font-weight-bold">
+                                        Total Sales
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-end">
+                                    <i class="fa fa-money-bill-wave text-success icon-lg"></i>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -54,28 +65,38 @@
         
                 {{-- Cost of Sales --}}
                 <div class="col-xl-4">
-                    <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card card-custom  gutter-b">
                         <div class="card-body">
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">
-                                @money($totalUsers->carts_cost_of_sales ?? 0, 'PHP')
-                            </span>
-                            <span class="font-weight-bold text-muted  font-size-sm">
-                                Cost of Sales
-                            </span>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="font-size-h3 font-weight-bolder">@money($totalUsers->carts_cost_of_sales ?? 0, 'PHP')</div>
+                                    <div class="text-black-50 font-size-lg font-weight-bold">
+                                        Cost of Sales
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-end">
+                                    <i class="fa fa-money-bill-wave text-success icon-lg"></i>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 {{-- Cost of Sales --}} 
                 {{-- Gross Profit --}}
                 <div class="col-xl-4">
-                    <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card card-custom  gutter-b">
                         <div class="card-body">
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">
-                                @money($totalUsers->carts_gross_profit ?? 0, 'PHP')
-                            </span>
-                            <span class="font-weight-bold text-muted  font-size-sm">
-                                Gross Profit
-                            </span>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="font-size-h3 font-weight-bolder">@money($totalUsers->carts_gross_profit ?? 0, 'PHP')</div>
+                                    <div class="text-black-50 font-size-lg font-weight-bold">
+                                        Gross Profit
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-end">
+                                    <i class="fa fa-money-bill-alt text-success icon-lg"></i>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -83,14 +104,19 @@
         
                 {{-- Vatable Sales --}}
                 <div class="col-xl-4">
-                    <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card card-custom  gutter-b">
                         <div class="card-body">
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">
-                                @money($totalUsers->carts_vatable_sales ?? 0, 'PHP')
-                            </span>
-                            <span class="font-weight-bold text-muted  font-size-sm">
-                                Vatable Sales
-                            </span>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="font-size-h3 font-weight-bolder">@money($totalUsers->carts_vatable_sales ?? 0, 'PHP')</div>
+                                    <div class="text-black-50 font-size-lg font-weight-bold">
+                                        Vatable Sales
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-end">
+                                    <i class="fa fa-percentage text-danger icon-lg"></i>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -98,14 +124,19 @@
         
                 {{-- Vat Amount --}}
                 <div class="col-xl-4">
-                    <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                    <div class="card card-custom  gutter-b">
                         <div class="card-body">
-                            <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">
-                                @money($totalUsers->carts_vat_amount ?? 0, 'PHP')
-                            </span>
-                            <span class="font-weight-bold text-muted  font-size-sm">
-                                Vat Amount
-                            </span>
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="font-size-h3 font-weight-bolder">@money($totalUsers->carts_vat_amount ?? 0, 'PHP')</div>
+                                    <div class="text-black-50 font-size-lg font-weight-bold">
+                                        Vat Amount
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-end">
+                                    <i class="fa fa-percentage text-warning icon-lg"></i>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

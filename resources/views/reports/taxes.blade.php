@@ -15,48 +15,76 @@
 <div class="row">
     {{-- Customer --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalCustomers }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalCustomers > 1) Customers @else Customer @endif
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">{{ $totalCustomers }}</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            @if($totalCustomers > 1) Customers @else Customer @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-users text-primary icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     {{-- Customer --}}
     {{-- Transaction --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalTransactions }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalTransactions > 1) Transactions @else Transaction @endif
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">{{ $totalTransactions }}</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            @if($totalTransactions > 1) Transactions @else Transaction @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-receipt text-info icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     {{-- Transaction --}}
     {{-- Total Vatable Sales --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b bg-danger">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalVatableSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-white  font-size-sm">
-                    Total Vatable Sales
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@money($totalVatableSales ?? 0, 'PHP')</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            Total Vatable Sales
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-percentage text-danger icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     {{-- Total Vatable Sales --}}
     {{-- Total VAT Amount --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b bg-danger">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalVatAmount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-white  font-size-sm">
-                    Total Vat Amount
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@money($totalVatAmount ?? 0, 'PHP')</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            Total Vat Amount
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-calculator text-warning icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
