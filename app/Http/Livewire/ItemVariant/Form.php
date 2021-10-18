@@ -42,15 +42,15 @@ class Form extends Component
     public function save()
     {
         $this->validate();
-        $variant = Variant::find($this->itemVariant->variant_id);
-        $this->itemVariant->price = $this->itemVariant->price ? $this->itemVariant->price : $variant->price;
-        $this->itemVariant->item_id = $this->item->id;
-        $this->itemVariant->save();
 
+        $variant = Variant::find($this->itemVariant->variant_id);
         $message = 'The item variant was created.';
         if ($this->itemVariant->id) {
             $message = 'The item variant was updated.';
         }
+        $this->itemVariant->price = $this->itemVariant->price ? $this->itemVariant->price : $variant->price;
+        $this->itemVariant->item_id = $this->item->id;
+        $this->itemVariant->save();
 
         request()->session()->flash('status', $message);
 
