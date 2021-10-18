@@ -19,13 +19,10 @@ class Variants extends Component
 
     public function render()
     {
-        $itemVariants = DB::table('item_variants')
-            ->join('variants', 'item_variants.id', '=', 'variants.id')
-            ->select('item_variants.*', 'variants.name')
+        $itemVariants = ItemVariant::where('item_id', $this->item->id)
             ->when($this->search, function($query) {
                 $query->where('variants.name', 'LIKE', '%' . $this->search . '%');
-            })->where('item_variants.item_id', $this->item->id)
-            ->paginate();
+            })->with('variant')->paginate();
 
         return view('livewire.item.variants', compact('itemVariants'));
     }
