@@ -13,9 +13,8 @@ trait FloatingInventoryTrait
 {
     use GeneralInventorable;
 
-    public function createFloatingInventory(CartItem $cartItem, Item $item, $floatingInventoryQuantity)
+    public function createFloatingInventory(CartItem $cartItem, Item $item, $floatingInventoryQuantity, $isItemIngredient = false, $isModifierItem = false)
     {
-        dd('Cart Item: ' . $cartItem);
         $floatingInventoryQuantity = abs($floatingInventoryQuantity); // convert negative to positive
         // Todo: Why firstOrNew?
         $floatingInventory = FloatingInventory::firstOrNew([
@@ -28,8 +27,9 @@ trait FloatingInventoryTrait
         $floatingInventory->cart_item_id = $cartItem->id;
         $floatingInventory->item_id = $item->id;
         $floatingInventory->quantity = $floatingInventoryQuantity;
+        $floatingInventory->is_item_ingredient = $isItemIngredient;
+        $floatingInventory->is_modifier_item = $isModifierItem;
         $floatingInventory->save();
-        dump('Floating');
 
         $this->createInventory($item, $floatingInventory, $cartItem);
     }
@@ -49,7 +49,6 @@ trait FloatingInventoryTrait
         $inventory->quantity = $floatingInventory->quantity;
         $inventory->state = InventoryState::PUBLISHED;
         $inventory->save();
-        dump('Inventory');
         
         $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity, $item->id);
     }
