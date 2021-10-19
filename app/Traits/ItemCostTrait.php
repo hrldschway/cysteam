@@ -4,6 +4,8 @@ namespace App\Traits;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CartItemItemIngredient;
+use App\Models\CartItemModifierItem;
 use App\Models\Item;
 use App\Models\ItemIngredient;
 use App\Models\ModifierItem;
@@ -111,24 +113,30 @@ trait ItemCostTrait
         foreach ($itemIngredients as $itemIngredient) {
             $itemVariantCost += $itemIngredient->cost;
             
+            $cartItemItemIngredient = new CartItemItemIngredient();
+            $cartItemItemIngredient->cart_item_id = $cartItem->id;
+            $cartItemItemIngredient->item_ingredient_id = $itemIngredient->id;
+            $cartItemItemIngredient->cost = $itemIngredient->cost;
+            $cartItemItemIngredient->save();
+            
             if ($itemIngredient->cost == null) {
                 $floatingInventoryQuantity = $itemIngredient->ingredient->total_inventory - $itemIngredient->quantity;
-                dump('Inventory Quantity: ' . $itemIngredient->ingredient->total_inventory);
-                dump('Item Ingredient: ' . $itemIngredient->ingredient);
 
-                if($floatingInventoryQuantity < 0) {
-                    dump('Floating Quantity: ' . $floatingInventoryQuantity);
-                    $this->createFloatingInventory($cartItem, $itemIngredient->ingredient, $floatingInventoryQuantity);
+                if ($floatingInventoryQuantity < 0) {
+                    $this->createFloatingInventory($cartItem, $itemIngredient->ingredient, $floatingInventoryQuantity, true, false);
                 }
 
                 $inventories = $this->getItemInventories($itemIngredient->ingredient);
-                dd($inventories);
 
                 $inventory = $inventories->first();
                 $this->assignInventories($cartItem, $inventories, $itemIngredient->quantity, $itemIngredient->ingredient->id);
 
                 if ($inventory) {
-                    $itemVariantCost += $inventory->purchase_price * $itemIngredient->quantity;
+                    $cost = $inventory->purchase_price * $itemIngredient->quantity;
+                    $itemVariantCost += $cost;
+                    
+                    $cartItemItemIngredient->cost = $cost;
+                    $cartItemItemIngredient->save();
                 }
             }
         }
@@ -143,19 +151,23 @@ trait ItemCostTrait
         $floatingInventoryQuantity = $modifierItem->item->total_inventory - $modifierItem->quantity;
 
         if($floatingInventoryQuantity < 0) {
-            $this->createFloatingInventory($cartItem, $modifierItem->item, $floatingInventoryQuantity);
+            $this->createFloatingInventory($cartItem, $modifierItem->item, $floatingInventoryQuantity, false, true);
         }
-        dump('Modifier Item: ' . $modifierItem->item);
 
-        // if ($modifierItem->item->inventories->isNotEmpty()) {
-            $inventories = $this->getItemInventories($modifierItem->item);
-            $inventory = $inventories->first();
-            $this->assignInventories($cartItem, $inventories, $modifierItem->quantity, $modifierItem->item->id);
+        $inventories = $this->getItemInventories($modifierItem->item);
+        $inventory = $inventories->first();
+        $this->assignInventories($cartItem, $inventories, $modifierItem->quantity, $modifierItem->item->id);
 
-            if ($inventory) {
-                $modifierItemCost += $inventory->purchase_price * $modifierItem->quantity;
-            }
-        // }
+        if ($inventory) {
+            $cost = $inventory->purchase_price * $modifierItem->quantity;
+            $modifierItemCost += $cost;
+
+            $cartItemModifierItem = new CartItemModifierItem();
+            $cartItemModifierItem->cart_item_id = $cartItem->id;
+            $cartItemModifierItem->modifier_item_id = $modifierItem->id;
+            $cartItemModifierItem->cost = $cost;
+            $cartItemModifierItem->save();
+        }
 
         return $modifierItemCost;
     }
