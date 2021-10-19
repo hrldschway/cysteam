@@ -25,4 +25,9 @@ class ModifierItem extends Model
     {
         return $this->belongsTo(Item::class);
     }
+
+    public function cartItemModifierItem()
+    {
+        return $this->hasMany(CartItemModifierItem::class);
+    }
 }
