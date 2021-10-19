@@ -89,7 +89,13 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($floatingInventory->cartItem->cost ?? 0, 'PHP')
+                                                        @if ($floatingInventory->is_item_ingredient)
+                                                            @money($floatingInventory->item_ingredient_cost ?? 0, 'PHP')
+                                                        @elseif ($floatingInventory->is_modifier_item)
+                                                            @money($floatingInventory->modifier_item_cost ?? 0, 'PHP')
+                                                        @else
+                                                            @money($floatingInventory->cartItem->cost ?? 0, 'PHP')
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </div>
