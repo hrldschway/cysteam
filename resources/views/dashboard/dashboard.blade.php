@@ -97,7 +97,7 @@
         @include('dashboard.todays_statistic')
         @include('dashboard.this_month')
 
-        <div class="row">
+        {{-- <div class="row">
             <div class="col-xl-12">
                 <h3 class="align-items-start flex-column">
                     <span class="font-size-h5 font-weight-bold text-dark">Sales This Month vs Last Month</span>
@@ -108,7 +108,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
     </div>
 </div>
 @endsection
