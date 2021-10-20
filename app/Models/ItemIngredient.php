@@ -26,4 +26,9 @@ class ItemIngredient extends Model
     {
         return $this->belongsTo(Item::class, 'ingredient_id');
     }
+
+    public function cartItemItemIngredients()
+    {
+        return $this->hasMany(CartItemItemIngredient::class);
+    }
 }

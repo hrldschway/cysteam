@@ -16,15 +16,18 @@ class ItemVariant extends Model
         'cost'
     ];
 
-    public function item() {
+    public function item()
+    {
         return $this->belongsTo(Item::class);
     }
 
-    public function variant() {
+    public function variant()
+    {
         return $this->belongsTo(Variant::class);
     }
 
-    public function itemIngredients() {
+    public function itemIngredients()
+    {
         return $this->hasMany(ItemIngredient::class);
     }
 }

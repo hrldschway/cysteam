@@ -4,8 +4,11 @@ namespace App\Traits;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CartItemItemIngredient;
+use App\Models\CartItemModifierItem;
 use App\Models\Item;
 use App\Models\ItemIngredient;
+use App\Models\ItemVariant;
 use App\Models\ModifierItem;
 use App\Models\Receipt;
 use App\Models\ReceiptItem;
@@ -13,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 trait ItemCostTrait
 {
-    use CartItemInventorable;
+    use CartItemInventorable, FloatingInventoryTrait;
 
     public function generateItemCost()
     {
@@ -97,48 +100,80 @@ trait ItemCostTrait
         $itemVariant = $item->itemVariants()->where('id', $variantId)->first();
 
         if ($itemVariant->cost != 0) {
-            $itemVariantCost += $itemVariant->cost;
+            $itemVariantCost += ($itemVariant->cost * $cartItem->quantity);
 
             return $itemVariantCost;
         }
 
+        $itemIngredientCost = $this->processItemIngredients($cartItem, $itemVariant);
+
+        return $itemVariantCost + $itemIngredientCost;
+    }
+
+    public function processItemIngredients(CartItem $cartItem, ItemVariant $itemVariant)
+    {
         $itemIngredients = ItemIngredient::where('item_variant_id', $itemVariant->id)->get();
 
         if (!$itemIngredients) {
-            return $itemVariantCost;
+            return;
         }
 
+        $itemIngredientCost = 0;
+        
         foreach ($itemIngredients as $itemIngredient) {
-            $itemVariantCost += $itemIngredient->cost;
+            $cartItemItemIngredient = new CartItemItemIngredient();
+            $cartItemItemIngredient->cart_item_id = $cartItem->id;
+            $cartItemItemIngredient->item_ingredient_id = $itemIngredient->id;
+            $cartItemItemIngredient->cost = $itemIngredient->cost;
+
+            if ($itemIngredient->cost != null) {
+                $cartItemItemIngredient->cost = $itemIngredient->cost * $cartItem->quantity;
+
+                $itemIngredientCost += $cartItemItemIngredient->cost;
+            }
+
+            $cartItemItemIngredient->save();
             
-            if ($itemIngredient->cost == null && $itemIngredient->ingredient->inventories->isNotEmpty()) {
+            if ($itemIngredient->cost == null) {
+                $floatingInventoryQuantity = $itemIngredient->ingredient->total_inventory - ($itemIngredient->quantity * $cartItem->quantity);
+
+                if ($floatingInventoryQuantity < 0) {
+                    $this->createFloatingInventory($cartItem, $itemIngredient->ingredient, $floatingInventoryQuantity, true, false);
+                }
+
                 $inventories = $this->getItemInventories($itemIngredient->ingredient);
+
                 $inventory = $inventories->first();
-                $this->assignInventories($cartItem, $inventories, $itemIngredient->quantity, $itemIngredient->ingredient->id);
+                $this->assignInventories($cartItem, $inventories, ($itemIngredient->quantity * $cartItem->quantity), $itemIngredient->ingredient->id);
 
                 if ($inventory) {
-                    $itemVariantCost += $inventory->purchase_price * $itemIngredient->quantity;
+                    $cartItemItemIngredient->cost = $inventory->purchase_price * ($itemIngredient->quantity * $cartItem->quantity);
+                    $cartItemItemIngredient->save();
                 }
             }
         }
 
-        return $itemVariantCost;
+        return $itemIngredientCost;
     }
 
-    public function getModifierItemCost(CartItem $cartItem, ModifierItem $modifierItem)
+    public function processModifierItem(CartItem $cartItem, ModifierItem $modifierItem)
     {
-        $modifierItemCost = 0;
+        $floatingInventoryQuantity = $modifierItem->item->total_inventory - ($modifierItem->quantity * $cartItem->quantity);
 
-        if ($modifierItem->item->inventories->isNotEmpty()) {
-            $inventories = $this->getItemInventories($modifierItem->item);
-            $inventory = $inventories->first();
-            $this->assignInventories($cartItem, $inventories, $modifierItem->quantity, $modifierItem->item->id);
-
-            if ($inventory) {
-                $modifierItemCost += $inventory->purchase_price * $modifierItem->quantity;
-            }
+        if($floatingInventoryQuantity < 0) {
+            $this->createFloatingInventory($cartItem, $modifierItem->item, $floatingInventoryQuantity, false, true);
         }
 
-        return $modifierItemCost;
+        $inventories = $this->getItemInventories($modifierItem->item);
+        $inventory = $inventories->first();
+        $this->assignInventories($cartItem, $inventories, ($modifierItem->quantity * $cartItem->quantity), $modifierItem->item->id);
+
+        if ($inventory) {
+            $cartItemModifierItem = new CartItemModifierItem();
+            $cartItemModifierItem->cart_item_id = $cartItem->id;
+            $cartItemModifierItem->modifier_item_id = $modifierItem->id;
+            $cartItemModifierItem->cost = $inventory->purchase_price * $cartItem->quantity;
+            $cartItemModifierItem->save();
+        }
     }
 }

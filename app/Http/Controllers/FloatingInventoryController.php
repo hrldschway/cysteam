@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CartItem;
 use App\Models\FloatingInventory;
 use App\Traits\CartItemUpdateCostTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class FloatingInventoryController extends Controller
 {
@@ -32,12 +30,20 @@ class FloatingInventoryController extends Controller
     {
         $cartItem = $floatingInventory->cartItem;
 
-        $this->updateItemCost($request, $cartItem);
+        if ($floatingInventory->is_item_ingredient) {
+            $this->updateItemIngredientCost($request, $cartItem, $floatingInventory->item);
+            
+            $message = $floatingInventory->item->name_with_brand . ' for ' . $cartItem->item->name_with_brand;
+        } elseif ($floatingInventory->is_modifier_item) {
+            $this->updateModifierItemCost($request, $cartItem, $floatingInventory->item);
 
-        $statusMessage = 'The cost of '
-            . $cartItem->item->name . ($cartItem->item->brand
-                    ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')'
-                    : null)
+            $message = $floatingInventory->item->name_with_brand . ' for ' . $cartItem->item->name_with_brand . ' add ons';
+        } else {
+            $this->updateItemCost($request, $cartItem);
+            $message = $cartItem->item->name_with_brand;
+        }
+
+        $statusMessage = 'The cost of ' . $message
             . ' of cart ' . $cartItem->cart->reference_number . ' was updated!';
         
         session()->flash('status', $statusMessage);

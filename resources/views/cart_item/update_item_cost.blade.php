@@ -55,6 +55,23 @@
                             </div>
                         </div>
 
+                        @if (isset($floatingInventory) && $floatingInventory->item)
+                            <div class="form-group row d-flex align-items-center">
+                                <label class="col-md-4 col-form-label text-md-right">
+                                    @if ($floatingInventory->is_item_ingredient)
+                                        Item Ingredient:
+                                    @else
+                                        Modifier Item:
+                                    @endif
+                                </label>
+                                <div class="col-md-6">
+                                    <a href="{{ route('items.show', $floatingInventory->item->id) }}">
+                                        {{ $floatingInventory->item->name_with_brand }}
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
+
                         {{-- Cost --}}
                         <div class="form-group row d-flex align-items-center">
                             <label for="cost" class="col-md-4 col-form-label text-md-right">Cost:</label>
@@ -62,7 +79,14 @@
                             <div class="col-md-6">
                                 <div class="input-group">
                                     <input id="cost" type="text" class="form-control @error('cost') is-invalid @enderror" 
-                                        name="cost" value="{{ old('cost', $cartItem->cost ?? null) }}"
+                                        name="cost" 
+                                        @if (isset($floatingInventory) && $floatingInventory->is_item_ingredient)
+                                            value="{{ old('cost', $floatingInventory->item_ingredient_cost ?? null) }}"
+                                        @elseif (isset($floatingInventory) && $floatingInventory->is_modifier_item)
+                                            value="{{ old('cost', $floatingInventory->modifier_item_cost ?? null) }}"
+                                        @else
+                                            value="{{ old('cost', $cartItem->cost ?? null) }}"
+                                        @endif
                                         placeholder="Item Cost" required>
 
                                     @error('cost')
