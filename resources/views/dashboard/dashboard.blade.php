@@ -97,7 +97,7 @@
         @include('dashboard.todays_statistic')
         @include('dashboard.this_month')
 
-        <div class="row">
+        {{-- <div class="row">
             <div class="col-xl-12">
                 <h3 class="align-items-start flex-column">
                     <span class="font-size-h5 font-weight-bold text-dark">Sales This Month vs Last Month</span>
@@ -108,7 +108,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
     </div>
 </div>
 @endsection
@@ -201,31 +201,31 @@
             .tooltip()
     });
 
-    const chart4 = new Chartisan({
-        el: '#sales_comparison_chart',
-        url: "@chart('sales_chart_comparison')",
-        hooks: new ChartisanHooks()
-            .colors(['#34eb59', '#0062cc'])
-            .datasets([
-                {
-                type: 'bar',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
+    // const chart4 = new Chartisan({
+    //     el: '#sales_comparison_chart',
+    //     url: "@chart('sales_chart_comparison')",
+    //     hooks: new ChartisanHooks()
+    //         .colors(['#34eb59', '#0062cc'])
+    //         .datasets([
+    //             {
+    //             type: 'bar',
+    //             smooth: false,
+    //             lineStyle: { width: 2 },
+    //             symbolSize: 7,
+    //             animationEasing: 'cubicInOut',
                 
-                },
-                {
-                type: 'bar',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
-                },
-            ])
-            .axis(true)
-            .tooltip()
-            .legend()
-    });
+    //             },
+    //             {
+    //             type: 'bar',
+    //             smooth: false,
+    //             lineStyle: { width: 2 },
+    //             symbolSize: 7,
+    //             animationEasing: 'cubicInOut',
+    //             },
+    //         ])
+    //         .axis(true)
+    //         .tooltip()
+    //         .legend()
+    // });
     </script>
 @endsection
