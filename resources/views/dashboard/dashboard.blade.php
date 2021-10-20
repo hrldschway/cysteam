@@ -201,31 +201,31 @@
             .tooltip()
     });
 
-    const chart4 = new Chartisan({
-        el: '#sales_comparison_chart',
-        url: "@chart('sales_chart_comparison')",
-        hooks: new ChartisanHooks()
-            .colors(['#34eb59', '#0062cc'])
-            .datasets([
-                {
-                type: 'bar',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
+    // const chart4 = new Chartisan({
+    //     el: '#sales_comparison_chart',
+    //     url: "@chart('sales_chart_comparison')",
+    //     hooks: new ChartisanHooks()
+    //         .colors(['#34eb59', '#0062cc'])
+    //         .datasets([
+    //             {
+    //             type: 'bar',
+    //             smooth: false,
+    //             lineStyle: { width: 2 },
+    //             symbolSize: 7,
+    //             animationEasing: 'cubicInOut',
                 
-                },
-                {
-                type: 'bar',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
-                },
-            ])
-            .axis(true)
-            .tooltip()
-            .legend()
-    });
+    //             },
+    //             {
+    //             type: 'bar',
+    //             smooth: false,
+    //             lineStyle: { width: 2 },
+    //             symbolSize: 7,
+    //             animationEasing: 'cubicInOut',
+    //             },
+    //         ])
+    //         .axis(true)
+    //         .tooltip()
+    //         .legend()
+    // });
     </script>
 @endsection
