@@ -55,6 +55,23 @@
                             </div>
                         </div>
 
+                        @if (isset($floatingInventory) && $floatingInventory->item)
+                            <div class="form-group row d-flex align-items-center">
+                                <label class="col-md-4 col-form-label text-md-right">
+                                    @if ($floatingInventory->is_item_ingredient)
+                                        Item Ingredient:
+                                    @else
+                                        Modifier Item:
+                                    @endif
+                                </label>
+                                <div class="col-md-6">
+                                    <a href="{{ route('items.show', $floatingInventory->item->id) }}">
+                                        {{ $floatingInventory->item->name_with_brand }}
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
+
                         {{-- Cost --}}
                         <div class="form-group row d-flex align-items-center">
                             <label for="cost" class="col-md-4 col-form-label text-md-right">Cost:</label>
