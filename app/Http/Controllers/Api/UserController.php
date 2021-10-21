@@ -21,6 +21,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        $user = User::find($request->user()->id);
+        
         DB::transaction(function () use ($request, $user) {
             $validator = Validator::make(
                 $request->all(), [
