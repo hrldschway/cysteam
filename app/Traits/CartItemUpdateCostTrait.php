@@ -35,7 +35,7 @@ trait CartItemUpdateCostTrait
                     $query->where('ingredient_id', $item->id);
                 })->first();
 
-            $cartItemItemIngredient->cost = $cartItem->quantity * $request->cost;
+            $cartItemItemIngredient->cost = $request->cost;
             $cartItemItemIngredient->save();
 
             $this->updateCartCostOfSales($cartItem);
@@ -52,7 +52,7 @@ trait CartItemUpdateCostTrait
                     $query->where('item_id', $item->id);
                 })->first();
             
-            $cartItemModifierItem->cost = $cartItem->quantity * $request->cost;
+            $cartItemModifierItem->cost = $request->cost;
             $cartItemModifierItem->save();
 
             $this->updateCartCostOfSales($cartItem);
