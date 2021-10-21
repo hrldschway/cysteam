@@ -55,12 +55,13 @@
                             </div>
                         </div>
 
-                        @if (isset($floatingInventory) && $floatingInventory->item)
+                        @if (isset($floatingInventory) && $floatingInventory->item
+                            && ($floatingInventory->is_item_ingredient || $floatingInventory->is_modifier_item))
                             <div class="form-group row d-flex align-items-center">
                                 <label class="col-md-4 col-form-label text-md-right">
                                     @if ($floatingInventory->is_item_ingredient)
                                         Item Ingredient:
-                                    @else
+                                    @elseif ($floatingInventory->is_modifier_item)
                                         Modifier Item:
                                     @endif
                                 </label>
