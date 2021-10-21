@@ -98,8 +98,8 @@ trait CheckoutTrait
                 $cartItem->cost = $cost['cartItemCost'];
 
                 if (array_key_exists('variant', $item) || array_key_exists('modifier_items', $item)) {
-                    $cartItem->cost_of_sales = ($cost['cartItemCostOfSales'] + $itemVariantCost) * $cartItem->quantity;
-                    $cartItem->cost = $cost['cartItemCostOfSales'];
+                    $cartItem->cost_of_sales = ($cost['cartItemCostOfSales'] + $itemVariantCost);
+                    $cartItem->cost = $cartItem->cost_of_sales / $cartItem->quantity;
                 }
 
                 $cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax']) - $cartItem->cost_of_sales;

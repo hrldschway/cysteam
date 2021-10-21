@@ -100,7 +100,7 @@ trait ItemCostTrait
         $itemVariant = $item->itemVariants()->where('id', $variantId)->first();
 
         if ($itemVariant->cost != 0) {
-            $itemVariantCost += ($itemVariant->cost * $cartItem->quantity);
+            $itemVariantCost += $itemVariant->cost;
 
             return $itemVariantCost;
         }
@@ -125,14 +125,11 @@ trait ItemCostTrait
             $cartItemItemIngredient->cart_item_id = $cartItem->id;
             $cartItemItemIngredient->item_ingredient_id = $itemIngredient->id;
             $cartItemItemIngredient->cost = $itemIngredient->cost;
+            $cartItemItemIngredient->save();
 
             if ($itemIngredient->cost != null) {
-                $cartItemItemIngredient->cost = $itemIngredient->cost * $cartItem->quantity;
-
                 $itemIngredientCost += $cartItemItemIngredient->cost;
             }
-
-            $cartItemItemIngredient->save();
             
             if ($itemIngredient->cost == null) {
                 $floatingInventoryQuantity = $itemIngredient->ingredient->total_inventory - ($itemIngredient->quantity * $cartItem->quantity);
@@ -147,7 +144,7 @@ trait ItemCostTrait
                 $this->assignInventories($cartItem, $inventories, ($itemIngredient->quantity * $cartItem->quantity), $itemIngredient->ingredient->id);
 
                 if ($inventory) {
-                    $cartItemItemIngredient->cost = $inventory->purchase_price * ($itemIngredient->quantity * $cartItem->quantity);
+                    $cartItemItemIngredient->cost = $inventory->purchase_price * $itemIngredient->quantity;
                     $cartItemItemIngredient->save();
                 }
             }
@@ -172,7 +169,7 @@ trait ItemCostTrait
             $cartItemModifierItem = new CartItemModifierItem();
             $cartItemModifierItem->cart_item_id = $cartItem->id;
             $cartItemModifierItem->modifier_item_id = $modifierItem->id;
-            $cartItemModifierItem->cost = $inventory->purchase_price * $cartItem->quantity;
+            $cartItemModifierItem->cost = $inventory->purchase_price;
             $cartItemModifierItem->save();
         }
     }
