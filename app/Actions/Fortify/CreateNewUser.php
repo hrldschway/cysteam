@@ -30,9 +30,6 @@ class CreateNewUser implements CreatesNewUsers
             'password' => Hash::make($input['password']),
         ]);
 
-        
-        $user->assignRole('Accountant');
-
         return $user;
     }
 }
