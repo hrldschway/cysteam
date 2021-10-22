@@ -124,6 +124,7 @@ use App\Policies\PayableTransactionPolicy;
 use App\Policies\PaymentPolicy;
 use App\Policies\PayrollPolicy;
 use App\Policies\PayslipPolicy;
+use App\Policies\PermissionPolicy;
 use App\Policies\PettyCashDisbursementPolicy;
 use App\Policies\PettyCashPolicy;
 use App\Policies\PurchaseOrderItemPolicy;
@@ -133,6 +134,7 @@ use App\Policies\PurchaseRequestItemPolicy;
 use App\Policies\PurchaseRequestPolicy;
 use App\Policies\ReceiptEntryPolicy;
 use App\Policies\ReceiptPolicy;
+use App\Policies\RolePolicy;
 use App\Policies\SectionPolicy;
 use App\Policies\ShelvePolicy;
 use App\Policies\SizePolicy;
@@ -149,6 +151,8 @@ use App\Policies\WaybillPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Passport\Passport;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -208,6 +212,7 @@ class AuthServiceProvider extends ServiceProvider
         Payment::class => PaymentPolicy::class,
         Payroll::class => PayrollPolicy::class,
         Payslip::class => PayslipPolicy::class,
+        Permission::class => PermissionPolicy::class,
         PettyCash::class => PettyCashPolicy::class,
         PettyCashDisbursement::class => PettyCashDisbursementPolicy::class,
         PurchasePlanning::class => PurchasePlanningPolicy::class,
@@ -217,6 +222,7 @@ class AuthServiceProvider extends ServiceProvider
         PurchaseRequestItem::class => PurchaseRequestItemPolicy::class,
         Receipt::class => ReceiptPolicy::class,
         ReceiptEntry::class => ReceiptEntryPolicy::class,
+        Role::class => RolePolicy::class,
         Section::class => SectionPolicy::class,
         Shelve::class => ShelvePolicy::class,
         Size::class => SizePolicy::class,
