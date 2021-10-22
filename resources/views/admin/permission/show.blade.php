@@ -19,20 +19,6 @@
                 Permission Details
             </h3>
         </div>
-        {{-- <div class="card-toolbar">
-            <a href="{{ route('barangays.edit', $barangay->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
-
-            <form class="d-inline" action="{{ route('barangays.destroy', $barangay->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-        </div> --}}
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -42,7 +28,7 @@
                         <tbody>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Name</span>
+                                    <span class="text-muted">Permission:</span>
                                 </td>
                                 <td>
                                     {{ $permission->name }}
@@ -75,28 +61,51 @@
                 <div class="col-sm-12">
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <thead>
-                            <th>
-                                Name
-                            </th>
+                            <th>Role</th>
+                            <th></th>
                         </thead>
+
                         <tbody>
-                            @foreach ($permission->roles as $role)
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $role->name  }}
-                                                </span>
+                            @foreach ($roles as $role)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center mt-2">
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $role->name  }}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>
+                                    </td>
+
+                                    <td class="text-right">
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
+                                            </a>
+
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('admin.permissions.remove-role', [$permission->id, $role->id]) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Remove Role</span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>
+
+                    <div class="d-flex justify-content-center">
+                        {{ $roles->links() }}
+                    </div>
                 </div>
             </div>
         </div>
