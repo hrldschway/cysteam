@@ -32,7 +32,7 @@ class SectionPolicy
      */
     public function view(User $user, Section $section)
     {
-        if ($user->can('sections_edit')) {
+        if ($user->can('sections_show')) {
             return true;
         }
     }
