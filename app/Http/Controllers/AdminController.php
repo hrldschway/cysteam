@@ -103,9 +103,7 @@ class AdminController extends Controller
      */
     public function permissionsIndex()
     {
-        $permissions = Permission::with('roles')->orderBy('name')->paginate();
-
-        return view('admin.permission.index', compact('permissions'));
+        return view('admin.permission.index');
     }
 
     public function permissionsShow(Permission $permission)
