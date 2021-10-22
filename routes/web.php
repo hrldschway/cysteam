@@ -164,6 +164,8 @@ use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Models\Warehouse;
 use Illuminate\Support\Facades\Route;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 /*
 |--------------------------------------------------------------------------
@@ -1561,13 +1563,23 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('admin.')->group(function () {
-        Route::get('admin/roles', [AdminController::class, 'rolesIndex'])->name('roles.index');
+        // Routes for roles
+        Route::get('admin/roles', [AdminController::class, 'rolesIndex'])->middleware('can:viewAny,' . Role::class)->name('roles.index');
+        Route::get('admin/roles/{role}', [AdminController::class, 'rolesShow'])->middleware('can:view,role')->name('roles.show');
 
-        Route::get('admin/permissions', [AdminController::class, 'permissionsIndex'])->name('permissions.index');
-        Route::get('admin/permissions/{permission}', [AdminController::class, 'permissionsShow'])->name('permissions.show');
+        Route::get('admin/roles/{role}/add/permission', [AdminController::class, 'rolesAddPermission'])->middleware('can:update,role')->name('roles.add-permission');
+        Route::put('admin/roles/{role}/add', [AdminController::class, 'rolesAddPermissionStore'])->middleware('can:update,role')->name('roles.add-permission-store');
+
+        Route::get('admin/roles/{role}/remove/permission/{permission}', [AdminController::class, 'rolesRemovePermission'])->middleware('can:update,role')->name('roles.remove-permission');
+
+        // Routes for permissions
+        Route::get('admin/permissions', [AdminController::class, 'permissionsIndex'])->middleware('can:viewAny,' . Permission::class)->name('permissions.index');
+        Route::get('admin/permissions/{permission}', [AdminController::class, 'permissionsShow'])->middleware('can:view,permission')->name('permissions.show');
         
-        Route::get('admin/permissions/{permission}/add/role', [AdminController::class, 'permissionsAddRole'])->name('permissions.add-role');
-        Route::put('admin/permissions/{permission}/add', [AdminController::class, 'permissionsAddRoleStore'])->name('permissions.add-role-store');
+        Route::get('admin/permissions/{permission}/add/role', [AdminController::class, 'permissionsAddRole'])->middleware('can:update,role')->name('permissions.add-role');
+        Route::put('admin/permissions/{permission}/add', [AdminController::class, 'permissionsAddRoleStore'])->middleware('can:update,role')->name('permissions.add-role-store');
+
+        Route::get('admin/permissions/{permission}/remove/role/{role}', [AdminController::class, 'permssionsRemoveRole'])->middleware('can:update,role')->name('permissions.remove-role');
     });
 
     /**
