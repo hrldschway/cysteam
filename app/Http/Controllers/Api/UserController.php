@@ -19,7 +19,7 @@ class UserController extends Controller
         return response()->json(new UserResourceCollection(User::all()));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request)
     {
         $user = $request->user();
         
