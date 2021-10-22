@@ -6,12 +6,6 @@
                     Permissions
                 </h3>
             </div>
-    
-            {{-- <div class="card-toolbar">
-                <a href="{{ route('claims.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Claim
-                </a>
-            </div> --}}
 
             <div class="card-toolbar">
                 <div wire:ignore>
@@ -62,6 +56,7 @@
                                         <th></th>
                                     </tr>
                                 </thead>
+                                
                                 <tbody>
                                     @foreach ($permissions as $permission)
                                     <tr>
@@ -96,7 +91,7 @@
                                                     <i class="ki ki-bold-more-ver"></i>
                                                 </a>
     
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
                                                             <a href="{{ route('admin.permissions.show', $permission->id) }}" class="navi-link">
@@ -104,27 +99,6 @@
                                                                 <span class="navi-text">View</span>
                                                             </a>
                                                         </li>
-    
-                                                        {{-- @if (!$claim->is_submitted)
-                                                            <li class="navi-item">
-                                                                <a href="{{ route('claims.edit', $claim->id) }}" class="navi-link">
-                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                    <span class="navi-text">Edit Claim</span>
-                                                                </a>
-                                                            </li>
-    
-                                                            <li class="navi-item">
-                                                                <form class="navi-link" action="{{ route('claims.destroy', $claim->id) }}"
-                                                                method="post">
-                                                                    @csrf
-                                                                    @method('DELETE')
-                                                                    <button class="btn-delete-claim">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete Claim</span>
-                                                                    </button>
-                                                                </form>
-                                                            </li>
-                                                        @endif --}}
                                                     </ul>
                                                 </div>
                                             </div>
