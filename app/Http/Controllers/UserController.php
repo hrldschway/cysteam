@@ -4,14 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Enums\NotificationType;
-use App\Models\Role;
 use App\Models\ReceiveNotification;
 use App\Models\User;
 use App\Traits\AttachTrait;
 use App\Http\Requests\UserRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -141,7 +140,8 @@ class UserController extends Controller
      */
     public function attachRoleStore(Request $request, User $user)
     {
-        $this->attach($request, $user, 'Role', 'multiple');
+        $role = Role::find($request->role);
+        $user->assignRole($role);
 
         return redirect()->route(($request->submit === 'Add' ? 'users.show' : 'users.attachRoleForm'), compact('user'))->withStatus('Role was attached to the user!');
     }
@@ -155,7 +155,7 @@ class UserController extends Controller
      */
     public function detachRole(User $user, Role $role)
     {
-        $this->detach($user, $role);
+        $user->removeRole($role);
 
         return redirect()->route('users.show', compact('user'))->withStatus('Role was detached to the user!');
     }
