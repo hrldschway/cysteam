@@ -410,6 +410,16 @@ class PermissionSeeder extends Seeder
             'date_time_records_show',
             'date_time_records_delete',
             'date_time_records_access',
+            'roles_create',
+            'roles_edit',
+            'roles_show',
+            'roles_delete',
+            'roles_access',
+            'permissions_create',
+            'permissions_edit',
+            'permissions_show',
+            'permissions_delete',
+            'permissions_access',
         ];
 
         foreach ($permissions as $permission)   {
@@ -780,6 +790,16 @@ class PermissionSeeder extends Seeder
             'date_time_records_show',
             'date_time_records_delete',
             'date_time_records_access',
+            'roles_create',
+            'roles_edit',
+            'roles_show',
+            'roles_delete',
+            'roles_access',
+            'permissions_create',
+            'permissions_edit',
+            'permissions_show',
+            'permissions_delete',
+            'permissions_access',
         ];
 
         foreach ($managerPermissions as $permission)   {
