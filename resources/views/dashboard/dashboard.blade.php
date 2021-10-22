@@ -109,6 +109,21 @@
                 </div>
             </div>
         </div> --}}
+
+        @if(env("FRANCHISE"))
+        <div class="row">
+            <div class="col-xl-12">
+                <h3 class="align-items-start flex-column">
+                    <span class="font-size-h5 font-weight-bold text-dark">Partnership Share</span>
+                 </h3>
+                <div class="card card-custom card-stretch gutter-b">
+                    <div class="card-body">
+                        <div id="company_share_chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 @endsection
@@ -227,5 +242,17 @@
     //         .tooltip()
     //         .legend()
     // });
+    const chart5 = new Chartisan({
+        el: '#company_share_chart',
+        url: "@chart('company_share_chart')",
+        hooks: new ChartisanHooks()
+            .colors(['#ABDEE6', '#FED7C3'])
+            .datasets([{
+                type: 'pie',
+                radius: ['40%', '80%']
+            }, ])
+            .axis(false)
+            .tooltip()
+    });
     </script>
 @endsection
