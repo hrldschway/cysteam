@@ -21,11 +21,6 @@ class PermissionSeeder extends Seeder
 
         // Create permissions
         $permissions = [
-            'user_create',
-            'user_edit',
-            'user_show',
-            'user_delete',
-            'user_access',
             'brand_create',
             'brand_edit',
             'brand_show',
@@ -568,10 +563,6 @@ class PermissionSeeder extends Seeder
             'expenses_access',
             'stock_adjustments_create',
             'stock_adjustments_access',
-            'users_create',
-            'users_edit',
-            'users_show',
-            'users_access',
             'warehouses_create',
             'warehouses_edit',
             'warehouses_show',
@@ -800,6 +791,10 @@ class PermissionSeeder extends Seeder
             'permissions_show',
             'permissions_delete',
             'permissions_access',
+            'users_create',
+            'users_edit',
+            'users_show',
+            'users_access',
         ];
 
         foreach ($managerPermissions as $permission)   {
