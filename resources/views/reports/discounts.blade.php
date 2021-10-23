@@ -13,24 +13,38 @@
 <div class="row">
     {{-- Customer --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalCustomer }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalCustomer > 1) Customers @else Customer @endif
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">{{ $totalCustomer }}</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            @if($totalCustomer > 1) Customers @else Customer @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-users text-primary icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     {{-- Customer --}}
     {{-- Discounts --}}
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalDiscount ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    Discounts
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@money($totalDiscount ?? 0, 'PHP')</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            Discounts
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-tags text-warning icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -87,7 +101,7 @@
                                 <th>Customer</th>
                                 <th>Employee</th>
                                 <th>Amount</th>
-                                <th>Date</th>
+                                <th>Receipt Date</th>
                             </tr>
                         </thead>
 
@@ -106,7 +120,7 @@
                                         <td>
                                             @if(isset($cart->customer))
                                                 <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
+                                                    <div>
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
                                                             <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer->company }}</a>
                                                         </span>
@@ -117,7 +131,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
                                                         <a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a>
                                                     </span>
@@ -127,7 +141,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             @money($cart->cartItems->sum('discount') ?? 0, 'PHP')
                                                     </span>
@@ -137,9 +151,9 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ date('F j, Y H:i:s A', strtotime($cart->created_at)) }}
+                                                        {{ date('F j, Y H:i:s A', strtotime($cart->receipt_date)) }}
                                                     </span>
                                                 </div>
                                             </div>

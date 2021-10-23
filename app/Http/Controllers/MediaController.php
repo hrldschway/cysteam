@@ -78,7 +78,11 @@ class MediaController extends Controller
 
         $model->attachMedia($media, 'thumbnails');
 
-        return redirect()->route('medias.show', compact('route', 'id'))->withStatus("Document was attached to {$modelName}!");
+        if(Route::has(Str::plural($route) . '.show')) {
+            return redirect()->route(Str::plural($route) . '.show', $id)->withStatus("The photo was attached to {$modelName}!");
+        } else {
+            return redirect()->route('dashboard')->withStatus("The profile photo was attached to {$modelName}!");
+        }
     }
 
     /**
@@ -155,7 +159,7 @@ class MediaController extends Controller
         $model->attachMedia($media, 'thumbnails');
 
         if(Route::has(Str::plural($route) . '.show')) {
-            return redirect()->route(Str::plural($route) . '.show', $id)->withStatus("The profile photo was attached to {$modelName}!");
+            return redirect()->route(Str::plural($route) . '.show', $id)->withStatus("The photo was attached to {$modelName}!");
         } else {
             return redirect()->route('dashboard')->withStatus("The profile photo was attached to {$modelName}!");
         }

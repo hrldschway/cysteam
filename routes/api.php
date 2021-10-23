@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnnouncementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
@@ -9,6 +10,8 @@ use App\Http\Controllers\Api\TruckingController;
 use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,7 +37,6 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
 });
 
 Route::name('api.')->middleware('auth:api')->group(function () {
-
     /**
      * Routes for Truckings.
      *
@@ -60,6 +62,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->name('index');
+        Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
     });
         
     /**
@@ -79,14 +82,38 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('expenses.')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
     });
+
+    /**
+     * Routes for Users
+     *
+     * @return route
+     */
+    Route::name('users.')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('index');
+        Route::put('users/update/personal-information', [UserController::class, 'update'])->name('update');
+    });
+
+    /**
+     * Routes for Announcements
+     * 
+     * @return route
+     */
+    Route::name('announcements.')->group(function () {
+        Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
+    });
 });
 
+
+// For firestore
+// Todo: add some security stuff here
 Route::name('api')->group(function () {
-	Route::name('carts.')->group(function () {
+    Route::name('carts.')->group(function () {
         Route::post('carts', [CartController::class, 'store']);
     });
 
-	Route::name('customers.')->group(function () {
+    Route::name('customers.')->group(function () {
         Route::post('customers', [CustomerController::class, 'store']);
     });
+
+    Route::get('sales-and-cost', [ApiReportController::class, 'salesAndCost'])->name('salesAndCost');
 });

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\FloatingInventory;
+use App\Traits\CartItemUpdateCostTrait;
 use Illuminate\Http\Request;
 
 class FloatingInventoryController extends Controller
 {
+    use CartItemUpdateCostTrait;
     /**
      * Display a listing of the resource.
      *
@@ -17,69 +19,35 @@ class FloatingInventoryController extends Controller
         return view('floating_inventory.index');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function cartItemCost(FloatingInventory $floatingInventory)
     {
-        //
+        $cartItem = $floatingInventory->cartItem;
+        
+        return view('cart_item.update_item_cost', compact('floatingInventory', 'cartItem'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function cartItemCostStore(Request $request, FloatingInventory $floatingInventory)
     {
-        //
-    }
+        $cartItem = $floatingInventory->cartItem;
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function show(FloatingInventory $floatingInventory)
-    {
-        //
-    }
+        if ($floatingInventory->is_item_ingredient) {
+            $this->updateItemIngredientCost($request, $cartItem, $floatingInventory->item);
+            
+            $message = $floatingInventory->item->name_with_brand . ' for ' . $cartItem->item->name_with_brand;
+        } elseif ($floatingInventory->is_modifier_item) {
+            $this->updateModifierItemCost($request, $cartItem, $floatingInventory->item);
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(FloatingInventory $floatingInventory)
-    {
-        //
-    }
+            $message = $floatingInventory->item->name_with_brand . ' for ' . $cartItem->item->name_with_brand . ' add ons';
+        } else {
+            $this->updateItemCost($request, $cartItem);
+            $message = $cartItem->item->name_with_brand;
+        }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, FloatingInventory $floatingInventory)
-    {
-        //
-    }
+        $statusMessage = 'The cost of ' . $message
+            . ' of cart ' . $cartItem->cart->reference_number . ' was updated!';
+        
+        session()->flash('status', $statusMessage);
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\FloatingInventory  $floatingInventory
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(FloatingInventory $floatingInventory)
-    {
-        //
+        return redirect()->route('floatingInventories.index');
     }
 }

@@ -39,10 +39,10 @@ class TaxesExport implements FromQuery, Responsable, WithHeadings, WithMapping,S
     {
         return Cart::where('state', CartState::COMPLETED)
                     ->when($this->request->filter == 'range', function ($query) {
-                        $query->whereDate('created_at', '>=' , $this->request->start)
-                            ->whereDate('created_at', '<=' , $this->request->end);
+                        $query->whereDate('receipt_date', '>=' , $this->request->start)
+                            ->whereDate('receipt_date', '<=' , $this->request->end);
                     })->when($this->request->filter == 'today', function ($query) {
-                        $query->whereDate('created_at', now());
+                        $query->whereDate('receipt_date', now());
                     })->orderByDesc('id');
     }
 

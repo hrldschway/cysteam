@@ -97,7 +97,8 @@
                                     <th>Receipt Number</th>
                                     <th>Customer</th>
                                     <th>Quantity</th>
-                                    <th>Item Price</th>
+                                    <th>Price</th>
+                                    <th>Cost</th>
                                     <th>Total Sales</th>
                                     <th>Cost of Sale</th>
                                     <th>Discount</th>
@@ -131,7 +132,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         <a href="{{ route('reports.receiptDetail', $cartItem->cart->id) }}">
                                                             {{ $cartItem->cart->reference_number }}
@@ -155,7 +156,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ number_format($cartItem->quantity, 2) }}
+                                                        {{ $cartItem->quantity }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -163,7 +164,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($cartItem->price_with_tax ?? 0, 'PHP') 
                                                     </span>
@@ -173,7 +174,17 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($cartItem->cost ?? 0, 'PHP') 
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($cartItem->gross_amount ?? 0, 'PHP') 
                                                     </span>
@@ -183,7 +194,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($cartItem->cost_of_sales ?? 0, 'PHP')
                                                     </span>
@@ -193,7 +204,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($cartItem->discount ?? 0, 'PHP')
                                                     </span>
@@ -203,7 +214,7 @@
 
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
+                                                <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($cartItem->gross_profit ?? 0, 'PHP')
                                                     </span>

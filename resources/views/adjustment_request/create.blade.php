@@ -23,13 +23,13 @@
             </div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('adjustmentRequests.store', $adjustment->id) }}">
+                <form class="form-app-create" method="POST" action="{{ route('adjustmentRequests.store', $adjustment->id) }}">
                     @csrf
                     @include('adjustment_request._form')
 
                     <div class="form-group mb-0">
                         <div class="d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary btn-app-create">
                                 Add
                             </button>
                         </div>

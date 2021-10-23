@@ -41,9 +41,9 @@
                     <div class="input-group">
                         <select wire:model="selectedState" name="state" id="state"
                             class="form-control searchable-select" style="width: 72%">
-                            <option>All</option>
+                            <option value="All">All</option>
                             @foreach($purchaseRequestStates as $purchaseRequestState)
-                            <option value="{{ $purchaseRequestState }}">{{ $purchaseRequestState }}</option>
+                                <option value="{{ $purchaseRequestState }}">{{ $purchaseRequestState }}</option>
                             @endforeach
                         </select>
                         <div class="input-group-append">

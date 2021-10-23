@@ -13,27 +13,40 @@
 <div class="row">
     {{-- Receipts --}}
     <div class="col-xl-6">
-        <div class="card card-custom bgi-no-repeat gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="font-weight-bold text-muted  font-size-h4">Total Receipts </span>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
-                    {{ $totalCartsCount }}
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">{{ $totalCartsCount }}</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            Total Receipts
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-receipt text-success icon-3x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
     {{-- Receipts --}}
 
     {{-- Items --}}
     <div class="col-xl-6">
-        <div class="card card-custom bgi-no-repeat gutter-b"
-            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="font-weight-bold text-muted  font-size-h4">Total Sales by Items </span>
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h2 mb-0 mt-0 d-block">
-                    @money($totalGrossProfitItems ?? 0, 'PHP')
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@money($totalGrossProfitItems ?? 0, 'PHP')</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            Total Sales of Items
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-box text-primary icon-3x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

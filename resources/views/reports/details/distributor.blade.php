@@ -3,11 +3,16 @@
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
-            <div>
+            <div class="col-xl-4">
+                @if (companyDetails('LOGO'))
+                    <img src="{{ companyDetails('LOGO') }}" style="height: 150px; width: auto">
+                @endif
+            </div>
+            <div class="col-xl-4">
                 <h1 class="text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">{{ companyDetails('NAME') }}</h1>
             </div>
 
-            <div class="">
+            <div class="col-xl-4">
                 @if ($cart->si_number)
                     <span class="text-left font-weight-bold" style="font-size: 1.6rem">SI No.: <span class="text-danger">{{ $cart->si_number }}</span></span><br/>
                     <span class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="font-size: 1.6rem"> SI Date: 
@@ -64,8 +69,11 @@
                     <span class="col-3 text-dark text-nowrap text-lg">Billing Address:</span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'street', null) }}
-                        {{ object_get($cart->customer->barangay, 'name', null) }}
-                        {{ object_get($cart->customer->municipality, 'name', null) }}
+						@if ($cart->customer && isset($cart->customer->barangay)) {
+							{{ object_get($cart->customer->barangay, 'name', null) }}
+							{{ object_get($cart->customer->municipality, 'name', null) }}
+						@endif
+                        
                     </span>
                 </div>
             </div>
@@ -80,7 +88,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
                     <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        @if ($cart->customer->payment_terms)
+                        @if (isset($cart->customer) && $cart->customer->payment_terms)
                             {{ $cart->customer->payment_terms }}
                         @else
                             Due date at {{ Carbon\Carbon::parse($cart->due_date_at)->format('F j, Y') }}
@@ -164,7 +172,7 @@
                     </div>
 
                 </div>
-                <div class="d-flex flex-col mt-4">
+                {{-- <div class="d-flex flex-col mt-4">
                     <div class="d-flex justify-content-start">
                         <span class="text-dark text-sm font-medium col-4 text-left">WHITE</span>
                         <span class="text-dark text-sm font-medium col-9 text-left">- Collection Copy</span>
@@ -181,13 +189,13 @@
                         <span class="text-dark text-sm font-medium col-4 text-left">YELLOW</span>
                         <span class="text-dark text-sm font-medium col-9 text-left">- Distribution Copy</span>
                     </div>
-                </div>
+                </div> --}}
             </div>
             <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4" style="height: 28.5rem; width: 24rem">
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
                 <div class="border-bottom border-dark w-100 mt-2"></div>
                 <p class="mt-2 text-justify" style="font-size: 12px; text-align: left">
-                    {{ companyDetails('TERMS_AND_CONDITIONS') }}
+                    {{ companyReceiptDetails('TERMS_AND_CONDITIONS') }}
                 </p>
             </div>
             <div class="d-flex flex-col mr-4">
@@ -270,12 +278,22 @@
                 </table>
             </div>
         </div>
+        <div class="mt-2">
+            <div>
+                <span class="font-weight-bold text-lg">Cash:</span>  
+                <span>@money($receipt->cash ?? 0, 'PHP')</span>
+            </div>   
+            <div>
+                <span class="font-weight-bold text-lg">Change:</span> 
+                 <span>@money($receipt->change ?? 0, 'PHP')</span>
+            </div> 
+        </div>
         <div class="text-center my-20">
             <span class="text-lg text-dark">
-                @if (companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') && companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
+                @if (companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') && companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
                     "THIS SALES INVOICE SHALL BE VALID FOR 
-                    {{ strtoupper(companyDetails('SALES_INVOICE_VALIDITY_IN_WORDS')) }} 
-                    ({{ companyDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }}) 
+                    {{ strtoupper(companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_WORDS')) }} 
+                    ({{ companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }}) 
                     YEARS FROM THE DATE OF ATP"
                 @else
                     "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"

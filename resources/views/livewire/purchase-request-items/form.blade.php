@@ -32,7 +32,7 @@
                                                 @if($purchaseRequestItemId == $item->id)
                                                     selected
                                                 @endif>
-                                                {{ ucwords($item->name) }}
+                                                {{ ucwords($item->name) }} {{ $item->brand ? '(' . $item->brand->name . ')' : '' }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -49,7 +49,7 @@
                         <div class="form-group row">
                             <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
                             <label for="item_id" class="col-md-6 col-form-label text-right pr-7">
-                                {{ object_get($purchaseRequestItem->item, 'name', null) }}
+                                {{ object_get($purchaseRequestItem->item, 'name', null) }} {{ $purchaseRequestItem->item->brand ? '(' . $purchaseRequestItem->item->brand->name . ')' : '' }}
                             </label>
                             <input type="hidden" id="item_id" value="{{ $purchaseRequestItem->item_id }}"/>
                         </div>

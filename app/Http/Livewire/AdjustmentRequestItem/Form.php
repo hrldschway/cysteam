@@ -46,8 +46,8 @@ class Form extends Component
         $adjustment = Adjustment::with('transaction')->find($this->adjustmentId);
         $adjustmentRequest = AdjustmentRequest::find($this->adjustmentRequestId);
         $itemQuantity = $this->getItemQuantity($adjustment, $adjustmentRequest, $this->selectedItem, $this->selectedAdjustmentState);
-        $this->quantity = $itemQuantity['quantity'];
-        $this->transactionItemQuantity = $itemQuantity['transactionItemQuantity'];
+        $this->quantity = AttributeAccessor::format_quantity($itemQuantity['quantity']);
+        $this->transactionItemQuantity = AttributeAccessor::format_quantity($itemQuantity['transactionItemQuantity']);
     }
 
     public function rules()
@@ -71,7 +71,7 @@ class Form extends Component
                     }
                 },
             ],
-            'quantity' => ['required', 'numeric', 'min:1',
+            'quantity' => ['required', 'numeric', 'min:0.1',
                 'lte:' . $this->transactionItemQuantity,
             ],
             'description' => ['required'], 
@@ -117,13 +117,13 @@ class Form extends Component
 
     public function setSelectedSize($size, $acquiredQuantity)
     {
-        $total = ceil(AttributeAccessor::divnum($acquiredQuantity, $size['quantity']));
-        $totalQuantity = $size['quantity'] * $total;
+        $total = AttributeAccessor::divnum($acquiredQuantity, $size['quantity']);
+        $totalQuantity = round($size['quantity'] * $total, 3);
         $selectedSize = [
             'id' => $size['id'],
             'name' => $size['name'],
             'unit_of_measurement' => $size['unit_of_measurement'],
-            'quantity' => $size['quantity'],
+            'quantity' => round($size['quantity'], 3),
             'total' => $total,
             'total_quantity' => $totalQuantity,
             'acquired_quantity' => $acquiredQuantity,
@@ -147,7 +147,7 @@ class Form extends Component
         $selectedSize = $this->selectedSizes[$sizeId];
         $acquiredQuantity = --$selectedSize['acquired_quantity'];
         $acquiredQuantity = $acquiredQuantity > 0 ? $acquiredQuantity : 0;
-        $this->setSelectedSize($selectedSize, $acquiredQuantity);
+        $this->setSelectedSize($selectedSize, AttributeAccessor::format_quantity($acquiredQuantity));
     }
 
     public function manualSelectedSize($selectedTotal, $sizeId)
@@ -167,7 +167,7 @@ class Form extends Component
             $acquiredQuantity = 0;
         }
 
-        $this->setSelectedSize($selectedSize, $acquiredQuantity);
+        $this->setSelectedSize($selectedSize, AttributeAccessor::format_quantity($acquiredQuantity));
     }
 
     public function increaseSelectedSize($sizeId)
@@ -177,7 +177,7 @@ class Form extends Component
         $selectedSize = $this->selectedSizes[$sizeId];
         $selectedTotal = ++$selectedSize['acquired_quantity'];
         $acquiredQuantity = $selectedTotal > $remainingQuantity ? $remainingQuantity : $selectedTotal;
-        $this->setSelectedSize($selectedSize, $acquiredQuantity);
+        $this->setSelectedSize($selectedSize, AttributeAccessor::format_quantity($acquiredQuantity));
     }
 
     public function compileAdjustmentRequestItemAttributes()
@@ -188,7 +188,7 @@ class Form extends Component
             'is_returned'      => $this->isReturned,
             'item_id'          => $this->selectedItem,
             'price'            => $this->price,
-            'quantity'         => $this->quantity,
+            'quantity'         => AttributeAccessor::format_quantity($this->quantity),
             'selected_sizes'   => $this->selectedSizes,
         ];
     }

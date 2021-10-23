@@ -18,42 +18,70 @@
 </div>
 <div class="row">
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalCustomersCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalCustomersCount > 1) Customers @else Customer @endif
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">{{ $totalCustomersCount }}</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            @if($totalCustomersCount > 1) Customers @else Customer @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-users text-primary icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalCartsCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalCartsCount > 1) Transactions @else Transaction @endif
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">{{ $totalCartsCount }}</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            @if($totalCartsCount > 1) Transactions @else Transaction @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-receipt text-info icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $totalEmployeesCount }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    @if($totalEmployeesCount > 1) Employees @else Employee @endif
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">{{ $totalEmployeesCount }}</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            @if($totalEmployeesCount > 1) Employees @else Employee @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-user-tie text-warning icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom  gutter-b">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">@money($totalSales ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    Total Sales
-                </span>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@money($totalSales ?? 0, 'PHP')</div>
+                        <div class="text-black-50 font-size-lg font-weight-bold">
+                            Total Sales
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-money-bill-alt text-success icon-2x"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -129,7 +157,7 @@
                                         No DR/SR No. attached
                                     @endif
                                 </td>
-                                <td>{{ $cart->created_at }}</td>
+                                <td>{{ $cart->receipt_date }}</td>
                                 <td>
                                     @if ($cart->salesman)
                                          <a href="{{ route('users.show', $cart->salesman->id) }}">{{ $cart->salesman->name }}</a>

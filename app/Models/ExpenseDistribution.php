@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -13,7 +14,8 @@ class ExpenseDistribution extends Model
         'expense_id',
         'account_title_id',
         'particulars',
-        'amount'
+        'amount',
+        'expense_at'
     ];
 
     public function scopeSearchExpenseDistributions($query, $search)
@@ -25,6 +27,22 @@ class ExpenseDistribution extends Model
                     $query->where('name', 'LIKE' , '%' . $search . '%');
             });
         });
+    }
+
+    public function scopeFilterByDate($query, $filter = null)
+    {
+        switch($filter) {
+            case "today":
+                $query->whereDate('expense_at', Carbon::now());
+                break;
+            case "range":
+                $query->whereDate('expense_at', '>=' , request()->start)
+                      ->whereDate('expense_at', '<=' , request()->end);
+                break;
+            default:
+                $query->whereDate('expense_at', Carbon::now());
+                break;
+        }
     }
 
     public function expense()

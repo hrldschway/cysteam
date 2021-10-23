@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\CartItemState;
-use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -20,7 +19,8 @@ class CartItem extends Model
     ];
 
     protected $fillable = [
-        'quantity'
+        'quantity',
+		'total_amount'
     ];
 
     protected $appends = [
@@ -64,7 +64,7 @@ class CartItem extends Model
         $unitDiscount = 0;
 
         if($this->discount && $this->quantity) {
-            $unitDiscount = $this->discount / $this->quantity;
+            $unitDiscount = AttributeAccessor::divnum($this->discount, $this->quantity);
         }
 
         return round($unitDiscount, 3);
@@ -146,14 +146,14 @@ class CartItem extends Model
     {
         switch($filter) {
             case "today":
-                $query->whereDate('created_at', Carbon::now());
+                $query->whereDate('receipt_date', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('created_at', '>=' , request()->start)
-                      ->whereDate('created_at', '<=' , request()->end);
+                $query->whereDate('receipt_date', '>=' , request()->start)
+                      ->whereDate('receipt_date', '<=' , request()->end);
                 break;
             default:
-                $query->whereDate('created_at', Carbon::now());
+                $query->whereDate('receipt_date', Carbon::now());
                 break;
         }
     }
@@ -198,5 +198,15 @@ class CartItem extends Model
     public function floatingInventory()
     {
         return $this->hasOne(FloatingInventory::class);
+    }
+
+    public function cartItemItemIngredients()
+    {
+        return $this->hasMany(CartItemItemIngredient::class);
+    }
+
+    public function cartItemModifierItems()
+    {
+        return $this->hasMany(CartItemModifierItem::class);
     }
 }

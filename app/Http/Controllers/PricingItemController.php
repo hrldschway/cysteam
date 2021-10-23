@@ -7,7 +7,7 @@ use App\Models\Item;
 use App\Models\Pricing;
 use App\Models\PricingItem;
 use App\Http\Requests\PricingItemRequest;
-use App\Http\Resources\ItemResource;
+use App\Http\Resources\ItemResourceCollection;
 use Illuminate\Http\Request;
 
 class PricingItemController extends Controller
@@ -92,7 +92,7 @@ class PricingItemController extends Controller
         $items = $items->orderBy('items.name')->simplePaginate(5);
 
         return response()->json([
-            'results' => ItemResource::collection($items),
+            'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\ReceiptEntries;
 
+use App\Enums\ItemType;
 use App\Enums\PurchaseOrderItemState;
 use App\Models\Item;
 use App\Models\PurchaseOrder;
@@ -10,6 +11,7 @@ use App\Models\Size;
 use App\Models\SupplierItem;
 use App\Traits\DiscountTrait;
 use Livewire\Component;
+use AttributeAccessor;
 
 class AddItem extends Component
 {
@@ -89,7 +91,7 @@ class AddItem extends Component
             $totalQuantity += $size->quantity * $selectedSize['total'];
         }
         $totalQuantity += floatval($this->quantityByPiece);
-        $this->totalQuantity = $totalQuantity;
+        $this->totalQuantity = AttributeAccessor::format_quantity($totalQuantity);
     }
 
     public function updatedSelectedItem($value)
@@ -140,11 +142,11 @@ class AddItem extends Component
     public function decreaseSelectedSize($size)
     {
         if($size == 'piece') {
-            if($this->quantityByPiece > 0) {
+            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece--;
             }
         } else {
-            if($this->selectedSizes[$size]['total'] > 1) {
+            if($this->selectedSizes[$size]['total'] > 0) {
                 $this->selectedSizes[$size]['total']--;
             }
         }
@@ -166,7 +168,7 @@ class AddItem extends Component
     public function manualSelectedSize($totalValue, $size)
     {
         if($size == 'piece') {
-            if($totalValue > 1) {
+            if($totalValue >  0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece = $totalValue;
             } else {
                 $this->quantityByPiece = 1;
@@ -177,7 +179,7 @@ class AddItem extends Component
             $this->selectedSizes[$size]['total'] = $totalValue;
 
             if($totalValue <= 0) {
-                $this->selectedSizes[$size]['total'] = 1;
+                $this->selectedSizes[$size]['total'] = 0;
             }
         }
 
@@ -250,7 +252,7 @@ class AddItem extends Component
 
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems->pluck('item_id');
 
-        $items = Item::select('id', 'name')->whereNotIn('id', $purchaseOrderItems)
+        $items = Item::select('id', 'name', 'brand_id')->where('item_type', ItemType::GOODS)->whereNotIn('id', $purchaseOrderItems)
             ->whereHas('supplierItems', function ($query) {
               $query->where('supplier_id', $this->supplierId);
             })->orderBy('name')->get();

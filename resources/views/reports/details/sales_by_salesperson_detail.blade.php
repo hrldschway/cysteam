@@ -175,7 +175,7 @@
                                             <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
                                             @endif
                                         </td>
-                                        <td>{{ $cart->created_at }}</td>
+                                        <td>{{ $cart->receipt_date }}</td>
                                         <td>@money($cart->total_sales ?? 0, 'PHP')</td>
                                         <td nowrap="">
                                             <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">

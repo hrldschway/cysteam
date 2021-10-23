@@ -15,7 +15,7 @@ class Index extends Component
 
     public $searchQuery;
 
-    public $selectedState;
+    public $selectedState = PurchaseOrderState::IN_PROGRESS;
 
     public $purchaseOrderStates;
 
@@ -45,6 +45,11 @@ class Index extends Component
     {
         $this->dispatchBrowserEvent('swal:confirm', ['purchaseOrderId' => $purchaseOrderId]);
     }
+
+    public function updatedSelectedState()
+    {
+        $this->resetPage();
+    }
     
     public function updatedSelectedTerm()
     {
@@ -61,21 +66,22 @@ class Index extends Component
 
     public function render()
     {
-      $purchaseOrders = PurchaseOrder::purchaseOrders($this->selectedState, $this->searchQuery)
-          ->when($this->startDateRange && $this->endDateRange, function ($query) {
-            $query->whereDate('due_date_at', '>=', $this->startDateRange)
-            ->whereDate('due_date_at', '<=', $this->endDateRange);
-          })->when($this->selectedTerm && $this->selectedTerm != 'All', function ($query) {
-            $query->where('terms', $this->selectedTerm);
-          })->orderByDesc('created_at')->orderBy('state')->paginate();
+        $purchaseOrders = PurchaseOrder::when($this->selectedState != 'All', function ($query) {
+                $query->where('state', $this->selectedState);
+            })->when($this->startDateRange && $this->endDateRange, function ($query) {
+                $query->whereDate('due_date_at', '>=', $this->startDateRange)
+                ->whereDate('due_date_at', '<=', $this->endDateRange);
+            })->when($this->selectedTerm && $this->selectedTerm != 'All', function ($query) {
+                $query->where('terms', $this->selectedTerm);
+            })->orderByDesc('created_at')->orderBy('state')->paginate();
 
-      $purchaseOrderTerms = PurchaseOrder::select('terms')->groupBy('terms')->get();
+        $purchaseOrderTerms = PurchaseOrder::select('terms')->groupBy('terms')->get();
 
-      $terms = [];
-      foreach ($purchaseOrderTerms as $purchaseOrderTerm) {
-        $terms[] = $purchaseOrderTerm->terms;
-      }
+        $terms = [];
+        foreach ($purchaseOrderTerms as $purchaseOrderTerm) {
+            $terms[] = $purchaseOrderTerm->terms;
+        }
 
-      return view('livewire.purchase-orders.index', compact('purchaseOrders', 'terms'));
+        return view('livewire.purchase-orders.index', compact('purchaseOrders', 'terms'));
     }
 }

@@ -37,8 +37,8 @@ class SalesBySalespersonChart extends BaseChart
         $users = DB::table('users')
                     ->selectRaw('users.id, users.name, SUM(carts.gross_profit) as total_sales')
                     ->join('carts', 'carts.salesman_id', '=', 'users.id')
-                    ->whereDate('carts.created_at', '>=', $startDate)
-                    ->whereDate('carts.created_at', '<=', $endDate)
+                    ->whereDate('carts.receipt_date', '>=', $startDate)
+                    ->whereDate('carts.receipt_date', '<=', $endDate)
                     ->where('carts.state', '!=', CartState::DRAFT)
                     ->groupBy('users.id', 'users.name')
                     ->get();

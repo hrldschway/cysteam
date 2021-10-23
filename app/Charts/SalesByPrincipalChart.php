@@ -38,8 +38,8 @@ class SalesByPrincipalChart extends BaseChart
                         ->join('supplier_items', 'supplier_items.supplier_id', '=', 'suppliers.id')
                         ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
                         ->where('suppliers.is_principal', true)
-                        ->whereDate('cart_items.created_at', '>=', $startDate)
-                        ->whereDate('cart_items.created_at', '<=', $endDate)
+                        ->whereDate('cart_items.receipt_date', '>=', $startDate)
+                        ->whereDate('cart_items.receipt_date', '<=', $endDate)
                         ->groupBy('suppliers.id', 'suppliers.name')->get();
 
         $labels = [];

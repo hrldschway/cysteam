@@ -268,7 +268,6 @@
             $('#selectedItem').select2({
                 placeholder: 'Select an item.',
                 width: '100%',
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('adjustmentRequests.items', [$adjustment->id, $adjustmentRequest->id]) }}",
                     data: function (params) {

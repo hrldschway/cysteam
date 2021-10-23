@@ -12,6 +12,7 @@ use App\Http\Requests\SupplierRequest;
 use App\Models\Supplier;
 use App\Models\PurchaseOrder;
 use App\Models\SupplierDiscount;
+use App\Models\User;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -214,5 +215,28 @@ class SupplierController extends Controller
         (new SuppliersImport)->import($request->file('file'));
 
         return redirect()->route('suppliers.index')->withStatus('Suppliers was imported!');
+    }
+
+    public function attachUserForm(Supplier $supplier)
+    {
+        $users = User::whereDoesntHave('supplier')->orderBy('email')->get()->except(1);
+
+        return view('supplier.attach.user', compact('supplier', 'users'));
+    }
+
+    public function attachUserStore(Request $request, Supplier $supplier)
+    {
+        $supplier->user_id = $request->user_id;
+        $supplier->save();
+
+        return redirect()->route('suppliers.show', $supplier->id)->withStatus('User was attached!');
+    }
+
+    public function detachUser(Supplier $supplier)
+    {
+        $supplier->user_id = null;
+        $supplier->save();
+        
+        return redirect()->route('suppliers.show', $supplier->id)->withStatus('User was detached!');
     }
 }

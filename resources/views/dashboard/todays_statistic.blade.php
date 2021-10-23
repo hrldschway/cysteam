@@ -1,95 +1,88 @@
-
-<div class="font-size-h3 font-weight-bold text-align-center mb-5">Today's Statistic</div>
-
-<div class="row">
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">@money($receivables ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Receivable</span>
+<h3 class="align-items-start flex-column">
+    <span class="font-size-h5 font-weight-bold text-dark">Today</span>
+</h3>
+<div class="card card-custom gutter-b p-5">
+    <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-coins text-info font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Receivables</span>
             </div>
+        </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            @money($receivables ?? 0, 'PHP')
         </div>
     </div>
 
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">@money($payables ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Payable</span>
+    <div class="d-flex align-items-center justify-content-between mt-2">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-credit-card text-danger font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Payables</span>
             </div>
+        </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            @money($payables ?? 0, 'PHP')
         </div>
     </div>
 
-    <div class="col-xl-2">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">@money($expenses ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Expenses</span>
+    <div class="d-flex align-items-center justify-content-between mt-2">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-money-bill text-primary font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Expenses</span>
             </div>
+        </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            @money($expenses ?? 0, 'PHP')
         </div>
     </div>
 
-    <div class="col-xl-2">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ number_format($newCustomers) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">New Customer</span>
+    <div class="d-flex align-items-center justify-content-between mt-2">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-user text-primary font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">New Customer</span>
             </div>
         </div>
-    </div>
-{{-- </div>
-
-<div class="row"> --}}
-    <div class="col-xl-2">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ number_format($availableProducts) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Products Available</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-2">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ number_format($productsReturned) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Products Return</span>
-            </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            {{ number_format($newCustomers) }}
         </div>
     </div>
 
-    <div class="col-xl-2">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ number_format($expiredProducts) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Expired Product</span>
+    <div class="d-flex align-items-center justify-content-between mt-2">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-check-circle text-success font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Products Available</span>
             </div>
+        </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            {{ number_format($availableProducts) }}
         </div>
     </div>
 
-    <div class="col-xl-2">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ number_format($purchaseRequests) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Purchase Request</span>
+    <div class="d-flex align-items-center justify-content-between mt-2">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-clipboard-list text-warning font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Purchase Request (Review)</span>
             </div>
+        </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            {{ number_format($purchaseRequests) }}
         </div>
     </div>
 
-    <div class="col-xl-2">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ number_format($purchaseOrders) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Purchase Order</span>
+    <div class="d-flex align-items-center justify-content-between mt-2">
+        <div class="d-flex align-items-center mr-2">
+            <div>
+                <i class="la la-clipboard-check text-warning font-size-h5"></i>
+                <span class="font-size-h6 text-dark-75 primary font-weight-normal">Purchase Order</span>
             </div>
         </div>
-    </div>
-
-    <div class="col-xl-3">
-        <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h5 mb-0 mt-0 d-block">{{ number_format($totalItemSold) }}</span>
-                <span class="font-weight-bold text-muted  font-size-sm">Total Items Sold</span>
-            </div>
+        <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+            {{ number_format($purchaseOrders) }}
         </div>
     </div>
 </div>

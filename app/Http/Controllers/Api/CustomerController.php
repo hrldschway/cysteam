@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use App\Enums\PaymentTerms;
 use App\Enums\ModeOfPayment;
 
-
 class CustomerController extends Controller
 {
     /**
@@ -23,25 +22,25 @@ class CustomerController extends Controller
         return response()->json(new CustomerResourceCollection(Customer::searchCustomers($request->searchCustomer)->orderByDesc('created_at')->get()));
     }
 
-	public function store(Request $request)
+    public function store(Request $request)
     {
         $customer = new Customer();
-		$customer->company = $request->data['name'];
-		$customer->personnel_name = $request->data['name'];
-		$customer->credit_limit = 0;
-		$customer->payment_terms = PaymentTerms::COD;
-		$customer->mode_of_payment = ModeOfPayment::CASH;
-		$customer->save();
+        $customer->company = $request->data['name'];
+        $customer->personnel_name = $request->data['name'];
+        $customer->credit_limit = 0;
+        $customer->payment_terms = PaymentTerms::COD;
+        $customer->mode_of_payment = ModeOfPayment::CASH;
+        $customer->save();
 
-		if ($customer) {
-			return response()->json([
-				"status" =>"success"
-			]);
-		}
+        if ($customer) {
+            return response()->json([
+                        "status" =>"success",
+                        "id" => $customer->id
+                    ]);
+        }
 
-		return response()->json([
-			"status" =>"error"
-		]);
+        return response()->json([
+            "status" =>"error"
+        ]);
     }
-
 }

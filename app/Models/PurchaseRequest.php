@@ -21,7 +21,8 @@ class PurchaseRequest extends Model
     protected $fillable = [
         'name',
         'description',
-        'state'
+        'state',
+        'supplier_id'
     ];
 
     protected $appends = [
@@ -106,5 +107,10 @@ class PurchaseRequest extends Model
     public function purchasePlannings()
     {
         return $this->belongsToMany(PurchasePlanning::class)->withTimestamps();
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
     }
 }

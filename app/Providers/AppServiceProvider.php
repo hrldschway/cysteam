@@ -6,7 +6,9 @@ use App\Enums\CartPaymentType;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\StockAdjustmentTransaction;
 use App\Enums\UserRole;
+use App\Models\AppDiscount;
 use App\Models\Cart;
+use App\Models\Item;
 use App\Models\Label;
 use App\Models\Deduction;
 use App\Models\Customer;
@@ -15,7 +17,11 @@ use App\Models\Debt;
 use App\Models\ExpenseDistribution;
 use App\Models\PurchaseRequestItem;
 use App\Models\Supplier;
+use App\Models\Variant;
+use App\Observers\AppDiscountObserver;
 use App\Observers\CartObserver;
+use App\Observers\ItemObserver;
+use App\Observers\VariantObserver;
 use App\Observers\CustomerObserver;
 use App\Observers\DeductionObserver;
 use App\Observers\DebtObserver;
@@ -110,6 +116,7 @@ class AppServiceProvider extends ServiceProvider
 
         $charts->register([
             \App\Charts\SalesChart::class,
+            \App\Charts\ApiSalesAndCostChart::class,
             \App\Charts\ModeOfPaymentChart::class,
             \App\Charts\TermsChart::class,
             \App\Charts\CustomerCategoryChart::class,
@@ -123,6 +130,12 @@ class AppServiceProvider extends ServiceProvider
             \App\Charts\CategoryChart::class,
             \App\Charts\SectionChart::class,
             \App\Charts\BookingComparisonChart::class,
+            \App\Charts\BrandChart::class,
+            \App\Charts\EmployeeExpenseChart::class,
+            \App\Charts\SalesByAreaOfSupplier::class,
+            \App\Charts\SalesByChannelOfSupplier::class,
+            \App\Charts\SalesChartComparison::class,
+            \App\Charts\CompanyShareChart::class
         ]);
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
@@ -145,5 +158,8 @@ class AppServiceProvider extends ServiceProvider
         PurchaseRequestItem::observe(PurchaseRequestItemObserver::class);
         Supplier::observe(SupplierObserver::class);
         ExpenseDistribution::observe(ExpenseDistributionObserver::class);
+        Item::observe(ItemObserver::class);
+        AppDiscount::observe(AppDiscountObserver::class);
+        Variant::observe(VariantObserver::class);
     }
 }

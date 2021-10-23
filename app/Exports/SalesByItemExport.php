@@ -37,12 +37,12 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
     public function query()
     {
         return CartItem::select('item_id')
-                        ->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount')
+                        ->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount, avg(cost) as cost')
                         ->when($this->request->filter == 'range', function ($query) {
-                            $query->whereDate('created_at', '>=' , $this->request->start)
-                            ->whereDate('created_at', '<=' , $this->request->end);
+                            $query->whereDate('receipt_date', '>=' , $this->request->start)
+                            ->whereDate('receipt_date', '<=' , $this->request->end);
                         })->when($this->request->filter == 'today', function ($query) {
-                            $query->whereDate('created_at', now());
+                            $query->whereDate('receipt_date', now());
                         })->groupBy('item_id')
                         ->orderByDesc('quantity');
     }
@@ -58,6 +58,7 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
             'Item',
             'Quantity',
             'Item Price',
+            'Item Cost',
             'Total Sales',
             'Cost of Sales',
             'Discount',
@@ -76,6 +77,7 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
             $item->item->name,
             $item->quantity,
             $item->item->vatable_price,
+            round($item->cost, 2),
             $item->item->vatable_price * $item->quantity,
             $item->cost_of_sales,
             $item->itemDiscount,
