@@ -79,9 +79,9 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
         $total_discount = $cart->total_item_discount + $cart->discount;
 
         return [
-            $cart->si_number ? $cart->si_number : $cart->dr_number,
-            $cart->customer->company,
-            $cart->customer->extension_name ? $cart->customer->extension_name : ' ',
+            $cart->si_number ? $cart->dr_number : $cart->reference_number,
+            $cart->customer ? $cart->customer->company : " ",
+            $cart->customer ? $cart->customer->extension_name : " ",
             $total_discount,
             $cart->vatable_sales,
             $cart->total_sales,
