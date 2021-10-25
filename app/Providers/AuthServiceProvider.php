@@ -6,6 +6,7 @@ use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
+use App\Models\Announcement;
 use App\Models\BadOrder;
 use App\Models\BadOrderItem;
 use App\Models\Barangay;
@@ -78,6 +79,7 @@ use App\Policies\AccountTitlePolicy;
 use App\Policies\AdjustmentPolicy;
 use App\Policies\AdjustmentRequestItemPolicy;
 use App\Policies\AdjustmentRequestPolicy;
+use App\Policies\AnnouncementPolicy;
 use App\Policies\BadOrderItemPolicy;
 use App\Policies\BadOrderPolicy;
 use App\Policies\BarangayPolicy;
@@ -166,6 +168,7 @@ class AuthServiceProvider extends ServiceProvider
         Adjustment::class => AdjustmentPolicy::class,
         AdjustmentRequest::class => AdjustmentRequestPolicy::class,
         AdjustmentRequestItem::class => AdjustmentRequestItemPolicy::class,
+        Announcement::class => AnnouncementPolicy::class,
         BadOrder::class => BadOrderPolicy::class,
         BadOrderItem::class => BadOrderItemPolicy::class,
         Barangay::class => BarangayPolicy::class,
