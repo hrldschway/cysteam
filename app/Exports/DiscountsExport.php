@@ -71,7 +71,7 @@ class DiscountsExport implements FromQuery, Responsable, WithHeadings, WithMappi
     {
         return [
             $cart->reference_number,
-            $cart->customer->company,
+            $cart->customer ? $cart->customer->company : " ",
             $cart->user->name,
             $cart->cartItems->sum('discount'),
             $cart->created_at
