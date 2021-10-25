@@ -7,6 +7,7 @@ use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
 use App\Models\Announcement;
+use App\Models\AppDiscount;
 use App\Models\BadOrder;
 use App\Models\BadOrderItem;
 use App\Models\Barangay;
@@ -14,6 +15,7 @@ use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\ChartOfAccount;
 use App\Models\Claim;
 use App\Models\ClaimType;
@@ -45,7 +47,10 @@ use App\Models\Lot;
 use App\Models\Manufacturer;
 use App\Models\Item;
 use App\Models\ItemIngredient;
+use App\Models\ItemVariant;
 use App\Models\Label;
+use App\Models\Modifier;
+use App\Models\ModifierItem;
 use App\Models\Municipality;
 use App\Models\Package;
 use App\Models\Payable;
@@ -70,9 +75,11 @@ use App\Models\Supplier;
 use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
 use App\Models\SupplierItemDiscount;
+use App\Models\Team;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Models\User;
+use App\Models\Variant;
 use App\Models\Warehouse;
 use App\Models\Waybill;
 use App\Policies\AccountTitlePolicy;
@@ -80,12 +87,14 @@ use App\Policies\AdjustmentPolicy;
 use App\Policies\AdjustmentRequestItemPolicy;
 use App\Policies\AdjustmentRequestPolicy;
 use App\Policies\AnnouncementPolicy;
+use App\Policies\AppDiscountPolicy;
 use App\Policies\BadOrderItemPolicy;
 use App\Policies\BadOrderPolicy;
 use App\Policies\BarangayPolicy;
 use App\Policies\BatchDeliveryPolicy;
 use App\Policies\BookingItemPolicy;
 use App\Policies\BookingPolicy;
+use App\Policies\CartItemPolicy;
 use App\Policies\CartPolicy;
 use App\Policies\ChartOfAccountPolicy;
 use App\Policies\ClaimPolicy;
@@ -116,9 +125,12 @@ use App\Policies\InventoryWithdrawalItemPolicy;
 use App\Policies\InventoryWithdrawalPolicy;
 use App\Policies\ItemIngredientPolicy;
 use App\Policies\ItemPolicy;
+use App\Policies\ItemVariantPolicy;
 use App\Policies\LabelPolicy;
 use App\Policies\LotPolicy;
 use App\Policies\ManufacturerPolicy;
+use App\Policies\ModifierItemPolicy;
+use App\Policies\ModifierPolicy;
 use App\Policies\MunicipalityPolicy;
 use App\Policies\PackagePolicy;
 use App\Policies\PayablePolicy;
@@ -145,9 +157,11 @@ use App\Policies\SupplierDiscountPolicy;
 use App\Policies\SupplierItemDiscountPolicy;
 use App\Policies\SupplierItemPolicy;
 use App\Policies\SupplierPolicy;
+use App\Policies\TeamPolicy;
 use App\Policies\TruckingItemPolicy;
 use App\Policies\TruckingPolicy;
 use App\Policies\UserPolicy;
+use App\Policies\VariantPolicy;
 use App\Policies\WarehousePolicy;
 use App\Policies\WaybillPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -169,6 +183,7 @@ class AuthServiceProvider extends ServiceProvider
         AdjustmentRequest::class => AdjustmentRequestPolicy::class,
         AdjustmentRequestItem::class => AdjustmentRequestItemPolicy::class,
         Announcement::class => AnnouncementPolicy::class,
+        AppDiscount::class => AppDiscountPolicy::class,
         BadOrder::class => BadOrderPolicy::class,
         BadOrderItem::class => BadOrderItemPolicy::class,
         Barangay::class => BarangayPolicy::class,
@@ -176,6 +191,7 @@ class AuthServiceProvider extends ServiceProvider
         Booking::class => BookingPolicy::class,
         BookingItem::class => BookingItemPolicy::class,
         Cart::class => CartPolicy::class,
+        CartItem::class => CartItemPolicy::class,
         ChartOfAccount::class => ChartOfAccountPolicy::class,
         Claim::class => ClaimPolicy::class,
         ClaimType::class => ClaimTypePolicy::class,
@@ -205,9 +221,12 @@ class AuthServiceProvider extends ServiceProvider
         InventoryWithdrawalItem::class => InventoryWithdrawalItemPolicy::class,
         Item::class => ItemPolicy::class,
         ItemIngredient::class => ItemIngredientPolicy::class,
+        ItemVariant::class => ItemVariantPolicy::class,
         Label::class => LabelPolicy::class,
         Lot::class => LotPolicy::class,
         Manufacturer::class => ManufacturerPolicy::class,
+        Modifier::class => ModifierPolicy::class,
+        ModifierItem::class => ModifierItemPolicy::class,
         Municipality::class => MunicipalityPolicy::class,
         Package::class => PackagePolicy::class,
         Payable::class => PayablePolicy::class,
@@ -233,10 +252,12 @@ class AuthServiceProvider extends ServiceProvider
         Supplier::class => SupplierPolicy::class,
         SupplierDiscount::class => SupplierDiscountPolicy::class,
         SupplierItem::class => SupplierItemPolicy::class,
+        Team::class => TeamPolicy::class,
         SupplierItemDiscount::class => SupplierItemDiscountPolicy::class,
         Trucking::class => TruckingPolicy::class,
         TruckingItem::class => TruckingItemPolicy::class,
         User::class => UserPolicy::class,
+        Variant::class => VariantPolicy::class,
         Warehouse::class => WarehousePolicy::class,
         Waybill::class => WaybillPolicy::class,
     ];
