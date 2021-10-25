@@ -34,24 +34,8 @@ class DashboardController extends Controller
 {
     use CartItemUpdateCostTrait;
 
-    private function redirectToLandingPage()
+    public function index(Request $request)
     {
-        // if(auth()->user()->isAdmin() && auth()->user()->isPurchaser()) {
-        //     return view('landingPage.adminPurchaser');
-        // } elseif(auth()->user()->isCashier() && auth()->user()->isPurchaser()) {
-        //     return view('landingPage.cashierPurchaser');
-        // } elseif(auth()->user()->isAdmin() && auth()->user()->isCashier()) {
-        //     return view('landingPage.adminCashier');
-        // } elseif(auth()->user()->isPurchaser()) {
-        //     return view('landingPage.purchaser');
-        // } elseif(auth()->user()->isAdmin()) {
-        //     return view('landingPage.admin');
-        // } elseif(auth()->user()->isCashier()) {
-        //     return view('landingPage.cashier');
-        // } elseif(auth()->user()->isAccountant()) {
-        //     return view('landingPage.accountant');
-        // }
-
         if(auth()->user()->hasAllRoles(['Admin', 'Purchaser'])) {
             return view('landingPage.adminPurchaser');
         } elseif(auth()->user()->hasAllRoles(['Cashier', 'Purchaser'])) {
@@ -67,11 +51,6 @@ class DashboardController extends Controller
         } elseif(auth()->user()->hasRole('Accountant')) {
             return view('landingPage.accountant');
         }
-    }
-
-    public function index(Request $request)
-    {
-        $this->redirectToLandingPage();
 
         $carts = Cart::query();
         $users = User::withCount('sales');
