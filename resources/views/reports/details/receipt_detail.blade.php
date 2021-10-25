@@ -15,115 +15,142 @@
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
                         </li>
                         @if (empty($cart->si_number) && empty($cart->dr_number))
-                            <li class="navi-item">
-                                <a href="{{ route('cart.addDeliveryReceiptNumber', $cart->id) }}" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-paperclip"></i>
-                                    </span>
-                                    <span class="navi-text">Attach DR No.</span>
-                                </a>
-                            </li>
-                            <li class="navi-item">
-                                <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-paperclip"></i>
-                                    </span>
-                                    <span class="navi-text">Add SI No.</span>
-                                </a>
-                            </li>
+                            @can('carts_edit')
+                                <li class="navi-item">
+                                    <a href="{{ route('cart.addDeliveryReceiptNumber', $cart->id) }}" class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="fas fa-paperclip"></i>
+                                        </span>
+                                        <span class="navi-text">Attach DR No.</span>
+                                    </a>
+                                </li>
+
+                                <li class="navi-item">
+                                    <a href="{{ route('cart.addSalesInvoice', $cart->id) }}" class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="fas fa-paperclip"></i>
+                                        </span>
+                                        <span class="navi-text">Add SI No.</span>
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
 
                         @if (empty($cart->po_number))
-                            <li class="navi-item">
-                                <a href="{{ route('cart.addPurchaseOrderNumber', $cart->id) }}" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-paperclip"></i>
-                                    </span>
-                                    <span class="navi-text">Add PO No.</span>
-                                </a>
-                            </li>
+                            @can('carts_edit')
+                                <li class="navi-item">
+                                    <a href="{{ route('cart.addPurchaseOrderNumber', $cart->id) }}" class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="fas fa-paperclip"></i>
+                                        </span>
+                                        <span class="navi-text">Add PO No.</span>
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
 
                         @if (empty($cart->salesman_id))
-                            <li class="navi-item">
-                                <a href="{{ route('cart.attachSalesman', $cart->id) }}" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-user"></i>
-                                    </span>
-                                    <span class="navi-text">Attach Salesman</span>
-                                </a>
-                            </li>
+                            @can('carts_edit')
+                                <li class="navi-item">
+                                    <a href="{{ route('cart.attachSalesman', $cart->id) }}" class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="fas fa-user"></i>
+                                        </span>
+                                        <span class="navi-text">Attach Salesman</span>
+                                    </a>
+                                </li>
+                            @endcan
                         @else
-                            <li class="navi-item">
-                                <a href="{{ route('cart.detachSalesman', $cart->id) }}" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-user-alt-slash"></i>
-                                    </span>
-                                    <span class="navi-text">Detach Salesman</span>
-                                </a>
-                            </li>
+                            @can('carts_edit')
+                                <li class="navi-item">
+                                    <a href="{{ route('cart.detachSalesman', $cart->id) }}" class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="fas fa-user-alt-slash"></i>
+                                        </span>
+                                        <span class="navi-text">Detach Salesman</span>
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
 
                         @if ($cart->deliveries->isEmpty())
-                            <li class="navi-item">
-                                <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-truck"></i>
-                                    </span>
-                                    <span class="navi-text">Create Delivery</span>
-                                </a>
-                            </li>
+                            @can('deliveries_create')
+                                <li class="navi-item">
+                                    <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="fas fa-truck"></i>
+                                        </span>
+                                        <span class="navi-text">Create Delivery</span>
+                                    </a>
+                                </li>
+                            @endcan
                         @else
-                            <li class="navi-item">
-                                <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-truck"></i>
-                                    </span>
-                                    <span class="navi-text">View Delivery</span>
-                                </a>
-                            </li>
+                            @can('deliveries_show')
+                                <li class="navi-item">
+                                    <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}" class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="fas fa-truck"></i>
+                                        </span>
+                                        <span class="navi-text">View Delivery</span>
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
 
-                        <li class="navi-item">
-                            <a href="{{ route('cart.details', $cart->id) }}" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="flaticon2-writing"></i>
-                                </span>
-                                <span class="navi-text">Details</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('reports.exportInvoice', $cart->id) }}" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="la la-download"></i>
-                                </span>
-                                <span class="navi-text">Export</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="fas fa-folder-open"></i>
-                                </span>
-                                <span class="navi-text">View Documents</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('cart.setReceiptDate', $cart->id) }}" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="fas fa-calendar-alt"></i>
-                                </span>
-                                <span class="navi-text">Set Receipt Date</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('cart.addRemarks', $cart->id) }}" class="navi-link">
-                                <span class="navi-icon">
-                                    <i class="fas fa-pen-alt"></i>
-                                </span>
-                                <span class="navi-text">Remarks</span>
-                            </a>
-                        </li>
+                        @can('carts_show')
+                            <li class="navi-item">
+                                <a href="{{ route('cart.details', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="flaticon2-writing"></i>
+                                    </span>
+                                    <span class="navi-text">Details</span>
+                                </a>
+                            </li>
+                        @endcan
+
+                        @can('carts_export')
+                            <li class="navi-item">
+                                <a href="{{ route('reports.exportInvoice', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="la la-download"></i>
+                                    </span>
+                                    <span class="navi-text">Export</span>
+                                </a>
+                            </li>
+                        @endcan
+
+                        @can('carts_edit')
+                            <li class="navi-item">
+                                <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-folder-open"></i>
+                                    </span>
+                                    <span class="navi-text">View Documents</span>
+                                </a>
+                            </li>
+                        @endcan
+
+                        @can('carts_edit')
+                            <li class="navi-item">
+                                <a href="{{ route('cart.setReceiptDate', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </span>
+                                    <span class="navi-text">Set Receipt Date</span>
+                                </a>
+                            </li>
+                        @endcan
+
+                        @can('carts_edit')
+                            <li class="navi-item">
+                                <a href="{{ route('cart.addRemarks', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-pen-alt"></i>
+                                    </span>
+                                    <span class="navi-text">Remarks</span>
+                                </a>
+                            </li>
+                        @endcan
                     </ul>
                     <!--end::Navigation-->
                 </div>
