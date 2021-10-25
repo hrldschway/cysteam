@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Akaunting\Money\Money;
 use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
@@ -587,5 +586,10 @@ class Item extends Model
     public function modifiers()
     {
         return $this->belongsToMany(Modifier::class)->withTimestamps();
+    }
+
+    public function floatingInventories()
+    {
+        return $this->hasMany(FloatingInventory::class);
     }
 }

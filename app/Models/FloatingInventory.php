@@ -13,7 +13,15 @@ class FloatingInventory extends Model
     protected $fillable = [
         'cart_id',
         'cart_item_id',
-        'quantity'
+        'item_id',
+        'quantity',
+        'is_item_ingredient',
+        'is_modifier_item'
+    ];
+
+    protected $appends = [
+        'item_ingredient_cost',
+        'modifier_item_cost'
     ];
 
     public function getQuantityAttribute($value)
@@ -34,5 +42,36 @@ class FloatingInventory extends Model
     public function inventory()
     {
         return $this->hasOne(Inventory::class);
+    }
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function getItemIngredientCostAttribute()
+    {
+        $cartItem = $this->cartItem;
+        $item = $this->item;
+        
+        $cartItemItemIngredient = CartItemItemIngredient::where('cart_item_id', $cartItem->id)
+            ->whereHas('itemIngredient', function ($query) use ($item) {
+                $query->where('ingredient_id', $item->id);
+            })->first();
+        
+        return $cartItemItemIngredient->cost ?? 0;
+    }
+
+    public function getModifierItemCostAttribute()
+    {
+        $cartItem = $this->cartItem;
+        $item = $this->item;
+
+        $cartItemModifierItem = CartItemModifierItem::where('cart_item_id', $cartItem->id)
+            ->whereHas('modifierItem', function ($query) use ($item) {
+                $query->where('item_id', $item->id);
+            })->first();
+
+        return $cartItemModifierItem->cost ?? 0;
     }
 }

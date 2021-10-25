@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\CartItemState;
-use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -199,5 +198,15 @@ class CartItem extends Model
     public function floatingInventory()
     {
         return $this->hasOne(FloatingInventory::class);
+    }
+
+    public function cartItemItemIngredients()
+    {
+        return $this->hasMany(CartItemItemIngredient::class);
+    }
+
+    public function cartItemModifierItems()
+    {
+        return $this->hasMany(CartItemModifierItem::class);
     }
 }

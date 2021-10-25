@@ -33,6 +33,7 @@
                                     <tr>
                                         <th>Cart</th>
                                         <th>Cart Item</th>
+                                        <th>Item</th>
                                         <th>Quantity</th>
                                         <th>Cost</th>
                                         <th>Date Created</th>
@@ -68,6 +69,16 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $floatingInventory->item->name ?? '' }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         {{ $floatingInventory->quantity }}
                                                     </span>
                                                 </div>
@@ -78,7 +89,13 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($floatingInventory->cartItem->cost ?? 0, 'PHP')
+                                                        @if ($floatingInventory->is_item_ingredient)
+                                                            @money($floatingInventory->item_ingredient_cost ?? 0, 'PHP')
+                                                        @elseif ($floatingInventory->is_modifier_item)
+                                                            @money($floatingInventory->modifier_item_cost ?? 0, 'PHP')
+                                                        @else
+                                                            @money($floatingInventory->cartItem->cost ?? 0, 'PHP')
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </div>

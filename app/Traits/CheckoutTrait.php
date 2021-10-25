@@ -2,13 +2,8 @@
 
 namespace App\Traits;
 
-use App\Enums\GeneralInventoryType;
-use App\Enums\InventoryState;
 use App\Enums\ItemType;
 use App\Models\CartItem;
-use App\Models\FloatingInventory;
-use App\Models\Inventory;
-use App\Models\Item;
 use Illuminate\Support\Facades\DB;
 use App\Traits\CompletePosCart;
 use App\Enums\CartModule;
@@ -21,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 
 trait CheckoutTrait
 {
-    use GeneralInventorable, CartItemInventorable, CompletePosCart, ItemCostTrait;
+    use GeneralInventorable, CartItemInventorable, CompletePosCart, ItemCostTrait, FloatingInventoryTrait;
     // Todo: ilipat
     public function processCart($cart)
     {
@@ -87,14 +82,13 @@ trait CheckoutTrait
                 $this->checkInventory($cartItem);
 
                 if (array_key_exists('variant', $item)) {
-                    $this->getItemVariantCost($cartItem, $item['id'], $item['variant']['id']);
+                    $itemVariantCost = $this->getItemVariantCost($cartItem, $item['id'], $item['variant']['id']);
                 }
 
                 if (array_key_exists('modifier_items', $item)) {
                     foreach($item['modifier_items'] as $itemModifier) {
                         $modifierItem = ModifierItem::find($itemModifier['id']);
-
-                        $this->getModifierItemCost($cartItem, $modifierItem);
+                        $this->processModifierItem($cartItem, $modifierItem);
                     }
                 }
 
@@ -104,8 +98,8 @@ trait CheckoutTrait
                 $cartItem->cost = $cost['cartItemCost'];
 
                 if (array_key_exists('variant', $item) || array_key_exists('modifier_items', $item)) {
-                    $cartItem->cost_of_sales = $cost['cartItemCostOfSales'] * $cartItem->quantity;
-                    $cartItem->cost = $cost['cartItemCostOfSales'];
+                    $cartItem->cost_of_sales = ($cost['cartItemCostOfSales'] + $itemVariantCost);
+                    $cartItem->cost = $cartItem->cost_of_sales / $cartItem->quantity;
                 }
 
                 $cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax']) - $cartItem->cost_of_sales;
@@ -183,41 +177,5 @@ trait CheckoutTrait
             //     }
             // }
         // });
-    }
-
-    private function createFloatingInventory(CartItem $cartItem, Item $item, $floatingInventoryQuantity)
-    {
-        $floatingInventoryQuantity = abs($floatingInventoryQuantity); // convert negative to positive
-        // Todo: Why firstOrNew?
-        $floatingInventory = FloatingInventory::firstOrNew([
-            'cart_id' => $cartItem->cart_id,
-            'cart_item_id' => $cartItem->id,
-            'quantity' => $floatingInventoryQuantity,
-        ]);
-        $floatingInventory->cart_id = $cartItem->cart_id;
-        $floatingInventory->cart_item_id = $cartItem->id;
-        $floatingInventory->quantity = $floatingInventoryQuantity;
-        $floatingInventory->save();
-
-        $this->createInventory($item, $floatingInventory, $cartItem);
-    }
-
-    private function createInventory(Item $item, FloatingInventory $floatingInventory, CartItem $cartItem)
-    {
-        // Todo: Why firstOrNew?
-        $inventory = Inventory::firstOrNew([
-            'item_id' => $item->id,
-            'floating_inventory_id' => $floatingInventory->id,
-            'quantity' => $floatingInventory->quantity,
-        ]);
-        $inventory->item_id = $item->id;
-        $inventory->source_type = get_class($floatingInventory);
-        $inventory->source_id = $floatingInventory->id;
-        $inventory->purchase_price = 0;
-        $inventory->quantity = $floatingInventory->quantity;
-        $inventory->state = InventoryState::PUBLISHED;
-        $inventory->save();
-        
-        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity, $item->id);
     }
 }
