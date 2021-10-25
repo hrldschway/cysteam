@@ -63,10 +63,9 @@ class CartPolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\Cart  $cart
      * @return mixed
      */
-    public function viewTruckingsReport(User $user, Cart $cart)
+    public function viewTruckingsReport(User $user)
     {
         if ($user->can('truckings_report_access')) {
             return true;
