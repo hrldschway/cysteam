@@ -900,19 +900,19 @@
                     @endcan
                     {{-- User --}}
 
-                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
-                        {{-- Settings --}}
-                        <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*']) menu-item-active menu-item-open @endroute"
-                            aria-haspopup="true" data-menu-toggle="hover">
-                            <a href="javascript:;" class="menu-link menu-toggle">
-                                <span class="menu-text">Settings</span>
-                                <i class="menu-arrow"></i>
-                            </a>
+                    {{-- Settings --}}
+                    <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*']) menu-item-active menu-item-open @endroute"
+                        aria-haspopup="true" data-menu-toggle="hover">
+                        <a href="javascript:;" class="menu-link menu-toggle">
+                            <span class="menu-text">Settings</span>
+                            <i class="menu-arrow"></i>
+                        </a>
 
-                            <div class="menu-submenu ">
-                                <ul class="menu-subnav">
-                                    <i class="menu-arrow"></i>
-                                    {{-- App Discount --}}
+                        <div class="menu-submenu ">
+                            <ul class="menu-subnav">
+                                <i class="menu-arrow"></i>
+                                {{-- App Discount --}}
+                                @can('app_discounts_access')
                                     <li class="menu-item menu-item-submenu @route(['appDiscounts.*']) menu-item-active @endroute"
                                         aria-haspopup="true" data-menu-toggle="hover">
                                         <a href="{{ route('appDiscounts.index') }}" class="menu-link menu-toggle">
@@ -922,70 +922,70 @@
                                             <span class="menu-text">App Discount</span>
                                         </a>
                                     </li>
-                                    {{-- App Discount --}}
+                                @endcan
+                                {{-- App Discount --}}
 
-                                    {{-- Company Details --}}
-                                    @can('company_details_access')
-                                        <li class="menu-item menu-item-submenu @route('companyDetails.*') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Company Details</span>
-                                            </a>
-                                        </li>
-                                    @endcan
-                                    {{-- Company Details --}}
+                                {{-- Company Details --}}
+                                @can('company_details_access')
+                                    <li class="menu-item menu-item-submenu @route('companyDetails.*') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Company Details</span>
+                                        </a>
+                                    </li>
+                                @endcan
+                                {{-- Company Details --}}
+                            </ul>
+                        </div>
+                    </li>
+                    {{-- Settings --}}
+
+                    {{-- Admin --}}
+                    <li class="menu-item menu-item-submenu @route('admin.*') menu-item-active menu-item-open @endroute"
+                        aria-haspopup="true" data-menu-toggle="hover">
+                        <a href="javascript:;" class="menu-link menu-toggle">
+                            <span class="menu-text">Admin</span>
+                            <i class="menu-arrow"></i>
+                        </a>
+
+                        @can('roles_access')
+                            <div class="menu-submenu ">
+                                <ul class="menu-subnav">
+                                    <i class="menu-arrow"></i>
+                                    <li class="menu-item menu-item-submenu @route('admin.roles.*') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('admin.roles.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Roles</span>
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
-                        </li>
-                        {{-- Settings --}}
+                        @endcan
 
-                        {{-- Admin --}}
-                        <li class="menu-item menu-item-submenu @route('admin.*') menu-item-active menu-item-open @endroute"
-                            aria-haspopup="true" data-menu-toggle="hover">
-                            <a href="javascript:;" class="menu-link menu-toggle">
-                                <span class="menu-text">Admin</span>
-                                <i class="menu-arrow"></i>
-                            </a>
-
-                            @can('roles_access')
-                                <div class="menu-submenu ">
-                                    <ul class="menu-subnav">
-                                        <i class="menu-arrow"></i>
-                                        <li class="menu-item menu-item-submenu @route('admin.roles.*') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('admin.roles.index') }}" class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Roles</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            @endcan
-
-                            @can('permissions_access')
-                                <div class="menu-submenu ">
-                                    <ul class="menu-subnav">
-                                        <i class="menu-arrow"></i>
-                                        <li class="menu-item menu-item-submenu @route('admin.permissions.*') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('admin.permissions.index') }}" class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Permissions</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            @endcan
-                        </li>
-                        {{-- Admin --}}
-                    @endif
+                        @can('permissions_access')
+                            <div class="menu-submenu ">
+                                <ul class="menu-subnav">
+                                    <i class="menu-arrow"></i>
+                                    <li class="menu-item menu-item-submenu @route('admin.permissions.*') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('admin.permissions.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Permissions</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        @endcan
+                    </li>
+                    {{-- Admin --}}
                 @endif
                 {{-- Settings --}}
             </ul>
