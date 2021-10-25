@@ -118,9 +118,12 @@ use App\Models\Barangay;
 use App\Http\Controllers\SupplierReportController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VariantController;
+use App\Models\Announcement;
+use App\Models\AppDiscount;
 use App\Models\BatchDelivery;
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\CartItem;
 use App\Models\ChartOfAccount;
 use App\Models\Claim;
 use App\Models\ClaimType;
@@ -147,6 +150,9 @@ use App\Models\InventoryCountDiscrepancy;
 use App\Models\InventoryWithdrawal;
 use App\Models\InventoryWithdrawalItem;
 use App\Models\ItemIngredient;
+use App\Models\ItemVariant;
+use App\Models\Modifier;
+use App\Models\ModifierItem;
 use App\Models\Municipality;
 use App\Models\Package;
 use App\Models\Payable;
@@ -168,8 +174,10 @@ use App\Models\Size;
 use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
 use App\Models\SupplierItemDiscount;
+use App\Models\Team;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
+use App\Models\Variant;
 use App\Models\Warehouse;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
@@ -192,10 +200,10 @@ Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('cart-items', [DashboardController::class, 'cartItems'])->name('dashboard.cartItems');
-    Route::get('cart-items/{cartItem}/update-item-cost', [DashboardController::class, 'cartItemCost'])->name('dashboard.cartItemCost');
+    Route::get('cart-items', [DashboardController::class, 'cartItems'])->middleware('can:viewAny,' . CartItem::class)->name('dashboard.cartItems');
+    Route::get('cart-items/{cartItem}/update-item-cost', [DashboardController::class, 'cartItemCost'])->middleware('can:update,cartItem')->name('dashboard.cartItemCost');
 
-    Route::put('cart-items/{cartItem}', [DashboardController::class, 'cartItemCostStore'])->name('dashboard.cartItemCostStore');
+    Route::put('cart-items/{cartItem}', [DashboardController::class, 'cartItemCostStore'])->middleware('can:update,cartItem')->name('dashboard.cartItemCostStore');
 
     /**
      * Routes for Brand model.
@@ -569,9 +577,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
 
-        Route::get('suppliers/{supplier}/users/attach', [SupplierController::class, 'attachUserForm'])->name('attachUserForm');
-        Route::get('suppliers/{supplier}/users/detach', [SupplierController::class, 'detachUser'])->name('detachUser');
-        Route::put('suppliers/{supplier}/users', [SupplierController::class, 'attachUserStore'])->name('attachUserStore');
+        Route::get('suppliers/{supplier}/users/attach', [SupplierController::class, 'attachUserForm'])->middleware('can:update,supplier')->name('attachUserForm');
+        Route::get('suppliers/{supplier}/users/detach', [SupplierController::class, 'detachUser'])->middleware('can:update,supplier')->name('detachUser');
+        Route::put('suppliers/{supplier}/users', [SupplierController::class, 'attachUserStore'])->middleware('can:update,supplier')->name('attachUserStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');
 
@@ -1641,16 +1649,16 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('appDiscounts.')->group(function () {
-        Route::get('app-discounts', [AppDiscountController::class, 'index'])->name('index');
-        Route::get('app-discounts/create', [AppDiscountController::class, 'create'])->name('create');
-        Route::get('app-discounts/edit/{appDiscount}', [AppDiscountController::class, 'edit'])->name('edit');
-        Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->name('show');
+        Route::get('app-discounts', [AppDiscountController::class, 'index'])->middleware('can:viewAny,' . AppDiscount::class)->name('index');
+        Route::get('app-discounts/create', [AppDiscountController::class, 'create'])->middleware('can:create,' . AppDiscount::class)->name('create');
+        Route::get('app-discounts/edit/{appDiscount}', [AppDiscountController::class, 'edit'])->middleware('can:update,appDiscount')->name('edit');
+        Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->middleware('can:view,appDiscount')->name('show');
 
-        Route::post('app-discounts', [AppDiscountController::class, 'store'])->name('store');
+        Route::post('app-discounts', [AppDiscountController::class, 'store'])->middleware('can:create,' . AppDiscount::class)->name('store');
 
-        Route::put('app-discounts/{appDiscount}', [AppDiscountController::class, 'update'])->name('update');
+        Route::put('app-discounts/{appDiscount}', [AppDiscountController::class, 'update'])->middleware('can:update,appDiscount')->name('update');
 
-        Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->name('destroy');
+        Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->middleware('can:delete,appDiscount')->name('destroy');
     });
 
     /**
@@ -1659,46 +1667,46 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('teams.')->group(function () {
-        Route::get('teams', [TeamController::class, 'index'])->name('index');
-        Route::get('teams/create', [TeamController::class, 'create'])->name('create');
-        Route::get('teams/edit/{team}', [TeamController::class, 'edit'])->name('edit');
-        Route::get('teams/{team}', [TeamController::class, 'show'])->name('show');
-        Route::get('teams/{team}/users/attach', [TeamController::class, 'attachUserForm'])->name('attachUserForm');
+        Route::get('teams', [TeamController::class, 'index'])->middleware('can:viewAny,' . Team::class)->name('index');
+        Route::get('teams/create', [TeamController::class, 'create'])->middleware('can:create,' . Team::class)->name('create');
+        Route::get('teams/edit/{team}', [TeamController::class, 'edit'])->middleware('can:update,team')->name('edit');
+        Route::get('teams/{team}', [TeamController::class, 'show'])->middleware('can:view,team')->name('show');
+        Route::get('teams/{team}/users/attach', [TeamController::class, 'attachUserForm'])->middleware('can:update,team')->name('attachUserForm');
 
-        Route::post('teams', [TeamController::class, 'store'])->name('store');
-        Route::post('teams/{team}/user', [TeamController::class, 'attachUserStore'])->name('attachUserStore');
+        Route::post('teams', [TeamController::class, 'store'])->middleware('can:create,' . Team::class)->name('store');
+        Route::post('teams/{team}/user', [TeamController::class, 'attachUserStore'])->middleware('can:update,team')->name('attachUserStore');
 
-        Route::put('teams/{team}', [TeamController::class, 'update'])->name('update');
+        Route::put('teams/{team}', [TeamController::class, 'update'])->middleware('can:update,team')->name('update');
 
-        Route::delete('teams/{team}', [TeamController::class, 'destroy'])->name('destroy');
-        Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->name('detachUser');
+        Route::delete('teams/{team}', [TeamController::class, 'destroy'])->middleware('can:delete,team')->name('destroy');
+        Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->middleware('can:update,team')->name('detachUser');
     });
 
     Route::name('variants.')->group(function() {
-        Route::get('variants', [VariantController::class, 'index'])->name('index');
-        Route::get('variants/create', [VariantController::class, 'create'])->name('create');
-        Route::get('variants/{variant}/edit', [VariantController::class, 'edit'])->name('edit');
-        Route::get('variants/{variant}', [VariantController::class, 'show'])->name('show');
+        Route::get('variants', [VariantController::class, 'index'])->middleware('can:viewAny,' . Variant::class)->name('index');
+        Route::get('variants/create', [VariantController::class, 'create'])->middleware('can:create,' . Variant::class)->name('create');
+        Route::get('variants/{variant}/edit', [VariantController::class, 'edit'])->middleware('can:update,variant')->name('edit');
+        Route::get('variants/{variant}', [VariantController::class, 'show'])->middleware('can:view,variant')->name('show');
 
-        Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->name('destroy');
+        Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->middleware('can:delete,variant')->name('destroy');
     });
 
     Route::name('itemVariants.')->group(function() {
-        Route::get('items/{item}/item-variants/create', [ItemVariantController::class, 'create'])->name('create');
-        Route::get('items/{item}/item-variants/variants', [ItemVariantController::class, 'variants'])->name('variants');
-        Route::get('items/{item}/item-variants/{itemVariant}/edit', [ItemVariantController::class, 'edit'])->name('edit');
-        Route::get('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'show'])->name('show');
+        Route::get('items/{item}/item-variants/create', [ItemVariantController::class, 'create'])->middleware('can:create,' . ItemVariant::class)->name('create');
+        Route::get('items/{item}/item-variants/variants', [ItemVariantController::class, 'variants'])->middleware('can:viewAny,' . ItemVariant::class)->name('variants');
+        Route::get('items/{item}/item-variants/{itemVariant}/edit', [ItemVariantController::class, 'edit'])->middleware('can:update,itemVariant')->name('edit');
+        Route::get('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'show'])->middleware('can:view,itemVariant')->name('show');
 
-        Route::delete('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'destroy'])->name('destroy');
+        Route::delete('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'destroy'])->middleware('can:delete,itemVariant')->name('destroy');
     });
 
     Route::name('modifiers.')->group(function() {
-        Route::get('modifiers', [ModifierController::class, 'index'])->name('index');
-        Route::get('modifiers/create', [ModifierController::class, 'create'])->name('create');
-        Route::get('modifiers/{modifier}/edit', [ModifierController::class, 'edit'])->name('edit');
-        Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->name('show');
+        Route::get('modifiers', [ModifierController::class, 'index'])->middleware('can:viewAny,' . Modifier::class)->name('index');
+        Route::get('modifiers/create', [ModifierController::class, 'create'])->middleware('can:create,' . Modifier::class)->name('create');
+        Route::get('modifiers/{modifier}/edit', [ModifierController::class, 'edit'])->middleware('can:update,modifier')->name('edit');
+        Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->middleware('can:view,modifier')->name('show');
 
-        Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->name('destroy');
+        Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->middleware('can:delete,modifier')->name('destroy');
     });
 
     /**
@@ -1707,16 +1715,16 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('announcements.')->group(function () {
-        Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
-        Route::get('announcements/create', [AnnouncementController::class, 'create'])->name('create');
-        Route::get('announcements/edit/{announcement}', [AnnouncementController::class, 'edit'])->name('edit');
-        Route::get('announcements/{announcement}', [AnnouncementController::class, 'show'])->name('show');
+        Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('can:viewAny,' . Announcement::class)->name('index');
+        Route::get('announcements/create', [AnnouncementController::class, 'create'])->middleware('can:create,'. Announcement::class)->name('create');
+        Route::get('announcements/edit/{announcement}', [AnnouncementController::class, 'edit'])->middleware('can:update,announcement')->name('edit');
+        Route::get('announcements/{announcement}', [AnnouncementController::class, 'show'])->middleware('can:view,announcement')->name('show');
 
-        Route::post('announcements', [AnnouncementController::class, 'store'])->name('store');
+        Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('can:create,'. Announcement::class)->name('store');
 
-        Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('update');
+        Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->middleware('can:update,announcement')->name('update');
 
-        Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('destroy');
+        Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->middleware('can:delete,announcement')->name('destroy');
     });
 
     /**
@@ -1725,14 +1733,14 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('modifierItems.')->group(function () {
-        Route::get('modifiers/{modifier}/modifier-items/create', [ModifierItemController::class, 'create'])->name('create');
-        Route::get('modifiers/{modifier}/modifier-items/edit/{modifierItem}', [ModifierItemController::class, 'edit'])->name('edit');
+        Route::get('modifiers/{modifier}/modifier-items/create', [ModifierItemController::class, 'create'])->middleware('can:create,' . ModifierItem::class)->name('create');
+        Route::get('modifiers/{modifier}/modifier-items/edit/{modifierItem}', [ModifierItemController::class, 'edit'])->middleware('can:update,modifierItem')->name('edit');
 
-        Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store'])->name('store');
+        Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store'])->middleware('can:create,' . ModifierItem::class)->name('store');
         
-        Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->name('update');
+        Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->middleware('can:update,modifierItem')->name('update');
 
-        Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->name('destroy');
+        Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->middleware('can:delete,modifierItem')->name('destroy');
     });
 
     /**
