@@ -899,6 +899,7 @@
                     {{-- User --}}
 
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
+                        {{-- Settings --}}
                         <li class="menu-item menu-item-submenu @route(['appDiscounts.*', 'companyDetails.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
@@ -937,10 +938,9 @@
                                 </ul>
                             </div>
                         </li>
-                    @endif
+                        {{-- Settings --}}
 
-                    {{-- Admin --}}
-                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
+                        {{-- Admin --}}
                         <li class="menu-item menu-item-submenu @route('admin.*') menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
@@ -982,8 +982,8 @@
                                 </div>
                             @endcan
                         </li>
+                        {{-- Admin --}}
                     @endif
-                    {{-- Admin --}}
                 @endif
                 {{-- Settings --}}
             </ul>
