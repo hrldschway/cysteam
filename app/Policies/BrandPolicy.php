@@ -18,7 +18,7 @@ class BrandPolicy
      */
     public function viewAny(User $user)
     {
-        if ($user->can('brand_access')) {
+        if ($user->can('brands_access')) {
             return true;
         }
     }
@@ -32,7 +32,7 @@ class BrandPolicy
      */
     public function view(User $user, Brand $brand)
     {
-        if ($user->can('brand_show')) {
+        if ($user->can('brands_show')) {
             return true;
         }
     }
@@ -45,7 +45,7 @@ class BrandPolicy
      */
     public function create(User $user)
     {
-        if ($user->can('brand_create')) {
+        if ($user->can('brands_create')) {
             return true;
         }
     }
@@ -59,7 +59,7 @@ class BrandPolicy
      */
     public function update(User $user, Brand $brand)
     {
-        if ($user->can('brand_edit')) {
+        if ($user->can('brands_edit')) {
             return true;
         }
     }
