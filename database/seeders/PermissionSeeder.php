@@ -470,6 +470,8 @@ class PermissionSeeder extends Seeder
             ]);
         }
 
+        $this->checkPermissions($permissions);
+
         // gets all permissions via Gate::before rule; see AuthServiceProvider
         Role::firstOrCreate(['name' => 'Super Admin']);
 
@@ -889,6 +891,8 @@ class PermissionSeeder extends Seeder
             $manager->givePermissionTo($permission);
         }
 
+        $this->checkRolePermissions($manager, $managerPermissions);
+
         $adminPermissions = [
             'brands_create',
             'brands_edit',
@@ -1242,11 +1246,15 @@ class PermissionSeeder extends Seeder
             'modifier_items_show',
             'modifier_items_delete',
             'modifier_items_access',
+            'users_edit',
+            'users_show',
         ];
 
         foreach ($adminPermissions as $permission)   {
             $admin->givePermissionTo($permission);
         }
+
+        $this->checkRolePermissions($admin, $adminPermissions);
 
         $purchaserPermissions = [
             'categories_create',
@@ -1323,21 +1331,11 @@ class PermissionSeeder extends Seeder
             'packages_edit',
             'packages_show',
             'packages_access',
-            'debts_create',
-            'debts_edit',
-            'debts_show',
-            'debts_delete',
-            'debts_access',
             'expired_inventories_create',
             'expired_inventories_edit',
             'expired_inventories_show',
             'expired_inventories_delete',
             'expired_inventories_access',
-            'chart_of_accounts_create',
-            'chart_of_accounts_edit',
-            'chart_of_accounts_show',
-            'chart_of_accounts_delete',
-            'chart_of_accounts_access',
             'inventory_adjustments_create',
             'inventory_adjustments_edit',
             'inventory_adjustments_show',
@@ -1358,16 +1356,6 @@ class PermissionSeeder extends Seeder
             'inventory_count_discrepancy_show',
             'inventory_count_discrepancy_delete',
             'inventory_count_discrepancy_access',
-            'batch_deliveries_create',
-            'batch_deliveries_edit',
-            'batch_deliveries_show',
-            'batch_deliveries_delete',
-            'batch_deliveries_access',
-            'deliveries_create',
-            'deliveries_edit',
-            'deliveries_show',
-            'deliveries_delete',
-            'deliveries_access',
             'inventory_withdrawals_create',
             'inventory_withdrawals_edit',
             'inventory_withdrawals_show',
@@ -1388,26 +1376,6 @@ class PermissionSeeder extends Seeder
             'floating_inventories_show',
             'floating_inventories_delete',
             'floating_inventories_access',
-            'claim_types_create',
-            'claim_types_edit',
-            'claim_types_show',
-            'claim_types_delete',
-            'claim_types_access',
-            'claims_create',
-            'claims_edit',
-            'claims_show',
-            'claims_delete',
-            'claims_access',
-            'bad_orders_create',
-            'bad_orders_edit',
-            'bad_orders_show',
-            'bad_orders_delete',
-            'bad_orders_access',
-            'bad_order_items_create',
-            'bad_order_items_edit',
-            'bad_order_items_show',
-            'bad_order_items_delete',
-            'bad_order_items_access',
             'variants_create',
             'variants_edit',
             'variants_show',
@@ -1428,11 +1396,35 @@ class PermissionSeeder extends Seeder
             'modifier_items_show',
             'modifier_items_delete',
             'modifier_items_access',
+            'payables_create',
+            'payables_edit',
+            'payables_show',
+            'payables_delete',
+            'payables_access',
+            'payable_transactions_create',
+            'payable_transactions_edit',
+            'payable_transactions_show',
+            'payable_transactions_delete',
+            'payable_transactions_access',
+            'petty_cashes_create',
+            'petty_cashes_edit',
+            'petty_cashes_show',
+            'petty_cashes_delete',
+            'petty_cashes_access',
+            'petty_cash_disbursements_create',
+            'petty_cash_disbursements_edit',
+            'petty_cash_disbursements_show',
+            'petty_cash_disbursements_delete',
+            'petty_cash_disbursements_access',
+            'users_edit',
+            'users_show',
         ];
 
         foreach ($purchaserPermissions as $permission)   {
             $purchaser->givePermissionTo($permission);
         }
+
+        $this->checkRolePermissions($purchaser, $purchaserPermissions);
 
         $accountantPermissions = [
             'inventory_valuation_access',
@@ -1445,11 +1437,17 @@ class PermissionSeeder extends Seeder
             'account_titles_show',
             'account_titles_delete',
             'account_titles_access',
+            'users_edit',
+            'users_show',
+            'ending_inventories_access',
+            'ending_inventories_show',
         ];
 
         foreach ($accountantPermissions as $permission) {
             $accountant->givePermissionTo($permission);
         }
+
+        $this->checkRolePermissions($accountant, $accountantPermissions);
         
         $cashierPermissions = [
             'truckings_create',
@@ -1490,31 +1488,11 @@ class PermissionSeeder extends Seeder
             'payments_edit',
             'payments_show',
             'payments_access',
-            'expired_inventories_create',
-            'expired_inventories_edit',
-            'expired_inventories_show',
-            'expired_inventories_delete',
-            'expired_inventories_access',
-            'chart_of_accounts_create',
-            'chart_of_accounts_edit',
-            'chart_of_accounts_show',
-            'chart_of_accounts_delete',
-            'chart_of_accounts_access',
             'trucking_items_create',
             'trucking_items_edit',
             'trucking_items_show',
             'trucking_items_delete',
             'trucking_items_access',
-            'inventory_adjustments_create',
-            'inventory_adjustments_edit',
-            'inventory_adjustments_show',
-            'inventory_adjustments_delete',
-            'inventory_adjustments_access',
-            'receipt_entries_create',
-            'receipt_entries_edit',
-            'receipt_entries_show',
-            'receipt_entries_delete',
-            'receipt_entries_access',
             'bookings_create',
             'bookings_edit',
             'bookings_show',
@@ -1525,11 +1503,6 @@ class PermissionSeeder extends Seeder
             'booking_items_show',
             'booking_items_delete',
             'booking_items_access',
-            'inventory_count_discrepancy_create',
-            'inventory_count_discrepancy_edit',
-            'inventory_count_discrepancy_show',
-            'inventory_count_discrepancy_delete',
-            'inventory_count_discrepancy_access',
             'batch_deliveries_create',
             'batch_deliveries_edit',
             'batch_deliveries_show',
@@ -1560,41 +1533,11 @@ class PermissionSeeder extends Seeder
             'deductions_show',
             'deductions_delete',
             'deductions_access',
-            'payables_create',
-            'payables_edit',
-            'payables_show',
-            'payables_delete',
-            'payables_access',
-            'payable_transactions_create',
-            'payable_transactions_edit',
-            'payable_transactions_show',
-            'payable_transactions_delete',
-            'payable_transactions_access',
-            'disbursements_create',
-            'disbursements_edit',
-            'disbursements_show',
-            'disbursements_delete',
-            'disbursements_access',
             'receipts_create',
             'receipts_edit',
             'receipts_show',
             'receipts_delete',
             'receipts_access',
-            'inventory_withdrawals_create',
-            'inventory_withdrawals_edit',
-            'inventory_withdrawals_show',
-            'inventory_withdrawals_delete',
-            'inventory_withdrawals_access',
-            'inventory_withdrawal_items_create',
-            'inventory_withdrawal_items_edit',
-            'inventory_withdrawal_items_show',
-            'inventory_withdrawal_items_delete',
-            'inventory_withdrawal_items_access',
-            'floating_inventories_create',
-            'floating_inventories_edit',
-            'floating_inventories_show',
-            'floating_inventories_delete',
-            'floating_inventories_access',
             'claim_types_create',
             'claim_types_edit',
             'claim_types_show',
@@ -1620,11 +1563,16 @@ class PermissionSeeder extends Seeder
             'cart_items_show',
             'cart_items_delete',
             'cart_items_access',
+            'users_edit',
+            'users_show',
+            'reports_access'
         ];
 
         foreach ($cashierPermissions as $permission) {
             $cashier->givePermissionTo($permission);
         }
+
+        $this->checkRolePermissions($cashier, $cashierPermissions);
 
         $supplierPermissions = [
             'supplier_reports_show',
@@ -1633,17 +1581,35 @@ class PermissionSeeder extends Seeder
             'supplier_reports_customer_sales_exports',
             'supplier_reports_supplier_channels_export',
             'supplier_reports_supplier_areas_export',
-            'carts_export'
+            'carts_export',
+            'users_edit',
+            'users_show',
         ];
 
         foreach ($supplierPermissions as $permission) {
             $supplier->givePermissionTo($permission);
         }
 
+        $this->checkRolePermissions($supplier, $supplierPermissions);
+
         $gereralInventoriesAccess = Permission::findByName('general_inventories_access');
 
         $gereralInventoriesAccess->syncRoles([
-            $manager, $admin, $purchaser, $cashier
+            $manager, $admin, $purchaser
         ]);
+    }
+
+    private function checkRolePermissions($role, $permissions)
+    {
+        $invalidPermissions = Permission::whereNotIn('name', $permissions)->get();
+
+        foreach ($invalidPermissions as $invalidPermission) {
+            $role->revokePermissionTo($invalidPermission);
+        }
+    }
+
+    private function checkPermissions($permissions)
+    {
+        Permission::whereNotIn('name', $permissions)->delete();
     }
 }
