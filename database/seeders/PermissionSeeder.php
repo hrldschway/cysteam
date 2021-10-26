@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -455,6 +456,12 @@ class PermissionSeeder extends Seeder
             'modifier_items_show',
             'modifier_items_delete',
             'modifier_items_access',
+            'supplier_reports_show',
+            'supplier_reports_access',
+            'supplier_reports_export',
+            'supplier_reports_customer_sales_exports',
+            'supplier_reports_supplier_channels_export',
+            'supplier_reports_supplier_areas_export',
         ];
 
         foreach ($permissions as $permission)   {
@@ -466,11 +473,12 @@ class PermissionSeeder extends Seeder
         // gets all permissions via Gate::before rule; see AuthServiceProvider
         Role::firstOrCreate(['name' => 'Super Admin']);
 
-        $manager = Role::firstOrCreate(['name' => 'Manager']);
-        $admin = Role::firstOrCreate(['name' => 'Admin']);
-        $cashier = Role::firstOrCreate(['name' => 'Cashier']);
-        $purchaser = Role::firstOrCreate(['name' => 'Purchaser']);
-        $accountant = Role::firstOrCreate(['name' => 'Accountant']);
+        $manager = Role::firstOrCreate(['name' => UserRole::MANAGER]);
+        $admin = Role::firstOrCreate(['name' => UserRole::ADMIN]);
+        $cashier = Role::firstOrCreate(['name' => UserRole::CASHIER]);
+        $purchaser = Role::firstOrCreate(['name' => UserRole::PURCHASER]);
+        $accountant = Role::firstOrCreate(['name' => UserRole::ACCOUNTANT]);
+        $supplier = Role::firstOrCreate(['name' => UserRole::SUPPLIER]);
 
         $managerPermissions = [
             'brands_create',
@@ -1616,6 +1624,20 @@ class PermissionSeeder extends Seeder
 
         foreach ($cashierPermissions as $permission) {
             $cashier->givePermissionTo($permission);
+        }
+
+        $supplierPermissions = [
+            'supplier_reports_show',
+            'supplier_reports_access',
+            'supplier_reports_export',
+            'supplier_reports_customer_sales_exports',
+            'supplier_reports_supplier_channels_export',
+            'supplier_reports_supplier_areas_export',
+            'carts_export'
+        ];
+
+        foreach ($supplierPermissions as $permission) {
+            $supplier->givePermissionTo($permission);
         }
 
         $gereralInventoriesAccess = Permission::findByName('general_inventories_access');
