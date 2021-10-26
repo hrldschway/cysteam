@@ -77,9 +77,31 @@
                                                         Super Admin
                                                     </span>
                                                     @foreach ($permission->roles as $role)
-                                                        <span class="bg-blue-100 py-1 px-3.5 text-blue-800 font-medium text-sm rounded-full mr-2">
-                                                            {{ $role->name }}
-                                                        </span>
+                                                        @if ($role->name == 'Manager')
+                                                            <span class="bg-primary py-1 px-3.5 text-white font-medium text-sm rounded-full mr-2">
+                                                                {{ $role->name }}
+                                                            </span>
+                                                        @elseif ($role->name == 'Admin')
+                                                            <span class="bg-success py-1 px-3.5 text-white font-medium text-sm rounded-full mr-2">
+                                                                {{ $role->name }}
+                                                            </span>
+                                                        @elseif ($role->name == 'Cashier')
+                                                            <span class="bg-info py-1 px-3.5 text-white font-medium text-sm rounded-full mr-2">
+                                                                {{ $role->name }}
+                                                            </span>
+                                                        @elseif ($role->name == 'Purchaser')
+                                                            <span class="bg-danger py-1 px-3.5 text-white font-medium text-sm rounded-full mr-2">
+                                                                {{ $role->name }}
+                                                            </span>
+                                                        @elseif ($role->name == 'Accountant')
+                                                            <span class="bg-secondary py-1 px-3.5 text-black font-medium text-sm rounded-full mr-2">
+                                                                {{ $role->name }}
+                                                            </span>
+                                                        @elseif ($role->name == 'Supplier')
+                                                            <span class="bg-warning py-1 px-3.5 text-black font-medium text-sm rounded-full mr-2">
+                                                                {{ $role->name }}
+                                                            </span>
+                                                        @endif
                                                     @endforeach
                                                 </div>
                                             </div>
