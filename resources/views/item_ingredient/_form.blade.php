@@ -119,7 +119,7 @@
     <div class="col-md-6">
         <select name="unit_of_measurement" class="form-control clearable-searchable-select
             @error('unit_of_measurement') is-invalid @enderror" id="unit_of_measurement"
-            data-placeholder="Select the unit of measurement" required>
+            data-placeholder="Select the unit of measurement">
             <option val=""></option>
             @foreach ($unitOfMeasurements as $unitOfMeasurement)
             <option value="{{ $unitOfMeasurement }}"
