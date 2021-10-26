@@ -60,10 +60,6 @@ class Form extends Component
     public function mount($itemId, $itemVariantId = null)
     {
         $this->item = Item::find($itemId);
-        if($this->item->item_type !== ItemType::SERVICES) {
-            request()->session()->flash('error', 'Please select a service type item.');
-            return redirect()->route('items.show', $this->item->id);
-        }
         $this->itemVariant = ItemVariant::firstOrNew(['id' => $itemVariantId]);
     }
 
