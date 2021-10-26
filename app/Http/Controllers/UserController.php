@@ -102,7 +102,7 @@ class UserController extends Controller
 
         $user->save();
 
-        return redirect()->route('users.index')->withStatus('User was updated!');
+        return redirect()->route('users.show', $user->id)->withStatus('User was updated!');
     }
 
     /**
