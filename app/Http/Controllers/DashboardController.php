@@ -10,6 +10,7 @@ use App\Models\Item;
 use App\Enums\CartState;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseRequestState;
+use App\Enums\UserRole;
 use App\Models\CartItem;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
@@ -36,20 +37,22 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        if(auth()->user()->hasAllRoles(['Admin', 'Purchaser'])) {
+        if(auth()->user()->hasAllRoles([UserRole::ADMIN, UserRole::PURCHASER])) {
             return view('landingPage.adminPurchaser');
-        } elseif(auth()->user()->hasAllRoles(['Cashier', 'Purchaser'])) {
+        } elseif (auth()->user()->hasAllRoles([UserRole::CASHIER, UserRole::PURCHASER])) {
             return view('landingPage.cashierPurchaser');
-        } elseif(auth()->user()->hasAllRoles(['Admin', 'Cashier'])) {
+        } elseif (auth()->user()->hasAllRoles([UserRole::ADMIN, UserRole::CASHIER])) {
             return view('landingPage.adminCashier');
-        } elseif(auth()->user()->hasRole('Purchaser')) {
+        } elseif (auth()->user()->hasRole(UserRole::PURCHASER)) {
             return view('landingPage.purchaser');
-        } elseif(auth()->user()->hasRole('Admin')) {
+        } elseif (auth()->user()->hasRole(UserRole::ADMIN)) {
             return view('landingPage.admin');
-        } elseif(auth()->user()->hasRole('Cashier')) {
+        } elseif (auth()->user()->hasRole(UserRole::CASHIER)) {
             return view('landingPage.cashier');
-        } elseif(auth()->user()->hasRole('Accountant')) {
+        } elseif (auth()->user()->hasRole(UserRole::ACCOUNTANT)) {
             return view('landingPage.accountant');
+        } elseif (auth()->user()->hasRole(UserRole::SUPPLIER)) {
+            return redirect()->route('supplierReports.index');
         }
 
         $carts = Cart::query();
