@@ -32,10 +32,14 @@ class UserPolicy
      * @return mixed
      */
     public function view(User $user, User $model)
-    {
-        // return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
+    {   
+        if ($user->hasAnyRole(['Super Admin', 'Manager'])) {
+            if ($user->can('users_show')) {
+                return true;
+            };
+        }
 
-        if ($user->can('users_show')) {
+        if ($user->can('users_show') && $user->id === $model->id) {
             return true;
         };
     }
@@ -62,9 +66,13 @@ class UserPolicy
      */
     public function edit(User $user, User $model)
     {
-        // return $user->isSuperAdmin() || ($user->isManager()) || $user->id === $model->id;
+        if ($user->hasAnyRole(['Super Admin', 'Manager'])) {
+            if ($user->can('users_edit')) {
+                return true;
+            };
+        }
 
-        if ($user->can('users_edit')) {
+        if ($user->can('users_edit') && $user->id === $model->id) {
             return true;
         };
     }
@@ -77,13 +85,16 @@ class UserPolicy
      * @return mixed
      */
     public function update(User $user, User $model)
-    {
-        // return $user->isSuperAdmin() || ($user->isManager() && $user->id === $model->id);
+    {   
+        if ($user->hasAnyRole(['Super Admin', 'Manager'])) {
+            if ($user->can('users_edit')) {
+                return true;
+            };
+        }
 
-        if ($user->can('users_edit')) {
+        if ($user->can('users_edit') && $user->id === $model->id) {
             return true;
         };
-        
     }
 
     /**
