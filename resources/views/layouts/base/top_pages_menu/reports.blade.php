@@ -8,7 +8,7 @@
                 data-hor-direction="menu-submenu-left">
                 <div class="menu-subnav">
                     <ul class="menu-content">
-                        @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Accountant'))
+                        @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Cashier'))
                             <li class="menu-item ">
                                 <h3 class="menu-heading menu-toggle">
                                     <i class="menu-bullet menu-bullet-dot"><span></span></i>
@@ -18,72 +18,80 @@
                                 
                                 <ul class="menu-inner">
                                     @can('carts_access')
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.summaryReport') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Summary Report</span>
-                                            </a>
-                                        </li>
+                                        @if (auth()->user()->hasAnyRole('Super Admin', 'Manager'))
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.summaryReport') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Summary Report</span>
+                                                </a>
+                                            </li>
+                                        @endif
 
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.salesByItem') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Sales by Item</span>
-                                            </a>
-                                        </li>
+                                        @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Cashier'))
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.salesByItem') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Sales by Item</span>
+                                                </a>
+                                            </li>
+                                        @endif
 
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.salesBySalesperson') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Sales by Salesperson</span>
-                                            </a>
-                                        </li>
+                                        @if (auth()->user()->hasAnyRole('Super Admin', 'Manager'))
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.salesBySalesperson') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Sales by Salesperson</span>
+                                                </a>
+                                            </li>
 
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.salesByPrincipal') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Sales by Principal</span>
-                                            </a>
-                                        </li>
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.salesByPrincipal') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Sales by Principal</span>
+                                                </a>
+                                            </li>
 
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.salesByCustomerCategory') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Sales by Customer Category</span>
-                                            </a>
-                                        </li>
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.salesByCustomerCategory') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Sales by Customer Category</span>
+                                                </a>
+                                            </li>        
+                                        @endif
                                     @endcan
 
-                                    @can('truckings_report_access')
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.truckingSales') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Trucking Sales</span>
-                                            </a>
-                                        </li>
-                                    @endcan
+                                    @if (auth()->user()->hasAnyRole('Super Admin', 'Manager'))
+                                        @can('truckings_report_access')
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.truckingSales') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Trucking Sales</span>
+                                                </a>
+                                            </li>
+                                        @endcan
 
                                     @can('carts_access')
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.discounts') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Discounts</span>
-                                            </a>
-                                        </li> 
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.discounts') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Discounts</span>
+                                                </a>
+                                            </li> 
 
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.taxes') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Taxes</span>
-                                            </a>
-                                        </li>
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.taxes') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Taxes</span>
+                                                </a>
+                                            </li>
 
-                                        <li class="menu-item " aria-haspopup="true">
-                                            <a href="{{ route('reports.customersReport') }}" class="menu-link ">
-                                                <i class="menu-bullet menu-bullet-line"><span></span></i>
-                                                <span class="menu-text">Customers Report</span>
-                                            </a>
-                                        </li>     
+                                            <li class="menu-item " aria-haspopup="true">
+                                                <a href="{{ route('reports.customersReport') }}" class="menu-link ">
+                                                    <i class="menu-bullet menu-bullet-line"><span></span></i>
+                                                    <span class="menu-text">Customers Report</span>
+                                                </a>
+                                            </li>  
+                                        @endif   
                                     @endcan           
                                 </ul>
                             </li>
