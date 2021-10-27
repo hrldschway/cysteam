@@ -233,9 +233,11 @@
                 @include('item.related.promo-items')
             </div>
         @else
-            <div class="col-12">
-                @livewire('item.variants', ['itemId' => $item->id])
-            </div>
+            @if ($item->itemVariants->isNotEmpty())
+                <div class="col-12">
+                    @livewire('item.variants', ['itemId' => $item->id])
+                </div>
+            @endif
             
             <div class="col-12">
                 @include('item.related.inventories')
