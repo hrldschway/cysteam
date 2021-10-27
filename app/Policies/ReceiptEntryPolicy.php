@@ -10,7 +10,7 @@ class ReceiptEntryPolicy
 {
     use HandlesAuthorization;
 
-        /**
+    /**
      * Determine whether the user can view any models.
      *
      * @param  \App\Models\User  $user
@@ -18,7 +18,9 @@ class ReceiptEntryPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('receipt_entries_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class ReceiptEntryPolicy
      */
     public function view(User $user, ReceiptEntry $receiptEntry)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('receipt_entries_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class ReceiptEntryPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('receipt_entries_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class ReceiptEntryPolicy
      */
     public function update(User $user, ReceiptEntry $receiptEntry)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('receipt_entries_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,9 @@ class ReceiptEntryPolicy
      */
     public function delete(User $user, ReceiptEntry $receiptEntry)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('receipt_entries_delete')) {
+            return true;
+        }
     }
 
     /**
@@ -77,7 +87,7 @@ class ReceiptEntryPolicy
      */
     public function restore(User $user, ReceiptEntry $receiptEntry)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
     /**
@@ -89,7 +99,7 @@ class ReceiptEntryPolicy
      */
     public function forceDelete(User $user, ReceiptEntry $receiptEntry)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
 

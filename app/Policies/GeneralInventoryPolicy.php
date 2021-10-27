@@ -18,6 +18,8 @@ class GeneralInventoryPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('general_inventories_access')) {
+            return true;
+        }
     }
 }

@@ -4,9 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\RoleService;
 use Illuminate\Console\Command;
-use Illuminate\Console\OutputStyle;
-use App\Enums\UserRole;
-use App\Models\Role;
+use Spatie\Permission\Models\Role;
 
 class FillRoles extends Command
 {

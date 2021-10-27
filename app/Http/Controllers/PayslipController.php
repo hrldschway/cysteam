@@ -75,7 +75,7 @@ class PayslipController extends Controller
      */
     public function edit(Payroll $payroll, Payslip $payslip)
     {
-        // $employees = Employee::all('id', 'first_name', 'last_name');
+        $employees = Employee::all('id', 'first_name', 'last_name');
 
         return view('payslip.edit', compact('payslip','payroll', 'employees'));
     }

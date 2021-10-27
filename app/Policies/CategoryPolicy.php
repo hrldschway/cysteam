@@ -18,7 +18,9 @@ class CategoryPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('categories_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class CategoryPolicy
      */
     public function view(User $user, Category $category)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('categories_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class CategoryPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('categories_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class CategoryPolicy
      */
     public function update(User $user, Category $category)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('categories_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class CategoryPolicy
      */
     public function delete(User $user, Category $category)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class CategoryPolicy
      */
     public function restore(User $user, Category $category)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class CategoryPolicy
      */
     public function forceDelete(User $user, Category $category)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

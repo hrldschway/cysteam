@@ -1,11 +1,11 @@
 <div class="row">
     <div class="col-12">
-        @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager())
-        <div class="text-right">
-            <a class="btn btn-primary" href="{{ route('endingInventories.create') }}">
-                <i class="icon-xl la la-plus"></i> Create Ending Inventory
-            </a>
-        </div>
+        @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
+            <div class="text-right">
+                <a class="btn btn-primary" href="{{ route('endingInventories.create') }}">
+                    <i class="icon-xl la la-plus"></i> Create Ending Inventory
+                </a>
+            </div>
         @endif
         <div class="card card-custom mb-10 mt-5">
             <div class="card-header flex-wrap">

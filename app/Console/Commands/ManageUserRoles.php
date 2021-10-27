@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\User;
-use App\Models\Role;
+use Spatie\Permission\Models\Role;
 
 class ManageUserRoles extends Command
 {
@@ -53,23 +53,26 @@ class ManageUserRoles extends Command
 
     public function attachRole(User $user, Role $role)
     {
-        $syncResult = $user->roles()->sync($role, false);
-        if (!$syncResult['attached']) {
-            $this->error('Role ' . $role->name->value . ' is not successfully attached to ' . $user->email);
+        $user->assignRole($role);
+
+        if (!$user->hasRole($role)) {
+            $this->error('Role ' . $role->name . ' is not successfully attached to ' . $user->email);
             return;
         }
 
-        $this->info('Role ' . $role->name->value . ' successfully attached to ' . $user->email);
+        $this->info('Role ' . $role->name . ' successfully attached to ' . $user->email);
     }
 
     public function detachRole(User $user, Role $role)
     {
-        if (!$user->roles()->detach($role->id)) {
-            $this->error('Role ' . $role->name->value . ' is not successfully detached to ' . $user->email);
+        $user->removeRole($role);
+
+        if ($user->hasRole($role)) {
+            $this->error('Role ' . $role->name . ' is not successfully detached to ' . $user->email);
             return;
         }
 
-        $this->info('Role ' . $role->name->value . ' successfully detached to ' . $user->email);
+        $this->info('Role ' . $role->name . ' successfully detached to ' . $user->email);
     }
 
     private function getInput(): array
@@ -79,7 +82,7 @@ class ManageUserRoles extends Command
             'email' => $this->ask('What is the email address of the user?'),
             'role' => $this->choice(
                 'Which role do you want to attach or detach',
-                Role::all()->pluck('name.value')->toArray()
+                Role::all()->pluck('name')->toArray()
             ),
         ];
     }

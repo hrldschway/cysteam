@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\UserRole;
 use App\Models\Delivery;
 use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +13,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Passport\HasApiTokens;
 use Optix\Media\HasMedia;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
@@ -26,6 +26,7 @@ class User extends Authenticatable
     use Notifiable;
     use TwoFactorAuthenticatable;
     use SoftDeletes;
+    use HasRoles;
 
     /**
      * The attributes that are mass assignable.
@@ -91,80 +92,6 @@ class User extends Authenticatable
     public function expiredInventories()
     {
         return $this->hasMany(ExpiredInventory::class);
-    }
-
-    /**
-     * The roles that belong to the user.
-     */
-    public function roles()
-    {
-        return $this->belongsToMany(Role::class)->withTimestamps();
-    }
-
-    /**
-     * Check if user has specified role.
-     *
-     * @param  UserRole $role
-     * @return bool
-     */
-    public function isRole($role)
-    {
-        return $this->roles()->where('name', $role->value)->exists();
-    }
-
-    /**
-     * Check if user is super admin.
-     *
-     * @return bool
-     */
-    public function isSuperAdmin()
-    {
-        return $this->isRole(UserRole::SUPER_ADMIN());
-    }
-
-    /**
-     * Check if user is manager.
-     *
-     * @return bool
-     */
-    public function isManager()
-    {
-        return $this->isRole(UserRole::MANAGER());
-    }
-
-    /**
-     * Check if user is admin.
-     *
-     * @return bool
-     */
-    public function isAdmin()
-    {
-        return $this->isRole(UserRole::ADMIN());
-    }
-
-    /**
-     * Check if user is cashier.
-     *
-     * @return bool
-     */
-    public function isCashier()
-    {
-        return $this->isRole(UserRole::CASHIER());
-    }
-
-    public function isPurchaser()
-    {
-        return $this->isRole(UserRole::PURCHASER());
-    }
-
-    public function isAccountant()
-    {
-        return $this->isRole(UserRole::ACCOUNTANT());
-    }
-
-    public function isSupplier()
-    {
-        return $this->isRole(UserRole::SUPPLIER());
     }
 
     /**

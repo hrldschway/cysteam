@@ -14,7 +14,7 @@
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('pos.index') }}">
             <i class="fas fa-desktop feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                POS
+                Bookings
             </span>
         </a>
 
