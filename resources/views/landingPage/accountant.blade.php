@@ -9,31 +9,10 @@
         <p class="header__text">These are the features you can access according to your role</p>
     </div>
 
-    <div class="feature feature__items-5">
-
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('receipts.index') }}">
-            <i class="fas fa-desktop feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Receipt Reports
-            </span>
-        </a>
-    
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('reports.expenses') }}">
-            <i class="fas fa-receipt feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Expense Reports
-            </span>
-        </a>
-    
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('expenses.index') }}">
-            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Expenses
-            </span>
-        </a>
+    <div class="feature">
     
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('inventories.valuation') }}">
-            <i class="fas fa-users feature-card__icon"></i>
+            <i class="fas fa-chart-line feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Valuation
             </span>
@@ -43,6 +22,34 @@
             <i class="fas fa-list feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Ending Inventory
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('expenses.index') }}">
+            <i class="fas fa-money-bill feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Expenses
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('receipts.index') }}">
+            <i class="fas fa-receipt feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Receipt Reports
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('reports.expenses') }}">
+            <i class="fas fa-chart-bar feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Expense Reports
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('accountTitles.index') }}">
+            <i class="fas fa-calculator feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Accounting
             </span>
         </a>
         

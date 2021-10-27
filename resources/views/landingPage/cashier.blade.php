@@ -11,10 +11,24 @@
 
     <div class="feature">
         
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('pos.index') }}">
-            <i class="fas fa-desktop feature-card__icon"></i>
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('bookings.index') }}">
+            <i class="fas fa-list-alt feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Bookings
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('collections.index') }}">
+            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Collections
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('deliveries.index') }}">
+            <i class="fas fa-motorcycle feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Deliveries
             </span>
         </a>
 
@@ -25,17 +39,17 @@
             </span>
         </a>
 
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('collections.index') }}">
-            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Collection
-            </span>
-        </a>
-
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('customers.index') }}">
             <i class="fas fa-user feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Customer
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('truckings.index') }}">
+            <i class="fas fa-truck feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Truckings
             </span>
         </a>
 
