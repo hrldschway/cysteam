@@ -1,6 +1,5 @@
 <div class="row">
     <div class="col-12">
-        {{-- @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager()) --}}
         @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
             <div class="text-right">
                 <a class="btn btn-primary" href="{{ route('endingInventories.create') }}">
