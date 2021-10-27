@@ -8,7 +8,7 @@
             <div>
                 <h4>{{ $announcement->title}}</h4>
                 <div>
-                <span class="text-md text-primary">Created by: {{ $announcement->user->name }},</span>
+                <span class="text-md text-primary created">Created by: {{ $announcement->user->name }},</span>
                 <span
                     class="text-md text-info">{{ Carbon\Carbon::parse($announcement->create_at)->format('F j, Y H:i:s A') }}</span>
                 </div>
@@ -56,7 +56,7 @@
             <div class="mt-5">
             <p class="text-justify">{{ $announcement->details }}</p>
             </div>
-            <div class="d-flex" style="overflow-x: scroll">
+            <div class="d-flex announce" style="overflow-x: scroll">
             @foreach($announcement->images() as $image)
             <div>
                 <img class="card-img-top m-2"

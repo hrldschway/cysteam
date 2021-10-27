@@ -5,6 +5,10 @@ $bp-ipad-pro: 85.4em;   //1366px
 $bp-largest: 75em;   // 1200px
 $bp-ipad: 71em;   // 1136px
 
+.announce::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+}
 
 .container-1 {
     height: 78vh;

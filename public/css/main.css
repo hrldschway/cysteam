@@ -4,6 +4,11 @@
   font-weight: 700;
 }
 
+.announce::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+
 .container-1 {
   height: 78vh;
   display: flex;
