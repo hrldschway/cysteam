@@ -11,31 +11,17 @@
 
     <div class="feature">
 
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('pos.index') }}">
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('bookings.index') }}">
             <i class="fas fa-desktop feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                POS
+                Bookings
             </span>
         </a>
-    
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('receipts.index') }}">
-            <i class="fas fa-receipt feature-card__icon"></i>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('inventories.index') }}">
+            <i class="fas fa-list-ol feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Receipts
-            </span>
-        </a>
-    
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('collections.index') }}">
-            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Collection
-            </span>
-        </a>
-    
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('customers.index') }}">
-            <i class="fas fa-users feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Customer
+                Inventory
             </span>
         </a>
     
@@ -46,10 +32,38 @@
             </span>
         </a>
 
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('inventories.index') }}">
-            <i class="fas fa-list-ol feature-card__icon"></i>
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('purchaseRequests.index') }}">
+            <i class="fas fa-shopping-cart feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Inventory
+                Purchases
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('expenses.index') }}">
+            <i class="fas fa-money-bill feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Expenses
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('collections.index') }}">
+            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Collection
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('receipts.index') }}">
+            <i class="fas fa-receipt feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Receipts
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('customers.index') }}">
+            <i class="fas fa-users feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Customer
             </span>
         </a>
 
@@ -57,13 +71,6 @@
             <i class="fas fa-user-edit feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Supplier
-            </span>
-        </a>
-
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('purchaseRequests.index') }}">
-            <i class="fas fa-shopping-cart feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Purchases
             </span>
         </a>
         
