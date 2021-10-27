@@ -18,7 +18,9 @@ class CompanyDetailPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        if ($user->can('company_details_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,7 @@ class CompanyDetailPolicy
      */
     public function view(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
     }
 
     /**
@@ -41,7 +43,9 @@ class CompanyDetailPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        if ($user->can('company_details_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +57,9 @@ class CompanyDetailPolicy
      */
     public function update(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        if ($user->can('company_details_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +71,9 @@ class CompanyDetailPolicy
      */
     public function delete(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        if ($user->can('company_details_delete')) {
+            return true;
+        }
     }
 
     /**
@@ -77,7 +85,7 @@ class CompanyDetailPolicy
      */
     public function restore(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
     }
 
     /**
@@ -89,6 +97,6 @@ class CompanyDetailPolicy
      */
     public function forceDelete(User $user, CompanyDetail $companyDetail)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
     }
 }

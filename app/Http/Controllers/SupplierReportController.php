@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+// use Gate;
 use App\Exports\CustomerSalesReportExport;
 use App\Exports\SupplierAreaExport;
 use App\Exports\SupplierChannelExport;
@@ -12,11 +13,14 @@ use App\Models\ReceiptItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class SupplierReportController extends Controller
 {
     public function index(Request $request)
     {
+        abort_if(Gate::denies('supplier_reports_access'), 403);
+
         $totalCartItems = ReceiptItem::selectRaw(
             "sum(total_amount) as total_amount, 
                 sum(cost_of_sales) as cost_of_sales, 
@@ -110,6 +114,8 @@ class SupplierReportController extends Controller
 
     public function salesByItemDetails(Request $request, Item $item)
     {
+        abort_if(Gate::denies('supplier_reports_show'), 403);
+
         $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')
             ->select('receipt_items.*')
             ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
@@ -136,21 +142,29 @@ class SupplierReportController extends Controller
 
     public function export(Request $request)
     {
+        abort_if(Gate::denies('supplier_reports_export'), 403);
+
         return new SupplierReportExport($request);
     }
 
     public function exportCustomerSalesReport(Request $request)
     {
+        abort_if(Gate::denies('supplier_reports_customer_sales_exports'), 403);
+
         return new CustomerSalesReportExport($request);
     }
 
     public function exportSupplierChannel(Request $request)
     {
+        abort_if(Gate::denies('supplier_reports_supplier_channels_export'), 403);
+
         return new SupplierChannelExport($request);
     }
 
     public function exportSupplierArea(Request $request)
     {
+        abort_if(Gate::denies('supplier_reports_supplier_areas_export'), 403);
+
         return new SupplierAreaExport($request);
     }
 }

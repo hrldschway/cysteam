@@ -18,7 +18,9 @@ class LabelPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('labels_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class LabelPolicy
      */
     public function view(User $user, Label $label)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('labels_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class LabelPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('labels_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class LabelPolicy
      */
     public function update(User $user, Label $label)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('labels_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,7 @@ class LabelPolicy
      */
     public function delete(User $user, Label $label)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class LabelPolicy
      */
     public function restore(User $user, Label $label)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -89,6 +97,6 @@ class LabelPolicy
      */
     public function forceDelete(User $user, Label $label)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

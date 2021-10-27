@@ -134,10 +134,10 @@
                                             class="btn btn-sm btn-clean btn-icon">
                                             <i class="la la-edit"></i>
                                         </a>
-                                        @if(auth()->user()->isSuperAdmin())
-                                        <button wire:click="confirm({{ $supplier->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                            <i class="la la-trash"></i>
-                                        </button>
+                                        @if(auth()->user()->hasRole('Super Admin'))
+                                            <button wire:click="confirm({{ $supplier->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         @endif
                                     </div>
                                 </td>

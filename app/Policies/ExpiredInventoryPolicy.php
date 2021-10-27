@@ -18,7 +18,9 @@ class ExpiredInventoryPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('expired_inventories_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class ExpiredInventoryPolicy
      */
     public function view(User $user, ExpiredInventory $expiredInventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('expired_inventories_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class ExpiredInventoryPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('expired_inventories_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class ExpiredInventoryPolicy
      */
     public function update(User $user, ExpiredInventory $expiredInventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('expired_inventories_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,9 @@ class ExpiredInventoryPolicy
      */
     public function delete(User $user, ExpiredInventory $expiredInventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('expired_inventories_delete')) {
+            return true;
+        };
     }
 
     /**
@@ -77,7 +87,7 @@ class ExpiredInventoryPolicy
      */
     public function restore(User $user, ExpiredInventory $expiredInventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
     /**
@@ -89,6 +99,6 @@ class ExpiredInventoryPolicy
      */
     public function forceDelete(User $user, ExpiredInventory $expiredInventory)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

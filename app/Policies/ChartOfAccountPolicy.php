@@ -18,7 +18,9 @@ class ChartOfAccountPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('chart_of_accounts_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class ChartOfAccountPolicy
      */
     public function view(User $user, ChartOfAccount $chartOfAccount)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('chart_of_accounts_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class ChartOfAccountPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('chart_of_accounts_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class ChartOfAccountPolicy
      */
     public function update(User $user, ChartOfAccount $chartOfAccount)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('chart_of_accounts_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,9 @@ class ChartOfAccountPolicy
      */
     public function delete(User $user, ChartOfAccount $chartOfAccount)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('chart_of_accounts_delete')) {
+            return true;
+        };
     }
 
     /**
@@ -77,7 +87,7 @@ class ChartOfAccountPolicy
      */
     public function restore(User $user, ChartOfAccount $chartOfAccount)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
     /**
@@ -89,7 +99,7 @@ class ChartOfAccountPolicy
      */
     public function forceDelete(User $user, ChartOfAccount $chartOfAccount)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
 

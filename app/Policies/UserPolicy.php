@@ -19,7 +19,9 @@ class UserPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        if ($user->can('users_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,8 +32,16 @@ class UserPolicy
      * @return mixed
      */
     public function view(User $user, User $model)
-    {
-        return $user->isSuperAdmin() || $user->isManager() || $user->id === $model->id;
+    {   
+        if ($user->hasAnyRole(['Super Admin', 'Manager'])) {
+            if ($user->can('users_show')) {
+                return true;
+            };
+        }
+
+        if ($user->can('users_show') && $user->id === $model->id) {
+            return true;
+        };
     }
 
     /**
@@ -42,7 +52,9 @@ class UserPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        if ($user->can('users_create')) {
+            return true;
+        };
     }
 
     /**
@@ -54,7 +66,15 @@ class UserPolicy
      */
     public function edit(User $user, User $model)
     {
-        return $user->isSuperAdmin() || ($user->isManager()) || $user->id === $model->id;
+        if ($user->hasAnyRole(['Super Admin', 'Manager'])) {
+            if ($user->can('users_edit')) {
+                return true;
+            };
+        }
+
+        if ($user->can('users_edit') && $user->id === $model->id) {
+            return true;
+        };
     }
 
     /**
@@ -65,8 +85,16 @@ class UserPolicy
      * @return mixed
      */
     public function update(User $user, User $model)
-    {
-        return $user->isSuperAdmin() || ($user->isManager() && $user->id === $model->id);
+    {   
+        if ($user->hasAnyRole(['Super Admin', 'Manager'])) {
+            if ($user->can('users_edit')) {
+                return true;
+            };
+        }
+
+        if ($user->can('users_edit') && $user->id === $model->id) {
+            return true;
+        };
     }
 
     /**
@@ -78,7 +106,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -90,7 +118,7 @@ class UserPolicy
      */
     public function restore(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -102,7 +130,7 @@ class UserPolicy
      */
     public function forceDelete(User $user, User $model)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -114,7 +142,7 @@ class UserPolicy
      */
     public function attachRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
     }
 
     /**
@@ -126,6 +154,6 @@ class UserPolicy
      */
     public function attachAnyRole(User $user, User $model)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
     }
 }
