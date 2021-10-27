@@ -60,7 +60,7 @@ $bp-ipad: 71em;   // 1136px
 
     .feature {
         margin-top: 20px;
-        width: 50%;
+        width: 60%;
 
         display: flex;
         align-items: center;
@@ -114,7 +114,12 @@ $bp-ipad: 71em;   // 1136px
                 color: #ffffff;
                 transition: 0.2s all ease-in-out; 
                 transform: scale(1.2);
-                box-shadow: 0px 0px 20px 10px rgba(0,0,0,0.3);
+                box-shadow: 0 10px 13px -7px #585858;
+                // box-shadow: 0px 0px 20px 10px rgba(0,0,0,0.3);
+            }
+
+            &:active {
+                box-shadow: none;
             }
 
             &__icon {
