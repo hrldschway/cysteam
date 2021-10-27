@@ -40,7 +40,6 @@
         </div>
     </div>
 
-    {{-- <div class="card card-custom mb-8" style="height: 52.9rem; width: 40rem"> --}}
     <div class="card card-custom mb-8" style="height: 59.2rem; width: 40rem">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -51,7 +50,7 @@
         </div>
         <div class="ml-9 mt-3">
             <h5>
-                Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity')) }}
+                Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity')) }}
             </h5>
         </div>
         @if ($receiptEntryInventories->isNotEmpty())
@@ -130,7 +129,7 @@
         @if ($freeReceiptEntryInventories->isNotEmpty())
         <hr><div class="ml-9 mt-2">
                 <h5>
-                    Quantity w/o Cost
+                    Free Quantity
                 </h5>
             </div>
             <div class="card-body">
@@ -205,7 +204,7 @@
             </div>
         @endif
 
-        @if ($receiptEntry->received_quantity == $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity'))
+        @if ($receiptEntry->received_quantity == $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity'))
             <a href="{{ route('receiptEntries.receiptEntryInventoryStore', $receiptEntry->id) }}" class="btn btn-primary m-5" data-toggle="tooltip" title="Save to Inventory"> 
                 Save to Inventory
             </a>  

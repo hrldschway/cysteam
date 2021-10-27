@@ -19,6 +19,7 @@ class ReceiptEntryInventory extends Model
         'quantity',
         'purchase_date',
         'state',
+        'is_free',
         'lot_number',
         'lot_expiration_date'
     ];
