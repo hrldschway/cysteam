@@ -18,12 +18,16 @@ class InventoryPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('inventories_access')) {
+            return true;
+        }
     }
 
     public function viewValuation(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser() || $user->isAccountant();
+        if ($user->can('inventory_valuation_access')) {
+            return true;
+        }
     }
 
     /**
@@ -35,7 +39,9 @@ class InventoryPolicy
      */
     public function view(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('inventories_show')) {
+            return true;
+        }
     }
 
     /**
@@ -46,7 +52,9 @@ class InventoryPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('inventories_create')) {
+            return true;
+        }
     }
 
     /**
@@ -58,7 +66,9 @@ class InventoryPolicy
      */
     public function update(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('inventories_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -70,7 +80,7 @@ class InventoryPolicy
      */
     public function delete(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -82,7 +92,7 @@ class InventoryPolicy
      */
     public function restore(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -94,6 +104,6 @@ class InventoryPolicy
      */
     public function forceDelete(User $user, Inventory $inventory)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

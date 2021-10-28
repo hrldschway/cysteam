@@ -18,7 +18,9 @@ class WarehousePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('warehouses_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class WarehousePolicy
      */
     public function view(User $user, Warehouse $warehouse)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('warehouses_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class WarehousePolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('warehouses_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class WarehousePolicy
      */
     public function update(User $user, Warehouse $warehouse)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('warehouses_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,7 @@ class WarehousePolicy
      */
     public function delete(User $user, Warehouse $warehouse)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class WarehousePolicy
      */
     public function restore(User $user, Warehouse $warehouse)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -89,6 +97,6 @@ class WarehousePolicy
      */
     public function forceDelete(User $user, Warehouse $warehouse)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

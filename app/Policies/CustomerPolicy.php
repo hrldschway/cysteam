@@ -18,7 +18,9 @@ class CustomerPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('customers_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class CustomerPolicy
      */
     public function view(User $user, Customer $customer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('customers_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class CustomerPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('customers_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class CustomerPolicy
      */
     public function update(User $user, Customer $customer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('customers_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class CustomerPolicy
      */
     public function delete(User $user, Customer $customer)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class CustomerPolicy
      */
     public function restore(User $user, Customer $customer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']);
     }
 
     /**
@@ -89,6 +97,6 @@ class CustomerPolicy
      */
     public function forceDelete(User $user, Customer $customer)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

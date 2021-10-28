@@ -18,7 +18,9 @@ class WaybillPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('waybills_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class WaybillPolicy
      */
     public function view(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('waybills_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class WaybillPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('waybills_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class WaybillPolicy
      */
     public function update(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('waybills_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,7 @@ class WaybillPolicy
      */
     public function delete(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class WaybillPolicy
      */
     public function restore(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class WaybillPolicy
      */
     public function forceDelete(User $user, Waybill $waybill)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

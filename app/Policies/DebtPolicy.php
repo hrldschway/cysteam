@@ -18,7 +18,9 @@ class DebtPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('debts_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class DebtPolicy
      */
     public function view(User $user, Debt $debt)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('debts_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class DebtPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('debts_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class DebtPolicy
      */
     public function update(User $user, Debt $debt)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('debts_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,9 @@ class DebtPolicy
      */
     public function delete(User $user, Debt $debt)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('debts_delete')) {
+            return true;
+        };
     }
 
     /**
@@ -77,7 +87,7 @@ class DebtPolicy
      */
     public function restore(User $user, Debt $debt)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
     /**
@@ -89,7 +99,7 @@ class DebtPolicy
      */
     public function forceDelete(User $user, Debt $debt)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
 

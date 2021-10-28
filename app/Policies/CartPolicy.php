@@ -19,7 +19,9 @@ class CartPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('carts_access')) {
+            return true;
+        };
     }
 
     /**
@@ -31,42 +33,43 @@ class CartPolicy
      */
     public function view(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
-    }
-
-    public function viewReceipts(User $user)
-    {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isAccountant();
+        if ($user->can('carts_show')) {
+            return true;
+        };
     }
 
     public function viewReports(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager();
+        if ($user->can('reports_access')) {
+            return true;
+        };
     }
 
     public function viewReport(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isCashier() || $user->id === $cart->user_id;
+        if ($user->can('reports_show')) {
+            return true;
+        };
     }
 
-    public function viewExpense(User $user)
+    public function viewExpensesReport(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isAccountant();
+        if ($user->can('expenses_report_acccess')) {
+            return true;
+        };
     }
 
     /**
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\Cart  $cart
      * @return mixed
      */
-    public function viewTrucking(User $user, Cart $cart)
+    public function viewTruckingsReport(User $user)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
+        if ($user->can('truckings_report_access')) {
+            return true;
+        };
     }
 
     /**
@@ -77,7 +80,9 @@ class CartPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier();
+        if ($user->can('carts_create')) {
+            return true;
+        };
     }
 
     /**
@@ -89,10 +94,9 @@ class CartPolicy
      */
     public function update(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
+        if ($user->can('carts_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -104,10 +108,9 @@ class CartPolicy
      */
     public function delete(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
+        if ($user->can('carts_delete')) {
+            return true;
+        };
     }
 
     /**
@@ -119,10 +122,9 @@ class CartPolicy
      */
     public function restore(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
+        if ($user->can('carts_restore')) {
+            return true;
+        };
     }
 
     /**
@@ -134,14 +136,13 @@ class CartPolicy
      */
     public function forceDelete(User $user, Cart $cart)
     {
-        return $user->isSuperAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isManager() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isAdmin() && $cart->payment_type == CartPaymentType::NA()
-            || $user->isCashier() && $cart->payment_type == CartPaymentType::NA();
+        return $user->hasRole('Super Admin');
     }
 
-    public function export( User $user )
+    public function export(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAccountant();
+        if ($user->can('carts_export')) {
+            return true;
+        };
     }
 }

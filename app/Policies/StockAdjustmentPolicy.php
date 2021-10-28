@@ -18,7 +18,9 @@ class StockAdjustmentPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('stock_adjustments_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,7 @@ class StockAdjustmentPolicy
      */
     public function view(User $user, StockAdjustment $stockAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -41,7 +43,9 @@ class StockAdjustmentPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('stock_adjustments_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +57,7 @@ class StockAdjustmentPolicy
      */
     public function update(User $user, StockAdjustment $stockAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -65,7 +69,7 @@ class StockAdjustmentPolicy
      */
     public function delete(User $user, StockAdjustment $stockAdjustment)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +81,7 @@ class StockAdjustmentPolicy
      */
     public function restore(User $user, StockAdjustment $stockAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -89,6 +93,6 @@ class StockAdjustmentPolicy
      */
     public function forceDelete(User $user, StockAdjustment $stockAdjustment)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

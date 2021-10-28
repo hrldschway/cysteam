@@ -18,7 +18,9 @@ class ShelvePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('shelves_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class ShelvePolicy
      */
     public function view(User $user, Shelve $shelve)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('shelves_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class ShelvePolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('shelves_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class ShelvePolicy
      */
     public function update(User $user, Shelve $shelve)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('shelves_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class ShelvePolicy
      */
     public function delete(User $user, Shelve $shelve)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class ShelvePolicy
      */
     public function restore(User $user, Shelve $shelve)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -89,6 +97,6 @@ class ShelvePolicy
      */
     public function forceDelete(User $user, Shelve $shelve)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

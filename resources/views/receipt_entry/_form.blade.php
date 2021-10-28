@@ -49,7 +49,7 @@
 
     <div class="col-md-6">
         <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity">
-        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->where('purchase_price', '!=', 0)->sum('quantity')) }}</i>
+        <i class="text-muted text-sm">Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->where('is_free', false)->sum('quantity')) }}</i>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -62,7 +62,7 @@
 
 {{-- Free Quantity --}}
 <div class="form-group row">
-    <label for="free_quantity" class="col-md-4 col-form-label text-md-right">Quantity w/o Cost:</label>
+    <label for="free_quantity" class="col-md-4 col-form-label text-md-right">Free Quantity:</label>
 
     <div class="col-md-6">
         <input id="free_quantity" type="number" step=".001" min="0" class="form-control @error('free_quantity') is-invalid @enderror" name="free_quantity" placeholder="Free Quantity">

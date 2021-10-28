@@ -18,10 +18,10 @@
             </span>
         </a>
 
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('suppliers.index') }}">
-            <i class="fas fa-user-edit feature-card__icon"></i>
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('items.index') }}">
+            <i class="fas fa-list-ul feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Supplier
+                Items
             </span>
         </a>
 
@@ -29,6 +29,13 @@
             <i class="fas fa-shopping-cart feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
                 Purchases
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('suppliers.index') }}">
+            <i class="fas fa-user-edit feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Supplier
             </span>
         </a>
 

@@ -18,7 +18,9 @@ class PurchaseOrderPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        if ($user->can('purchase_orders_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class PurchaseOrderPolicy
      */
     public function view(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        if ($user->can('purchase_orders_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class PurchaseOrderPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        if ($user->can('purchase_orders_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class PurchaseOrderPolicy
      */
     public function update(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        if ($user->can('purchase_orders_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,7 @@ class PurchaseOrderPolicy
      */
     public function delete(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class PurchaseOrderPolicy
      */
     public function restore(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Purchaser']);
     }
 
     /**
@@ -89,7 +97,7 @@ class PurchaseOrderPolicy
      */
     public function forceDelete(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -101,6 +109,6 @@ class PurchaseOrderPolicy
      */
     public function setToInProgress(User $user, PurchaseOrder $purchaseOrder)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Purchaser']);
     }
 }

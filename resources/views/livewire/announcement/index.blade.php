@@ -56,7 +56,7 @@
             <div class="mt-5">
             <p class="text-justify">{{ $announcement->details }}</p>
             </div>
-            <div class="d-flex" style="overflow-x: scroll">
+            <div class="d-flex announce" style="overflow-x: scroll">
             @foreach($announcement->images() as $image)
             <div>
                 <img class="card-img-top m-2"

@@ -3,14 +3,14 @@
 namespace App\Services;
 
 use App\Enums\UserRole;
-use App\Models\Role;
+use Spatie\Permission\Models\Role;
 
 class RoleService
 {
     public function fillRoles()
     {
         $userRoles = UserRole::getValues();
-
+        
         Role::whereNotIn('name', $userRoles)->delete();
 
         foreach ($userRoles as $userRole) {

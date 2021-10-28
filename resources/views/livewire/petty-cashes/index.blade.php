@@ -10,13 +10,14 @@
                     </div>
                 </div>
             </div>
-            @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager() || auth()->user()->isAdmin())
+            
+            @can('petty_cashes_create')
                 <div class="card-toolbar">
                     <a href="{{ route('pettyCashes.create') }}" class="btn btn-primary">
                         <i class="icon-xl la la-plus"></i>Create Petty Cash
                     </a>
                 </div>
-            @endif
+            @endcan
         </div>
 
         <div class="card-header flex-wrap">
@@ -112,29 +113,35 @@
     
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                                     <ul class="navi navi-hover">
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                <span class="navi-text">View Details</span>
-                                                            </a>
-                                                        </li>
-
-                                                        @if (!$pettyCash->is_submitted)
+                                                        @can('petty_cashes_show')
                                                             <li class="navi-item">
-                                                                <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="navi-link">
-                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                    <span class="navi-text">Edit</span>
+                                                                <a href="{{ route('pettyCashes.show', $pettyCash->id) }}" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                    <span class="navi-text">View Details</span>
                                                                 </a>
                                                             </li>
+                                                        @endcan
+
+                                                        @if (!$pettyCash->is_submitted)
+                                                            @can('petty_cashes_edit')
+                                                                <li class="navi-item">
+                                                                    <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="navi-link">
+                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                        <span class="navi-text">Edit</span>
+                                                                    </a>
+                                                                </li>
+                                                            @endcan
                                                         @endif
     
                                                         @if ($pettyCash->pettyCashDisbursements->isEmpty())
-                                                            <li wire:ignore class="navi-item">
-                                                                <a wire:click="confirm({{ $pettyCash->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete</span>
-                                                                </a>
-                                                            </li>
+                                                            @can('petty_cashes_delete')
+                                                                <li wire:ignore class="navi-item">
+                                                                    <a wire:click="confirm({{ $pettyCash->id }})" class="navi-link" type="submit" value="Save" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-text">Delete</span>
+                                                                    </a>
+                                                                </li> 
+                                                            @endcan
                                                         @endif
                                                     </ul>
                                                 </div>

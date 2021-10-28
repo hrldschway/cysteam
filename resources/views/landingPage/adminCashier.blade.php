@@ -9,12 +9,61 @@
         <p class="header__text">These are the features you can access according to your role</p>
     </div>
 
-    <div class="feature feature__items-5">
+    <div class="feature">
 
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('pos.index') }}">
-            <i class="fas fa-desktop feature-card__icon"></i>
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('bookings.index') }}">
+            <i class="fas fa-list-alt feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                POS
+                Bookings
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('inventories.index') }}">
+            <i class="fas fa-list-ol feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Inventory
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('items.index') }}">
+            <i class="fas fa-list-ul feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Items
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('purchaseRequests.index') }}">
+            <i class="fas fa-shopping-cart feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Purchases
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('expenses.index') }}">
+            <i class="fas fa-money-bill feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Expenses
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('collections.index') }}">
+            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Collections
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('payables.index') }}">
+            <i class="fas fa-money-bill-wave feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Payables
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('deliveries.index') }}">
+            <i class="fas fa-motorcycle feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Deliveries
             </span>
         </a>
     
@@ -25,24 +74,24 @@
             </span>
         </a>
     
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('collections.index') }}">
-            <i class="fas fa-hand-holding-usd feature-card__icon"></i>
-            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Collection
-            </span>
-        </a>
-    
         <a class="nav-link py-10 rounded  feature-card" href="{{ route('customers.index') }}">
             <i class="fas fa-users feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Customer
+                Customers
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('accountTitles.index') }}">
+            <i class="fas fa-calculator feature-card__icon"></i>
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Accounting
             </span>
         </a>
     
-        <a class="nav-link py-10 rounded  feature-card" href="{{ route('items.index') }}">
-            <i class="fas fa-list feature-card__icon"></i>
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('truckings.index') }}">
+            <i class="fas fa-user-tie feature-card__icon"></i>
             <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
-                Items
+                Truckings
             </span>
         </a>
         

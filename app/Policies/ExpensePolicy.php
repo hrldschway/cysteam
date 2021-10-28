@@ -18,7 +18,9 @@ class ExpensePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isAccountant();
+        if ($user->can('expenses_access')) {
+            return true;
+        };
     }
 
     /**
@@ -30,7 +32,9 @@ class ExpensePolicy
      */
     public function view(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('expenses_show')) {
+            return true;
+        };
     }
 
     /**
@@ -41,7 +45,9 @@ class ExpensePolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('expenses_create')) {
+            return true;
+        };
     }
 
     /**
@@ -53,7 +59,9 @@ class ExpensePolicy
      */
     public function update(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('expenses_edit')) {
+            return true;
+        };
     }
 
     /**
@@ -65,7 +73,7 @@ class ExpensePolicy
      */
     public function delete(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class ExpensePolicy
      */
     public function restore(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -89,6 +97,6 @@ class ExpensePolicy
      */
     public function forceDelete(User $user, Expense $expense)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

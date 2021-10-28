@@ -18,7 +18,9 @@ class InventoryAdjustmentPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_adjustments_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class InventoryAdjustmentPolicy
      */
     public function view(User $user, InventoryAdjustment $inventoryAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_adjustments_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class InventoryAdjustmentPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_adjustments_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class InventoryAdjustmentPolicy
      */
     public function update(User $user, InventoryAdjustment $inventoryAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_adjustments_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,9 @@ class InventoryAdjustmentPolicy
      */
     public function delete(User $user, InventoryAdjustment $inventoryAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('inventory_adjustments_delete')) {
+            return true;
+        }
     }
 
     /**
@@ -77,7 +87,7 @@ class InventoryAdjustmentPolicy
      */
     public function restore(User $user, InventoryAdjustment $inventoryAdjustment)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
     /**
@@ -89,6 +99,6 @@ class InventoryAdjustmentPolicy
      */
     public function forceDelete(User $user, InventoryAdjustment $inventoryAdjustment)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
