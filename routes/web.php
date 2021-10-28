@@ -1293,14 +1293,14 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('itemIngredients.')->group(function () {
-        Route::get('items/{item}/ingredients/create', [ItemIngredientController::class, 'create'])->middleware('can:create,' . ItemIngredient::class)->name('create');
-        Route::get('items/{item}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->middleware('can:update,itemIngredient')->name('edit');
+        Route::get('items/{item}/item-variants/{itemVariant}/ingredients/create', [ItemIngredientController::class, 'create'])->middleware('can:create,' . ItemIngredient::class)->name('create');
+        Route::get('items/{item}/item-variants/{itemVariant}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->middleware('can:update,itemIngredient')->name('edit');
 
-        Route::post('items/{item}/ingredients', [ItemIngredientController::class, 'store'])->middleware('can:create,' . ItemIngredient::class)->name('store');
+        Route::post('items/{item}/item-variants/{itemVariant}/ingredients', [ItemIngredientController::class, 'store'])->middleware('can:create,' . ItemIngredient::class)->name('store');
 
-        Route::put('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->middleware('can:update,itemIngredient')->name('update');
+        Route::put('items/{item}/item-variants/{itemVariant}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->middleware('can:update,itemIngredient')->name('update');
 
-        Route::delete('items/{item}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->middleware('can:delete,itemIngredient')->name('destroy');
+        Route::delete('items/{item}/item-variants/{itemVariant}/ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->middleware('can:delete,itemIngredient')->name('destroy');
     });
 
     /**

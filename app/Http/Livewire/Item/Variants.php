@@ -2,7 +2,7 @@
 
 namespace App\Http\Livewire\Item;
 
-use App\Models\ItemVariant;
+use App\Models\Item;
 use Livewire\Component;
 
 class Variants extends Component
@@ -17,11 +17,15 @@ class Variants extends Component
 
     public function render()
     {
-        $itemVariants = ItemVariant::where('item_id', $this->itemId)
-            ->when($this->search, function($query) {
-                $query->where('variants.name', 'LIKE', '%' . $this->search . '%');
-            })->with('variant')->paginate();
+        $item = Item::find($this->itemId);
 
-        return view('livewire.item.variants', compact('itemVariants'));
+        $itemVariants = $item->itemVariants()->where('item_id', $item->id)
+            ->when($this->search, function($query) {
+                $query->whereHas('variant', function ($query) {
+                    $query->where('name', 'LIKE', '%' . $this->search . '%');
+                });
+            })->paginate();
+
+        return view('livewire.item.variants', compact('itemVariants', 'item'));
     }
 }

@@ -13,6 +13,8 @@ class Show extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    
+    public $itemId;
 
     public $itemVariantId;
 
@@ -23,13 +25,15 @@ class Show extends Component
         $this->resetPage();
     }
 
-    public function mount($itemVariantId)
+    public function mount($itemId, $itemVariantId)
     {
+        $this->itemId = $itemId;
         $this->itemVariantId = $itemVariantId;
     }
 
     public function render()
     {
+        $item = Item::find($this->itemId);
         $itemVariant = ItemVariant::find($this->itemVariantId);
 
         $itemIngredients = ItemIngredient::where('item_variant_id', $itemVariant->id)
@@ -39,6 +43,6 @@ class Show extends Component
                 });
             })->paginate(15, ['*'], 'ingredients_page');
 
-        return view('livewire.item-ingredients.show', compact('itemVariant', 'itemIngredients'));
+        return view('livewire.item-ingredients.show', compact('item', 'itemVariant', 'itemIngredients'));
     }
 }

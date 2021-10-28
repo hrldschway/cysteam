@@ -6,7 +6,7 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('itemIngredients.create', $itemVariant->id) }}" class="ml-3 btn btn-primary">
+            <a href="{{ route('itemIngredients.create', [$item->id, $itemVariant->id]) }}" class="ml-3 btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Add Item Variant Ingredient
             </a>
         </div>
@@ -88,12 +88,12 @@
                                     <td class="text-right">
                                         <div>
                                             <div class="d-inline-flex">
-                                                <a href="{{ route('itemIngredients.edit', [$itemVariant->id, $itemIngredient->id]) }}"
+                                                <a href="{{ route('itemIngredients.edit', [$item->id, $itemVariant->id, $itemIngredient->id]) }}"
                                                     class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Item Ingredient">
                                                     <i class="la la-edit"></i>
                                                 </a>
 
-                                                <form class="d-inline" action="{{ route('itemIngredients.destroy', [$itemVariant->id, $itemIngredient->id]) }}" method="post">
+                                                <form class="d-inline" action="{{ route('itemIngredients.destroy', [$item->id ,$itemVariant->id, $itemIngredient->id]) }}" method="post">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Item Ingredient'>
