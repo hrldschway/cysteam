@@ -65,7 +65,7 @@
                                 </td>
                                 <td>
                                     <div class="text-center">
-                                        @money($itemVariant->cost ?? 0, 'PHP')
+                                        @money($itemVariant->estimated_cost ?? 0, 'PHP')
                                     </div>
                                 </td>
                                 <td class="text-right">
