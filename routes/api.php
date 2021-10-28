@@ -90,6 +90,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('users.')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('index');
+        Route::get('users/account-sales', [UserController::class, 'accountSales'])->name('accountSales');
+
         Route::put('users/update/personal-information', [UserController::class, 'update'])->name('update');
     });
 
