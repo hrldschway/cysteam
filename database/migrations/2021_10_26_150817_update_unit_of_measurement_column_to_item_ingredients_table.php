@@ -26,7 +26,7 @@ class UpdateUnitOfMeasurementColumnToItemIngredientsTable extends Migration
     public function down()
     {
         Schema::table('item_ingredients', function (Blueprint $table) {
-            $table->string('unit_of_measurement');
+            $table->string('unit_of_measurement')->nullable(false)->change();
         });
     }
 }
