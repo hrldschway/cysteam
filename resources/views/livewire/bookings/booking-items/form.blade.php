@@ -335,7 +335,6 @@
                 placeholder: 'Select a supplier.',
                 width: "100%",
                 allowClear: true,
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.suppliers', $booking->id) }}",
                     data: function (params) {
@@ -364,7 +363,6 @@
                 placeholder: 'Select a category.',
                 width: "100%",
                 allowClear: true,
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.categories', [$booking->id]) }}",
                     data: function (params) {

@@ -297,7 +297,6 @@
               placeholder: 'Select a supplier.',
               width: "100%",
               allowClear: true,
-              minimumInputLength: 3,
               ajax: {
                   url: "{{ route('badOrders.suppliers', $badOrder->id) }}",
                   data: function (params) {
@@ -326,7 +325,6 @@
               placeholder: 'Select a category.',
               width: "100%",
               allowClear: true,
-              minimumInputLength: 3,
               ajax: {
                   url: "{{ route('badOrders.categories', [$badOrder->id]) }}",
                   data: function (params) {

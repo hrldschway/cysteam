@@ -351,7 +351,6 @@
                 placeholder: 'Select a brand. (Optional)',
                 width: "100%",
                 allowClear: true,
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('items.related', 'brand') }}",
                     data: function (params) {
@@ -387,7 +386,6 @@
                 placeholder: 'Select a category. (Optional)',
                 width: "100%",
                 allowClear: true,
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('items.related', 'category') }}",
                     data: function (params) {
@@ -423,7 +421,6 @@
                 placeholder: 'Select a section. (Optional)',
                 width: "100%",
                 allowClear: true,
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('items.related', 'section') }}",
                     data: function (params) {
