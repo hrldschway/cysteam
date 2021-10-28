@@ -83,7 +83,7 @@
             </div>
 
             @if ($item->item_type === App\Enums\ItemType::SERVICES)
-                @livewire('item-ingredients.show', ['itemVariantId' => $itemVariant->id])
+                @livewire('item-ingredients.show', ['itemId' => $item->id, 'itemVariantId' => $itemVariant->id])
             @endif
         </div>
     </div>
