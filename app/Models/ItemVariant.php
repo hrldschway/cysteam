@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CartItemInventorable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ItemVariant extends Model
 {
-    use HasFactory;
+    use HasFactory, CartItemInventorable;
 
     protected $fillable = [
         'variant_id',
@@ -15,6 +16,46 @@ class ItemVariant extends Model
         'price',
         'cost'
     ];
+
+    protected $appends = [
+        'estimated_cost'
+    ];
+
+    public function getEstimatedCostAttribute()
+    {
+        $itemIngredientCost = 0;
+
+        if ($this->itemIngredients->isNotEmpty()) {
+            $itemIngredientsWithCost = $this->itemIngredients()
+                    ->where(function ($query) {
+                        $query->where('cost', '!=' , null)
+                            ->orWhere('cost', '!=' , 0);
+                    })->get();
+
+            foreach ($itemIngredientsWithCost as $itemIngredient) {
+                $itemIngredientCost += $itemIngredient->cost;
+            }
+
+            $itemIngredients = $this->itemIngredients()
+                    ->where(function ($query) {
+                        $query->where('cost', null)
+                            ->orWhere('cost', 0);
+                    })->get();
+
+            foreach ($itemIngredients as $itemIngredient) {
+                $ingredient = $itemIngredient->ingredient;
+
+                if ($ingredient->inventories->isNotEmpty()) {
+                    $inventories = $this->getItemInventories($ingredient);
+                    $inventory = $inventories->first();
+
+                    $itemIngredientCost += ($itemIngredient->quantity * $inventory->purchase_price);
+                }
+            }
+        }
+
+        return $itemIngredientCost;
+    }
 
     public function item()
     {
