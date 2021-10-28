@@ -5,7 +5,7 @@
     <div class="col-md-6">
         <div class="input-group">
             <div class="form-control border-0">
-                <a href="{{ route('items.show', $itemVariant->item_id) }}" target="_blank">
+                <a href="{{ route('items.show', $item->id) }}" target="_blank">
                     {{ $itemVariant->item->name }}
                 </a>
             </div>
