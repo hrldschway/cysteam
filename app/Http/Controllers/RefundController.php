@@ -10,26 +10,26 @@ use Illuminate\Http\Request;
 
 class RefundController extends Controller
 {
-	use ItemAdjustmentTrait;
+    use ItemAdjustmentTrait;
 
-	public function refund(Request $request)
-	{
-		$refunds = json_decode($request->refunds);
-		    try {
-			    foreach ($refunds as $refund) {
-				$cartItem = CartItem::find($refund->cart_item_id);
-				$cart = $cartItem->cart;
-				$itemAdjustmentRequest = new ItemAdjustmentRequest([
-					'state' => CartItemState::REFUND,
-					'is_returned' => false,
-					'adjust_pcs_quantity' => $refund->quantity,
-                    'notes' => null,
-				]);
-				$this->createCartItemAdjustment($itemAdjustmentRequest, $cart, $cartItem);
-			}
+    public function refund(Request $request)
+    {
+        $refunds = json_decode($request->refunds);
+        try {
+            foreach ($refunds as $refund) {
+                $cartItem = CartItem::find($refund->cart_item_id);
+                $cart = $cartItem->cart;
+                $itemAdjustmentRequest = new ItemAdjustmentRequest([
+                    'state' => CartItemState::REFUND,
+                    'is_returned' => false,
+                    'adjust_pcs_quantity' => $refund->quantity,
+                    'notes' => $refund->remarks,
+                ]);
+                $this->createCartItemAdjustment($itemAdjustmentRequest, $cart, $cartItem);
+            }
             return response()->json(['message' => 'The refund was successful.']);
-		} catch (\Exception $e) {
-			return response()->json(['message' => $e->getMessage()], 500);
-		}
-	}
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 }
