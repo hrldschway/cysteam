@@ -14,14 +14,14 @@ class Index extends Component
     protected $paginationTheme  = 'bootstrap';
 
     protected $queryString = [
+        'page' => ['except' => 1],
         'search' => ['except' => ''],
+        'adjustmentType' => ['except' => 'All'],
     ];
 
     public $adjustmentType = 'All';
     
     public $search;
-
-    public $filter;
 
     public $startDate;
 
@@ -33,17 +33,21 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function mount()
+    public function updatedAdjustmentType()
     {
-        $this->filter = request()->filter;
-        $this->startDate = request()->start ? request()->start : date('Y-m-d');
-        $this->endDate = request()->end ? request()->end : date('Y-m-d');
+        $this->resetPage();
+    }
+
+    public function mount($startDate = null, $endDate = null)
+    {
+        $this->startDate = $startDate != null ? $startDate : date('Y-m-d');
+        $this->endDate = $endDate != null ? $endDate : date('Y-m-d');
     }
 
     public function render()
     {
-        $badStock = InventoryAdjustment::where('adjustment_type', AdjustmentType::BADSTOCK())->
-            whereDate('created_at', '>=', $this->startDate)
+        $badStock = InventoryAdjustment::where('adjustment_type', AdjustmentType::BADSTOCK())
+            ->whereDate('created_at', '>=', $this->startDate)
             ->whereDate('created_at', '<=', $this->endDate)->get();
         
         $totalBadStock = $badStock->sum('quantity');
@@ -69,9 +73,10 @@ class Index extends Component
         $adjustmentTypes = AdjustmentType::getValues();
 
         $inventoryAdjustments = InventoryAdjustment::searchinventoryAdjustments($this->search)
-                ->whereDate('created_at', '>=', $this->startDate)
-                ->whereDate('created_at', '<=', $this->endDate)
-                ->when($this->adjustmentType != 'All', function($query) {
+                ->where(function ($query) {
+                    $query->whereDate('created_at', '>=', $this->startDate)
+                    ->whereDate('created_at', '<=', $this->endDate);
+                })->when($this->adjustmentType != 'All', function($query) {
                     $query->where('adjustment_type', $this->adjustmentType);
                 })->orderByDesc('created_at')->orderBy('adjustment_type')->paginate(15);
 
