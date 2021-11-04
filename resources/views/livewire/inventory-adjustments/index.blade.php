@@ -1,4 +1,4 @@
-{{-- <div class="row mb-5">
+<div class="row mb-5">
     <div class="col-xl-3">
         <div class="card card-custom card-stretch">
           <div class="card-body">
@@ -62,7 +62,7 @@
       </div>
     </div>
   </div>
-</div> --}}
+</div>
 
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
@@ -92,8 +92,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 d-flex">
-                <div wire:ignore class="col-md-8">
+            <div class="col-md-6">
+                <div wire:ignore>
                     <div class="input-group">
                         <select wire:model="adjustmentType" name="adjustment_type" id="adjustment_type" class="form-control searchable-select" style="width: 72%">
                             <option value="all">All</option>
@@ -104,24 +104,6 @@
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Type<i class="la la-filter"></i></span>
                         </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4 d-flex justify-content-end">
-                    <div wire:ignore>
-                        <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                            title="Select dashboard daterange" data-placement="left">
-                            <span class="text-muted font-size-base font-weight-bold mr-2"
-                                id="kt_dashboard_daterangepicker_title">Custom Date</span>
-                            <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
-                                @if(request()->start)
-                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
-                                @endif
-                                @if(request()->end)
-                                {{ date('M j', strtotime(request()->end)) }}
-                                @endif
-                            </span>
-                        </a>
                     </div>
                 </div>
             </div>
@@ -227,7 +209,7 @@
             @this.set('adjustmentType', e.target.value);
         });
     </script>
-    <script>
+    {{-- <script>
         $(function () {
             var start = moment("{{ request()->start ?? now() }}");
             var end = moment("{{ request()->end ?? now() }}");
@@ -288,5 +270,5 @@
             });
     
         })
-    </script>
+    </script> --}}
 @endpush
