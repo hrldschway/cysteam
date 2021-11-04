@@ -8,6 +8,8 @@
 </li>
 @endsection
 
+@section('showDateFilter', true)
+
 @section('content')
 
 @livewire('inventory-adjustments.index')
