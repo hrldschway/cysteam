@@ -218,7 +218,7 @@
                                         @endif
                                     </div>
                                     <div class="d-flex flex-column flex-grow-1 mr-2">
-                                        <span class="font-weight-bold text-dark-75 font-size-md">Trucking has been competed</span>
+                                        <span class="font-weight-bold text-dark-75 font-size-md">Trucking has been completed</span>
                                     </div>
                                 </div>
                             </div>
