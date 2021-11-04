@@ -21,9 +21,11 @@ class Index extends Component
     
     public $search;
 
-    public $startDateRange;
+    public $filter;
 
-    public $endDateRange;
+    public $startDate;
+
+    public $endDate;
 
 
     public function updateSearch()
@@ -31,51 +33,48 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function mount()
+    {
+        $this->filter = request()->filter;
+        $this->startDate = request()->start ? request()->start : date('Y-m-d');
+        $this->endDate = request()->end ? request()->end : date('Y-m-d');
+    }
+
     public function render()
     {
+        $badStock = InventoryAdjustment::where('adjustment_type', AdjustmentType::BADSTOCK())->
+            whereDate('created_at', '>=', $this->startDate)
+            ->whereDate('created_at', '<=', $this->endDate)->get();
+        
+        $totalBadStock = $badStock->sum('quantity');
+
+        $breakages = InventoryAdjustment::where('adjustment_type', AdjustmentType::BREAKAGES())
+            ->whereDate('created_at', '>=', $this->startDate)
+            ->whereDate('created_at', '<=', $this->endDate)->get();
+
+        $totalBreakages = $breakages->sum('quantity');
+
+        $losses = InventoryAdjustment::where('adjustment_type', AdjustmentType::LOSSES())
+            ->whereDate('created_at', '>=', $this->startDate)
+            ->whereDate('created_at', '<=', $this->endDate)->get();
+
+        $totalLosses = $losses->sum('quantity');
+
+        $obsolete = InventoryAdjustment::where('adjustment_type', AdjustmentType::OBSOLETE())
+            ->whereDate('created_at', '>=', $this->startDate)
+            ->whereDate('created_at', '<=', $this->endDate)->get();
+
+        $totalObsolete = $obsolete->sum('quantity');
+
         $adjustmentTypes = AdjustmentType::getValues();
 
         $inventoryAdjustments = InventoryAdjustment::searchinventoryAdjustments($this->search)
-                ->when($this->startDateRange && $this->endDateRange, function($query) {
-                    $query->whereDate('created_at', '>=', $this->startDateRange)
-                        ->whereDate('created_at', '<=', $this->endDateRange);
-                })->when($this->adjustmentType != 'All', function($query) {
+                ->whereDate('created_at', '>=', $this->startDate)
+                ->whereDate('created_at', '<=', $this->endDate)
+                ->when($this->adjustmentType != 'All', function($query) {
                     $query->where('adjustment_type', $this->adjustmentType);
                 })->orderByDesc('created_at')->orderBy('adjustment_type')->paginate(15);
 
-                $badStock = InventoryAdjustment::where('adjustment_type', AdjustmentType::BADSTOCK())->
-                when($this->startDateRange && $this->endDateRange, function($query) {
-                    $query->whereDate('created_at', '>=', $this->startDateRange)
-                        ->whereDate('created_at', '<=', $this->endDateRange);
-                })->get();
-        
-                $totalBadStock = $badStock->sum('quantity');
-        
-                $breakages = InventoryAdjustment::where('adjustment_type', AdjustmentType::BREAKAGES())->
-                    when($this->startDateRange && $this->endDateRange, function($query) {
-                        $query->whereDate('created_at', '>=', $this->startDateRange)
-                            ->whereDate('created_at', '<=', $this->endDateRange);
-                    })->get();
-        
-                $totalBreakages = $breakages->sum('quantity');
-        
-                $losses = InventoryAdjustment::where('adjustment_type', AdjustmentType::LOSSES())->
-                    when($this->startDateRange && $this->endDateRange, function($query) {
-                        $query->whereDate('created_at', '>=', $this->startDateRange)
-                            ->whereDate('created_at', '<=', $this->endDateRange);
-                    })->get();
-        
-                $totalLosses = $losses->sum('quantity');
-        
-                $obsolete = InventoryAdjustment::where('adjustment_type', AdjustmentType::OBSOLETE())->
-                    when($this->startDateRange && $this->endDateRange, function($query) {
-                        $query->whereDate('created_at', '>=', $this->startDateRange)
-                            ->whereDate('created_at', '<=', $this->endDateRange);
-                    })->get();
-        
-                $totalObsolete = $obsolete->sum('quantity');
-        
-
-        return view('livewire.inventory-adjustments.index', compact('inventoryAdjustments', 'adjustmentTypes', 'totalBadStock', 'totalBreakages', 'totalLosses', 'totalObsolete'));
+        return view('livewire.inventory-adjustments.index', compact('inventoryAdjustments', 'adjustmentTypes', 'totalBadStock', 'totalLosses', 'totalObsolete', 'totalBreakages'));
     }
 }
