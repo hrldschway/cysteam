@@ -10,10 +10,9 @@
 
                 @if($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
                     <div class="card-toolbar">
-                        <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
-                            class="btn btn-primary">
+                        <button class="btn btn-primary" wire:click='$emit("openModal", "purchase-orders.modal.receipt-entry-submit", {{ json_encode(["purchaseOrder" => $purchaseOrder->id]) }})'>
                             <i class="icon-xl la la-send" text-success mr-5></i> Submit
-                        </a>
+                        </button>
                     </div>
                 @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
                     <div class="card-toolbar">
