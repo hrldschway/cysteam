@@ -15,11 +15,12 @@ class CartController extends Controller
     public function store(Request $request)
     {
         $cart = $request->data;
-
-        $this->processCart($cart);
+        $result = $this->processCart($cart);
 		
         return response()->json([
-            "status" =>"success"
+            "status" => "success",
+			"items" => $result['items'],
+			"cartId" => $result['cartId']
         ]);
     }
 
