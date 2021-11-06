@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Enums\CartItemState;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\CartItem;
+use App\Models\Item;
 use App\Traits\ItemAdjustmentTrait;
+use App\Traits\VariantItemAdjustmentTrait;
 use Illuminate\Http\Request;
 
 class RefundController extends Controller
 {
     use ItemAdjustmentTrait;
+    use VariantItemAdjustmentTrait;
 
     public function refund(Request $request)
     {
@@ -23,8 +26,8 @@ class RefundController extends Controller
             
             try {
                 foreach($nonVariantRefunds as $nonVariantRefund) {
-                    if(!$nonVariantRefund->cart_item_id) { return response()->json(['error' => 'The cart is not synchronized to server.']); }
-                    $cartItem = CartItem::find($nonVariantRefund->cart_item_id);
+                    if(!$nonVariantRefund->cartItemId) { return response()->json(['error' => 'The cart is not synchronized to server.']); }
+                    $cartItem = CartItem::find($nonVariantRefund->cartItemId);
                     $cart = $cartItem->cart;
                     $itemAdjustmentRequest = new ItemAdjustmentRequest([
                         'state' => CartItemState::REFUND,
@@ -36,9 +39,16 @@ class RefundController extends Controller
                 }
 
                 foreach($variantRefunds as $variantRefund) {
-                    if(!$variantRefund->cart_item_id) { return response()->json(['error' => 'The cart is not synchronized to server.']); }
-                    $cartItem = CartItem::find($variantRefund->cart_item_id);
-                    $cart = $cartItem->cart;
+                    if(!$variantRefund->cartItemId) { return response()->json(['error' => 'The cart is not synchronized to server.']); }
+                    $cartItem = CartItem::find($variantRefund->cartItemId);
+                    $item = Item::find($variantRefund->item_id);
+                    $refundItem = collect([
+                        'state' => CartItemState::REFUND,
+                        'is_returned' => true,
+                        'quantity' => $variantRefund->quantity,
+                        'notes' => $variantRefund->remarks,
+                    ]);
+                    return $this->createVariantItemAdjustment($refundItem, $item, $cartItem);
                 }
                 return response()->json(['message' => 'The refund was successful.']);
             } catch (\Exception $e) {
