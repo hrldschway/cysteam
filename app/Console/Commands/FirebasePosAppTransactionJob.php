@@ -61,7 +61,7 @@ class FirebasePosAppTransactionJob extends Command
 		// Todo: need to loop this based on user id
         $firestoreDatabase = $this->firestore->database();
         $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
-        $query = $transactions->where('state', '=', 'pick up'); // get documents with pic up state only
+        $query = $transactions->where('state', '=', 'firestore'); // get documents with pic up state only
         $snapshot = $query->documents();
 
         foreach ($snapshot as $document) {
