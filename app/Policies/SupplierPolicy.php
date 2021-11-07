@@ -18,7 +18,9 @@ class SupplierPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('suppliers_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class SupplierPolicy
      */
     public function view(User $user, Supplier $supplier)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('suppliers_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class SupplierPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('suppliers_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class SupplierPolicy
      */
     public function update(User $user, Supplier $supplier)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('suppliers_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class SupplierPolicy
      */
     public function delete(User $user, Supplier $supplier)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class SupplierPolicy
      */
     public function restore(User $user, Supplier $supplier)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class SupplierPolicy
      */
     public function forceDelete(User $user, Supplier $supplier)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

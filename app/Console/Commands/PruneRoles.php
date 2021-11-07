@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Enums\UserRole;
-use App\Models\Role;
 use Illuminate\Console\Command;
+use Spatie\Permission\Models\Role;
 
 class PruneRoles extends Command
 {

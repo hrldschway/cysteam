@@ -18,7 +18,9 @@ class ManufacturerPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('manufacturers_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class ManufacturerPolicy
      */
     public function view(User $user, Manufacturer $manufacturer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('manufacturers_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class ManufacturerPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('manufacturers_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class ManufacturerPolicy
      */
     public function update(User $user, Manufacturer $manufacturer)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('manufacturers_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class ManufacturerPolicy
      */
     public function delete(User $user, Manufacturer $manufacturer)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class ManufacturerPolicy
      */
     public function restore(User $user, Manufacturer $manufacturer)
     {
-        //
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class ManufacturerPolicy
      */
     public function forceDelete(User $user, Manufacturer $manufacturer)
     {
-        //
+        return $user->hasRole('Super Admin');
     }
 }

@@ -88,10 +88,10 @@ class ReceiptEntryController extends Controller
         $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
 
         $receiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-                ->where('purchase_price', '!=', 0)->latest()->paginate(4, ['*'], 'receipt_entry_inventory_page');
+                ->where('is_free', false)->latest()->paginate(4, ['*'], 'receipt_entry_inventory_page');
         
         $freeReceiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-                ->where('purchase_price', 0)->latest()->paginate(4, ['*'], 'free_receipt_entry_inventory_page');
+                ->where('is_free', true)->latest()->paginate(4, ['*'], 'free_receipt_entry_inventory_page');
 
         return view('receipt_entry.inventory', compact('item', 'warehouses', 'receiptEntry', 'receiptEntryInventories', 'freeReceiptEntryInventories'));
     }
@@ -101,7 +101,7 @@ class ReceiptEntryController extends Controller
         $purchaseOrderItem = PurchaseOrderItem::find($request->purchase_order_item_id);
 
         Validator::make($request->all(), [
-            'quantity' => ['bail', 'nullable', 'numeric', 'min:0.1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity'))],
+            'quantity' => ['bail', 'nullable', 'numeric', 'min:0.1', 'lte:' . abs($purchaseOrderItem->receiptEntry->received_quantity - $purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity'))],
             'free_quantity' => ['bail', 'nullable', 'numeric', 'min:0.1']
         ])->validate();
         
@@ -127,11 +127,18 @@ class ReceiptEntryController extends Controller
             }
     
             if (!is_null($request->free_quantity)) {
+                $purchasePrice = ($request->quantity * $request->purchase_price) / ($request->quantity + $request->free_quantity);
+                
+                if (is_null($request->quantity) || $request->quantity == 0) {
+                    $purchasePrice = $request->purchase_price / $request->free_quantity;
+                }
+
                 $receiptEntryInventory = new ReceiptEntryInventory($request->validated());
                 $receiptEntryInventory->purchase_date = Carbon::parse($request->purchase_date)->format('Y-m-d');
                 $receiptEntryInventory->quantity = $request->free_quantity;
-                $receiptEntryInventory->purchase_price = 0;
-    
+                $receiptEntryInventory->purchase_price = $purchasePrice;
+                $receiptEntryInventory->is_free = true;
+
                 if ($receiptEntryInventory->lot_number) {
                     $receiptEntryInventory->lot_expiration_date = Carbon::parse($request->lot_expiration_date)->format('Y-m-d');
                 } else {
@@ -158,7 +165,7 @@ class ReceiptEntryController extends Controller
 
     public function receiptEntryInventoryStore(ReceiptEntry $receiptEntry)
     {
-        if ($receiptEntry->received_quantity != $receiptEntry->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity')) {
+        if ($receiptEntry->received_quantity != $receiptEntry->receiptEntryInventories()->where('is_free', false)->sum('quantity')) {
             return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchaseOrder->id)
                 ->withError('No receipt entry was inserted to inventory!');
         }
@@ -183,7 +190,7 @@ class ReceiptEntryController extends Controller
                 $this->generateHistory($inventory);
             }
         
-            if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories()->where('purchase_price', '!=', 0)->sum('quantity')) {
+            if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories()->where('is_free', false)->sum('quantity')) {
                 if ($receiptEntry->received_quantity > 0) {
                     $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT, $receiptEntry->received_quantity);
                 }

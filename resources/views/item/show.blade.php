@@ -233,23 +233,23 @@
                 @include('item.related.promo-items')
             </div>
         @else
-            @if ($item->item_type === App\Enums\ItemType::SERVICES)
-                <div class="col-12">
-                    @livewire('item.variants', ['itemId' => $item->id])
-                </div>
-            @else
-                <div class="col-12">
-                    @include('item.related.inventories')
-                </div>
-            @endif
+            <div class="col-12">
+                @livewire('item.variants', ['itemId' => $item->id])
+            </div>
+
+            <div class="col-12">
+                @include('item.related.inventories')
+            </div>
 
             <div class="col-12">
                 @livewire('items.sizes', ['itemId' => $item->id], key(now()))
             </div>
 
-            <div class="col-12">
-                @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
-            </div>
+            @if ($item->item_type === App\Enums\ItemType::SERVICES)
+                <div class="col-12">
+                    @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
+                </div>
+            @endif
 
             <div class="col-sm-6 table-responsive">
                 @include('item.related.supplier')

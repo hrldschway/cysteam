@@ -18,7 +18,9 @@ class SizePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('sizes_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class SizePolicy
      */
     public function view(User $user, Size $size)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('sizes_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class SizePolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('sizes_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class SizePolicy
      */
     public function update(User $user, Size $size)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('sizes_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class SizePolicy
      */
     public function delete(User $user, Size $size)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class SizePolicy
      */
     public function restore(User $user, Size $size)
     {
-        //
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class SizePolicy
      */
     public function forceDelete(User $user, Size $size)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

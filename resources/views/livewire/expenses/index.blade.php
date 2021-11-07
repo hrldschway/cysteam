@@ -21,12 +21,12 @@
                     </div>
                 </div>
             </div>
-            @if(auth()->user()->isSuperAdmin() || auth()->user()->isManager() || auth()->user()->isAdmin())
-            <div class="card-toolbar">
-                <a href="{{ route('expenses.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus"></i>Create Expense
-                </a>
-            </div>
+            @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
+                <div class="card-toolbar">
+                    <a href="{{ route('expenses.create') }}" class="btn btn-primary">
+                        <i class="icon-xl la la-plus"></i>Create Expense
+                    </a>
+                </div>
             @endif
         </div>
     

@@ -18,7 +18,9 @@ class BatchDeliveryPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('batch_deliveries_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class BatchDeliveryPolicy
      */
     public function view(User $user, BatchDelivery $batchDelivery)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('batch_deliveries_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class BatchDeliveryPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('batch_deliveries_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class BatchDeliveryPolicy
      */
     public function update(User $user, BatchDelivery $batchDelivery)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('batch_deliveries_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,9 @@ class BatchDeliveryPolicy
      */
     public function delete(User $user, BatchDelivery $batchDelivery)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        if ($user->can('batch_deliveries_delete')) {
+            return true;
+        }
     }
 
     /**
@@ -77,7 +87,7 @@ class BatchDeliveryPolicy
      */
     public function restore(User $user, BatchDelivery $receiptEntry)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isCashier() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier', 'Purchaser']);
     }
 
     /**
@@ -89,7 +99,7 @@ class BatchDeliveryPolicy
      */
     public function forceDelete(User $user, BatchDelivery $receiptEntry)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
 

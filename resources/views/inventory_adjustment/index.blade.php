@@ -8,8 +8,10 @@
 </li>
 @endsection
 
+@section('showDateFilter', true)
+
 @section('content')
 
-@livewire('inventory-adjustments.index')
+    @livewire('inventory-adjustments.index', ['startDate' => request()->start, 'endDate' => request()->end])
 
 @endsection

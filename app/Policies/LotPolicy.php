@@ -18,7 +18,9 @@ class LotPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('lots_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class LotPolicy
      */
     public function view(User $user, Lot $lot)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('lots_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class LotPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('lots_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class LotPolicy
      */
     public function update(User $user, Lot $lot)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('lots_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class LotPolicy
      */
     public function delete(User $user, Lot $lot)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class LotPolicy
      */
     public function restore(User $user, Lot $lot)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class LotPolicy
      */
     public function forceDelete(User $user, Lot $lot)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

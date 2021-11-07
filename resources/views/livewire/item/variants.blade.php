@@ -34,7 +34,8 @@
                         <thead>
                             <tr>
                                 <th width="40%">Name</th>
-                                <th>Price</th>
+                                <th class="text-center">Price</th>
+                                <th class="text-center">Estimated Cost</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -58,8 +59,13 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <div class="d-flex align-items-center">
+                                    <div class="text-center">
                                         @money($itemVariant->price ?? 0, 'PHP')
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-center">
+                                        @money($itemVariant->estimated_cost ?? 0, 'PHP')
                                     </div>
                                 </td>
                                 <td class="text-right">

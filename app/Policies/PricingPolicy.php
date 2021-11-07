@@ -18,7 +18,9 @@ class PricingPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('pricings_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class PricingPolicy
      */
     public function view(User $user, Pricing $pricing)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('pricings_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class PricingPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('pricings_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class PricingPolicy
      */
     public function update(User $user, Pricing $pricing)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin() || $user->isPurchaser();
+        if ($user->can('pricings_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class PricingPolicy
      */
     public function delete(User $user, Pricing $pricing)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class PricingPolicy
      */
     public function restore(User $user, Pricing $pricing)
     {
-        //
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']);
     }
 
     /**
@@ -89,6 +97,6 @@ class PricingPolicy
      */
     public function forceDelete(User $user, Pricing $pricing)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }

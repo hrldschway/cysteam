@@ -22,18 +22,22 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('endingInventories.edit', $endingInventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
+            @can('ending_inventories_edit')
+                <a href="{{ route('endingInventories.edit', $endingInventory->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                    <i class="icon-xl la la-pencil" text-success mr-5></i> 
+                </a> 
+            @endcan
 
-            <form class="d-inline" action="{{ route('endingInventories.destroy', $endingInventory->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
+            @can('ending_inventories_delete')
+                <form class="d-inline" action="{{ route('endingInventories.destroy', $endingInventory->id)}}" method="post">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-danger font-weight-bolder m-2"
+                        type="submit">
+                        <i class="icon-xl la la-trash"></i>
+                    </button>
+                </form>
+            @endcan
             <!--end::Button-->
         </div>
     </div>

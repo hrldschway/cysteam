@@ -74,11 +74,11 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
     public function map($item): array
     {
         return [
-            $item->item->name,
+            $item->item ? $item->item->name : " ",
             $item->quantity,
-            $item->item->vatable_price,
+            $item->item ? $item->item->vatable_price : " ",
             round($item->cost, 2),
-            $item->item->vatable_price * $item->quantity,
+            ($item->item ? $item->item->vatable_price : null) * $item->quantity,
             $item->cost_of_sales,
             $item->itemDiscount,
             $item->gross_profit

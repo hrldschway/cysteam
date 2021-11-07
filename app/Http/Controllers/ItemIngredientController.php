@@ -17,12 +17,8 @@ class ItemIngredientController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create(ItemVariant $itemVariant)
+    public function create(Item $item, ItemVariant $itemVariant)
     {
-        $itemVariant->item;
-
-        $itemVariant->variant;
-
         $excludedItems = $itemVariant->itemIngredients()->pluck('ingredient_id');
 
         $ingredients = Item::where('item_type', ItemType::GOODS)->whereNotIn('id', $excludedItems)
@@ -30,7 +26,7 @@ class ItemIngredientController extends Controller
 
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item_ingredient.create', compact('itemVariant', 'unitOfMeasurements', 'ingredients'));
+        return view('item_ingredient.create', compact('item', 'itemVariant', 'unitOfMeasurements', 'ingredients'));
     }
 
     /**
@@ -39,7 +35,7 @@ class ItemIngredientController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ItemIngredientRequest $request, ItemVariant $itemVariant)
+    public function store(ItemIngredientRequest $request, Item $item,ItemVariant $itemVariant)
     {
         $itemIngredient = new ItemIngredient($request->validated());
         $itemIngredient->item_variant_id = $itemVariant->id;
@@ -51,7 +47,7 @@ class ItemIngredientController extends Controller
 
         $this->calculateItemVariantCost($itemVariant);
 
-        return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
+        return redirect()->route('itemVariants.show', [$item->id, $itemVariant->id])
             ->withStatus('Item variant ingredient was added!');
     }
 
@@ -61,11 +57,11 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function edit(ItemVariant $itemVariant, ItemIngredient $itemIngredient)
+    public function edit(Item $item, ItemVariant $itemVariant, ItemIngredient $itemIngredient)
     {
         $unitOfMeasurements = UnitOfMeasurement::getValues();
 
-        return view('item_ingredient.edit', compact('itemVariant', 'itemIngredient','unitOfMeasurements'));
+        return view('item_ingredient.edit', compact('item', 'itemVariant', 'itemIngredient','unitOfMeasurements'));
     }
 
     /**
@@ -75,7 +71,7 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function update(ItemIngredientRequest $request, ItemVariant $itemVariant, ItemIngredient $itemIngredient)
+    public function update(ItemIngredientRequest $request, Item $item, ItemVariant $itemVariant, ItemIngredient $itemIngredient)
     {
         $itemIngredient->fill($request->validated());
         $itemIngredient->item_variant_id = $itemVariant->id;
@@ -87,7 +83,7 @@ class ItemIngredientController extends Controller
 
         $this->calculateItemVariantCost($itemVariant);
 
-        return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
+        return redirect()->route('itemVariants.show', [$item->id, $itemVariant->id])
             ->withStatus('Item variant ingredient was updated!');
     }
 
@@ -97,13 +93,13 @@ class ItemIngredientController extends Controller
      * @param  \App\Models\ItemIngredient  $itemIngredient
      * @return \Illuminate\Http\Response
      */
-    public function destroy(ItemVariant $itemVariant, ItemIngredient $itemIngredient)
+    public function destroy(Item $item, ItemVariant $itemVariant, ItemIngredient $itemIngredient)
     {
         $itemIngredient->delete();
 
         $this->calculateItemVariantCost($itemVariant);
 
-        return redirect()->route('itemVariants.show', [$itemVariant->item_id, $itemVariant->id])
+        return redirect()->route('itemVariants.show', [$item->id, $itemVariant->id])
             ->withStatus('Item variant ingredient was deleted!');
     }
 

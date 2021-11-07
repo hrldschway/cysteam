@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 
 use App\Http\Controllers\Controller;
+use App\Models\Cart;
 use App\Models\Receipt;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -13,7 +14,7 @@ use ConsoleTVs\Charts\BaseChart;
 class ApiReportController extends Controller
 {
 	public function salesAndCost(Request $request) {
-		$receipts = Receipt::where('is_first_receipt', true);
+		$carts = Cart::query();
 
 		if ($request->start && $request->end) {
             $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
@@ -25,8 +26,8 @@ class ApiReportController extends Controller
         $data2 = [];
 
         if($startDate == $endDate) {
-            $receipts = filterByDate($receipts);
-            $receipts = $receipts->get()
+            $carts = filterByDate($carts);
+            $carts = $carts->get()
                 ->groupBy(function($date) {
                     return Carbon::parse($date->created_at)->format('H');
                 });
@@ -37,57 +38,57 @@ class ApiReportController extends Controller
                     '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'];
 
             $data1 = [
-                isset($receipts['00']) ? $receipts['00']->sum('total_sales') : 0,
-                isset($receipts['01']) ? $receipts['01']->sum('total_sales') : 0,
-                isset($receipts['02']) ? $receipts['02']->sum('total_sales') : 0,
-                isset($receipts['03']) ? $receipts['03']->sum('total_sales') : 0,
-                isset($receipts['04']) ? $receipts['04']->sum('total_sales') : 0,
-                isset($receipts['05']) ? $receipts['05']->sum('total_sales') : 0,
-                isset($receipts['06']) ? $receipts['06']->sum('total_sales') : 0,
-                isset($receipts['07']) ? $receipts['07']->sum('total_sales') : 0,
-                isset($receipts['08']) ? $receipts['08']->sum('total_sales') : 0,
-                isset($receipts['09']) ? $receipts['09']->sum('total_sales') : 0,
-                isset($receipts['10']) ? $receipts['10']->sum('total_sales') : 0,
-                isset($receipts['11']) ? $receipts['11']->sum('total_sales') : 0,
-                isset($receipts['12']) ? $receipts['12']->sum('total_sales') : 0,
-                isset($receipts['13']) ? $receipts['13']->sum('total_sales') : 0,
-                isset($receipts['14']) ? $receipts['14']->sum('total_sales') : 0,
-                isset($receipts['15']) ? $receipts['15']->sum('total_sales') : 0,
-                isset($receipts['16']) ? $receipts['16']->sum('total_sales') : 0,
-                isset($receipts['17']) ? $receipts['17']->sum('total_sales') : 0,
-                isset($receipts['18']) ? $receipts['18']->sum('total_sales') : 0,
-                isset($receipts['19']) ? $receipts['19']->sum('total_sales') : 0,
-                isset($receipts['20']) ? $receipts['20']->sum('total_sales') : 0,
-                isset($receipts['21']) ? $receipts['21']->sum('total_sales') : 0,
-                isset($receipts['22']) ? $receipts['22']->sum('total_sales') : 0,
-                isset($receipts['23']) ? $receipts['23']->sum('total_sales') : 0,
+                isset($carts['00']) ? $carts['00']->sum('total_sales') : 0,
+                isset($carts['01']) ? $carts['01']->sum('total_sales') : 0,
+                isset($carts['02']) ? $carts['02']->sum('total_sales') : 0,
+                isset($carts['03']) ? $carts['03']->sum('total_sales') : 0,
+                isset($carts['04']) ? $carts['04']->sum('total_sales') : 0,
+                isset($carts['05']) ? $carts['05']->sum('total_sales') : 0,
+                isset($carts['06']) ? $carts['06']->sum('total_sales') : 0,
+                isset($carts['07']) ? $carts['07']->sum('total_sales') : 0,
+                isset($carts['08']) ? $carts['08']->sum('total_sales') : 0,
+                isset($carts['09']) ? $carts['09']->sum('total_sales') : 0,
+                isset($carts['10']) ? $carts['10']->sum('total_sales') : 0,
+                isset($carts['11']) ? $carts['11']->sum('total_sales') : 0,
+                isset($carts['12']) ? $carts['12']->sum('total_sales') : 0,
+                isset($carts['13']) ? $carts['13']->sum('total_sales') : 0,
+                isset($carts['14']) ? $carts['14']->sum('total_sales') : 0,
+                isset($carts['15']) ? $carts['15']->sum('total_sales') : 0,
+                isset($carts['16']) ? $carts['16']->sum('total_sales') : 0,
+                isset($carts['17']) ? $carts['17']->sum('total_sales') : 0,
+                isset($carts['18']) ? $carts['18']->sum('total_sales') : 0,
+                isset($carts['19']) ? $carts['19']->sum('total_sales') : 0,
+                isset($carts['20']) ? $carts['20']->sum('total_sales') : 0,
+                isset($carts['21']) ? $carts['21']->sum('total_sales') : 0,
+                isset($carts['22']) ? $carts['22']->sum('total_sales') : 0,
+                isset($carts['23']) ? $carts['23']->sum('total_sales') : 0,
             ];
 
             $data2 = [
-                isset($receipts['00']) ? $receipts['00']->sum('cost_of_sales') : 0,
-                isset($receipts['01']) ? $receipts['01']->sum('cost_of_sales') : 0,
-                isset($receipts['02']) ? $receipts['02']->sum('cost_of_sales') : 0,
-                isset($receipts['03']) ? $receipts['03']->sum('cost_of_sales') : 0,
-                isset($receipts['04']) ? $receipts['04']->sum('cost_of_sales') : 0,
-                isset($receipts['05']) ? $receipts['05']->sum('cost_of_sales') : 0,
-                isset($receipts['06']) ? $receipts['06']->sum('cost_of_sales') : 0,
-                isset($receipts['07']) ? $receipts['07']->sum('cost_of_sales') : 0,
-                isset($receipts['08']) ? $receipts['08']->sum('cost_of_sales') : 0,
-                isset($receipts['09']) ? $receipts['09']->sum('cost_of_sales') : 0,
-                isset($receipts['10']) ? $receipts['10']->sum('cost_of_sales') : 0,
-                isset($receipts['11']) ? $receipts['11']->sum('cost_of_sales') : 0,
-                isset($receipts['12']) ? $receipts['12']->sum('cost_of_sales') : 0,
-                isset($receipts['13']) ? $receipts['13']->sum('cost_of_sales') : 0,
-                isset($receipts['14']) ? $receipts['14']->sum('cost_of_sales') : 0,
-                isset($receipts['15']) ? $receipts['15']->sum('cost_of_sales') : 0,
-                isset($receipts['16']) ? $receipts['16']->sum('cost_of_sales') : 0,
-                isset($receipts['17']) ? $receipts['17']->sum('cost_of_sales') : 0,
-                isset($receipts['18']) ? $receipts['18']->sum('cost_of_sales') : 0,
-                isset($receipts['19']) ? $receipts['19']->sum('cost_of_sales') : 0,
-                isset($receipts['20']) ? $receipts['20']->sum('cost_of_sales') : 0,
-                isset($receipts['21']) ? $receipts['21']->sum('cost_of_sales') : 0,
-                isset($receipts['22']) ? $receipts['22']->sum('cost_of_sales') : 0,
-                isset($receipts['23']) ? $receipts['23']->sum('cost_of_sales') : 0,
+                isset($carts['00']) ? $carts['00']->sum('cost_of_sales') : 0,
+                isset($carts['01']) ? $carts['01']->sum('cost_of_sales') : 0,
+                isset($carts['02']) ? $carts['02']->sum('cost_of_sales') : 0,
+                isset($carts['03']) ? $carts['03']->sum('cost_of_sales') : 0,
+                isset($carts['04']) ? $carts['04']->sum('cost_of_sales') : 0,
+                isset($carts['05']) ? $carts['05']->sum('cost_of_sales') : 0,
+                isset($carts['06']) ? $carts['06']->sum('cost_of_sales') : 0,
+                isset($carts['07']) ? $carts['07']->sum('cost_of_sales') : 0,
+                isset($carts['08']) ? $carts['08']->sum('cost_of_sales') : 0,
+                isset($carts['09']) ? $carts['09']->sum('cost_of_sales') : 0,
+                isset($carts['10']) ? $carts['10']->sum('cost_of_sales') : 0,
+                isset($carts['11']) ? $carts['11']->sum('cost_of_sales') : 0,
+                isset($carts['12']) ? $carts['12']->sum('cost_of_sales') : 0,
+                isset($carts['13']) ? $carts['13']->sum('cost_of_sales') : 0,
+                isset($carts['14']) ? $carts['14']->sum('cost_of_sales') : 0,
+                isset($carts['15']) ? $carts['15']->sum('cost_of_sales') : 0,
+                isset($carts['16']) ? $carts['16']->sum('cost_of_sales') : 0,
+                isset($carts['17']) ? $carts['17']->sum('cost_of_sales') : 0,
+                isset($carts['18']) ? $carts['18']->sum('cost_of_sales') : 0,
+                isset($carts['19']) ? $carts['19']->sum('cost_of_sales') : 0,
+                isset($carts['20']) ? $carts['20']->sum('cost_of_sales') : 0,
+                isset($carts['21']) ? $carts['21']->sum('cost_of_sales') : 0,
+                isset($carts['22']) ? $carts['22']->sum('cost_of_sales') : 0,
+                isset($carts['23']) ? $carts['23']->sum('cost_of_sales') : 0,
             ];
             
             return Chartisan::build()
@@ -96,7 +97,7 @@ class ApiReportController extends Controller
                 ->dataset('Cost of Sales', $data2);
         }
 
-        $receipts = filterByDate($receipts)->get()->groupBy(function($date) {
+        $carts = filterByDate($carts)->get()->groupBy(function($date) {
             return Carbon::parse($date->created_at)->format('M d');
         });
 
@@ -106,9 +107,9 @@ class ApiReportController extends Controller
         }
 
         foreach ($labels as $label) {
-            if (isset($receipts[$label]) && $receipts[$label]) {
-                $data1[] = money($receipts[$label]->sum('total_sales') ?? 0, 'PHP');
-                $data2[] = money($receipts[$label]->sum('cost_of_sales') ?? 0, 'PHP');
+            if (isset($carts[$label]) && $carts[$label]) {
+                $data1[] = money($carts[$label]->sum('total_sales') ?? 0, 'PHP');
+                $data2[] = money($carts[$label]->sum('cost_of_sales') ?? 0, 'PHP');
             } else {
                 $data1[] = money(0, 'PHP');
                 $data2[] = money(0, 'PHP');

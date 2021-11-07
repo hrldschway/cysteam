@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\UserResourceCollection;
@@ -59,5 +60,16 @@ class UserController extends Controller
             'data' => new UserResource($user),
             'message' => 'Your personal information was updated successfully!'
         ]);
+    }
+
+    public function accountSales()
+    {
+        $roles = [UserRole::SUPER_ADMIN, UserRole::MANAGER, UserRole::CASHIER];
+
+        $users = User::whereHas('roles', function ($query) use ($roles) {
+            $query->whereIn('name', $roles);
+        })->get();
+
+        return new UserResourceCollection($users);
     }
 }

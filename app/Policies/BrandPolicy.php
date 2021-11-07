@@ -18,7 +18,9 @@ class BrandPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('brands_access')) {
+            return true;
+        }
     }
 
     /**
@@ -30,7 +32,9 @@ class BrandPolicy
      */
     public function view(User $user, Brand $brand)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('brands_show')) {
+            return true;
+        }
     }
 
     /**
@@ -41,7 +45,9 @@ class BrandPolicy
      */
     public function create(User $user)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('brands_create')) {
+            return true;
+        }
     }
 
     /**
@@ -53,7 +59,9 @@ class BrandPolicy
      */
     public function update(User $user, Brand $brand)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        if ($user->can('brands_edit')) {
+            return true;
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ class BrandPolicy
      */
     public function delete(User $user, Brand $brand)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 
     /**
@@ -77,7 +85,7 @@ class BrandPolicy
      */
     public function restore(User $user, Brand $brand)
     {
-        return $user->isSuperAdmin() || $user->isManager() || $user->isAdmin();
+        return $user->hasAnyRole(['Super Admin', 'Manager', 'Admin']);
     }
 
     /**
@@ -89,6 +97,6 @@ class BrandPolicy
      */
     public function forceDelete(User $user, Brand $brand)
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole('Super Admin');
     }
 }
