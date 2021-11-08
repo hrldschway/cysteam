@@ -148,6 +148,19 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted"> Actual Payable Amount</span>
+                                            </td>
+                                            <td>
+                                                @if ($purchaseOrder->is_finalized)
+                                                    @money($purchaseOrder->payable_amount ?? 0, 'PHP')
+                                                @else
+                                                    @money( 0 ?? 0, 'PHP')
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> State</span>
                                             </td>
                                             <td>
