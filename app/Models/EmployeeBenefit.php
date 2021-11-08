@@ -12,7 +12,9 @@ class EmployeeBenefit extends Model
     protected $fillable = [
         'employee_id',
         'employee_benefit_type_id',
-        'amount'
+        'employee_share_amount',
+        'employer_share_amount',
+        'is_based_on_salary'
     ];
 
     public function scopeSearchEmployeeBenefits($query, $search = '')
