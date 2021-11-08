@@ -885,6 +885,8 @@ class PermissionSeeder extends Seeder
             'modifier_items_show',
             'modifier_items_delete',
             'modifier_items_access',
+            'purchase_requests_delete',
+            'purchase_request_items_delete',
         ];
 
         foreach ($managerPermissions as $permission)   {
@@ -1248,6 +1250,8 @@ class PermissionSeeder extends Seeder
             'modifier_items_access',
             'users_edit',
             'users_show',
+            'purchase_requests_delete',
+            'purchase_request_items_delete',
         ];
 
         foreach ($adminPermissions as $permission)   {
@@ -1418,6 +1422,8 @@ class PermissionSeeder extends Seeder
             'petty_cash_disbursements_access',
             'users_edit',
             'users_show',
+            'purchase_requests_delete',
+            'purchase_request_items_delete',
         ];
 
         foreach ($purchaserPermissions as $permission)   {
