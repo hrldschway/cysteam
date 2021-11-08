@@ -87,6 +87,7 @@ trait DiscountTrait
         $purchaseOrder->total_item_amount = $totalItemAmount;
         $purchaseOrder->total_amount_discount = $totalAmountDiscount;
         $purchaseOrder->total_amount = $totalAmount;
+        $purchaseOrder->payable_amount = $purchaseOrder->total_amount;
 
         $purchaseOrder->update();
     }
