@@ -59,18 +59,18 @@ class FirebasePosAppTransactionJob extends Command
     public function handle()
     {
 		// Todo: need to loop this based on user id
-        $firestoreDatabase = $this->firestore->database();
-        $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
-        $query = $transactions->where('state', '=', 'pick up'); // get documents with pic up state only
-        $snapshot = $query->documents();
+        // $firestoreDatabase = $this->firestore->database();
+        // $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
+        // $query = $transactions->where('state', '=', 'firestore'); // get documents with pic up state only
+        // $snapshot = $query->documents();
 
-        foreach ($snapshot as $document) {
-            if ($document->exists()) {
-                $cart = $document->data();
-				$this->processCart($cart);
-            }
-        }
+        // foreach ($snapshot as $document) {
+        //     if ($document->exists()) {
+        //         $cart = $document->data();
+		// 		$this->processCart($cart);
+        //     }
+        // }
 
-        return "Transactions sync to main system";
+        // return "Transactions sync to main system";
     }
 }

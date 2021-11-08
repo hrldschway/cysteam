@@ -17,7 +17,7 @@ class RefundController extends Controller
         $refunds = json_decode($request->refunds);
         try {
             foreach ($refunds as $refund) {
-                $cartItem = CartItem::find($refund->cart_item_id);
+                $cartItem = CartItem::find($refund->cartItemId);
                 $cart = $cartItem->cart;
                 $itemAdjustmentRequest = new ItemAdjustmentRequest([
                     'state' => CartItemState::REFUND,
