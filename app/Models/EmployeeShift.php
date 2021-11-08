@@ -14,4 +14,11 @@ class EmployeeShift extends Model
         'time_start',
         'time_end'
     ];
+
+    public function scopeSearchEmployeeShifts($query, $search = '')
+    {
+        return $query->where(function($query) use($search) {
+                    $query->where('title', 'LIKE', '%' . $search . '%');
+                });
+    }
 }
