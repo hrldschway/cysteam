@@ -1,5 +1,5 @@
 <div>
-    <div class="card card-custom gutter-b">
+    <div class="card card-custom">
         <div class="card-header">
             <h3 class="card-title">Purchase Order</h3>
         </div>
@@ -30,12 +30,12 @@
             </div>
 
             <div class="form-group row">
-                <label for="total_amount" class="col-md-4 col-form-label text-md-right">Total Payable Amount:</label>
+                <label for="total_amount" class="col-md-4 col-form-label text-md-right">Actual Payable Amount:</label>
             
                 <div class="col-md-6">
                     <input name="total_amount" id="total_amount"
                         wire:model="totalAmount" 
-                        type="text" class="form-control"
+                        type="text" class="form-control mb-2"
                         placeholder="Total Payable Amount">
                         @error('totalAmount') <span class="error text-danger"> {{ $message }} </span> @enderror
                     
@@ -44,20 +44,20 @@
                             <i class="spinner-border spinner-border-sm"></i>
                         </div>
                         <div wire:loading.remove wire:target="update">
-                            <small class="font-weight-bold text-primary">Update</small>
+                            <span class="font-weight-bold text-primary">Update</span>
                         </div>
                     </button>
                 </div>
             </div>
         </div>
 
-        <div class="card-footer">
+        <div class="card-footer d-flex justify-content-end">
+            <button wire:click="$emit('closeModal')" type="button" class="btn btn-secondary mr-2">Cancel</button>
+
             <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
-                class="btn btn-primary mr-2">
+                class="btn btn-primary">
                 Submit
             </a>
-
-            <button wire:click="$emit('closeModal')" type="button" class="btn btn-secondary">Cancel</button>
         </div>
     </div>
 </div>
