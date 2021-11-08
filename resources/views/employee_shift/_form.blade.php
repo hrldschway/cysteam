@@ -16,7 +16,7 @@
     <label for="time_start" class="col-md-4 col-form-label text-md-right">Time Start:</label>
 
     <div class="col-md-6">
-        <input id="time_start" class="form-control @error('time_start') is-invalid @enderror" name="time_start" value="{{ old('time_start', $employeeShift->time_start ?? null) }}" placeholder="time_start" required autofocus>
+        <input id="time_start" type="time" class="form-control @error('time_start') is-invalid @enderror" name="time_start" value="{{ old('time_start', $employeeShift->time_start ?? null) }}" placeholder="time_start" required autofocus>
 
         @error('time_start')
             <span class="invalid-feedback" role="alert">
@@ -24,7 +24,7 @@
             </span>
          @enderror
     </div>
-</div> 
+</div>
 
 <div class="form-group row">
     <label for="time_end" class="col-md-4 col-form-label text-md-right">Time End:</label>
@@ -38,14 +38,4 @@
             </span>
          @enderror
     </div>
-</div> --}}
-
-@push()
-    <script>
-        $("#kt_datepicker_8").flatpickr({
-            enableTime: true,
-            noCalendar: true,
-            dateFormat: "H:i",
-        });
-    </script>
-@endpush
+</div>

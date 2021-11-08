@@ -1751,16 +1751,16 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('employeeShifts.')->group(function () {
-        Route::get('employeeShifts', [EmployeeShiftController::class, 'index'])->middleware('can:viewAny,' . EmployeeShift::class)->name('index');
-        Route::get('employeeShifts/create', [EmployeeShiftController::class, 'create'])->middleware('can:create,'. EmployeeShift::class)->name('create');
-        Route::get('employeeShifts/edit/{employee-shifts}', [EmployeeShiftController::class, 'edit'])->middleware('can:update,employeeShift')->name('edit');
-        Route::get('employeeShifts/{employee-shifts}', [EmployeeShiftController::class, 'show'])->middleware('can:view,employeeShift')->name('show');
+        Route::get('employee-shifts', [EmployeeShiftController::class, 'index'])->middleware('can:viewAny,' . EmployeeShift::class)->name('index');
+        Route::get('employee-shifts/create', [EmployeeShiftController::class, 'create'])->middleware('can:create,'. EmployeeShift::class)->name('create');
+        Route::get('employee-shifts/edit/{employeeShift}', [EmployeeShiftController::class, 'edit'])->middleware('can:update,employeeShift')->name('edit');
+        Route::get('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'show'])->middleware('can:view,employeeShift')->name('show');
 
-        Route::post('employeeShifts', [EmployeeShiftController::class, 'store'])->middleware('can:create,'. EmployeeShift::class)->name('store');
+        Route::post('employee-shifts', [EmployeeShiftController::class, 'store'])->middleware('can:create,'. EmployeeShift::class)->name('store');
 
-        Route::put('employeeShifts/{employee-shifts}', [EmployeeShiftController::class, 'update'])->middleware('can:update,employeeShift')->name('update');
+        Route::put('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'update'])->middleware('can:update,employeeShift')->name('update');
 
-        Route::delete('employeeShifts/{employee-shifts}', [EmployeeShiftController::class, 'destroy'])->middleware('can:delete,employeeShift')->name('destroy');
+        Route::delete('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'destroy'])->middleware('can:delete,employeeShift')->name('destroy');
     });
 
     /**

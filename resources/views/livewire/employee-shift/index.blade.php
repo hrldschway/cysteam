@@ -40,8 +40,8 @@
                             <thead>
                                 <tr>
                                     <th>Title</th>
-                                    <th>Employee Type</th>
-                                    <th>Salary Rate</th>
+                                    <th>Time Start</th>
+                                    <th>Time End</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -52,11 +52,11 @@
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($employeeRate->name, 0, 3)) }}</div>
+                                                    {{ strToUpper(substr($employeeShift->title, 0, 3)) }}</div>
                                             </div>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $employeeRate->name }}
+                                                    {{ $employeeShift->title }}
                                                 </span>
                                             </div>
                                         </div>
@@ -65,7 +65,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $employeeRate->employee_type }}
+                                                {{ $employeeShift->time_start }}
                                             </span>
                                         </div>
                                     </td>
@@ -73,15 +73,7 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($employeeRate->salary_rate ?? 0, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $employeeRate->pay_type }}
+                                                {{ $employeeShift->time_end }}
                                             </span>
                                         </div>
                                     </td>
@@ -95,27 +87,27 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
-                                                        <a href="{{ route('employeeRates.show', $employeeRate->id) }}" class="navi-link">
+                                                        <a href="{{ route('employeeShifts.show', $employeeShift->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Employee Rate Details</span>
+                                                            <span class="navi-text">View Employee Shift Details</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('employeeRates.edit', $employeeRate->id) }}" class="navi-link">
+                                                        <a href="{{ route('employeeShifts.edit', $employeeShift->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit Employee Rate</span>
+                                                            <span class="navi-text">Edit Employee Shift</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form action="{{ route('employeeRates.destroy', $employeeRate->id) }}"
+                                                        <form action="{{ route('employeeShifts.destroy', $employeeShift->id) }}"
                                                           method="post">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <a class="btn-delete-employee-rate navi-link" style="cursor: pointer">
+                                                            <a class="btn-delete-employee-shift navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete Employee Rate</span>
+                                                                <span class="navi-text">Delete Employee Shift</span>
                                                             </a>
                                                         </form>
                                                     </li>
@@ -128,7 +120,7 @@
                             </tbody>
                         </table>
                         <div class="d-flex justify-content-center">
-                            {{ $employeeRates->links() }}
+                            {{ $employeeShifts->links() }}
                         </div>
                         @endif
                     </div>
@@ -141,12 +133,12 @@
 @push('scripts')
     <script>
         $(document).ready(function(e) {
-            $('.btn-delete-employee-rate').on('click', function(e) {
+            $('.btn-delete-employee-shift').on('click', function(e) {
                 var form =  $(this).closest("form");
                 e.preventDefault();
                 Swal.fire({
                     title: "Are you sure?",
-                    text: "Delete Employee Rate!",
+                    text: "Delete Employee Shift!",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonText: "Yes",
