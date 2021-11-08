@@ -73,7 +73,9 @@ class PurchaseRequestItemPolicy
      */
     public function delete(User $user, PurchaseRequestItem $purchaseRequestItem)
     {
-        return $user->hasRole('Super Admin');
+        if ($user->can('purchase_request_items_delete')) {
+            return true;
+        };
     }
 
     /**
