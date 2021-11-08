@@ -10,10 +10,9 @@
 
                 @if($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
                     <div class="card-toolbar">
-                        <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
-                            class="btn btn-primary">
+                        <button class="btn btn-primary" wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(["purchaseOrder" => $purchaseOrder->id]) }})'>
                             <i class="icon-xl la la-send" text-success mr-5></i> Submit
-                        </a>
+                        </button>
                     </div>
                 @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
                     <div class="card-toolbar">
@@ -91,6 +90,16 @@
 
                                          <td>
                                             @money($purchaseOrder->receiptEntries->sum('total_cost') ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Actual Payable Amount</span>
+                                        </td>
+
+                                         <td>
+                                            @money($purchaseOrder->payable_amount ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
