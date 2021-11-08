@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\PurchaseOrders\Modal;
+namespace App\Http\Livewire\Modal\PurchaseOrder;
 
 use App\Models\PurchaseOrder;
 use LivewireUI\Modal\ModalComponent;
@@ -27,18 +27,18 @@ class ReceiptEntrySubmit extends ModalComponent
     {
         $validated = $this->validate();
 
-        $this->purchaseOrder->total_amount = $validated['totalAmount'];
+        $this->purchaseOrder->payable_amount = $validated['totalAmount'];
         $this->purchaseOrder->save();
     }
 
     public function mount(PurchaseOrder $purchaseOrder)
     {
         $this->purchaseOrder = $purchaseOrder;
-        $this->totalAmount = $purchaseOrder->total_amount;
+        $this->totalAmount = $purchaseOrder->payable_amount;
     }
 
     public function render()
     {
-        return view('livewire.purchase-orders.modal.receipt-entry-submit');
+        return view('livewire.modal.purchase-order.receipt-entry-submit');
     }
 }
