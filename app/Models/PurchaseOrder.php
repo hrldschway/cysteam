@@ -30,6 +30,7 @@ class PurchaseOrder extends Model
         'expected_delivery_at',
         'purchase_request_id',
         'supplier_id',
+        'payable_amount',
     ];
 
     protected $dates = [
