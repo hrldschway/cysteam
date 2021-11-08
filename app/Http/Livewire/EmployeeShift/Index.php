@@ -25,4 +25,11 @@ class Index extends Component
 
         return view('livewire.employee-shift.index', compact('employeeShifts'));
     }
+
+    public function getListeners()
+    {
+        return [
+            'employeeShiftCreated' =>'$refresh',
+        ];
+    }
 }
