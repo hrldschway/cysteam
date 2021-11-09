@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CartItemState;
+use App\Enums\ItemType;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\CartItem;
 use App\Models\Item;
@@ -42,15 +43,33 @@ class RefundController extends Controller
                     if(!$variantRefund->cartItemId) { return response()->json(['error' => 'The cart is not synchronized to server.']); }
                     $cartItem = CartItem::find($variantRefund->cartItemId);
                     $item = Item::find($variantRefund->item_id);
+
                     $refundItem = collect([
                         'state' => CartItemState::REFUND,
                         'is_returned' => true,
                         'quantity' => $variantRefund->quantity,
                         'notes' => $variantRefund->remarks,
+                        'amount' => $variantRefund->amount
                     ]);
-                    return $this->createVariantItemAdjustment($refundItem, $item, $cartItem);
+
+                    if($item->item_type !== ItemType::SERVICES) {
+                        $result = $this->createVariantItemAdjustment($refundItem, $item, $cartItem);
+                    }
+                    $itemVariant = $item->itemVariants()->where('variant_id', $variantRefund->variant->id)->first();
+                    foreach($itemVariant->itemIngredients as $ingredient) {
+                        $result = $this->createVariantItemAdjustment($refundItem, $ingredient->ingredient, $cartItem);
+                    }
                 }
-                return response()->json(['message' => 'The refund was successful.']);
+
+                foreach($item->modifierItems as $modifierItem) {
+                    $result = $this->createVariantItemAdjustment($refundItem, $modifierItem, $cartItem);
+                }
+
+                if($result === true) {
+                    return response()->json(['message' => 'The refund was successful.']);
+                } else {
+                    return response()->json(['message result' => $result]);
+                }
             } catch (\Exception $e) {
                 return response()->json(['error' => $e->getMessage()], 500);
             }
