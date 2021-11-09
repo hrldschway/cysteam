@@ -2,6 +2,8 @@
 
 namespace App\Traits;
 
+use App\Enums\CartItemState;
+use App\Events\CartItems\ItemAdjustment;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -9,40 +11,26 @@ use App\Models\FloatingInventory;
 use App\Models\Item;
 
 trait VariantItemAdjustmentTrait {
-    
-    
+    use CartItemInventorable;
+
     protected function adjustInventoryQuantity(Item $item, CartItem $cartItem, $returnQuantity = 0) {
         $floatingInventory = FloatingInventory::where('item_id', $item->id)
             ->where('cart_item_id', $cartItem->id)->first();
-
+        
         if($floatingInventory) {
             $floatingInventory->quantity -= $returnQuantity;
             $floatingInventory->save();
-        } else {
-            $inventories = $cartItem->inventories()->where('inventories.item_id', $item->id)->get();
-            $totalReturnQuantity = $returnQuantity;
-            foreach($inventories as $inventory) {
-                $pivotQty = $inventory->pivot->quantity;
-                if($totalReturnQuantity > $pivotQty) {
-                    $totalReturnQuantity -= $pivotQty;
-                    $inventory->quantity += $pivotQty;
-                    $inventory->save();
-                } else {
-                    $inventory->quantity += $totalReturnQuantity;
-                    $inventory->save();
-                    continue;
-                }
-            }
+        } elseif(!$floatingInventory && $cartItem->inventories) {
+            $this->adjustCartItemInventories($cartItem, $returnQuantity, true);
         }
-
-        return response()->json(['yow' => 'Floating inventory', 'error' => $floatingInventory]);
     }
     
     public function createVariantItemAdjustment($refundItem, Item $item, CartItem $cartItem) {
         if($refundItem['is_returned']) {
-            return $this->adjustInventoryQuantity($item, $cartItem);
+            $this->adjustInventoryQuantity($item, $cartItem, $refundItem['quantity']);
         }
-        return response()->json(['error' => $refundItem]);
+        $result = event(new ItemAdjustment($cartItem, CartItemState::REFUND, $refundItem['quantity'], $refundItem['amount'], $refundItem['notes'], $refundItem['is_returned']));
+        $this->recalculateSales($cartItem->cart);
+        return $result[0];
     }
-
 }
