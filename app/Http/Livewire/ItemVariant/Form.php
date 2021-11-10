@@ -10,7 +10,7 @@ use Livewire\Component;
 
 class Form extends Component
 {
-    public Item $item;
+    public $itemId;
 
     public ItemVariant $itemVariant;
 
@@ -22,7 +22,7 @@ class Form extends Component
                 function ($attribute, $value, $fail) {
                     $isAttached = false;
                     if (!$this->itemVariant->id) {
-                        $isAttached = ItemVariant::where('item_id', $this->item->id)
+                        $isAttached = ItemVariant::where('item_id', $this->itemId)
                             ->where('variant_id', $value)->exists();
                     }
                     if ($isAttached) {
@@ -39,32 +39,40 @@ class Form extends Component
         $this->validateOnly($propertyName);
     }
 
+    public function getItem()
+    {
+        return Item::find($this->itemId);
+    }
+
     public function save()
     {
         $this->validate();
 
+        $item = $this->getItem();
         $variant = Variant::find($this->itemVariant->variant_id);
         $message = 'The item variant was created.';
         if ($this->itemVariant->id) {
             $message = 'The item variant was updated.';
         }
         $this->itemVariant->price = $this->itemVariant->price ? $this->itemVariant->price : $variant->price;
-        $this->itemVariant->item_id = $this->item->id;
+        $this->itemVariant->item_id = $item->id;
         $this->itemVariant->save();
 
         request()->session()->flash('status', $message);
 
-        return redirect()->route('items.show', $this->item->id);
+        return redirect()->route('items.show', $item->id);
     }
 
     public function mount($itemId, $itemVariantId = null)
     {
-        $this->item = Item::find($itemId);
+        $this->itemId = $itemId;
         $this->itemVariant = ItemVariant::firstOrNew(['id' => $itemVariantId]);
     }
 
     public function render()
     {
-        return view('livewire.item-variant.form');
+        $item = $this->getItem();
+
+        return view('livewire.item-variant.form', compact('item'));
     }
 }
