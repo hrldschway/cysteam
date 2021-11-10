@@ -117,54 +117,13 @@ class Show extends Component
         $trucking = Trucking::findOrFail($this->truckingId);
 
         foreach($trucking->truckingItems as $truckingItem) {
-            $item = Item::findOrFail($truckingItem->item_id);
-
-            $itemTotalQuantity = $item->inventories->sum('quantity');
-
-            if($truckingItem->quantity > $itemTotalQuantity) {
-                $this->truckingItemErrorMessages[] = 'Insufficient inventory quantity for item: ' . $item->name;
-            }
-
-            if(empty($this->truckingItemErrorMessages)) {
-                if ($truckingItem->item->costing_method == CostingMethod::FIFO) {
-                    $inventories = $truckingItem->item->inventories->sortBy('purchase_date');
-                } else {
-                    $inventories = $truckingItem->item->inventories->sortByDesc('purchase_date');
-                }
-
-                $quantity = $truckingItem->quantity;
-
-                foreach ($inventories as $inventory) {
-                    if ($inventory->quantity >= $quantity) {
-                        $pivotQty = $quantity;
-                        $removeQuantity = $inventory->quantity - $quantity;
-                        $quantity = 0;
-                    } else {
-                        $pivotQty = $inventory->quantity;
-                        $removeQuantity = 0;
-                        $quantity = $quantity - $inventory->quantity;
-                    }
-
-                    if ($pivotQty > 0) {
-                        $truckingItem->inventories()->attach($inventory, ["quantity" => $pivotQty]);
-                    }
-
-                    $inventory->quantity = $removeQuantity;
-                    $inventory->save();
-
-                    if ($quantity === 0) {
-                        continue;
-                    }
-                }
-
-                $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
-
-                $trucking->is_closed = 1;
-                $trucking->save();
-
-                $this->statusMessage = 'The trucking items has been finalized.';
-            }
+            $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
         }
+
+        $trucking->is_closed = 1;
+        $trucking->save();
+
+        $this->statusMessage = 'The trucking items has been finalized.';
 
         return redirect()->route('truckings.show', $trucking->id);
     }
