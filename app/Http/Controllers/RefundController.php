@@ -7,6 +7,8 @@ use App\Enums\ItemType;
 use App\Http\Requests\ItemAdjustmentRequest;
 use App\Models\CartItem;
 use App\Models\Item;
+use App\Models\ModifierItem;
+use App\Models\Variant;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\VariantItemAdjustmentTrait;
 use Illuminate\Http\Request;
@@ -42,8 +44,6 @@ class RefundController extends Controller
                 foreach($variantRefunds as $variantRefund) {
                     if(!$variantRefund->cartItemId) { return response()->json(['error' => 'The cart is not synchronized to server.']); }
                     $cartItem = CartItem::find($variantRefund->cartItemId);
-                    $item = Item::find($variantRefund->item_id);
-
                     $refundItem = collect([
                         'state' => CartItemState::REFUND,
                         'is_returned' => true,
@@ -52,17 +52,14 @@ class RefundController extends Controller
                         'amount' => $variantRefund->amount
                     ]);
 
-                    if($item->item_type !== ItemType::SERVICES) {
-                        $result = $this->createVariantItemAdjustment($refundItem, $item, $cartItem);
-                    }
-                    $itemVariant = $item->itemVariants()->where('variant_id', $variantRefund->variant->id)->first();
-                    foreach($itemVariant->itemIngredients as $ingredient) {
-                        $result = $this->createVariantItemAdjustment($refundItem, $ingredient->ingredient, $cartItem);
-                    }
-                }
+                    $variant = Variant::find($variantRefund->variant->id);
+                    $result = $this->createVariantItemAdjustment($refundItem, $cartItem, $variant);
 
-                foreach($item->modifierItems as $modifierItem) {
-                    $result = $this->createVariantItemAdjustment($refundItem, $modifierItem, $cartItem);
+                    foreach($variantRefund->modifier_items as $modifierItem) {
+                        $selectedModifierItem = ModifierItem::where('item_id', $modifierItem->item_id)
+                            ->where('id', $modifierItem->id)->first();
+                        $result = $this->createModifierItemAdjustment($refundItem, $cartItem, $selectedModifierItem);
+                    }
                 }
 
                 if($result === true) {
