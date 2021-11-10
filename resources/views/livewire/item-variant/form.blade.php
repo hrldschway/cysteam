@@ -75,7 +75,7 @@
                         placeholder: 'Select a variant.',
                         width: "100%",
                         ajax: {
-                            url: "{{ route('itemVariants.variants', $item->id) }}",
+                            url: "{{ route('itemVariants.variants', $itemId) }}",
                             data: function(params) {
                                 return {
                                     search: params.term,
