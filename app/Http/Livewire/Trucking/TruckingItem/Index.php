@@ -46,11 +46,7 @@ class Index extends Component
 
         $truckingItem->save();
 
-        $endingQuantity = abs($truckingItem->ending_inventory);
-
         $this->generateGeneralInventory($truckingItem, GeneralInventoryType::DEBIT());
-
-        $this->return($truckingItem->quantity, $truckingItem->inventories);
 
         return redirect()->route('truckings.endingInventory', ['trucking' => $this->truckingId, 'page' => $page]);
     }
