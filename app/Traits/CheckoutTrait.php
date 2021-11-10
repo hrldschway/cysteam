@@ -33,6 +33,7 @@ trait CheckoutTrait
 		$newCart->user_id = $cart['user_id'];
 		$newCart->salesman_id = $cart['user_id'];
 		$newCart->customer_id = $cart['customer_id'] ?? null;
+		$newCart->trucking_id = $cart['trucking_id'] ?? null;
 		$newCart->reference_number = $cart['reference_number'];
 		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at']/1000));
 		$newCart->payment_type = ucfirst($cart['payment']['payment_type']);
