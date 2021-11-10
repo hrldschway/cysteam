@@ -9,6 +9,8 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\FloatingInventory;
 use App\Models\Item;
+use App\Models\ModifierItem;
+use App\Models\Variant;
 
 trait VariantItemAdjustmentTrait {
     use CartItemInventorable;
@@ -25,12 +27,15 @@ trait VariantItemAdjustmentTrait {
         }
     }
     
-    public function createVariantItemAdjustment($refundItem, Item $item, CartItem $cartItem) {
-        if($refundItem['is_returned']) {
-            $this->adjustInventoryQuantity($item, $cartItem, $refundItem['quantity']);
-        }
+    public function createVariantItemAdjustment($refundItem, CartItem $cartItem, Variant $variant) {
+        $this->adjustCartItemVariantInventories($cartItem, $variant, $refundItem['quantity'], $refundItem['is_returned']);
         $result = event(new ItemAdjustment($cartItem, CartItemState::REFUND, $refundItem['quantity'], $refundItem['amount'], $refundItem['notes'], $refundItem['is_returned']));
         $this->recalculateSales($cartItem->cart);
         return $result[0];
+    }
+
+    public function createModifierItemAdjustment($refundItem, CartItem $cartItem, ModifierItem $modifierItem) 
+    {
+        if($refundItem['is_returned']) { return $this->adjustModifierItem($cartItem, $modifierItem, $refundItem['quantity'], $refundItem['is_returned']); }
     }
 }
