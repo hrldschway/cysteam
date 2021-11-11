@@ -59,15 +59,47 @@
 </div>
 
 <div class="form-group row">
-    <label for="amount" class="col-md-4 col-form-label text-md-right">Amount:</label>
+    <label for="employee_share_amount" class="col-md-4 col-form-label text-md-right">Employee Share amount:</label>
 
     <div class="col-md-6">
-        <input id="amount" type="text" class="form-control @error('amount') is-invalid @enderror" name="amount" value="{{ old('amount', $employeeBenefit->amount ?? null) }}" placeholder="Enter amount" required autofocus>
+        <input id="employee_share_amount" type="text" class="form-control @error('employee_share_amount') is-invalid @enderror" name="employee_share_amount" value="{{ old('employee_share_amount', $employeeBenefit->employee_share_amount ?? null) }}" placeholder="Enter Employee Share Amount" required autofocus>
 
-        @error('amount')
+        @error('employee_share_amount')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
          @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="employer_share_amount" class="col-md-4 col-form-label text-md-right">Employee Share amount:</label>
+
+    <div class="col-md-6">
+        <input id="employer_share_amount" type="text" class="form-control @error('employer_share_amount') is-invalid @enderror" name="employer_share_amount" value="{{ old('employer_share_amount', $employeeBenefit->employer_share_amount ?? null) }}" placeholder="Enter Employee Share Amount" required autofocus>
+
+        @error('employer_share_amount')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="is_based_on_salary" class="col-md-4 text-md-right">Based on salary:</label>
+
+    <div class="col-md-6">
+        <label class="checkbox">
+            <input type="hidden" name="is_based_on_salary" value="0">
+            <input type="checkbox" id="is_based_on_salary" name="is_based_on_salary" value="1"
+            @if(old('is_based_on_salary', $employeeBenefit->is_based_on_salary ?? 0)) checked @endif >
+            <span></span>
+        </label>
+        @error('is_based_on_salary')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
     </div>
 </div>

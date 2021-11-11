@@ -20,114 +20,125 @@ trait CheckoutTrait
     // Todo: ilipat
     public function processCart($cart)
     {
-        DB::transaction(function () use ($cart) {
-            $newCart = new Cart();
-            $newCart->user_id = $cart['user_id'];
-            $newCart->salesman_id = $cart['user_id'];
-            $newCart->customer_id = $cart['customer_id'] ?? null;
-            $newCart->reference_number = $cart['reference_number'];
-            $newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at']/1000));
-            $newCart->payment_type = ucfirst($cart['payment']['payment_type']);
+        $isExist = Cart::where('document_id', $cart['documentId'])->first();
 
-            if ($newCart->payment_type == CartPaymentType::CHEQUE) {
-                $newCart->bank = $cart['payment']['bank_name'];
-                $newCart->cheque = $cart['payment']['check_number'];
-                $newCart->cash = $cart['payment']['amount'];
-            }
+		if ($isExist) {
+			return [
+				"cartId" => $isExist->id,
+				"items" => []
+			];
+		}
 
-            if ($newCart->payment_type == CartPaymentType::CASH) {
-                $newCart->cash = $cart['payment']['amount'];
-                $newCart->change = $cart['payment']['change'];
-            }
+		$newCart = new Cart();
+		$newCart->user_id = $cart['user_id'];
+		$newCart->salesman_id = $cart['user_id'];
+		$newCart->customer_id = $cart['customer_id'] ?? null;
+		$newCart->trucking_id = $cart['trucking_id'] ?? null;
+		$newCart->reference_number = $cart['reference_number'];
+		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at']/1000));
+		$newCart->payment_type = ucfirst($cart['payment']['payment_type']);
 
-            if ($newCart->payment_type == CartPaymentType::CREDIT) {
-                $newCart->cash = 0;
-                $newCart->change = 0;
-            }
+		if ($newCart->payment_type == CartPaymentType::CHEQUE) {
+			$newCart->bank = $cart['payment']['bank_name'];
+			$newCart->cheque = $cart['payment']['check_number'];
+			$newCart->cash = $cart['payment']['amount'];
+		}
 
-            $newCart->gross_amount = $cart['sales']['gross_amount'];
-            $newCart->total_sales = $cart['sales']['total_sales'];
+		if ($newCart->payment_type == CartPaymentType::CASH) {
+			$newCart->cash = $cart['payment']['amount'];
+			$newCart->change = $cart['payment']['change'];
+		}
 
-            $newCart->vat_amount = 0;
-		    $newCart->vatable_sales = 0;
+		if ($newCart->payment_type == CartPaymentType::CREDIT) {
+			$newCart->cash = 0;
+			$newCart->change = 0;
+		}
 
-            if (env('VATABLE') == 1) {
-                $newCart->vat_amount = $cart['sales']['vat_amount'];
-                $newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
-            }
-                    
-            $newCart->state = CartState::DRAFT;
-            $newCart->pos_state = PosState::VALIDATION;
-            $newCart->module = CartModule::POS_APP;
+		$newCart->gross_amount = $cart['sales']['gross_amount'];
+		$newCart->total_sales = $cart['sales']['total_sales'];
 
-            $newCart->save();
+		$newCart->vat_amount = 0;
+		$newCart->vatable_sales = 0;
 
-            $totalCostOfSales = 0;
-            $totalItemDiscount = 0;
+		if (env('VATABLE') == 1) {
+			$newCart->vat_amount = $cart['sales']['vat_amount'];
+			$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
+		}
+				
+		$newCart->state = CartState::DRAFT;
+		$newCart->pos_state = PosState::VALIDATION;
+		$newCart->module = CartModule::POS_APP;
 
-            foreach ($cart['items'] as $item) {
-                $cartItem = new CartItem();
-                $cartItem->cart_id = $newCart->id;
-                $cartItem->item_id = $item['id'];
-                $cartItem->quantity = $item['quantity'];
-                $cartItem->price = floatval($item['price']);
-                $cartItem->item_discount = $item['item_discount'];
-                $cartItem->is_item_discount_percentage = 0; // Todo: check ito
-                $cartItem->discount = $item['item_discount'] * $item['quantity'];
-                $cartItem->receipt_date = $newCart->receipt_date;
-                $cartItem->total_amount = ($item['quantity'] * $item['price_with_tax']) - $cartItem->discount;
-                $cartItem->save();
+		$newCart->save();
 
-                // Check inventory, create floating inventory if has needed
-                $this->checkInventory($cartItem);
+		$totalCostOfSales = 0;
+		$totalItemDiscount = 0;
 
-                if (array_key_exists('variant', $item)) {
-                    $itemVariantCost = $this->getItemVariantCost($cartItem, $item['id'], $item['variant']['id']);
-                }
+		$i = 0;
+		foreach ($cart['items'] as $item) {
+			$cartItem = new CartItem();
+			$cartItem->cart_id = $newCart->id;
+			$cartItem->item_id = $item['id'];
+			$cartItem->quantity = $item['quantity'];
+			$cartItem->price = floatval($item['price']);
+			$cartItem->item_discount = $item['item_discount'];
+			$cartItem->is_item_discount_percentage = 0; // Todo: check ito
+			$cartItem->discount = $item['item_discount'] * $item['quantity'];
+			$cartItem->receipt_date = $newCart->receipt_date;
+			$cartItem->total_amount = ($item['quantity'] * $item['price_with_tax']) - $cartItem->discount;
+			$cartItem->save();
 
-                if (array_key_exists('modifier_items', $item)) {
-                    foreach($item['modifier_items'] as $itemModifier) {
-                        $modifierItem = ModifierItem::find($itemModifier['id']);
-                        $this->processModifierItem($cartItem, $modifierItem);
-                    }
-                }
+			// Check inventory, create floating inventory if has needed
+			$this->checkInventory($cartItem);
 
-                // Get item cost
-                $cost = $this->getCartItemCostOfSales($cartItem);
-                $cartItem->cost_of_sales = $cost['cartItemCostOfSales'];
-                $cartItem->cost = $cost['cartItemCost'];
+			if (array_key_exists('variant', $item)) {
+				$itemVariantCost = $this->getItemVariantCost($cartItem, $item['id'], $item['variant']['id']);
+			}
 
-                if (array_key_exists('variant', $item) || array_key_exists('modifier_items', $item)) {
-                    $cartItem->cost_of_sales = ($cost['cartItemCostOfSales'] + $itemVariantCost);
-                    $cartItem->cost = $cartItem->cost_of_sales / $cartItem->quantity;
-                }
+			if (array_key_exists('modifier_items', $item)) {
+				foreach($item['modifier_items'] as $itemModifier) {
+					$modifierItem = ModifierItem::find($itemModifier['id']);
+					$this->processModifierItem($cartItem, $modifierItem);
+				}
+			}
 
-                $cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax']) - $cartItem->cost_of_sales;
+			// Get item cost
+			$cost = $this->getCartItemCostOfSales($cartItem);
+			$cartItem->cost_of_sales = $cost['cartItemCostOfSales'];
+			$cartItem->cost = $cost['cartItemCost'];
 
-                $cartItem->save();
+			if (array_key_exists('variant', $item) || array_key_exists('modifier_items', $item)) {
+				$cartItem->cost_of_sales = ($cost['cartItemCostOfSales'] + $itemVariantCost);
+				$cartItem->cost = $cartItem->cost_of_sales / $cartItem->quantity;
+			}
 
-                $totalCostOfSales += $cartItem->cost_of_sales;
-                $totalItemDiscount += $cartItem->discount;
-            }
+			$cartItem->gross_profit = ($cartItem->quantity  * $item['price_with_tax']) - $cartItem->cost_of_sales;
 
-            $salesDiscount = 0;
-            // foreach ($cart['sales']['discounts'] as $discount) {
-            //     $salesDiscount += $discount['discount'];
-            //     $newCart->discount = $salesDiscount;
-            //     $newCart->sales_discount = $discount['sales_discount'] ?? 0;
-            //     $newCart->is_sales_discount_percentage = $discount['is_percentage'] ?? 0;
-            // }
+			$cartItem->save();
 
-            // Update cart
-		    $newCart->discount = $cart['sales']['discount'] ?? 0;
-            $newCart->cost_of_sales = $totalCostOfSales;
-            $newCart->total_item_discount = $totalItemDiscount;
-            $newCart->gross_profit = $newCart->total_sales - $totalCostOfSales;
-            $newCart->save();
+			$totalCostOfSales += $cartItem->cost_of_sales;
+			$totalItemDiscount += $cartItem->discount;
 
-            // Complete cart transaction & generate receipts
-            $this->completeCart($newCart);
-        });
+			$cart['items'][$i]['cartItemId'] = $cartItem->id; // get item id
+			$i++;
+		}
+
+		// Update cart
+		$newCart->discount = $cart['sales']['discount'] ?? 0;
+		$newCart->cost_of_sales = $totalCostOfSales;
+		$newCart->total_item_discount = $totalItemDiscount;
+		$newCart->gross_profit = $newCart->total_sales - $totalCostOfSales;
+		$newCart->document_id = $cart['documentId'];
+		$newCart->save();
+
+		// Complete cart transaction & generate receipts
+		$this->completeCart($newCart);
+		
+		return [
+			"cartId" => $newCart->id,
+			"items" => $cart['items']
+		];
+        
     }
 
     public function checkInventory(CartItem $cartItem)

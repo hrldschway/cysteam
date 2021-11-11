@@ -41,7 +41,8 @@
                                 <tr>
                                     <th>Employee</th>
                                     <th>Employee Benefit Type</th>
-                                    <th>Amount</th>
+                                    <th>Employee Share Amount</th>
+                                    <th>Employer Share Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -73,7 +74,15 @@
                                     <td>
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($employeeBenefit->amount ?? 0, 'PHP')
+                                                @money($employeeBenefit->employee_share_amount ?? 0, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($employeeBenefit->employer_share_amount ?? 0, 'PHP')
                                             </span>
                                         </div>
                                     </td>
