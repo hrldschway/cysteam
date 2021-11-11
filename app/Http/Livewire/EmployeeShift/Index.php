@@ -13,6 +13,55 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $search;
+    
+    public $isModal = false;
+
+    public $title;
+    public $time_start;
+    public $time_end;
+
+    protected function rules()
+    {
+        return [
+            'title' => ['bail', 'required'],
+            'time_start' => ['bail', 'required'],
+            'time_end' => ['bail', 'required'],
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm(){
+        $this->title = '';
+        $this->time_start = '';
+        $this->time_end = '';
+    }
+
+    public function create()
+    {
+        $validated = $this->validate();
+
+        $employeeShift = new EmployeeShift($validated);
+
+        $employeeShift->save();
+
+        $this->closeCreateModal();
+
+        $this->resetForm();
+    }
+
+    public function openCreateModal()
+    {
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;
+    }
 
     public function updateSearch()
     {
