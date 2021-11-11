@@ -4,6 +4,7 @@ namespace App\Listeners\CartItems;
 
 use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
+use App\Enums\ItemType;
 use App\Events\CartItems\ItemAdjustment;
 use App\Models\BadOrder;
 use App\Models\CartItem;
@@ -20,7 +21,13 @@ class ApplyItemAdjustment
     private function generateCartItemGeneralInventories(Model $sourceModel, CartItem $cartItem, $returnQuantity = null)
     {
         $cartItem = $sourceModel->cartItem;
-        if($cartItem->item->is_promo) {
+        $item = $cartItem->item;
+
+        if($item->item_type === ItemType::SERVICES && $item->itemVariants->isNotEmpty()) {
+            return;
+        }
+
+        if($item->is_promo) {
             foreach($cartItem->item->promoItems as $promoItem) {
                 $totalQuantity = $returnQuantity * $promoItem->pivot->quantity;
                 $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
