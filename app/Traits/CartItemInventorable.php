@@ -206,7 +206,7 @@ trait CartItemInventorable
         $totalReturnQuantity = ($returnQuantity * $unitQuantity);
         $floatingInventory->quantity -= $totalReturnQuantity;
         $floatingInventory->save();
-
+        
         if ($floatingInventory->inventory) {
             $inventory = $floatingInventory->inventory;
             $inventory->quantity -= $totalReturnQuantity;
