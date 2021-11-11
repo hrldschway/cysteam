@@ -12,6 +12,7 @@ use App\Models\Variant;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\VariantItemAdjustmentTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RefundController extends Controller
 {
@@ -26,8 +27,10 @@ class RefundController extends Controller
             $refunds = collect(json_decode($request->refunds));
             $nonVariantRefunds = $refunds->whereNull('variant')->all();
             $variantRefunds = $refunds->whereNotNull('variant')->all();
-            
+            $result = 'No item to refund.';
+
             try {
+                DB::beginTransaction();
                 foreach($nonVariantRefunds as $nonVariantRefund) {
                     if(!$nonVariantRefund->cartItemId) { return response()->json(['error' => 'The cart is not synchronized to server.']); }
                     $cartItem = CartItem::find($nonVariantRefund->cartItemId);
@@ -49,7 +52,8 @@ class RefundController extends Controller
                         'is_returned' => true,
                         'quantity' => $variantRefund->quantity,
                         'notes' => $variantRefund->remarks,
-                        'amount' => $variantRefund->amount
+                        'amount' => $variantRefund->amount,
+                        'user_id' => $variantRefund->user_id ?? 1
                     ]);
 
                     $variant = Variant::find($variantRefund->variant->id);
@@ -65,9 +69,11 @@ class RefundController extends Controller
                 if($result === true) {
                     return response()->json(['message' => 'The refund was successful.']);
                 } else {
-                    return response()->json(['message result' => $result]);
+                    return response()->json(['error' => $result]);
                 }
+                DB::commit();
             } catch (\Exception $e) {
+                DB::rollBack();
                 return response()->json(['error' => $e->getMessage()], 500);
             }
         }
