@@ -24,7 +24,7 @@ class ApplyItemAdjustment
         $item = $cartItem->item;
 
         if($item->item_type === ItemType::SERVICES && $item->itemVariants->isNotEmpty()) {
-            return;
+            return true;
         }
 
         if($item->is_promo) {
