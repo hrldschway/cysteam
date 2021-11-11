@@ -4,6 +4,7 @@ namespace App\Listeners\CartItems;
 
 use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
+use App\Enums\ItemType;
 use App\Events\CartItems\ItemAdjustment;
 use App\Models\BadOrder;
 use App\Models\CartItem;
@@ -20,14 +21,21 @@ class ApplyItemAdjustment
     private function generateCartItemGeneralInventories(Model $sourceModel, CartItem $cartItem, $returnQuantity = null)
     {
         $cartItem = $sourceModel->cartItem;
-        if($cartItem->item->is_promo) {
+        $item = $cartItem->item;
+
+        if($item->item_type === ItemType::SERVICES && $item->itemVariants->isNotEmpty()) {
+            return true;
+        }
+
+        if($item->is_promo) {
             foreach($cartItem->item->promoItems as $promoItem) {
                 $totalQuantity = $returnQuantity * $promoItem->pivot->quantity;
-                $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
+                $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
             }
         } else {
-            $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT);
+            $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT);
         }
+        return $result;
     }
 
     public function handle(ItemAdjustment $event)
@@ -49,7 +57,7 @@ class ApplyItemAdjustment
                             $this->createPayableTransaction($refund, $customer->payable->id, $refund->amount, 'add', null, $refund->remarks);
                         }
 
-                        $this->generateCartItemGeneralInventories($refund, $refund->cartItem, $event->quantity);
+                        $generalInventoryResult = $this->generateCartItemGeneralInventories($refund, $refund->cartItem, $event->quantity);
                     break;
     
                 case CartItemState::BAD_ORDER:
@@ -68,14 +76,16 @@ class ApplyItemAdjustment
                         }
     
                         if($event->isReturned) {
-                            $this->generateCartItemGeneralInventories($badOrder, $badOrder->cartItem, $event->quantity);
+                            $generalInventoryResult = $this->generateCartItemGeneralInventories($badOrder, $badOrder->cartItem, $event->quantity);
                         }
                     break;
             }
             DB::commit();
+            if(request()->is('api/*')) { return $generalInventoryResult; }
         } catch(\Throwable $th) {
             DB::rollBack();
             throw $th;
+            if(request()->is('api/*')) { return $th; }
         }
     }
 }
