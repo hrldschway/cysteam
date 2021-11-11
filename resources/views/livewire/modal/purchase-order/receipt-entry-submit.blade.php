@@ -1,42 +1,26 @@
 <div>
     <div class="card card-custom">
         <div class="card-header">
-            <h3 class="card-title">Purchase Order</h3>
+            <h3 class="card-title">Payable Amount Confirmation</h3>
         </div>
         <div class="card-body">
-            <div class="form-group">
-                <label class="col-sm-4 col-form-label text-md-right">Purchase Order No.:</label>
-                <label class="col-sm-6 col-form-label pr-7">
+            <div class="form-group row">
+                <label class="col-md-5 col-form-label text-md-right">Purchase Order No.:</label>
+                <label class="col-md-7 col-form-label">
                     <a href="{{ route('purchaseOrders.show', $purchaseOrder->id) }}">
                         {{ $purchaseOrder->purchase_order_no }}
                     </a>
                 </label>
             </div>
 
-            <div class="form-group">
-                <label class="col-sm-4 col-form-label text-md-right">Name:</label>
-                <label class="col-sm-6 col-form-label pr-7">
-                    {{ $purchaseOrder->name }}
-                </label>
-            </div>
-
-            <div class="form-group">
-                <label class="col-sm-4 col-form-label text-md-right">Supplier:</label>
-                <label class="col-sm-6 col-form-label pr-7">
-                    <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
-                        {{ $purchaseOrder->supplier->name }}
-                    </a>
-                </label>
-            </div>
-
             <div class="form-group row">
-                <label for="total_amount" class="col-md-4 col-form-label text-md-right">Actual Payable Amount:</label>
+                <label for="total_amount" class="col-md-5 col-form-label text-md-right">Total Cost/Payable Amount:</label>
             
-                <div class="col-md-6">
+                <div class="col-md-7">
                     <input name="total_amount" id="total_amount"
                         wire:model="totalAmount" 
                         type="text" class="form-control mb-2"
-                        placeholder="Total Payable Amount">
+                        placeholder="Total Payable Amount" wire:value="totalAmount">
                         @error('totalAmount') <span class="error text-danger"> {{ $message }} </span> @enderror
                     
                     <button wire:click="update" style="float: right;">
@@ -44,11 +28,17 @@
                             <i class="spinner-border spinner-border-sm"></i>
                         </div>
                         <div wire:loading.remove wire:target="update">
-                            <span class="font-weight-bold text-primary">Update</span>
+                            <span class="font-weight-bold text-primary">Update amount</span>
                         </div>
                     </button>
                 </div>
+				<div class="form-group row mt-5">
+					<div class="col-md-12">
+						<p class="text-muted">Note: If the total cost/payable amount is different from actual received document, please update the amount and click "Update amount" before clicking Continue button.</p>
+					</div>
+				</div>
             </div>
+			
         </div>
 
         <div class="card-footer d-flex justify-content-end">
@@ -56,7 +46,7 @@
 
             <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
                 class="btn btn-primary">
-                Submit
+                Continue
             </a>
         </div>
     </div>

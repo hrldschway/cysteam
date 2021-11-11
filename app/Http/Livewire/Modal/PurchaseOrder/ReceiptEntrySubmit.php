@@ -34,7 +34,7 @@ class ReceiptEntrySubmit extends ModalComponent
     public function mount(PurchaseOrder $purchaseOrder)
     {
         $this->purchaseOrder = $purchaseOrder;
-        $this->totalAmount = $purchaseOrder->payable_amount;
+        $this->totalAmount = $purchaseOrder->payable_amount ?? $purchaseOrder->total_amount;
     }
 
     public function render()
