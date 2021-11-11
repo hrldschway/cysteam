@@ -6,12 +6,30 @@
                     Employee Shift
                 </h3>
             </div>
-            <div class="card-toolbar">
-                <!--begin::Button-->
+            {{-- <div class="card-toolbar">
                 <a wire:click='$emit("openModal", "modal.employee-shift.create")' class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Shift
                 </a>
-                <!--end::Button-->
+            </div> --}}
+
+            <div class="card-toolbar">
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Shift
+                </x-jet-button>
+
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        
+                    </x-slot>
+
+                    <x-slot name="content">
+                        @include('livewire.employee-shift.create')
+                    </x-slot>
+
+                    <x-slot name="footer">
+                        
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
