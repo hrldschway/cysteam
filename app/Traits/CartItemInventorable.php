@@ -185,7 +185,8 @@ trait CartItemInventorable
         }
         $itemVariant = $cartItem->item->itemVariants()->where('variant_id', $variant->id)->first();
         foreach ($itemVariant->itemIngredients as $itemIngredient) {
-            $cartItemInventories = $cartItem->inventories()->where('inventories.item_id', $itemIngredient->id)->get();
+            $cartItemInventories = $cartItem->inventories()->where('inventories.item_id', $itemIngredient->id)
+                ->whereNull('inventories.floating_inventory_id')->get();
             if ($cartItemInventories->isEmpty()) {
                 $floatingInventory = FloatingInventory::where('cart_item_id', $cartItem->id)
                     ->where('item_id', $itemIngredient->ingredient_id)->first();
@@ -195,19 +196,29 @@ trait CartItemInventorable
 
                 $this->adjustFloatingInventory($floatingInventory, $returnQuantity, $itemIngredient->quantity);
             } else {
-                $this->adjustItemVariantInventories($cartItem, $cartItemInventories, $returnQuantity, $isReturned);
+                $this->adjustItemVariantInventories($cartItem, $cartItemInventories, $returnQuantity, $itemIngredient->quantity, $isReturned);
             }
         }
     }
 
     public function adjustFloatingInventory(FloatingInventory $floatingInventory, $returnQuantity = 0, $unitQuantity = 0)
     {
-        $floatingInventory->quantity -= ($returnQuantity * $unitQuantity);
+        $totalReturnQuantity = ($returnQuantity * $unitQuantity);
+        $floatingInventory->quantity -= $totalReturnQuantity;
         $floatingInventory->save();
+
+        if ($floatingInventory->inventory) {
+            $inventory = $floatingInventory->inventory;
+            $inventory->quantity -= $totalReturnQuantity;
+            $inventory->save();
+
+            $this->generateGeneralInventory($floatingInventory, GeneralInventoryType::DEBIT, $totalReturnQuantity, $floatingInventory->inventory->item_id);
+        }
     }
 
-    public function adjustItemVariantInventories(CartItem $cartItem, $inventories, $returnQuantity = 0, $isReturned = true)
+    public function adjustItemVariantInventories(CartItem $cartItem, $inventories, $returnQuantity = 0, $unitQuantity = 0, $isReturned = true)
     {
+        $returnQuantity = ($returnQuantity * $unitQuantity);
         foreach ($inventories as $inventory) {
             $inventoryQuantity = floatval($inventory->pivot->quantity);
             if ($inventoryQuantity >= $returnQuantity) {
@@ -244,7 +255,8 @@ trait CartItemInventorable
         if (!$isReturned) {
             return;
         }
-        $cartItemInventories = $cartItem->inventories()->where('inventories.item_id', $modifierItem->id)->get();
+        $cartItemInventories = $cartItem->inventories()->where('inventories.item_id', $modifierItem->item_id)
+            ->whereNull('inventories.floating_inventory_id')->get();
         if ($cartItemInventories->isEmpty()) {
             $floatingInventory = FloatingInventory::where('cart_item_id', $cartItem->id)
                 ->where('item_id', $modifierItem->item_id)->first();
