@@ -66,9 +66,11 @@ trait GeneralInventorable
             }
             $generalInventory->save();
             DB::commit();
+            return true;
         } catch(\Throwable $th) {
             DB::rollBack();
             throw $th;
+            if(request()->is('api/*')) { return $th; }
         }
 
     }

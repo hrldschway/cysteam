@@ -246,7 +246,7 @@
 
     @yield('scripts')
     @yield('script1')
-
+    @livewire('livewire-ui-modal')
     @livewireScripts
     @stack('scripts')
 </body>
