@@ -34,7 +34,8 @@ class Index extends Component
         $this->validateOnly($propertyName);
     }
 
-    private function resetForm(){
+    private function resetForm()
+    {
         $this->title = '';
         $this->time_start = '';
         $this->time_end = '';
@@ -48,9 +49,10 @@ class Index extends Component
 
         $employeeShift->save();
 
+        $this->resetForm();
+        
         $this->closeCreateModal();
 
-        $this->resetForm();
     }
 
     public function openCreateModal()
@@ -60,7 +62,10 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        $this->resetForm();
+
         $this->isModal = false;
+        
     }
 
     public function updateSearch()
