@@ -116,10 +116,6 @@ class Show extends Component
     {
         $trucking = Trucking::findOrFail($this->truckingId);
 
-        foreach($trucking->truckingItems as $truckingItem) {
-            $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
-        }
-
         $trucking->is_closed = 1;
         $trucking->save();
 
