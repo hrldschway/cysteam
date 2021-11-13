@@ -14,20 +14,16 @@
 
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Shift
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Employee Shift
                 </x-jet-button>
 
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        
+                        Create Employee Shift
                     </x-slot>
 
                     <x-slot name="content">
                         @include('livewire.employee-shift.create')
-                    </x-slot>
-
-                    <x-slot name="footer">
-                        
                     </x-slot>
                 </x-jet-dialog-modal>
             </div>
