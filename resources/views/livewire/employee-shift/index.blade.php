@@ -107,14 +107,14 @@
                                                     <li class="navi-item">
                                                         <a href="{{ route('employeeShifts.show', $employeeShift->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Employee Shift Details</span>
+                                                            <span class="navi-text">View Details</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
                                                         <a wire:click="openEditModal({{ $employeeShift->id }})" class="navi-link" style="cursor:pointer">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit Employee Shift</span>
+                                                            <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
 
@@ -123,9 +123,9 @@
                                                           method="post">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <a class="btn-delete-employee-shift navi-link" style="cursor: pointer">
+                                                            <a class="btn-delete-employee-shift-holiday navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete Employee Shift</span>
+                                                                <span class="navi-text">Delete</span>
                                                             </a>
                                                         </form>
                                                     </li>
@@ -151,12 +151,12 @@
 @push('scripts')
     <script>
         $(document).ready(function(e) {
-            $('.btn-delete-employee-shift').on('click', function(e) {
+            $('.btn-delete-employee-shift-holiday').on('click', function(e) {
                 var form =  $(this).closest("form");
                 e.preventDefault();
                 Swal.fire({
                     title: "Are you sure?",
-                    text: "Delete Employee Shift!",
+                    text: "Delete Employee Shift Holiday!",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonText: "Yes",
