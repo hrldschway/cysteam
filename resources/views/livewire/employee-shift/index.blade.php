@@ -1,4 +1,13 @@
 <div>
+    @if (session()->has('status'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('status') }}</p>
+            </div>
+        </div>
+    @endif
+
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -6,11 +15,6 @@
                     Employee Shift
                 </h3>
             </div>
-            {{-- <div class="card-toolbar">
-                <a wire:click='$emit("openModal", "modal.employee-shift.create")' class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Shift
-                </a>
-            </div> --}}
 
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
@@ -108,7 +112,7 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('employeeShifts.edit', $employeeShift->id) }}" class="navi-link">
+                                                        <a wire:click="openEditModal({{ $employeeShift->id }})" class="navi-link" style="cursor:pointer">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                             <span class="navi-text">Edit Employee Shift</span>
                                                         </a>
