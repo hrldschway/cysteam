@@ -95,6 +95,7 @@ use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeJobController;
 use App\Http\Controllers\EmployeeRateController;
+use App\Http\Controllers\EmployeeShiftController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
@@ -118,6 +119,7 @@ use App\Models\Barangay;
 use App\Http\Controllers\SupplierReportController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VariantController;
+use App\Http\Livewire\EmployeeShift\Crud;
 use App\Models\Announcement;
 use App\Models\AppDiscount;
 use App\Models\BatchDelivery;
@@ -140,6 +142,7 @@ use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeJob;
 use App\Models\EmployeeRate;
+use App\Models\EmployeeShift;
 use App\Models\EndingInventory;
 use App\Models\ExpenseDistribution;
 use App\Models\ExpiredInventory;
@@ -1741,6 +1744,24 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->middleware('can:update,modifierItem')->name('update');
 
         Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->middleware('can:delete,modifierItem')->name('destroy');
+    });
+
+    /**
+     * Routes for Employee Shift
+     *
+     * @return route
+     */
+    Route::name('employeeShifts.')->group(function () {
+        Route::get('employee-shifts', [EmployeeShiftController::class, 'index'])->middleware('can:viewAny,' . EmployeeShift::class)->name('index');
+        Route::get('employee-shifts/create', [EmployeeShiftController::class, 'create'])->middleware('can:create,'. EmployeeShift::class)->name('create');
+        Route::get('employee-shifts/edit/{employeeShift}', [EmployeeShiftController::class, 'edit'])->middleware('can:update,employeeShift')->name('edit');
+        Route::get('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'show'])->middleware('can:view,employeeShift')->name('show');
+
+        Route::post('employee-shifts', [EmployeeShiftController::class, 'store'])->middleware('can:create,'. EmployeeShift::class)->name('store');
+
+        Route::put('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'update'])->middleware('can:update,employeeShift')->name('update');
+
+        Route::delete('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'destroy'])->middleware('can:delete,employeeShift')->name('destroy');
     });
 
     /**
