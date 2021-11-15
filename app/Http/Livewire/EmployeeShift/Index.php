@@ -52,7 +52,7 @@ class Index extends Component
             'time_end' => $this->time_end,
         ]);
 
-        session()->flash('status', $this->employeeShiftId ? 'Employee Shift was updated.' : 'Employee Shift was created.');
+        session()->flash('message', $this->employeeShiftId ? 'Employee Shift was updated.' : 'Employee Shift was created.');
 
         $this->resetForm();
         
