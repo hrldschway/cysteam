@@ -1,13 +1,4 @@
 <div>
-    @if (session()->has('status'))
-        <div class="alert alert-success alert-styled-left alert-dismissible">
-            <div>
-                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                <p class="text-md">{{ session('status') }}</p>
-            </div>
-        </div>
-    @endif
-
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
