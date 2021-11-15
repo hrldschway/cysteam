@@ -15,6 +15,7 @@ class Index extends Component
     public $search;
     
     public $isModal = false;
+    public $employeeShiftId;
 
     public $title;
     public $time_start;
@@ -41,13 +42,17 @@ class Index extends Component
         $this->time_end = '';
     }
 
-    public function create()
+    public function store()
     {
         $validated = $this->validate();
 
-        $employeeShift = new EmployeeShift($validated);
+        EmployeeShift::updateOrCreate(['id' => $this->employeeShiftId], [
+            'title' => $this->title,
+            'time_start' => $this->time_start,
+            'time_end' => $this->time_end,
+        ]);
 
-        $employeeShift->save();
+        session()->flash('status', $this->employeeShiftId ? 'Employee Shift was updated.' : 'Employee Shift was created.');
 
         $this->resetForm();
         
@@ -64,8 +69,19 @@ class Index extends Component
     {
         $this->resetForm();
 
-        $this->isModal = false;
-        
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($employeeShiftId)
+    {
+        $employeeShift = EmployeeShift::find($employeeShiftId);
+        $this->employeeShiftId = $employeeShiftId;
+
+        $this->title = $employeeShift->title;
+        $this->time_start = $employeeShift->time_start;
+        $this->time_end = $employeeShift->time_end;
+
+        $this->isModal = true;
     }
 
     public function updateSearch()
