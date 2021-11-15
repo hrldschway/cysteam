@@ -34,9 +34,9 @@
                 </button>
             </span>
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="create()" type="button"
+                <button wire:click.prevent="store()" type="button"
                     class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
-                    Create
+                    Save
                 </button>
             </span>
         </div>
