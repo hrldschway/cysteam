@@ -96,6 +96,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeJobController;
 use App\Http\Controllers\EmployeeRateController;
 use App\Http\Controllers\EmployeeShiftController;
+use App\Http\Controllers\EmployeeShiftHolidayController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
@@ -143,6 +144,7 @@ use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeJob;
 use App\Models\EmployeeRate;
 use App\Models\EmployeeShift;
+use App\Models\EmployeeShiftHoliday;
 use App\Models\EndingInventory;
 use App\Models\ExpenseDistribution;
 use App\Models\ExpiredInventory;
@@ -1762,6 +1764,18 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'update'])->middleware('can:update,employeeShift')->name('update');
 
         Route::delete('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'destroy'])->middleware('can:delete,employeeShift')->name('destroy');
+    });
+
+    /**
+     * Routes for Employee Shift
+     *
+     * @return route
+     */
+    Route::name('employeeShiftHolidays.')->group(function () {
+        Route::get('employee-shift-holidays', [EmployeeShiftHolidayController::class, 'index'])->middleware('can:viewAny,' . EmployeeShift::class)->name('index');
+        Route::get('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'show'])->middleware('can:view,employeeShiftHoliday')->name('show');
+
+        Route::delete('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'destroy'])->middleware('can:delete,employeeShiftHoliday')->name('destroy');
     });
 
     /**

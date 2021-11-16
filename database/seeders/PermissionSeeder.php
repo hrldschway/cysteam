@@ -462,6 +462,16 @@ class PermissionSeeder extends Seeder
             'supplier_reports_customer_sales_exports',
             'supplier_reports_supplier_channels_export',
             'supplier_reports_supplier_areas_export',
+            'employee_shifts_create',
+            'employee_shifts_edit',
+            'employee_shifts_show',
+            'employee_shifts_delete',
+            'employee_shifts_access',
+            'employee_shift_holidays_create',
+            'employee_shift_holidays_edit',
+            'employee_shift_holidays_show',
+            'employee_shift_holidays_delete',
+            'employee_shift_holidays_access',
         ];
 
         foreach ($permissions as $permission)   {
@@ -887,6 +897,16 @@ class PermissionSeeder extends Seeder
             'modifier_items_access',
             'purchase_requests_delete',
             'purchase_request_items_delete',
+            'employee_shifts_create',
+            'employee_shifts_edit',
+            'employee_shifts_show',
+            'employee_shifts_delete',
+            'employee_shifts_access',
+            'employee_shift_holidays_create',
+            'employee_shift_holidays_edit',
+            'employee_shift_holidays_show',
+            'employee_shift_holidays_delete',
+            'employee_shift_holidays_access',
         ];
 
         foreach ($managerPermissions as $permission)   {
