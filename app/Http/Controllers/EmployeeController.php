@@ -151,4 +151,16 @@ class EmployeeController extends Controller
         
         return redirect()->route('employees.show', $employee->id)->withStatus('User was detached!');
     }
+
+    public function employeeShifts(Request $request)
+    {
+        $tests = [
+            'a',
+            'b',
+            'c'
+        ];
+
+        return response()->json(['results' => $tests,
+            'hasMorePages' => $tests]);
+    }
 }

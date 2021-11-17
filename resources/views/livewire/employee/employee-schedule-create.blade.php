@@ -17,10 +17,14 @@
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                     id="exampleFormControlInput1" placeholder="Enter Title" wire:model="employee_shift_id"> --}}
 
-                    <select wire:model="employee_shift_id" id="employee_shift" name="employee_shift_id"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"  
-                        value="{{ old('employee_shift_id', $employeeSchedule->employee_shift_id ?? null) }}">
-                    </select>
+                    <div wire:ignore>
+                        <select wire:model="employee_shift_id" id="employee-shift"
+                            {{-- name="employee_shift_id" --}}
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"  
+                            {{-- value="{{ old('employee_shift_id', $employeeSchedule->employee_shift_id ?? null) }}" --}}
+                            >
+                        </select>
+                    </div>
 
                 @error('employee_shift_id') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
@@ -103,17 +107,21 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-            renderEmployeeShitSelect();
+            renderEmployeeShiftSelect();
+
+            $('#employee-shift').on('change', function (e) {
+                @this.set('employee_shift_id', e.target.value);
+            });
         });
 
-        function renderEmployeeShitSelect()
+        function renderEmployeeShiftSelect()
         {
-            $('#employee_shift').select2({
-                placeholder: 'Select a employee shift.',
+            $('#employee-shift').select2({
+                placeholder: 'Select shift.',
                 width: "100%",
                 allowClear: true,
                 ajax: {
-                    // url: "{{ route('items.related', 'section') }}",
+                    url: "{{ route('employees.employeeShifts') }}",
                     data: function (params) {
                         var query = {
                             search: params.term,
@@ -133,11 +141,12 @@
                 },
             });
 
-            if("{{ $selectedEmployeeShift = App\Models\EmployeeShift::find(isset($employeeSchedule) ? $employeeSchedule->employee_shift_id : request()->employeeShiftId) }}") {
-                let $selected = $("<option selected='selected'></option>")
-                    .val("{{ object_get($selectedEmployeeShift, 'id', request()->employeeShiftId) }}")
-                    .text("{{ object_get($selectedEmployeeShift, 'title', request()->employeeShiftId) }}");
-                $("#employee_shift").append($selected).trigger('change');
-            }
+            // if("{{ $selectedEmployeeShift = App\Models\EmployeeShift::find(isset($employeeSchedule) ? $employeeSchedule->employee_shift_id : request()->employeeShiftId) }}") {
+            //     let $selected = $("<option selected='selected'></option>")
+            //         .val("{{ object_get($selectedEmployeeShift, 'id', request()->employeeShiftId) }}")
+            //         .text("{{ object_get($selectedEmployeeShift, 'title', request()->employeeShiftId) }}");
+            //     $("#employee_shift_id").append($selected).trigger('change');
+            // }
         }
+    </script>
 @endpush
