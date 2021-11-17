@@ -70,11 +70,17 @@ class EmployeeController extends Controller
      * @param  \App\Models\Employee  $employee
      * @return \Illuminate\Http\Response
      */
-    public function show(Employee $employee)
+    public function show(Request $request, Employee $employee)
     {
         $employeeJob = $employee->employeeJob;
+
+        // $employeeSchedule = $employee->employeeSchedule;
+
+        $employeeSchedules = $employee->employeeSchedules($request->get('searchEmployeeSchedules'))->paginate(15, ['*'], 'employee_schedule_page');
+
+        $employeeSchedules->appends(['searchEmployeeSchedules' => $request->get('searchEmployeeSchedules')]);
         
-        return view('employee.show', compact('employee', 'employeeJob'));
+        return view('employee.show', compact('employee', 'employeeJob', 'employeeSchedules'));
     }
 
     /**
