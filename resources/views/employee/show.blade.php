@@ -175,6 +175,8 @@
 <!--end::Card-->
 @include('employee.job')
 
+@livewire('employee.employee-schedule', ['employeeId' => $employee->id])
+
 @endsection
 
 @push('scripts')
