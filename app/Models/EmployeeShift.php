@@ -21,4 +21,9 @@ class EmployeeShift extends Model
                     $query->where('title', 'LIKE', '%' . $search . '%');
                 });
     }
+
+    public function employeeSchedule()
+    {
+        return $this->hasMany(EmployeeSchedule::class);
+    }
 }
