@@ -107,6 +107,18 @@ class EmployeeSchedule extends Component
         $this->closeCreateModal();
     }
 
+    public function confirmDelete($employeeScheduleId)
+    {
+        session()->flash('message', 'Employee Schedule was deleted!');
+
+        EmployeeScheduleModel::find($employeeScheduleId)->delete();
+    }
+
+    public function confirm($employeeScheduleId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['employeeScheduleId' => $employeeScheduleId]);
+    }
+
     public function mount($employeeId)
     {
         $this->employee_id = $employeeId;
