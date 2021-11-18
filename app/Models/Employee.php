@@ -87,4 +87,9 @@ class Employee extends Model
     {
         return $this->morphOne(Payable::class, 'partner');
     }
+
+    public function employeeSchedules()
+    {
+        return $this->hasMany(EmployeeSchedule::class);
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Gender;
 use App\Http\Requests\EmployeeRequest;
 use App\Models\Employee;
+use App\Models\EmployeeShift;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -70,11 +71,17 @@ class EmployeeController extends Controller
      * @param  \App\Models\Employee  $employee
      * @return \Illuminate\Http\Response
      */
-    public function show(Employee $employee)
+    public function show(Request $request, Employee $employee)
     {
         $employeeJob = $employee->employeeJob;
+
+        // $employeeSchedule = $employee->employeeSchedule;
+
+        $employeeSchedules = $employee->employeeSchedules($request->get('searchEmployeeSchedules'))->paginate(15, ['*'], 'employee_schedule_page');
+
+        $employeeSchedules->appends(['searchEmployeeSchedules' => $request->get('searchEmployeeSchedules')]);
         
-        return view('employee.show', compact('employee', 'employeeJob'));
+        return view('employee.show', compact('employee', 'employeeJob', 'employeeSchedules'));
     }
 
     /**
@@ -144,5 +151,24 @@ class EmployeeController extends Controller
         $employee->save();
         
         return redirect()->route('employees.show', $employee->id)->withStatus('User was detached!');
+    }
+
+    public function employeeShifts(Request $request)
+    {
+        $employeeShifts = EmployeeShift::query();
+
+        $employeeShifts->select('id')
+            ->selectRaw('title as text');
+
+        if ($request->search) {
+            $employeeShifts->where('title', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $employeeShifts = $employeeShifts->paginate(5);
+
+        return response()->json([
+            'results' => $employeeShifts->items(),
+            'hasMorePages' => $employeeShifts->hasMorePages()
+        ]);
     }
 }

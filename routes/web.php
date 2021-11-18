@@ -1240,6 +1240,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employees.')->group(function () {
         Route::get('employees', [EmployeeController::class, 'index'])->middleware('can:viewAny,' . Employee::class)->name('index');
         Route::get('employees/create', [EmployeeController::class, 'create'])->middleware('can:create,' . Employee::class)->name('create');
+        Route::get('employees/employee-shifts', [EmployeeController::class, 'employeeShifts'])->name('employeeShifts');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->middleware('can:update,employee')->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->middleware('can:view,employee')->name('show');
         Route::get('employees/{employee}/users/attach', [EmployeeController::class, 'attachUserForm'])->middleware('can:update,employee')->name('attachUserForm');
