@@ -85,7 +85,7 @@
                                         </td>
 
                                         <td>
-                                            <div class="ml-3">
+                                            <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $employeeSchedule->start_at }}
                                                 </span>
@@ -93,7 +93,7 @@
                                         </td>
 
                                         <td>
-                                            <div class="ml-3">
+                                            <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $employeeSchedule->end_at }}
                                                 </span>
@@ -115,17 +115,13 @@
                                                             </a>
                                                         </li>
 
-                                                        {{-- <li class="navi-item">
-                                                            <form action="{{ route('employeeSchedules.destroy', $employeeSchedule->id) }}"
-                                                            method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <a class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete</span>
-                                                                </a>
-                                                            </form>
-                                                        </li> --}}
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirm({{ $employeeSchedule->id }})"
+                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
                                                     </ul>
                                                 </div>
                                             </div>
@@ -148,23 +144,19 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-employee-schedule').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Employee Schedule!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete employee schedule!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.employeeScheduleId);
+                }
             });
         });
     </script>
