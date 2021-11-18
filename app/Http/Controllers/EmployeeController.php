@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Gender;
 use App\Http\Requests\EmployeeRequest;
 use App\Models\Employee;
+use App\Models\EmployeeShift;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -154,13 +155,20 @@ class EmployeeController extends Controller
 
     public function employeeShifts(Request $request)
     {
-        $tests = [
-            'a',
-            'b',
-            'c'
-        ];
+        $employeeShifts = EmployeeShift::query();
 
-        return response()->json(['results' => $tests,
-            'hasMorePages' => $tests]);
+        $employeeShifts->select('id')
+            ->selectRaw('title as text');
+
+        if ($request->search) {
+            $employeeShifts->where('title', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $employeeShifts = $employeeShifts->paginate(5);
+
+        return response()->json([
+            'results' => $employeeShifts->items(),
+            'hasMorePages' => $employeeShifts->hasMorePages()
+        ]);
     }
 }
