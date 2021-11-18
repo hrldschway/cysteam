@@ -23,15 +23,18 @@
 
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        Create Employee Schedule
+                        {{ $employeeScheduleId ? 'Edit' : 'Create' }} Employee Schedule
                     </x-slot>
 
                     <x-slot name="content">
-                        @include('livewire.employee.employee-schedule-create')
+                        @if ($employeeScheduleId)
+                            @include('livewire.employee.employee-schedule-edit')
+                        @else
+                            @include('livewire.employee.employee-schedule-create')
+                        @endif
                     </x-slot>
                 </x-jet-dialog-modal>
             </div>
-
         </div>
         <div class="card-body">
             <div class="row justify-content-end">
@@ -54,86 +57,87 @@
                 <div class="row">
                     <div class="col-md-12">
                         @if ($employeeSchedules->isNotEmpty())
-                        <table
-                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th>Employee Shift</th>
-                                    <th>Start</th>
-                                    <th>End</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($employeeSchedules as $employeeSchedule)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($employeeSchedule->employeeShift->title, 0, 3)) }}</div>
+                            <table
+                                class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <thead>
+                                    <tr>
+                                        <th>Employee Shift</th>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($employeeSchedules as $employeeSchedule)
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="symbol symbol-50 symbol-light-success">
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($employeeSchedule->employeeShift->title, 0, 3)) }}</div>
+                                                </div>
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $employeeSchedule->employeeShift->title }}
+                                                    </span>
+                                                </div>
                                             </div>
+                                        </td>
+
+                                        <td>
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $employeeSchedule->employeeShift->title }}
+                                                    {{ $employeeSchedule->start_at }}
                                                 </span>
                                             </div>
-                                        </div>
-                                    </td>
+                                        </td>
 
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $employeeSchedule->start_at }}
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $employeeSchedule->end_at }}
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td class="text-right">
-                                        <div class="dropdown dropdown-inline">
-                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <i class="ki ki-bold-more-ver"></i>
-                                            </a>
-
-                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                <ul class="navi navi-hover">
-                                                    <li class="navi-item">
-                                                        <a wire:click="openEditModal({{ $employeeSchedule->id }})" class="navi-link" style="cursor:pointer">
-                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit</span>
-                                                        </a>
-                                                    </li>
-
-                                                    <li class="navi-item">
-                                                        <form action="{{ route('employeeSchedules.destroy', $employeeSchedule->id) }}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </form>
-                                                    </li>
-                                                </ul>
+                                        <td>
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $employeeSchedule->end_at }}
+                                                </span>
                                             </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                        <div class="d-flex justify-content-center">
-                            {{ $employeeSchedules->links() }}
-                        </div>
+                                        </td>
+
+                                        <td class="text-right">
+                                            <div wire:key="employee-schedule-{{ $employeeSchedule->id }}" class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
+                                                </a>
+
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a wire:click="openEditModal({{ $employeeSchedule->id }})" class="navi-link" style="cursor:pointer">
+                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit</span>
+                                                            </a>
+                                                        </li>
+
+                                                        {{-- <li class="navi-item">
+                                                            <form action="{{ route('employeeSchedules.destroy', $employeeSchedule->id) }}"
+                                                            method="post">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <a class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </form>
+                                                        </li> --}}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            
+                            <div class="d-flex justify-content-center">
+                                {{ $employeeSchedules->links() }}
+                            </div>
                         @endif
                     </div>
                 </div>
