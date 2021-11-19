@@ -87,7 +87,9 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    <a href="{{ route('customers.show', $refund->cartItem->cart->customer->id) }}">{{$refund->cartItem->cart->customer->company}} ({{ $refund->cartItem->cart->customer->personnel_name }})</a>
+                                                    @if ($refund->cartItem->cart->customer)
+                                                        <a href="{{ route('customers.show', $refund->cartItem->cart->customer->id) }}">{{$refund->cartItem->cart->customer->company}} ({{ $refund->cartItem->cart->customer->personnel_name }})</a>
+                                                    @endif
                                                 </span>
                                             </div>
                                         </div>

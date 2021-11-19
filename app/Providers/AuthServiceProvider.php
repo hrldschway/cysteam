@@ -32,6 +32,8 @@ use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeJob;
 use App\Models\EmployeeRate;
+use App\Models\EmployeeShift;
+use App\Models\EmployeeShiftHoliday;
 use App\Models\EndingInventory;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution;
@@ -112,6 +114,7 @@ use App\Policies\EmployeeBenefitTypePolicy;
 use App\Policies\EmployeeJobPolicy;
 use App\Policies\EmployeePolicy;
 use App\Policies\EmployeeRatePolicy;
+use App\Policies\EmployeeShiftPolicy;
 use App\Policies\EndingInventoryPolicy;
 use App\Policies\ExpenseDistributionPolicy;
 use App\Policies\ExpensePolicy;
@@ -208,6 +211,8 @@ class AuthServiceProvider extends ServiceProvider
         EmployeeBenefitType::class => EmployeeBenefitTypePolicy::class,
         EmployeeJob::class => EmployeeJobPolicy::class,
         EmployeeRate::class => EmployeeRatePolicy::class,
+        EmployeeShift::class => EmployeeShiftPolicy::class,
+        EmployeeShiftHoliday::class => EmployeeShiftHolidayPolicy::class,
         EndingInventory::class => EndingInventoryPolicy::class,
         Expense::class => ExpensePolicy::class,
         ExpenseDistribution::class => ExpenseDistributionPolicy::class,

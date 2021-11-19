@@ -63,6 +63,20 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+
+        <li class="menu-item">
+            <a href="{{ route('employeeShifts.index') }}" class="menu-link">
+                <span class="menu-text">Employee Shifts</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+
+        <li class="menu-item">
+            <a href="{{ route('employeeShiftHolidays.index') }}" class="menu-link">
+                <span class="menu-text">Holidays</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->

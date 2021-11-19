@@ -13,6 +13,7 @@ use App\Models\BookingItem;
 use App\Models\Customer;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\ItemVariant;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -333,6 +334,28 @@ class BookingController extends Controller
             'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
+    }
+
+    public function itemVariants(Request $request)
+    {
+        $item = Item::find($request->item);
+        $itemVariants = ItemVariant::query();
+        if($item) {
+            $itemVariants->join('variants', 'variants.id', '=', 'item_variants.variant_id');
+            $itemVariants->where('item_variants.item_id', $item->id);
+            $itemVariants->select('item_variants.id as id', 'variants.name as text');
+            if($request->search) {
+                $itemVariants->where('variants.name', 'LIKE', '%' . $request->search . '%');
+            }
+            $itemVariants = $itemVariants->paginate(5);
+            return response()->json([
+                'results' => $itemVariants->items(), 
+                'hasMorePages' => $itemVariants->hasMorePages()
+            ]);
+        } else {
+            return response()->json(['results' => [], 'hasMorePages' => false]);
+        }
+
     }
 
     public function quotationToBooking(Booking $booking)

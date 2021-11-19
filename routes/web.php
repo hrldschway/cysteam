@@ -95,6 +95,8 @@ use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeJobController;
 use App\Http\Controllers\EmployeeRateController;
+use App\Http\Controllers\EmployeeShiftController;
+use App\Http\Controllers\EmployeeShiftHolidayController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
@@ -118,6 +120,7 @@ use App\Models\Barangay;
 use App\Http\Controllers\SupplierReportController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VariantController;
+use App\Http\Livewire\EmployeeShift\Crud;
 use App\Models\Announcement;
 use App\Models\AppDiscount;
 use App\Models\BatchDelivery;
@@ -140,6 +143,8 @@ use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeJob;
 use App\Models\EmployeeRate;
+use App\Models\EmployeeShift;
+use App\Models\EmployeeShiftHoliday;
 use App\Models\EndingInventory;
 use App\Models\ExpenseDistribution;
 use App\Models\ExpiredInventory;
@@ -1056,6 +1061,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,' . Booking::class)->name('index');
         Route::get('bookings/create', [BookingController::class, 'create'])->middleware('can:create,' . Booking::class)->name('create');
         Route::get('bookings/customers', [BookingController::class, 'customers'])->middleware('can:create,' . Booking::class)->name('customers');
+        Route::get('bookings/item-variants', [BookingController::class, 'itemVariants'])->middleware('can:create,' . Booking::class)->name('itemVariants');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->middleware('can:update,booking')->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->middleware('can:view,booking')->name('show');
         Route::get('bookings/{booking}/booking-comparison', [BookingController::class, 'booking'])->middleware('can:view,booking')->name('booking');
@@ -1235,6 +1241,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employees.')->group(function () {
         Route::get('employees', [EmployeeController::class, 'index'])->middleware('can:viewAny,' . Employee::class)->name('index');
         Route::get('employees/create', [EmployeeController::class, 'create'])->middleware('can:create,' . Employee::class)->name('create');
+        Route::get('employees/employee-shifts', [EmployeeController::class, 'employeeShifts'])->name('employeeShifts');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->middleware('can:update,employee')->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->middleware('can:view,employee')->name('show');
         Route::get('employees/{employee}/users/attach', [EmployeeController::class, 'attachUserForm'])->middleware('can:update,employee')->name('attachUserForm');
@@ -1741,6 +1748,36 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->middleware('can:update,modifierItem')->name('update');
 
         Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->middleware('can:delete,modifierItem')->name('destroy');
+    });
+
+    /**
+     * Routes for Employee Shift
+     *
+     * @return route
+     */
+    Route::name('employeeShifts.')->group(function () {
+        Route::get('employee-shifts', [EmployeeShiftController::class, 'index'])->middleware('can:viewAny,' . EmployeeShift::class)->name('index');
+        Route::get('employee-shifts/create', [EmployeeShiftController::class, 'create'])->middleware('can:create,'. EmployeeShift::class)->name('create');
+        Route::get('employee-shifts/edit/{employeeShift}', [EmployeeShiftController::class, 'edit'])->middleware('can:update,employeeShift')->name('edit');
+        Route::get('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'show'])->middleware('can:view,employeeShift')->name('show');
+
+        Route::post('employee-shifts', [EmployeeShiftController::class, 'store'])->middleware('can:create,'. EmployeeShift::class)->name('store');
+
+        Route::put('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'update'])->middleware('can:update,employeeShift')->name('update');
+
+        Route::delete('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'destroy'])->middleware('can:delete,employeeShift')->name('destroy');
+    });
+
+    /**
+     * Routes for Employee Shift
+     *
+     * @return route
+     */
+    Route::name('employeeShiftHolidays.')->group(function () {
+        Route::get('employee-shift-holidays', [EmployeeShiftHolidayController::class, 'index'])->middleware('can:viewAny,' . EmployeeShift::class)->name('index');
+        Route::get('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'show'])->middleware('can:view,employeeShiftHoliday')->name('show');
+
+        Route::delete('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'destroy'])->middleware('can:delete,employeeShiftHoliday')->name('destroy');
     });
 
     /**
