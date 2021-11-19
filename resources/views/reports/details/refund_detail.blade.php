@@ -35,7 +35,9 @@
                                     <span class="text-muted"> Customer</span>
                                 </td>
                                 <td>
-                                    {{$refund->cartItem->cart->customer->company}} ({{ $refund->cartItem->cart->customer->personnel_name }})
+                                    @if ($refund->cartItem->cart->customer)
+                                        {{$refund->cartItem->cart->customer->company}} ({{ $refund->cartItem->cart->customer->personnel_name }})
+                                    @endif
                                 </td>
                             </tr>
 
