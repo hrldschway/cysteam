@@ -3,36 +3,34 @@
         <div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white mb-5">
                 <div class="mb-4">
-                    <label for="exampleFormControlInput1" class="block text-gray-700 text-sm font-bold mb-2">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">
                         Employee Shift
                     </label>
+
                     <div wire:ignore>
                         <select wire:model="employee_shift_id" id="employee-shift"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
                     </div>
     
-                    @error('employee_shift_id') <span class="text-red-500">{{ $message }}</span>@enderror
+                    @error('employee_shift_id') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
     
                 <div class="mb-4">
-                    <label for="exampleFormControlInput1"
-                        class="block text-gray-700 text-sm font-bold mb-2">Start</label>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Start</label>
                     <input wire:model="start_at" type="datetime-local"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Title">
-                    @error('start_at') <span class="text-red-500">{{ $message }}</span>@enderror
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                    @error('start_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
     
                 <div class="mb-4">
-                    <label for="exampleFormControlInput1"
-                        class="block text-gray-700 text-sm font-bold mb-2">End</label>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">End</label>
                     <input wire:model="end_at" type="datetime-local"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter end">
-                    @error('end_at') <span class="text-red-500">{{ $message }}</span>@enderror
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                    @error('end_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
             </div>
+
             <div class="bg-white-50 flex justify-end">
                 <span class="flex w-full rounded-md mt-0 w-auto">
                     <button wire:click="closeCreateModal()" type="button"
@@ -40,6 +38,7 @@
                         Close
                     </button>
                 </span>
+
                 <span class="flex w-full rounded-md ml-3 w-auto">
                     <button wire:click.prevent="store()" type="button"
                         class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">

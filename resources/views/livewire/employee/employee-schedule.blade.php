@@ -23,7 +23,7 @@
 
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        {{ $employeeScheduleId ? 'Edit' : 'Create' }} Employee Schedule
+                        {{ $employeeScheduleId ? 'Edit' : 'Create' }} Employee Schedule  {{ $employeeScheduleId }}
                     </x-slot>
 
                     <x-slot name="content">
@@ -33,6 +33,17 @@
                             @include('livewire.employee.employee-schedule-create')
                         @endif
                     </x-slot>
+
+                    {{-- @if ($employeeScheduleId)
+                        <x-slot name="content">
+                            @include('livewire.employee.employee-schedule-edit')
+                        </x-slot>
+                    @else
+                        <x-slot name="content">
+                            @include('livewire.employee.employee-schedule-create')
+                        </x-slot>
+                    @endif --}}
+
                 </x-jet-dialog-modal>
             </div>
         </div>
