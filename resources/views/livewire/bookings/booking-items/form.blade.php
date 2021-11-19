@@ -114,9 +114,9 @@
                                         <select wire:model="selectedVariant" id="variant"></select>
                                     </div>
 
-                                    @error('selectedItem')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
+                                    @if(!$this->selectedVariant)
+                                        <span class="text-sm text-danger" role="alert">
+                                            <strong>Please select a variant.</strong>
                                         </span>
                                     @enderror
                                 </div>
