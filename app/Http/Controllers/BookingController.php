@@ -341,14 +341,13 @@ class BookingController extends Controller
         $item = Item::find($request->item);
         $itemVariants = ItemVariant::query();
         if($item) {
-            $itemVariants->join('variants', 'variants.id', '=', 'item_variants.id');
+            $itemVariants->join('variants', 'variants.id', '=', 'item_variants.variant_id');
             $itemVariants->where('item_variants.item_id', $item->id);
             $itemVariants->select('item_variants.id as id', 'variants.name as text');
             if($request->search) {
                 $itemVariants->where('variants.name', 'LIKE', '%' . $request->search . '%');
             }
             $itemVariants = $itemVariants->paginate(5);
-
             return response()->json([
                 'results' => $itemVariants->items(), 
                 'hasMorePages' => $itemVariants->hasMorePages()
