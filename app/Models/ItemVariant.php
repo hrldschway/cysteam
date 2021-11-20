@@ -44,8 +44,8 @@ class ItemVariant extends Model
 
             foreach ($itemIngredients as $itemIngredient) {
                 $ingredient = $itemIngredient->ingredient;
-
-                if ($ingredient->inventories->isNotEmpty()) {
+                
+                if ($ingredient && $ingredient->inventories->isNotEmpty()) {
                     $inventories = $this->getItemInventories($ingredient);
                     $inventory = $inventories->first();
 
