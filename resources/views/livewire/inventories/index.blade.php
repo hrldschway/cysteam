@@ -11,7 +11,7 @@
         </div>
         <div class="card-toolbar">
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
-                <a class="btn btn-primary mr-2" href="{{ route('inventories.export') }}">
+                <a class="btn btn-primary mr-2" href="{{ route('inventories.export', ['selectedBrand' => $selectedBrand]) }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>
             @endif
@@ -74,6 +74,7 @@
                         <thead>
                             <tr>
                                 <th>Item</th>
+                                <th>Purchase Price</th>
                                 <th>Quantity</th>
                                 <th>Total Value</th>
                                 <th></th>
@@ -103,6 +104,16 @@
                                                         {{ $inventory->item->name }}
                                                     </a>
                                                 @endif
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                                {{ $inventory->item->latest_purchase_price }}
                                             </span>
                                         </div>
                                     </div>
