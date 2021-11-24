@@ -373,8 +373,10 @@ class InventoryController extends Controller
         return redirect()->route('inventories.show', $inventory->id)->withStatus('Warehouse was detached!');
     }
 
-    public function export() {
-        return new InventoriesExport();
+    public function export(Request $request) 
+    {
+        // dd($request->all());
+        return new InventoriesExport($request);
     }
 
     public function importForm() {
