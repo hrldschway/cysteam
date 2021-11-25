@@ -109,7 +109,10 @@
                         <thead>
                             <tr>
                                 <th>Amount</th>
-                                <th>Payment At</th>
+                                <th>Payment Date</th>
+                                <th>Payment Type</th>
+                                <th>Bank</th>
+                                <th>Check No.</th>
                                 <th>User</th>
                             </tr>
                         </thead>
@@ -124,7 +127,10 @@
                                             -@money($history->amount ?? 0, 'PHP')
                                         @endif
                                     </td>
-                                    <td>{{ $history->created_at }}</td>
+                                    <td>{{ Carbon\Carbon::parse($history->source->date)->format('F j, Y')  }}</td>
+                                    <td>{{ $history->source->payment_type}}</td>
+                                    <td>{{ $history->source->bank}}</td>
+                                    <td>{{ $history->source->check_number }}</td>
                                     <td>{{ $history->source->user->name ?? '' }}</td>
                                 </tr>
                             @endforeach
