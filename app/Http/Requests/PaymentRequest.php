@@ -29,7 +29,7 @@ class PaymentRequest extends FormRequest
                 'required',
                 'numeric',
                 'between:0,9999999999.99',
-                'min:1'
+                'min:0'
             ],
             'amount_to_words' => ['required'],
             'business_style' => ['nullable'],
