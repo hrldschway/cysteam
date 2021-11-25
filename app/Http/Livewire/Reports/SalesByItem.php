@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Reports;
 
 use App\Models\CartItem;
+use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -36,6 +37,8 @@ class SalesByItem extends Component
 
     public function render()
     {
+        $salespersons = User::all()->except(1);
+
         $totalCartItems = CartItem::selectRaw("
                 sum(quantity) as quantity, 
                 sum(cost_of_sales) as cost_of_sales, 
@@ -54,14 +57,16 @@ class SalesByItem extends Component
                 avg(cost) as cost
             ")->whereHas('item', function($query)  {
                 $query->where('items.name', 'LIKE', '%' . $this->search . '%');
-            });
-            // ->whereDate('receipt_date' , '>=', $this->startDate)
-            // ->whereDate('receipt_date' , '>=', $this->endDate)
-            // ->groupBy('item_id')->orderByDesc('quantity')->paginate();
-
-            $cartItems = filterByDate($cartItems, 'receipt_date')
+            })->when($this->selectedSalesperson != 'All', function ($query) {
+                $query->whereHas('cart', function ($query) {
+                    $query->whereHas('salesman', function ($query) {
+                        $query->where('name', $this->selectedSalesperson);
+                    });
+                });
+            })->whereDate('receipt_date' , '>=', $this->startDate)
+            ->whereDate('receipt_date' , '<=', $this->endDate)
             ->groupBy('item_id')->orderByDesc('quantity')->paginate();
 
-        return view('livewire.reports.sales-by-item', compact('cartItems', 'totalCartItems'));
+        return view('livewire.reports.sales-by-item', compact('cartItems', 'totalCartItems', 'salespersons'));
     }
 }
