@@ -124,35 +124,37 @@ class ReportController extends Controller
      */
     public function salesByItem(Request $request)
     {
-        $totalCartItems = CartItem::selectRaw("
-                sum(quantity) as quantity, 
-                sum(cost_of_sales) as cost_of_sales, 
-                sum(gross_profit) as gross_profit, 
-                count(distinct(item_id)) as items");
+        // $totalCartItems = CartItem::selectRaw("
+        //         sum(quantity) as quantity, 
+        //         sum(cost_of_sales) as cost_of_sales, 
+        //         sum(gross_profit) as gross_profit, 
+        //         count(distinct(item_id)) as items");
         
-        $totalCartItems = filterByDate($totalCartItems)->first();
+        // $totalCartItems = filterByDate($totalCartItems)->first();
 
-        $cartItems = CartItem::with('item')
-            ->select('item_id as item_id')
-            ->selectRaw("sum(quantity) as quantity, 
-                sum(cost_of_sales) as cost_of_sales, 
-                sum(gross_profit) as gross_profit, 
-                sum(discount) as item_discount,
-                avg(price) as price,
-                avg(cost) as cost
-            ")->whereHas('item', function($query) use($request) {
-                $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
-            });
+        // $cartItems = CartItem::with('item')
+        //     ->select('item_id as item_id')
+        //     ->selectRaw("sum(quantity) as quantity, 
+        //         sum(cost_of_sales) as cost_of_sales, 
+        //         sum(gross_profit) as gross_profit, 
+        //         sum(discount) as item_discount,
+        //         avg(price) as price,
+        //         avg(cost) as cost
+        //     ")->whereHas('item', function($query) use($request) {
+        //         $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
+        //     });
 
-        $cartItems = filterByDate($cartItems, 'receipt_date')
-            ->groupBy('item_id')->orderByDesc('quantity')->paginate();
+        // $cartItems = filterByDate($cartItems, 'receipt_date')
+        //     ->groupBy('item_id')->orderByDesc('quantity')->paginate();
 
-        $cartItems->appends([
-            'filter' => $request->filter, 'start' => $request->start,
-            'end' => $request->end, 'searchQuery' => $request->searchQuery
-        ]);
+        // $cartItems->appends([
+        //     'filter' => $request->filter, 'start' => $request->start,
+        //     'end' => $request->end, 'searchQuery' => $request->searchQuery
+        // ]);
 
-        return $cartItems->isEmpty() ? view('reports.empty_blades.empty_items', compact('cartItems')) : view('reports.sales_by_item', compact('totalCartItems', 'cartItems'));
+        return 
+        // $cartItems->isEmpty() ? view('reports.empty_blades.empty_items', compact('cartItems')) : 
+        view('reports.sales_by_item');
     }
 
     public function salesByItemDetails(Request $request, Item $item)
