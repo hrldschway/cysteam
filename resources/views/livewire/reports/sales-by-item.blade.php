@@ -83,7 +83,7 @@
   <div class="d-flex justify-content-end">
     <a class="btn btn-primary m-2 float-right" href="
     {{ route('reports.exportSalesByItem', 
-        ['filter' => $filter, 'start' => $startDate, 'end' => $endDate]) }}
+        ['filter' => $filter, 'start' => $startDate, 'end' => $endDate, 'selectedSalesperson' => $selectedSalesperson]) }}
         ">
       <i class="icon-xl la la-download"></i> Export
     </a>
@@ -99,11 +99,11 @@
         <div class="card-toolbar">
             <div wire:ignore>
                 <div class="input-group w-100">
-                    <select wire:model="selectedSalesperson" name="supplier" id="supplier" class="form-control searchable-select">
+                    <select wire:model="selectedSalesperson" name="selectedSalesperson" id="selectedSalesperson" class="form-control searchable-select">
                         <option value="All">All</option>
-                        {{-- @foreach ($suppliers as $supplier)
-                            <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                        @endforeach --}}
+                        @foreach($salespersons as $salesperson)
+                                <option value="{{ $salesperson->name }}">{{ $salesperson->name }}</option>
+                        @endforeach
                     </select>
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit">Salesperson<i class="la la-filter"></i></span>
@@ -287,3 +287,11 @@
     </div>
   </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#selectedSalesperson').on('change', function (e) {
+            @this.set('selectedSalesperson', e.target.value);
+        });
+    </script>
+@endpush
