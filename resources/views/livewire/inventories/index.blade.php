@@ -101,10 +101,11 @@
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @if($inventory->item)
                                                     <a href="{{ route('items.show', $inventory->item->id) }}">
-                                                        {{ $inventory->item->name }}
+                                                        {{ $inventory->item->name }} 
                                                     </a>
                                                 @endif
                                             </span>
+                                            <span class="text-sm text-muted">{{ $inventory->item->item_code }}</span>
                                         </div>
                                     </div>
                                 </td>

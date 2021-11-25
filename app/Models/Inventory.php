@@ -87,7 +87,8 @@ class Inventory extends Model
             ->where(function ($query) use ($searchQuery) {
                 $query->whereQuantity($searchQuery)
                     ->orWhereHas('item', function ($query) use ($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('item_code', 'LIKE', '%' . $searchQuery . '%');
                     });
             })->groupBy('item_id');
     }
