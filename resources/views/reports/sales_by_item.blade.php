@@ -11,9 +11,9 @@
 
 @section('content')
     <div>
-        <div class="row">
+        {{-- <div class="row"> --}}
             {{-- Items --}}
-            <div class="col-xl-3">
+            {{-- <div class="col-xl-3">
                 <div class="card card-custom  gutter-b">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
@@ -29,10 +29,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
             {{-- Items --}}
             {{-- Quantity --}}
-            <div class="col-xl-3">
+            {{-- <div class="col-xl-3">
                 <div class="card card-custom  gutter-b">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
@@ -48,10 +48,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
             {{-- Quantity --}}
             {{-- Cost of Sales --}}
-            <div class="col-xl-3">
+            {{-- <div class="col-xl-3">
                 <div class="card card-custom  gutter-b">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
@@ -67,10 +67,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
             {{-- Cost of Sales --}}
             {{-- Gross Profit --}}
-            <div class="col-xl-3">
+            {{-- <div class="col-xl-3">
                 <div class="card card-custom  gutter-b">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
@@ -86,13 +86,13 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> --}}
             {{-- Gross Profit --}}
-        </div>
+        {{-- </div> --}}
 
-        @include('reports.charts.sales_chart')
+        {{-- @include('reports.charts.sales_chart') --}}
 
-        <div class="d-flex justify-content-end">
+        {{-- <div class="d-flex justify-content-end">
             <a class="btn btn-primary m-2 float-right" href="
             {{ route('reports.exportSalesByItem', 
                 ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
@@ -268,6 +268,8 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
+
+        @livewire('reports.sales-by-item')
     </div>
 @endsection
