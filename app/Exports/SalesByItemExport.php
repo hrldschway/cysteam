@@ -36,8 +36,18 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
      */
     public function query()
     {
+        $selectedSalesperson = $this->request->selectedSalesperson;
+
         return CartItem::select('item_id')
                         ->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount, avg(cost) as cost')
+                        ->when($selectedSalesperson != 'All', function($query) use($selectedSalesperson) {
+                            $query->whereHas('cart', function($query) use($selectedSalesperson) {
+                                $query->whereHas('salesman', function($query) use($selectedSalesperson) {
+                                        $query->where('name', $selectedSalesperson);
+                                });
+                            });
+                        })
+                        
                         ->when($this->request->filter == 'range', function ($query) {
                             $query->whereDate('receipt_date', '>=' , $this->request->start)
                             ->whereDate('receipt_date', '<=' , $this->request->end);
