@@ -47,6 +47,12 @@ class BadOrder extends Model
 
     public function getSalesDiscountAmountAttribute()
     {
+        $salesDiscountAmount = 0;
+
+        if(!$this->customer){
+            return $salesDiscountAmount;
+        }
+
         if($this->customer->pricing && $this->customer->pricing->is_percentage) {
             $salesDiscountAmount = round($this->served_quantity_total_payment * ($this->sales_discount / 100), 2);
         } else {
