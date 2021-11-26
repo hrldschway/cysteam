@@ -30,6 +30,13 @@ class BadOrderItem extends Model
       'quantity_by_piece',
   ];
 
+    public function scopeSearchBadOrderItems($query, $search = '')
+    {
+        return $query->whereHas('item', function($query) use($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
