@@ -442,6 +442,11 @@ class ReportController extends Controller
         return $pdf->stream($cart->reference_number . '-receipt-detail.pdf');
     }
 
+    public function badOrderItems()
+    {
+        return view('reports.bad_order_items');
+    }
+
     public function salesBySalesperson(Request $request, User $user, Cart $cart)
     {
         $totalUsers = User::selectRaw("sum(carts.total_sales) as users_total_sales,
