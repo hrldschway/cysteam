@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Enums\CompanyDetailType;
+use App\Exports\BadOrderItemsExport;
 use App\Exports\CustomersReportExport;
 use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
@@ -700,5 +701,10 @@ class ReportController extends Controller
     public function exportSalesPerItem(Request $request)
     {
         return new SalesPerItemExport($request);
+    }
+
+    public function exportBadOrderItems(Request $request)
+    {
+        return new BadOrderItemsExport($request);
     }
 }
