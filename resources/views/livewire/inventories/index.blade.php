@@ -114,7 +114,11 @@
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-md d-block pb-2">
-                                                {{ $inventory->item->latest_purchase_price }}
+                                                @php
+                                                    $item = $inventory->item;
+                                                    $latestItem = $item->inventories ? $item->inventories()->latest()->first() : null;
+                                                @endphp
+                                                {{ $latestItem->purchase_price  }}
                                             </span>
                                         </div>
                                     </div>
