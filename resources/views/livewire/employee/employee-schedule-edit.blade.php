@@ -3,10 +3,10 @@
         <div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white mb-5">
                 <div class="mb-4">
-                    <label for="exampleFormControlInput1"
-                        class="block text-gray-700 text-sm font-bold mb-2">Employee Shift
+                    <label class="block text-gray-700 text-sm font-bold mb-2">
+                        Employee Shift
                     </label>
-
+                    
                     <input type="text" value="{{ $selectedShift }}"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md" readonly>
     
@@ -14,20 +14,16 @@
                 </div>
     
                 <div class="mb-4">
-                    <label for="exampleFormControlInput1"
-                        class="block text-gray-700 text-sm font-bold mb-2">Start</label>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Start</label>
                     <input wire:model="start_at" type="datetime-local"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Title">
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('start_at') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
     
                 <div class="mb-4">
-                    <label for="exampleFormControlInput1"
-                        class="block text-gray-700 text-sm font-bold mb-2">End</label>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">End</label>
                     <input wire:model="end_at" type="datetime-local"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter end">
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('end_at') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
             </div>

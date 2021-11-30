@@ -18,6 +18,7 @@ class EmployeeSchedule extends Component
     public $isModal = false;
     public $employeeScheduleId;
     public $selectedShift;
+    public $employeeShifts;
 
     public $employee_id, $employee_shift_id, $start_at, $end_at;
 
@@ -44,18 +45,19 @@ class EmployeeSchedule extends Component
 
     private function resetForm()
     {
-        $this->employee_shift_id = null;
-        $this->start_at = '';
-        $this->end_at = '';
-
-        $this->selectedShift = '';
+        $this->reset([
+            'employee_shift_id',
+            'start_at',
+            'end_at',
+            'selectedShift',
+            'employeeScheduleId',
+            'employeeShifts'
+        ]);
     }
-
-    public function getListeners()
+    
+    public function getEmployeeShifts()
     {
-        return [
-            'employeeScheduleCreated' =>'$refresh',
-        ];
+        $this->dispatchBrowserEvent('load-shifts');
     }
     
     public function updateSearch()
@@ -65,7 +67,8 @@ class EmployeeSchedule extends Component
 
     public function openCreateModal()
     {
-        $this->resetPage();
+        $this->resetForm();
+        $this->getEmployeeShifts();
         $this->isModal = true;
     }
 
@@ -73,6 +76,14 @@ class EmployeeSchedule extends Component
     {
         $this->isModal = false;
         $this->resetForm();
+    }
+
+    public function getEmployeeSchedules()
+    {
+        $employee = Employee::find($this->employee_id);
+        $this->employee_id = $employee->id;
+
+        return $employee->employeeSchedules()->searchEmployeeSchedules($this->search)->latest()->paginate();
     }
 
     public function openEditModal($employeeScheduleId)
@@ -124,13 +135,16 @@ class EmployeeSchedule extends Component
         $this->employee_id = $employeeId;
     }
 
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function render()
     {
-        $employee = Employee::find($this->employee_id);
-        $this->employee_id = $employee->id;
-
-        $employeeSchedules = $employee->employeeSchedules()->searchEmployeeSchedules($this->search)->latest()->paginate();
-
+        $employeeSchedules = $this->getEmployeeSchedules();
+        
         return view('livewire.employee.employee-schedule', compact('employeeSchedules'));
     }
 }
