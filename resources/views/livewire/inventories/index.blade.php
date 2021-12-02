@@ -118,7 +118,7 @@
                                                     $item = $inventory->item;
                                                     $latestItem = $item->inventories ? $item->inventories()->latest()->first() : null;
                                                 @endphp
-                                                {{ $latestItem->purchase_price  }}
+                                                @money($latestItem->purchase_price ?? 0, 'PHP')
                                             </span>
                                         </div>
                                     </div>
