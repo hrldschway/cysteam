@@ -129,9 +129,9 @@ class DashboardController extends Controller
         $totalPurchaseThisMonth = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
             ->whereMonth('due_date_at', Carbon::now()->month)
             ->whereYear('due_date_at', Carbon::now()->year)
-            ->get(['total_amount', 'due_date_at']);
+            ->get(['payable_amount', 'due_date_at']);
 
-        $totalPurchaseThisMonth = $totalPurchaseThisMonth->sum('total_amount');
+        $totalPurchaseThisMonth = $totalPurchaseThisMonth->sum('payable_amount');
 
         $totalExpensesThisMonth = Expense::whereMonth('expense_at', Carbon::now()->month)
             ->whereYear('expense_at', Carbon::now()->year)
