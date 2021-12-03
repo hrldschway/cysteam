@@ -135,7 +135,9 @@ trait CheckoutTrait
 
 		// Complete cart transaction & generate receipts
 		$this->completeCart($newCart);
-		$this->processCreditCollection($cart, $newCart);
+		if($newCart->payment_type == CartPaymentType::CREDIT) {
+			$this->processCreditCollection($cart, $newCart);
+		}
 		
 		return [
 			"cartId" => $newCart->id,
