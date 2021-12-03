@@ -4,15 +4,17 @@ namespace App\Traits;
 
 use App\Enums\ItemType;
 use App\Models\CartItem;
-use Illuminate\Support\Facades\DB;
 use App\Traits\CompletePosCart;
 use App\Enums\CartModule;
 use App\Enums\CartPaymentType;
 use App\Enums\PosState;
 use App\Enums\CartState;
+use App\Enums\CollectionTransactionType;
 use App\Models\Cart;
+use App\Models\Collection;
+use App\Models\CollectionTransaction;
+use App\Models\Customer;
 use App\Models\ModifierItem;
-use Illuminate\Support\Facades\Log;
 
 trait CheckoutTrait
 {
@@ -133,6 +135,7 @@ trait CheckoutTrait
 
 		// Complete cart transaction & generate receipts
 		$this->completeCart($newCart);
+		$this->processCreditCollection($cart, $newCart);
 		
 		return [
 			"cartId" => $newCart->id,
@@ -189,4 +192,37 @@ trait CheckoutTrait
             // }
         // });
     }
+
+	public function processCreditCollection($firestoreCart, Cart $cart)
+	{
+		$customer = Customer::find($cart->customer_id);
+		if($customer) {
+			$collection = Collection::firstOrNew([
+				'id' => $customer->id
+			]);
+			$collection->balance += $firestoreCart['payment']['remaining_balance'];
+			$collection->last_payment += $firestoreCart['payment']['partial_amount'];
+			$collection->save();
+
+			$collectionTransaction = new CollectionTransaction([
+				'collection_id' => $collection->id,
+				'source_id' => $cart->id,
+				'source_type' => get_class($cart),
+				'type' => CollectionTransactionType::ADD,
+				'amount' => $cart->total_sales,
+				'balance' => $cart->total_sales,
+			]);
+			$collectionTransaction->save();
+
+			$collectionPaymentTransaction = new CollectionTransaction([
+				'collection_id' => $collection->id,
+				'source_id' => $cart->id,
+				'source_type' => get_class($cart),
+				'type' => CollectionTransactionType::PAYMENT,
+				'amount' => $firestoreCart['payment']['partial_amount'],
+				'balance' => $collectionTransaction->amount - $firestoreCart['payment']['partial_amount'],
+			]);
+			$collectionPaymentTransaction->save();
+		}
+	}
 }
