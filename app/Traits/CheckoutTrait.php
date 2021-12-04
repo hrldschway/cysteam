@@ -4,23 +4,26 @@ namespace App\Traits;
 
 use App\Enums\ItemType;
 use App\Models\CartItem;
-use Illuminate\Support\Facades\DB;
 use App\Traits\CompletePosCart;
 use App\Enums\CartModule;
 use App\Enums\CartPaymentType;
 use App\Enums\PosState;
 use App\Enums\CartState;
+use App\Enums\CollectionTransactionType;
+use App\Enums\ModeOfPayment;
 use App\Models\Cart;
+use App\Models\Collection;
+use App\Models\CollectionTransaction;
+use App\Models\Customer;
 use App\Models\ModifierItem;
-use Illuminate\Support\Facades\Log;
 
 trait CheckoutTrait
 {
-    use GeneralInventorable, CartItemInventorable, CompletePosCart, ItemCostTrait, FloatingInventoryTrait;
-    // Todo: ilipat
-    public function processCart($cart)
-    {
-        $isExist = Cart::where('document_id', $cart['documentId'])->first();
+	use GeneralInventorable, CartItemInventorable, CompletePosCart, ItemCostTrait, FloatingInventoryTrait;
+	// Todo: ilipat
+	public function processCart($cart)
+	{
+		$isExist = Cart::where('document_id', $cart['documentId'])->first();
 
 		if ($isExist) {
 			return [
@@ -29,13 +32,15 @@ trait CheckoutTrait
 			];
 		}
 
+		$customer = $this->getCustomer($cart);
+
 		$newCart = new Cart();
 		$newCart->user_id = $cart['user_id'];
 		$newCart->salesman_id = $cart['user_id'];
-		$newCart->customer_id = $cart['customer_id'] ?? null;
+		$newCart->customer_id = object_get($customer, 'id', null);
 		$newCart->trucking_id = $cart['trucking_id'] ?? null;
 		$newCart->reference_number = $cart['reference_number'];
-		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at']/1000));
+		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at'] / 1000));
 		$newCart->payment_type = ucfirst($cart['payment']['payment_type']);
 
 		if ($newCart->payment_type == CartPaymentType::CHEQUE) {
@@ -64,7 +69,7 @@ trait CheckoutTrait
 			$newCart->vat_amount = $cart['sales']['vat_amount'];
 			$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
 		}
-				
+
 		$newCart->state = CartState::DRAFT;
 		$newCart->pos_state = PosState::VALIDATION;
 		$newCart->module = CartModule::POS_APP;
@@ -96,7 +101,7 @@ trait CheckoutTrait
 			}
 
 			if (array_key_exists('modifier_items', $item)) {
-				foreach($item['modifier_items'] as $itemModifier) {
+				foreach ($item['modifier_items'] as $itemModifier) {
 					$modifierItem = ModifierItem::find($itemModifier['id']);
 					$this->processModifierItem($cartItem, $modifierItem);
 				}
@@ -133,60 +138,115 @@ trait CheckoutTrait
 
 		// Complete cart transaction & generate receipts
 		$this->completeCart($newCart);
-		
+		if ($newCart->payment_type == CartPaymentType::CREDIT) {
+			$this->processCreditCollection($cart, $newCart);
+		}
+
 		return [
 			"cartId" => $newCart->id,
 			"items" => $cart['items']
 		];
-        
-    }
+	}
 
-    public function checkInventory(CartItem $cartItem)
-    {
-        if ($cartItem->item->item_type == ItemType::RENTAL
-            || $cartItem->item->item_type == ItemType::SERVICES) {
-            return;
-        }
+	public function checkInventory(CartItem $cartItem)
+	{
+		if (
+			$cartItem->item->item_type == ItemType::RENTAL
+			|| $cartItem->item->item_type == ItemType::SERVICES
+		) {
+			return;
+		}
 
-        $floatingInventoryQuantity = $cartItem->item->total_inventory - $cartItem->quantity;
-        if ($floatingInventoryQuantity < 0) {
-            $this->createFloatingInventory($cartItem, $cartItem->item, $floatingInventoryQuantity);
-        }
+		$floatingInventoryQuantity = $cartItem->item->total_inventory - $cartItem->quantity;
+		if ($floatingInventoryQuantity < 0) {
+			$this->createFloatingInventory($cartItem, $cartItem->item, $floatingInventoryQuantity);
+		}
 
-        $inventories = $this->getItemInventories($cartItem->item);
-        $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
+		$inventories = $this->getItemInventories($cartItem->item);
+		$this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
 
-        // Todo: handle promo items
-        // DB::transaction(function() use($cartItem) {
-            // create floating inventory
-            // if($cartItem->quantity > $cartItem->item->total_inventory) {
-            //     if($cartItem->item->is_promo) {
-            //         foreach($cartItem->item->promoItems as $promoItem) {
-            //             $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
-            //             $this->createFloatingInventory($cartItem, $promoItem, $promoItemFloatingQuantity);
-                        
-            //             $inventories = $this->getItemInventories($promoItem);
-            //             $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
-            //         }
-            //     } else {
-            //         $this->createFloatingInventory($cartItem, $cartItem->item, $floatingQuantity);
+		// Todo: handle promo items
+		// DB::transaction(function() use($cartItem) {
+		// create floating inventory
+		// if($cartItem->quantity > $cartItem->item->total_inventory) {
+		//     if($cartItem->item->is_promo) {
+		//         foreach($cartItem->item->promoItems as $promoItem) {
+		//             $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
+		//             $this->createFloatingInventory($cartItem, $promoItem, $promoItemFloatingQuantity);
 
-            //         $inventories = $this->getItemInventories($cartItem->item);
-            //         $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-            //     }
-            // } else {
-            //     if($cartItem->item->is_promo) {
-            //         foreach($cartItem->item->promoItems as $promoItem) {
-            //             $inventories = $this->getItemInventories($promoItem);
-            //             $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
-            //             $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
-            //         }
-            //     } else {
-            // 		Log::warning("message");
-                    // $inventories = $this->getItemInventories($cartItem->item);
-                    // $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-            //     }
-            // }
-        // });
-    }
+		//             $inventories = $this->getItemInventories($promoItem);
+		//             $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
+		//         }
+		//     } else {
+		//         $this->createFloatingInventory($cartItem, $cartItem->item, $floatingQuantity);
+
+		//         $inventories = $this->getItemInventories($cartItem->item);
+		//         $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
+		//     }
+		// } else {
+		//     if($cartItem->item->is_promo) {
+		//         foreach($cartItem->item->promoItems as $promoItem) {
+		//             $inventories = $this->getItemInventories($promoItem);
+		//             $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
+		//             $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
+		//         }
+		//     } else {
+		// 		Log::warning("message");
+		// $inventories = $this->getItemInventories($cartItem->item);
+		// $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
+		//     }
+		// }
+		// });
+	}
+
+	protected function getCustomer($cartObject)
+	{
+		$customer = Customer::where('document_id', $cartObject['customer']['document_id'])->first();
+		$hasCustomerInfo = $cartObject['customer']['name'] && $cartObject['customer']['document_id'];
+		if (!$customer && $hasCustomerInfo) {
+			$customer = new Customer([
+				'document_id' => $cartObject['customer']['document_id'],
+				'company' => $cartObject['customer']['name'],
+				'personnel_name' => $cartObject['customer']['name'],
+				'contact_number' => $cartObject['customer']['contact_no'],
+				'email' => $cartObject['customer']['email'],
+				'mode_of_payment' => ModeOfPayment::CASH,
+			]);
+			$customer->save();
+		}
+		return $customer;
+	}
+
+	public function processCreditCollection($firestoreCart, Cart $cart)
+	{
+		$customer = Customer::find($cart->customer_id);
+		if ($customer) {
+			$collection = Collection::firstOrNew([
+				'id' => $customer->id
+			]);
+			$collection->balance += $firestoreCart['payment']['remaining_balance'];
+			$collection->last_payment += $firestoreCart['payment']['partial_amount'];
+			$collection->save();
+
+			$collectionTransaction = new CollectionTransaction([
+				'collection_id' => $collection->id,
+				'source_id' => $cart->id,
+				'source_type' => get_class($cart),
+				'type' => CollectionTransactionType::ADD,
+				'amount' => $cart->total_sales,
+				'balance' => $cart->total_sales,
+			]);
+			$collectionTransaction->save();
+
+			$collectionPaymentTransaction = new CollectionTransaction([
+				'collection_id' => $collection->id,
+				'source_id' => $cart->id,
+				'source_type' => get_class($cart),
+				'type' => CollectionTransactionType::PAYMENT,
+				'amount' => $firestoreCart['payment']['partial_amount'],
+				'balance' => $collectionTransaction->amount - $firestoreCart['payment']['partial_amount'],
+			]);
+			$collectionPaymentTransaction->save();
+		}
+	}
 }

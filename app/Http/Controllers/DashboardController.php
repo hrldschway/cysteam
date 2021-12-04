@@ -15,6 +15,7 @@ use App\Models\CartItem;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\Disbursement;
 use App\Models\Expense;
 use App\Models\ExpiredInventory;
 use App\Models\Inventory;
@@ -122,12 +123,15 @@ class DashboardController extends Controller
         $purchaseRequests = PurchaseRequest::where('state', PurchaseRequestState::REVIEW)->count();
         $purchaseOrders = PurchaseOrder::whereDate('created_at', Carbon::today())->count();
 
+        $disbursed = Disbursement::whereMonth('created_at', Carbon::now()->month)->get();
+        $disbursed = $disbursed->sum('amount');
+
         $totalPurchaseThisMonth = PurchaseOrder::where('state', PurchaseOrderState::COMPLETED)
             ->whereMonth('due_date_at', Carbon::now()->month)
             ->whereYear('due_date_at', Carbon::now()->year)
-            ->get(['total_amount', 'due_date_at']);
+            ->get(['payable_amount', 'due_date_at']);
 
-        $totalPurchaseThisMonth = $totalPurchaseThisMonth->sum('total_amount');
+        $totalPurchaseThisMonth = $totalPurchaseThisMonth->sum('payable_amount');
 
         $totalExpensesThisMonth = Expense::whereMonth('expense_at', Carbon::now()->month)
             ->whereYear('expense_at', Carbon::now()->year)
@@ -182,7 +186,8 @@ class DashboardController extends Controller
             'sumOfExpensesAndPurchases',
             'averageSales',
             'totalSalesThisMonth',
-            'averageExpenses'
+            'averageExpenses',
+            'disbursed'
         ));
     }
 

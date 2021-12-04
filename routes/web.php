@@ -927,6 +927,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/refunds', [ReportController::class, 'refunds'])->middleware('can:viewReports,' . Cart::class)->name('refunds');
         Route::get('reports/bad-orders', [ReportController::class, 'badOrders'])->middleware('can:viewReports,' . Cart::class)->name('badOrders');
         Route::get('reports/bad-orders/{badOrder}', [ReportController::class, 'badOrderShow'])->middleware('can:viewReports,' . Cart::class)->name('badOrderShow');
+        Route::get('reports/bad-order-items', [ReportController::class, 'badOrderItems'])->middleware('can:viewReports,' . Cart::class)->name('badOrderItems');
         Route::get('reports/refunds/{refund}', [ReportController::class, 'refundShow'])->middleware('can:viewReports,' . Cart::class)->name('refundShow');
         Route::get('reports/sales-by-salesperson', [ReportController::class, 'salesBySalesperson'])->middleware('can:viewReports,' . Cart::class)->name('salesBySalesperson');
         Route::get('reports/trucking-sales', [ReportController::class, 'truckingSales'])->middleware('can:viewTruckingsReport,' . Cart::class)->name('truckingSales');
@@ -946,6 +947,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/customers-report', [ReportController::class, 'customersReport'])->middleware('can:export,' . Cart::class)->name('customersReport');
         Route::get('reports/customers-report/export', [ReportController::class, 'exportCustomersReport'])->middleware('can:export,' . Cart::class)->name('exportCustomersReport');
         Route::get('reports/sales-per-item/export', [ReportController::class, 'exportSalesPerItem'])->middleware('can:export,' . Cart::class)->name('exportSalesPerItem');
+        Route::get('reports/bad-order-item/export', [ReportController::class, 'exportBadOrderItems'])->middleware('can:export,' . BadOrderItem::class)->name('exportBadOrderItems');
     });
 
     /**

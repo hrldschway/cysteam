@@ -11,7 +11,7 @@
         </div>
         <div class="card-toolbar">
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
-                <a class="btn btn-primary mr-2" href="{{ route('inventories.export') }}">
+                <a class="btn btn-primary mr-2" href="{{ route('inventories.export', ['selectedBrand' => $selectedBrand]) }}">
                     <i class="icon-xl la la-download"></i> Export
                 </a>
             @endif
@@ -74,6 +74,7 @@
                         <thead>
                             <tr>
                                 <th>Item</th>
+                                <th>Purchase Price</th>
                                 <th>Quantity</th>
                                 <th>Total Value</th>
                                 <th></th>
@@ -100,9 +101,24 @@
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @if($inventory->item)
                                                     <a href="{{ route('items.show', $inventory->item->id) }}">
-                                                        {{ $inventory->item->name }}
+                                                        {{ $inventory->item->name }} 
                                                     </a>
                                                 @endif
+                                            </span>
+                                            <span class="text-sm text-muted">{{ $inventory->item->item_code }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                                @php
+                                                    $item = $inventory->item;
+                                                    $latestItem = $item->inventories ? $item->inventories()->latest()->first() : null;
+                                                @endphp
+                                                @money($latestItem->purchase_price ?? 0, 'PHP')
                                             </span>
                                         </div>
                                     </div>

@@ -19,7 +19,7 @@ class CollectionPaymentForm extends Component
     protected function rules()
     {
         return [
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:0'],
         ];
     }
 

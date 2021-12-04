@@ -29,6 +29,18 @@
                           <div class="col-sm-12">
                               <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                   <tbody>
+                                    <tr>
+                                        @if ($badOrder->cartItem->cart->trucking)
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Trucking</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('truckings.show', $badOrder->cartItem->cart->trucking->id) }}" class="navi-link">
+                                                    {{ $badOrder->cartItem->cart->trucking->name }}
+                                                </a>
+                                            </td>
+                                        @endif
+                                    </tr>
                                       <tr>
                                           <td style="width: 25%;">
                                               <span class="text-muted"> Customer</span>
