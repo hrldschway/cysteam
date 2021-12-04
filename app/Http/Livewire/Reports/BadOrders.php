@@ -66,7 +66,7 @@ class BadOrders extends Component
         ->whereDate('created_at' , '<=', $this->endDate)
         ->orderByDesc('created_at')->paginate(15);
 
-        $totalBadOrders = $badOrders->sum('total_amount');
+        $totalBadOrders = $badOrders->sum('amount');
 
         $numberOfBadOrders = $badOrders->count();
 
