@@ -206,7 +206,8 @@ trait CheckoutTrait
 		if (!$customer && $hasCustomerInfo) {
 			$customer = new Customer([
 				'document_id' => $cartObject['customer']['document_id'],
-				'name' => $cartObject['customer']['name'],
+				'company' => $cartObject['customer']['name'],
+				'personnel_name' => $cartObject['customer']['name'],
 				'contact_number' => $cartObject['customer']['contact_no'],
 				'email' => $cartObject['customer']['email'],
 				'mode_of_payment' => ModeOfPayment::CASH,
