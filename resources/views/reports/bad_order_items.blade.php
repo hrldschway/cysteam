@@ -10,5 +10,5 @@
 @section('showDateFilter', true)
 
 @section('content')
-@livewire('reports.bad-order')
+@livewire('reports.bad-order-items')
 @endsection
