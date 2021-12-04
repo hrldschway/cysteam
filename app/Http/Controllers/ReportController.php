@@ -395,40 +395,40 @@ class ReportController extends Controller
 
     public function badOrders(Request $request)
     {
-        $filter = $request->filter;
+        // $filter = $request->filter;
 
-        $badOrders = BadOrder::when($request->searchQuery, function ($query) use ($request) {
-            $query->where(function ($query) use ($request) {
-                $query->whereHas('cartItem', function ($query) use ($request) {
-                    $query->where('quantity', $request->searchQuery)
-                                    ->orWhereHas('cart', function ($query) use ($request) {
-                                        $query->where('reference_number', $request->searchQuery)
-                                            ->orWhereHas('customer', function ($query) use ($request) {
-                                                $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
-                                                    ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
-                                            });
-                                    })->orWhereHas('item', function ($query) use ($request) {
-                                        $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
-                                    });
-                });
-            })->orWhereHas('customer', function ($query) use ($request) {
-                $query->searchCustomers($request->searchQuery);
-            });
-        })->when($request->id, function ($query) {
-            $query->where('id', request()->id);
-        })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
+        // $badOrders = BadOrder::when($request->searchQuery, function ($query) use ($request) {
+        //     $query->where(function ($query) use ($request) {
+        //         $query->whereHas('cartItem', function ($query) use ($request) {
+        //             $query->where('quantity', $request->searchQuery)
+        //                             ->orWhereHas('cart', function ($query) use ($request) {
+        //                                 $query->where('reference_number', $request->searchQuery)
+        //                                     ->orWhereHas('customer', function ($query) use ($request) {
+        //                                         $query->where('personnel_name', 'LIKE', '%' . $request->searchQuery . '%')
+        //                                             ->orWhere('company', 'LIKE', '%' . $request->searchQuery . '%');
+        //                                     });
+        //                             })->orWhereHas('item', function ($query) use ($request) {
+        //                                 $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
+        //                             });
+        //         });
+        //     })->orWhereHas('customer', function ($query) use ($request) {
+        //         $query->searchCustomers($request->searchQuery);
+        //     });
+        // })->when($request->id, function ($query) {
+        //     $query->where('id', request()->id);
+        // })->filterByDate($filter)->orderByDesc('created_at')->paginate(15);
 
-        $totalBadOrders = $badOrders->sum('total_amount');
+        // $totalBadOrders = $badOrders->sum('total_amount');
 
-        $numberOfBadOrders = $badOrders->count();
+        // $numberOfBadOrders = $badOrders->count();
 
-        $badOrders->appends([
-                'filter' => $request->filter,
-                'start' => $request->start,
-                'end' => $request->end,
-                'searchQuery' => $request->searchQuery]);
+        // $badOrders->appends([
+        //         'filter' => $request->filter,
+        //         'start' => $request->start,
+        //         'end' => $request->end,
+        //         'searchQuery' => $request->searchQuery]);
 
-        return $badOrders->isEmpty() ? view('reports.empty_blades.empty_refunds', compact('badOrders', 'filter')) : view('reports.bad_order', compact('badOrders', 'filter', 'totalBadOrders', 'numberOfBadOrders'));
+        return view('reports.bad_order');
     }
 
     public function badOrderShow(BadOrder $badOrder)

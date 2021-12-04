@@ -7,7 +7,7 @@ use Livewire\WithPagination;
 
 use Livewire\Component;
 
-class BadOrder extends Component
+class BadOrderItems extends Component
 {
     use WithPagination;
 
@@ -52,6 +52,6 @@ class BadOrder extends Component
             ->whereDate('created_at' , '<=', $this->endDate)
             ->orderByDesc('created_at')->paginate();
 
-        return view('livewire.reports.bad-order', compact('badOrderItems', 'suppliers'));
+        return view('livewire.reports.bad-order-items', compact('badOrderItems', 'suppliers'));
     }
 }
