@@ -10,6 +10,7 @@ use App\Enums\CartPaymentType;
 use App\Enums\PosState;
 use App\Enums\CartState;
 use App\Enums\CollectionTransactionType;
+use App\Enums\ModeOfPayment;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
@@ -207,7 +208,8 @@ trait CheckoutTrait
 				'document_id' => $cartObject['customer']['document_id'],
 				'name' => $cartObject['customer']['name'],
 				'contact_number' => $cartObject['customer']['contact_no'],
-				'email' => $cartObject['customer']['email']
+				'email' => $cartObject['customer']['email'],
+				'mode_of_payment' => ModeOfPayment::CASH,
 			]);
 			$customer->save();
 		}
