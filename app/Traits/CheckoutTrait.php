@@ -222,7 +222,7 @@ trait CheckoutTrait
 		$customer = Customer::find($cart->customer_id);
 		if ($customer) {
 			$collection = Collection::firstOrNew([
-				'id' => $customer->id
+				'customer_id' => $customer->id
 			]);
 			$collection->balance += $firestoreCart['payment']['remaining_balance'];
 			$collection->last_payment += $firestoreCart['payment']['partial_amount'];
@@ -231,7 +231,7 @@ trait CheckoutTrait
 			$collectionTransaction = new CollectionTransaction([
 				'collection_id' => $collection->id,
 				'source_id' => $cart->id,
-				'source_type' => get_class($cart),
+				'source_type' => Cart::class,
 				'type' => CollectionTransactionType::ADD,
 				'amount' => $cart->total_sales,
 				'balance' => $cart->total_sales,
@@ -240,8 +240,9 @@ trait CheckoutTrait
 
 			$collectionPaymentTransaction = new CollectionTransaction([
 				'collection_id' => $collection->id,
+				'reference_id' => $collectionTransaction->id,
 				'source_id' => $cart->id,
-				'source_type' => get_class($cart),
+				'source_type' => Cart::class,
 				'type' => CollectionTransactionType::PAYMENT,
 				'amount' => $firestoreCart['payment']['partial_amount'],
 				'balance' => $collectionTransaction->amount - $firestoreCart['payment']['partial_amount'],
