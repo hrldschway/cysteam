@@ -228,15 +228,20 @@ trait CheckoutTrait
 			$collection->last_payment += $firestoreCart['payment']['partial_amount'];
 			$collection->save();
 
-			$collectionTransaction = new CollectionTransaction([
-				'collection_id' => $collection->id,
-				'source_id' => $cart->id,
-				'source_type' => Cart::class,
-				'type' => CollectionTransactionType::ADD,
-				'amount' => $cart->total_sales,
-				'balance' => $cart->total_sales,
-			]);
-			$collectionTransaction->save();
+			$collectionTransaction = CollectionTransaction::where('collection_id', $collection->id)
+				->where('source_type', Cart::class)->where('source_id', $cart->id)->first();
+
+			if (!$collectionTransaction) {
+				$collectionTransaction = new CollectionTransaction([
+					'collection_id' => $collection->id,
+					'source_id' => $cart->id,
+					'source_type' => Cart::class,
+					'type' => CollectionTransactionType::ADD,
+					'amount' => $cart->total_sales,
+					'balance' => $cart->total_sales,
+				]);
+				$collectionTransaction->save();
+			}
 
 			$collectionPaymentTransaction = new CollectionTransaction([
 				'collection_id' => $collection->id,

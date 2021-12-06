@@ -19,6 +19,7 @@ class Customer extends Model
      */
     protected $fillable = [
         'barangay_id',
+        'document_id',
         'customer_category_id',
         'municipality_id',
         'sub_inventory_id',
