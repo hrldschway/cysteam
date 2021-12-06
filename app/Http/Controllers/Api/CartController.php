@@ -14,7 +14,7 @@ class CartController extends Controller
 
     public function store(Request $request)
     {
-        $cart = $request->data;
+        $cart = is_array($request->data) ? $request->data : json_decode($request->data, true);
         $result = $this->processCart($cart);
 		
         return response()->json([
