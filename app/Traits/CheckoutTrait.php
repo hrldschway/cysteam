@@ -224,18 +224,13 @@ trait CheckoutTrait
 	{
 		$customer = Customer::find($cart->customer_id);
 		if ($customer) {
-			$collection = Collection::firstOrNew([
+			$collection = Collection::firstOrCreate([
 				'customer_id' => $customer->id
 			]);
-			$collection->balance += $firestoreCart['payment']['remaining_balance'];
-			$collection->last_payment += $firestoreCart['payment']['partial_amount'];
-			$collection->save();
 
 			$collectionTransaction = CollectionTransaction::where('collection_id', $collection->id)
-				->where('source_type', Cart::class)->where('source_id', $cart->id)->first();
-
-			if (!$collectionTransaction) {
-				$collectionTransaction = new CollectionTransaction([
+				->where('source_type', Cart::class)->where('source_id', $cart->id)
+				->firstOrCreate([
 					'collection_id' => $collection->id,
 					'source_id' => $cart->id,
 					'source_type' => Cart::class,
@@ -243,8 +238,6 @@ trait CheckoutTrait
 					'amount' => $cart->total_sales,
 					'balance' => $cart->total_sales,
 				]);
-				$collectionTransaction->save();
-			}
 
 			$numberToWords = new NumberFormatter("en", NumberFormatter::SPELLOUT);
 			$numberToWords->setTextAttribute(NumberFormatter::DEFAULT_RULESET, "%spellout-numbering-verbose");
@@ -261,7 +254,7 @@ trait CheckoutTrait
 				'payment_type' => PaymentType::CASH,
 				'date' => date('Y-m-d', strtotime($firestoreCart['receipt_date'])),
 			]);
-			$payment->saveQuietly();
+			$payment->save();
 		}
 	}
 }
