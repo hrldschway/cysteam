@@ -204,7 +204,8 @@ trait CheckoutTrait
 
 	protected function getCustomer($cartObject)
 	{
-		$customer = Customer::where('document_id', $cartObject['customer']['document_id'])->first();
+		$customer = Customer::where('document_id', $cartObject['customer']['document_id'])
+			->orWhere('id', $cartObject['customer']['document_id'])->first();
 		$hasCustomerInfo = $cartObject['customer']['name'] && $cartObject['customer']['document_id'];
 		if (!$customer && $hasCustomerInfo) {
 			$customer = new Customer([
@@ -239,17 +240,18 @@ trait CheckoutTrait
 					'balance' => $cart->total_sales,
 				]);
 
-			$numberToWords = new NumberFormatter("en", NumberFormatter::SPELLOUT);
-			$numberToWords->setTextAttribute(NumberFormatter::DEFAULT_RULESET, "%spellout-numbering-verbose");
-			$amountToWords = $numberToWords->format(floatval($firestoreCart['payment']['partial_amount']));
-			$amountToWords .= ($firestoreCart['payment']['partial_amount'] > 1) ? ' pesos' : ' peso';
+			// Todo: Install PECL intl PHP extension to generate number amount to words.
+			// $numberToWords = new NumberFormatter("en", NumberFormatter::SPELLOUT);
+			// $numberToWords->setTextAttribute(NumberFormatter::DEFAULT_RULESET, "%spellout-numbering-verbose");
+			// $amountToWords = $numberToWords->format(floatval($firestoreCart['payment']['partial_amount']));
+			// $amountToWords .= ($firestoreCart['payment']['partial_amount'] > 1) ? ' pesos' : ' peso';
 
 			$payment = new Payment([
 				'customer_id' => $cart->customer_id,
 				'user_id' => $cart->user_id,
 				'collection_transaction_id' => $collectionTransaction->id,
 				'amount' => floatval($firestoreCart['payment']['partial_amount']),
-				'amount_to_words' => $amountToWords,
+				'amount_to_words' => floatval($firestoreCart['payment']['partial_amount']),
 				'payment_for' => 'partial payment',
 				'payment_type' => PaymentType::CASH,
 				'date' => date('Y-m-d', strtotime($firestoreCart['receipt_date'])),
