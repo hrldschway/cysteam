@@ -96,12 +96,14 @@
                         {{-- Price --}}
 
                         {{-- Selling Price --}}
-                        <div class="form-group row">
-                            <label for="item_id" class="col-md-4 col-form-label text-md-right">Selling Price:</label>
-                            <div class="col-md-6 mt-3">
-                                <span>@money(object_get($supplierItem->item, 'price_with_tax', 0), 'PHP')</span>
+                        @if ($supplierItem)
+                            <div class="form-group row">
+                                <label for="item_id" class="col-md-4 col-form-label text-md-right">Selling Price:</label>
+                                <div class="col-md-6 mt-3">
+                                    <span>@money(object_get($supplierItem->item, 'price_with_tax', 0), 'PHP')</span>
+                                </div>
                             </div>
-                        </div>
+                        @endif
                         {{-- Selling Price --}}
 
                         {{-- Discount Rate --}}
@@ -200,12 +202,14 @@
                         </div>
 
                         {{-- Selling Price --}}
-                        <div class="form-group row">
-                            <label for="item_id" class="col-md-4 col-form-label text-md-right">Selling Price:</label>
-                            <div class="col-md-6 mt-3">
-                                <span>@money(object_get($supplierItem->item, 'price_with_tax', 0), 'PHP')</span>
+                        @if ($supplierItem)
+                            <div class="form-group row">
+                                <label for="item_id" class="col-md-4 col-form-label text-md-right">Selling Price:</label>
+                                <div class="col-md-6 mt-3">
+                                    <span>@money(object_get($supplierItem->item, 'price_with_tax', 0), 'PHP')</span>
+                                </div>
                             </div>
-                        </div>
+                        @endif
                         {{-- Selling Price --}}
 
                         {{-- Price --}}
