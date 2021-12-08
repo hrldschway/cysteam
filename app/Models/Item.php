@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
+use App\Enums\ItemType;
+use App\Helpers\AttributeAccessorHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -97,7 +99,20 @@ class Item extends Model
 
     public function getVatablePriceAttribute()
     {
-        return round(applyTax($this->price), 2);
+        $price = round(applyTax($this->price), 2);
+
+        if ($this->item_type == ItemType::SERVICES && $this->itemVariants->isNotEmpty()) {
+            $itemVariants = $this->itemVariants;
+            $itemVariantPrice = 0;
+
+            foreach ($itemVariants as $itemVariant) {
+                $itemVariantPrice += $itemVariant->price;
+            }
+
+            $price = AttributeAccessorHelper::divnum($itemVariantPrice, $itemVariants->count());
+        }
+
+        return $price;
     }
 
     public function getPriceWithTaxAttribute()
