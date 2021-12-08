@@ -78,7 +78,7 @@
     </label>
 
     <div class="col-md-6">
-        <input id="quantity" type="number" step=".001" min="0" class="form-control text-right @error('quantity')
+        <input id="quantity" type="number" step=".0001" min="0" class="form-control text-right @error('quantity')
             is-invalid @enderror" name="quantity" value="{{ old('quantity', $itemIngredient->quantity ?? null) }}"
             placeholder="Quantity" required>
 
