@@ -11,11 +11,14 @@ use App\Enums\PosState;
 use App\Enums\CartState;
 use App\Enums\CollectionTransactionType;
 use App\Enums\ModeOfPayment;
+use App\Enums\PaymentType;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\ModifierItem;
+use App\Models\Payment;
+use NumberFormatter;
 
 trait CheckoutTrait
 {
@@ -32,12 +35,21 @@ trait CheckoutTrait
 			];
 		}
 
-		$customer = $this->getCustomer($cart);
-
 		$newCart = new Cart();
 		$newCart->user_id = $cart['user_id'];
 		$newCart->salesman_id = $cart['user_id'];
-		$newCart->customer_id = object_get($customer, 'id', null);
+
+		// Todo: temporary lang ito dahil sa mga users na gamit pa rin yung old app version
+        if (isset($cart['customer'])) {
+            $customer = $this->getCustomer($cart);
+			$newCart->customer_id = object_get($customer, 'id', null);
+        }
+
+		// Todo: temporary lang ito dahil sa mga users na gamit pa rin yung old app version
+		if (isset($cart['customer_id'])) {
+			$newCart->customer_id = $cart['customer_id'] ?? null;
+        }
+
 		$newCart->trucking_id = $cart['trucking_id'] ?? null;
 		$newCart->reference_number = $cart['reference_number'];
 		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at'] / 1000));
@@ -201,7 +213,8 @@ trait CheckoutTrait
 
 	protected function getCustomer($cartObject)
 	{
-		$customer = Customer::where('document_id', $cartObject['customer']['document_id'])->first();
+		$customer = Customer::where('document_id', $cartObject['customer']['document_id'])
+			->orWhere('id', $cartObject['customer']['document_id'])->first();
 		$hasCustomerInfo = $cartObject['customer']['name'] && $cartObject['customer']['document_id'];
 		if (!$customer && $hasCustomerInfo) {
 			$customer = new Customer([
@@ -221,32 +234,38 @@ trait CheckoutTrait
 	{
 		$customer = Customer::find($cart->customer_id);
 		if ($customer) {
-			$collection = Collection::firstOrNew([
-				'id' => $customer->id
+			$collection = Collection::firstOrCreate([
+				'customer_id' => $customer->id
 			]);
-			$collection->balance += $firestoreCart['payment']['remaining_balance'];
-			$collection->last_payment += $firestoreCart['payment']['partial_amount'];
-			$collection->save();
 
-			$collectionTransaction = new CollectionTransaction([
-				'collection_id' => $collection->id,
-				'source_id' => $cart->id,
-				'source_type' => get_class($cart),
-				'type' => CollectionTransactionType::ADD,
-				'amount' => $cart->total_sales,
-				'balance' => $cart->total_sales,
-			]);
-			$collectionTransaction->save();
+			$collectionTransaction = CollectionTransaction::where('collection_id', $collection->id)
+				->where('source_type', Cart::class)->where('source_id', $cart->id)
+				->firstOrCreate([
+					'collection_id' => $collection->id,
+					'source_id' => $cart->id,
+					'source_type' => Cart::class,
+					'type' => CollectionTransactionType::ADD,
+					'amount' => $cart->total_sales,
+					'balance' => $cart->total_sales,
+				]);
 
-			$collectionPaymentTransaction = new CollectionTransaction([
-				'collection_id' => $collection->id,
-				'source_id' => $cart->id,
-				'source_type' => get_class($cart),
-				'type' => CollectionTransactionType::PAYMENT,
-				'amount' => $firestoreCart['payment']['partial_amount'],
-				'balance' => $collectionTransaction->amount - $firestoreCart['payment']['partial_amount'],
+			// Todo: Install PECL intl PHP extension to generate number amount to words.
+			// $numberToWords = new NumberFormatter("en", NumberFormatter::SPELLOUT);
+			// $numberToWords->setTextAttribute(NumberFormatter::DEFAULT_RULESET, "%spellout-numbering-verbose");
+			// $amountToWords = $numberToWords->format(floatval($firestoreCart['payment']['partial_amount']));
+			// $amountToWords .= ($firestoreCart['payment']['partial_amount'] > 1) ? ' pesos' : ' peso';
+
+			$payment = new Payment([
+				'customer_id' => $cart->customer_id,
+				'user_id' => $cart->user_id,
+				'collection_transaction_id' => $collectionTransaction->id,
+				'amount' => floatval($firestoreCart['payment']['partial_amount']),
+				'amount_to_words' => floatval($firestoreCart['payment']['partial_amount']),
+				'payment_for' => 'partial payment',
+				'payment_type' => PaymentType::CASH,
+				'date' => date('Y-m-d', strtotime($firestoreCart['receipt_date'])),
 			]);
-			$collectionPaymentTransaction->save();
+			$payment->save();
 		}
 	}
 }

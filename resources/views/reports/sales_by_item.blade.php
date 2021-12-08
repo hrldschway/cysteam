@@ -7,6 +7,7 @@
     <a class="text-muted">Overview</a>
 </li>
 @endsection
+
 @section('showDateFilter', true)
 
 @section('content')
@@ -31,6 +32,7 @@
                 </div>
             </div> --}}
             {{-- Items --}}
+
             {{-- Quantity --}}
             {{-- <div class="col-xl-3">
                 <div class="card card-custom  gutter-b">
@@ -50,6 +52,7 @@
                 </div>
             </div> --}}
             {{-- Quantity --}}
+            
             {{-- Cost of Sales --}}
             {{-- <div class="col-xl-3">
                 <div class="card card-custom  gutter-b">
@@ -69,6 +72,7 @@
                 </div>
             </div> --}}
             {{-- Cost of Sales --}}
+            
             {{-- Gross Profit --}}
             {{-- <div class="col-xl-3">
                 <div class="card card-custom  gutter-b">
