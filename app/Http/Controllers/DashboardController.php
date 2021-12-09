@@ -83,6 +83,7 @@ class DashboardController extends Controller
             $expenses->whereDate('expense_at', Carbon::now());
             $refunds->whereDate('created_at', Carbon::now());
         }
+        $carts->where('state', CartState::COMPLETED);
 
         $items = CartItem::with('item')
             ->select('item_id as item_id')
@@ -144,7 +145,7 @@ class DashboardController extends Controller
 
         $sales = Cart::whereMonth('receipt_date', Carbon::now()->month)
             ->whereYear('receipt_date', Carbon::now()->year)
-            ->get();
+            ->where('state', CartState::COMPLETED)->get();
 
         $countOfDays = Carbon::now()->day;
 
