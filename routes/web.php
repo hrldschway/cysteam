@@ -823,6 +823,8 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->middleware('can:update,cart')->name('detachSalesman');
 
+        Route::get('cart/{cart}/void-cart', [CartController::class, 'voidCart'])->middleware('can:voidCart,cart')->name('voidCart');
+
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->middleware('can:update,cart')->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->middleware('can:update,cart')->name('storeDriver');
         Route::put('cart/{cart}/deliveryReceiptNumber', [CartController::class, 'storeDeliveryReceiptNumber'])->middleware('can:update,cart')->name('storeDeliveryReceiptNumber');
