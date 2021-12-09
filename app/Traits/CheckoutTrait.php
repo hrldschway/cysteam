@@ -148,11 +148,14 @@ trait CheckoutTrait
 		$newCart->document_id = $cart['documentId'];
 		$newCart->save();
 
-		// Complete cart transaction & generate receipts
-		$this->completeCart($newCart);
+		// Check if cart is credit and has partial amount payment 
+		// then create a Payment to backend.
 		if ($newCart->payment_type == CartPaymentType::CREDIT) {
 			$this->processCreditCollection($cart, $newCart);
 		}
+
+		// Complete cart transaction & generate receipts
+		$this->completeCart($newCart);
 
 		return [
 			"cartId" => $newCart->id,
@@ -239,15 +242,7 @@ trait CheckoutTrait
 			]);
 
 			$collectionTransaction = CollectionTransaction::where('collection_id', $collection->id)
-				->where('source_type', Cart::class)->where('source_id', $cart->id)
-				->firstOrCreate([
-					'collection_id' => $collection->id,
-					'source_id' => $cart->id,
-					'source_type' => Cart::class,
-					'type' => CollectionTransactionType::ADD,
-					'amount' => $cart->total_sales,
-					'balance' => $cart->total_sales,
-				]);
+				->where('source_type', Cart::class)->where('source_id', $cart->id)->first();
 
 			// Todo: Install PECL intl PHP extension to generate number amount to words.
 			// $numberToWords = new NumberFormatter("en", NumberFormatter::SPELLOUT);
@@ -255,17 +250,19 @@ trait CheckoutTrait
 			// $amountToWords = $numberToWords->format(floatval($firestoreCart['payment']['partial_amount']));
 			// $amountToWords .= ($firestoreCart['payment']['partial_amount'] > 1) ? ' pesos' : ' peso';
 
-			$payment = new Payment([
-				'customer_id' => $cart->customer_id,
-				'user_id' => $cart->user_id,
-				'collection_transaction_id' => $collectionTransaction->id,
-				'amount' => floatval($firestoreCart['payment']['partial_amount']),
-				'amount_to_words' => floatval($firestoreCart['payment']['partial_amount']),
-				'payment_for' => 'partial payment',
-				'payment_type' => PaymentType::CASH,
-				'date' => date('Y-m-d', strtotime($firestoreCart['receipt_date'])),
-			]);
-			$payment->save();
+			if($collectionTransaction) {
+				$payment = new Payment([
+					'customer_id' => $cart->customer_id,
+					'user_id' => $cart->user_id,
+					'collection_transaction_id' => $collectionTransaction->id,
+					'amount' => floatval($firestoreCart['payment']['partial_amount']),
+					'amount_to_words' => floatval($firestoreCart['payment']['partial_amount']),
+					'payment_for' => 'partial payment',
+					'payment_type' => PaymentType::CASH,
+					'date' => date('Y-m-d', strtotime($firestoreCart['receipt_date'])),
+				]);
+				$payment->save();
+			}
 		}
 	}
 }
