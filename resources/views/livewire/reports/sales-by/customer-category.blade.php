@@ -87,6 +87,7 @@
                                     <thead>
                                         <tr>
                                             <th>Customer Category</th>
+                                            <th>Total Customers</th>
                                             <th>Total Sales</th>
                                         </tr>
                                     </thead>
@@ -103,6 +104,7 @@
                                                         <span>{{ $customerCategory['name'] }}</span>
                                                     @endif
                                                 </td>
+                                                <td>{{ $customerCategory['total_customers'] }}</td>
                                                 <td>@money($customerCategory['sales'] ?? 0, 'PHP')</td>
                                             </tr>
                                         @endforeach
