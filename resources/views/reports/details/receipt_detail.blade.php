@@ -5,15 +5,27 @@
 @section('content')
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
         <div class="card-toolbar">
-            <x-font-family/>
+            <x-font-family />
             <div class="dropdown dropdown-inline mb-2">
-                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">Quick Actions</a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
                     <ul class="navi navi-hover">
                         <li class="navi-header pb-1">
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
                         </li>
+                        @if ($cart->state != App\Enums\CartState::VOID)
+                            <li class="navi-item">
+                                <a href="{{ route('cart.voidCart', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-times"></i>
+                                    </span>
+                                    <span class="navi-text">Void Cart</span>
+                                </a>
+                            </li>
+                        @endif
+
                         @if (empty($cart->si_number) && empty($cart->dr_number))
                             @can('carts_edit')
                                 <li class="navi-item">
@@ -76,7 +88,8 @@
                         @if ($cart->deliveries->isEmpty())
                             @can('deliveries_create')
                                 <li class="navi-item">
-                                    <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="navi-link">
+                                    <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}"
+                                        class="navi-link">
                                         <span class="navi-icon">
                                             <i class="fas fa-truck"></i>
                                         </span>
@@ -87,7 +100,8 @@
                         @else
                             @can('deliveries_show')
                                 <li class="navi-item">
-                                    <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}" class="navi-link">
+                                    <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}"
+                                        class="navi-link">
                                         <span class="navi-icon">
                                             <i class="fas fa-truck"></i>
                                         </span>
