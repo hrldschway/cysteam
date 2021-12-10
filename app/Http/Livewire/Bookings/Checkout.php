@@ -5,7 +5,6 @@ namespace App\Http\Livewire\Bookings;
 use App\Enums\CartPaymentType;
 use App\Models\Booking;
 use App\Models\Collection;
-use App\Traits\GeneralInventorable;
 use App\Traits\Cartable;
 use App\Traits\Receiptable;
 use Illuminate\Support\Facades\Validator;
@@ -13,21 +12,9 @@ use Livewire\Component;
 
 class Checkout extends Component
 {
-    use Cartable, GeneralInventorable, Receiptable;
+    use Cartable, Receiptable;
 
     public $bookingId;
-
-    public $grossAmount;
-
-    public $itemDiscountAmount;
-
-    public $vatableSales;
-
-    public $vatAmount;
-
-    public $totalSales;
-
-    public $salesDiscountAmount;
 
     public $totalPriceWithSalesDiscount;
 
@@ -64,7 +51,7 @@ class Checkout extends Component
         } else {
             return [
                 'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->remainingAmount],
-                'walletAmount' => ['nullable', 'numeric', 'min:0', 'lte:' . $this->walletBalance],
+                'walletAmount' => ['nullable', 'numeric', 'min:0', 'lte:' . $this->walletBalance, 'lte:' . $this->totalPriceWithSalesDiscount],
             ];
         }
     }
@@ -82,18 +69,16 @@ class Checkout extends Component
             'cash.min' => 'Enter a valid cash amount.',
             'cash.numeric' => 'Enter a valid cash amount.',
             'cash.gte' => 'Insufficient cash.',
-            'walletAmount.min' => 'Enter a valid amount.',
-            'walletAmount.numeric' => 'Enter a valid amount.',
         ];
     }
 
     public function updatedWalletAmount($value)
     {
         $this->walletAmount = 0;
+        $this->remainingAmount = $this->totalPriceWithSalesDiscount;
+        $this->cash = 0;
 
         if ($value > 0) {
-            $this->remainingAmount = $this->totalPriceWithSalesDiscount;
-
             $this->walletAmount = $value;
             $this->remainingAmount = $this->remainingAmount - $this->walletAmount;
         }
@@ -171,13 +156,7 @@ class Checkout extends Component
         $this->bookingId = $booking;
         $booking = Booking::find($this->bookingId);
         if($booking) {
-            $this->grossAmount = $booking->gross_amount;
-            $this->totalSales = $booking->total_payment;
             $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
-            $this->salesDiscountAmount = $booking->sales_discount_amount;
-            $this->vatableSales = $booking->vatable_sales;
-            $this->vatAmount = $booking->vatAmount;
-            $this->itemDiscountAmount = $booking->item_discount;
             $this->remainingAmount = $this->totalPriceWithSalesDiscount;
             $this->walletBalance = $booking->customer->wallet->balance;
         }
