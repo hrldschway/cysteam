@@ -230,4 +230,22 @@ class ReceiptEntryController extends Controller
     {
         return view('receipt_entry.add_item.create', compact('purchaseOrder'));
     }
+
+    public function warehouses(Request $request)
+    {
+        $warehouses = Warehouse::query();
+        $warehouses->select('id', 'name as text');
+
+        if($request->search) {
+            $warehouses->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $warehouses->orderBy('name');
+        $warehouses = $warehouses->simplePaginate(5);
+
+        return response()->json([
+            'results' => $warehouses->items(),
+            'hasMorePages' => $warehouses->hasMorePages()
+        ]);
+    }
 }
