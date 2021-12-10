@@ -1,4 +1,4 @@
-@livewire('payment.collection-payment-form', ['collectionId' => $collection->id])
+@livewire('payment.collection-payment-form', ['collectionId' => $collection->id, 'collectionTransactionId' => $collectionTransaction->id])
 
 <input type="hidden" value="{{ $collectionTransaction->id }}" name="collection_transaction_id" />
 
