@@ -123,7 +123,6 @@
             $('#customer').select2({
                 placeholder: 'Select a customer.',
                 width: "100%",
-                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('bookings.customers') }}",
                     delay: 250,
