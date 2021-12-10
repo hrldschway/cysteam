@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CartPaymentType;
 use App\Enums\PaymentType;
-use App\Http\Requests\CollectionRequest;
+use App\Enums\WalletTransactionType;
 use App\Http\Requests\PaymentRequest;
-use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Payment;
+use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
 
 class PaymentController extends Controller
 {
+    use WalletTrait;
+
     /**
      * Show the form for creating a new resource.
      *
@@ -38,14 +39,24 @@ class PaymentController extends Controller
     public function store(PaymentRequest $request, Collection $collection, CollectionTransaction $collectionTransaction)
     {
         $customer = $collection->customer;
+        $amount = $request->amount;
+
+        if ($request->wallet_amount && $customer->wallet && $customer->wallet->balance > $request->amount) {
+            Validator::make($request->all(), [
+                'wallet_amount' => ['nullable', 'numeric', 'min:0', 'lte:' . $customer->wallet->balance],
+            ])->validate();
+
+            $amount = $request->amount + $request->wallet_amount;
+        }
         
         $payment = new Payment($request->validated());
+        $payment->amount = $amount;
 
-        if ($request->amount > $collectionTransaction->balance) {
+        if ($amount > $collectionTransaction->balance) {
             $payment->amount = $collectionTransaction->balance;
         }
 
-        if ($request->amount >= $collectionTransaction->balance) {
+        if ($amount >= $collectionTransaction->balance) {
             $payment->is_full = 1;
         }
 
@@ -53,6 +64,10 @@ class PaymentController extends Controller
         $payment->customer_id = $customer->id;
         $payment->user_id = auth()->user()->id;
         $payment->save();
+
+        if ($request->wallet_amount) {
+            $this->transaction($payment, $customer, WalletTransactionType::LESS(), $request->wallet_amount);
+        }
 
         if (request()->redirectTo == 'soa') {
             return redirect()->route('collections.transactions', $collection->customer->id)->withStatus("Payment was added!");
@@ -66,7 +81,7 @@ class PaymentController extends Controller
         return view('payment.receipt', compact('customer', 'payment'));
     }
 
-    public function transaction(Customer $customer)
+    public function transactions(Customer $customer)
     {
         return view('payment.transaction', compact('customer'));
     }
