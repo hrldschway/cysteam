@@ -54,6 +54,17 @@ class ReportController extends Controller
         return view('reports.details.receipt_detail', compact('cart', 'receipt'));
     }
     
+    public function splitReceipt(Cart $cart)
+    {
+        $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
+
+        $receiptItems = $receipt->receiptItems;
+
+        $pdf = PDF::loadView('pdf.split-receipt', compact('receipt', 'receiptItems'));
+
+        return $pdf->stream($receipt->reference_number . 'split-receipt.pdf');
+    }
+
     /**
      * Get the new reciept of specified cart.
      *
