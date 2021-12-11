@@ -5,7 +5,6 @@ namespace App\Http\Livewire\ReceiptEntries;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use Livewire\Component;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class SingleReceiptEntry extends Component
@@ -99,8 +98,7 @@ class SingleReceiptEntry extends Component
 
     public function refreshReceiptEntry($receiptEntry)
     {
-        $this->mount($receiptEntry);
-        $this->render();
+        $refresh;
     }
 
     public function confirm($receiptEntryId)
