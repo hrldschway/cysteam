@@ -7,7 +7,9 @@ use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemRequest;
+use App\Http\Resources\CartItemInventoryResource;
 use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemResourceCollection;
 use App\Imports\ItemsImport;
 use App\Imports\BeginningInventory;
@@ -20,6 +22,7 @@ use App\Models\Modifier;
 use App\Models\Section;
 use App\Models\Size;
 use App\Models\SupplierItem;
+use App\Services\CartItemInventoryService;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -496,5 +499,17 @@ class ItemController extends Controller
         $this->detach($item, $modifier);
 
         return redirect()->route('items.show', compact('item'))->withStatus('Modifier was detached to the item!');
+    }
+
+    public function testInsights(Item $item)
+    {
+        $test = (new CartItemInventoryService())->itemInsights($item);
+        // dd($test);
+
+        return new CartItemInventoryResource($test);
+        
+        // return new ItemResource($item);
+
+        // return response()->json($test);
     }
 }

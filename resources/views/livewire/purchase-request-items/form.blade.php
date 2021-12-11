@@ -1,4 +1,4 @@
-<div class="row">
+<div class="d-flex">
     <div class="col-md-8">
         <!--begin::Card-->
         <div class="card card-custom gutter-b example example-compact">
@@ -276,6 +276,60 @@
             </div>
         </div>
         <!--end::Card-->
+    </div>
+
+    <div class="card card-custom mb-8"
+     {{-- style="height: 59.2rem; width: 40rem" --}}
+     >
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Draft List
+                </h3>
+            </div>
+        </div>
+        {{-- <div class="ml-9 mt-3">
+            <h5>
+                Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity')) }}
+            </h5>
+        </div> --}}
+        {{-- @if ($receiptEntryInventories->isNotEmpty()) --}}
+            <div class="card-body">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-md-12 table-responsive">
+                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Name</span>
+                                        </td>
+                                        <td>
+                                            WTF
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Documents: </span>
+                                        </td>
+                                        <td>
+                                            ZXC
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            {{-- @if(method_exists($receiptEntryInventories, 'links'))
+                                <div class="d-flex justify-content-center">
+                                    {{ $receiptEntryInventories->withQueryString()->links() }}
+                                </div>
+                            @endif --}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {{-- @endif --}}
     </div>
 </div>
 

@@ -16,4 +16,9 @@ class CartItemInventory extends Model
         'quantity',
         'inventory_id'
     ];
+
+    public function cartItem()
+    {
+        return $this->belongsTo(CartItem::class);
+    }
 }
