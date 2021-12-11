@@ -21,7 +21,7 @@
 
                                 <div class="col-md-6">
                                     <div class="form-control border-0">
-                                        <a href="{{ route('items.show', $item->id) }}">
+                                        <a href="{{ route('items.show', $item->id) }}" target="_blank">
                                             {{ $item->name_with_brand }}
                                         </a>
                                     </div>
@@ -29,13 +29,14 @@
                                 {{-- Item --}}
 
                                 {{-- Purchase Order --}}
-                                <label for="purchase_order_item_id"
-                                    class="col-md-4 col-form-label text-md-right">Purchase Order:</label>
+                                <label for="purchase_order_item_id" class="col-md-4 col-form-label text-md-right">
+                                    Purchase Order:
+                                </label>
 
                                 <div class="col-md-6">
                                     <div class="form-control border-0">
-                                        <a
-                                            href="{{ route('purchaseOrders.show', $receiptEntry->purchaseOrderItem->purchaseOrder->id) }}">
+                                        <a href="{{ route('purchaseOrders.show', $receiptEntry->purchaseOrderItem->purchaseOrder->id) }}"
+                                            target="_blank">
                                             {{ $receiptEntry->purchaseOrderItem->purchaseOrder->name }}
                                         </a>
                                     </div>
@@ -60,16 +61,15 @@
                                 <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
                                 <div class="col-md-6">
-                                    <input wire:model="receiptEntryInventory.quantity" id="quantity" type="number"
-                                        step=".001" min="0"
-                                        class="form-control @error('receiptEntryInventory.quantity') is-invalid @enderror"
-                                        name="quantity" placeholder="Quantity">
+                                    <input wire:model="quantity" id="quantity" type="number" step=".001" min="0"
+                                        class="form-control @error('quantity') is-invalid @enderror" name="quantity"
+                                        placeholder="Quantity">
                                     <i class="text-muted text-sm">
                                         Remaining Quantity:
                                         {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->where('is_free', false)->sum('quantity')) }}
                                     </i>
 
-                                    @error('receiptEntryInventory.quantity')
+                                    @error('quantity')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
                                         </span>
@@ -85,13 +85,12 @@
                                 </label>
 
                                 <div class="col-md-6">
-                                    <input wire:model="receiptEntryInventory.free_quantity" id="free_quantity"
-                                        type="number" step=".001" min="0" name="free_quantity"
-                                        placeholder="Free Quantity"
+                                    <input wire:model="free_quantity" id="free_quantity" type="number" step=".001"
+                                        min="0" name="free_quantity" placeholder="Free Quantity"
                                         class="form-control
-                                        @error('receiptEntryInventory.free_quantity') is-invalid @enderror">
+                                        @error('free_quantity') is-invalid @enderror">
 
-                                    @error('receiptEntryInventory.free_quantity')
+                                    @error('free_quantity')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
                                         </span>
@@ -107,11 +106,11 @@
 
                                 <div wire:ignore class="col-md-6 w-100">
                                     <select name="warehouse_id" id="warehouse_id"
-                                        class="form-control w-full @error('receiptEntryInventory.warehouse_id') is-invalid @enderror">
+                                        class="form-control w-full @error('warehouse_id') is-invalid @enderror">
                                         <option value=""></option>
                                     </select>
 
-                                    @error('receiptEntryInventory.warehouse_id')
+                                    @error('warehouse_id')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
                                         </span>
@@ -130,7 +129,7 @@
                                 <label class="col-md-4 col-form-label text-md-right">Purchase Date:</label>
                                 <div class="col-md-6">
                                     <div class="input-group date">
-                                        <input id="purchase_date" wire:model="receiptEntryInventory.purchase_date" type="text"
+                                        <input id="purchase_date" wire:model="purchase_date" type="text"
                                             class="form-control datepicker" name="purchase_date" readonly
                                             placeholder="Select date" />
                                         <div class="input-group-append">
@@ -139,7 +138,7 @@
                                             </span>
                                         </div>
 
-                                        @error('receiptEntryInventory.purchase_date')
+                                        @error('purchase_date')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
                                             </span>
@@ -156,14 +155,14 @@
                                 </label>
 
                                 <div class="col-md-6">
-                                    <input wire:model="receiptEntryInventory.lot_number" id="lot_number" type="text"
-                                        class="form-control @error('receiptEntryInventory.lot_number') is-invalid @enderror"
-                                        name="lot_number" placeholder="Lot Number">
+                                    <input wire:model="lot_number" id="lot_number" type="text"
+                                        class="form-control @error('lot_number') is-invalid @enderror" name="lot_number"
+                                        placeholder="Lot Number">
                                     <small class="form-text text-muted d-block font-italic">
                                         Input the Lot number or Batch number.
                                     </small>
 
-                                    @error('receiptEntryInventory.lot_number')
+                                    @error('lot_number')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
                                         </span>
@@ -180,7 +179,7 @@
 
                                 <div class="col-md-6">
                                     <div class="input-group date">
-                                        <input id="lot_expiration_date" wire:model="receiptEntryInventory.lot_expiration_date" type="text"
+                                        <input id="lot_expiration_date" wire:model="lot_expiration_date" type="text"
                                             class="form-control datepicker" name="lot_expiration_date" readonly
                                             placeholder="Select date" />
                                         <div class="input-group-append">
@@ -220,7 +219,36 @@
                             </h3>
                         </div>
                     </div>
-                    <div class="ml-9 mt-3">
+                    
+                    <!-- Display the status session message. -->
+                    @if (session()->has('status'))
+                        <div class="ml-9 mt-3 mr-9">
+                            <!-- Status alert -->
+                            <div class="alert alert-success alert-styled-left alert-dismissible">
+                                <button type="button" class="close"
+                                    data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('status') }}
+                            </div>
+                            <!-- Status alert -->
+                        </div>
+                    @endif
+                    <!-- Display the status session message. -->
+
+                    <!-- Display the info error message. -->
+                    @if (session()->has('error'))
+                        <div class="ml-9 mt-3 mr-9">
+                            <!-- Info alert -->
+                            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                <button type="button" class="close"
+                                    data-dismiss="alert"><span>&times;</span></button>
+                                {{ session()->get('error') }}
+                            </div>
+                            <!-- Info alert -->
+                        </div>
+                    @endif
+                    <!-- Display the info error message. -->
+
+                    <div class="card-body">
                         <h5>
                             Remaining Quantity:
                             {{ abs(
@@ -228,8 +256,7 @@
                                     $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity'),
                             ) }}
                         </h5>
-                    </div>
-                    <div class="card-body">
+
                         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                             <div class="row">
                                 @if ($receiptEntryInventories->isNotEmpty())
@@ -278,17 +305,11 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="d-inline-flex">
-                                                                <form class="d-inline form-app-create"
-                                                                    action="{{ route('receiptEntries.deleteReceiptEntryInventory', $inventory->id) }}"
-                                                                    method="post">
-                                                                    @csrf
-                                                                    @method('DELETE')
-                                                                    <button
-                                                                        class="btn btn-sm btn-clean btn-icon btn-app-create"
-                                                                        type="submit">
-                                                                        <i class="la la-trash"></i>
-                                                                    </button>
-                                                                </form>
+                                                                <button
+                                                                    wire:click="removeReceiptEntryInventory({{ $inventory->id }})"
+                                                                    class="btn btn-sm btn-clean btn-icon">
+                                                                    <i class="la la-trash"></i>
+                                                                </button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -360,17 +381,11 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="d-inline-flex">
-                                                                <form class="d-inline form-app-create"
-                                                                    action="{{ route('receiptEntries.deleteReceiptEntryInventory', $freeInventory->id) }}"
-                                                                    method="post">
-                                                                    @csrf
-                                                                    @method('DELETE')
-                                                                    <button
-                                                                        class="btn btn-sm btn-clean btn-icon btn-app-create"
-                                                                        type="submit">
-                                                                        <i class="la la-trash"></i>
-                                                                    </button>
-                                                                </form>
+                                                                <button
+                                                                    wire:click="removeReceiptEntryInventory({{ $freeInventory->id }})"
+                                                                    class="btn btn-sm btn-clean btn-icon">
+                                                                    <i class="la la-trash"></i>
+                                                                </button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -390,10 +405,10 @@
 
                     @if ($receiptEntry->received_quantity ==
     $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity'))
-                        <a href="{{ route('receiptEntries.receiptEntryInventoryStore', $receiptEntry->id) }}"
-                            class="btn btn-primary m-5" data-toggle="tooltip" title="Save to Inventory">
+                        <button wire:click="saveReceiptEntryInventories()" class="btn btn-primary m-5"
+                            data-toggle="tooltip" title="Save to Inventory">
                             Save to Inventory
-                        </a>
+                        </button>
                     @endif
                 </div>
             </div>
@@ -406,20 +421,30 @@
         renderWarehouseSelect();
 
         $('#warehouse_id').on('change', function(e) {
-            @this.set('receiptEntryInventory.warehouse_id', e.target.value);
+            @this.set('warehouse_id', e.target.value);
         });
 
         $('#purchase_date').on('change', function(e) {
-            @this.set('receiptEntryInventory.purchase_date', e.target.value);
+            @this.set('purchase_date', e.target.value);
         });
 
         $('#lot_expiration_date').on('change', function(e) {
-            @this.set('receiptEntryInventory.lot_expiration_date', e.target.value);
+            @this.set('lot_expiration_date', e.target.value);
+        });
+
+        window.addEventListener('reset-warehouse-select', event => {
+            renderWarehouseSelect(true);
         });
     });
 
-    function renderWarehouseSelect() {
-        $('#warehouse_id').select2({
+    function renderWarehouseSelect(reset = false) {
+        let warehouseSelect = $('#warehouse_id');
+
+        if (reset) {
+            warehouseSelect = $('#warehouse_id').html('');
+        }
+
+        warehouseSelect.select2({
             placeholder: 'Select a warehouse.',
             width: "100%",
             allowClear: true,
