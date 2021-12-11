@@ -108,6 +108,17 @@
                             </li>
                         @endcan
 
+                        @can('carts_show')
+                            <li class="navi-item">
+                                <a href="{{ route('reports.splitReceipt', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="flaticon-file-2"></i>
+                                    </span>
+                                    <span class="navi-text">Split Receipts</span>
+                                </a>
+                            </li>
+                        @endcan
+
                         @can('carts_export')
                             <li class="navi-item">
                                 <a href="{{ route('reports.exportInvoice', $cart->id) }}" class="navi-link">
