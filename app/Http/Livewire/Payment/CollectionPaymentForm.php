@@ -4,71 +4,66 @@ namespace App\Http\Livewire\Payment;
 
 use Livewire\Component;
 use App\Models\Collection;
-use AttributeAccessor;
+use App\Models\CollectionTransaction;
 
 class CollectionPaymentForm extends Component
 {
-    public $collectionId;
-
-    public $selectedWallet = false;
-
-    public $useWalletAmount = 0;
+    public $collectionId, $collectionTransactionId;
 
     public $amount = 0;
+
+    public $walletAmount = null;
+
+    public $remainingBalance, $remainingAmount;
+
+    public $walletBalance;
 
     protected function rules()
     {
         return [
-            'amount' => ['required', 'numeric', 'min:0'],
+            'amount' => ['required', 'numeric', 'min:0.1'],
+            'walletAmount' => ['nullable', 'numeric', 'min:0', 'lte:' . $this->walletBalance, 'lte:' . $this->remainingBalance],
         ];
     }
 
-
-    public function updatedAmount($value)
+    public function updatedWalletAmount($value)
     {
-        $this->validateOnly('amount');
-    }
+        $this->walletAmount = 0;
+        $this->remainingAmount = $this->remainingBalance;
 
-    public function updatedSelectedWallet($value)
-    {
-        $collection = Collection::find($this->collectionId);
-
-        if (empty($this->amount) || $this->amount === null) {
-            $this->amount = 0;
-        }
-
-        if ($value) {
-            $walletBalance = $collection->customer->wallet->balance;
-
-            $toPay = $collection->balance - $this->amount;
-
-            if ($toPay > $walletBalance) {
-                $this->useWalletAmount = $walletBalance;
-                $this->amount = $this->amount + $this->useWalletAmount;
-            }else if ($toPay <= $walletBalance){
-                $this->useWalletAmount = $toPay;
-                $this->amount = round($this->useWalletAmount + $this->amount, 2);
-            }
-        }else{
-            if ($this->amount > $this->useWalletAmount) {
-                $this->amount = round($this->amount - $this->useWalletAmount, 2);
-            }else{
-                $this->amount = round($this->useWalletAmount - $this->amount, 2);
-            }
-
-            $this->useWalletAmount = 0;
-            $this->validateOnly('amount');
+        if ($value > 0) {
+            $this->walletAmount = $value;
+            $this->remainingAmount = $this->remainingAmount - $this->walletAmount;
         }
     }
 
-    public function mount($collectionId)
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    public function getCollection()
+    {
+        return Collection::find($this->collectionId);
+    }
+
+    public function mount($collectionId, $collectionTransactionId)
     {
         $this->collectionId = $collectionId;
+        $this->collectionTransactionId = $collectionTransactionId;
+
+        $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
+        $this->remainingBalance = $collectionTransaction->balance;
+        $this->remainingAmount = $this->remainingBalance;
+
+        $collection = $this->getCollection();
+        $this->walletBalance = $collection->customer->wallet->balance;
     }
 
     public function render()
     {
-        $collection = Collection::find($this->collectionId);
+        $collection = $this->getCollection();
+
         return view('livewire.payment.collection-payment-form', compact('collection'));
     }
 }
