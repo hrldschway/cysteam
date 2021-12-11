@@ -15,8 +15,8 @@
                         <form wire:submit.prevent="saveReceiptEntryInventory">
                             @csrf
 
+                            {{-- Item --}}
                             <div class="form-group row">
-                                {{-- Item --}}
                                 <label for="item" class="col-md-4 col-form-label text-md-right">Item:</label>
 
                                 <div class="col-md-6">
@@ -26,9 +26,11 @@
                                         </a>
                                     </div>
                                 </div>
-                                {{-- Item --}}
+                            </div>
+                            {{-- Item --}}
 
-                                {{-- Purchase Order --}}
+                            {{-- Purchase Order --}}
+                            <div class="form-group row">
                                 <label for="purchase_order_item_id" class="col-md-4 col-form-label text-md-right">
                                     Purchase Order:
                                 </label>
@@ -41,9 +43,11 @@
                                         </a>
                                     </div>
                                 </div>
-                                {{-- Purchase Order --}}
+                            </div>
+                            {{-- Purchase Order --}}
 
-                                {{-- Purchase Price --}}
+                            {{-- Purchase Price --}}
+                            <div class="form-group row">
                                 <label for="purchase_price" class="col-md-4 col-form-label text-md-right">
                                     Purchase Price:
                                 </label>
@@ -55,9 +59,11 @@
                                         </span>
                                     </div>
                                 </div>
-                                {{-- Purchase Price --}}
+                            </div>
+                            {{-- Purchase Price --}}
 
-                                {{-- Quantity --}}
+                            {{-- Quantity --}}
+                            <div class="form-group row">
                                 <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
 
                                 <div class="col-md-6">
@@ -75,8 +81,8 @@
                                         </span>
                                     @enderror
                                 </div>
-                                {{-- Quantity --}}
                             </div>
+                            {{-- Quantity --}}
 
                             {{-- Free Quantity --}}
                             <div class="form-group row">
@@ -130,8 +136,8 @@
                                 <div class="col-md-6">
                                     <div class="input-group date">
                                         <input id="purchase_date" wire:model="purchase_date" type="text"
-                                            class="form-control datepicker" name="purchase_date" readonly
-                                            placeholder="Select date" />
+                                            class="form-control datepicker @error('purchase_date') is-invalid @enderror"
+                                            name="purchase_date" placeholder="Select date" readonly/>
                                         <div class="input-group-append">
                                             <span class="input-group-text">
                                                 <i class="la la-calendar-check-o"></i>
