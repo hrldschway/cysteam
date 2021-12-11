@@ -463,6 +463,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
         Route::get('customers/{customer}/pricings/attach', [CustomerController::class, 'attachPricingForm'])->middleware('can:update,customer')->name('attachPricingForm');
+        Route::get('customers/{customer}/wallet', [CustomerController::class, 'wallet'])->middleware('can:view,customer')->name('wallet');
 
         Route::post('customers', [CustomerController::class, 'store'])->middleware('can:create,' . Customer::class)->name('store');
         Route::post('customers/{customer}/purchase-order', [CustomerController::class, 'attachPurchaseOrderStore'])->middleware('can:update,customer')->name('attachPurchaseOrderStore');
