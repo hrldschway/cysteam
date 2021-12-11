@@ -4,6 +4,7 @@ namespace App\Http\Livewire\ReceiptEntries;
 
 use App\Enums\GeneralInventoryType;
 use App\Enums\PurchaseOrderItemState;
+use App\Helpers\AttributeAccessorHelper;
 use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\ReceiptEntry;
@@ -45,6 +46,16 @@ class ReceiptEntryInventory extends ModalComponent
             'lot_number' => ['nullable'],
             'lot_expiration_date' => ['nullable'],
         ];
+    }
+
+    protected function recalculateUnitPurchasePrice()
+    {
+        $receiptEntry = $this->getReceiptEntry();
+        $unitPrice = AttributeAccessorHelper::divnum($receiptEntry->total_cost, $receiptEntry->receiptEntryInventories->sum('quantity'));
+        foreach($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
+            $receiptEntryInventory->purchase_price = $unitPrice;
+            $receiptEntryInventory->save();
+        }
     }
 
     public static function modalMaxWidth(): string
@@ -110,6 +121,9 @@ class ReceiptEntryInventory extends ModalComponent
                 $receiptEntryInventory->save();
                 $receiptEntryInventory->user()->associate(auth()->user())->save();
             }
+
+            $this->recalculateUnitPurchasePrice();
+
             $this->reset([
                 'quantity', 'free_quantity','warehouse_id',
                 'purchase_date', 'lot_number','lot_expiration_date',
