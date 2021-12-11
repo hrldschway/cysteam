@@ -15,7 +15,7 @@
         <div class="form-group row">
             <label for="wallet_amount" class="col-md-4 col-form-label text-md-right">Wallet Amount:</label>
             <div class="col-md-6">
-                <input type="text" wire:model.debounce.800ms="walletAmount" name="wallet_amount" class="form-control @error('walletAmount') is-invalid @enderror" placeholder="Wallet Amount">
+                <input type="text" wire:model.lazy="walletAmount" name="wallet_amount" class="form-control @error('walletAmount') is-invalid @enderror" placeholder="Wallet Amount">
 
                 @error('walletAmount')
                     <span class="invalid-feedback" role="alert">
