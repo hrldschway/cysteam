@@ -296,20 +296,46 @@
                                         </div>
                                     @endif
                                     @if($transactionType == App\Enums\CartPaymentType::CASH)
-                                        {{-- @if ($booking->customer->wallet->balance > 0)
+                                        @if ($booking->customer->wallet && $booking->customer->wallet->balance > 0)
                                             <div class="form-group row">
                                                 <div class="col-4"></div>
                                                 <div class="col-7 flex align-items-center">
-                                                    <input class="h-7 w-7" type="checkbox" wire:model="selectedWallet">
                                                     <div class="flex-column justify-content-center ml-3">
-                                                        <div class="font-weight-bolder">Use Wallet</div>
-                                                        <div class="font-weight-bold text-muted">
-                                                            @money($booking->customer->wallet->balance - $this->useWalletAmount ?? 0, 'PHP')
+                                                        <div class="font-weight-bolder">
+                                                            Wallet Balance: @money($booking->customer->wallet->balance ?? 0, 'PHP')
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        @endif --}}
+
+                                            <div class="form-group row">
+                                                <label class="font-weight-bolder col-4 mt-2 text-right">Wallet Amount:</label>
+                                                <div class="col-7">
+                                                    <input 
+                                                        wire:model.debounce.800ms="walletAmount" 
+                                                        name="wallet-amount" type="text" 
+                                                        class="form-control text-right @error('walletAmount') is-invalid  @enderror" 
+                                                        placeholder="Enter amount from wallet.">
+                                                    @error('walletAmount')
+                                                        <span class="invalid-feedback d-block" role="alert">
+                                                            <strong>{{ $message }}</strong>
+                                                        </span>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group row">
+                                                <div class="col-4"></div>
+                                                <div class="col-7 flex align-items-center">
+                                                    <div class="flex-column justify-content-center ml-3">
+                                                        <div class="font-weight-bolder">
+                                                            Remaining Amount: @money($remainingAmount ?? 0, 'PHP')
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endif
+
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Cash Amount:</label>
                                             <div class="col-7">
@@ -332,6 +358,7 @@
                                             </span>
                                         </div>
                                     @endif
+
                                     @if($transactionType == App\Enums\CartPaymentType::CREDIT && $isCreditLimitReached)
                                         <div class="form-group row">
                                             <span class="font-weight-bolder font-size-h4 text-center border-0 col-12">
