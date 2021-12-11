@@ -5,11 +5,12 @@ namespace App\Http\Livewire\ReceiptEntries;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use Livewire\Component;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class SingleReceiptEntry extends Component
 {
+    protected $listeners = ['refreshReceiptEntry'];
+
     public $receiptEntryId;
 
     public $sizes;
@@ -93,6 +94,11 @@ class SingleReceiptEntry extends Component
             || ($sizeId == 'piece' && $total > $purchaseOrderItem->piece_quantity)) {
             $this->sizeStatusMessage[$sizeId] = 'The received quantity is greater than the ordered quantity.';
         }
+    }
+
+    public function refreshReceiptEntry($receiptEntry)
+    {
+        $refresh;
     }
 
     public function confirm($receiptEntryId)
