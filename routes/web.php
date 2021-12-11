@@ -1038,6 +1038,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->middleware('can:viewAny,' . ReceiptEntry::class)->name('supplierPurchaseOrder');
         Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->middleware('can:create,' . ReceiptEntry::class)->name('receiptEntry');
         Route::get('receipt-entries/{receiptEntry}/inventory/create', [ReceiptEntryController::class, 'inventory'])->middleware('can:create,' . ReceiptEntry::class)->name('inventory');
+        Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry/add/item', [ReceiptEntryController::class, 'receiptEntryAddItem'])->middleware('can:create,' . PurchaseOrder::class)->name('receiptEntryAddItem');
     });
 
     Route::name('supplierDiscounts.')->group(function () {
