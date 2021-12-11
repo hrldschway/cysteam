@@ -60,8 +60,10 @@ class ReceiptEntryInventory extends ModalComponent
 
     public function getReceiptEntryInventory()
     {
-        $purchase_date = Carbon::createFromFormat('y/m/d', $this->purchase_date)->format('Y-m-d');
-        $lot_expiration_date = Carbon::createFromFormat('y/m/d', $this->lot_expiration_date)->format('Y-m-d');
+        $purchase_date = $this->purchase_date
+            ? Carbon::createFromFormat('y/m/d', $this->purchase_date)->format('Y-m-d') : null;
+        $lot_expiration_date = $this->lot_expiration_date 
+            ? Carbon::createFromFormat('y/m/d', $this->lot_expiration_date)->format('Y-m-d') : null;
 
         $receiptEntry = $this->getReceiptEntry();
         $receiptEntryInventory = new ModelsReceiptEntryInventory();
