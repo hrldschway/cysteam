@@ -215,11 +215,6 @@
                             class="btn btn-success text-nowrap">
                             To Inventory
                         </button>
-                        <a href="{{ route('receiptEntries.inventory', $receiptEntry->id) }}">
-                            <button class="btn btn-success text-nowrap">
-                                To Inventory
-                            </button>
-                        </a>
                     @endif
                 @else
                     <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3">
