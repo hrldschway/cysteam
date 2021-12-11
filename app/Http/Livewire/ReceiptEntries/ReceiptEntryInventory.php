@@ -2,9 +2,14 @@
 
 namespace App\Http\Livewire\ReceiptEntries;
 
+use App\Enums\GeneralInventoryType;
+use App\Enums\PurchaseOrderItemState;
+use App\Models\Inventory;
+use App\Models\Lot;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
 use App\Models\Warehouse;
+use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +20,17 @@ class ReceiptEntryInventory extends ModalComponent
 {
     use WithPagination;
     use HistoryTrait;
+    use GeneralInventorable;
+
+    protected $paginationTheme = 'bootstrap';
 
     public $receiptEntryId;
-
-    public ModelsReceiptEntryInventory $receiptEntryInventory;
+    public $quantity;
+    public $free_quantity;
+    public $warehouse_id;
+    public $purchase_date;
+    public $lot_number;
+    public $lot_expiration_date;
 
     protected function rules()
     {
@@ -27,12 +39,12 @@ class ReceiptEntryInventory extends ModalComponent
             ->receiptEntryInventories()->where('is_free', false)->sum('quantity');
 
         return [
-            'receiptEntryInventory.quantity' => ['nullable', 'numeric', 'min:0.1', 'lte:' . abs($receiptEntry->received_quantity - $receiptEntryInventoryQuantity)],
-            'receiptEntryInventory.free_quantity' => ['nullable', 'numeric', 'gt:0'],
-            'receiptEntryInventory.warehouse_id' => ['nullable', 'exists:warehouses,id'],
-            'receiptEntryInventory.purchase_date' => ['required'],
-            'receiptEntryInventory.lot_number' => ['nullable'],
-            'receiptEntryInventory.lot_expiration_date' => ['nullable'],
+            'quantity' => ['nullable', 'numeric', 'min:0.1', 'lte:' . abs($receiptEntry->received_quantity - $receiptEntryInventoryQuantity)],
+            'free_quantity' => ['nullable', 'numeric', 'gt:0'],
+            'warehouse_id' => ['nullable', 'exists:warehouses,id'],
+            'purchase_date' => ['required'],
+            'lot_number' => ['nullable'],
+            'lot_expiration_date' => ['nullable'],
         ];
     }
 
@@ -48,58 +60,114 @@ class ReceiptEntryInventory extends ModalComponent
 
     public function getReceiptEntryInventory()
     {
+        $purchase_date = Carbon::createFromFormat('y/m/d', $this->purchase_date)->format('Y-m-d');
+        $lot_expiration_date = Carbon::createFromFormat('y/m/d', $this->lot_expiration_date)->format('Y-m-d');
+
         $receiptEntry = $this->getReceiptEntry();
-        $this->receiptEntryInventory->receipt_entry_id = $receiptEntry->id;
-        $this->receiptEntryInventory->item_id = $receiptEntry->item_id;
-        $this->receiptEntryInventory->purchase_order_item_id = $receiptEntry->purchase_order_item_id;
-        $this->receiptEntryInventory->purchase_price = $receiptEntry->cost_per_unit;
-        $this->receiptEntryInventory->user_id = auth()->user()->id;
-    }
-
-    public function updateReceiptEntryInventory()
-    {
-        dump($this->receiptEntryInventory);
-    }
-
-    public function updatedReceiptEntryInventoryPurchaseDate($value)
-    {
-        $this->receiptEntryInventory->purchase_date = Carbon::createFromFormat('y/m/d', $value)->format('Y-m-d');
-    }
-    
-    public function updatedReceiptEntryInventoryLotExpirationDate($value)
-    {
-        $this->receiptEntryInventory->lot_expiration_date = Carbon::createFromFormat('y/m/d', $value)->format('Y-m-d');
+        $receiptEntryInventory = new ModelsReceiptEntryInventory();
+        $receiptEntryInventory->receipt_entry_id = $receiptEntry->id;
+        $receiptEntryInventory->item_id = $receiptEntry->item_id;
+        $receiptEntryInventory->purchase_order_item_id = $receiptEntry->purchase_order_item_id;
+        $receiptEntryInventory->purchase_price = $receiptEntry->cost_per_unit;
+        $receiptEntryInventory->user_id = auth()->user()->id;
+        $receiptEntryInventory->quantity = $this->quantity;
+        $receiptEntryInventory->free_quantity = $this->free_quantity;
+        $receiptEntryInventory->warehouse_id = $this->warehouse_id;
+        $receiptEntryInventory->purchase_date = $purchase_date;
+        $receiptEntryInventory->lot_number = $this->lot_number;
+        $receiptEntryInventory->lot_expiration_date = $lot_expiration_date;
+        return $receiptEntryInventory;
     }
 
     public function saveReceiptEntryInventory()
     {
         $this->validate();
-        $this->getReceiptEntryInventory();
 
-        // DB::transaction(function () {
-            if($this->receiptEntryInventory->quantity) {
-                unset($this->receiptEntryInventory->free_quantity);
-                $this->receiptEntryInventory->save();
-                $this->receiptEntryInventory->user()->associate(auth()->user()->id)->save();
-                // $this->generateHistory($this->receiptEntryInventory);
+        DB::transaction(function () {
+            $receiptEntryInventory = $this->getReceiptEntryInventory();
+            $freeQuantity = $receiptEntryInventory->free_quantity;
+
+            if($receiptEntryInventory->quantity) {
+                unset($receiptEntryInventory->free_quantity);
+                $receiptEntryInventory->save();
+                $receiptEntryInventory->user()->associate(auth()->user()->id)->save();
             }
 
-            // if($this->receiptEntryInventory->free_quantity) {
-            //     $purchasePrice = ($this->receiptEntryInventory->quantity * $this->receiptEntryInventory->purchase_price)
-            //         / ($this->receiptEntryInventory->quantity + $this->receiptEntryInventory->free_quantity);
-            //     if (!$this->receiptEntryInventory->quantity) {
-            //         $purchasePrice = $this->receiptEntryInventory->purchase_price / $this->receiptEntryInventory->free_quantity;
-            //     }
-            //     $this->receiptEntryInventory->quantity = $this->receiptEntryInventory->free_quantity;
-            //     $this->receiptEntryInventory->purchase_price = $purchasePrice;
-            //     $this->receiptEntryInventory->is_free = true;
-            //     unset($this->receiptEntryInventory->free_quantity);
-            //     $this->receiptEntryInventory->user()->associate(auth()->user())->save();
-            //     $this->generateHistory($this->receiptEntryInventory);
-            // }
-        // });
+            if($freeQuantity) {
+                $purchasePrice = ($receiptEntryInventory->quantity * $receiptEntryInventory->purchase_price)
+                    / ($receiptEntryInventory->quantity + $freeQuantity);
+                if (!$receiptEntryInventory->quantity) {
+                    $purchasePrice = $receiptEntryInventory->purchase_price / $freeQuantity;
+                }
+                $receiptEntryInventory->quantity = $freeQuantity;
+                $receiptEntryInventory->purchase_price = $purchasePrice;
+                $receiptEntryInventory->is_free = true;
+                unset($receiptEntryInventory->free_quantity);
+                $receiptEntryInventory->save();
+                $receiptEntryInventory->user()->associate(auth()->user())->save();
+            }
+            $this->reset([
+                'quantity', 'free_quantity','warehouse_id',
+                'purchase_date', 'lot_number','lot_expiration_date',
+            ]);
+            $this->dispatchBrowserEvent('reset-warehouse-select');
+        });
 
         $refresh;
+    }
+
+    public function removeReceiptEntryInventory(ModelsReceiptEntryInventory $receiptEntryInventory)
+    {
+        $receiptEntryInventory->history()->delete();
+        $receiptEntryInventory->delete();
+    }
+
+    public function saveReceiptEntryInventories()
+    {
+        $receiptEntry = $this->getReceiptEntry();
+
+        if ($receiptEntry->received_quantity != $receiptEntry->receiptEntryInventories()->where('is_free', false)->sum('quantity')) {
+            session()->flash('error', 'No receipt entry was inserted to inventory!');
+        }
+
+        try {
+            DB::beginTransaction();
+            foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
+                $inventory = new Inventory($receiptEntryInventory->getOriginal());
+                $inventory->source_type = get_class($receiptEntryInventory->purchaseOrderItem);
+                $inventory->source_id = $receiptEntryInventory->purchaseOrderItem->id;
+                $inventory->save();
+        
+                if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date) {
+                    $lot = new Lot();
+                    $lot->lot_number = $receiptEntryInventory->lot_number;
+                    $lot->expiration_date = $receiptEntryInventory->lot_expiration_date;
+                    $lot->save();
+        
+                    $lot->inventories()->attach($inventory);
+                }
+        
+                $this->generateHistory($inventory);
+            }
+        
+            if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories()->where('is_free', false)->sum('quantity')) {
+                if ($receiptEntry->received_quantity > 0) {
+                    $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT, $receiptEntry->received_quantity);
+                }
+        
+                $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+                $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+                $purchaseOrderItem->save();
+
+                DB::commit();
+                session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
+                $this->closeModal();
+                $this->emit('refreshReceiptEntry', $receiptEntry->id);
+            }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
     }
 
     public function mount($receiptEntryId)
@@ -114,8 +182,6 @@ class ReceiptEntryInventory extends ModalComponent
 
         $item = $receiptEntry->item;
 
-        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
-
         $receiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
             ->where('is_free', false)->latest()->paginate(4, ['*'], 'receipt_entry_inventory_page');
 
@@ -125,7 +191,6 @@ class ReceiptEntryInventory extends ModalComponent
         return view('livewire.receipt-entries.receipt-entry-inventory', compact(
             'receiptEntry',
             'item',
-            'warehouses',
             'receiptEntryInventories',
             'freeReceiptEntryInventories'
         ));
