@@ -8,7 +8,6 @@ use App\Models\Inventory;
 use App\Models\Lot;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
-use App\Models\Warehouse;
 use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
 use Carbon\Carbon;
@@ -88,16 +87,19 @@ class ReceiptEntryInventory extends ModalComponent
         DB::transaction(function () {
             $receiptEntryInventory = $this->getReceiptEntryInventory();
             $freeQuantity = $receiptEntryInventory->free_quantity;
-
+            
             if($receiptEntryInventory->quantity) {
+                $receiptEntryInventory = $this->getReceiptEntryInventory();
                 unset($receiptEntryInventory->free_quantity);
                 $receiptEntryInventory->save();
                 $receiptEntryInventory->user()->associate(auth()->user()->id)->save();
             }
 
             if($freeQuantity) {
+                $receiptEntryInventory = $this->getReceiptEntryInventory();
                 $purchasePrice = ($receiptEntryInventory->quantity * $receiptEntryInventory->purchase_price)
                     / ($receiptEntryInventory->quantity + $freeQuantity);
+
                 if (!$receiptEntryInventory->quantity) {
                     $purchasePrice = $receiptEntryInventory->purchase_price / $freeQuantity;
                 }
