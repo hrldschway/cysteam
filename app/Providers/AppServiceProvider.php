@@ -16,6 +16,7 @@ use App\Models\Payment;
 use App\Models\Debt;
 use App\Models\ExpenseDistribution;
 use App\Models\PurchaseRequestItem;
+use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
 use App\Models\Variant;
 use App\Observers\AppDiscountObserver;
@@ -28,6 +29,7 @@ use App\Observers\DebtObserver;
 use App\Observers\ExpenseDistributionObserver;
 use App\Observers\PaymentObserver;
 use App\Observers\PurchaseRequestItemObserver;
+use App\Observers\ReceiptEntryInventoryObserver;
 use App\Observers\SupplierObserver;
 use ConsoleTVs\Charts\Registrar as Charts;
 use Illuminate\Support\Collection;
@@ -161,5 +163,6 @@ class AppServiceProvider extends ServiceProvider
         Item::observe(ItemObserver::class);
         AppDiscount::observe(AppDiscountObserver::class);
         Variant::observe(VariantObserver::class);
+        ReceiptEntryInventory::observe(ReceiptEntryInventoryObserver::class);
     }
 }

@@ -52,6 +52,7 @@ class FirebaseCustomerJob extends Command
                 "id" => $customer->id,
                 "name" => $customer->personnel_name,
                 "contact_number" => $customer->contact_number,
+				"street" => $customer->street,
                 "email" => $customer->email,
                 "credit_limit" => $customer->credit_limit
             ];

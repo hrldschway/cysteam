@@ -105,35 +105,35 @@ class ReceiptEntry extends Component
             ->whereHas(
                 'receiptEntry',
                 function ($query) {
-                $query->where('is_saved', '!=', true);
-            }
+                    $query->where('is_saved', '!=', true);
+                }
             )->doesntExist() && !$purchaseOrder->is_finalized;
     }
 
     public function finalizeReceiptEntries()
     {
-      $purchaseOrder = $this->getPurchaseOrder();
+        $purchaseOrder = $this->getPurchaseOrder();
 
-      if ($this->isFinalizable) {
-        $this->calculatePurchaseDiscounts($purchaseOrder);
-        $purchaseOrder->is_finalized = true;
-        $purchaseOrder->save();
+        if ($this->isFinalizable) {
+            $this->calculatePurchaseDiscounts($purchaseOrder);
+            $purchaseOrder->is_finalized = true;
+            $purchaseOrder->save();
 
-        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
-            if (intval($purchaseOrderItem->receiptEntry->received_quantity) === 0) {
-                $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
-                $purchaseOrderItem->save();
+            foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+                if (intval($purchaseOrderItem->receiptEntry->received_quantity) === 0) {
+                    $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+                    $purchaseOrderItem->save();
+                }
             }
+
+            session()->flash('status', 'Receipt Entries were finalized!');
+
+            return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
+        } else {
+            session()->flash('error', 'Unable to finalize receipt entries. Please check if the items are properly saved.');
+
+            return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
         }
-
-        session()->flash('status', 'Receipt Entries were finalized!');
-
-        return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
-      } else {
-        session()->flash('error', 'Unable to finalize receipt entries. Please check if the items are properly saved.');
-
-        return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
-      }
     }
 
     public function confirm()
@@ -175,17 +175,14 @@ class ReceiptEntry extends Component
         $this->checkIsFinalizable();
 
         $isCompleted = $purchaseOrder->purchaseOrderItems()
-                 ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
+            ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
 
-        return view(
-            'livewire.purchase-orders.receipt-entry',
-            compact(
+        return view('livewire.purchase-orders.receipt-entry', compact(
             'isCompleted',
             'purchaseOrder',
             'purchaseOrderItems',
             'receiptEntries',
             'isReadyForInventory',
-        )
-        );
+        ));
     }
 }

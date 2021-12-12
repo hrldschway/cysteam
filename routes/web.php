@@ -463,6 +463,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
         Route::get('customers/{customer}/pricings/attach', [CustomerController::class, 'attachPricingForm'])->middleware('can:update,customer')->name('attachPricingForm');
+        Route::get('customers/{customer}/wallet', [CustomerController::class, 'wallet'])->middleware('can:view,customer')->name('wallet');
 
         Route::post('customers', [CustomerController::class, 'store'])->middleware('can:create,' . Customer::class)->name('store');
         Route::post('customers/{customer}/purchase-order', [CustomerController::class, 'attachPurchaseOrderStore'])->middleware('can:update,customer')->name('attachPurchaseOrderStore');
@@ -984,7 +985,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payments.')->group(function () {
         Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->middleware('can:create,' . Payment::class)->name('create');
         Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->middleware('can:view,payment')->name('receipt');
-        Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transaction'])->middleware('can:view,payment')->name('transaction');
+        Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transactions'])->middleware('can:view,payment')->name('transaction');
         Route::post('collections/{collection}/collection-transactions/{collectionTransaction}/payment', [PaymentController::class, 'store'])->middleware('can:create,' . Payment::class)->name('store');
     });
 
@@ -1033,17 +1034,12 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('receiptEntries.')->group(function () {
         Route::get('receipt-entries', [ReceiptEntryController::class, 'index'])->middleware('can:viewAny,' . ReceiptEntry::class)->name('index');
+        Route::get('receipt-entries/warehouses', [ReceiptEntryController::class, 'warehouses'])->name('warehouses');
         Route::get('receipt-entries/{purchaseOrder}/complete-purchase-order', [ReceiptEntryController::class, 'completePurchaseOrder'])->middleware('can:update,purchaseOrder')->name('completePurchaseOrder');
-
         Route::get('receipt-entries/suppliers/{supplier}/purchase-orders', [ReceiptEntryController::class, 'supplierPurchaseOrder'])->middleware('can:viewAny,' . ReceiptEntry::class)->name('supplierPurchaseOrder');
         Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry', [ReceiptEntryController::class, 'receiptEntry'])->middleware('can:create,' . ReceiptEntry::class)->name('receiptEntry');
         Route::get('receipt-entries/{receiptEntry}/inventory/create', [ReceiptEntryController::class, 'inventory'])->middleware('can:create,' . ReceiptEntry::class)->name('inventory');
         Route::get('receipt-entries/purchase-orders/{purchaseOrder}/receipt-entry/add/item', [ReceiptEntryController::class, 'receiptEntryAddItem'])->middleware('can:create,' . PurchaseOrder::class)->name('receiptEntryAddItem');
-
-        Route::get('receipt-entries/{receiptEntry}/save-to-inventory', [ReceiptEntryController::class, 'receiptEntryInventoryStore'])->middleware('can:create,' . ReceiptEntry::class)->name('receiptEntryInventoryStore');
-        Route::post('receipt-entries/receipt-entry-inventory', [ReceiptEntryController::class, 'receiptEntryInventory'])->middleware('can:create,' . ReceiptEntry::class)->name('receiptEntryInventory');
-
-        Route::delete('receipt-entries/receipt-entry-inventory/{receiptEntryInventory}', [ReceiptEntryController::class, 'deleteReceiptEntryInventory'])->middleware('can:create,' . ReceiptEntry::class)->name('deleteReceiptEntryInventory');
     });
 
     Route::name('supplierDiscounts.')->group(function () {

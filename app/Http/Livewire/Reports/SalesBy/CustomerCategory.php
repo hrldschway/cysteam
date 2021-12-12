@@ -61,10 +61,36 @@ class CustomerCategory extends Component
                     })->sum('gross_profit');
             }
 
+            if ($selectedCustomerCategory && $selectedCustomerCategory->customers->isNotEmpty()) {
+                $customers = $selectedCustomerCategory->customers();
+            } else {
+                $customers = Customer::whereDoesntHave('customerCategory');
+            }
+
+            $totalCustomers = $customers->whereHas('customerCarts', function ($query) {
+                $query->where('state', CartState::COMPLETED)
+                    ->whereDate('receipt_date', '>=', $this->startDate)
+                    ->whereDate('receipt_date', '<=', $this->endDate)
+                    ->when($this->selectedSalesperson != 'All', function ($query) {
+                        $query->whereHas('salesman', function ($query) {
+                            $query->where('name', $this->selectedSalesperson);
+                        });
+                    })->when($this->selectedPrincipal != 0, function ($query) {
+                        $query->whereHas('cartItems', function ($query) {
+                            $query->whereHas('item', function ($query) {
+                                $query->whereHas('supplierItems', function ($query) {
+                                    $query->where('supplier_id', $this->selectedPrincipal);
+                                });
+                            });
+                        });
+                    });
+            })->count();
+
             $categories->push([
                 'id' => $customerCategoryId,
                 'name' => object_get($selectedCustomerCategory, 'category', 'None'),
                 'sales' => $totalSales,
+                'total_customers' => $totalCustomers,
             ]);
         }
         
