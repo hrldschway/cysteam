@@ -70,22 +70,20 @@
             page-break-after: always;
         }
 
+        .no-border {
+            border: 0;
+        }
+
+        .receipt-info {
+            font-size: 12px;
+        }
+
     </style>
 </head>
 
 <body>
-    @foreach ($receiptItems->chunk(5) as $receiptItemChunk)
-        <div class="text-center">
-            <span class="d-block">Republic of the Philippines</span>
-            <span class="d-block">Province of Palawan</span>
-            <span class="d-block">Municipality of Dr. Jose P. Rizal</span>
-            <span class="d-block">MUNICIPAL BUDGET OFFICE</span>
-            <span class="d-block blank-space font-bold">
-                Accounting Report
-            </span>
-        </div>
-
-        <div class="page-break">
+    @foreach ($receiptItems->chunk(object_get($splitReceiptPerPage, 'content', 5)) as $receiptItemChunk)
+        <div class="@if (!$loop->last) page-break @endif">
             <table>
                 <thead>
                     <tr>
@@ -123,7 +121,8 @@
                                 @if ($receiptItem->bookingItem)
                                     @foreach ($receiptItem->bookingItem->cartItem->inventories as $inventory)
                                         @foreach ($inventory->lots as $lot)
-                                            <span class="text-muted text-md">{{ $lot->lot_number }} ({{ $lot->expiration_date }})</span>
+                                            <span class="text-muted text-md">{{ $lot->lot_number }}
+                                                ({{ $lot->expiration_date }})</span>
                                         @endforeach
                                     @endforeach
                                 @endif
@@ -138,8 +137,8 @@
                                 {{ number_format($receiptItem->price_with_tax, 2) }}
                             </td>
                             <td class="text-center" style="width: 12%">
-                                @if($receiptItem->is_item_discount_percentage)
-                                    {{ $receiptItem->discount_display }} 
+                                @if ($receiptItem->is_item_discount_percentage)
+                                    {{ $receiptItem->discount_display }}
                                 @else
                                     {{ number_format($receiptItem->discount_display * $receiptItem->total_quantity, 2) }}
                                 @endif
@@ -149,11 +148,80 @@
                             </td>
                         </tr>
                     @endforeach
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            Gross Amount:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                            {{ number_format($receiptItemChunk->sum('gross_amount'), 2) }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            Less Discount:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                            {{ number_format($receiptItemChunk->sum('discount_amount'), 2) }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            Net Sales:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                            {{ number_format($receiptItemChunk->sum('net_sales'), 2) }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            VAT Sales:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                            {{ number_format($receiptItemChunk->sum('vatable_sales'), 2) }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            VAT Exempt Sale:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            Zero-Rated Sale:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            VAT Amount:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                            {{ number_format($receiptItemChunk->sum('vat_amount'), 3) }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="no-border"></td>
+                        <td class="text-right receipt-info no-border" colspan="2">
+                            Total Amount:
+                        </td>
+                        <td class="text-right receipt-info no-border">
+                            {{ number_format($receiptItemChunk->sum('total_sales'), 2) }}
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     @endforeach
-
 </body>
 
 </html>
