@@ -110,7 +110,7 @@
 
                         @can('carts_show')
                             <li class="navi-item">
-                                <a href="{{ route('reports.splitReceipt', $cart->id) }}" class="navi-link">
+                                <a href="{{ route('reports.splitReceipt', $cart->id) }}" class="navi-link" target="_blank">
                                     <span class="navi-icon">
                                         <i class="flaticon-file-2"></i>
                                     </span>
