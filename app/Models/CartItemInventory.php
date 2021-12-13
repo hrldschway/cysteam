@@ -14,6 +14,22 @@ class CartItemInventory extends Model
     protected $fillable = [
         'cart_item_id',
         'quantity',
-        'inventory_id'
+        'inventory_id',
+        'item_id',
     ];
+
+    public function cartItem()
+    {
+        return $this->belongsTo(CartItem::class);
+    }
+
+    public function inventory()
+    {
+        return $this->belongsTo(Inventory::class);
+    }
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
 }

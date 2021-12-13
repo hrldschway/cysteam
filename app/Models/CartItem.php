@@ -209,4 +209,9 @@ class CartItem extends Model
     {
         return $this->hasMany(CartItemModifierItem::class);
     }
+
+    public function cartItemInventories()
+    {
+        return $this->hasMany(CartItemInventory::class);
+    }
 }
