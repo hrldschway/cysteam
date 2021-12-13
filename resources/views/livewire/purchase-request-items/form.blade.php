@@ -278,59 +278,100 @@
         <!--end::Card-->
     </div>
 
-    <div class="card card-custom mb-8"
-     {{-- style="height: 59.2rem; width: 40rem" --}}
-     >
-        <div class="card-header flex-wrap">
-            <div class="card-title">
-                <h3 class="card-label">
-                    Draft List
-                </h3>
+    @if ($itemInsights)
+        <div class="card card-custom mb-8" style="height: 100%; width: 40rem">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Item Insights
+                    </h3>
+                </div>
             </div>
-        </div>
-        {{-- <div class="ml-9 mt-3">
-            <h5>
-                Remaining Quantity: {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity')) }}
-            </h5>
-        </div> --}}
-        {{-- @if ($receiptEntryInventories->isNotEmpty()) --}}
-            <div class="card-body">
+            <div class="card-body px-3 py-0">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-md-12 table-responsive">
-                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <tbody>
                                     <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Name</span>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 7 Days</span>
                                         </td>
-                                        <td>
-                                            WTF
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last7DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last7DaysDailyAverage'], 3) }}
                                         </td>
                                     </tr>
                                     
                                     <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Documents: </span>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 14 Days</span>
                                         </td>
-                                        <td>
-                                            ZXC
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last14DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last14DaysDailyAverage'], 3) }}
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 21 Days</span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last21DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last21DaysDailyAverage'], 3) }}
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 28 Days</span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last28DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last28DaysDailyAverage'], 3) }}
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
-
-                            {{-- @if(method_exists($receiptEntryInventories, 'links'))
-                                <div class="d-flex justify-content-center">
-                                    {{ $receiptEntryInventories->withQueryString()->links() }}
-                                </div>
-                            @endif --}}
                         </div>
                     </div>
                 </div>
             </div>
-        {{-- @endif --}}
-    </div>
+        </div>
+    @endif
 </div>
 
 @push('scripts')
