@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Enums\CompanyDetailType;
+use App\Enums\ReceiptDetailType;
 use App\Exports\BadOrderItemsExport;
 use App\Exports\CustomersReportExport;
 use App\Exports\DiscountsExport;
@@ -60,7 +61,9 @@ class ReportController extends Controller
 
         $receiptItems = $receipt->receiptItems;
 
-        $pdf = PDF::loadView('pdf.split-receipt', compact('receipt', 'receiptItems'));
+        $splitReceiptPerPage = CompanyDetail::where('type', ReceiptDetailType::SPLIT_RECEIPT_PER_PAGE)->first();
+
+        $pdf = PDF::loadView('pdf.split-receipt', compact('receipt', 'receiptItems', 'splitReceiptPerPage'));
 
         return $pdf->stream($receipt->reference_number . 'split-receipt.pdf');
     }
