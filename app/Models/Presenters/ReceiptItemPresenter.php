@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models\Presenters;
+
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+
+trait ReceiptItemPresenter
+{
+    public function getQuantityAttribute($value)
+    {
+        return AttributeAccessor::format_quantity($value);
+    }
+
+    public function getItemWithBrandAttribute()
+    {
+        return $this->item->name_with_brand;
+    }
+
+    public function getPriceWithTaxAttribute()
+    {
+        return round(applyTax($this->price), 2);
+    }
+
+    public function getTotalQuantityAttribute()
+    {
+        return $this->size_quantity * $this->quantity;
+    }
+
+    public function getUnitPriceWithDiscountAttribute()
+    {
+        if($this->is_item_discount_percentage) {
+            return $this->price_with_tax * ((100 - $this->item_discount) / 100);
+        } else {
+            return $this->price_with_tax - $this->item_discount;
+        }
+    }
+
+    public function getDiscountDisplayAttribute()
+    {
+        $discount = AttributeAccessor::format_quantity($this->item_discount);
+
+        if($this->is_item_discount_percentage) {
+            $discount = AttributeAccessor::format_quantity($this->item_discount) . '%';
+        }
+
+        return $discount;
+    }
+
+    public function getGrossAmountAttribute()
+    {
+        return $this->price_with_tax * $this->total_quantity;
+    }
+
+    public function getDiscountAmountAttribute()
+    {
+        return $this->gross_amount - ($this->unit_price_with_discount * $this->total_quantity);
+    }
+
+    public function getNetSalesAttribute()
+    {
+        return $this->unit_price_with_discount * $this->total_quantity;
+    }
+
+    public function getVatAmountAttribute()
+    {
+        return getVatAmount($this->gross_amount - $this->discount_amount);
+    }
+
+    public function getVatableSalesAttribute()
+    {
+        return ($this->gross_amount - $this->discount_amount)
+            - $this->vat_amount;
+    }
+
+    public function getTotalSalesAttribute()
+    {
+        return $this->unit_price_with_discount * $this->total_quantity;
+    }
+}
