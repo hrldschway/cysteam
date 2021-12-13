@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use App\Models\Presenters\ReceiptItemPresenter;
 use Carbon\Carbon;
 
 class ReceiptItem extends Model
 {
     use HasFactory;
+    use ReceiptItemPresenter;
 
     protected $fillable = [
         "receipt_id",
@@ -39,46 +40,6 @@ class ReceiptItem extends Model
         'item_with_brand',
         'lot_number',
     ];
-
-    public function getQuantityAttribute($value)
-    {
-        return AttributeAccessor::format_quantity($value);
-    }
-
-    public function getItemWithBrandAttribute()
-    {
-        return $this->item->name_with_brand;
-    }
-
-    public function getPriceWithTaxAttribute()
-    {
-        return round(applyTax($this->price), 2);
-    }
-
-    public function getTotalQuantityAttribute()
-    {
-        return $this->size_quantity * $this->quantity;
-    }
-
-    public function getUnitPriceWithDiscountAttribute()
-    {
-        if($this->is_item_discount_percentage) {
-            return $this->price_with_tax * ((100 - $this->item_discount) / 100);
-        } else {
-            return $this->price_with_tax - $this->item_discount;
-        }
-    }
-
-    public function getDiscountDisplayAttribute()
-    {
-        $discount = AttributeAccessor::format_quantity($this->item_discount);
-
-        if($this->is_item_discount_percentage) {
-            $discount = AttributeAccessor::format_quantity($this->item_discount) . '%';
-        }
-
-        return $discount;
-    }
 
     public function cartItem()
     {
