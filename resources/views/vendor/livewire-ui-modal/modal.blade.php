@@ -1,4 +1,4 @@
-<div>
+<div style="z-index: 100;">
     @isset($jsPath)
         <script>{!! file_get_contents($jsPath) !!}</script>
     @endisset
@@ -17,7 +17,7 @@
             class="fixed inset-0 z-10 overflow-y-auto"
             style="display: none;"
     >
-        <div class="d-flex align-items-center justify-content-center min-h-screen px-4 pt-4 pb-10 text-center sm:block sm:p-0">
+        <div class="d-flex align-items-center justify-content-center min-h-screen px-4 text-center sm:block sm:p-0">
             <div
                     x-show="show"
                     x-on:click="closeModalOnClickAway()"

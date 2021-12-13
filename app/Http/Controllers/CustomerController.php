@@ -273,4 +273,9 @@ class CustomerController extends Controller
 
         return redirect()->route('customers.show', $customer->id)->withStatus('The pricing was detached to customer.');
     }
+
+    public function wallet(Customer $customer)
+    {
+        return view('customer.wallet', compact('customer'));
+    }
 }

@@ -27,12 +27,15 @@ class ReceiptEntryInventory extends Model
     public function getQuantityAttribute($value)
     {
         $whole = (int) $value;
-        $fraction = $value - $whole;
-        if($fraction == '.0') {
-            return $whole;
+        if($whole && $value) {
+            $fraction = $value - $whole;
+            if($fraction == '.0') {
+                return $whole;
+            }
+            
+            return $value;
         }
-        
-        return $value;
+        return 0;
     }
 
     public function item()
