@@ -166,4 +166,9 @@ class Inventory extends Model
     {
         return $this->morphTo();
     }
+    
+    public function cartItemInventories()
+    {
+        return $this->hasMany(CartItemInventory::class);
+    }
 }

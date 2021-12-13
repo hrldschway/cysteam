@@ -1,4 +1,4 @@
-<div class="row">
+<div class="d-flex">
     <div class="col-md-8">
         <!--begin::Card-->
         <div class="card card-custom gutter-b example example-compact">
@@ -25,7 +25,7 @@
 
                             <div class="col-md-6">
                                 <div wire:ignore>
-                                    <select wire:model="selectedItem" class="form-control @error('item_id') is-invalid @enderror" id="item">
+                                    <select wire:model="selectedItem" class="form-control @error('selectedItem') is-invalid @enderror" id="item" required>
                                         <option value=""></option>
                                         @foreach ($items as $item)
                                             <option value="{{ $item->id }}"
@@ -38,9 +38,9 @@
                                     </select>
                                 </div>
 
-                                @error('item_id')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
+                                @error('selectedItem')
+                                    <span class="error" role="alert">
+                                        <strong class="text-danger">{{ $message }}</strong>
                                     </span>
                                 @enderror
                             </div>
@@ -277,6 +277,101 @@
         </div>
         <!--end::Card-->
     </div>
+
+    @if ($itemInsights)
+        <div class="card card-custom mb-8" style="height: 100%; width: 40rem">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Item Insights
+                    </h3>
+                </div>
+            </div>
+            <div class="card-body px-3 py-0">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-md-12 table-responsive">
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <tbody>
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 7 Days</span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last7DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last7DaysDailyAverage'], 3) }}
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 14 Days</span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last14DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last14DaysDailyAverage'], 3) }}
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 21 Days</span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last21DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last21DaysDailyAverage'], 3) }}
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            <span class="font-bold"> Last 28 Days</span>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Total: {{ round($itemInsights['last28DaysTotal'], 3) }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="py-2 px-3">
+                                            Daily Average: {{ round($itemInsights['last28DaysDailyAverage'], 3) }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
 @push('scripts')

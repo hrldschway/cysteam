@@ -100,7 +100,7 @@ trait CartItemInventorable
             }
         } else {
             $inventories = $this->getItemInventories($cartItem->item);
-            $this->assignInventories($cartItem, $inventories, $cartItem->quantity);
+            $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
         }
 
         return $this->getCartItemCostOfSales($cartItem);
