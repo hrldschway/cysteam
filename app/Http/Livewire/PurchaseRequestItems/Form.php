@@ -8,6 +8,7 @@ use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
 use App\Models\Size;
 use App\Models\SupplierItem;
+use App\Services\CartItemInventoryService;
 use Livewire\Component;
 use AttributeAccessor;
 
@@ -42,6 +43,8 @@ class Form extends Component
     public $selectedSizes = [];
 
     public $selectedSupplierItemId;
+
+    public $itemInsights = [];
 
     public function rules()
     {
@@ -98,6 +101,7 @@ class Form extends Component
     public function updatedSelectedItem($value)
     {
         $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
+        $this->itemInsights = (new CartItemInventoryService())->itemInsights($value);
         $this->selectedSupplier = $supplierItem->supplier_id;
         $this->supplierItemPrice = $supplierItem->price;
         $this->isDiscountRate = $supplierItem->is_discount_rate;
