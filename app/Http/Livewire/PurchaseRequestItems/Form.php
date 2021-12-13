@@ -49,6 +49,7 @@ class Form extends Component
     public function rules()
     {
         return [
+            'selectedItem' => ['required', 'exists:items,id'],
             'discountRate' => ['required', 'numeric', 'between:0,100'],
             'discount' => ['required', 'numeric'],
             'discountedPrice' => ['required', 'numeric'],
@@ -56,6 +57,10 @@ class Form extends Component
             'quantityByPiece' => ['nullable', 'numeric', 'min:0'],
         ];
     }
+
+    protected $validationAttributes = [
+        'selectedItem' => 'item',
+    ];
 
     protected function calculateDiscountedPrice()
     {

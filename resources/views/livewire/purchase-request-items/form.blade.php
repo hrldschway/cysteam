@@ -25,7 +25,7 @@
 
                             <div class="col-md-6">
                                 <div wire:ignore>
-                                    <select wire:model="selectedItem" class="form-control @error('item_id') is-invalid @enderror" id="item">
+                                    <select wire:model="selectedItem" class="form-control @error('selectedItem') is-invalid @enderror" id="item" required>
                                         <option value=""></option>
                                         @foreach ($items as $item)
                                             <option value="{{ $item->id }}"
@@ -38,9 +38,9 @@
                                     </select>
                                 </div>
 
-                                @error('item_id')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
+                                @error('selectedItem')
+                                    <span class="error" role="alert">
+                                        <strong class="text-danger">{{ $message }}</strong>
                                     </span>
                                 @enderror
                             </div>
