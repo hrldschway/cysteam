@@ -145,4 +145,11 @@ class CartPolicy
             return true;
         };
     }
+
+    public function voidCart(User $user)
+    {
+        if($user->can('carts_void')) {
+            return true;
+        }
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
 use App\Models\Cart;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
@@ -25,7 +26,7 @@ class CompanyShareChart extends BaseChart
 
         $sales = Cart::whereMonth('receipt_date', Carbon::now()->month)
             ->whereYear('receipt_date', Carbon::now()->year)
-            ->get();
+            ->where('state', CartState::COMPLETED)->get();
         
         $totalGrossAmount = $sales->sum('gross_amount');
 

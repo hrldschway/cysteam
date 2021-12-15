@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -39,6 +40,7 @@ class BrandChart extends BaseChart
                         ->join('carts','carts.id', '=', 'cart_items.cart_id')
                         ->whereDate('cart_items.receipt_date', '>=', $startDate)
                         ->whereDate('cart_items.receipt_date', '<=', $endDate)
+                        ->where('carts.state', CartState::COMPLETED)
                         ->groupBy('brands.id', 'brands.name')->get();
 
         $labels = [];

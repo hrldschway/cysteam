@@ -39,7 +39,7 @@ class SalesBySalespersonChart extends BaseChart
                     ->join('carts', 'carts.salesman_id', '=', 'users.id')
                     ->whereDate('carts.receipt_date', '>=', $startDate)
                     ->whereDate('carts.receipt_date', '<=', $endDate)
-                    ->where('carts.state', '!=', CartState::DRAFT)
+                    ->where('carts.state', CartState::COMPLETED)
                     ->groupBy('users.id', 'users.name')
                     ->get();
 

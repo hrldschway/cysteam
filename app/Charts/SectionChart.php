@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -39,7 +40,8 @@ class SectionChart extends BaseChart
                         ->join('carts','carts.id', '=', 'cart_items.cart_id')
                         ->whereDate('cart_items.receipt_date', '>=', $startDate)
                         ->whereDate('cart_items.receipt_date', '<=', $endDate)
-                        ->groupBy('sections.id', 'sections.name')->get();
+                        ->groupBy('sections.id', 'sections.name')
+                        ->where('carts.state', CartState::COMPLETED)->get();
 
         $labels = [];
         $data = [];

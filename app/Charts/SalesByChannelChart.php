@@ -40,7 +40,7 @@ class SalesByChannelChart extends BaseChart
                         ->join('carts', 'carts.customer_id', '=', 'customers.id')
                         ->whereDate('carts.receipt_date', '>=', $startDate)
                         ->whereDate('carts.receipt_date', '<=', $endDate)
-                        ->where('carts.state', '!=', CartState::DRAFT)
+                        ->where('carts.state', CartState::COMPLETED)
                         ->groupBy('customer_categories.id', 'customer_categories.category')
                         ->get();
 

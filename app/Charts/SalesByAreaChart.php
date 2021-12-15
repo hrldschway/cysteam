@@ -40,7 +40,7 @@ class SalesByAreaChart extends BaseChart
                         ->join('carts', 'carts.customer_id', '=', 'customers.id')
                         ->whereDate('carts.receipt_date', '>=', $startDate)
                         ->whereDate('carts.receipt_date', '<=', $endDate)
-                        ->where('carts.state', '!=', CartState::DRAFT)
+                        ->where('carts.state', CartState::COMPLETED)
                         ->groupBy('municipalities.id', 'municipalities.name')
                         ->get();
 

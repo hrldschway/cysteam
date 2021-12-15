@@ -570,4 +570,18 @@ class CartController extends Controller
 
       return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Salesman was detached!');
     }
+
+    public function voidCart(Cart $cart)
+    {
+        $cart->state = CartState::VOID;
+        $cart->save();
+
+        foreach($cart->receipts as $receipt) {
+            $receipt->state = CartState::VOID;
+            $receipt->save();
+        }
+
+      return redirect()->route('reports.receiptDetail', $cart->id)
+        ->withStatus('The cart is now voided!');
+    }
 }
