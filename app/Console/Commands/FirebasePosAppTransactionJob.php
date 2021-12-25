@@ -71,6 +71,7 @@ class FirebasePosAppTransactionJob extends Command
             if ($document->exists()) {
 				$cart = $document->data();
 				$cart['state'] = 'completed';
+				$cart['documentId'] = $document->id();
 
 				$result = $this->processCart($cart);
 				
