@@ -77,6 +77,7 @@ use App\Models\Supplier;
 use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
 use App\Models\SupplierItemDiscount;
+use App\Models\Table;
 use App\Models\Team;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
@@ -160,6 +161,7 @@ use App\Policies\SupplierDiscountPolicy;
 use App\Policies\SupplierItemDiscountPolicy;
 use App\Policies\SupplierItemPolicy;
 use App\Policies\SupplierPolicy;
+use App\Policies\TablePolicy;
 use App\Policies\TeamPolicy;
 use App\Policies\TruckingItemPolicy;
 use App\Policies\TruckingPolicy;
@@ -257,6 +259,7 @@ class AuthServiceProvider extends ServiceProvider
         Supplier::class => SupplierPolicy::class,
         SupplierDiscount::class => SupplierDiscountPolicy::class,
         SupplierItem::class => SupplierItemPolicy::class,
+        Table::class => TablePolicy::class,
         Team::class => TeamPolicy::class,
         SupplierItemDiscount::class => SupplierItemDiscountPolicy::class,
         Trucking::class => TruckingPolicy::class,
