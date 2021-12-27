@@ -42,7 +42,7 @@ class SalesByMunicipality extends BaseChart
                     ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
                     ->whereDate('carts.receipt_date', '>=', $startDate)
                     ->whereDate('carts.receipt_date', '<=', $endDate)
-                    ->where('carts.state', '!=', CartState::DRAFT)
+                    ->where('carts.state', CartState::COMPLETED)
                     ->groupBy('municipalities.id', 'municipalities.name')
                     ->get();
 

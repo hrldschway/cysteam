@@ -11,5 +11,6 @@ use BenSampo\Enum\Enum;
 final class CartState extends Enum
 {
     const DRAFT     = "Draft";
+    const VOID      = "Void";
     const COMPLETED = "Completed";
 }

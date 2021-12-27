@@ -1,9 +1,10 @@
 <?php
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\Receipt;
 use Carbon\Carbon;
@@ -44,17 +45,19 @@ class SalesChart extends BaseChart
         $data1 = [];
         $data2 = [];
 
-        if($request->start == $request->end) {
+        if ($request->start == $request->end) {
             $carts = filterByDate($carts);
-            $carts = $carts->get()
-                ->groupBy(function($date) {
+            $carts = $carts->where('state', CartState::COMPLETED)->get()
+                ->groupBy(function ($date) {
                     return Carbon::parse($date->receipt_date)->format('H');
                 });
 
-            $labels = ['12:00 AM', '01:00 AM', '02:00 AM', '03:00 AM', '04:00 AM', '05:00 AM',
-                    '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
-                    '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
-                    '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'];
+            $labels = [
+                '12:00 AM', '01:00 AM', '02:00 AM', '03:00 AM', '04:00 AM', '05:00 AM',
+                '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
+                '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
+                '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '11:00 PM'
+            ];
 
             $data1 = [
                 isset($carts['00']) ? $carts['00']->sum('total_sales') : 0,
@@ -109,16 +112,17 @@ class SalesChart extends BaseChart
                 isset($carts['22']) ? $carts['22']->sum('cost_of_sales') : 0,
                 isset($carts['23']) ? $carts['23']->sum('cost_of_sales') : 0,
             ];
-            
+
             return Chartisan::build()
                 ->labels($labels)
                 ->dataset('Gross Sales', $data1)
                 ->dataset('Cost of Sales', $data2);
         }
 
-        $carts = filterByDate($carts)->get()->groupBy(function($date) {
-            return Carbon::parse($date->receipt_date)->format('M d');
-        });
+        $carts = filterByDate($carts)->where('state', CartState::COMPLETED)
+            ->get()->groupBy(function ($date) {
+                return Carbon::parse($date->receipt_date)->format('M d');
+            });
 
         while ($startDate->lte($endDate)) {
             $labels[] = $startDate->copy()->format('M d');
@@ -134,7 +138,7 @@ class SalesChart extends BaseChart
                 $data2[] = money(0, 'PHP');
             }
         }
-          
+
         return Chartisan::build()
             ->labels($labels)
             ->dataset('Gross Sales', $data1)

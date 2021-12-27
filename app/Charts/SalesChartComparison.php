@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
 use App\Models\Cart;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -33,13 +34,15 @@ class SalesChartComparison extends BaseChart
         $data2 = [];
 
         $carts = Cart::where('receipt_date', '>=', Carbon::parse($startDate)->format('Y-m-d'))
-            ->where('receipt_date', '<=', Carbon::parse($endDate)->format('Y-m-d'))->get()
+            ->where('receipt_date', '<=', Carbon::parse($endDate)->format('Y-m-d'))
+            ->where('state', CartState::COMPLETED)->get()
             ->groupBy(function($date) {
                     return Carbon::parse($date->receipt_date)->format('d');
                 });
                 
         $carts2 = Cart::where('receipt_date', '>=', Carbon::parse($firstDayofPreviousMonth)->format('Y-m-d'))
-            ->where('receipt_date', '<=', Carbon::parse($lastMonthEndDate)->format('Y-m-d'))->get()
+            ->where('receipt_date', '<=', Carbon::parse($lastMonthEndDate)->format('Y-m-d'))
+            ->where('state', CartState::COMPLETED)->get()
             ->groupBy(function($date) {
                 return Carbon::parse($date->receipt_date)->format('d');
             });

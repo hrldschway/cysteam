@@ -58,19 +58,36 @@ class FirebasePosAppTransactionJob extends Command
      */
     public function handle()
     {
+		$input = $this->getInput();
+
 		// Todo: need to loop this based on user id
-        // $firestoreDatabase = $this->firestore->database();
-        // $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/$userId/transactions');
-        // $query = $transactions->where('state', '=', 'firestore'); // get documents with pic up state only
-        // $snapshot = $query->documents();
+		$userId = $input['user_id'];
+        $firestoreDatabase = $this->firestore->database();
+        $transactions = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/'. $userId .'/transactions');
+        $query = $transactions->where('state', '=', 'firestore'); // get documents with pic up state only
+        $snapshot = $query->documents();
 
-        // foreach ($snapshot as $document) {
-        //     if ($document->exists()) {
-        //         $cart = $document->data();
-		// 		$this->processCart($cart);
-        //     }
-        // }
+        foreach ($snapshot as $document) {
+            if ($document->exists()) {
+				$cart = $document->data();
+				$cart['state'] = 'completed';
+				$cart['trucking_id'] = null;
+				$cart['documentId'] = $document->id();
 
-        // return "Transactions sync to main system";
+				$result = $this->processCart($cart);
+				
+				$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/counters/' . $userId .'/transactions')->document($document->id())->set($cart);
+				
+            }
+        }
+
+        return $userId;
+    }
+
+	private function getInput(): array
+    {
+        return [
+            'user_id' => $this->ask('What is user id')
+        ];
     }
 }

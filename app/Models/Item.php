@@ -607,4 +607,9 @@ class Item extends Model
     {
         return $this->hasMany(FloatingInventory::class);
     }
+    
+    public function cartItemInventories()
+    {
+        return $this->hasMany(CartItemInventory::class);
+    }
 }

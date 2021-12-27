@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartState;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -47,6 +48,7 @@ class SalesByAreaOfSupplier extends BaseChart
                         ->where('users.id', Auth::user()->id)
                         ->whereDate('receipts.created_at', '>=', $startDate)
                         ->whereDate('receipts.created_at', '<=', $endDate)
+                        ->where('receipts.state', CartState::COMPLETED)
                         ->groupBy('municipalities.id', 'municipalities.name')
                         ->get();
 

@@ -120,7 +120,6 @@ use App\Models\Barangay;
 use App\Http\Controllers\SupplierReportController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VariantController;
-use App\Http\Livewire\EmployeeShift\Crud;
 use App\Models\Announcement;
 use App\Models\AppDiscount;
 use App\Models\BatchDelivery;
@@ -823,6 +822,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])->middleware('can:view,cart')->name('generateReceipt');
 
         Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->middleware('can:update,cart')->name('detachSalesman');
+
+        Route::get('cart/{cart}/void-cart', [CartController::class, 'voidCart'])->middleware('can:voidCart,cart')->name('voidCart');
 
         Route::put('cart/{cart}/salesInvoiceNumber', [CartController::class, 'storeSalesInvoice'])->middleware('can:update,cart')->name('storeSalesInvoice');
         Route::put('cart/{cart}/driver', [CartController::class, 'storeDriver'])->middleware('can:update,cart')->name('storeDriver');
