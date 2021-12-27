@@ -126,4 +126,22 @@ trait FirestoreTrait
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/tables')->document($table->id)->delete();
     }
+
+    public function updateReasonInFirestore($reason)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $myReason = [
+            "id" => $reason->id,
+            "title" => $reason->title,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/reasons')->document($reason->id)->set($myReason);
+    }
+
+    public function deleteReasonInFirestore($reason)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/reasons')->document($reason->id)->delete();
+    }
 }

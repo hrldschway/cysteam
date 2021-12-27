@@ -67,6 +67,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\PurchasePlanning;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
+use App\Models\Reason;
 use App\Models\Receipt;
 use App\Models\ReceiptEntry;
 use App\Models\Section;
@@ -150,6 +151,7 @@ use App\Policies\PurchaseOrderPolicy;
 use App\Policies\PurchasePlanningPolicy;
 use App\Policies\PurchaseRequestItemPolicy;
 use App\Policies\PurchaseRequestPolicy;
+use App\Policies\ReasonPolicy;
 use App\Policies\ReceiptEntryPolicy;
 use App\Policies\ReceiptPolicy;
 use App\Policies\RolePolicy;
@@ -249,6 +251,7 @@ class AuthServiceProvider extends ServiceProvider
         PurchaseOrderItem::class => PurchaseOrderItemPolicy::class,
         PurchaseRequest::class => PurchaseRequestPolicy::class,
         PurchaseRequestItem::class => PurchaseRequestItemPolicy::class,
+        Reason::class => ReasonPolicy::class,
         Receipt::class => ReceiptPolicy::class,
         ReceiptEntry::class => ReceiptEntryPolicy::class,
         Role::class => RolePolicy::class,

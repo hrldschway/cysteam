@@ -861,7 +861,7 @@
 
                     {{-- Tools --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
-                        <li class="menu-item menu-item-submenu @route(['tools.*', 'supplierReports.*', 'tables.*']) menu-item-active menu-item-open @endroute"
+                        <li class="menu-item menu-item-submenu @route(['tools.*', 'supplierReports.*', 'tables.*', 'reasons.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
                                 <span class="menu-text">Tools</span>
@@ -912,7 +912,24 @@
                                                 <i class="menu-bullet menu-bullet-line">
                                                     <span></span>
                                                 </i>
-                                                <span class="menu-text">Table Lists</span>
+                                                <span class="menu-text">Tables List</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            @endcan
+
+                            @can('reasons_access')
+                                <div class="menu-submenu ">
+                                    <ul class="menu-subnav">
+                                        <i class="menu-arrow"></i>
+                                        <li class="menu-item menu-item-submenu @route('reasons.*') menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('reasons.index') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Reasons List</span>
                                             </a>
                                         </li>
                                     </ul>
