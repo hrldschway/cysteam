@@ -118,6 +118,7 @@ use App\Models\BadOrder;
 use App\Models\BadOrderItem;
 use App\Models\Barangay;
 use App\Http\Controllers\SupplierReportController;
+use App\Http\Controllers\TableController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VariantController;
 use App\Models\Announcement;
@@ -178,6 +179,7 @@ use App\Models\Size;
 use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
 use App\Models\SupplierItemDiscount;
+use App\Models\Table;
 use App\Models\Team;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
@@ -1777,6 +1779,23 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'show'])->middleware('can:view,employeeShiftHoliday')->name('show');
 
         Route::delete('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'destroy'])->middleware('can:delete,employeeShiftHoliday')->name('destroy');
+    });
+
+    /**
+     * Route for tables
+     * 
+     * @return route
+     */
+    Route::name('tables.')->group(function () {
+        Route::get('tables', [TableController::class, 'index'])->middleware('can:viewAny,' . Table::class)->name('index');
+        Route::get('tables/create', [TableController::class, 'create'])->middleware('can:create,' . Table::class)->name('create');
+        Route::get('tables/edit/{table}', [TableController::class, 'edit'])->middleware('can:update,table')->name('edit');
+
+        Route::post('tables', [TableController::class, 'store'])->middleware('can:create,' . Table::class)->name('store');
+
+        Route::put('tables/{table}', [TableController::class, 'update'])->middleware('can:update,table')->name('update');
+
+        Route::delete('tables/{table}', [TableController::class, 'destroy'])->middleware('can:delete,table')->name('destroy');
     });
 
     /**

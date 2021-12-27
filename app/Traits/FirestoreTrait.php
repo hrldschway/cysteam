@@ -106,4 +106,24 @@ trait FirestoreTrait
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
     }
+
+    public function updateTableListInFirestore($table)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($table->name));
+        $myTable = [
+            "id" => $table->id,
+            "query_name" => $queryName,
+            "name" => $table->name,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/tables')->document($table->id)->set($myTable);
+    }
+
+    public function deleteTableListInFirestore($table)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/tables')->document($table->id)->delete();
+    }
 }
