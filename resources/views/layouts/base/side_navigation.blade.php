@@ -41,6 +41,7 @@
                     {{-- Main Application --}}
                 
                     {{-- POS --}}
+					{{-- To do: to remove --}}
                     @if (ENV('MODULE_POS'))
                         @can('carts_access')
                             <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute" aria-haspopup="true"
@@ -54,14 +55,16 @@
                     {{-- POS --}}
 
                     {{-- Bookings --}}
-                    @can('bookings_access')
-                        <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
-                            aria-haspopup="true" data-menu-toggle="hover">
-                            <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
-                                <span class="menu-text">Booking</span>
-                            </a>
-                        </li>
-                    @endcan
+					@if (ENV('BOOKING'))
+						@can('bookings_access')
+							<li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
+								aria-haspopup="true" data-menu-toggle="hover">
+								<a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
+									<span class="menu-text">Booking</span>
+								</a>
+							</li>
+						@endcan
+					@endif
                     {{-- Bookings --}}
 
                     {{-- Inventory --}}
