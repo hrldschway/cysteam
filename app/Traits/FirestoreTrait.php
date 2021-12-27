@@ -151,4 +151,11 @@ trait FirestoreTrait
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->delete();
     }
+
+    public function deleteAppDiscountInFirestore($appDiscount)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($appDiscount->id)->delete();
+    }
 }
