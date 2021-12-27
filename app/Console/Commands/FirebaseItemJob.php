@@ -53,7 +53,7 @@ class FirebaseItemJob extends Command
      */
     public function handle()
     {
-        $items = Item::all();
+        $items = Item::where('is_available', 1)->get();
         foreach ($items as $item) {
 			$this->updateItemInFirestore($item);
         }

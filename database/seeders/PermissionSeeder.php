@@ -473,6 +473,16 @@ class PermissionSeeder extends Seeder
             'employee_shift_holidays_show',
             'employee_shift_holidays_delete',
             'employee_shift_holidays_access',
+            'tables_create',
+            'tables_edit',
+            'tables_show',
+            'tables_delete',
+            'tables_access',
+            'reasons_create',
+            'reasons_edit',
+            'reasons_show',
+            'reasons_delete',
+            'reasons_access',
         ];
 
         foreach ($permissions as $permission)   {
@@ -909,6 +919,16 @@ class PermissionSeeder extends Seeder
             'employee_shift_holidays_show',
             'employee_shift_holidays_delete',
             'employee_shift_holidays_access',
+            'tables_create',
+            'tables_edit',
+            'tables_show',
+            'tables_delete',
+            'tables_access',
+            'reasons_create',
+            'reasons_edit',
+            'reasons_show',
+            'reasons_delete',
+            'reasons_access',
         ];
 
         foreach ($managerPermissions as $permission)   {
@@ -1274,6 +1294,16 @@ class PermissionSeeder extends Seeder
             'users_show',
             'purchase_requests_delete',
             'purchase_request_items_delete',
+            'tables_create',
+            'tables_edit',
+            'tables_show',
+            'tables_delete',
+            'tables_access',
+            'reasons_create',
+            'reasons_edit',
+            'reasons_show',
+            'reasons_delete',
+            'reasons_access',
         ];
 
         foreach ($adminPermissions as $permission)   {
@@ -1593,7 +1623,17 @@ class PermissionSeeder extends Seeder
             'cart_items_access',
             'users_edit',
             'users_show',
-            'reports_access'
+            'reports_access',
+            'tables_create',
+            'tables_edit',
+            'tables_show',
+            'tables_delete',
+            'tables_access',
+            'reasons_create',
+            'reasons_edit',
+            'reasons_show',
+            'reasons_delete',
+            'reasons_access',
         ];
 
         foreach ($cashierPermissions as $permission) {

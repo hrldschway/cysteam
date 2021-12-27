@@ -106,4 +106,56 @@ trait FirestoreTrait
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
     }
+
+    public function updateTableListInFirestore($table)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($table->name));
+        $myTable = [
+            "id" => $table->id,
+            "query_name" => $queryName,
+            "name" => $table->name,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/tables')->document($table->id)->set($myTable);
+    }
+
+    public function deleteTableListInFirestore($table)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/tables')->document($table->id)->delete();
+    }
+
+    public function updateReasonInFirestore($reason)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $myReason = [
+            "id" => $reason->id,
+            "title" => $reason->title,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/reasons')->document($reason->id)->set($myReason);
+    }
+
+    public function deleteReasonInFirestore($reason)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/reasons')->document($reason->id)->delete();
+    }
+    
+    public function deleteItemInFirestore($item)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->delete();
+    }
+
+    public function deleteAppDiscountInFirestore($appDiscount)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($appDiscount->id)->delete();
+    }
 }

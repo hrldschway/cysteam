@@ -110,6 +110,7 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
+use App\Http\Controllers\ReasonController;
 use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
@@ -118,6 +119,7 @@ use App\Models\BadOrder;
 use App\Models\BadOrderItem;
 use App\Models\Barangay;
 use App\Http\Controllers\SupplierReportController;
+use App\Http\Controllers\TableController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VariantController;
 use App\Models\Announcement;
@@ -171,6 +173,7 @@ use App\Models\PricingItem;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchasePlanning;
 use App\Models\PurchaseRequestItem;
+use App\Models\Reason;
 use App\Models\Receipt;
 use App\Models\ReceiptEntry;
 use App\Models\Section;
@@ -178,6 +181,7 @@ use App\Models\Size;
 use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
 use App\Models\SupplierItemDiscount;
+use App\Models\Table;
 use App\Models\Team;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
@@ -1777,6 +1781,40 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'show'])->middleware('can:view,employeeShiftHoliday')->name('show');
 
         Route::delete('employee-shifts-holidays/{employeeShiftHoliday}', [EmployeeShiftHolidayController::class, 'destroy'])->middleware('can:delete,employeeShiftHoliday')->name('destroy');
+    });
+
+    /**
+     * Route for tables
+     * 
+     * @return route
+     */
+    Route::name('tables.')->group(function () {
+        Route::get('tables', [TableController::class, 'index'])->middleware('can:viewAny,' . Table::class)->name('index');
+        Route::get('tables/create', [TableController::class, 'create'])->middleware('can:create,' . Table::class)->name('create');
+        Route::get('tables/edit/{table}', [TableController::class, 'edit'])->middleware('can:update,table')->name('edit');
+
+        Route::post('tables', [TableController::class, 'store'])->middleware('can:create,' . Table::class)->name('store');
+
+        Route::put('tables/{table}', [TableController::class, 'update'])->middleware('can:update,table')->name('update');
+
+        Route::delete('tables/{table}', [TableController::class, 'destroy'])->middleware('can:delete,table')->name('destroy');
+    });
+
+    /**
+     * Route for reasons
+     * 
+     * @return route
+     */
+    Route::name('reasons.')->group(function () {
+        Route::get('reasons', [ReasonController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
+        Route::get('reasons/create', [ReasonController::class, 'create'])->middleware('can:create,' . Reason::class)->name('create');
+        Route::get('reasons/edit/{reason}', [ReasonController::class, 'edit'])->middleware('can:update,reason')->name('edit');
+
+        Route::post('reasons', [ReasonController::class, 'store'])->middleware('can:create,' . Reason::class)->name('store');
+
+        Route::put('reasons/{reason}', [ReasonController::class, 'update'])->middleware('can:update,reason')->name('update');
+
+        Route::delete('reasons/{reason}', [ReasonController::class, 'destroy'])->middleware('can:delete,reason')->name('destroy');
     });
 
     /**

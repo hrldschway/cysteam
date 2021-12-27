@@ -67,6 +67,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\PurchasePlanning;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
+use App\Models\Reason;
 use App\Models\Receipt;
 use App\Models\ReceiptEntry;
 use App\Models\Section;
@@ -77,6 +78,7 @@ use App\Models\Supplier;
 use App\Models\SupplierDiscount;
 use App\Models\SupplierItem;
 use App\Models\SupplierItemDiscount;
+use App\Models\Table;
 use App\Models\Team;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
@@ -149,6 +151,7 @@ use App\Policies\PurchaseOrderPolicy;
 use App\Policies\PurchasePlanningPolicy;
 use App\Policies\PurchaseRequestItemPolicy;
 use App\Policies\PurchaseRequestPolicy;
+use App\Policies\ReasonPolicy;
 use App\Policies\ReceiptEntryPolicy;
 use App\Policies\ReceiptPolicy;
 use App\Policies\RolePolicy;
@@ -160,6 +163,7 @@ use App\Policies\SupplierDiscountPolicy;
 use App\Policies\SupplierItemDiscountPolicy;
 use App\Policies\SupplierItemPolicy;
 use App\Policies\SupplierPolicy;
+use App\Policies\TablePolicy;
 use App\Policies\TeamPolicy;
 use App\Policies\TruckingItemPolicy;
 use App\Policies\TruckingPolicy;
@@ -247,6 +251,7 @@ class AuthServiceProvider extends ServiceProvider
         PurchaseOrderItem::class => PurchaseOrderItemPolicy::class,
         PurchaseRequest::class => PurchaseRequestPolicy::class,
         PurchaseRequestItem::class => PurchaseRequestItemPolicy::class,
+        Reason::class => ReasonPolicy::class,
         Receipt::class => ReceiptPolicy::class,
         ReceiptEntry::class => ReceiptEntryPolicy::class,
         Role::class => RolePolicy::class,
@@ -257,6 +262,7 @@ class AuthServiceProvider extends ServiceProvider
         Supplier::class => SupplierPolicy::class,
         SupplierDiscount::class => SupplierDiscountPolicy::class,
         SupplierItem::class => SupplierItemPolicy::class,
+        Table::class => TablePolicy::class,
         Team::class => TeamPolicy::class,
         SupplierItemDiscount::class => SupplierItemDiscountPolicy::class,
         Trucking::class => TruckingPolicy::class,

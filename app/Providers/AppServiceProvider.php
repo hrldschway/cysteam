@@ -16,8 +16,10 @@ use App\Models\Payment;
 use App\Models\Debt;
 use App\Models\ExpenseDistribution;
 use App\Models\PurchaseRequestItem;
+use App\Models\Reason;
 use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
+use App\Models\Table;
 use App\Models\Variant;
 use App\Observers\AppDiscountObserver;
 use App\Observers\CartObserver;
@@ -29,8 +31,10 @@ use App\Observers\DebtObserver;
 use App\Observers\ExpenseDistributionObserver;
 use App\Observers\PaymentObserver;
 use App\Observers\PurchaseRequestItemObserver;
+use App\Observers\ReasonObserver;
 use App\Observers\ReceiptEntryInventoryObserver;
 use App\Observers\SupplierObserver;
+use App\Observers\TableObserver;
 use ConsoleTVs\Charts\Registrar as Charts;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -163,6 +167,8 @@ class AppServiceProvider extends ServiceProvider
         Item::observe(ItemObserver::class);
         AppDiscount::observe(AppDiscountObserver::class);
         Variant::observe(VariantObserver::class);
+        Reason::observe(ReasonObserver::class);
         ReceiptEntryInventory::observe(ReceiptEntryInventoryObserver::class);
+        Table::observe(TableObserver::class);
     }
 }
