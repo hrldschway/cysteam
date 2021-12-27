@@ -17,9 +17,9 @@ class AppDiscountObserver
      */
     public function created(AppDiscount $appDiscount)
     {
-		if (env('APP_ENABLED') == 1) {
-			$this->updateAppDiscountInFirestore($appDiscount);
-		}
+        if (env('APP_ENABLED') == 1) {
+            $this->updateAppDiscountInFirestore($appDiscount);
+        }
     }
 
     /**
@@ -31,7 +31,20 @@ class AppDiscountObserver
     public function updated(AppDiscount $appDiscount)
     {
         if (env('APP_ENABLED') == 1) {
-			$this->updateAppDiscountInFirestore($appDiscount);
-		}
+            $this->updateAppDiscountInFirestore($appDiscount);
+        }
+    }
+
+    /**
+     * Handle the AppDiscount "deleted" event.
+     *
+     * @param  \App\Models\AppDiscount  $appDiscount
+     * @return void
+     */
+    public function deleted(AppDiscount $appDiscount)
+    {
+        if (env('APP_ENABLED') == 1) {
+            $this->deleteAppDiscountInFirestore($appDiscount);
+        }
     }
 }
