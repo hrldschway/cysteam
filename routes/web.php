@@ -110,6 +110,7 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
+use App\Http\Controllers\ReasonController;
 use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
@@ -172,6 +173,7 @@ use App\Models\PricingItem;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchasePlanning;
 use App\Models\PurchaseRequestItem;
+use App\Models\Reason;
 use App\Models\Receipt;
 use App\Models\ReceiptEntry;
 use App\Models\Section;
@@ -1796,6 +1798,23 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('tables/{table}', [TableController::class, 'update'])->middleware('can:update,table')->name('update');
 
         Route::delete('tables/{table}', [TableController::class, 'destroy'])->middleware('can:delete,table')->name('destroy');
+    });
+
+    /**
+     * Route for reasons
+     * 
+     * @return route
+     */
+    Route::name('reasons.')->group(function () {
+        Route::get('reasons', [ReasonController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
+        Route::get('reasons/create', [ReasonController::class, 'create'])->middleware('can:create,' . Reason::class)->name('create');
+        Route::get('reasons/edit/{reason}', [ReasonController::class, 'edit'])->middleware('can:update,reason')->name('edit');
+
+        Route::post('reasons', [ReasonController::class, 'store'])->middleware('can:create,' . Reason::class)->name('store');
+
+        Route::put('reasons/{reason}', [ReasonController::class, 'update'])->middleware('can:update,reason')->name('update');
+
+        Route::delete('reasons/{reason}', [ReasonController::class, 'destroy'])->middleware('can:delete,reason')->name('destroy');
     });
 
     /**
