@@ -144,4 +144,11 @@ trait FirestoreTrait
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/reasons')->document($reason->id)->delete();
     }
+    
+    public function deleteItemInFirestore($item)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->delete();
+    }
 }
