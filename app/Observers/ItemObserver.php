@@ -22,4 +22,17 @@ class ItemObserver
             $this->updateItemInFirestore($item);
         }
     }
+
+    /**
+     * Handle the Item "deleted" event.
+     *
+     * @param  \App\Models\Item  $item
+     * @return void
+     */
+    public function deleted(Item $item)
+    {
+        if (env('APP_ENABLED') == 1) {
+            $this->deleteItemInFirestore($item);
+        }
+    }
 }
