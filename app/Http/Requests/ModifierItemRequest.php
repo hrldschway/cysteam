@@ -26,7 +26,7 @@ class ModifierItemRequest extends FormRequest
         return [
             'modifier_id' => ['bail', 'required', 'exists:modifiers,id'],
             'item_id' => ['bail', 'required', 'exists:items,id'],
-            'quantity' => ['bail', 'required', 'numeric', 'min:0.1'],
+            'quantity' => ['bail', 'required', 'numeric'],
             'price' => ['bail', 'required', 'numeric', 'min:0.1']
         ];
     }
