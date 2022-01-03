@@ -63,7 +63,7 @@ class ReportController extends Controller
 
         $splitReceiptPerPage = CompanyDetail::where('type', ReceiptDetailType::SPLIT_RECEIPT_PER_PAGE)->first();
 
-        $pdf = PDF::loadView('pdf.split-receipt', compact('receipt', 'receiptItems', 'splitReceiptPerPage'));
+        $pdf = PDF::loadView('pdf.split-receipt', compact('receipt', 'receiptItems', 'splitReceiptPerPage'))->setPaper('letter');
 
         return $pdf->stream($receipt->reference_number . 'split-receipt.pdf');
     }
