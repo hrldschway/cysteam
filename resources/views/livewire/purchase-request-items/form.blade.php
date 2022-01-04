@@ -1,4 +1,4 @@
-<div class="d-flex">
+<div class="row">
     <div class="col-md-6">
         <!--begin::Card-->
         <div class="card card-custom gutter-b example example-compact">
@@ -280,7 +280,7 @@
 
     @if ($itemInsights)
     <div class="col-md-6">
-        <div class="card card-custom mb-8" style="height: 100%; width: 40rem">
+        <div class="card card-custom mb-8">
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
@@ -288,33 +288,45 @@
                     </h3>
                 </div>
             </div>
-            <div class="card-body px-3 py-0">
+            <div class="card-body py-3">
+                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <tbody>
+                        <tr>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-bold" style="text-transform: none;">Price:</span>
+                            </td>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-medium">
+                                    @money($itemInsights['itemPrice'] ?? 0, 'PHP')
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-bold" style="text-transform: none;">Available stock:</span>
+                            </td>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-medium">
+                                    {{ $itemInsights['remainingStock'] }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-bold" style="text-transform: none;">Last sold date:</span>
+                            </td>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-medium" style="text-transform: none;">
+                                    {{ $itemInsights['lastSoldDate'] }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-md-12 table-responsive">
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                                <thead>
-                                    <tr>
-                                        <td class="p-0" style="border: none;">
-                                            <span class="font-bold" style="text-transform: none;">Available stock:</span>
-                                        </td>
-                                        <td class="p-0" style="border: none;">
-                                            <span class="font-medium">
-                                                {{ $itemInsights['remainingStock'] }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="p-0" style="border: none;">
-                                            <span class="font-bold" style="text-transform: none;">Last sold date:</span>
-                                        </td>
-                                        <td class="p-0" style="border: none;">
-                                            <span class="font-medium" style="text-transform: none;">
-                                                {{ $itemInsights['lastSoldDate'] }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                </thead>
                                 <thead>
                                     <th class="pb-0" style="border: none;">
                                         <h6 style="text-transform: none;">Last x days</h6>
@@ -330,7 +342,7 @@
                                 <tbody>
                                     <tr>
                                         <td>
-                                            <span class="font-bold">Total</span>
+                                            <span class="font-bold">Total sold</span>
                                         </td>
                                         <td>
                                             <span>{{ round($itemInsights['last7DaysTotal'], 3) }}</span>
