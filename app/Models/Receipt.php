@@ -34,6 +34,7 @@ class Receipt extends Model
         "total_sales",
         "gross_profit",
         "cost_of_sales",
+        "split_payments",
         "state",
         "trucking_state",
         "is_paid",
