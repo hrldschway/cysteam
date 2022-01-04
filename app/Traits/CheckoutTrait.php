@@ -86,7 +86,7 @@ trait CheckoutTrait
 		$newCart->pos_state = PosState::VALIDATION;
 		$newCart->module = CartModule::POS_APP;
 		
-		if($cart['payment'] && $cart['payment']['split_payments']) {
+		if($cart['payment'] && isset($cart['payment']['split_payments'])) {
 			$newCart->split_payments = json_encode($cart['payment']['split_payments']);
 		}
 
