@@ -13,7 +13,7 @@ class CartItemInventoryService
         $item = Item::find($item_id);
 
         $remainingStock = $item->inventories->sum('quantity');
-        $itemPrice = $item->price;
+        $sellingPrice = $item->price;
         $latestRecord = CartItemInventory::where('item_id', $item->id)->latest()->first();
         $lastSoldDate = $latestRecord ? Carbon::parse($latestRecord->created_at)->format('F j, Y') : null;
 
@@ -36,7 +36,7 @@ class CartItemInventoryService
         
         $itemInsights = collect([
             'item_id' => $item->id,
-            'itemPrice' => $itemPrice,
+            'sellingPrice' => $sellingPrice,
             'remainingStock' => $remainingStock,
             'lastSoldDate' => $lastSoldDate,
             'last7DaysTotal' => $last7DaysTotal, 
