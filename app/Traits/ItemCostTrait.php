@@ -134,7 +134,7 @@ trait ItemCostTrait
             if ($itemIngredient->cost == null) {
                 $floatingInventoryQuantity = $itemIngredient->ingredient->total_inventory - ($itemIngredient->quantity * $cartItem->quantity);
 
-                if ($floatingInventoryQuantity < 0) {
+                if ($floatingInventoryQuantity <= 0) {
                     $this->createFloatingInventory($cartItem, $itemIngredient->ingredient, $floatingInventoryQuantity, true, false);
                 }
 
