@@ -140,10 +140,11 @@ trait ItemCostTrait
 
                 $inventories = $this->getItemInventories($itemIngredient->ingredient);
 
-                $inventory = $inventories->first();
+                $inventory = collect($inventories)->first();
+
                 $this->assignInventories($cartItem, $inventories, ($itemIngredient->quantity * $cartItem->quantity), $itemIngredient->ingredient->id);
 
-                if ($inventory) {
+                if (is_object($inventory) && get_class($inventory) === Inventory::class) {
                     $cartItemItemIngredient->cost = $inventory->purchase_price * $itemIngredient->quantity;
                     $cartItemItemIngredient->save();
                 }
