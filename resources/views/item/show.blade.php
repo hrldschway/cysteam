@@ -242,6 +242,10 @@
             </div>
 
             <div class="col-12">
+                @include('item.item-insights')
+            </div>
+
+            <div class="col-12">
                 @livewire('items.sizes', ['itemId' => $item->id], key(now()))
             </div>
 

@@ -20,6 +20,7 @@ use App\Models\Modifier;
 use App\Models\Section;
 use App\Models\Size;
 use App\Models\SupplierItem;
+use App\Services\CartItemInventoryService;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -151,7 +152,9 @@ class ItemController extends Controller
 
         $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems', 'modifiers'));
+        $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
+
+        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems', 'modifiers', 'itemInsights'));
     }
 
     /**
