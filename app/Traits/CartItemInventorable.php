@@ -40,22 +40,24 @@ trait CartItemInventorable
     {
         $totalQuantity = $quantity;
         foreach ($inventories as $inventory) {
-            if ($inventory->quantity >= $quantity) {
-                $pivotQty = $quantity;
-                $removeQuantity = $inventory->quantity - $quantity;
-                $quantity = 0;
-            } else {
-                $pivotQty = $inventory->quantity;
-                $removeQuantity = 0;
-                $quantity = $quantity - $inventory->quantity;
-            }
-
-            $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ['item_id' => $itemId, 'quantity' => $pivotQty]);
-            $inventory->quantity = $removeQuantity;
-            $inventory->save();
-
-            if ($quantity === 0) {
-                continue;
+            if(is_object($inventory) && get_class($inventory) === Inventory::class) {
+                if ($inventory->quantity >= $quantity) {
+                    $pivotQty = $quantity;
+                    $removeQuantity = $inventory->quantity - $quantity;
+                    $quantity = 0;
+                } else {
+                    $pivotQty = $inventory->quantity;
+                    $removeQuantity = 0;
+                    $quantity = $quantity - $inventory->quantity;
+                }
+    
+                $pivotQty > 0 && $cartItem->inventories()->attach($inventory, ['item_id' => $itemId, 'quantity' => $pivotQty]);
+                $inventory->quantity = $removeQuantity;
+                $inventory->save();
+    
+                if ($quantity === 0) {
+                    continue;
+                }
             }
         }
 
