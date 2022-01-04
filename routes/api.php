@@ -112,6 +112,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 Route::name('api.')->group(function () {
     Route::name('carts.')->group(function () {
         Route::post('carts', [CartController::class, 'store']);
+        Route::post('void-cart', [CartController::class, 'void'])->name('voidCart');
     });
 
     Route::name('customers.')->group(function () {
