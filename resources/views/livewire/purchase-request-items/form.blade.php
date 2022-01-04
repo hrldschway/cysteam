@@ -293,11 +293,11 @@
                     <tbody>
                         <tr>
                             <td class="p-0" style="border: none;">
-                                <span class="font-bold" style="text-transform: none;">Price:</span>
+                                <span class="font-bold" style="text-transform: none;">Selling Price:</span>
                             </td>
                             <td class="p-0" style="border: none;">
                                 <span class="font-medium">
-                                    @money($itemInsights['itemPrice'] ?? 0, 'PHP')
+                                    @money($itemInsights['sellingPrice'] ?? 0, 'PHP')
                                 </span>
                             </td>
                         </tr>
