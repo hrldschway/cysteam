@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Enums\CompanyDetailType;
+use App\Enums\ReceiptDetailType;
 use App\Exports\BadOrderItemsExport;
 use App\Exports\CustomersReportExport;
 use App\Exports\DiscountsExport;
@@ -54,6 +55,19 @@ class ReportController extends Controller
         return view('reports.details.receipt_detail', compact('cart', 'receipt'));
     }
     
+    public function splitReceipt(Cart $cart)
+    {
+        $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
+
+        $receiptItems = $receipt->receiptItems;
+
+        $splitReceiptPerPage = CompanyDetail::where('type', ReceiptDetailType::SPLIT_RECEIPT_PER_PAGE)->first();
+
+        $pdf = PDF::loadView('pdf.split-receipt', compact('receipt', 'receiptItems', 'splitReceiptPerPage'))->setPaper('letter');
+
+        return $pdf->stream($receipt->reference_number . 'split-receipt.pdf');
+    }
+
     /**
      * Get the new reciept of specified cart.
      *

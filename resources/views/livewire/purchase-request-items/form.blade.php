@@ -1,5 +1,5 @@
-<div class="d-flex">
-    <div class="col-md-8">
+<div class="row">
+    <div class="col-md-6">
         <!--begin::Card-->
         <div class="card card-custom gutter-b example example-compact">
             <div class="card-header">
@@ -279,7 +279,8 @@
     </div>
 
     @if ($itemInsights)
-        <div class="card card-custom mb-8" style="height: 100%; width: 40rem">
+    <div class="col-md-6">
+        <div class="card card-custom mb-8">
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
@@ -287,81 +288,90 @@
                     </h3>
                 </div>
             </div>
-            <div class="card-body px-3 py-0">
+            <div class="card-body py-3">
+                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <tbody>
+                        <tr>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-bold" style="text-transform: none;">Selling Price:</span>
+                            </td>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-medium">
+                                    @money($itemInsights['sellingPrice'] ?? 0, 'PHP')
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-bold" style="text-transform: none;">Available stock:</span>
+                            </td>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-medium">
+                                    {{ $itemInsights['remainingStock'] }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-bold" style="text-transform: none;">Last sold date:</span>
+                            </td>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-medium" style="text-transform: none;">
+                                    {{ $itemInsights['lastSoldDate'] }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-md-12 table-responsive">
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <thead>
+                                    <th class="pb-0" style="border: none;">
+                                        <h6 style="text-transform: none;">Last x days</h6>
+                                    </th>
+                                </thead>
+                                <thead>
+                                    <th class="pt-0"></th>
+                                    <th class="pt-0">7 Days</th>
+                                    <th class="pt-0">14 Days</th>
+                                    <th class="pt-0">21 Days</th>
+                                    <th class="pt-0">28 Days</th>
+                                </thead>
                                 <tbody>
                                     <tr>
-                                        <td class="py-2 px-3">
-                                            <span class="font-bold"> Last 7 Days</span>
+                                        <td>
+                                            <span class="font-bold">Total sold</span>
+                                        </td>
+                                        <td>
+                                            <span>{{ round($itemInsights['last7DaysTotal'], 3) }}</span>
+                                        </td>
+                                        <td>
+                                            <span>{{ round($itemInsights['last14DaysTotal'], 3) }}</span>
+                                        </td>
+                                        <td>
+                                            <span>{{ round($itemInsights['last21DaysTotal'], 3) }}</span>
+                                        </td>
+                                        <td>
+                                            <span>{{ round($itemInsights['last28DaysTotal'], 3) }}</span>
                                         </td>
                                     </tr>
-
                                     <tr>
-                                        <td class="py-2 px-3">
-                                            Total: {{ round($itemInsights['last7DaysTotal'], 3) }}
+                                        <td>
+                                            <span class="font-bold">Average</span>
                                         </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            Daily Average: {{ round($itemInsights['last7DaysDailyAverage'], 3) }}
+                                        <td>
+                                            <span>{{ round($itemInsights['last7DaysDailyAverage'], 3) }}</span>
                                         </td>
-                                    </tr>
-                                    
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            <span class="font-bold"> Last 14 Days</span>
+                                        <td>
+                                            <span>{{ round($itemInsights['last14DaysDailyAverage'], 3) }}</span>
                                         </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            Total: {{ round($itemInsights['last14DaysTotal'], 3) }}
+                                        <td>
+                                            <span>{{ round($itemInsights['last21DaysDailyAverage'], 3) }}</span>
                                         </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            Daily Average: {{ round($itemInsights['last14DaysDailyAverage'], 3) }}
-                                        </td>
-                                    </tr>
-                                    
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            <span class="font-bold"> Last 21 Days</span>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            Total: {{ round($itemInsights['last21DaysTotal'], 3) }}
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            Daily Average: {{ round($itemInsights['last21DaysDailyAverage'], 3) }}
-                                        </td>
-                                    </tr>
-                                    
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            <span class="font-bold"> Last 28 Days</span>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            Total: {{ round($itemInsights['last28DaysTotal'], 3) }}
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="py-2 px-3">
-                                            Daily Average: {{ round($itemInsights['last28DaysDailyAverage'], 3) }}
+                                        <td>
+                                            <span>{{ round($itemInsights['last28DaysDailyAverage'], 3) }}</span>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -371,6 +381,7 @@
                 </div>
             </div>
         </div>
+    </div>
     @endif
 </div>
 
