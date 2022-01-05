@@ -176,7 +176,7 @@ trait FirestoreTrait
     public function deleteUserInFirestore(User $user)
     {
         $this->firestore->database()
-            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/reasons')
+            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/users')
             ->document($user->id)->delete();
     }
 }
