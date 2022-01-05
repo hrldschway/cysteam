@@ -18,7 +18,6 @@ class UserObserver
 
     public function updated(User $user)
     {
-        dump('updating');
         if (env('APP_ENABLED') == 1) {
             $this->updateUserInFirestore($user);
         }
