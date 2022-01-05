@@ -107,7 +107,7 @@
 
 <body>
     @foreach ($receiptItems->chunk(object_get($splitReceiptPerPage, 'content', 5)) as $receiptItemChunk)
-        <div class="text-right mt-20 mb-10">
+        <div class="text-right mt-20" style="margin-bottom: -10px;">
             <span class="d-block text-lg">
                 {{ Carbon\Carbon::parse($receipt->receipt_date)->format('F j, Y') }}
             </span>
@@ -185,7 +185,7 @@
             </tbody>
         </table>
         
-        <div class="@if (!$loop->last) page-break @endif">
+        <div class="@if (!$loop->last) page-break @endif" style="margin-top: 10px;">
             <table class="no-border mt-items">
                 <tbody>
                     @foreach ($receiptItemChunk as $receiptItem)
