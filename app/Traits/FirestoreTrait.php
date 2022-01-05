@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use Kreait\Firebase\Firestore;
 use App\Models\Item;
+use App\Models\User;
 
 trait FirestoreTrait
 {
@@ -157,5 +158,25 @@ trait FirestoreTrait
         $firestoreDatabase = $this->firestore->database();
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($appDiscount->id)->delete();
+    }
+
+    public function updateUserInFirestore(User $user) {
+        $userFirestore = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'roles' => $user->roles->map->only(['id', 'name'])->toJson(),
+        ];
+
+        $this->firestore->database()
+            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/users')
+            ->document($user->id)->set($userFirestore);
+    }
+    
+    public function deleteUserInFirestore(User $user)
+    {
+        $this->firestore->database()
+            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/users')
+            ->document($user->id)->delete();
     }
 }
