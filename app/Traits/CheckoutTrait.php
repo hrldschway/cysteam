@@ -63,7 +63,7 @@ trait CheckoutTrait
 
 		if ($newCart->payment_type == CartPaymentType::CASH) {
 			$newCart->cash = $cart['payment']['amount'];
-			$newCart->change = $cart['payment']['change'];
+			$newCart->change = $cart['payment']['change'] ?? 0;
 		}
 
 		if ($newCart->payment_type == CartPaymentType::CREDIT) {

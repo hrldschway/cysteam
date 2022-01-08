@@ -88,11 +88,11 @@ class Item extends Model
 
     public function getNameWithBrandAttribute()
     {
-		// Todo: make this per account setting
-		$brand = '';
-		if ($this->brand && isset($this->brand) && isset($this->brand->name)) {
-			$brand = ' (' . $this->brand->name . ')';
-		}
+        // Todo: make this per account setting
+        $brand = '';
+        if ($this->brand && isset($this->brand) && isset($this->brand->name)) {
+            $brand = ' (' . $this->brand->name . ')';
+        }
 
         return $this->name . $brand;
     }

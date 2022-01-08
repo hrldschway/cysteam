@@ -106,11 +106,7 @@
                                                     $purchaseOrder = App\Models\PurchaseOrder::find($payableTransaction->source_id);
                                                 @endphp
                                                 
-                                                @if ($purchaseOrder->terms == App\Enums\PaymentTerms::COD())
-                                                    (COD)
-                                                @else
-                                                    (CBS)
-                                                @endif
+                                                <span class="badge badge-warning">Delivery</span>
                                             @endif
                                         </a>
                                         @break

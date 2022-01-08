@@ -89,10 +89,11 @@ class Overview extends Component
                                     });
                             })
                             ->where('purchase_orders.state', PurchaseOrderState::IN_PROGRESS())
-                            ->where(function ($query) {
-                                $query->where('purchase_orders.terms', PaymentTerms::COD)
-                                    ->orWhere('purchase_orders.terms', PaymentTerms::CBS);
-                            })->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function ($query) {
+                            // ->where(function ($query) {
+                            //     $query->where('purchase_orders.terms', PaymentTerms::COD)
+                            //         ->orWhere('purchase_orders.terms', PaymentTerms::CBS);
+                            // })
+							->when(in_array(trim($this->dueDateType), $this->getDueDateTypes()), function ($query) {
                                 switch ($this->dueDateType) {
                                     case 'current_and_upcoming':
                                         $query->whereDate('due_date_at', '>=', Carbon::today());
