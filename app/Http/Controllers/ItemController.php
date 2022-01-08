@@ -47,7 +47,7 @@ class ItemController extends Controller
 
         $itemRentals = $items->where('item_type', ItemType::RENTAL)->count();
 
-        return $items->isEmpty() ? view('item.empty') : view('item.index', compact('itemGoods', 'itemServices', 'itemRentals')); 
+        return $items->isEmpty() ? view('item.empty') : view('item.index', compact('itemGoods', 'itemServices', 'itemRentals'));
     }
 
     /**
@@ -91,9 +91,9 @@ class ItemController extends Controller
             $item->save();
             DB::commit();
 
-            if($request->from) {
+            if ($request->from) {
                 $appendedRequest = '';
-                if($request->warehouseId) {
+                if ($request->warehouseId) {
                     $appendedRequest .=  '&warehouseId=' . $request->warehouseId;
                 }
                 if ($request->ingredientId) {
@@ -110,8 +110,8 @@ class ItemController extends Controller
             };
 
             return redirect()->route('items.index')->withStatus('Item was added!');
-        } catch(\Throwable $th) {
-					dd($th);
+        } catch (\Throwable $th) {
+            dd($th);
             DB::rollback();
             return redirect()->route('items.index')
                 ->withError('Something went wrong when creating the item!');
@@ -146,9 +146,9 @@ class ItemController extends Controller
 
         $modifiers->appends(['searchModifier' => $request->get('searchModifier')]);
 
-        $promoItems = $item->promoItems()->when($request->searchPromoItem, function($query) use($request) {
-                $query->where('name', 'LIKE', '%' . $request->searchPromoItem . '%');
-            })->orderBy('name')->paginate(15, ['*'], 'promo_items_page');
+        $promoItems = $item->promoItems()->when($request->searchPromoItem, function ($query) use ($request) {
+            $query->where('name', 'LIKE', '%' . $request->searchPromoItem . '%');
+        })->orderBy('name')->paginate(15, ['*'], 'promo_items_page');
 
         $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
 
@@ -222,7 +222,9 @@ class ItemController extends Controller
     {
         $labels = Label::all('id', 'name');
 
-        if ($labels->isEmpty()) return redirect()->route('labels.create')->withStatus('Create a label first!');
+        if ($labels->isEmpty()) {
+            return redirect()->route('labels.create')->withStatus('Create a label first!');
+        }
 
         return view('item.label', compact('item', 'labels'));
     }
@@ -265,7 +267,9 @@ class ItemController extends Controller
     {
         $manufacturers = Manufacturer::all('id', 'name');
 
-        if ($manufacturers->isEmpty()) return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
+        if ($manufacturers->isEmpty()) {
+            return redirect()->route('manufacturers.create')->withStatus('Create a manufacturer first!');
+        }
 
         return view('item.manufacturer', compact('item', 'manufacturers'));
     }
@@ -311,7 +315,7 @@ class ItemController extends Controller
     {
         $this->attach($request, $item, 'size', 'multiple');
 
-        return $request->submit == 'Add Another' 
+        return $request->submit == 'Add Another'
             ? redirect()->route('items.attachSizeForm', $item->id)->withStatus('The size was attached to the item.')
             : redirect()->route('items.show', compact('item'))->withStatus('The size was attached to the item.');
     }
@@ -341,7 +345,8 @@ class ItemController extends Controller
      *
      * @return void
      */
-    public function export() {
+    public function export()
+    {
         return new ItemsExport();
     }
 
@@ -350,7 +355,8 @@ class ItemController extends Controller
      *
      * @return void
      */
-    public function importForm() {
+    public function importForm()
+    {
         return view('item.import');
     }
 
@@ -360,7 +366,8 @@ class ItemController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
-    public function import(Request $request) {
+    public function import(Request $request)
+    {
         Validator::make(
             $request->all(),
             ['file' => ['bail', 'required', 'mimes:xlsx']],
@@ -397,19 +404,19 @@ class ItemController extends Controller
         switch ($related) {
             case class_basename(Brand::class):
                 $relatedModels = Brand::select('id', 'name as text')
-                    ->when(trim($request->search), function($query) use($request) {
+                    ->when(trim($request->search), function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
                     })->orderBy('name')->simplePaginate();
                 break;
             case class_basename(Category::class):
                 $relatedModels = Category::select('id', 'name as text')
-                    ->when(trim($request->search), function($query) use($request) {
+                    ->when(trim($request->search), function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
                     })->orderBy('name')->simplePaginate();
                 break;
             case class_basename(Section::class):
                 $relatedModels = Section::select('id', 'name as text')
-                    ->when(trim($request->search), function($query) use($request) {
+                    ->when(trim($request->search), function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
                     })->orderBy('name')->simplePaginate();
                 break;
@@ -419,18 +426,18 @@ class ItemController extends Controller
                 $attachedPromoItemIds = $item ? $item->promoItems->pluck('id') : [];
 
                 $relatedModels = Item::select('id', 'name as text')
-                    ->when(trim($request->search), function($query) use($request) {
+                    ->when(trim($request->search), function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
                     })->where('is_promo', false)
                     ->whereNotIn('id', $attachedPromoItemIds)
                     ->orderBy('name')->simplePaginate();
 
-                return response()->json(['results' => ItemResourceCollection::collection($relatedModels), 
+                return response()->json(['results' => ItemResourceCollection::collection($relatedModels),
                     'hasMorePages' => $relatedModels->hasMorePages()]);
                 break;
         }
 
-        return response()->json(['results' => CategoryResource::collection($relatedModels), 
+        return response()->json(['results' => CategoryResource::collection($relatedModels),
             'hasMorePages' => $relatedModels->hasMorePages()]);
     }
 
@@ -443,25 +450,30 @@ class ItemController extends Controller
 
     public function attachPromoItemStore(Request $request, Item $item)
     {
-        Validator::make($request->all(), [
+        Validator::make(
+            $request->all(),
+            [
             'promo_item_id' => ['required', 'exists:items,id'],
             'quantity' => ['required', 'numeric', 'gt:0'],
-            ], ['promo_item_id.required' => 'The promo item is required.']
+            ],
+            ['promo_item_id.required' => 'The promo item is required.']
         )->validate();
 
         $attachedPromoItem = $item->promoItems()->where('items.id', $request->promo_item_id)->first();
         
-        if($attachedPromoItem) {
+        if ($attachedPromoItem) {
             $item->promoItems()->updateExistingPivot(
-                $request->promo_item_id, ['quantity' => $request->quantity]
+                $request->promo_item_id,
+                ['quantity' => $request->quantity]
             );
         } else {
             $item->promoItems()->attach(
-                $request->promo_item_id, ['quantity' => $request->quantity]
+                $request->promo_item_id,
+                ['quantity' => $request->quantity]
             );
         }
 
-        if(!$item->is_available) {
+        if (!$item->is_available) {
             $item->is_available = true;
             $item->save();
         }
@@ -482,7 +494,9 @@ class ItemController extends Controller
     {
         $modifiers = Modifier::all('id', 'name');
 
-        if ($modifiers->isEmpty()) return redirect()->route('modifiers.create')->withStatus('Create a Modifier first!');
+        if ($modifiers->isEmpty()) {
+            return redirect()->route('modifiers.create')->withStatus('Create a Modifier first!');
+        }
 
         return view('item.attach.modifier', compact('item', 'modifiers'));
     }

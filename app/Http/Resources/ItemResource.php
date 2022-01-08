@@ -34,8 +34,8 @@ class ItemResource extends JsonResource
             'item_type' => $this->item_type ?? '',
             'description' => $this->description ?? '',
             'cartItems' => new CartItemCollection($cartItems),
-			'itemInsights' => (new CartItemInventoryService())->itemInsights($this->id),
-			'suppliers' => new SupplierItemCollection($this->supplierItems)
+            'itemInsights' => (new CartItemInventoryService())->itemInsights($this->id),
+            'suppliers' => new SupplierItemCollection($this->supplierItems)
         ];
     }
 }
