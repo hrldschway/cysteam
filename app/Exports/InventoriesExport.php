@@ -55,6 +55,8 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
         return [
             'ID',
             'Item',
+            'Box Code',
+            'Package Code',
             'Price',
             'Quantity',
         ];
@@ -68,6 +70,8 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
         return [
             $inventory->id,
             $inventory->item ? $inventory->item->name_with_brand : null,
+            $inventory->item ? $inventory->item->box_code : null,
+            $inventory->item ? $inventory->item->package_code : null,
             $latestItem->purchase_price ?? 0,
             $inventory->quantity ? $inventory->quantity : '0',
         ];
