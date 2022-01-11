@@ -16,6 +16,9 @@
             class="btn btn-primary font-weight-bolder float-right">
             <i class="icon-xl la la-plus"></i> Create Pricing Item
         </a>
+        <a href="{{ route('pricings.export', $pricing->id) }}" class="btn btn-primary font-weight-bolder float-right mr-2">
+            <i class="icon-xl la la-receipt"></i> Export
+        </a>
     </div>
 
     <div class="col-12">
@@ -37,7 +40,9 @@
                                     <thead>
                                         <tr>
                                             <th>Item</th>
+                                            <th>Original Price</th>
                                             <th>Discount</th>
+                                            <th>Discounted Price</th>
                                             <th class="text-right"></th>
                                         </tr>
                                     </thead>
@@ -73,11 +78,40 @@
                                                     <div class="d-flex align-items-center">
                                                         <div class="ml-3">
                                                             <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                @money($pricingItem->item->price_with_tax ?? 0, 'PHP')
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="ml-3">
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
                                                                 @if($pricingItem->is_percentage)
                                                                     {{ $pricingItem->discount }}%
                                                                 @else
                                                                     @money($pricingItem->discount ?? 0, 'PHP')
                                                                 @endif
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="ml-3">
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                @php
+                                                                    $discountedPrice = $pricingItem->item->price_with_tax;
+                                                                    if ($pricingItem->is_percentage) {
+                                                                        $discountedPrice = $discountedPrice - ($discountedPrice * ($pricingItem->discount / 100));
+                                                                        echo "". money($discountedPrice, 'PHP') . " <br>";
+                                                                    }else{
+                                                                        $discountedPrice = $discountedPrice - $pricingItem->discount;
+                                                                        echo "". money($discountedPrice, 'PHP') . " <br>";
+                                                                    }
+                                                                @endphp
                                                             </span>
                                                         </div>
                                                     </div>
