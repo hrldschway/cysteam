@@ -218,6 +218,15 @@
                                     <td class="text-center">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @money($item->price_with_tax ?? 0, 'PHP')
+
+                                            @if ($item->item_type == "Services" && $item->itemVariants->isNotEmpty())
+                                                @php
+                                                    $itemVariantCount = 1;
+                                                @endphp
+                                                
+                                                <i class="las la-plus text-primary fw-bold cursor-pointer" data-toggle="tooltip" 
+                                                    title="@foreach ($item->itemVariants as $itemVariant) {{ $itemVariant->variant->name }} (@money($itemVariant->price ?? 0, 'PHP')) @if ($item->itemVariants->count() > 1 && $itemVariantCount < $item->itemVariants->count()) @php $itemVariantCount += 1; @endphp | @endif @endforeach"></i>
+                                            @endif
                                         </span>
                                     </td>
 

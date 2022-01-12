@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\PricingExport;
 use App\Models\Pricing;
 use App\Http\Requests\PricingRequest;
 use Illuminate\Http\Request;
@@ -53,5 +54,10 @@ class PricingController extends Controller
         $pricing->delete();
 
         return redirect()->route('pricings.index')->withStatus('Pricing was deleted!');
+    }
+
+    public function export(Pricing $pricing)
+    {
+        return new PricingExport($pricing);
     }
 }

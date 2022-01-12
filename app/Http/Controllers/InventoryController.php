@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 
 class InventoryController extends Controller
 {
@@ -331,7 +332,7 @@ class InventoryController extends Controller
                 $potential_profit += $value - $cost;
             }
     
-            $margin = (($total_retail_value - $total_inventory_value) / $total_retail_value) * 100;
+            $margin =  (AttributeAccessor::divnum(($total_retail_value - $total_inventory_value), $total_retail_value)) * 100;
         }
 
         return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin')); 

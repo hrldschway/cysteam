@@ -109,7 +109,28 @@
                                                 <span class="text-muted"> Price</span>
                                             </td>
                                             <td>
-                                                @money($item->price ?? 0, 'PHP')
+                                                @if ($item->price != 0)
+                                                    @money($item->price ?? 0, 'PHP')
+                                                    @if ($item->itemVariants->isNotEmpty()) | @endif
+                                                @endif
+
+                                                @if ($item->item_type == "Services" && $item->itemVariants->isNotEmpty())
+                                                    @php
+                                                        $itemVariantCount = 1;
+                                                    @endphp
+
+                                                    @foreach ($item->itemVariants as $itemVariant)
+                                                        {{ $itemVariant->variant->name }}
+                                                        (@money($itemVariant->price ?? 0, 'PHP'))
+
+                                                        @if ($item->itemVariants->count() > 1 && $itemVariantCount < $item->itemVariants->count())
+                                                            @php
+                                                                $itemVariantCount += 1;
+                                                            @endphp
+                                                            |
+                                                        @endif
+                                                    @endforeach
+                                                @endif
                                             </td>
                                         </tr>
 
@@ -255,11 +276,11 @@
                 </div>
             @endif
 
-            <div class="col-sm-6 table-responsive">
+            <div class="col-sm-12 table-responsive">
                 @include('item.related.supplier')
             </div>
 
-            <div class="col-sm-6 table-responsive">
+            <div class="col-sm-12 table-responsive">
                 <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
             </div>
         @endif
