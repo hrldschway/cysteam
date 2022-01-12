@@ -21,6 +21,7 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
+                                    <th>Price</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -38,6 +39,9 @@
                                                     </span>
                                                 </div>
                                             </div>
+                                        </td>
+                                        <td class="text-center">
+                                            @money($supplierItem->price ?? 0, 'PHP')
                                         </td>
                                         <td>
                                             <div class="text-right">
