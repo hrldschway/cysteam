@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire;
 
+use App\Enums\ItemType;
 use App\Models\Item;
 use App\Models\Inventory;
 use Livewire\Component;
@@ -24,13 +25,9 @@ class InventoryValuation extends Component
 
     public function render()
     {
-        $allItems = Item::whereHas('inventories', function ($query) {
-            return $query->where('quantity', '>', 0);
-        })->get();
-
         $items = Item::whereHas('inventories', function ($query) {
             return $query->where('quantity', '>', 0);
-        })->get();
+        })->where('item_type', ItemType::GOODS)->get();
         
         $filtered = $items->filter(function($value) {
             if($this->marginStatus == 'positive') {
@@ -48,6 +45,6 @@ class InventoryValuation extends Component
 
         $inventories = Inventory::where('quantity', '>', 0)->get();
 
-        return view('livewire.inventory-valuation', compact('items', 'inventories', 'allItems'));
+        return view('livewire.inventory-valuation', compact('items', 'inventories'));
     }
 }
