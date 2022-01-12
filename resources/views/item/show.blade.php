@@ -109,7 +109,28 @@
                                                 <span class="text-muted"> Price</span>
                                             </td>
                                             <td>
-                                                @money($item->price ?? 0, 'PHP')
+                                                @if ($item->price != 0)
+                                                    @money($item->price ?? 0, 'PHP')
+                                                    @if ($item->itemVariants->isNotEmpty()) | @endif
+                                                @endif
+
+                                                @if ($item->item_type == "Services" && $item->itemVariants->isNotEmpty())
+                                                    @php
+                                                        $itemVariantCount = 1;
+                                                    @endphp
+
+                                                    @foreach ($item->itemVariants as $itemVariant)
+                                                        {{ $itemVariant->variant->name }}
+                                                        (@money($itemVariant->price ?? 0, 'PHP'))
+
+                                                        @if ($item->itemVariants->count() > 1 && $itemVariantCount < $item->itemVariants->count())
+                                                            @php
+                                                                $itemVariantCount += 1;
+                                                            @endphp
+                                                            |
+                                                        @endif
+                                                    @endforeach
+                                                @endif
                                             </td>
                                         </tr>
 
