@@ -25,10 +25,6 @@ class InventoryValuation extends Component
 
     public function render()
     {
-        // $allItems = Item::whereHas('inventories', function ($query) {
-        //     return $query->where('quantity', '>', 0);
-        // })->get();
-
         $items = Item::whereHas('inventories', function ($query) {
             return $query->where('quantity', '>', 0);
         })->where('item_type', ItemType::GOODS)->get();
