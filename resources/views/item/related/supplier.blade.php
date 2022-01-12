@@ -21,7 +21,9 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    <th>Price</th>
+                                    <th class="text-center">Price</th>
+                                    <th class="text-center">Discount</th>
+                                    <th class="text-center">Discounted Price</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -42,6 +44,20 @@
                                         </td>
                                         <td class="text-center">
                                             @money($supplierItem->price ?? 0, 'PHP')
+                                        </td>
+                                        <td class="text-center">
+                                            @foreach ( $supplierItem->supplierItemDiscounts as $supplierItemDiscount)
+                                                <span>
+                                                    {{ $supplierItemDiscount->discount }}
+                                                    @if ($supplierItemDiscount->is_percentage == 1)
+                                                        %
+                                                    @endif      
+                                                </span> <br>
+                                            @endforeach
+                                        </td>
+    
+                                        <td class="text-center">
+                                            @money($supplierItem->discounted_price ?? 0, 'PHP')
                                         </td>
                                         <td>
                                             <div class="text-right">
