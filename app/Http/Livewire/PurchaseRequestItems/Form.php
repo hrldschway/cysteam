@@ -46,6 +46,8 @@ class Form extends Component
 
     public $itemInsights = [];
 
+    public $itemSizes = [];
+
     public function rules()
     {
         return [
@@ -107,6 +109,7 @@ class Form extends Component
     {
         $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
         $this->itemInsights = (new CartItemInventoryService())->itemInsights($value);
+        $this->itemSizes = $supplierItem->item->sizes;
         $this->selectedSupplier = $supplierItem->supplier_id;
         $this->supplierItemPrice = $supplierItem->price;
         $this->isDiscountRate = $supplierItem->is_discount_rate;
