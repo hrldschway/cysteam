@@ -255,11 +255,11 @@
                 </div>
             @endif
 
-            <div class="col-sm-6 table-responsive">
+            <div class="col-sm-12 table-responsive">
                 @include('item.related.supplier')
             </div>
 
-            <div class="col-sm-6 table-responsive">
+            <div class="col-sm-12 table-responsive">
                 <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
             </div>
         @endif

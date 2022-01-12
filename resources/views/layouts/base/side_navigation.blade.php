@@ -4,7 +4,7 @@
     <div class="brand flex justify-content-start " id="kt_brand">
         <!--begin::Logo-->
         <a href="{{ route('dashboard') }}" class="brand-logo">
-            <img src="{{ asset('/images/logo/SD/cysteam_left.png') }}" class="w-172px h-45px">
+            <img src="{{ asset('/images/logo/SD/CYSTEAM-Logo-200-55.png') }}" style="height: 35px">
         </a>
         <!--end::Logo-->
     </div>

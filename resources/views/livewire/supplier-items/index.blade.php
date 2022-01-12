@@ -36,8 +36,9 @@
                             <thead>
                                 <tr>
                                     <th class="text-left">Name</th>
-                                    <th class="text-left">Price</th>
+                                    <th class="text-center">Original Price</th>
                                     <th class="text-center">Discount</th>
+                                    <th class="text-center">Discounted Price</th>
                                     <th class="text-left">Remarks</th>
                                     <th></th>
                                 </tr>
@@ -62,8 +63,8 @@
                                         </div>
                                     </td>
 
-                                    <td class="text-left">
-                                        {{ $supplierItem->price }}
+                                    <td class="text-center">
+                                        @money($supplierItem->price ?? 0, 'PHP')
                                     </td>
 
                                     <td class="text-center">
@@ -75,6 +76,10 @@
                                                 @endif      
                                             </span> <br>
                                         @endforeach
+                                    </td>
+
+                                    <td class="text-center">
+                                        @money($supplierItem->discounted_price ?? 0, 'PHP')
                                     </td>
 
                                     <td class="text-left">
