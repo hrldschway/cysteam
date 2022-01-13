@@ -1750,10 +1750,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('modifierItems.')->group(function () {
         Route::get('modifiers/{modifier}/modifier-items/create', [ModifierItemController::class, 'create'])->middleware('can:create,' . ModifierItem::class)->name('create');
         Route::get('modifiers/{modifier}/modifier-items/edit/{modifierItem}', [ModifierItemController::class, 'edit'])->middleware('can:update,modifierItem')->name('edit');
-        Route::get('modifiers/{modifier}/modifier-items/add-by-category', [ModifierItemController::class, 'createByCategory'])->middleware('can:create,' . ModifierItem::class)->name('createByCategory');
 
         Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store'])->middleware('can:create,' . ModifierItem::class)->name('store');
-        Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'createByCategoryStore'])->middleware('can:create,' . ModifierItem::class)->name('createByCategoryStore');
         
         Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->middleware('can:update,modifierItem')->name('update');
 
