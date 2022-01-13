@@ -5,9 +5,14 @@
                 Modifier Items
             </h3>
         </div>
+
         <div class="card-toolbar">
             <a href="{{ route('modifierItems.create', $modifier->id) }}" class="ml-3 btn btn-primary">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Add Modifier Item
+            </a>
+
+            <a href="{{ route('modifierItems.createByCategory', $modifier->id) }}" class="ml-3 btn btn-primary">
+                <i class="icon-xl la la-plus" text-success mr-5></i>Add Modifier Item by Category
             </a>
         </div>
     </div>
