@@ -21,7 +21,9 @@ class Inventory extends Model
         'purchase_date',
         'state',
         'source_type',
-        'source_id'
+        'source_id',
+        'expiration_at',
+        'lot_number',
     ];
 
     protected $dates = [
