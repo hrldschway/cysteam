@@ -15,7 +15,7 @@
     </a>
 
     <a href="{{ route('modifiers.attachItemByCategory') }}" class="btn btn-primary float-right mr-3">
-      <i class="icon-xl la la-plus" text-success mr-5></i> Attach Items by Category
+      <i class="icon-xl la la-plus" text-success mr-5></i> Attach Modifier by Category
     </a>
   </div>
 
