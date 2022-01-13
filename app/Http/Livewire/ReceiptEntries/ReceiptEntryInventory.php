@@ -30,7 +30,7 @@ class ReceiptEntryInventory extends ModalComponent
     public $warehouse_id;
     public $purchase_date;
     public $lot_number;
-    public $lot_expiration_date;
+    public $expiration_at;
 
     protected function rules()
     {
@@ -44,7 +44,7 @@ class ReceiptEntryInventory extends ModalComponent
             'warehouse_id' => ['nullable', 'exists:warehouses,id'],
             'purchase_date' => ['required'],
             'lot_number' => ['nullable'],
-            'lot_expiration_date' => ['nullable'],
+            'expiration_at' => ['nullable'],
         ];
     }
 
@@ -72,8 +72,8 @@ class ReceiptEntryInventory extends ModalComponent
     {
         $purchase_date = $this->purchase_date
             ? Carbon::createFromFormat('y/m/d', $this->purchase_date)->format('Y-m-d') : null;
-        $lot_expiration_date = $this->lot_expiration_date 
-            ? Carbon::createFromFormat('y/m/d', $this->lot_expiration_date)->format('Y-m-d') : null;
+        $expiration_at = $this->expiration_at 
+            ? Carbon::createFromFormat('y/m/d', $this->expiration_at)->format('Y-m-d') : null;
 
         $receiptEntry = $this->getReceiptEntry();
         $receiptEntryInventory = new ModelsReceiptEntryInventory();
@@ -87,7 +87,7 @@ class ReceiptEntryInventory extends ModalComponent
         $receiptEntryInventory->warehouse_id = $this->warehouse_id;
         $receiptEntryInventory->purchase_date = $purchase_date;
         $receiptEntryInventory->lot_number = $this->lot_number;
-        $receiptEntryInventory->lot_expiration_date = $lot_expiration_date;
+        $receiptEntryInventory->expiration_at = $expiration_at;
         return $receiptEntryInventory;
     }
 
@@ -126,7 +126,7 @@ class ReceiptEntryInventory extends ModalComponent
 
             $this->reset([
                 'quantity', 'free_quantity','warehouse_id',
-                'purchase_date', 'lot_number','lot_expiration_date',
+                'purchase_date', 'lot_number','expiration_at',
             ]);
             $this->dispatchBrowserEvent('reset-warehouse-select');
         });
@@ -156,14 +156,14 @@ class ReceiptEntryInventory extends ModalComponent
                 $inventory->source_id = $receiptEntryInventory->purchaseOrderItem->id;
                 $inventory->save();
         
-                if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date) {
-                    $lot = new Lot();
-                    $lot->lot_number = $receiptEntryInventory->lot_number;
-                    $lot->expiration_date = $receiptEntryInventory->lot_expiration_date;
-                    $lot->save();
+                // if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date) {
+                //     $lot = new Lot();
+                //     $lot->lot_number = $receiptEntryInventory->lot_number;
+                //     $lot->expiration_date = $receiptEntryInventory->lot_expiration_date;
+                //     $lot->save();
         
-                    $lot->inventories()->attach($inventory);
-                }
+                //     $lot->inventories()->attach($inventory);
+                // }
         
                 $this->generateHistory($inventory);
             }
