@@ -76,6 +76,10 @@ class ModifierController extends Controller
                 $query->where('id', $modifier->id);
             })->get();
 
+        if ($items->isEmpty()) {
+            return redirect()->route('modifiers.index')->withStatus('Items were already attached!');
+        }
+
         foreach ($items as $item) {
             $item->modifiers()->attach($modifier);
         }
