@@ -122,6 +122,7 @@ use App\Http\Controllers\SupplierReportController;
 use App\Http\Controllers\TableController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VariantController;
+use App\Http\Controllers\WalletController;
 use App\Models\Announcement;
 use App\Models\AppDiscount;
 use App\Models\BatchDelivery;
@@ -1817,6 +1818,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('reasons/{reason}', [ReasonController::class, 'update'])->middleware('can:update,reason')->name('update');
 
         Route::delete('reasons/{reason}', [ReasonController::class, 'destroy'])->middleware('can:delete,reason')->name('destroy');
+    });
+
+    Route::name('wallets.')->group(function () {
+        Route::get('wallets', [WalletController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
+        Route::get('wallets/transactions/{wallet}', [WalletController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
     });
 
     /**
