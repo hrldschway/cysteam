@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\ItemType;
 use App\Http\Requests\ModifierItemRequest;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Modifier;
 use App\Models\ModifierItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ModifierItemController extends Controller
 {
@@ -75,5 +77,59 @@ class ModifierItemController extends Controller
         $modifierItem->delete();
 
         return redirect()->route('modifiers.show', $modifier->id)->withStatus('Modifier item was deleted!');
+    }
+
+    /**
+     * Show the form for adding modifier items by category.
+     *
+     * @param Modifier $modifier
+     * @return void
+     */
+    public function createByCategory(Modifier $modifier)
+    {
+        $categories = Category::whereHas('items', function ($query) use ($modifier) {
+            $query->whereDoesntHave('modifierItems', function ($query) use ($modifier) {
+                $query->where('modifier_id', $modifier->id);
+            })->where('item_type', ItemType::GOODS());
+        })->get();
+
+        return view('modifier_item.create_by_category', compact('modifier', 'categories'));
+    }
+
+    /**
+     * Store items as modifier items based on the chosen category.
+     *
+     * @param Request $request
+     * @param Modifier $modifier
+     * @return void
+     */
+    public function createByCategoryStore(Request $request, Modifier $modifier)
+    {
+        $validatedData = Validator::make($request->all(), [
+            'modifier_id' => ['required', 'exists:modifiers,id'],
+            'category_id' => ['bail', 'exists:categories,id'],
+            'quantity' => ['bail', 'required', 'numeric'],
+            'price' => ['bail', 'required', 'numeric', 'min:0.1'],
+        ])->validate();
+
+        $selectedModifier = Modifier::find($validatedData['modifier_id']);
+        $category = Category::find($validatedData['category_id']);
+
+        $items = Item::whereDoesntHave('modifierItems', function ($query) use ($selectedModifier) {
+                $query->where('modifier_id', $selectedModifier->id);
+            })->where('item_type', ItemType::GOODS())
+            ->where('category_id', $category->id)
+            ->get();
+
+        foreach ($items as $item) {
+            $modifierItem = new ModifierItem();
+            $modifierItem->modifier_id = $selectedModifier->id;
+            $modifierItem->item_id = $item->id;
+            $modifierItem->quantity = $validatedData['quantity'];
+            $modifierItem->price = $validatedData['price'];
+            $modifierItem->save();
+        }
+
+        return redirect()->route('modifiers.show', $modifier->id)->withStatus('Modifier items were added!');
     }
 }
