@@ -45,6 +45,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('truckings.')->group(function () {
         Route::get('truckings', [TruckingController::class, 'index'])->name('index');
+        Route::post('truckings/validate', [TruckingController::class, 'validateTrucking'])->name('validateTrucking');
     });
 
     /**
