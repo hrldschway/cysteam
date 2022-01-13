@@ -19,6 +19,7 @@ use App\Models\Manufacturer;
 use App\Models\Modifier;
 use App\Models\Section;
 use App\Models\Size;
+use App\Models\Supplier;
 use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
 use App\Traits\AttachTrait;
@@ -59,20 +60,17 @@ class ItemController extends Controller
     public function create()
     {
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
-
-        $costingMethods = CostingMethod::getValues();
+        $suppliers = Supplier::where('is_principal', true)->get();
 
         $categories = Category::all('id', 'name');
-
         $sections = Section::all('id', 'name');
-
         $brands = Brand::all('id', 'name');
 
+        $costingMethods = CostingMethod::getValues();
         $unitOfMeasurements = UnitOfMeasurement::getValues();
-
         $itemTypes = ItemType::getValues();
         
-        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes'));
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes', 'suppliers'));
     }
 
     /**
@@ -83,6 +81,8 @@ class ItemController extends Controller
      */
     public function store(ItemRequest $request)
     {
+        dd($request->all());
+        
         try {
             DB::beginTransaction();
             $item = new Item($request->validated());
