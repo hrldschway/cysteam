@@ -1716,8 +1716,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('modifiers.')->group(function() {
         Route::get('modifiers', [ModifierController::class, 'index'])->middleware('can:viewAny,' . Modifier::class)->name('index');
         Route::get('modifiers/create', [ModifierController::class, 'create'])->middleware('can:create,' . Modifier::class)->name('create');
+        Route::get('modifiers/attach/items-by-category', [ModifierController::class, 'attachItemByCategory'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategory');
         Route::get('modifiers/{modifier}/edit', [ModifierController::class, 'edit'])->middleware('can:update,modifier')->name('edit');
         Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->middleware('can:view,modifier')->name('show');
+        
+        Route::post('modifiers/attach', [ModifierController::class, 'attachItemByCategoryStore'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategoryStore');
 
         Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->middleware('can:delete,modifier')->name('destroy');
     });
