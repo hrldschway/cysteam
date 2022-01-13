@@ -36,6 +36,9 @@ class Transactions extends Component
             ->when($this->selectedWalletTransaction == 'isPayment', function($query){
                 $query->where('source_type', '=', 'App\Models\Payment');
             })
+            ->when($this->selectedWalletTransaction == 'isCart', function($query){
+                $query->where('source_type', '=', 'App\Models\Cart');
+            })
             ->orderByDesc('id')->paginate();
 
         return view('livewire.wallet.transactions', compact('walletTransactions', 'wallet'));

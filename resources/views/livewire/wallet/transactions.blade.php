@@ -52,6 +52,7 @@
                             <option value="isBadOrder">Bad Order</option>
                             <option value="isClaim">Claim</option>
                             <option value="isPayment">Payment</option>
+                            <option value="isCart">Cart</option>
                         </select>
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Wallet Transaction
@@ -95,6 +96,11 @@
                                             @case(App\Models\Payment::class)
                                                 <a href="{{ route('payments.receipt', [$walletTransaction->wallet->partner_id, $walletTransaction->source_id]) }}">
                                                     <span> Payment </span>
+                                                </a>
+                                                @break
+                                            @case(App\Models\Cart::class)
+                                                <a href="{{ route('reports.receiptDetail', [$walletTransaction->wallet->partner_id, $walletTransaction->source_id]) }}">
+                                                    <span> Cart </span>
                                                 </a>
                                                 @break
                                         @endswitch
