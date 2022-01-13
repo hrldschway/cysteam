@@ -2,23 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Wallet;
 use Illuminate\Http\Request;
 
 class WalletController extends Controller
 {
     public function index(Request $request)
     {
-        // $totalCustomers = Customer::whereHas('collections')->count();
-
-        // $collections = Collection::all();
-
         return view('wallet.index');
     }
 
-    // public function transactions(Customer $customer, Request $request)
-    // {
-    //     $collection = $customer->collection;
-
-    //     return view('collection.transactions', compact('collection'));
-    // }
+    public function transactions(Wallet $wallet)
+    {
+        return view('wallet.transactions', compact('wallet'));
+    }
 }
