@@ -83,20 +83,20 @@ class InventoryController extends Controller
         
         $this->generateGeneralInventory($inventory);
 
-        if ($request->lot_number && $request->lot_expiration_date) {
+        // if ($request->lot_number && $request->lot_expiration_date) {
 
-            $lot = Lot::where('lot_number', $request->lot_number)->first();
+        //     $lot = Lot::where('lot_number', $request->lot_number)->first();
 
-            if (!$lot) {
-                $lot = new Lot();
-                $lot->lot_number = $request->lot_number;
-                $lot->expiration_date = $request->lot_expiration_date;
+        //     if (!$lot) {
+        //         $lot = new Lot();
+        //         $lot->lot_number = $request->lot_number;
+        //         $lot->expiration_date = $request->lot_expiration_date;
 
-                $lot->save();
-            }
+        //         $lot->save();
+        //     }
 
-            $lot->inventories()->attach($inventory);
-        }
+        //     $lot->inventories()->attach($inventory);
+        // }
 
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
@@ -250,50 +250,6 @@ class InventoryController extends Controller
         $this->detach($inventory, $shelve);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was detached to the inventory!');
-    }
-
-    /**
-     * Show the form for attaching the lot to inventory.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function attachLotForm(Request $request, Inventory $inventory)
-    {
-        $request->session()->keep(['active']);
-
-        $lots = Lot::all('id', 'lot_number as name');
-
-        return view('inventory.lot', compact('inventory', 'lots'));
-    }
-
-    /**
-     * Store the attached lot to the database.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function attachLotStore(Request $request, Inventory $inventory)
-    {
-        $this->attach($request, $inventory, 'Lot', 'single');
-
-        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachLotForm'), compact('inventory'))->withStatus('Lot was attached to the inventory!');
-    }
-
-    /**
-     * Detach the lot to the inventory.
-     *
-     * @param  \App\Models\Inventory $inventory
-     * @param  \App\Models\Lot $lot
-     * @return \Illuminate\Http\Response
-     */
-    public function detachLot(Inventory $inventory, Lot $lot)
-    {
-        $this->detach($inventory, $lot);
-
-        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
 
     /**
