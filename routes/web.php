@@ -1822,7 +1822,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('wallets.')->group(function () {
         Route::get('wallets', [WalletController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
-        Route::get('wallets/customers/{customer}/transactions', [WalletController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
+        Route::get('wallets/transactions/{wallet}', [WalletController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
     });
 
     /**
