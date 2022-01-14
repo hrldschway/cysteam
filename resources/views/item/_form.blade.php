@@ -324,13 +324,12 @@
                 </div>
                 <input id="supplier_price" type="text" class="form-control @error('supplier_price') is-invalid @enderror" 
                     name="supplier_price" placeholder="Supplier Price.">
+                    @error('supplier_price')
+                        <span class="invalid-feedback mr-2" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                    @enderror
             </div>
-
-            @error('supplier_price')
-                <span class="invalid-feedback mr-2" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
         </div>
     </div>
     {{-- Price --}}
