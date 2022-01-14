@@ -301,8 +301,8 @@
                                                         <td class="text-center">
                                                             <div class="ml-3">
                                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    @if ($inventory->lot_expiration_date)
-                                                                        {{ date('F j, Y', strtotime($inventory->lot_expiration_date)) }}
+                                                                    @if ($inventory->expiration_at)
+                                                                        {{ date('F j, Y', strtotime($inventory->expiration_at)) }}
                                                                     @else
                                                                         N/A
                                                                     @endif
@@ -377,8 +377,8 @@
                                                         <td class="text-right">
                                                             <div class="ml-3">
                                                                 <span class="line-height-sm d-block pb-2">
-                                                                    @if ($freeInventory->lot_expiration_date)
-                                                                        {{ date('F j, Y', strtotime($freeInventory->lot_expiration_date)) }}
+                                                                    @if ($freeInventory->expiration_at)
+                                                                        {{ date('F j, Y', strtotime($freeInventory->expiration_at)) }}
                                                                     @else
                                                                         N/A
                                                                     @endif
@@ -434,8 +434,8 @@
             @this.set('purchase_date', e.target.value);
         });
 
-        $('#lot_expiration_date').on('change', function(e) {
-            @this.set('lot_expiration_date', e.target.value);
+        $('#expiration_at').on('change', function(e) {
+            @this.set('expiration_at', e.target.value);
         });
 
         window.addEventListener('reset-warehouse-select', event => {
