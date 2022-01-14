@@ -87,9 +87,7 @@
                                                                     $inventory = $inventory->find($inventory->pivot->inventory_id)
                                                                 @endphp
                                                                 
-                                                                @foreach ($inventory->lots as $lot)
-                                                                    Lot No.: {{  $lot->lot_number }} | Expiry Date: {{ $lot->expiration_date }}
-                                                                @endforeach
+                                                                Lot No.: {{  $inventory->lot_number }} | Expiry Date: {{ $inventory->expiration_at }}
                                                         @endif
                                                     @endforeach
                                                 </div>
