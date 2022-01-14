@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use Illuminate\Support\Carbon;
 
 class InventoryController extends Controller
 {
@@ -78,25 +79,11 @@ class InventoryController extends Controller
     public function store(InventoryRequest $request)
     {
         $inventory = new Inventory($request->validated());
+        $inventory->expiration_at = Carbon::createFromFormat('m/d/Y', $request->expiration_at);
 
         $inventory->user()->associate($request->user())->save();
         
         $this->generateGeneralInventory($inventory);
-
-        // if ($request->lot_number && $request->lot_expiration_date) {
-
-        //     $lot = Lot::where('lot_number', $request->lot_number)->first();
-
-        //     if (!$lot) {
-        //         $lot = new Lot();
-        //         $lot->lot_number = $request->lot_number;
-        //         $lot->expiration_date = $request->lot_expiration_date;
-
-        //         $lot->save();
-        //     }
-
-        //     $lot->inventories()->attach($inventory);
-        // }
 
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
