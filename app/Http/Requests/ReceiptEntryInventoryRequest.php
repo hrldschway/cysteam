@@ -33,7 +33,7 @@ class ReceiptEntryInventoryRequest extends FormRequest
             'warehouse_id' => ['bail', 'nullable', 'exists:warehouses,id'],
             'purchase_date' => ['required', 'date'],
             'lot_number' => ['bail', 'nullable'],
-            'lot_expiration_date' => ['bail', 'nullable', 'date'],
+            'expiration_at' => ['bail', 'nullable', 'date'],
         ];
     }
 }

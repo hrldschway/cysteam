@@ -8,7 +8,6 @@ use App\Enums\InventoryState;
 use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\Item;
-use App\Models\Lot;
 use App\Models\Section;
 use App\Models\Warehouse;
 use App\Traits\GeneralInventorable;
@@ -28,7 +27,7 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
 
     private $date_format = 'Y-m-d';
 
-    private $date_columns = ['lot_expiration_date'];
+    private $date_columns = ['expiration_at'];
 
     public function bindValue(Cell $cell, $value)
     {
@@ -78,22 +77,15 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
         return $row['warehouse'] ? Warehouse::firstOrCreate(['name' => $row['warehouse']]) : null;
     }
 
-    private function getLot(array $row)
-    {
-        return ($row['lot_number'] && $row['lot_expiration_date']) && is_int($row['lot_expiration_date'])
-            ? Lot::firstOrCreate([
-                'lot_number' => $row['lot_number'],
-                'expiration_date' => Date::excelToDateTimeObject($row['lot_expiration_date']),
-            ]) : null;
-    }
-
-    private function getInventory(Item $item, $lot, $warehouse, array $row)
+    private function getInventory(Item $item, $warehouse, array $row)
     {
         $attributes = [
             'item_id' => $item->id,
             'purchase_price' => $row['cost'] ?? 0,
             'quantity' => $row['quantity'] ?? 0,
             'state' => InventoryState::PUBLISHED,
+            'lot_number' => $row['lot_number'] ?? null,
+            'expiration_at' => $row['expiration_at'] ?? null,
         ];
 
         $inventory = Inventory::firstOrNew($attributes);
@@ -103,9 +95,6 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
         $inventory->save();
 
         $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT);
-
-        $lot && $inventory->lots()->where('lots.id', $lot->id)->doesntExist() 
-            ? $inventory->lots()->attach($lot->id) : null;
 
         $this->currentIteration = $inventory->id;
 
@@ -117,9 +106,8 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
         $category = $this->getCategory($row);
         $section = $this->getSection($row);
         $item = $this->getItem($category, $section, $row);
-        $lot = $this->getLot($row);
         $warehouse = $this->getWarehouse($row);
-        $inventory = $this->getInventory($item, $lot, $warehouse, $row);
+        $inventory = $this->getInventory($item, $warehouse, $row);
         return $inventory;
     }
 
@@ -139,14 +127,14 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
             "*.quantity" => ['nullable'],
             "*.costing_method" => ['nullable', new EnumValue(CostingMethod::class)],
             "*.lot_number" => ['nullable'],
-            "*.lot_expiration_date" => ['nullable', 'integer'],
+            "*.expiration_at" => ['nullable', 'integer'],
         ];
     }
 
     public function customValidationMessages()
     {
         return [
-            "lot_expiration_date.integer" => 'The lot expiration date is invalid.',
+            "expiration_at.integer" => 'The expiration date is invalid.',
         ];
     }
 }

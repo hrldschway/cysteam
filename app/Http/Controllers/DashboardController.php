@@ -99,9 +99,6 @@ class DashboardController extends Controller
 
         $expenses = $expenses->sum('amount');
         $refunds = $refunds->sum('amount');
-        $lots = Lot::where('expiration_date', '>=', Carbon::now())
-            ->whereHas('inventories')->orderBy('expiration_date')
-            ->take(5)->get();
 
         $grossAmount = $carts->sum('gross_amount');
         $totalSales = $carts->sum('total_sales');
@@ -176,7 +173,6 @@ class DashboardController extends Controller
             'vatAmount',
             'cash',
             'credit',
-            'lots',
             'newCustomers',
             'purchaseRequests',
             'purchaseOrders',

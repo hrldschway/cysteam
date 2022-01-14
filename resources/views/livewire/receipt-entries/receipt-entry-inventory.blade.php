@@ -177,16 +177,16 @@
                             </div>
                             {{-- Lot number --}}
 
-                            {{-- Lot expiration date --}}
+                            {{-- expiration date --}}
                             <div class="form-group row">
                                 <label class="col-md-4 col-form-label text-md-right">
-                                    Lot Expiration Date:
+                                    Expiration Date:
                                 </label>
 
                                 <div class="col-md-6">
                                     <div class="input-group date">
-                                        <input id="lot_expiration_date" wire:model="lot_expiration_date" type="text"
-                                            class="form-control datepicker" name="lot_expiration_date" readonly
+                                        <input id="expiration_at" wire:model="expiration_at" type="text"
+                                            class="form-control datepicker" name="expiration_at" readonly
                                             placeholder="Select date" />
                                         <div class="input-group-append">
                                             <span class="input-group-text">
@@ -194,7 +194,7 @@
                                             </span>
                                         </div>
 
-                                        @error('lot_expiration_date')
+                                        @error('expiration_at')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
                                             </span>
@@ -202,7 +202,7 @@
                                     </div>
                                 </div>
                             </div>
-                            {{-- Lot expiration date --}}
+                            {{-- expiration date --}}
 
                             <div class="form-group row mb-0">
                                 <div class="col-md-6 offset-md-4 d-flex justify-content-end">
@@ -301,8 +301,8 @@
                                                         <td class="text-center">
                                                             <div class="ml-3">
                                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    @if ($inventory->lot_expiration_date)
-                                                                        {{ date('F j, Y', strtotime($inventory->lot_expiration_date)) }}
+                                                                    @if ($inventory->expiration_at)
+                                                                        {{ date('F j, Y', strtotime($inventory->expiration_at)) }}
                                                                     @else
                                                                         N/A
                                                                     @endif
@@ -377,8 +377,8 @@
                                                         <td class="text-right">
                                                             <div class="ml-3">
                                                                 <span class="line-height-sm d-block pb-2">
-                                                                    @if ($freeInventory->lot_expiration_date)
-                                                                        {{ date('F j, Y', strtotime($freeInventory->lot_expiration_date)) }}
+                                                                    @if ($freeInventory->expiration_at)
+                                                                        {{ date('F j, Y', strtotime($freeInventory->expiration_at)) }}
                                                                     @else
                                                                         N/A
                                                                     @endif
@@ -434,8 +434,8 @@
             @this.set('purchase_date', e.target.value);
         });
 
-        $('#lot_expiration_date').on('change', function(e) {
-            @this.set('lot_expiration_date', e.target.value);
+        $('#expiration_at').on('change', function(e) {
+            @this.set('expiration_at', e.target.value);
         });
 
         window.addEventListener('reset-warehouse-select', event => {

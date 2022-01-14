@@ -35,6 +35,8 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
             'item_id' => $this->getItem($row['item'])->id,
             'purchase_price' => $row['purchase_price'],
             'quantity' => $row['quantity'],
+            'lot_number' => $row['lot_number'],
+            'expiration_at' => $row['expiration_at']
         ];
         
         array_key_exists('id', $row) 
@@ -55,25 +57,10 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
         return $warehouseName ? Warehouse::firstOrCreate(['name' => $warehouseName]) : null;
     }
 
-    public function attachLot(Inventory $inventory, $row)
-    {
-        if($row['lot_number'] && $row['lot_expiration_date']) {
-            $lot = Lot::firstOrCreate([
-                'lot_number' => $row['lot_number'],
-                'expiration_date' => Date::excelToDateTimeObject($row['lot_expiration_date']),
-            ]);
-
-            if($inventory->lots()->where('lots.id', $lot->id)->doesntExist()) {
-                $inventory->lots()->attach($lot);
-            }
-        }
-    }
-
     public function model(array $row)
     {
         $inventory = $this->getInventory($row);
         $inventory->save();
-        $this->attachLot($inventory, $row);
         $this->generateGeneralInventory($inventory);
 
         return $inventory;
@@ -95,14 +82,14 @@ class InventoriesImport implements  ToModel, WithHeadingRow, WithValidation
             '*.quantity'        => ['nullable', 'numeric'],
             '*.purchase_date'   => ['nullable'],
             '*.lot_number'      => ['nullable'],
-            '*.lot_expirate_date' => ['nullable', 'integer'],
+            '*.expiration_at' => ['nullable', 'integer'],
         ];
     }
     
     public function customValidationMessages()
     {
         return [
-            "lot_expiration_date.integer" => 'Invalid lot expiration date.',
+            "expiration_at.integer" => 'Invalid expiration date.',
         ];
     }
 }

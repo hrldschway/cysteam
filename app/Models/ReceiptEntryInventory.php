@@ -21,7 +21,7 @@ class ReceiptEntryInventory extends Model
         'state',
         'is_free',
         'lot_number',
-        'lot_expiration_date'
+        'expiration_at'
     ];
 
     public function getQuantityAttribute($value)
