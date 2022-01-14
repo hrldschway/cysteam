@@ -155,16 +155,7 @@ class ReceiptEntryInventory extends ModalComponent
                 $inventory->source_type = get_class($receiptEntryInventory->purchaseOrderItem);
                 $inventory->source_id = $receiptEntryInventory->purchaseOrderItem->id;
                 $inventory->save();
-        
-                // if ($receiptEntryInventory->lot_number && $receiptEntryInventory->lot_expiration_date) {
-                //     $lot = new Lot();
-                //     $lot->lot_number = $receiptEntryInventory->lot_number;
-                //     $lot->expiration_date = $receiptEntryInventory->lot_expiration_date;
-                //     $lot->save();
-        
-                //     $lot->inventories()->attach($inventory);
-                // }
-        
+                
                 $this->generateHistory($inventory);
             }
         
