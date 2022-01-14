@@ -145,8 +145,6 @@ class InventoryController extends Controller
         $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);
         
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
-        
-        $lots = $inventory->lots;
 
         $histories = $inventory->histories()->orderByDesc('id')->paginate(15, ['*'], 'history_page');
 

@@ -173,7 +173,6 @@ class DashboardController extends Controller
             'vatAmount',
             'cash',
             'credit',
-            'lots',
             'newCustomers',
             'purchaseRequests',
             'purchaseOrders',
