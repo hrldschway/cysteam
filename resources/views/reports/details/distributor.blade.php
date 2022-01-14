@@ -128,9 +128,9 @@
                                     <span>{{ $receiptItem->item_with_brand }}</span>
                                     @if ($receiptItem->bookingItem)
                                         @foreach ($receiptItem->bookingItem->cartItem->inventories as $inventory)
-                                            {{-- @foreach ($inventory->expiration_at as $expiration) --}}
+                                            @if ($inventory->lot_number && $inventory->expiration_at)
                                                 <span class="text-muted text-md">{{ $inventory->lot_number}} ({{ $inventory->expiration_at }})</span>
-                                            {{-- @endforeach --}}
+                                            @endif
                                         @endforeach
                                     @endif
                                 </td>
