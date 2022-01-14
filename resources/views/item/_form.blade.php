@@ -39,7 +39,7 @@
     <div class="col-md-6">
         <input id="box_code" type="text" class="form-control @error('box_code') is-invalid @enderror" 
             name="box_code" value="{{ old('box_code', $item->box_code ?? null) }}" 
-            placeholder="Box Code (Optional)" autofocus>
+            placeholder="Box Code (Optional)">
 
         @error('box_code')
             <span class="invalid-feedback mr-2" role="alert">
@@ -289,6 +289,73 @@
 </div>
 {{-- Months before expiration --}}
 
+{{-- Supplier --}}
+<div class="form-group row">
+    <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>
+
+    <div class="col-md-6">
+        <select name="supplier_id" class="form-control @error('supplier_id') is-invalid @enderror" id="supplier_id">
+            <option val=""></option>
+            @foreach ($suppliers as $supplier)
+                <option value="{{ $supplier->id }}">
+                    {{ $supplier->name }}
+                </option>
+            @endforeach
+        </select>
+
+        @error('supplier_id')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+
+    <a href="{{ route('suppliers.create') }}" class="btn-sm btn-light" target="_blank">
+        <i class="icon-xl la la-plus"></i>
+    </a>
+</div>
+{{-- Supplier --}}
+
+<div class="supplier-wrapper" style="display: none">
+    {{-- Price --}}
+    <div class="form-group row">
+        <label for="supplier_price" class="col-md-4 col-form-label text-md-right">Supplier Price:</label>
+
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text">₱</span>
+                </div>
+                <input id="supplier_price" type="text" class="form-control @error('supplier_price') is-invalid @enderror" 
+                    name="supplier_price" placeholder="Supplier Price.">
+                    @error('supplier_price')
+                        <span class="invalid-feedback mr-2" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                    @enderror
+            </div>
+        </div>
+    </div>
+    {{-- Price --}}
+
+    {{-- Supplier Remarks --}}
+    <div class="form-group row">
+        <label for="supplier_remarks" class="col-md-4 col-form-label text-md-right">Supplier Remarks:</label>
+
+        <div class="col-md-6">
+        <textarea id="supplier_remarks" name="supplier_remarks" rows="3" placeholder="Enter supplier remarks."
+            class="form-control @error('supplier_remarks') is-invalid @enderror"></textarea>
+
+        @error('supplier_remarks')
+            <span class="invalid-feedback ml-4" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+        </div>
+    </div>
+    {{-- Supplier Remarks --}}
+</div>
+
 {{-- Is Promo --}}
 <div class="form-group row">
     <label for="is_promo" class="col-md-4 col-form-label text-md-right">Is Promo Item:</label>
@@ -324,6 +391,7 @@
             renderCategoriesSelect();
             renderSectionsSelect();
             renderItemTypesSelect();
+            renderSuppliersSelect();
             checkIsPromoItem();
         });
 
@@ -344,6 +412,20 @@
                 width: '100%',
             });
         }
+
+        function renderSuppliersSelect()
+        {
+            $('#supplier_id').select2({
+                'val': null,
+                placeholder: 'Select a supplier. (Optional)',
+                width: '100%',
+                allowClear: true,
+            });
+        }
+
+        $('#supplier_id').on('change', function (e) {
+            $('.supplier-wrapper').show();
+        });
 
         function renderBrandsSelect()
         {

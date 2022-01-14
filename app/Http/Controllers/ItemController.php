@@ -19,6 +19,7 @@ use App\Models\Manufacturer;
 use App\Models\Modifier;
 use App\Models\Section;
 use App\Models\Size;
+use App\Models\Supplier;
 use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
 use App\Traits\AttachTrait;
@@ -59,20 +60,17 @@ class ItemController extends Controller
     public function create()
     {
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
-
-        $costingMethods = CostingMethod::getValues();
+        $suppliers = Supplier::where('is_principal', true)->get();
 
         $categories = Category::all('id', 'name');
-
         $sections = Section::all('id', 'name');
-
         $brands = Brand::all('id', 'name');
 
+        $costingMethods = CostingMethod::getValues();
         $unitOfMeasurements = UnitOfMeasurement::getValues();
-
         $itemTypes = ItemType::getValues();
         
-        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes'));
+        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes', 'suppliers'));
     }
 
     /**
@@ -83,12 +81,30 @@ class ItemController extends Controller
      */
     public function store(ItemRequest $request)
     {
+        if ($request->supplier_id) {
+            $validatedSupplierData = Validator::make($request->all(), [
+                'supplier_id' => ['required', 'exists:suppliers,id'],
+                'supplier_price' => ['required', 'numeric', 'gt:0'],
+                'supplier_remarks' => ['nullable']
+            ])->validate();
+        }
+        
         try {
             DB::beginTransaction();
             $item = new Item($request->validated());
             $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
             $item->is_available = $item->is_promo ? false : $request->is_available;
             $item->save();
+
+            if ($validatedSupplierData) {
+                $supplierItem = new SupplierItem();
+                $supplierItem->supplier_id = $validatedSupplierData['supplier_id'];
+                $supplierItem->item_id     = $item->id;
+                $supplierItem->price       = $validatedSupplierData['supplier_price'];
+                $supplierItem->discount    = 0;
+                $supplierItem->remarks     = $validatedSupplierData['remarks'] ?? null;
+                $supplierItem->save();
+            }
             DB::commit();
 
             if ($request->from) {
