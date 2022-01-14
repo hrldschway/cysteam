@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CartItem;
 use App\Models\CartItemInventory;
 use App\Models\Item;
 use Carbon\Carbon;
@@ -14,25 +15,24 @@ class CartItemInventoryService
 
         $remainingStock = $item->inventories->sum('quantity');
         $sellingPrice = $item->price;
-        $latestRecord = CartItemInventory::where('item_id', $item->id)->latest()->first();
-        $lastSoldDate = $latestRecord ? Carbon::parse($latestRecord->created_at)->format('F j, Y') : null;
+        $latestRecord = CartItem::where('item_id', $item->id)->latest()->first();
+        $lastSoldDate = $latestRecord ? Carbon::parse($latestRecord->receipt_date)->format('F j, Y') : null;
 
-        $last7Days = CartItemInventory::where('item_id', $item->id)->whereDate('created_at', '>=', today()->subWeek());
+        $last7Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeek());
         $last7DaysTotal = $last7Days->sum('quantity');
         $last7DaysDailyAverage = $last7DaysTotal / 7;
 
-        $last14Days = CartItemInventory::where('item_id', $item->id)->whereDate('created_at', '>=', today()->subWeeks(2));
+        $last14Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeeks(2));
         $last14DaysTotal = $last14Days->sum('quantity');
         $last14DaysDailyAverage = $last14DaysTotal / 14;
 
-        $last21Days = CartItemInventory::where('item_id', $item->id)->whereDate('created_at', '>=', today()->subWeeks(3));
+        $last21Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeeks(3));
         $last21DaysTotal = $last21Days->sum('quantity');
         $last21DaysDailyAverage = $last21DaysTotal / 21;
 
-        $last28Days = CartItemInventory::where('item_id', $item->id)->whereDate('created_at', '>=', today()->subWeeks(4));
+        $last28Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeeks(4));
         $last28DaysTotal = $last28Days->sum('quantity');
         $last28DaysDailyAverage = $last28DaysTotal / 28;
-
         
         $itemInsights = collect([
             'item_id' => $item->id,
