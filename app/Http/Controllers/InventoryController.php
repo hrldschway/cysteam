@@ -148,7 +148,7 @@ class InventoryController extends Controller
 
         $histories = $inventory->histories()->orderByDesc('id')->paginate(15, ['*'], 'history_page');
 
-        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots', 'histories'));
+        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'histories'));
     }
 
     /**
