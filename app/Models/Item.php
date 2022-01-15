@@ -38,7 +38,6 @@ class Item extends Model
         'category_id',
         'section_id',
         'duration_before_expiration',
-        'is_promo',
         'description',
         'is_available',
         'item_type'
@@ -550,31 +549,11 @@ class Item extends Model
         return $this->hasMany(ItemIngredient::class, 'ingredient_id');
     }
 
-    public function promoItems()
-    {
-        return $this->belongsToMany(Item::class, 'promo_items', 'item_id', 'promo_id')
-            ->withPivot('quantity')
-            ->withTimestamps();
-    }
-
     public function items()
     {
-        return $this->belongsToMany(Item::class, 'promo_items', 'promo_id', 'item_id')
+        return $this->belongsToMany(Item::class, 'item_id')
             ->withPivot('quantity')
             ->withTimestamps();
-    }
-
-    public function getTotalInventoryAttribute()
-    {
-        $totalInventory = $this->inventories()->sum('quantity');
-        if ($this->is_promo) {
-            $promoItemQuantities = [];
-            foreach ($this->promoItems as $promoItem) {
-                $promoItemQuantities[] = floor($promoItem->inventories()->sum('quantity') / $promoItem->pivot->quantity);
-            }
-            $totalInventory = min($promoItemQuantities);
-        }
-        return trimTrailingZeroes($totalInventory);
     }
 
     public function scopeWithWhereHas($query, $relation, $constraint)
