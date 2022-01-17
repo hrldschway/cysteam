@@ -14,6 +14,7 @@
                             class="form-control searchable-select" style="width: 70%">
                             <option value="Upcoming">Unexpired</option>
                             <option value="Expired">Expired</option>
+                            <option value="NoDate">No expiration date</option>
                         </select>
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Filter
