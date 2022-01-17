@@ -108,13 +108,13 @@
 
                                     {{-- Expired Inventory --}}
                                     @can('expired_inventories_access')
-                                        <li class="menu-item menu-item-submenu @route('expiredInventories.*') menu-item-active @endroute"
+                                        <li class="menu-item menu-item-submenu @route('inventories.expiryWatcher*') menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('expiredInventories.index') }}" class="menu-link menu-toggle">
+                                            <a href="{{ route('inventories.expiryWatcher') }}" class="menu-link menu-toggle">
                                                 <i class="menu-bullet menu-bullet-line">
                                                     <span></span>
                                                 </i>
-                                                <span class="menu-text">Expired Inventory</span>
+                                                <span class="menu-text">Expiry Watcher</span>
                                             </a>
                                         </li>
                                     @endcan
