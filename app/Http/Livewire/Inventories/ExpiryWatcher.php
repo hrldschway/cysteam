@@ -28,8 +28,13 @@ class ExpiryWatcher extends Component
     {
         $inventories = Inventory::when($this->selectedFilter == 'Upcoming', function ($query) {
             $query->where('expiration_at', '>=', Carbon::today());
+            $query->where('quantity', '>=', 1);
         })->when($this->selectedFilter == 'Expired', function ($query) {
             $query->where('expiration_at', '<', Carbon::today());
+            $query->where('quantity', '>=', 1);
+        })->when($this->selectedFilter == 'NoDate', function ($query) {
+            $query->whereNull('expiration_at');
+            $query->where('quantity', '>=', 1);
         })->orderBy('expiration_at')->paginate();
         
         return view('livewire.inventories.expiry-watcher', compact('inventories'));
