@@ -5,6 +5,15 @@
                 Expiry Watcher
             </h3>
         </div>
+        <div class="card-title">
+            <div class="input-group">
+                <input wire:model.debounce.500ms="search" type="text" class="form-control" placeholder="Search for..."/>
+
+                <div class="input-group-append">
+                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
+                </div>
+            </div>
+        </div>
         <div class="card-toolbar d-flex justify-content-end align-items-center col-md-6">
             <div class="col-md-8">
                 <div wire:ignore>

@@ -26,7 +26,8 @@ class ExpiryWatcher extends Component
 
     public function render()
     {
-        $inventories = Inventory::when($this->selectedFilter == 'Upcoming', function ($query) {
+        $inventories = Inventory::searchItems($this->search)
+        ->when($this->selectedFilter == 'Upcoming', function ($query) {
             $query->where('expiration_at', '>=', Carbon::today());
             $query->where('quantity', '>=', 1);
         })->when($this->selectedFilter == 'Expired', function ($query) {
