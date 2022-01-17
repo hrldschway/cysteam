@@ -379,7 +379,6 @@
             renderSectionsSelect();
             renderItemTypesSelect();
             renderSuppliersSelect();
-            checkIsPromoItem();
         });
 
         function renderUnitOfMeasurementsSelect()
