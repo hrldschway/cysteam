@@ -48,6 +48,17 @@ class Create extends Component
     {
         $this->validateOnly($propertyName);
     }
+
+    public function updatedItemItemType()
+    {
+        if ($this->item->item_type == ItemType::GOODS) {
+            $this->dispatchBrowserEvent('get-suppliers-select');
+        } else {
+            $this->resetSupplierInputs();
+            $this->reset('supplierInputs', 'supplierIds');
+            $this->dispatchBrowserEvent('hide-suppliers-select');
+        }
+    }
     
     public function attachSupplier()
     {
