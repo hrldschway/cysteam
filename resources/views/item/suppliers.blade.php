@@ -10,7 +10,7 @@
 
             <div class="col-md-6">
                 <div wire:ignore>
-                    <select wire:model="supplierId" id="supplier_id" name="supplier_id"></select>
+                    <select wire:model="supplierId" id="supplier_id" name="supplier_id" onchange="setSupplier(this);"></select>
                 </div>
 
                 @error('supplierId')
@@ -122,7 +122,6 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{-- {{ $supplierInput['supplierPrice'] }} --}}
                                                         @money($supplierInput['supplierPrice'] ?? 0 , 'PHP')
                                                     </span>
                                                 </div>

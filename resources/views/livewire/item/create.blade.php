@@ -323,9 +323,11 @@
             </div>
         </div>
 
-        <div class="col-md-5">
-            @include('item.suppliers')
-        </div>
+        @if ($item->item_type == 'Goods')
+            <div class="supplier-wrapper col-md-5">
+                @include('item.suppliers')
+            </div>
+        @endif
     </div>
 </div>
 
@@ -340,6 +342,8 @@
             renderSectionsSelect();
             renderBrandsSelect();
             renderSuppliersSelect();
+            
+            $('.supplier-wrapper').hide();
 
             $('#item_type').on('change', function(e) {
                 @this.set('item.item_type', e.target.value);
@@ -363,10 +367,6 @@
 
             $('#brand').on('change', function(e) {
                 @this.set('item.brand_id', e.target.value);
-            });
-
-            $('#supplier_id').on('change', function(e) {
-                @this.set('supplierId', e.target.value);
             });
         });
 
@@ -498,6 +498,7 @@
                         return query;
                     },
                     processResults: function (data) {
+                        console.log(data);
                         return {
                             results: data.results,
                             pagination: {
@@ -508,6 +509,20 @@
                 },
             });
         }
+
+        function setSupplier(item) {
+            @this.set('supplierId', item.value);
+        }
+
+        window.addEventListener('get-suppliers-select', event => {
+            $('.supplier-wrapper').show();
+            $('#supplier_id').val(null).trigger('change');
+            renderSuppliersSelect();
+        });
+
+        window.addEventListener('hide-suppliers-select', event => {
+            $('.supplier-wrapper').hide();
+        })
 
         window.addEventListener('reset-supplier-select', event => {
             $('#supplier_id').val(null).trigger('change');
