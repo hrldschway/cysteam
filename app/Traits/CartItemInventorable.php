@@ -94,16 +94,8 @@ trait CartItemInventorable
             ];
         }
 
-        if ($cartItem->item->is_promo) {
-            foreach ($cartItem->item->promoItems as $promoItem) {
-                $inventories = $this->getItemInventories($promoItem);
-                $quantity = $promoItem->pivot->quantity * $cartItem->quantity;
-                $this->assignInventories($cartItem, $inventories, $quantity, $promoItem->id);
-            }
-        } else {
-            $inventories = $this->getItemInventories($cartItem->item);
-            $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-        }
+        $inventories = $this->getItemInventories($cartItem->item);
+        $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
 
         return $this->getCartItemCostOfSales($cartItem);
     }
@@ -153,25 +145,11 @@ trait CartItemInventorable
         }
 
         $cartItemReturnQuantity = $totalReturnQuantity;
-        if ($cartItem->item->is_promo) {
-            foreach ($cartItem->item->promoItems as $promoItem) {
-                $totalPromoItemReturnQuantity = $cartItemReturnQuantity * $promoItem->pivot->quantity;
-                $promoItemInventories = $cartItem->inventories()
-                    ->where('cart_item_inventory.item_id', $promoItem->id)->get();
-
-                foreach ($promoItemInventories as $promoItemInventory) {
-                    $totalReturnQuantity = $this->adjustCartItemInventoryQuantity($cartItem, $promoItemInventory, $totalPromoItemReturnQuantity, $isReturned);
-                    if (!$totalReturnQuantity) {
-                        break;
-                    }
-                }
-            }
-        } else {
-            foreach ($cartItem->inventories as $inventory) {
-                $totalReturnQuantity = $this->adjustCartItemInventoryQuantity($cartItem, $inventory, $totalReturnQuantity, $isReturned);
-                if (!$totalReturnQuantity) {
-                    break;
-                }
+        
+        foreach ($cartItem->inventories as $inventory) {
+            $totalReturnQuantity = $this->adjustCartItemInventoryQuantity($cartItem, $inventory, $totalReturnQuantity, $isReturned);
+            if (!$totalReturnQuantity) {
+                break;
             }
         }
 
