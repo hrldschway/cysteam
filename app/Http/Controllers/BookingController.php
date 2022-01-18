@@ -274,13 +274,7 @@ class BookingController extends Controller
         $supplier = Supplier::find($request->selectedSupplier);
         $category = Category::find($request->selectedCategory);
 
-        $availablePromoItems = Item::with('promoItems.inventories')->where('is_promo', true)
-            ->whereHas('promoItems', function ($query) {
-                $query->where('promo_items.quantity', '>', 0)
-                    ->whereHas('inventories', function ($query) {
-                        $query->where('quantity', '>=', 'promo_items.quantity');
-                    });
-            })->when($supplier && !$category, function ($query) use ($supplier) {
+        $availablePromoItems = Item::when($supplier && !$category, function ($query) use ($supplier) {
                 $query->whereHas('supplierItems', function ($query) use ($supplier) {
                     $query->where('supplier_id', $supplier->id);
                 });
@@ -292,9 +286,7 @@ class BookingController extends Controller
                 })->where('category_id', $category->id);
             })->pluck('id')->toArray();
 
-        $notPromoItems = Item::where('is_promo', false)->withCount('inventories')
-            ->having('inventories_count', '>', 0)
-            ->when($supplier && !$category, function ($query) use ($supplier) {
+        $notPromoItems = Item::when($supplier && !$category, function ($query) use ($supplier) {
                 $query->whereHas('supplierItems', function ($query) use ($supplier) {
                     $query->where('supplier_id', $supplier->id);
                 });

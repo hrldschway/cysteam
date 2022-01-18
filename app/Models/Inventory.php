@@ -112,6 +112,18 @@ class Inventory extends Model
         });
     }
 
+    public function scopeSearchItems($query, $search = '')
+    {
+        return $query->whereHas('item', function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('item_code', 'LIKE', '%' . $search . '%')
+                        ->orWhereHas('brand', function ($query) use ($search) {
+                            $query->where('name', 'LIKE', '%' . $search . '%');
+                        });
+        });
+    }
+
     public function scopeInventoryWithItemName($query)
     {
         return $query->select('inventories.*')

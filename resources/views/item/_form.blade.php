@@ -289,33 +289,6 @@
 </div>
 {{-- Months before expiration --}}
 
-{{-- Supplier --}}
-<div class="form-group row">
-    <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>
-
-    <div class="col-md-6">
-        <select name="supplier_id" class="form-control @error('supplier_id') is-invalid @enderror" id="supplier_id">
-            <option val=""></option>
-            @foreach ($suppliers as $supplier)
-                <option value="{{ $supplier->id }}">
-                    {{ $supplier->name }}
-                </option>
-            @endforeach
-        </select>
-
-        @error('supplier_id')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-
-    <a href="{{ route('suppliers.create') }}" class="btn-sm btn-light" target="_blank">
-        <i class="icon-xl la la-plus"></i>
-    </a>
-</div>
-{{-- Supplier --}}
-
 <div class="supplier-wrapper" style="display: none">
     {{-- Price --}}
     <div class="form-group row">
@@ -356,19 +329,6 @@
     {{-- Supplier Remarks --}}
 </div>
 
-{{-- Is Promo --}}
-<div class="form-group row">
-    <label for="is_promo" class="col-md-4 col-form-label text-md-right">Is Promo Item:</label>
-    <div class="col-md-6">
-        <div class="form-check form-control border-0">
-            <input type="hidden" name="is_promo" value="0">
-            <input name="is_promo" id="is_promo" value="1" class="form-check-input" type="checkbox"
-                @if(old('is_promo', $item->is_promo ?? false)) checked @endif>
-        </div>
-    </div>
-</div>
-{{-- Is Promo --}}
-
 {{-- Is Available --}}
 <div id="is-available-form" class="form-group row">
     <label for="is_available" class="col-md-4 col-form-label text-md-right">Is Available:</label>
@@ -391,8 +351,6 @@
             renderCategoriesSelect();
             renderSectionsSelect();
             renderItemTypesSelect();
-            renderSuppliersSelect();
-            checkIsPromoItem();
         });
 
         function renderUnitOfMeasurementsSelect()
@@ -412,20 +370,6 @@
                 width: '100%',
             });
         }
-
-        function renderSuppliersSelect()
-        {
-            $('#supplier_id').select2({
-                'val': null,
-                placeholder: 'Select a supplier. (Optional)',
-                width: '100%',
-                allowClear: true,
-            });
-        }
-
-        $('#supplier_id').on('change', function (e) {
-            $('.supplier-wrapper').show();
-        });
 
         function renderBrandsSelect()
         {
@@ -542,23 +486,6 @@
             });
         }
 
-        function checkIsPromoItem()
-        {       
-            if($('#is_promo').prop('checked')) {
-                $('#is-available-form').hide();
-                $('#reorder-point-form').hide();
-            }
-            
-            $('#is_promo').click(function() {
-                $('#is-available-form').show();
-                $('#reorder-point-form').show();
-                if($(this).prop("checked") == true) {
-                    $('#is-available-form').hide();
-                    $('#reorder-point-form').hide();
-                    $('#is-available').prop('checked', false);
-                }
-            });
-        }
     </script>
     <script>
         let validPrice = new RegExp(/^\d*\.?\d*$/);

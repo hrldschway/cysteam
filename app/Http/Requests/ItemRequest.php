@@ -38,7 +38,6 @@ class ItemRequest extends FormRequest
                 return Str::contains($value, '-') ? $onFailure('The ' . str_replace('_', ' ', $attribute) . ' must be a valid number.') : null;
             }],
             'item_type' => ['bail', 'required', new EnumValue(ItemType::class)],
-            'is_promo' => ['nullable', 'boolean'],
             'is_available' => ['required', 'boolean'],
         ];
     }

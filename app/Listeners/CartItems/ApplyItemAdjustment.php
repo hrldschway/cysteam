@@ -27,14 +27,8 @@ class ApplyItemAdjustment
             return true;
         }
 
-        if($item->is_promo) {
-            foreach($cartItem->item->promoItems as $promoItem) {
-                $totalQuantity = $returnQuantity * $promoItem->pivot->quantity;
-                $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
-            }
-        } else {
-            $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT);
-        }
+        $result = $this->generateGeneralInventory($sourceModel, GeneralInventoryType::DEBIT);
+        
         return $result;
     }
 

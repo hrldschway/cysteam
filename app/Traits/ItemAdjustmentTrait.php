@@ -191,18 +191,11 @@ trait ItemAdjustmentTrait
     {
         $cartItemCostOfSales = 0;
         $cartItemInventoryCount = 0;
-        if($cartItem->item->is_promo) {
-            $cartItemInventoryCount = $cartItem->quantity;
-            foreach($cartItem->item->promoItems as $promoItem) {
-                $processItem = $this->processItem($cartItem, $promoItem);
-                $cartItemCostOfSales += $processItem['cartItemCostOfSales'];
-            }
-        } else {
-            foreach ($cartItem->inventories as $inventory) {
-                $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
-                $cartItemInventoryCount += $inventory->pivot->quantity;
-            }    
-        }
+        
+        foreach ($cartItem->inventories as $inventory) {
+            $cartItemCostOfSales += ($inventory->pivot->quantity * $inventory->purchase_price);
+            $cartItemInventoryCount += $inventory->pivot->quantity;
+        }   
         return [
             'cartItemCostOfSales'    => $cartItemCostOfSales,
             'cartItemInventoryCount' => $cartItemInventoryCount,
