@@ -25,34 +25,29 @@
         <!--end::Daterange-->
     </div>
 
-    <div id="time_range" class="ml-2 border rounded pl-2 p-1">
-        @php
-            $dateFilters = [];
-            switch (request()->filter) {
-                case 'range':
-                    $dateFilters = ['filter' => 'range', 'start' => request()->start, 'end' => request()->end];
-                    break;
-                case 'today':
-                    $dateFilters = ['filter' => 'today'];
-                    break;
-            }
-        @endphp
-        <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
-            Time Range
-        </span>
-        <input style="width: 80px;" class="btn btn-sm text-primary font-size-base font-weight-bolder" id="start_time"
-            name="start_time" value="{{ request()->startTime ?? Carbon\Carbon::now()->format('H:i A') }}" type="text"
-            readonly />
-        <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
-            to
-        </span>
-        <input style="width: 80px;" class="btn btn-sm text-primary font-size-base font-weight-bolder" id="end_time"
-            name="end_time" value="{{ request()->endTime ?? Carbon\Carbon::now()->format('H:i A') }}" type="text"
-            readonly />
-        <button id="apply_time_range" type="submit" class="btn btn-sm btn-primary mr-2">
-            Apply
-        </button>
-    </div>
+    @if (request()->filter == null || request()->filter == 'today' || request()->filter == 'range')
+        <div id="time_range" class="ml-2 border rounded pl-2 p-1">
+            <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
+                Time Range
+            </span>
+            <input style="width: 80px;" class="btn btn-sm text-primary font-size-base font-weight-bolder" id="start_time"
+                name="start_time"
+                value="{{ request()->startTime ??
+                    Carbon\Carbon::now()->startOfDay()->format('H:i A') }}"
+                type="text" readonly />
+            <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
+                to
+            </span>
+            <input style="width: 80px;" class="btn btn-sm text-primary font-size-base font-weight-bolder" id="end_time"
+                name="end_time"
+                value="{{ request()->endTime ??
+                    Carbon\Carbon::now()->endOfDay()->format('H:i A') }}"
+                type="text" readonly />
+            <button id="apply_time_range" type="submit" class="btn btn-sm btn-primary mr-2">
+                Apply
+            </button>
+        </div>
+    @endif
 </div>
 
 
@@ -61,40 +56,58 @@
         $(document).ready(function() {
             const startDate = "{{ request()->start }}";
             const endDate = "{{ request()->end }}";
-            const isToday = "{{ request()->filter == 'today' }}";
-            console.log('is today: ', isToday);
-            if (startDate && endDate && (startDate === endDate) || isToday) {
+            const isToday = "{{ request()->filter == null || request()->filter == 'today' ? true : false }}";
+            if (isToday || (startDate && endDate && (startDate === endDate))) {
                 $('#time_range').show();
+
+                // default time
+                $('#start_time').timepicker({
+                    defaultTime: "{{ Carbon\Carbon::today()->startOfDay()->format('H:i A') }}",
+                    minuteStep: 1,
+                    showMeridian: true
+                });
+
+                $('#end_time').timepicker({
+                    defaultTime: "{{ Carbon\Carbon::today()->endOfDay()->format('H:i A') }}",
+                    minuteStep: 1,
+                    showMeridian: true
+                });
+
+                $('#apply_time_range').on('click', function() {
+                    const filter = "{{ request()->filter }}";
+                    const startTime = encodeURI($('#start_time').val());
+                    const endTime = encodeURI($('#end_time').val());
+                    switch (filter) {
+                        case 'range':
+                            const startDate = "{{ request()->start }}";
+                            const endDate = "{{ request()->end }}";
+                            window.location =
+                                "{{ route(request()->route()->getName(), Route::current()->parameters()) }}" +
+                                "?filter=range&start=" + startDate +
+                                "&end=" + endDate + '&startTime=' + startTime +
+                                '&endTime=' + endTime;
+                            break;
+                        case 'today':
+                            window.location =
+                                "{{ route(
+                                    request()->route()->getName(),
+                                    Route::current()->parameters(),
+                                ) }}" +
+                                "?filter=today" + '&startTime=' + startTime + '&endTime=' + endTime;
+                            break;
+                        case '':
+                            window.location =
+                                "{{ route(
+                                    request()->route()->getName(),
+                                    Route::current()->parameters(),
+                                ) }}" +
+                                '?startTime=' + startTime + '&endTime=' + endTime;
+                            break;
+                    }
+                });
             } else {
                 $('#time_range').hide();
             }
-
-            $('#apply_time_range').on('click', function() {
-                const filter = "{{ request()->filter }}";
-                const startTime = encodeURI($('#start_time').val());
-                const endTime = encodeURI($('#end_time').val());
-                console.log('start time: ', startTime);
-                console.log('end time: ', endTime);
-                switch (filter) {
-                    case 'range':
-                        window.location =
-                            "{{ route(
-                                request()->route()->getName(),
-                                Route::current()->parameters(),
-                            ) }}" +
-                            "?filter=range&start=" + start.format('YYYY-MM-DD') + "&end=" + start.format(
-                                'YYYY-MM-DD') + '&startTime=' + startTime + '&endTime='.endTime;
-                        break;
-                    case 'today':
-                    window.location =
-                            "{{ route(
-                                request()->route()->getName(),
-                                Route::current()->parameters(),
-                            ) }}" +
-                            "?filter=today" + '&startTime=' + startTime + '&endTime=' + endTime;
-                        break;
-                }
-            });
         });
 
         $(function() {
@@ -146,38 +159,24 @@
                 });
 
             $(document).on('click', '.daterangepicker .applyBtn', function() {
+                const startTime = "{{ request()->startTime }}";
+                const endTime = "{{ request()->endTime }}";
+                let appendTime = '';
+                if(startTime && endTime) appendTime = '&startTime=' + startTime + '&endTime=' + endTime;
                 if (!startDate) {
                     window.location =
-                        "{{ route(
-                            request()->route()->getName(),
-                            Route::current()->parameters(),
-                        ) }}" +
-                        "?filter=range&start=" + start.format('YYYY-MM-DD') + "&end=" + start.format(
-                            'YYYY-MM-DD');
+                        "{{ route(request()->route()->getName(), Route::current()->parameters()) }}" +
+                        "?filter=range&start=" + start.format('YYYY-MM-DD') + "&end=" +
+                        start.format('YYYY-MM-DD') + appendTime;
                 } else {
+                    if(startDate.format('YYYY-MM-DD') !== endDate.format('YYYY-MM-DD')) appendTime = '';
                     window.location =
-                        "{{ route(
-                            request()->route()->getName(),
-                            Route::current()->parameters(),
-                        ) }}" +
-                        "?filter=range&start=" + startDate.format('YYYY-MM-DD') + "&end=" + endDate.format(
-                            'YYYY-MM-DD');
+                        "{{ route(request()->route()->getName(), Route::current()->parameters()) }}" +
+                        "?filter=range&start=" + startDate.format('YYYY-MM-DD') + "&end=" + 
+                        endDate.format('YYYY-MM-DD') + appendTime;
                 }
             });
 
         })
-
-        // default time
-        $('#start_time').timepicker({
-            defaultTime: "{{ Carbon\Carbon::now()->format('H:i A') }}",
-            minuteStep: 1,
-            showMeridian: true
-        });
-
-        $('#end_time').timepicker({
-            defaultTime: "{{ Carbon\Carbon::now()->format('H:i A') }}",
-            minuteStep: 1,
-            showMeridian: true
-        });
     </script>
 @endsection
