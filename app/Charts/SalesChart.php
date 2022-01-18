@@ -35,6 +35,8 @@ class SalesChart extends BaseChart
     {
         $carts = Cart::query();
 
+        $startDate = Carbon::today();
+        $endDate = Carbon::today();
         if ($request->start && $request->end) {
             $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
@@ -44,15 +46,17 @@ class SalesChart extends BaseChart
         $grossSales = [];
         $costOfSales = [];
         if ($request->start == $request->end) {
-            $startTime = urldecode($request->start) . ' ' . urldecode($request->startTime);
-            $endTime = urldecode($request->end) . ' ' . urldecode($request->endTime);
+            $requestedStartTime = $request->startTime ? urldecode($request->startTime) : $startDate->startOfDay()->format('h:i A');
+            $requestedEndTime = $request->endTime ? urldecode($request->endTime) : $startDate->endOfDay()->format('h:i A');
+            $startTime = $startDate->format('Y-m-d') . ' ' . $requestedStartTime;
+            $endTime = $startDate->format('Y-m-d') . ' ' . $requestedEndTime;
             $begin = Carbon::parse($startTime);
             $end = Carbon::parse($endTime)->addHour();
 
             $totalHours = $begin->diffInHours($end);
 
             $labels = [];
-            if($totalHours > 6) {
+            if ($totalHours > 6) {
                 foreach ($begin->range($end, 1, 'hour') as $hour) {
                     $labels[] = $hour->format('h:i A');
                     $begin->addHour();
@@ -66,13 +70,13 @@ class SalesChart extends BaseChart
 
             $carts = filterByDateTime($carts, 'receipt_date');
             $carts = $carts->where('state', CartState::COMPLETED)->get()
-                ->groupBy(function ($date) use($totalHours) {
-                    if($totalHours > 6) return Carbon::parse($date->receipt_date)->format('H');
+                ->groupBy(function ($date) use ($totalHours) {
+                    if ($totalHours > 6) return Carbon::parse($date->receipt_date)->format('H');
                     return Carbon::parse($date->receipt_date)->roundMinutes(30)->format('h:i A');
                 });
 
             foreach ($labels as $label) {
-                $currentHour = $totalHours > 6 ? Carbon::parse($label)->format('H') 
+                $currentHour = $totalHours > 6 ? Carbon::parse($label)->format('H')
                     : Carbon::createFromFormat('h:i A', $label)->format('h:i A');
                 $grossSales[] = isset($carts[$currentHour]) ? $carts[$currentHour]->sum('total_sales') : 0;
                 $costOfSales[] = isset($carts[$currentHour]) ? $carts[$currentHour]->sum('cost_of_sales') : 0;
