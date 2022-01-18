@@ -78,7 +78,6 @@ class InventoryController extends Controller
     public function store(InventoryRequest $request)
     {
         $inventory = new Inventory($request->validated());
-        $inventory->expiration_at = Carbon::createFromFormat('m/d/Y', $request->expiration_at);
 
         $inventory->user()->associate($request->user())->save();
         
