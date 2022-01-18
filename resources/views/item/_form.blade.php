@@ -329,19 +329,6 @@
     {{-- Supplier Remarks --}}
 </div>
 
-{{-- Is Promo --}}
-<div class="form-group row">
-    <label for="is_promo" class="col-md-4 col-form-label text-md-right">Is Promo Item:</label>
-    <div class="col-md-6">
-        <div class="form-check form-control border-0">
-            <input type="hidden" name="is_promo" value="0">
-            <input name="is_promo" id="is_promo" value="1" class="form-check-input" type="checkbox"
-                @if(old('is_promo', $item->is_promo ?? false)) checked @endif>
-        </div>
-    </div>
-</div>
-{{-- Is Promo --}}
-
 {{-- Is Available --}}
 <div id="is-available-form" class="form-group row">
     <label for="is_available" class="col-md-4 col-form-label text-md-right">Is Available:</label>
@@ -364,7 +351,6 @@
             renderCategoriesSelect();
             renderSectionsSelect();
             renderItemTypesSelect();
-            checkIsPromoItem();
         });
 
         function renderUnitOfMeasurementsSelect()
@@ -500,23 +486,6 @@
             });
         }
 
-        function checkIsPromoItem()
-        {       
-            if($('#is_promo').prop('checked')) {
-                $('#is-available-form').hide();
-                $('#reorder-point-form').hide();
-            }
-            
-            $('#is_promo').click(function() {
-                $('#is-available-form').show();
-                $('#reorder-point-form').show();
-                if($(this).prop("checked") == true) {
-                    $('#is-available-form').hide();
-                    $('#reorder-point-form').hide();
-                    $('#is-available').prop('checked', false);
-                }
-            });
-        }
     </script>
     <script>
         let validPrice = new RegExp(/^\d*\.?\d*$/);

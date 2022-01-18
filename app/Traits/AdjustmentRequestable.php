@@ -39,14 +39,7 @@ trait AdjustmentRequestable {
         if(get_class($transactionItem) === CartItem::class) {
             $this->adjustCartItemInventories($transactionItem, $totalReturnQuantity, $adjustmentRequestItem->is_returned);
             if($adjustmentRequestItem->is_returned) {
-                if($transactionItem->item->is_promo) {
-                    foreach($transactionItem->item->promoItems as $promoItem) {
-                        $totalQuantity = $promoItem->pivot->quantity * $totalReturnQuantity;
-                        $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalQuantity, $promoItem->id);
-                    }
-                } else {
-                    $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalReturnQuantity, $transactionItem->item->id);
-                }
+                $this->generateGeneralInventory($adjustmentRequestItem, GeneralInventoryType::DEBIT, $totalReturnQuantity, $transactionItem->item->id);
             }
         } else {
             foreach($transactionItem->inventories as $inventory) {

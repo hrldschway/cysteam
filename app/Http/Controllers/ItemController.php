@@ -83,7 +83,6 @@ class ItemController extends Controller
             DB::beginTransaction();
             $item = new Item($request->validated());
             $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
-            $item->is_available = $item->is_promo ? false : $request->is_available;
             $item->save();
 
             if ($validatedSupplierData) {
@@ -152,15 +151,9 @@ class ItemController extends Controller
 
         $modifiers->appends(['searchModifier' => $request->get('searchModifier')]);
 
-        $promoItems = $item->promoItems()->when($request->searchPromoItem, function ($query) use ($request) {
-            $query->where('name', 'LIKE', '%' . $request->searchPromoItem . '%');
-        })->orderBy('name')->paginate(15, ['*'], 'promo_items_page');
-
-        $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
-
         $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems', 'modifiers', 'itemInsights'));
+        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'modifiers', 'itemInsights'));
     }
 
     /**
@@ -427,16 +420,10 @@ class ItemController extends Controller
                     })->orderBy('name')->simplePaginate();
                 break;
             case class_basename(Item::class):
-                $item = Item::find($parentId);
-
-                $attachedPromoItemIds = $item ? $item->promoItems->pluck('id') : [];
-
                 $relatedModels = Item::select('id', 'name as text')
                     ->when(trim($request->search), function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
-                    })->where('is_promo', false)
-                    ->whereNotIn('id', $attachedPromoItemIds)
-                    ->orderBy('name')->simplePaginate();
+                    })->orderBy('name')->simplePaginate();
 
                 return response()->json(['results' => ItemResourceCollection::collection($relatedModels),
                     'hasMorePages' => $relatedModels->hasMorePages()]);
@@ -445,55 +432,6 @@ class ItemController extends Controller
 
         return response()->json(['results' => CategoryResource::collection($relatedModels),
             'hasMorePages' => $relatedModels->hasMorePages()]);
-    }
-
-    public function attachPromoItemForm(Item $item, $promoItemId = null)
-    {
-        $promoItem = $item->promoItems()->where('items.id', $promoItemId)->first();
-
-        return view('item.attach.promo-items', compact('item', 'promoItem'));
-    }
-
-    public function attachPromoItemStore(Request $request, Item $item)
-    {
-        Validator::make(
-            $request->all(),
-            [
-            'promo_item_id' => ['required', 'exists:items,id'],
-            'quantity' => ['required', 'numeric', 'gt:0'],
-            ],
-            ['promo_item_id.required' => 'The promo item is required.']
-        )->validate();
-
-        $attachedPromoItem = $item->promoItems()->where('items.id', $request->promo_item_id)->first();
-        
-        if ($attachedPromoItem) {
-            $item->promoItems()->updateExistingPivot(
-                $request->promo_item_id,
-                ['quantity' => $request->quantity]
-            );
-        } else {
-            $item->promoItems()->attach(
-                $request->promo_item_id,
-                ['quantity' => $request->quantity]
-            );
-        }
-
-        if (!$item->is_available) {
-            $item->is_available = true;
-            $item->save();
-        }
-
-        session()->flash('status', 'The promo item was ' . ($attachedPromoItem ? 'updated' : 'attached') . '.');
-        return redirect()->route('items.show', $item->id);
-    }
-
-    public function detachPromoItem(Item $item, Item $promoItem)
-    {
-        $item->promoItems()->detach($promoItem->id);
-
-        return redirect()->route('items.show', $item->id)
-            ->withStatus('The promo item was detached.');
     }
 
     public function attachModifierForm(Item $item)

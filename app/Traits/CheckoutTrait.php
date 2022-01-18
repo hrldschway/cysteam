@@ -188,38 +188,6 @@ trait CheckoutTrait
 		$inventories = $this->getItemInventories($cartItem->item);
 		$this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
 
-		// Todo: handle promo items
-		// DB::transaction(function() use($cartItem) {
-		// create floating inventory
-		// if($cartItem->quantity > $cartItem->item->total_inventory) {
-		//     if($cartItem->item->is_promo) {
-		//         foreach($cartItem->item->promoItems as $promoItem) {
-		//             $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
-		//             $this->createFloatingInventory($cartItem, $promoItem, $promoItemFloatingQuantity);
-
-		//             $inventories = $this->getItemInventories($promoItem);
-		//             $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
-		//         }
-		//     } else {
-		//         $this->createFloatingInventory($cartItem, $cartItem->item, $floatingQuantity);
-
-		//         $inventories = $this->getItemInventories($cartItem->item);
-		//         $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-		//     }
-		// } else {
-		//     if($cartItem->item->is_promo) {
-		//         foreach($cartItem->item->promoItems as $promoItem) {
-		//             $inventories = $this->getItemInventories($promoItem);
-		//             $promoItemFloatingQuantity = $promoItem->pivot->quantity * $floatingQuantity;
-		//             $this->assignInventories($cartItem, $inventories, $promoItemFloatingQuantity, $promoItem->id);
-		//         }
-		//     } else {
-		// 		Log::warning("message");
-		// $inventories = $this->getItemInventories($cartItem->item);
-		// $this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-		//     }
-		// }
-		// });
 	}
 
 	protected function getCustomer($cartObject)
