@@ -192,7 +192,7 @@
     <label class="col-md-4 col-form-label text-md-right">Expiration Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker" name="expiration_at" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker-inventory" name="expiration_at" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>

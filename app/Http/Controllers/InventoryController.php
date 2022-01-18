@@ -79,6 +79,8 @@ class InventoryController extends Controller
     {
         $inventory = new Inventory($request->validated());
 
+        $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
+
         $inventory->user()->associate($request->user())->save();
         
         $this->generateGeneralInventory($inventory);

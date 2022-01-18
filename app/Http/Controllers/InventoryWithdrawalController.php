@@ -140,6 +140,8 @@ class InventoryWithdrawalController extends Controller
     {
         $inventory = new Inventory($request->validated());
 
+        $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
+
         $inventory->source_type = get_class($inventoryWithdrawal);
         $inventory->source_id = $inventoryWithdrawal->id;
 
