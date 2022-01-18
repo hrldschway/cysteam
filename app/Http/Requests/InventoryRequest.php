@@ -28,7 +28,7 @@ class InventoryRequest extends FormRequest
             'purchase_date' => ['required', 'date'],
             'state' => ['bail', 'nullable', new EnumValue(InventoryState::class)],
             'lot_number' => ['bail', 'nullable'],
-            'lot_expiration_date' => ['bail', 'nullable', 'date'],
+            'expiration_at' => ['bail', 'nullable', 'date'],
             'purchase_order_item_id' => ['bail', 'nullable', 'exists:purchase_order_items,id']
         ];
     }

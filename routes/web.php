@@ -272,13 +272,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items', [ItemController::class, 'index'])->middleware('can:viewAny,' . Item::class)->name('index');
         Route::get('items/create', [ItemController::class, 'create'])->middleware('can:create,' . Item::class)->name('create');
         Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
+        Route::get('items/suppliers', [ItemController::class, 'getSuppliers'])->middleware('can:create,' . Item::class)->name('getSuppliers');
         Route::get('items/related/{relatedModel?}/{parentId?}', [ItemController::class, 'getRelated'])->middleware('can:create,' . Item::class)->name('related');
         Route::get('items/import', [ItemController::class, 'importForm'])->middleware('can:viewAny,' . Item::class)->name('importForm');
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
         Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
-        Route::get('items/{item}/attach-promo-items/{promoItemId?}', [ItemController::class, 'attachPromoItemForm'])->middleware('can:update,item')->name('attachPromoItemForm');
-        Route::get('items/{item}/promo-items', [ItemController::class, 'promoItems'])->middleware('can:view,item')->name('promoItems');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])->middleware('can:update,item')->name('attachSizeForm');
@@ -295,14 +294,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('items/{item}/modifier', [ItemController::class, 'attachModifierStore'])->middleware('can:update,item')->name('attachModifierStore');
 
         Route::put('items/{item}', [ItemController::class, 'update'])->middleware('can:update,item')->name('update');
-        Route::put('items/{item}/attach-promo-items', [ItemController::class, 'attachPromoItemStore'])->middleware('can:update,item')->name('attachPromoItemStore');
 
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('can:forceDelete,item')->name('destroy');
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
         Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])->middleware('can:update,item')->name('detachManufacturer');
         Route::delete('items/{item}/size/{size}/detach', [ItemController::class, 'detachSize'])->middleware('can:update,item')->name('detachSize');
         Route::delete('items/{item}/item-supplier/{supplierItem}', [ItemController::class, 'deleteItemSupplier'])->middleware('can:update,item')->name('deleteItemSupplier');
-        Route::delete('items/{item}/promo-items/{promoItem}/detach', [ItemController::class, 'detachPromoItem'])->middleware('can:update,item')->name('detachPromoItem');
         Route::delete('items/{item}/modifier/{modifier}/detach', [ItemController::class, 'detachModifier'])->middleware('can:update,item')->name('detachModifier');
     });
 
@@ -365,6 +362,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories', [InventoryController::class, 'index'])->middleware('can:viewAny,' . Inventory::class)->name('index');
         Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewValuation,' . Inventory::class)->name('valuation');
         Route::get('inventories/valuation/{item}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
+        Route::get('inventories/expiryWatcher', [InventoryController::class, 'expiryWatcher'])->middleware('can:viewAny,' . Inventory::class)->name('expiryWatcher');
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');

@@ -15,6 +15,7 @@ use App\Models\Warehouse;
 use App\Models\Waybill;
 use App\Traits\InventoryWithdrawalItemTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class InventoryWithdrawalController extends Controller
 {
@@ -139,27 +140,14 @@ class InventoryWithdrawalController extends Controller
     {
         $inventory = new Inventory($request->validated());
 
+        $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
+
         $inventory->source_type = get_class($inventoryWithdrawal);
         $inventory->source_id = $inventoryWithdrawal->id;
 
         $inventory->user()->associate($request->user())->save();
         
         $this->generateGeneralInventory($inventory);
-
-        if ($request->lot_number && $request->lot_expiration_date) {
-
-            $lot = Lot::where('lot_number', $request->lot_number)->first();
-
-            if (!$lot) {
-                $lot = new Lot();
-                $lot->lot_number = $request->lot_number;
-                $lot->expiration_date = $request->lot_expiration_date;
-
-                $lot->save();
-            }
-
-            $lot->inventories()->attach($inventory);
-        }
 
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')

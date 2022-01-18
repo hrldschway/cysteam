@@ -9,6 +9,7 @@ use App\Exports\ItemsExport;
 use App\Http\Requests\ItemRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemResourceCollection;
+use App\Http\Resources\SupplierResource;
 use App\Imports\ItemsImport;
 use App\Imports\BeginningInventory;
 use App\Models\Brand;
@@ -19,6 +20,7 @@ use App\Models\Manufacturer;
 use App\Models\Modifier;
 use App\Models\Section;
 use App\Models\Size;
+use App\Models\Supplier;
 use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
 use App\Traits\AttachTrait;
@@ -58,21 +60,7 @@ class ItemController extends Controller
      */
     public function create()
     {
-        $brands = Brand::select('id', 'name')->orderBy('name')->get();
-
-        $costingMethods = CostingMethod::getValues();
-
-        $categories = Category::all('id', 'name');
-
-        $sections = Section::all('id', 'name');
-
-        $brands = Brand::all('id', 'name');
-
-        $unitOfMeasurements = UnitOfMeasurement::getValues();
-
-        $itemTypes = ItemType::getValues();
-        
-        return view('item.create', compact('costingMethods', 'brands', 'categories', 'sections', 'brands', 'unitOfMeasurements', 'itemTypes'));
+        return view('item.create');
     }
 
     /**
@@ -83,12 +71,29 @@ class ItemController extends Controller
      */
     public function store(ItemRequest $request)
     {
+        if ($request->supplier_id) {
+            $validatedSupplierData = Validator::make($request->all(), [
+                'supplier_id' => ['required', 'exists:suppliers,id'],
+                'supplier_price' => ['required', 'numeric', 'gt:0'],
+                'supplier_remarks' => ['nullable']
+            ])->validate();
+        }
+        
         try {
             DB::beginTransaction();
             $item = new Item($request->validated());
             $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
-            $item->is_available = $item->is_promo ? false : $request->is_available;
             $item->save();
+
+            if ($validatedSupplierData) {
+                $supplierItem = new SupplierItem();
+                $supplierItem->supplier_id = $validatedSupplierData['supplier_id'];
+                $supplierItem->item_id     = $item->id;
+                $supplierItem->price       = $validatedSupplierData['supplier_price'];
+                $supplierItem->discount    = 0;
+                $supplierItem->remarks     = $validatedSupplierData['remarks'] ?? null;
+                $supplierItem->save();
+            }
             DB::commit();
 
             if ($request->from) {
@@ -146,15 +151,9 @@ class ItemController extends Controller
 
         $modifiers->appends(['searchModifier' => $request->get('searchModifier')]);
 
-        $promoItems = $item->promoItems()->when($request->searchPromoItem, function ($query) use ($request) {
-            $query->where('name', 'LIKE', '%' . $request->searchPromoItem . '%');
-        })->orderBy('name')->paginate(15, ['*'], 'promo_items_page');
-
-        $promoItems->appends(['searchPromoItem' => $request->searchPromoItem]);
-
         $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'promoItems', 'modifiers', 'itemInsights'));
+        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'modifiers', 'itemInsights'));
     }
 
     /**
@@ -421,16 +420,10 @@ class ItemController extends Controller
                     })->orderBy('name')->simplePaginate();
                 break;
             case class_basename(Item::class):
-                $item = Item::find($parentId);
-
-                $attachedPromoItemIds = $item ? $item->promoItems->pluck('id') : [];
-
                 $relatedModels = Item::select('id', 'name as text')
                     ->when(trim($request->search), function ($query) use ($request) {
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
-                    })->where('is_promo', false)
-                    ->whereNotIn('id', $attachedPromoItemIds)
-                    ->orderBy('name')->simplePaginate();
+                    })->orderBy('name')->simplePaginate();
 
                 return response()->json(['results' => ItemResourceCollection::collection($relatedModels),
                     'hasMorePages' => $relatedModels->hasMorePages()]);
@@ -439,55 +432,6 @@ class ItemController extends Controller
 
         return response()->json(['results' => CategoryResource::collection($relatedModels),
             'hasMorePages' => $relatedModels->hasMorePages()]);
-    }
-
-    public function attachPromoItemForm(Item $item, $promoItemId = null)
-    {
-        $promoItem = $item->promoItems()->where('items.id', $promoItemId)->first();
-
-        return view('item.attach.promo-items', compact('item', 'promoItem'));
-    }
-
-    public function attachPromoItemStore(Request $request, Item $item)
-    {
-        Validator::make(
-            $request->all(),
-            [
-            'promo_item_id' => ['required', 'exists:items,id'],
-            'quantity' => ['required', 'numeric', 'gt:0'],
-            ],
-            ['promo_item_id.required' => 'The promo item is required.']
-        )->validate();
-
-        $attachedPromoItem = $item->promoItems()->where('items.id', $request->promo_item_id)->first();
-        
-        if ($attachedPromoItem) {
-            $item->promoItems()->updateExistingPivot(
-                $request->promo_item_id,
-                ['quantity' => $request->quantity]
-            );
-        } else {
-            $item->promoItems()->attach(
-                $request->promo_item_id,
-                ['quantity' => $request->quantity]
-            );
-        }
-
-        if (!$item->is_available) {
-            $item->is_available = true;
-            $item->save();
-        }
-
-        session()->flash('status', 'The promo item was ' . ($attachedPromoItem ? 'updated' : 'attached') . '.');
-        return redirect()->route('items.show', $item->id);
-    }
-
-    public function detachPromoItem(Item $item, Item $promoItem)
-    {
-        $item->promoItems()->detach($promoItem->id);
-
-        return redirect()->route('items.show', $item->id)
-            ->withStatus('The promo item was detached.');
     }
 
     public function attachModifierForm(Item $item)
@@ -513,5 +457,32 @@ class ItemController extends Controller
         $this->detach($item, $modifier);
 
         return redirect()->route('items.show', compact('item'))->withStatus('Modifier was detached to the item!');
+    }
+
+    /**
+     * Get Principal Suppliers
+     *
+     * @param Request $request
+     * @return void
+     */
+    public function getSuppliers(Request $request)
+    {
+        $suppliers = Supplier::query();
+
+        $suppliers->where('is_principal', true);
+
+        $suppliers->select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        if ($request->supplierIds) {
+            $suppliers->whereNotIn('id', $request->supplierIds);
+        }
+
+        $suppliers = $suppliers->orderBy('name')->simplePaginate(5);
+
+        return response()->json([
+            'results' => SupplierResource::collection($suppliers),
+            'hasMorePages' => $suppliers->hasMorePages()
+        ]);
     }
 }

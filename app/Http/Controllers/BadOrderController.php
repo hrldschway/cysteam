@@ -161,19 +161,7 @@ class BadOrderController extends Controller
         $supplier = Supplier::find($request->selectedSupplier);
         $category = Category::find($request->selectedCategory);
 
-        $availablePromoItems = Item::with('promoItems.inventories')->where('is_promo', true)
-            ->whereHas('promoItems', function($query) {
-                $query->where('promo_items.quantity', '>', 0)
-                    ->whereHas('inventories', function($query) {
-                        $query->where('quantity', '>=', 'promo_items.quantity');
-                    });
-            })->pluck('id')->toArray();
-
-        $notPromoItems = Item::where('is_promo', false)->withCount('inventories')
-            ->having('inventories_count', '>', 0)->pluck('id')->toArray();
-
         $items = Item::select('id', 'name as text')
-            ->whereIn('id', array_merge($availablePromoItems, $notPromoItems))
             ->where('name', 'LIKE', '%' . $request->search . '%');
 
         $items->whereNotIn('id', $badOrderItems)

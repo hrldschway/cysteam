@@ -28,15 +28,6 @@
             </li>
         @endcan
 
-        @can('lots_access')
-            <li class="menu-item">
-                <a href="{{ route('lots.index') }}" class="menu-link">
-                    <span class="menu-text">Lots</span>
-                    <i class="menu-arrow"></i>
-                </a>
-            </li>
-        @endcan
-
         @can('warehouses_access')
             <li class="menu-item">
                 <a href="{{ route('warehouses.index') }}" class="menu-link">

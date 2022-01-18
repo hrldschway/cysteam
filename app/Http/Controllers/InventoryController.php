@@ -8,7 +8,6 @@ use App\Exports\InventoriesExport;
 use App\Http\Requests\InventoryRequest;
 use App\Imports\InventoriesImport;
 use App\Models\Inventory;
-use App\Models\Lot;
 use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
@@ -22,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use Illuminate\Support\Carbon;
 
 class InventoryController extends Controller
 {
@@ -79,24 +79,11 @@ class InventoryController extends Controller
     {
         $inventory = new Inventory($request->validated());
 
+        $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
+
         $inventory->user()->associate($request->user())->save();
         
         $this->generateGeneralInventory($inventory);
-
-        if ($request->lot_number && $request->lot_expiration_date) {
-
-            $lot = Lot::where('lot_number', $request->lot_number)->first();
-
-            if (!$lot) {
-                $lot = new Lot();
-                $lot->lot_number = $request->lot_number;
-                $lot->expiration_date = $request->lot_expiration_date;
-
-                $lot->save();
-            }
-
-            $lot->inventories()->attach($inventory);
-        }
 
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
@@ -158,12 +145,10 @@ class InventoryController extends Controller
         $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);
         
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
-        
-        $lots = $inventory->lots;
 
         $histories = $inventory->histories()->orderByDesc('id')->paginate(15, ['*'], 'history_page');
 
-        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'lots', 'histories'));
+        return view('inventory.show', compact('inventory', 'waybills', 'shelves', 'histories'));
     }
 
     /**
@@ -250,50 +235,6 @@ class InventoryController extends Controller
         $this->detach($inventory, $shelve);
 
         return redirect()->route('inventories.show', compact('inventory'))->withStatus('Shelve was detached to the inventory!');
-    }
-
-    /**
-     * Show the form for attaching the lot to inventory.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function attachLotForm(Request $request, Inventory $inventory)
-    {
-        $request->session()->keep(['active']);
-
-        $lots = Lot::all('id', 'lot_number as name');
-
-        return view('inventory.lot', compact('inventory', 'lots'));
-    }
-
-    /**
-     * Store the attached lot to the database.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @param  \App\Models\Inventory $inventory
-     * @return \Illuminate\Http\Response
-     */
-    public function attachLotStore(Request $request, Inventory $inventory)
-    {
-        $this->attach($request, $inventory, 'Lot', 'single');
-
-        return redirect()->route(($request->submit === 'Add' ? 'inventories.show' : 'inventories.attachLotForm'), compact('inventory'))->withStatus('Lot was attached to the inventory!');
-    }
-
-    /**
-     * Detach the lot to the inventory.
-     *
-     * @param  \App\Models\Inventory $inventory
-     * @param  \App\Models\Lot $lot
-     * @return \Illuminate\Http\Response
-     */
-    public function detachLot(Inventory $inventory, Lot $lot)
-    {
-        $this->detach($inventory, $lot);
-
-        return redirect()->route('inventories.show', compact('inventory'))->withStatus('Lot was detached to the inventory!');
     }
 
     /**
@@ -394,5 +335,9 @@ class InventoryController extends Controller
         (new InventoriesImport)->import($request->file('file'));
             
         return redirect()->route('inventories.index')->withStatus('Inventories was imported.');
+    }
+
+    public function expiryWatcher() {
+        return view('inventory.expiry_watcher');
     }
 }

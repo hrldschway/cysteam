@@ -175,7 +175,7 @@
     <label for="lot_number" class="col-md-4 col-form-label text-md-right">Lot Number:</label>
 
     <div class="col-md-6">
-        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="@isset($lot) {{ $lot->lot_number }} @endisset" placeholder="Lot Number" autofocus>
+        <input id="lot_number" type="text" class="form-control @error('lot_number') is-invalid @enderror" name="lot_number" value="@isset($inventory) {{ $inventory->lot_number }} @endisset" placeholder="Lot Number" autofocus>
         <small class="form-text text-muted d-block font-italic">Input the Lot number or Batch number.</small>
 
         @error('lot_number')
@@ -189,17 +189,17 @@
 
 {{-- Lot expiration date --}}
 <div class="form-group row">
-    <label class="col-md-4 col-form-label text-md-right">Lot Expiration Date:</label>
+    <label class="col-md-4 col-form-label text-md-right">Expiration Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker-inventory" name="lot_expiration_date" value="{{ old('purchase_date', isset($lot) ? date('m/d/Y', strtotime($lot->expiration_date)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker-inventory" name="expiration_at" readonly placeholder="Select date"/>
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
                 </span>
             </div>
             
-            @error('lot_expiration_date')
+            @error('expiration_at')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>

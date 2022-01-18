@@ -21,7 +21,9 @@ class Inventory extends Model
         'purchase_date',
         'state',
         'source_type',
-        'source_id'
+        'source_id',
+        'expiration_at',
+        'lot_number',
     ];
 
     protected $dates = [
@@ -107,6 +109,18 @@ class Inventory extends Model
             $query->orderBy('quantity', $sortBy);
         })->when($sortBy == 'none', function($query) {
             $query->orderBy('purchase_date', 'desc');
+        });
+    }
+
+    public function scopeSearchItems($query, $search = '')
+    {
+        return $query->whereHas('item', function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('item_code', 'LIKE', '%' . $search . '%')
+                        ->orWhereHas('brand', function ($query) use ($search) {
+                            $query->where('name', 'LIKE', '%' . $search . '%');
+                        });
         });
     }
 
