@@ -361,6 +361,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories', [InventoryController::class, 'index'])->middleware('can:viewAny,' . Inventory::class)->name('index');
         Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewValuation,' . Inventory::class)->name('valuation');
         Route::get('inventories/valuation/{item}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
+        Route::get('inventories/expiryWatcher', [InventoryController::class, 'expiryWatcher'])->middleware('can:viewAny,' . Inventory::class)->name('expiryWatcher');
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');

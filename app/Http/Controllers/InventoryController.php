@@ -8,7 +8,6 @@ use App\Exports\InventoriesExport;
 use App\Http\Requests\InventoryRequest;
 use App\Imports\InventoriesImport;
 use App\Models\Inventory;
-use App\Models\Lot;
 use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
@@ -335,5 +334,9 @@ class InventoryController extends Controller
         (new InventoriesImport)->import($request->file('file'));
             
         return redirect()->route('inventories.index')->withStatus('Inventories was imported.');
+    }
+
+    public function expiryWatcher() {
+        return view('inventory.expiry_watcher');
     }
 }

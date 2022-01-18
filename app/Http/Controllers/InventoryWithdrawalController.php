@@ -15,6 +15,7 @@ use App\Models\Warehouse;
 use App\Models\Waybill;
 use App\Traits\InventoryWithdrawalItemTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class InventoryWithdrawalController extends Controller
 {
@@ -138,6 +139,7 @@ class InventoryWithdrawalController extends Controller
     public function storeInventory(InventoryRequest $request, InventoryWithdrawal $inventoryWithdrawal)
     {
         $inventory = new Inventory($request->validated());
+        $inventory->expiration_at = Carbon::createFromFormat('m/d/Y', $request->expiration_at);
 
         $inventory->source_type = get_class($inventoryWithdrawal);
         $inventory->source_id = $inventoryWithdrawal->id;
