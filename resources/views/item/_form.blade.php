@@ -289,33 +289,6 @@
 </div>
 {{-- Months before expiration --}}
 
-{{-- Supplier --}}
-<div class="form-group row">
-    <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier:</label>
-
-    <div class="col-md-6">
-        <select name="supplier_id" class="form-control @error('supplier_id') is-invalid @enderror" id="supplier_id">
-            <option val=""></option>
-            @foreach ($suppliers as $supplier)
-                <option value="{{ $supplier->id }}">
-                    {{ $supplier->name }}
-                </option>
-            @endforeach
-        </select>
-
-        @error('supplier_id')
-            <span class="invalid-feedback ml-4" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-        @enderror
-    </div>
-
-    <a href="{{ route('suppliers.create') }}" class="btn-sm btn-light" target="_blank">
-        <i class="icon-xl la la-plus"></i>
-    </a>
-</div>
-{{-- Supplier --}}
-
 <div class="supplier-wrapper" style="display: none">
     {{-- Price --}}
     <div class="form-group row">
@@ -378,7 +351,6 @@
             renderCategoriesSelect();
             renderSectionsSelect();
             renderItemTypesSelect();
-            renderSuppliersSelect();
         });
 
         function renderUnitOfMeasurementsSelect()
@@ -398,20 +370,6 @@
                 width: '100%',
             });
         }
-
-        function renderSuppliersSelect()
-        {
-            $('#supplier_id').select2({
-                'val': null,
-                placeholder: 'Select a supplier. (Optional)',
-                width: '100%',
-                allowClear: true,
-            });
-        }
-
-        $('#supplier_id').on('change', function (e) {
-            $('.supplier-wrapper').show();
-        });
 
         function renderBrandsSelect()
         {
