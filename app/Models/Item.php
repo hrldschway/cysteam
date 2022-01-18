@@ -556,6 +556,13 @@ class Item extends Model
             ->withTimestamps();
     }
 
+    public function getTotalInventoryAttribute()
+    {
+        $totalInventory = $this->inventories()->sum('quantity');
+        
+        return trimTrailingZeroes($totalInventory);
+    }
+
     public function scopeWithWhereHas($query, $relation, $constraint)
     {
         return $query->whereHas($relation, $constraint)
