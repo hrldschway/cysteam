@@ -38,7 +38,7 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        if(auth()->user()->hasAllRoles([UserRole::ADMIN, UserRole::PURCHASER])) {
+        if (auth()->user()->hasAllRoles([UserRole::ADMIN, UserRole::PURCHASER])) {
             return view('landingPage.adminPurchaser');
         } elseif (auth()->user()->hasAllRoles([UserRole::CASHIER, UserRole::PURCHASER])) {
             return view('landingPage.cashierPurchaser');
@@ -61,28 +61,14 @@ class DashboardController extends Controller
         $expenses = Expense::query();
         $refunds = Refund::query();
 
-        if (isValidDate($request->start) && isValidDate($request->end)) {
-            $carts->whereDate('receipt_date', '>=', $request->start)
-                ->whereDate('receipt_date', '<=', $request->end);
-            $users->whereHas('sales', function ($query) use ($request) {
-                $query->whereDate('created_at', '>=', $request->start)
-                        ->whereDate('created_at', '<=', $request->end);
-            })->withSum(['sales:gross_profit' => function ($query) use ($request) {
-                $query->whereDate('created_at', '>=', $request->start)
-                        ->whereDate('created_at', '<=', $request->end);
-            }]);
-            $expenses->whereDate('expense_at', '>=', $request->start)
-                ->whereDate('expense_at', '<=', $request->end);
-            $refunds->whereDate('created_at', '>=', request()->start)
-                ->whereDate('created_at', '<=', request()->end);
-        } else {
-            $carts->whereDate('receipt_date', Carbon::now());
-            $users->whereHas('sales', function ($query) {
-                $query->whereDate('created_at', Carbon::now());
-            });
-            $expenses->whereDate('expense_at', Carbon::now());
-            $refunds->whereDate('created_at', Carbon::now());
-        }
+        $carts = filterByDateTime($carts, 'receipt_date');
+        $users->whereHas('sales', function ($query) {
+            $query = filterByDateTime($query, 'created_at');
+        })->withSum(['sales:gross_profit' => function ($query) {
+            $query = filterByDateTime($query, 'created_at');
+        }]);
+        $expenses = filterByDateTime($expenses, 'expense_at');
+        $refunds = filterByDateTime($refunds, 'created_at');
         $carts->where('state', CartState::COMPLETED);
 
         $items = CartItem::with('item')
@@ -92,7 +78,7 @@ class DashboardController extends Controller
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
             })->groupBy('item_id');
 
-        $items = filterByDate($items, 'receipt_date');
+        $items = filterByDateTime($items, 'receipt_date');
 
         $topSellingItems = $items->groupBy('item_id')
             ->orderByDesc('total_amount')->take(5)->get();
@@ -204,10 +190,10 @@ class DashboardController extends Controller
 
         $statusMessage = 'The cost of '
             . $cartItem->item->name . ($cartItem->item->brand
-                    ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')'
-                    : null)
+                ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')'
+                : null)
             . ' of cart ' . $cartItem->cart->reference_number . ' was updated!';
-        
+
         session()->flash('status', $statusMessage);
 
         return redirect()->route('dashboard.cartItems');
