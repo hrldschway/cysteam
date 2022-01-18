@@ -5,48 +5,55 @@ use App\Enums\PurchaseOrderDetailType;
 use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
-if(!function_exists('getTax')) {
-    function getTax() {
+if (!function_exists('getTax')) {
+    function getTax()
+    {
         return floatval(env('TAX')) ? floatval(env('TAX')) : 0;
     }
 }
 
-if(!function_exists('getBaseValueWithTax')) {
-    function getBaseValueWithTax() {
+if (!function_exists('getBaseValueWithTax')) {
+    function getBaseValueWithTax()
+    {
         return 1 + getTax();
     }
 }
 
-if(!function_exists('applyTax')) {
-    function applyTax($value = 0, $isRounded = false) {
-        if($isRounded) {
+if (!function_exists('applyTax')) {
+    function applyTax($value = 0, $isRounded = false)
+    {
+        if ($isRounded) {
             return round($value * getBaseValueWithTax(), 2);
         }
         return $value * getBaseValueWithTax();
     }
 }
 
-if(!function_exists('getVatAmount')) {
-    function getVatAmount($value = 0) {
+if (!function_exists('getVatAmount')) {
+    function getVatAmount($value = 0)
+    {
         return ($value / getBaseValueWithTax()) * getTax();
     }
 }
 
-if(!function_exists('getDecimalValue')) {
-    function getDecimalValue($value = 0) {
+if (!function_exists('getDecimalValue')) {
+    function getDecimalValue($value = 0)
+    {
         return (float) preg_replace("/[^0-9.]/", "", $value);
     }
 }
 
-if(!function_exists('convertNumberStringsToDecimal')) {
-    function convertNumberStringsToDecimal($numbers) {
+if (!function_exists('convertNumberStringsToDecimal')) {
+    function convertNumberStringsToDecimal($numbers)
+    {
         $numbers = !empty($numbers) ? $numbers : [];
-        
+
         $numberStrings = [];
 
-        foreach($numbers as $key => $adjustQuantity) {
+        foreach ($numbers as $key => $adjustQuantity) {
             $numberStrings[$key] = getDecimalValue($adjustQuantity);
         }
 
@@ -54,8 +61,9 @@ if(!function_exists('convertNumberStringsToDecimal')) {
     }
 }
 
-if(!function_exists('companyDetails')) {
-    function companyDetails($companyDetailKey) {
+if (!function_exists('companyDetails')) {
+    function companyDetails($companyDetailKey)
+    {
         $companyDetailKey = Str::upper($companyDetailKey);
         $companyDetail = CompanyDetail::where('type', CompanyDetailType::getValue($companyDetailKey))
             ->first();
@@ -64,8 +72,9 @@ if(!function_exists('companyDetails')) {
     }
 }
 
-if(!function_exists('companyPurchaseOrderDetails')) {
-    function companyPurchaseOrderDetails($companyPurchaseOrderDetailKey) {
+if (!function_exists('companyPurchaseOrderDetails')) {
+    function companyPurchaseOrderDetails($companyPurchaseOrderDetailKey)
+    {
         $companyPurchaseOrderDetailKey = Str::upper($companyPurchaseOrderDetailKey);
         $companyPurchaseOrderDetail = CompanyDetail::where('type', PurchaseOrderDetailType::getValue($companyPurchaseOrderDetailKey))
             ->first();
@@ -74,8 +83,9 @@ if(!function_exists('companyPurchaseOrderDetails')) {
     }
 }
 
-if(!function_exists('companyReceiptDetails')) {
-    function companyReceiptDetails($companyReceiptDetailKey) {
+if (!function_exists('companyReceiptDetails')) {
+    function companyReceiptDetails($companyReceiptDetailKey)
+    {
         $companyReceiptDetailKey = Str::upper($companyReceiptDetailKey);
         $companyReceiptDetail = CompanyDetail::where('type', ReceiptDetailType::getValue($companyReceiptDetailKey))
             ->first();
@@ -84,16 +94,18 @@ if(!function_exists('companyReceiptDetails')) {
     }
 }
 
-if(!function_exists('isValidDate')) {
-    function isValidDate($date, $format = 'Y-m-d') {
+if (!function_exists('isValidDate')) {
+    function isValidDate($date, $format = 'Y-m-d')
+    {
         $d = DateTime::createFromFormat($format, $date);
         return $d && $d->format($format) === $date;
     }
 };
 
-if(!function_exists('filterByDate')) {
-    function filterByDate($query, $columnName = 'receipt_date') {
-        if(isValidDate(request()->start) && isValidDate(request()->end)) {
+if (!function_exists('filterByDate')) {
+    function filterByDate($query, $columnName = 'receipt_date')
+    {
+        if (isValidDate(request()->start) && isValidDate(request()->end)) {
             $query->whereDate($columnName, '>=', request()->start)
                 ->whereDate($columnName, '<=', request()->end);
         } else {
@@ -104,8 +116,37 @@ if(!function_exists('filterByDate')) {
     }
 }
 
-if(!function_exists('trimTrailingZeroes')) {
-    function trimTrailingZeroes($nbr) {
-        return strpos($nbr,'.')!==false ? rtrim(rtrim($nbr,'0'),'.') : $nbr;
+if (!function_exists('filterByDateTime')) {
+    function filterByDateTime(Builder $query, $columnName = 'receipt_date')
+    {
+        if (isValidDate(request()->start) && isValidDate(request()->end)) {
+            $query->whereDate($columnName, '>=', request()->start)
+                ->whereDate($columnName, '<=', request()->end);
+
+            if (request()->start === request()->end) {
+                $startTime = request()->startTime ? Carbon::createFromFormat('H:i A', urldecode(request()->startTime))->format('H:i')
+                    : Carbon::createFromFormat('Y-m-d', request()->start)->startOfDay();
+                $endTime = request()->endTime ? Carbon::createFromFormat('H:i A', urldecode(request()->endTime))->addSeconds(59)->format('H:i:s')
+                    : Carbon::createFromFormat('Y-m-d', request()->end)->endOfDay();
+                $query->whereTime($columnName, '>=', $startTime)
+                    ->whereTime($columnName, '<=', $endTime);
+            }
+        } else {
+            $startTime = request()->startTime ? Carbon::createFromFormat('H:i A', urldecode(request()->startTime))->format('H:i')
+                : Carbon::today()->startOfDay();
+            $endTime = request()->endTime ? Carbon::createFromFormat('H:i A', urldecode(request()->endTime))->addSeconds(59)
+                : Carbon::today()->endOfDay();
+            $query->whereDate($columnName, Carbon::today())
+                ->whereTime($columnName, '>=', $startTime)
+                ->whereTime($columnName, '<=', $endTime);
+        }
+        return $query;
+    }
+}
+
+if (!function_exists('trimTrailingZeroes')) {
+    function trimTrailingZeroes($nbr)
+    {
+        return strpos($nbr, '.') !== false ? rtrim(rtrim($nbr, '0'), '.') : $nbr;
     }
 }
