@@ -132,7 +132,8 @@
     <script>
     const chart = new Chartisan({
         el: '#sales_chart',
-        url: "@chart('sales_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        url: "@chart('sales_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}" + 
+            "&startTime={{ request()->startTime }}&endTime={{ request()->endTime }}",
         hooks: new ChartisanHooks()
             .colors(['#34eb59', '#ff6961'])
             .datasets([
