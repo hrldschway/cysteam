@@ -1,15 +1,22 @@
 <div>
-    <div class="row">
-        <div class="col-md-7">
-            <div class="card">
-                <div class="card-header">
-                    <h3>Create Item</h3>
-                </div>
+    <form wire:submit.prevent="save">
+        @csrf
+        <div class="row mb-3">
+            <div class="col-12 d-flex flex-row-reverse">
+                <button type="submit" class="btn btn-primary">
+                    <i class="icon-xl la la-send" text-success mr-5></i>Save
+                </button>
+            </div>
+        </div>
 
-                <div class="card-body">
-                    <form wire:submit.prevent="save">
-                        @csrf
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Create Item</h3>
+                    </div>
 
+                    <div class="card-body">
                         {{-- Name --}}
                         <div class="form-group row">
                             <label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
@@ -215,7 +222,13 @@
                             </div>
                         </div>
                         {{-- Unit Of Measurement --}}
+                    </div>
+                </div>
+            </div>
 
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-body">
                         {{-- Category --}}
                         <div class="form-group row">
                             <label for="category_id" class="col-md-4 col-form-label text-md-right">Category:</label>
@@ -237,7 +250,7 @@
                             </a>
                         </div>
                         {{-- Category --}}
-                        
+
                         {{-- Section --}}
                         <div class="form-group row">
                             <label for="section_id" class="col-md-4 col-form-label text-md-right">Section:</label>
@@ -310,25 +323,17 @@
                             </div>
                         </div>
                         {{-- Is Available --}}
-
-                        <div class="form-group row mb-0">
-                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary">
-                                    Create
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+                    </div>
                 </div>
+                
+                @if ($item->item_type == 'Goods')
+                    <div class="supplier-wrapper mt-3">
+                        @include('item.suppliers')
+                    </div>
+                @endif
             </div>
         </div>
-
-        @if ($item->item_type == 'Goods')
-            <div class="supplier-wrapper col-md-5">
-                @include('item.suppliers')
-            </div>
-        @endif
-    </div>
+    </form>
 </div>
 
 @push('scripts')
@@ -518,6 +523,10 @@
             $('.supplier-wrapper').show();
             $('#supplier_id').val(null).trigger('change');
             renderSuppliersSelect();
+
+            renderCategoriesSelect();
+            renderSectionsSelect();
+            renderBrandsSelect();
         });
 
         window.addEventListener('hide-suppliers-select', event => {
