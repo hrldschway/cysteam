@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class BadOrderItem extends Model
 {
-    use HasFactory;
+    use HasFactory, Loggable;
 
     protected $fillable = [
       'bad_order_id',

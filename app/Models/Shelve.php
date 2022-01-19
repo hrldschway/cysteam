@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Optix\Media\HasMedia;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Shelve extends Model
 {
-    use HasFactory, HasMedia, SoftDeletes;
+    use HasFactory, HasMedia, SoftDeletes, Loggable;
 
     /**
      * Set the fillable columns.

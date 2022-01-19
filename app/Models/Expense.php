@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
 use Akaunting\Money\Money;
 use Illuminate\Support\Carbon;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Expense extends Model
 {
-    use HasFactory, HasMedia;
+    use HasFactory, HasMedia, Loggable;
 
     /**
      * Set the fillable columns.

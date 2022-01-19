@@ -12,10 +12,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Optix\Media\HasMedia;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Item extends Model
 {
-    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes;
+    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes, Loggable;
 
     /**
      * Set the fillable columns.

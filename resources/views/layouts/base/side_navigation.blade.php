@@ -1057,6 +1057,23 @@
                                 </ul>
                             </div>
                         @endcan
+
+                        @if (auth()->user()->hasRole('Super Admin'))
+                            <div class="menu-submenu ">
+                                <ul class="menu-subnav">
+                                    <i class="menu-arrow"></i>
+                                    <li class="menu-item menu-item-submenu @route(config('user-activity.route_path')) menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ config('user-activity.route_path') }}" class="menu-link menu-toggle" target="_blank">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">User Activity</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        @endif
                     </li>
                     {{-- Admin --}}
                 @endif

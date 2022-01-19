@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Optix\Media\Models\Media as BaseMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Media extends BaseMedia
 {
-    use HasFactory;
+    use HasFactory, Loggable;
 
     protected $fillable = [
         'name', 'file_name', 'disk', 'mime_type', 'size',
