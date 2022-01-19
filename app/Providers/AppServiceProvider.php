@@ -6,6 +6,7 @@ use App\Enums\CartPaymentType;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\StockAdjustmentTransaction;
 use App\Enums\UserRole;
+use App\Models\AccountTitle;
 use App\Models\AppDiscount;
 use App\Models\Cart;
 use App\Models\Item;
@@ -22,6 +23,7 @@ use App\Models\Supplier;
 use App\Models\Table;
 use App\Models\User;
 use App\Models\Variant;
+use App\Observers\AccountTitleObserver;
 use App\Observers\AppDiscountObserver;
 use App\Observers\CartObserver;
 use App\Observers\ItemObserver;
@@ -173,5 +175,6 @@ class AppServiceProvider extends ServiceProvider
         ReceiptEntryInventory::observe(ReceiptEntryInventoryObserver::class);
         Table::observe(TableObserver::class);
         User::observe(UserObserver::class);
+        AccountTitle::observe(AccountTitleObserver::class);
     }
 }
