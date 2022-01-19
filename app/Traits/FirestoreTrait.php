@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use Kreait\Firebase\Firestore;
 use App\Models\Item;
+use App\Models\Supplier;
 use App\Models\User;
 
 trait FirestoreTrait
@@ -178,5 +179,41 @@ trait FirestoreTrait
         $this->firestore->database()
             ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/users')
             ->document($user->id)->delete();
+    }
+
+    /**
+     * Update Supplier in Firestore
+     *
+     * @param Supplier $supplier
+     * @return void
+     */
+    public function updateSupplierInFirestore(Supplier $supplier)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($supplier->name));
+
+        $mySupplier = [
+            "id" => $supplier->id,
+            "query_name" => $queryName,
+            "name" => $supplier->name,
+            "email" => $supplier->email,
+            "address" => $supplier->address,
+            "contact_number" => $supplier->contacts,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/suppliers')->document($supplier->id)->set($mySupplier);
+    }
+
+    /**
+     * Delete Supplier in Firestore
+     *
+     * @param Supplier $supplier
+     * @return void
+     */
+    public function deleteSupplierInFirestore(Supplier $supplier)
+    {
+        $this->firestore->database()
+            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/suppliers')
+            ->document($supplier->id)->delete();
     }
 }
