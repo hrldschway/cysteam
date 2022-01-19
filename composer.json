@@ -21,6 +21,7 @@
         "google/protobuf": "^3.17",
         "grpc/grpc": "^1.38",
         "guzzlehttp/guzzle": "^7.2",
+        "haruncpi/laravel-user-activity": "^1.0",
         "inertiajs/inertia-laravel": "^0.2.11",
         "kreait/laravel-firebase": "^3.1",
         "kwn/number-to-words": "^1.12",

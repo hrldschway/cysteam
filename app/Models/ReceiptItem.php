@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Presenters\ReceiptItemPresenter;
 use Carbon\Carbon;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class ReceiptItem extends Model
 {
-    use HasFactory;
+    use HasFactory, Loggable;
     use ReceiptItemPresenter;
 
     protected $fillable = [

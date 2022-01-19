@@ -6,10 +6,11 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Delivery extends Model
 {
-    use HasFactory, HasMedia;
+    use HasFactory, HasMedia, Loggable;
 
     protected $fillable = [
         'customer_id',

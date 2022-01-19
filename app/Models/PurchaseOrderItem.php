@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Akaunting\Money\Money;
 use AttributeAccessor;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class PurchaseOrderItem extends Model
 {
-    use HasFactory;
+    use HasFactory, Loggable;
 
     /**
      * Set the fillable columns.

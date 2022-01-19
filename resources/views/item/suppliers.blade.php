@@ -1,6 +1,6 @@
 <div class="card">
     <div class="card-header">
-        <h3>Attach Supplier/s</h3>
+        <h3>Supplier/s</h3>
     </div>
 
     <div class="card-body">
@@ -69,89 +69,74 @@
         <div class="form-group row mb-0">
             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                 <button wire:click="attachSupplier" type="button" class="btn btn-primary">
-                    Attach
+                    Add
                 </button>
             </div>
         </div>
     </div>
+
+    @if ($supplierInputs)
+        <div class="row px-5">
+            <div class="col-md-12 table-responsive">
+                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th>Price</th>
+                            <th>Remarks</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach($supplierInputs as $key => $supplierInput)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @php
+                                                    $supplier = App\Models\Supplier::find($supplierInput['supplierId']);
+                                                @endphp
+
+                                                {{ $supplier->name }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($supplierInput['supplierPrice'] ?? 0 , 'PHP')
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ $supplierInput['supplierRemarks'] }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="text-right">
+                                    <div class="d-inline-flex">
+                                        <button wire:click="detachSupplier({{ $key }})" class="btn btn-sm btn-clean btn-icon" type="button">
+                                            <i class="la la-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
 </div>
-
-@if ($supplierInputs)
-    <div class="card card-custom mb-10 mt-5">
-        <div class="card-header flex-wrap">
-            <div class="card-title">
-                <h3 class="card-label">
-                    Supplier/s
-                </h3>
-            </div>
-        </div>
-
-        <div class="card-body">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-md-12 table-responsive">
-                        <table
-                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th>Supplier</th>
-                                    <th>Price</th>
-                                    <th>Remarks</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @foreach($supplierInputs as $key => $supplierInput)
-                                    <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @php
-                                                            $supplier = App\Models\Supplier::find($supplierInput['supplierId']);
-                                                        @endphp
-
-                                                        {{ $supplier->name }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($supplierInput['supplierPrice'] ?? 0 , 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $supplierInput['supplierRemarks'] }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <button wire:click="detachSupplier({{ $key }})" class="btn btn-sm btn-clean btn-icon" type="button">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-@endif

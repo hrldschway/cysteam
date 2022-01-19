@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Optix\Media\HasMedia;
 use Illuminate\Support\Carbon;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Customer extends Model
 {
-    use HasFactory, HasMedia, SoftDeletes;
+    use HasFactory, HasMedia, SoftDeletes, Loggable;
 
     /**
      * Set the fillable columns.

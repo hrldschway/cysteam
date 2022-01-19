@@ -5,10 +5,11 @@ namespace App\Models;
 use App\Traits\CartItemInventorable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class ItemVariant extends Model
 {
-    use HasFactory, CartItemInventorable;
+    use HasFactory, CartItemInventorable, Loggable;
 
     protected $fillable = [
         'variant_id',

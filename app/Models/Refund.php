@@ -6,10 +6,11 @@ use AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Refund extends Model
 {
-    use HasFactory;
+    use HasFactory, Loggable;
 
     protected $fillable = [
         'cart_item_id',
