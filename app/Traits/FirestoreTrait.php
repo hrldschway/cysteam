@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Models\AccountTitle;
 use Kreait\Firebase\Firestore;
 use App\Models\Item;
 use App\Models\User;
@@ -178,5 +179,38 @@ trait FirestoreTrait
         $this->firestore->database()
             ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/users')
             ->document($user->id)->delete();
+    }
+
+    /**
+     * Update Account Title in Firestore
+     *
+     * @param AccountTitle $accountTitle
+     * @return void
+     */
+    public function updateAccountTitleInFirestore(AccountTitle $accountTitle)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($accountTitle->name));
+
+        $myAccountTitle = [
+            "id" => $accountTitle->id,
+            "query_name" => $queryName,
+            "name" => $accountTitle->name,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/account-titles')->document($accountTitle->id)->set($myAccountTitle);
+    }
+
+    /**
+     * Delete Account Title in Firestore
+     *
+     * @param AccountTitle $accountTitle
+     * @return void
+     */
+    public function deleteAccountTitleInFirestore(AccountTitle $accountTitle)
+    {
+        $this->firestore->database()
+            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/account-titles')
+            ->document($accountTitle->id)->delete();
     }
 }
