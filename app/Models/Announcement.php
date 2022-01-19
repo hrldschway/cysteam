@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Optix\Media\HasMedia;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Announcement extends Model
 {
-    use HasFactory, HasMedia;
+    use HasFactory, HasMedia, Loggable;
 
     protected $fillable = [
         'user_id',

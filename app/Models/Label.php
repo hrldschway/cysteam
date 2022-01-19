@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Label extends Model
 {
-    use HasFactory;
+    use HasFactory, Loggable;
 
     /**
      * Set the fillable columns.

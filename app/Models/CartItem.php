@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class CartItem extends Model
 {
-    use HasFactory;
+    use HasFactory, Loggable;
 
     protected $table = "cart_items";
 

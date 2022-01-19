@@ -6,10 +6,11 @@ use App\Enums\UserRole;
 use BenSampo\Enum\Traits\CastsEnums;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Role extends Model
 {
-    use CastsEnums, HasFactory;
+    use CastsEnums, HasFactory, Loggable;
 
     protected $table = 'user_roles';
     /**
