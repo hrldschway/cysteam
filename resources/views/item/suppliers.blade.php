@@ -74,24 +74,13 @@
             </div>
         </div>
     </div>
-</div>
 
-@if ($supplierInputs)
-    <div class="card card-custom mb-10 mt-5">
-        <div class="card-header flex-wrap">
-            <div class="card-title">
-                <h3 class="card-label">
-                    Supplier/s
-                </h3>
-            </div>
-        </div>
-
+    @if ($supplierInputs)
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        <table
-                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Supplier</th>
@@ -153,5 +142,5 @@
                 </div>
             </div>
         </div>
-    </div>
-@endif
+    @endif
+</div>
