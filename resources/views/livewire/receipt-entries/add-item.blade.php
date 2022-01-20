@@ -38,6 +38,24 @@
                       </div>
                   {{-- Item --}}
 
+                  {{-- Free --}}
+                    <div class="form-group row">
+                        <label for="is_free" class="col-md-4 text-md-right">Free:</label>
+                    
+                        <div class="col-md-6">
+                            <label class="checkbox">
+                                <input wire:model="isFree" type="checkbox" id="is_free" name="is_free" value="1">
+                                <span></span>
+                            </label>
+                            @error('is_free')
+                                <span class="invalid-feedback ml-4" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                  {{-- Free --}}
+
                   {{-- Supplier --}}
                   <div class="form-group row">
                       <label for="supplier_id" class="col-md-4 col-form-label text-md-right">Supplier with Price:</label>
