@@ -6,11 +6,10 @@ use App\Enums\UnitOfMeasurement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
-use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class BookingItem extends Model
 {
-    use HasFactory, Loggable;
+    use HasFactory;
 
     protected $fillable = [
         'booking_id',
