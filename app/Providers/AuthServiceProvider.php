@@ -116,6 +116,7 @@ use App\Policies\EmployeeBenefitTypePolicy;
 use App\Policies\EmployeeJobPolicy;
 use App\Policies\EmployeePolicy;
 use App\Policies\EmployeeRatePolicy;
+use App\Policies\EmployeeShiftHolidayPolicy;
 use App\Policies\EmployeeShiftPolicy;
 use App\Policies\EndingInventoryPolicy;
 use App\Policies\ExpenseDistributionPolicy;
