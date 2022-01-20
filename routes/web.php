@@ -191,6 +191,7 @@ use App\Models\Warehouse;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use App\Http\Controllers\CalenderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -1845,4 +1846,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('{route}/{id}/document/attachProfilePhotoForm', [MediaController::class, 'attachProfilePhotoForm'])->name('medias.attachProfilePhotoForm');
     Route::post('{route}/{id}/profile-photo', [MediaController::class, 'attachProfilePhotoStore'])->name('medias.attachProfilePhotoStore');
     Route::get('{route}/{id}/profile-photo/{profilePhoto}/detachProfile', [MediaController::class, 'detachProfilePhoto'])->name('medias.detachProfilePhoto');
+
+	Route::get('calendar-event', [CalenderController::class, 'index']);
+	Route::post('calendar-crud-ajax', [CalenderController::class, 'calendarEvents']);
 });
