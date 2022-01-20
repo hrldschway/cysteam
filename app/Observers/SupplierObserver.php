@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\ItemPreparation;
 use App\Models\Payable;
 use App\Models\Supplier;
 use App\Traits\FirestoreTrait;
@@ -42,6 +43,12 @@ class SupplierObserver
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateSupplierInFirestore($supplier);
+            
+            $itemPreparation = new ItemPreparation();
+            $itemPreparation->source_id = $supplier->id;
+            $itemPreparation->source_type = get_class($supplier);
+            $itemPreparation->is_done = false;
+            $itemPreparation->save();
         }
     }
 
