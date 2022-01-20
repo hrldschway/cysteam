@@ -45,6 +45,8 @@ class AddItem extends Component
 
     public $selectedSizes = [];
 
+    public $isFree;
+
     public $selectedSupplierItemId;
 
     public function rules()
@@ -55,6 +57,7 @@ class AddItem extends Component
             'discountedPrice' => ['required', 'numeric'],
             'selectedSizes.*.total' => ['nullable', 'numeric', 'min:0'],
             'quantityByPiece' => ['nullable', 'numeric', 'min:0'],
+            'isFree' => ['required', 'boolean'],
         ];
     }
 
@@ -205,13 +208,14 @@ class AddItem extends Component
         $purchaseOrderItem->item_id             = $this->selectedItem;
         $purchaseOrderItem->original_quantity   = $this->totalQuantity;
         $purchaseOrderItem->quantity            = $this->totalQuantity;
-        $purchaseOrderItem->price               = $this->supplierItemPrice;
+        $purchaseOrderItem->price               = $this->isFree ? 0 : $this->supplierItemPrice;
         $purchaseOrderItem->supplier_item_id    = $this->selectedSupplierItemId;
         $purchaseOrderItem->discount_rate       = $this->discountRate;
         $purchaseOrderItem->discount            = $this->discount;
         $purchaseOrderItem->discounted_price    = $this->discountedPrice;
         $purchaseOrderItem->state               = PurchaseOrderItemState::IN_PROGRESS;
         $purchaseOrderItem->is_additional       = true;
+        $purchaseOrderItem->is_free             = $this->isFree;
         $purchaseOrderItem->save();
 
         foreach($this->selectedSizes as $selectedSize) {

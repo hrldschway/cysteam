@@ -200,7 +200,7 @@ trait CheckoutTrait
 				'document_id' => $cartObject['customer']['document_id'],
 				'company' => $cartObject['customer']['name'],
 				'personnel_name' => $cartObject['customer']['name'],
-				'contact_number' => $cartObject['customer']['contact_no'],
+				'contact_number' => $cartObject['customer']['contact_no'] ?? null,
 				'email' => $cartObject['customer']['email'],
 				'mode_of_payment' => ModeOfPayment::CASH,
 			]);
