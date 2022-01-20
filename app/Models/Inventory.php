@@ -10,7 +10,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Inventory extends Model
 {
-    use HasFactory, SoftDeletes, Loggable;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'item_id',
