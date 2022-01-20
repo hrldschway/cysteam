@@ -265,7 +265,7 @@
                 @livewire('items.sizes', ['itemId' => $item->id], key(now()))
             </div>
 
-            @if ($item->item_type === App\Enums\ItemType::SERVICES)
+            @if ($item->item_type != App\Enums\ItemType::GOODS )
                 <div class="col-12">
                     @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
                 </div>
