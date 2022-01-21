@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\Size;
 use App\Http\Requests\CartRequest;
 use App\Http\Requests\ItemAdjustmentRequest;
+use App\Models\ReceiptItem;
 use App\Traits\CartItemInventorable;
 use App\Traits\ItemAdjustmentTrait;
 use App\Traits\ComputeSaleTrait;
@@ -583,5 +584,34 @@ class CartController extends Controller
 
       return redirect()->route('reports.receiptDetail', $cart->id)
         ->withStatus('The cart is now voided!');
+    }
+
+    public function setExpiration(Cart $cart)
+    {
+        $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
+
+        return view('cart.add.expiration', compact('cart', 'receipt'));
+    }
+
+    public function setExpirationStore(Request $request, Cart $cart)
+    {
+        $validatedData = Validator::make($request->all(), [
+            'receipt_item_id' => ['required', 'exists:receipt_items,id'],
+            'lot_number' => ['nullable'],
+            'expiration_date' => ['required', 'date']
+        ])->validate();
+
+        $lotNumber = $validatedData['lot_number'];
+        $expirationDate = Carbon::parse($validatedData['expiration_date'])->format('F j, Y');
+
+        $expiration = $lotNumber 
+            ?'Lot No.: ' . $lotNumber . ' | ' . 'EXP: ' . $expirationDate
+            : 'EXP: ' . $expirationDate;
+        
+        $receiptItem = ReceiptItem::find($validatedData['receipt_item_id']);
+        $receiptItem->expiration = $expiration;
+        $receiptItem->save();
+        
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Item Expiration was set!');
     }
 }

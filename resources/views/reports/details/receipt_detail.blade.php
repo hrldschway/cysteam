@@ -164,6 +164,15 @@
                                     <span class="navi-text">Set Receipt Date</span>
                                 </a>
                             </li>
+
+                            <li class="navi-item">
+                                <a href="{{ route('cart.setExpiration', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </span>
+                                    <span class="navi-text">Set Expiration Date</span>
+                                </a>
+                            </li>
                         @endcan
 
                         @can('carts_edit')
