@@ -2,15 +2,14 @@
 
 namespace App\Observers;
 
-use App\Models\Item;
-use App\Models\ItemPreparation;
 use App\Models\Variant;
 use App\Traits\FirestoreTrait;
+use App\Traits\ItemPreparationTrait;
 use Illuminate\Support\Facades\Log;
 
 class VariantObserver
 {
-    use FirestoreTrait;
+    use FirestoreTrait, ItemPreparationTrait;
 
     public function updated(Variant $variant)
     {
@@ -20,11 +19,7 @@ class VariantObserver
 				// $this->updateItemInFirestore($itemVariant->item);
 			}
 
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $variant->id;
-            $itemPreparation->source_type = get_class($variant);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($variant);
         }
     }
 
@@ -35,6 +30,19 @@ class VariantObserver
 				// Todo: event job
 				// $this->updateItemInFirestore($itemVariant->item);
 			}
+        }
+    }
+
+    /**
+     * Handle the Variant "deleted" event.
+     *
+     * @param Variant $variant
+     * @return void
+     */
+    public function deleted(Variant $variant)
+    {
+        if (env('APP_ENABLED') == 1) {
+            $this->itemPreparation($variant);
         }
     }
 }
