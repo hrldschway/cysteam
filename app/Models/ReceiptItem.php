@@ -31,6 +31,7 @@ class ReceiptItem extends Model
         "receipt_date",
         "created_at",
         "updated_at",
+        'expiration',
     ];
 
     protected $appends = [

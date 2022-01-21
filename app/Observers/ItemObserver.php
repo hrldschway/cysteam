@@ -3,16 +3,20 @@
 namespace App\Observers;
 
 use App\Models\Item;
+use App\Models\ItemPreparation;
 use App\Traits\FirestoreTrait;
+use App\Traits\ItemPreparationTrait;
 
 class ItemObserver
 {
-    use FirestoreTrait;
+    use FirestoreTrait, ItemPreparationTrait;
 
     public function updated(Item $item)
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
+
+            $this->itemPreparation($item);
         }
     }
 
@@ -20,6 +24,8 @@ class ItemObserver
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
+
+            $this->itemPreparation($item);
         }
     }
 

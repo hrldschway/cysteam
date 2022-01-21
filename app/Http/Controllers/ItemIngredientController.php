@@ -103,11 +103,16 @@ class ItemIngredientController extends Controller
             ->withStatus('Item variant ingredient was deleted!');
     }
 
-    protected function calculateItemVariantCost(ItemVariant $itemVariant) {
+    protected function calculateItemVariantCost(ItemVariant $itemVariant)
+    {
         $totalCost = 0;
-        foreach($itemVariant->itemIngredients as $itemIngredient) {
-            $totalCost += $itemIngredient->cost ?? 0;
+
+        if ($itemVariant->itemIngredients->isNotEmpty()) {
+            foreach($itemVariant->itemIngredients as $itemIngredient) {
+                $totalCost += $itemIngredient->cost ?? 0;
+            }
         }
+
         $itemVariant->cost = $totalCost;
         $itemVariant->save();
     }

@@ -2,13 +2,15 @@
 
 namespace App\Observers;
 
+use App\Models\ItemPreparation;
 use App\Models\Payable;
 use App\Models\Supplier;
 use App\Traits\FirestoreTrait;
+use App\Traits\ItemPreparationTrait;
 
 class SupplierObserver
 {
-    use FirestoreTrait;
+    use FirestoreTrait, ItemPreparationTrait;
 
     /**
      * Handle the Supplier "created" event.
@@ -42,6 +44,8 @@ class SupplierObserver
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateSupplierInFirestore($supplier);
+
+            $this->itemPreparation($supplier);
         }
     }
 
@@ -55,6 +59,8 @@ class SupplierObserver
     {
         if (env('APP_ENABLED') == 1) {
             $this->deleteSupplierInFirestore($supplier);
+
+            $this->itemPreparation($supplier);
         }
     }
 }

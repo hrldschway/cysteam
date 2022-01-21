@@ -50,6 +50,8 @@ class Kernel extends ConsoleKernel
 			$schedule->command('firebase:app-items')->hourly();
 			$schedule->command('firebase:app-categories')->hourly();
 			$schedule->command('firebase:app-customers')->hourly();
+            $schedule->command('prepare:items')->everyMinute();
+            $schedule->command('sync:items-to-firestore')->everyMinute();
 		}
     }
 

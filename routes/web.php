@@ -825,6 +825,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/purchaseOrderNumber/add', [CartController::class, 'addPurchaseOrderNumber'])->middleware('can:update,cart')->name('addPurchaseOrderNumber');
         Route::get('cart/{cart}/remarks/add', [CartController::class, 'addRemarks'])->middleware('can:update,cart')->name('addRemarks');
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])->middleware('can:view,cart')->name('generateReceipt');
+        Route::get('cart/{cart}/expiration-date/set', [CartController::class, 'setExpiration'])->middleware('can:update,cart')->name('setExpiration');
 
         Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->middleware('can:update,cart')->name('detachSalesman');
 
@@ -837,6 +838,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('cart/{cart}/receipt-date/set', [CartController::class, 'storeReceiptDate'])->middleware('can:update,cart')->name('storeReceiptDate');
         Route::put('cart/{cart}/purchaseOrderNumber', [CartController::class, 'storePurchaseOrderNumber'])->middleware('can:update,cart')->name('storePurchaseOrderNumber');
         Route::put('cart/{cart}/remarks', [CartController::class, 'storeRemarks'])->middleware('can:update,cart')->name('storeRemarks');
+        Route::put('cart/{cart}/expiration-date', [CartController::class, 'setExpirationStore'])->middleware('can:update,cart')->name('setExpirationStore');
         Route::delete('cart/{cart}', [CartController::class, 'removeDraftCart'])->middleware('can:forceDelete,cart')->name('removeDraftCart');
 
         // Ajax
