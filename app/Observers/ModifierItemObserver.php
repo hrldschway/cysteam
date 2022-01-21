@@ -4,9 +4,12 @@ namespace App\Observers;
 
 use App\Models\ItemPreparation;
 use App\Models\ModifierItem;
+use App\Traits\ItemPreparationTrait;
 
 class ModifierItemObserver
 {
+    use ItemPreparationTrait;
+
     /**
      * Handle the ModifierItem "created" event.
      *
@@ -16,11 +19,7 @@ class ModifierItemObserver
     public function created(ModifierItem $modifierItem)
     {
         if (env('APP_ENABLED') == 1) {
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $modifierItem->id;
-            $itemPreparation->source_type = get_class($modifierItem);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($modifierItem);
         }
     }
 
@@ -33,11 +32,7 @@ class ModifierItemObserver
     public function updated(ModifierItem $modifierItem)
     {
         if (env('APP_ENABLED') == 1) {
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $modifierItem->id;
-            $itemPreparation->source_type = get_class($modifierItem);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($modifierItem);
         }
     }
 
@@ -49,28 +44,8 @@ class ModifierItemObserver
      */
     public function deleted(ModifierItem $modifierItem)
     {
-        //
-    }
-
-    /**
-     * Handle the ModifierItem "restored" event.
-     *
-     * @param  \App\Models\ModifierItem  $modifierItem
-     * @return void
-     */
-    public function restored(ModifierItem $modifierItem)
-    {
-        //
-    }
-
-    /**
-     * Handle the ModifierItem "force deleted" event.
-     *
-     * @param  \App\Models\ModifierItem  $modifierItem
-     * @return void
-     */
-    public function forceDeleted(ModifierItem $modifierItem)
-    {
-        //
+        if (env('APP_ENABLED') == 1) {
+            $this->itemPreparation($modifierItem);
+        }
     }
 }
