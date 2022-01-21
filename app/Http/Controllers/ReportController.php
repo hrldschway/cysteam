@@ -51,7 +51,7 @@ class ReportController extends Controller
     public function receiptDetail(Cart $cart)
     {
         $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
-
+		
         return view('reports.details.receipt_detail', compact('cart', 'receipt'));
     }
     
