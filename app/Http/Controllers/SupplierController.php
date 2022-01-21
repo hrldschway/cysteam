@@ -9,6 +9,8 @@ use App\Exports\SuppliersExport;
 use App\Http\Requests\SupplierDiscountRequest;
 use App\Imports\SuppliersImport;
 use App\Http\Requests\SupplierRequest;
+use App\Http\Resources\ItemResourceCollection;
+use App\Models\Item;
 use App\Models\Supplier;
 use App\Models\PurchaseOrder;
 use App\Models\SupplierDiscount;
@@ -238,5 +240,18 @@ class SupplierController extends Controller
         $supplier->save();
         
         return redirect()->route('suppliers.show', $supplier->id)->withStatus('User was detached!');
+    }
+
+    public function items(Request $request)
+    {
+
+        $items = Item::select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        $items = $items->orderBy('name')->simplePaginate(5);
+        return response()->json([
+            'results' => ItemResourceCollection::collection($items),
+            'hasMorePages' => $items->hasMorePages()
+        ]);
     }
 }
