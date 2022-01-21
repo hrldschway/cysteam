@@ -2,8 +2,9 @@
 
 namespace App\Http\Livewire\SupplierItems;
 
+use App\Models\Item;
 use App\Models\Supplier;
-use App\Models\SupplierItem;
+use App\Models\SupplierItem as SupplierItemModel;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -21,14 +22,25 @@ class Index extends Component
 
     public $supplierItemId;
 
+    public $selectedItem;
+
+    public $items;
+
+    public $price, $remarks, $supplier_id, $item_id;
+
     protected function rules()
     {
         return [
-            'item_id' => ['bail', 'required', 'exists:items,id'],
+            'supplier_id' => ['bail', 'required'],
+            'item_id' => ['bail', 'required'],
             'price' => ['bail', 'numeric', 'required'],
             'remarks' => ['nullable'],
         ];
     }
+
+    protected $validationAttributes = [
+        'item_id' => 'item'
+    ];
 
     public function updated($propertyName)
     {
@@ -37,51 +49,66 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->item_id = '';
-        $this->price = '';
-        $this->remarks = '';
+        $this->reset([
+            'item_id',
+            'price',
+            'remarks',
+            'selectedItem',
+            'supplierItemId',
+            'items'
+        ]);
+    }
+
+    public function getItems()
+    {
+        $this->dispatchBrowserEvent('load-items');
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->getItems();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;
+        $this->resetForm();
+    }
+
+    public function openEditModal($supplierItemId)
+    {
+        $supplierItem = SupplierItemModel::find($supplierItemId);
+        $this->supplierItemId = $supplierItemId;
+
+        $this->supplier_id = $supplierItem->supplier_id;
+        $this->item_id = $supplierItem->item_id;
+        $this->price = $supplierItem->price;
+        $this->remarks = $supplierItem->remarks;
+
+        $item = Item::find($supplierItem->item->id);
+        $this->selectedItem = $item->name_with_brand;
+
+        $this->isModal = true;
     }
 
     public function store()
     {
         $validated = $this->validate();
 
-        SupplierItem::updateOrCreate(['id' => $this->supplierItemId], [
-            'item_id' => $this->item_id,
-            'price' => $this->price,
-            'remarks' => $this->remarks,
+        // dd($validated);
+        SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
+            'supplier_id' => $validated['supplier_id'],
+            'item_id' => $validated['item_id'],
+            'price' => $validated['price'],
+            'remarks' => $validated['remarks'],
+            'discount' => 0,
         ]);
 
-        session()->flash('message', $this->supplierItemId ? 'Supplier item was updated.' : 'Supplier item was created.');
+        session()->flash('message', $this->supplierItemId ? 'Supplier Item was updated.' : 'Supplier Item was created.');
 
-        $this->resetForm();
-        
         $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($supplierItemId)
-    {
-        $supplierItem = SupplierItem::find($supplierItemId);
-        $this->supplierItemId = $supplierItemId;
-
-        $this->item_id = $supplierItem->item_id;
-        $this->price = $supplierItem->price;
-        $this->remarks = $supplierItem->remarks;
-
-        $this->isModal = true;
     }
 
     public function updatingSearch()
@@ -91,9 +118,9 @@ class Index extends Component
 
     public function confirmDelete($supplierItemId)
     {
-        session()->flash('status', 'Supplier item was deleted!');
+        session()->flash('message', 'Supplier Item was deleted!');
 
-        SupplierItem::find($supplierItemId)->delete();
+        SupplierItemModel::find($supplierItemId)->delete();
     }
 
     public function confirm($supplierItemId)
@@ -103,7 +130,13 @@ class Index extends Component
 
     public function mount($supplierId)
     {
-        $this->supplierId = $supplierId;
+        $this->supplier_id = $supplierId;
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render(Supplier $supplier)
