@@ -1,4 +1,12 @@
-<div class="row">
+@if (session()->has('message'))
+    <div class="alert alert-success alert-styled-left alert-dismissible">
+        <div>
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+            <p class="text-md">{{ session('message') }}</p>
+        </div>
+    </div>
+@endif 
+<div class="row"> 
     <div class="col-6">
         <div class="form-group">
             <div class="input-group">
@@ -24,6 +32,27 @@
                     <h3 class="card-label">
                         Supplier Item
                     </h3>
+                </div>
+    
+                <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Add Supplier Item
+                    </x-jet-button>
+    
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $supplierItemId ? 'Edit' : 'Create' }} Supplier Item
+                        </x-slot>
+    
+                        <x-slot name="content">
+                            @if ($supplierItemId)
+                                @include('livewire.supplier-items.edit')
+                            @else
+                                @include('livewire.supplier-items.create')
+                            @endif
+                        </x-slot>
+    
+                    </x-jet-dialog-modal>
                 </div>
             </div>
         
@@ -93,8 +122,7 @@
                                                 <i class="la la-eye"></i>
                                             </a>
 
-                                            <a href="{{ route('supplierItems.edit', [$supplier->id, $supplierItem->id]) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
+                                            <a wire:click="openEditModal({{ $supplierItem->id }})" class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-edit"></i>
                                             </a>
     
