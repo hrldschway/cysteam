@@ -13,4 +13,9 @@ class ToSyncItem extends Model
         'item_id',
         'is_done',
     ];
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
 }
