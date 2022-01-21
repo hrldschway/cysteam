@@ -5,21 +5,11 @@ namespace App\Observers;
 use App\Models\Category;
 use App\Models\ItemPreparation;
 use App\Traits\FirestoreTrait;
+use App\Traits\ItemPreparationTrait;
 
 class CategoryObserver
 {
-    use FirestoreTrait;
-
-    /**
-     * Handle the Category "created" event.
-     *
-     * @param  \App\Models\Category  $category
-     * @return void
-     */
-    public function created(Category $category)
-    {
-        //
-    }
+    use FirestoreTrait, ItemPreparationTrait;
 
     /**
      * Handle the Category "updated" event.
@@ -34,11 +24,7 @@ class CategoryObserver
                 $this->updateItemInFirestore($item);
             }
 
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $category->id;
-            $itemPreparation->source_type = get_class($category);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($category);
         }
     }
 
@@ -50,28 +36,8 @@ class CategoryObserver
      */
     public function deleted(Category $category)
     {
-        //
-    }
-
-    /**
-     * Handle the Category "restored" event.
-     *
-     * @param  \App\Models\Category  $category
-     * @return void
-     */
-    public function restored(Category $category)
-    {
-        //
-    }
-
-    /**
-     * Handle the Category "force deleted" event.
-     *
-     * @param  \App\Models\Category  $category
-     * @return void
-     */
-    public function forceDeleted(Category $category)
-    {
-        //
+        if (env('APP_ENABLED') == 1) {
+            $this->itemPreparation($category);
+        }
     }
 }
