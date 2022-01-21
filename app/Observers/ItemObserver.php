@@ -5,21 +5,18 @@ namespace App\Observers;
 use App\Models\Item;
 use App\Models\ItemPreparation;
 use App\Traits\FirestoreTrait;
+use App\Traits\ItemPreparationTrait;
 
 class ItemObserver
 {
-    use FirestoreTrait;
+    use FirestoreTrait, ItemPreparationTrait;
 
     public function updated(Item $item)
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
 
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $item->id;
-            $itemPreparation->source_type = get_class($item);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($item);
         }
     }
 
@@ -28,11 +25,7 @@ class ItemObserver
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
 
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $item->id;
-            $itemPreparation->source_type = get_class($item);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($item);
         }
     }
 
