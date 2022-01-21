@@ -4,9 +4,12 @@ namespace App\Observers;
 
 use App\Models\ItemPreparation;
 use App\Models\ItemVariant;
+use App\Traits\ItemPreparationTrait;
 
 class ItemVariantObserver
 {
+    use ItemPreparationTrait;
+
     /**
      * Handle the ItemVariant "created" event.
      *
@@ -16,11 +19,7 @@ class ItemVariantObserver
     public function created(ItemVariant $itemVariant)
     {
         if (env('APP_ENABLED') == 1) {
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $itemVariant->id;
-            $itemPreparation->source_type = get_class($itemVariant);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($itemVariant);
         }
     }
 
@@ -33,11 +32,7 @@ class ItemVariantObserver
     public function updated(ItemVariant $itemVariant)
     {
         if (env('APP_ENABLED') == 1) {
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $itemVariant->id;
-            $itemPreparation->source_type = get_class($itemVariant);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($itemVariant);
         }
     }
 
@@ -49,28 +44,8 @@ class ItemVariantObserver
      */
     public function deleted(ItemVariant $itemVariant)
     {
-        //
-    }
-
-    /**
-     * Handle the ItemVariant "restored" event.
-     *
-     * @param  \App\Models\ItemVariant  $itemVariant
-     * @return void
-     */
-    public function restored(ItemVariant $itemVariant)
-    {
-        //
-    }
-
-    /**
-     * Handle the ItemVariant "force deleted" event.
-     *
-     * @param  \App\Models\ItemVariant  $itemVariant
-     * @return void
-     */
-    public function forceDeleted(ItemVariant $itemVariant)
-    {
-        //
+        if (env('APP_ENABLED') == 1) {
+            $this->itemPreparation($itemVariant);
+        }
     }
 }
