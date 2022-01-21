@@ -4,9 +4,12 @@ namespace App\Observers;
 
 use App\Models\ItemPreparation;
 use App\Models\SupplierItem;
+use App\Traits\ItemPreparationTrait;
 
 class SupplierItemObserver
 {
+    use ItemPreparationTrait;
+
     /**
      * Handle the SupplierItem "created" event.
      *
@@ -16,11 +19,7 @@ class SupplierItemObserver
     public function created(SupplierItem $supplierItem)
     {
         if (env('APP_ENABLED') == 1) {
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $supplierItem->id;
-            $itemPreparation->source_type = get_class($supplierItem);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($supplierItem);
         }
     }
 
@@ -33,11 +32,7 @@ class SupplierItemObserver
     public function updated(SupplierItem $supplierItem)
     {
         if (env('APP_ENABLED') == 1) {
-            $itemPreparation = new ItemPreparation();
-            $itemPreparation->source_id = $supplierItem->id;
-            $itemPreparation->source_type = get_class($supplierItem);
-            $itemPreparation->is_done = false;
-            $itemPreparation->save();
+            $this->itemPreparation($supplierItem);
         }
     }
 
@@ -49,28 +44,8 @@ class SupplierItemObserver
      */
     public function deleted(SupplierItem $supplierItem)
     {
-        //
-    }
-
-    /**
-     * Handle the SupplierItem "restored" event.
-     *
-     * @param  \App\Models\SupplierItem  $supplierItem
-     * @return void
-     */
-    public function restored(SupplierItem $supplierItem)
-    {
-        //
-    }
-
-    /**
-     * Handle the SupplierItem "force deleted" event.
-     *
-     * @param  \App\Models\SupplierItem  $supplierItem
-     * @return void
-     */
-    public function forceDeleted(SupplierItem $supplierItem)
-    {
-        //
+        if (env('APP_ENABLED') == 1) {
+            $this->itemPreparation($supplierItem);
+        }
     }
 }
