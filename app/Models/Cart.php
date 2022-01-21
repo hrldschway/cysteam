@@ -11,11 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Akaunting\Money\Money;
 use Optix\Media\HasMedia;
-use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Cart extends Model
 {
-    use HasFactory, CastsEnums, HasMedia, Loggable;
+    use HasFactory, CastsEnums, HasMedia;
 
     protected $fillable = [
         'user_id',

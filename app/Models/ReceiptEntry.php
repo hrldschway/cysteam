@@ -5,11 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
-use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class ReceiptEntry extends Model
 {
-    use HasFactory, Loggable;
+    use HasFactory;
 
     protected $appends = [
         'discounted_unit_price',
