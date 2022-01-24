@@ -16,7 +16,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Item extends Model
 {
-    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes, Loggable;
+    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -598,5 +598,10 @@ class Item extends Model
     public function cartItemInventories()
     {
         return $this->hasMany(CartItemInventory::class);
+    }
+
+    public function itemMedias()
+    {
+        return $this->hasMany(ItemMedia::class);
     }
 }
