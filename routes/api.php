@@ -65,8 +65,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->name('index');
         Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
-        
-        Route::put('items/{item}/upload/image', [ItemController::class, 'uploadImage'])->name('uploadImage');
+
+        Route::post('items/{item}/upload/image', [ItemController::class, 'uploadImage'])->name('uploadImage');
     });
 
     /**
