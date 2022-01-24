@@ -78,7 +78,7 @@ trait ItemCostTrait
             $inventory = $item->inventories()->where('purchase_price', '!=', 0)
                 ->where('quantity', '>', 0)
                 ->orderByDesc('id')->latest()->get()->first();
-            
+
             if ($inventory) {
                 $itemCost = $inventory->purchase_price;
             }
@@ -113,13 +113,9 @@ trait ItemCostTrait
     public function processItemIngredients(CartItem $cartItem, ItemVariant $itemVariant)
     {
         $itemIngredients = ItemIngredient::where('item_variant_id', $itemVariant->id)->get();
-
-        if (!$itemIngredients) {
-            return;
-        }
+        if (!$itemIngredients->isEmpty()) return;
 
         $itemIngredientCost = 0;
-        
         foreach ($itemIngredients as $itemIngredient) {
             $cartItemItemIngredient = new CartItemItemIngredient();
             $cartItemItemIngredient->cart_item_id = $cartItem->id;
@@ -130,7 +126,7 @@ trait ItemCostTrait
             if ($itemIngredient->cost != null) {
                 $itemIngredientCost += $cartItemItemIngredient->cost;
             }
-            
+
             if ($itemIngredient->cost == null) {
                 $floatingInventoryQuantity = $itemIngredient->ingredient->total_inventory - ($itemIngredient->quantity * $cartItem->quantity);
 
@@ -154,17 +150,18 @@ trait ItemCostTrait
         return $itemIngredientCost;
     }
 
-    public function processModifierItem(CartItem $cartItem, ModifierItem $modifierItem)
+    public function processModifierItem(CartItem $cartItem, ModifierItem $modifierItem, $quantity = 1)
     {
-        $floatingInventoryQuantity = $modifierItem->item->total_inventory - ($modifierItem->quantity * $cartItem->quantity);
+        $modifierItemQuantity = (($modifierItem->quantity * $quantity) * $cartItem->quantity);
+        $floatingInventoryQuantity = $modifierItem->item->total_inventory - $modifierItemQuantity;
 
-        if($floatingInventoryQuantity < 0) {
+        if ($floatingInventoryQuantity < 0) {
             $this->createFloatingInventory($cartItem, $modifierItem->item, $floatingInventoryQuantity, false, true);
         }
 
         $inventories = $this->getItemInventories($modifierItem->item);
         $inventory = $inventories->first();
-        $this->assignInventories($cartItem, $inventories, ($modifierItem->quantity * $cartItem->quantity), $modifierItem->item->id);
+        $this->assignInventories($cartItem, $inventories, $modifierItemQuantity, $modifierItem->item->id);
 
         if ($inventory) {
             $cartItemModifierItem = new CartItemModifierItem();
