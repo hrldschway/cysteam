@@ -30,9 +30,17 @@ class Index extends Component
 
     protected function rules()
     {
+        // dd($this->supplier);
         return [
             'supplier_id' => ['bail', 'required'],
-            'item_id' => ['bail', 'required'],
+            'item_id' => [
+                'required', 
+                'exists:items,id', 
+                function ($attribute, $value, $fail) {
+                    $exists = SupplierItemModel::where('item_id', $this->item_id)->where('supplier_id', $this->supplierId)->exists();
+                    if($exists) $fail('The item is already selected.');
+                }
+            ],
             'price' => ['bail', 'numeric', 'required'],
             'remarks' => ['nullable'],
         ];
@@ -96,8 +104,7 @@ class Index extends Component
     public function store()
     {
         $validated = $this->validate();
-
-        // dd($validated);
+ 
         SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
             'supplier_id' => $validated['supplier_id'],
             'item_id' => $validated['item_id'],
