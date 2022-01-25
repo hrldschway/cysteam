@@ -30,7 +30,6 @@ class Index extends Component
 
     protected function rules()
     {
-        // dd($this->supplier);
         return [
             'supplier_id' => ['bail', 'required'],
             'item_id' => [
