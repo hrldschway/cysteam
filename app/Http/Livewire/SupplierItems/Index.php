@@ -37,7 +37,10 @@ class Index extends Component
                 'required', 
                 'exists:items,id', 
                 function ($attribute, $value, $fail) {
-                    $exists = SupplierItemModel::where('item_id', $this->item_id)->where('supplier_id', $this->supplierId)->exists();
+                    $exists = SupplierItemModel::where('item_id', $this->item_id)
+                        ->where('supplier_id', $this->supplierId)
+                        ->where('id' , '!=' , $this->supplierItemId)
+                        ->exists();
                     if($exists) $fail('The item is already selected.');
                 }
             ],
