@@ -119,7 +119,7 @@ trait CheckoutTrait
 			if (array_key_exists('modifier_items', $item)) {
 				foreach ($item['modifier_items'] as $itemModifier) {
 					$modifierItem = ModifierItem::find($itemModifier['id']);
-					$this->processModifierItem($cartItem, $modifierItem);
+					$this->processModifierItem($cartItem, $modifierItem, $itemModifier['quantity']);
 				}
 			}
 
@@ -193,14 +193,14 @@ trait CheckoutTrait
 	protected function getCustomer($cartObject)
 	{
 		$customer = Customer::where('document_id', $cartObject['customer']['document_id'])
-			->orWhere('id', $cartObject['customer']['document_id'])->first();
+			->orWhere('id', $cartObject['customer']['id'])->first();
 		$hasCustomerInfo = $cartObject['customer']['name'] && $cartObject['customer']['document_id'];
 		if (!$customer && $hasCustomerInfo) {
 			$customer = new Customer([
 				'document_id' => $cartObject['customer']['document_id'],
 				'company' => $cartObject['customer']['name'],
 				'personnel_name' => $cartObject['customer']['name'],
-				'contact_number' => $cartObject['customer']['contact_no'],
+				'contact_number' => $cartObject['customer']['contact_no'] ?? null,
 				'email' => $cartObject['customer']['email'],
 				'mode_of_payment' => ModeOfPayment::CASH,
 			]);

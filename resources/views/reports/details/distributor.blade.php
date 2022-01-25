@@ -126,10 +126,23 @@
                                 </td>
                                 <td class="text-left d-flex flex-col text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                     <span>{{ $receiptItem->item_with_brand }}</span>
-                                    @if ($receiptItem->bookingItem)
+
+                                    @if ($receiptItem->expiration)
+                                        <span class="text-muted text-md">{{ $receiptItem->expiration }}</span>
+                                    @elseif ($receiptItem->bookingItem)
                                         @foreach ($receiptItem->bookingItem->cartItem->inventories as $inventory)
                                             @if ($inventory->lot_number && $inventory->expiration_at)
-                                                <span class="text-muted text-md">{{ $inventory->lot_number}} ({{ $inventory->expiration_at }})</span>
+                                                <span class="text-muted text-md">
+                                                    Lot No.: {{ $inventory->lot_number}} | EXP: {{ Carbon\Carbon::parse($inventory->expiration_at)->format('F j, Y') }}
+                                                </span>
+                                            @elseif ($inventory->expiration_at)
+                                                <span class="text-muted text-md">
+                                                    EXP: {{ Carbon\Carbon::parse($inventory->expiration_at)->format('F j, Y') }}
+                                                </span>
+                                            @elseif ($inventory->lot_number)
+                                                <span class="text-muted text-md">
+                                                    Lot No.: {{ $inventory->lot_number}}
+                                                </span>
                                             @endif
                                         @endforeach
                                     @endif
