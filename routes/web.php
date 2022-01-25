@@ -624,15 +624,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('supplierItems.')->group(function () {
         Route::get('suppliers/{supplier}/supplier-items', [SupplierItemController::class, 'index'])->middleware('can:viewAny,' . SupplierItem::class)->name('index');
-        Route::get('suppliers/{supplier}/supplier-items/create', [SupplierItemController::class, 'create'])->middleware('can:create,' . SupplierItem::class)->name('create');
-        Route::get('suppliers/{supplier}/supplier-items/edit/{supplierItem}', [SupplierItemController::class, 'edit'])->middleware('can:update,supplierItem')->name('edit');
         Route::get('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'show'])->middleware('can:view,supplierItem')->name('show');
-
-        Route::post('suppliers/{supplier}/supplier-items', [SupplierItemController::class, 'store'])->middleware('can:create,' . SupplierItem::class)->name('store');
-
-        Route::put('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'update'])->middleware('can:update,supplierItem')->name('update');
-
-        Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'destroy'])->middleware('can:forceDelete,supplierItem')->name('destroy');
     });
 
     /**
