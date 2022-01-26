@@ -22,7 +22,8 @@ class SupplierItem extends Model
         'discount_rate',
         'discount',
         'is_discount_rate',
-        'item_id'
+        'item_id',
+        'supplier_id'
     ];
 
     protected $attributes = [
