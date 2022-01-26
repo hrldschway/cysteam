@@ -417,6 +417,46 @@
                 </div>
             </div>
         </div>
+
+        <div class="card card-custom mb-8">
+            <div class="card-header flex-wrap">
+                <div class="card-title">
+                    <h3 class="card-label">
+                        Recent Inventory Entries
+                    </h3>
+                </div>
+            </div>
+            <div class="card-body py-3">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <div class="row">
+                        <div class="col-md-12 table-responsive">
+                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <thead>
+                                    <th class="pt-0">Quantity</th>
+                                    <th class="pt-0 text-center">Purchase Date</th>
+                                    <th class="pt-0 text-center">Source</th>
+                                </thead>
+                                <tbody>
+                                    @foreach ($supplierItem->item->inventories as $itemInventory)
+                                    <tr>
+                                        <td>
+                                            <span>{{ $itemInventory->quantity }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span>{{ $itemInventory->purchase_date }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span>{{ $itemInventory->source_type }}</span>
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     @endif
 </div>

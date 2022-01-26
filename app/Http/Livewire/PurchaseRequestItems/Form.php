@@ -48,6 +48,8 @@ class Form extends Component
 
     public $itemSizes = [];
 
+    public $itemInventories = [];
+
     public function rules()
     {
         return [
@@ -109,12 +111,14 @@ class Form extends Component
     {
         $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
         $this->itemInsights = (new CartItemInventoryService())->itemInsights($value);
+        $this->itemInventories = $supplierItem->item->inventories;
         $this->itemSizes = $supplierItem->item->sizes;
         $this->selectedSupplier = $supplierItem->supplier_id;
         $this->supplierItemPrice = $supplierItem->price;
         $this->isDiscountRate = $supplierItem->is_discount_rate;
         $this->getDiscountRate();
 
+        // dd($supplierItem->item->inventories);
         $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
         
         if ($purchaseRequest->supplier) {
