@@ -39,17 +39,13 @@ class Kernel extends ConsoleKernel
         $schedule->command('inventory:expiration')->daily();
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
         $schedule->command(GeneratePurchaseRequest::class)->everyTwoMinutes();
-		// Todo: Hindi na need ito, pero need pa double check.
-        // $schedule->command(ValidatePosCarts::class)->everyTwoMinutes();
-		// $schedule->command(FirebasePosAppTransactionJob::class)->everyMinute();
-        // $schedule->command(CompleteReadyPosCarts::class)->everyMinute();
         
 
 		if (env('APP_ENABLED') == 1)
 		{
-			$schedule->command('firebase:app-items')->hourly();
-			$schedule->command('firebase:app-categories')->hourly();
-			$schedule->command('firebase:app-customers')->hourly();
+			// $schedule->command('firebase:app-items')->hourly();
+			// $schedule->command('firebase:app-categories')->hourly();
+			// $schedule->command('firebase:app-customers')->hourly();
             $schedule->command('prepare:items')->everyMinute();
             $schedule->command('sync:items-to-firestore')->everyMinute();
 			$schedule->command('advance:item-inventory-movement')->dailyAt('02:00');
