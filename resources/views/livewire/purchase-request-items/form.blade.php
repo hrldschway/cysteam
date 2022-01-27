@@ -437,16 +437,16 @@
                                     <th class="pt-0 text-center">Source</th>
                                 </thead>
                                 <tbody>
-                                    @foreach ($supplierItem->item->inventories as $itemInventory)
+                                    @foreach ($itemInventories as $itemInventory)
                                     <tr>
                                         <td>
                                             <span>{{ $itemInventory->quantity }}</span>
                                         </td>
-                                        <td class="text-center">
-                                            <span>{{ $itemInventory->purchase_date }}</span>
+                                        {{-- <td class="text-center">
+                                            <span>{{ $itemInventory->date }}</span>
                                         </td>
                                         <td class="text-center">
-                                            <span>{{ $itemInventory->source_type }}</span>
+                                            <span>{{ $itemInventory->adjustment_type }}</span> --}}
                                         </td>
                                     </tr>
                                     @endforeach

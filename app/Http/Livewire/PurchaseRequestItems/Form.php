@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\PurchaseRequestItems;
 
 use App\Enums\ItemType;
+use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
@@ -111,7 +112,8 @@ class Form extends Component
     {
         $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
         $this->itemInsights = (new CartItemInventoryService())->itemInsights($value);
-        $this->itemInventories = $supplierItem->item->inventories;
+        // $this->itemInventories = $supplierItem->item->inventoryAdjustments()->take(5)->get();
+        // $this->itemInventories = Inventory::whereItemId($value)->take(5)->get();
         $this->itemSizes = $supplierItem->item->sizes;
         $this->selectedSupplier = $supplierItem->supplier_id;
         $this->supplierItemPrice = $supplierItem->price;

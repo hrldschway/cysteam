@@ -26,7 +26,7 @@ class UpdateItemIdInSupplierItemsTable extends Migration
     public function down()
     {
         Schema::table('supplier_items', function (Blueprint $table) {
-            $table->dropForeign(['item_id']);
+            $table->foreign('item_id')->references('id')->on('items')->onDelete('cascade');
         });
     }
 }

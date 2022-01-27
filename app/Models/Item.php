@@ -318,8 +318,8 @@ class Item extends Model
         //                 });
         // }
 
-        return $this->hasMany(Inventory::class)
-            ->where('quantity', '>', 0);
+        return $this->hasMany(Inventory::class);
+            // ->where('quantity', '>', 0);
     }
 
     /**
