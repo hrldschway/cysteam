@@ -92,43 +92,37 @@ class InventoryController extends Controller
 
     public function edit(Inventory $inventory)
     {
-        return view('inventory.edit', compact('inventory'));
+        $warehouses = Warehouse::select('id', 'name')->orderBy('name')->get();
+
+        return view('inventory.edit', compact('inventory', 'warehouses'));
     }
 
-    public function update(Request $request, Inventory $inventory)
+    public function update(InventoryRequest $request, Inventory $inventory)
     {
-        Validator::make($request->all(), [
-            'purchase_price' => ['required', 'min:0', 'numeric', function($attribute, $value, $onFailure) use($inventory) {
-                $inventory->purchase_price == $value 
-                    ? $onFailure('The purchase price was not changed.') 
-                    : null; 
+        $inventory->fill($request->validated());
+        $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
 
-                Str::contains($value, '-') 
-                    ? $onFailure('Enter a valid ' . str_replace('_', ' ', $attribute) . '.') 
-                    : null;
-            }],
-        ])->validate();
         try {
-            DB::beginTransaction();
-            $previousPrice = $inventory->purchase_price;
-            $inventory->purchase_price = $request->purchase_price;
-            $inventory->save();
-    
-            $history = new History();
-            $history->user_id = auth()->user()->id;
-            $history->source_type = Inventory::class;
-            $history->source_id = $inventory->id;
-            $history->description = object_get($inventory->item, 'name_with_brand', null) 
-                . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
-                . money($inventory->purchase_price ?? 0, 'PHP') . ' from ' . money($previousPrice ?? 0, 'PHP') . '.';
-            $history->save();
-            DB::commit();
-            return redirect()->route('inventories.show', $inventory->id)
-                ->withStatus('The inventory purchase price was updated.');
-        } catch(\Throwable $th) {
-            DB::rollBack();
-            throw $th;
-        }
+                DB::beginTransaction();
+                $previousPrice = $inventory->purchase_price;
+                $inventory->purchase_price = $request->purchase_price;
+                $inventory->save();
+        
+                $history = new History();
+                $history->user_id = auth()->user()->id;
+                $history->source_type = Inventory::class;
+                $history->source_id = $inventory->id;
+                $history->description = object_get($inventory->item, 'name_with_brand', null) 
+                    . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
+                    . money($inventory->purchase_price ?? 0, 'PHP') . ' from ' . money($previousPrice ?? 0, 'PHP') . '.';
+                $history->save();
+                DB::commit();
+                return redirect()->route('inventories.show', $inventory->id)
+                    ->withStatus('The inventory purchase price was updated.');
+            } catch(\Throwable $th) {
+                DB::rollBack();
+                throw $th;
+            }
     }
 
     /**
