@@ -65,86 +65,47 @@
 {{-- Quantity --}}
 <div class="form-group row">
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
-
     <div class="col-md-6">
-        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required>
+        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}"  @if ($inventory->quantity != null) readonly @endif placeholder="Quantity" required>
 
         @error('quantity')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
-         @enderror
+        @enderror
     </div>
 </div>
 {{-- Quantity --}}
 
-{{-- Trade Type --}}
-{{-- <div class="form-group row">
-    <label for="trade_type" class="col-md-4 col-form-label text-md-right">Trade Type:</label>
-
-    <div class="col-md-6">
-        <select name="trade_type" class="form-control" id="trade_type">
-            @foreach ($tradeTypes as $tradeType)
-                <option value="{{ $tradeType }}" {{ (isset($inventory) && $inventory->trade_type == $tradeType ? 'selected' : null) }}>{{ ucwords($tradeType) }}</option>
-            @endforeach
-        </select>
-
-        @error('trade_type')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-</div> --}}
-{{-- Trade Type --}}
-
 {{-- Warehouse --}}
 <div class="form-group row">
     <label for="warehouse_id" class="col-md-4 col-form-label text-md-right">Warehouse:</label>
-    @if((request()->route()->getName() == 'inventories.create' && empty(request()->warehouseId)) 
-        || request()->route()->getName() == 'inventories.edit' && !$inventory->warehouse)
-        <div class="col-md-6">
-            <select name="warehouse_id" class="form-control clearable-searchable-select @error('warehouse_id') is-invalid @enderror" data-placeholder="Select a warehouse.">
-                <option value=""></option>
-                @foreach($warehouses as $warehouse)
-                    <option value="{{ $warehouse->id }}" 
-                        @if((isset($inventory->warehouse) && $inventory->warehouse->id == $warehouse->id) 
-                            || (request('warehouseId') && request('warehouseId') == $warehouse->id)
-                            || (session('warehouseId') && session('warehouseId') == $warehouse->id))
-                            selected="selected" 
-                        @endif>
-                        {{ ucwords($warehouse->name) }}
-                    </option>
-                @endforeach
-            </select>
+    <div class="col-md-6">
+        <select name="warehouse_id" class="form-control clearable-searchable-select @error('warehouse_id') is-invalid @enderror" data-placeholder="Select a warehouse.">
+            <option value=""></option>
+            @foreach($warehouses as $warehouse)
+                <option value="{{ $warehouse->id }}" 
+                    @if((isset($inventory->warehouse) && $inventory->warehouse->id == $warehouse->id) 
+                        || (request('warehouseId') && request('warehouseId') == $warehouse->id)
+                        || (session('warehouseId') && session('warehouseId') == $warehouse->id))
+                        selected="selected" 
+                    @endif>
+                    {{ ucwords($warehouse->name) }}
+                </option>
+            @endforeach
+        </select>
 
-            @error('warehouse_id')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
-        </div>
+        @error('warehouse_id')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
 
-        <a href="{{ route('warehouses.create', ['from' => url()->current(), 
-            'itemId' => isset($inventory) && $inventory->item_id ? $inventory->item_id : request()->itemId]) }}" class="btn-sm btn-light">
-            <i class="icon-xl la la-plus"></i>
-        </a>
-    @elseif(request()->warehouseId && App\Models\Warehouse::where('id', request()->warehouseId)->exists())
-        @php $warehouse = App\Models\Warehouse::find(request()->warehouseId) @endphp
-        <div class="col-md-6">
-            <div class="input-group">
-                <div class="input-group-text form-control">{{ $warehouse->name }}</div>
-                <input type="hidden" name="warehouse_id" value="{{ $warehouse->id }}">
-            </div>
-        </div>
-    @else
-        <div class="col-md-6">
-            <div class="input-group">
-                <div class="input-group-text form-control">{{ ($inventory && $inventory->warehouse) ? $inventory->warehouse->name : null }}</div>
-                <input type="hidden" name="warehouse_id" value="{{ ($inventory && $inventory->warehouse) ? $inventory->warehouse->id : null }}">
-            </div>
-        </div>
-    @endif
+    <a href="{{ route('warehouses.create', ['from' => url()->current(), 
+        'itemId' => isset($inventory) && $inventory->item_id ? $inventory->item_id : request()->itemId]) }}" class="btn-sm btn-light">
+        <i class="icon-xl la la-plus"></i>
+    </a>
 </div>
 {{-- Warehouse --}}
 
@@ -192,7 +153,11 @@
     <label class="col-md-4 col-form-label text-md-right">Expiration Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker-inventory" name="expiration_at" readonly placeholder="Select date"/>
+            @if ($inventory->expiration_at)
+                <input type="text" class="form-control datepicker-inventory" name="expiration_at" value="{{ date('m/d/Y', strtotime($inventory->expiration_at)) }}" readonly placeholder="Select date"/>
+            @else
+                <input type="text" class="form-control datepicker-inventory" name="expiration_at"  value="@isset($inventory) {{ $inventory->expiration_at }} @endisset" readonly placeholder="Select date"/>
+            @endif
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
