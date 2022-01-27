@@ -84,15 +84,6 @@
                                 </td>
                             </tr>
 
-                            {{-- <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Trade Type:</span>
-                                </td>
-                                <td>
-                                    {{ $inventory->trade_type }}
-                                </td>
-                            </tr> --}}
-
                             <tr>
                                 <td style="width: 25%;">
                                     <span class="text-muted"> Warehouse:</span>
@@ -155,15 +146,6 @@
                                     @endif
                                 </td>
                             </tr>
-
-                            {{-- <tr>
-                                <td style="width: 25%;">
-                                    <span class="text-muted"> Inventory State:</span>
-                                </td>
-                                <td>
-                                    {{ $inventory->state }}
-                                </td>
-                            </tr> --}}
 
                             <tr>
                                 <td style="width: 25%;">

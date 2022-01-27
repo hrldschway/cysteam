@@ -21,4 +21,12 @@ class SupplierItemController extends Controller
         return view('supplierItem.show', compact('supplier', 'supplierItem', 'supplierItemDiscounts', 'supplierItemHistories'));
     }
 
+	public function edit(Request $request, Supplier $supplier, SupplierItem $supplierItem)
+    {
+        $from = $request->from;
+        $purchaseOrderId = $request->purchaseOrderId;
+        
+        return view('supplierItem.edit', compact('supplier', 'supplierItem', 'from', 'purchaseOrderId'));
+    }
+
 }
