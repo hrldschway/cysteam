@@ -15,7 +15,6 @@ class ItemMedia extends Model
         'item_id',
         'media',
         'is_cover',
-        'document_id',
     ];
 
     public function item()
