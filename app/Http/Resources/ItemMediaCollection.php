@@ -18,9 +18,8 @@ class ItemMediaCollection extends ResourceCollection
         return array_map(function (ItemMedia $itemMedia) {
             return [
                 "id" => $itemMedia->id,
-                "item_id" => $itemMedia->item_id,
-                "media" => $itemMedia->media,
-                "isCover" => $itemMedia->is_cover,
+                "image" => $itemMedia->media,
+                "isCover" => $itemMedia->is_cover == 0 ? false : true,
             ];
         }, $this->collection->all());
     }

@@ -72,7 +72,7 @@ class ItemController extends Controller
             return response()->json([
                 "status" => "success",
                 "message" => "Image was successfully uploaded.",
-                "itemMedia" => new ItemMediaResource($itemMedia),
+                "image" => new ItemMediaResource($itemMedia),
             ]);
         }
 

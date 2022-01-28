@@ -16,9 +16,8 @@ class ItemMediaResource extends JsonResource
     {
         return [
             "id" => $this->id,
-            "item_id" => $this->item_id,
-            "media" => $this->media,
-            "isCover" => $this->is_cover,
+            "image" => $this->media,
+            "isCover" => $this->is_cover == 0 ? false : true,
         ];
     }
 }
