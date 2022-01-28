@@ -65,7 +65,7 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
     public function map($inventory): array
     {
         $item = $inventory->item;
-        $latestItem = $item->inventories ? $item->inventories()->latest()->first() : null;
+        $latestItem = $item ? $item->inventoryHistories()->latest()->first() : null;
 
         return [
             $inventory->id,

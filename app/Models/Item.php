@@ -322,11 +322,16 @@ class Item extends Model
             ->where('quantity', '>', 0);
     }
 
+    public function inventoryHistories()
+    {
+        return $this->hasMany(Inventory::class);
+    }
+
     /**
      * The labels that belongs to me
      *
      * @return void
-     */
+     */ 
     public function labels($searchQuery = '')
     {
         return $this->belongsToMany(Label::class)
