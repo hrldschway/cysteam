@@ -18,7 +18,6 @@ class CreateItemMediasTable extends Migration
             $table->unsignedBigInteger('item_id');
             $table->longText('media');
             $table->boolean('is_cover')->default(0);
-            $table->string('document_id')->nullable();
             $table->timestamps();
 
             $table->foreign('item_id')->references('id')->on('items')->onDelete('cascade');
