@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "78475cf178453b8290bea5fbeb142688",
+    "content-hash": "c0d57e65be1758c0586ff4b32f65ecea",
     "packages": [
         {
             "name": "akaunting/money",
@@ -696,6 +696,64 @@
                 }
             ],
             "time": "2020-12-11T02:13:47+00:00"
+        },
+        {
+            "name": "crazybooot/base64-validation",
+            "version": "1.0.9",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/crazybooot/base64-validation.git",
+                "reference": "3b8ea85ab3a3e9ebcb45467b2efb0fd2117a3609"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/crazybooot/base64-validation/zipball/3b8ea85ab3a3e9ebcb45467b2efb0fd2117a3609",
+                "reference": "3b8ea85ab3a3e9ebcb45467b2efb0fd2117a3609",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/framework": "^5.5|^6.0|^7.0|^8.0",
+                "php": "^7.1|^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Crazybooot\\Base64Validation\\Providers\\ServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "App\\": "app/",
+                    "Crazybooot\\Base64Validation\\": "/src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "crazybooot",
+                    "email": "crazybooot@gmail.com"
+                }
+            ],
+            "description": "Laravel validators for base64 encoded files",
+            "keywords": [
+                "base64",
+                "download",
+                "encoded",
+                "files",
+                "images",
+                "laravel",
+                "validation"
+            ],
+            "support": {
+                "issues": "https://github.com/crazybooot/base64-validation/issues",
+                "source": "https://github.com/crazybooot/base64-validation/tree/1.0.9"
+            },
+            "time": "2022-01-19T08:53:23+00:00"
         },
         {
             "name": "dasprid/enum",
