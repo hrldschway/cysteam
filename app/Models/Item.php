@@ -16,7 +16,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Item extends Model
 {
-    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes, Loggable;
+    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -322,11 +322,16 @@ class Item extends Model
             ->where('quantity', '>', 0);
     }
 
+    public function inventoryHistories()
+    {
+        return $this->hasMany(Inventory::class);
+    }
+
     /**
      * The labels that belongs to me
      *
      * @return void
-     */
+     */ 
     public function labels($searchQuery = '')
     {
         return $this->belongsToMany(Label::class)
@@ -598,5 +603,10 @@ class Item extends Model
     public function cartItemInventories()
     {
         return $this->hasMany(CartItemInventory::class);
+    }
+
+    public function itemMedias()
+    {
+        return $this->hasMany(ItemMedia::class);
     }
 }
