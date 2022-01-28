@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
+use Illuminate\Support\Facades\DB;
 
 class TruckingItem extends Model
 {
@@ -62,25 +63,31 @@ class TruckingItem extends Model
 
     public function getCartSoldQuantityAttribute()
     {
-        $soldQuantity = 0;
+			$soldQuantity = CartItem::select(DB::raw('SUM(cart_items.quantity) as quantity'))
+				->join('carts', 'cart_items.cart_id', '=', 'carts.id')
+				->where('carts.trucking_id', $this->trucking_id)
+				->where('cart_items.item_id', $this->item_id)
+				->get();
+			
+        // $soldQuantity = 0;
 
-        if ($this->trucking->carts->count() > 0) {
-            $carts = $this->trucking->carts;
+        // if ($this->trucking->carts->count() > 0) {
+        //     $carts = $this->trucking->carts;
 
-            foreach ($carts as $cart) {
-              $receipt = $cart->receipts()->whereHas('receiptItems', function ($query) {
-                $query->where('item_id', $this->item_id);
-              })->latest()->first();
+        //     foreach ($carts as $cart) {
+        //       $receipt = $cart->receipts()->whereHas('receiptItems', function ($query) {
+        //         $query->where('item_id', $this->item_id);
+        //       })->latest()->first();
 
-              if ($receipt) {
-                $receiptItem = $receipt->receiptItems()->where('item_id', $this->item_id)->first();
+        //       if ($receipt) {
+        //         $receiptItem = $receipt->receiptItems()->where('item_id', $this->item_id)->first();
 
-                $soldQuantity += $receiptItem->total_quantity;
-              }
-            }
-        }
+        //         $soldQuantity += $receiptItem->total_quantity;
+        //       }
+        //     }
+        // }
 
-        return $soldQuantity;
+        return $soldQuantity ? $soldQuantity[0]->quantity : 0;
     }
 
     public function getRemainingAttribute()
