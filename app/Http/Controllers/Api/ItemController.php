@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Item;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ItemMediaCollection;
+use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
 use App\Models\ItemMedia;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -54,7 +56,6 @@ class ItemController extends Controller
         $validator = Validator::make($request->all(), [
             'data.media' => ['required', 'base64file'],
             'data.isCover' => ['required', 'boolean'],
-            'data.documentId' => ['nullable'],
         ]);
 
         if ($validator->fails()) {
@@ -65,13 +66,13 @@ class ItemController extends Controller
         $itemMedia->item_id = $item->id;
         $itemMedia->media = $validator->validated()['data']['media'];
         $itemMedia->is_cover = $validator->validated()['data']['isCover'];
-        $itemMedia->document_id = $validator->validated()['data']['documentId'] ?? null;
         $itemMedia->save();
 
         if ($itemMedia) {
             return response()->json([
                 "status" => "success",
-                "message" => "Image was successfully uploaded."
+                "message" => "Image was successfully uploaded.",
+                "itemMedia" => new ItemMediaResource($itemMedia),
             ]);
         }
 
