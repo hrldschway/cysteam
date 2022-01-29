@@ -66,8 +66,8 @@
 <div class="form-group row">
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
     <div class="col-md-6">
-        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}"  @if ($inventory->quantity != null) readonly @endif placeholder="Quantity" required>
-
+        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required>
+        
         @error('quantity')
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
@@ -153,11 +153,10 @@
     <label class="col-md-4 col-form-label text-md-right">Expiration Date:</label>
     <div class="col-md-6">
         <div class="input-group date">
-            @if ($inventory->expiration_at)
-                <input type="text" class="form-control datepicker-inventory" name="expiration_at" value="{{ date('m/d/Y', strtotime($inventory->expiration_at)) }}" readonly placeholder="Select date"/>
-            @else
-                <input type="text" class="form-control datepicker-inventory" name="expiration_at"  value="@isset($inventory) {{ $inventory->expiration_at }} @endisset" readonly placeholder="Select date"/>
-            @endif
+            <input type="text" class="form-control datepicker-inventory" name="expiration_at"  value="
+                @isset($inventory) {{ $inventory->expiration_at ? date('m/d/Y', strtotime($inventory->expiration_at)) : null }}
+                @endisset" readonly placeholder="Select date"/>
+            
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
