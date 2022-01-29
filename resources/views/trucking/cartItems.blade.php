@@ -80,6 +80,20 @@
                         Cart Items
                     </h3>
                 </div>
+                <div class="col-5 pt-6">
+                    <form action="" method="GET">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="searchQuery"
+                                    value="{{ request()->get('searchQuery') }}" placeholder="Search for..." />
+    
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -117,7 +131,7 @@
                                                 </td>
 
                                                 <td class="text-center">
-                                                    @money($cartItem->cost_of_sales ?? 0, 'PHP')
+                                                    @money($cartItem->total_amount ?? 0, 'PHP')
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -134,6 +148,4 @@
         </div>
     </div>
 </div>
-
-
 @endsection
