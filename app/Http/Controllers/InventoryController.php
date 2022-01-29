@@ -102,6 +102,7 @@ class InventoryController extends Controller
         $inventory->fill($request->validated());
         $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
 
+
         try {
                 DB::beginTransaction();
                 $previousPrice = $inventory->purchase_price;
@@ -118,7 +119,7 @@ class InventoryController extends Controller
                 $history->save();
                 DB::commit();
                 return redirect()->route('inventories.show', $inventory->id)
-                    ->withStatus('The inventory purchase price was updated.');
+                    ->withStatus('The inventory was updated.');
             } catch(\Throwable $th) {
                 DB::rollBack();
                 throw $th;
