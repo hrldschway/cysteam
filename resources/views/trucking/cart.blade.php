@@ -33,7 +33,9 @@
                                 @foreach ($carts as $cart)
                                     <tr>
                                         <td class="text-center">
-                                            {{ $cart->reference_number }}
+                                            <a href="{{ route('reports.receiptDetail', $cart->id) }}">
+                                                {{ $cart->reference_number }}
+                                            </a>
                                         </td>
                                         <td class="text-center">
                                             {{ $cart->cartItems()->count() }}
