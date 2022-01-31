@@ -8,6 +8,21 @@
         <div class="card-toolbar">
             <div wire:ignore>
                 <div class="input-group mr-2 d-flex justify-content-end">
+                    <select wire:model="sort" name="sort" id="sort"
+                        class="form-control searchable-select">
+                        <option value="all">All</option>
+                        <option value="desc">Sort to Lowest</option>
+                        <option value="asc">Sort to Highest</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group mr-2 d-flex justify-content-end">
                     <select wire:model="marginStatus" name="marginStatus" id="marginStatus"
                         class="form-control searchable-select">
                         <option value="all">All</option>
@@ -157,6 +172,10 @@
 <script>
     $('#marginStatus').on('change', function (e) {
         @this.set('marginStatus', e.target.value);
+    });
+
+    $('#sort').on('change', function (e) {
+        @this.set('sort', e.target.value);
     });
 
 </script>
