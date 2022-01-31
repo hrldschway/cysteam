@@ -262,6 +262,10 @@
             </div>
 
             <div class="col-12">
+                @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
+            </div>
+
+            <div class="col-12">
                 @livewire('items.sizes', ['itemId' => $item->id], key(now()))
             </div>
 
