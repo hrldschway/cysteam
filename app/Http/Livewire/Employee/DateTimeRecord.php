@@ -22,7 +22,7 @@ class DateTimeRecord extends Component
 
     public $employeeId;
 
-    public $employee_id, $start_at, $end_at, $remarks;
+    public $employee_id, $start_at, $end_at, $remarks, $date_at;
 
     public $search;
 
@@ -32,6 +32,7 @@ class DateTimeRecord extends Component
             'employee_id' => ['bail', 'required'],
             'start_at' => ['bail', 'required'],
             'end_at' => ['bail', 'required', 'after_or_equal:start_at'],
+            'date_at' => ['nullable'],
             'remarks' => ['nullable'],
         ];
     }
@@ -54,6 +55,7 @@ class DateTimeRecord extends Component
             'start_at',
             'end_at',
             'remarks',
+            'date_at'
         ]);
     }
 
@@ -83,6 +85,7 @@ class DateTimeRecord extends Component
         $this->start_at = Carbon::parse($dateTimeRecord->start_at)->format('Y-m-d\TH:i');
         $this->end_at = Carbon::parse($dateTimeRecord->end_at)->format('Y-m-d\TH:i');
         $this->remarks = $dateTimeRecord->remarks;
+        $this->date_at = $dateTimeRecord->date_at;
 
         $this->isModal = true;
     }
@@ -91,12 +94,18 @@ class DateTimeRecord extends Component
     {
         $validated = $this->validate();
 
-        DateTimeRecordModel::updateOrCreate(['id' => $this->dateTimeRecordId], [
+        $dtr = DateTimeRecordModel::updateOrCreate(['id' => $this->dateTimeRecordId], [
             'employee_id' => $validated['employee_id'],
             'start_at' => $validated['start_at'],
             'end_at' => $validated['end_at'],
-            'remarks' => $validated['remarks']
+            'remarks' => $validated['remarks'],
+            'date_at' =>$validated['date_at'],
         ]);
+
+        if (!$dtr->date_at) {
+            $dtr->date_at = Carbon::parse(today())->format('Y-m-d');
+            $dtr->save();
+        }
 
         session()->flash('message', $this->dateTimeRecordId ? 'DTR was updated.' : 'DTR was created.');
 
