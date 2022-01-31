@@ -10,12 +10,14 @@
                 <div class="input-group mr-2 d-flex justify-content-end">
                     <select wire:model="sort" name="sort" id="sort"
                         class="form-control searchable-select">
-                        <option value="all">All</option>
-                        <option value="desc">Sort to Lowest</option>
-                        <option value="asc">Sort to Highest</option>
+                        <option value="All">All</option>
+                        <option value="desc">Highest to Lowest</option>
+                        <option value="asc">Lowest to Highest</option>
                     </select>
                     <div class="input-group-append">
-                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i>
+                            Sort By
+                        </span>
                     </div>
                 </div>
             </div>
