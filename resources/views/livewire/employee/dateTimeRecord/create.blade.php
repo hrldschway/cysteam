@@ -24,6 +24,15 @@
                         id="exampleFormControlInput1" placeholder="Enter Remarks" wire:model="remarks"></textarea>
                     @error('remarks') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Date</label>
+                    <input wire:model="date_at" type="date"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                    @error('date_at') <span class="text-red-500">{{ $message }}</span> @enderror
+                    <small>The date is optional if you don't select a date the date will be today.</small>
+                </div>
+                
             </div>
 
             <div wire:ignore class="bg-white-50 flex justify-end">
