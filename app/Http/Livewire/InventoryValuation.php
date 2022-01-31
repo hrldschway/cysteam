@@ -14,11 +14,11 @@ class InventoryValuation extends Component
     
     protected $paginationTheme = 'bootstrap';
 
-    public $searchQuery = '';
+    public $search = '';
 
     public $marginStatus;
 
-    public function updateSearchQuery()
+    public function updatedSearch()
     {
         $this->resetPage();
     }
@@ -27,7 +27,9 @@ class InventoryValuation extends Component
     {
         $items = Item::whereHas('inventories', function ($query) {
             return $query->where('quantity', '>', 0);
-        })->where('item_type', ItemType::GOODS)->get();
+        })->where('item_type', ItemType::GOODS)
+        ->where('name', 'LIKE', '%' . $this->search . '%')
+        ->get();
         
         $filtered = $items->filter(function($value) {
             if($this->marginStatus == 'positive') {
