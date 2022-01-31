@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
+use Illuminate\Support\Carbon;
 
 class DateTimeRecord extends Model
 {
@@ -14,7 +15,8 @@ class DateTimeRecord extends Model
         'employee_id',
         'start_at',
         'end_at',
-        'remarks'
+        'remarks',
+        'date_at',
     ];
 
     protected $appends = [
@@ -30,7 +32,8 @@ class DateTimeRecord extends Model
 
     public function getNumberOfHoursAttribute()
     {
-        $NumberOfHours = (new \Carbon\Carbon($this->end_at))->diff(new \Carbon\Carbon($this->start_at))->format('%h:%I');
+        $NumberOfHours = Carbon::parse($this->end_at)->diffInMinutes(Carbon::parse($this->start_at));
+        $NumberOfHours = $NumberOfHours / 60;
 
         return $NumberOfHours;
     }
