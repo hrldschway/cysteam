@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Http\Livewire\Employee;
+
+use App\Models\Employee;
+use App\Models\DateTimeRecord as DateTimeRecordModel;
+use Illuminate\Support\Carbon;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+use function JmesPath\search;
+
+class DateTimeRecord extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    public $isModal = false;
+
+    public $dateTimeRecordId;
+
+    public $employeeId;
+
+    public $employee_id, $start_at, $end_at, $remarks;
+
+    public $search;
+
+    protected function rules()
+    {
+        return [
+            'employee_id' => ['bail', 'required'],
+            'start_at' => ['bail', 'required'],
+            'end_at' => ['bail', 'required', 'after_or_equal:start_at'],
+            'remarks' => ['nullable'],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'end_at.after_or_equal' => 'The end date must be a date after or equal to start date.'
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'start_at',
+            'end_at',
+            'remarks',
+        ]);
+    }
+
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;
+        $this->resetForm();
+    }
+
+    public function openEditModal($dateTimeRecordId)
+    {
+        $dateTimeRecord = DateTimeRecordModel::find($dateTimeRecordId);
+        $this->dateTimeRecordId = $dateTimeRecordId;
+
+        $this->employee_id = $dateTimeRecord->employee_id;
+        $this->start_at = Carbon::parse($dateTimeRecord->start_at)->format('Y-m-d\TH:i');
+        $this->end_at = Carbon::parse($dateTimeRecord->end_at)->format('Y-m-d\TH:i');
+        $this->remarks = $dateTimeRecord->remarks;
+
+        $this->isModal = true;
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        DateTimeRecordModel::updateOrCreate(['id' => $this->dateTimeRecordId], [
+            'employee_id' => $validated['employee_id'],
+            'start_at' => $validated['start_at'],
+            'end_at' => $validated['end_at'],
+            'remarks' => $validated['remarks']
+        ]);
+
+        session()->flash('message', $this->dateTimeRecordId ? 'DTR was updated.' : 'DTR was created.');
+
+        $this->closeCreateModal();
+    }
+
+    public function confirmDelete($dateTimeRecordId)
+    {
+        session()->flash('message', 'DTR was deleted!');
+
+        DateTimeRecordModel::find($dateTimeRecordId)->delete();
+    }
+
+    public function confirm($dateTimeRecordId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['dateTimeRecordId' => $dateTimeRecordId]);
+    }
+
+    public function mount($employeeId)
+    {
+        $this->employee_id = $employeeId;
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
+    public function render(Employee $employee)
+    {
+        $employee = Employee::find($this->employeeId);
+
+        $dateTimeRecords = $employee->dateTimeRecords($this->search)->paginate(15);
+
+        return view('livewire.employee.date-time-record', compact('dateTimeRecords', 'employee'));
+    }
+}
