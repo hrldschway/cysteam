@@ -14,9 +14,16 @@ class InventoryValuation extends Component
     
     protected $paginationTheme = 'bootstrap';
 
-    public $search = '';
+     protected $queryString = [
+        'search' => ['except' => ''],
+        'sort' => ['except' => 'All']
+    ];
+
+    public $search;
 
     public $marginStatus;
+
+    public $sort = 'All';
 
     public function updatedSearch()
     {
@@ -30,6 +37,21 @@ class InventoryValuation extends Component
         })->where('item_type', ItemType::GOODS)
         ->where('name', 'LIKE', '%' . $this->search . '%')
         ->get();
+
+        if ($this->sort != 'All')
+        {
+            if ($this->sort == 'asc') {
+                $items = $items->sortBy(function($value) {
+                    return $value->getMarginAttribute();
+                });
+            } elseif ($this->sort == 'desc') {
+                $items = $items->sortByDesc(function($value) {
+                    return $value->getMarginAttribute();
+                });
+            }
+        }
+
+
         
         $filtered = $items->filter(function($value) {
             if($this->marginStatus == 'positive') {
