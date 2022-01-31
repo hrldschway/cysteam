@@ -59,7 +59,9 @@
                                     <tr>
                                         <th>Start</th>
                                         <th>End</th>
+                                        <th>Date</th>
                                         <th>Remarks</th>
+                                        <th class="text-center">Number Of Hours</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -69,7 +71,7 @@
                                         <td>
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $dateTimeRecord->start_at }}
+                                                    {{ date('F j, Y H:i:s A', strtotime($dateTimeRecord->start_at)) }}
                                                 </span>
                                             </div>
                                         </td>
@@ -77,7 +79,15 @@
                                         <td>
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $dateTimeRecord->end_at }}
+                                                    {{ date('F j, Y H:i:s A', strtotime($dateTimeRecord->end_at)) }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div>
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ Carbon\Carbon::parse($dateTimeRecord->date_at)->format('F j, Y') }}
                                                 </span>
                                             </div>
                                         </td>
@@ -86,6 +96,14 @@
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $dateTimeRecord->remarks }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div>
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ Round($dateTimeRecord->number_of_hours, 2) }}
                                                 </span>
                                             </div>
                                         </td>
