@@ -19,6 +19,7 @@ class DropPayslipIdToDateTimeRecordsTable extends Migration
             
             $table->unsignedBigInteger('employee_id')->nullable()->after('end_at');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->date('date_at')->nullable()->after('employee_id');
         });
     }
 
@@ -31,10 +32,11 @@ class DropPayslipIdToDateTimeRecordsTable extends Migration
     {
         Schema::table('date_time_records', function (Blueprint $table) {
             $table->foreign('payslip_id')->references('id')->on('payslips')->onDelete('cascade');
-            $table->unsignedBigInteger('payslip_id');
+            $table->unsignedBigInteger('payslip_id')->nullable()->after('end_at');
 
             $table->dropColumn('employee_id');
             $table->dropForeign(['employee_id']);
+            $table->dropColumn('date_at');
         });
     }
 }
