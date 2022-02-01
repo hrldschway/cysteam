@@ -15,7 +15,7 @@
                     DTR
                 </h3>
             </div>
-
+            <x-date-filter-no-time :filter="request()->filter"/>
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create DTR
@@ -33,22 +33,6 @@
             </div>
         </div>
         <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input wire:model="search" type="text" class="form-control" name="search"
-                                    value="{{ request()->get('search') }}" placeholder="Search for..."
-                                 />
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
