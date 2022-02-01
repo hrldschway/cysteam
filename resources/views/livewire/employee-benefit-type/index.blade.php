@@ -98,14 +98,14 @@
                                                     <li class="navi-item">
                                                         <a href="{{ route('employeeBenefitTypes.show', $employeeBenefitType->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Employee Benefit Type Details</span>
+                                                            <span class="navi-text">View Details</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
                                                         <a wire:click="openEditModal({{ $employeeBenefitType->id }})" class="navi-link" style="cursor:pointer">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit Employee Benefit Type</span>
+                                                            <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
 
@@ -113,7 +113,7 @@
                                                         <a wire:click="confirm({{ $employeeBenefitType->id }})"
                                                             class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
                                                             <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                            <span class="navi-text">Delete Employee Benefit Type</span>
+                                                            <span class="navi-text">Delete</span>
                                                         </a>
                                                     </li>
                                                 </ul>
