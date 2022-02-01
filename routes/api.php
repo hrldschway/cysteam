@@ -106,6 +106,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('announcements.')->group(function () {
         Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
     });
+
+    Route::name('categories.')->group(function () {
+        Route::put('categories/{category}/update', [CategoryController::class, 'updateCategory'])->name('updateCategory');
+    });
 });
 
 
@@ -128,6 +132,4 @@ Route::name('api.')->group(function () {
     });
 
     Route::post('items/{item}/upload/media', [ItemController::class, 'uploadMedia'])->name('uploadMedia');
-    
-    Route::put('categories/{category}/upload/image', [CategoryController::class, 'uploadCategoryImage'])->name('uploadCategoryImage');
 });
