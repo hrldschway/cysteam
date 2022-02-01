@@ -21,7 +21,7 @@ class DateTimeRecord extends Component
     public $employeeId;
 
     public $employee_id, $start_at, $end_at, $remarks, $date_at;
-    public $startDate, $endDate;
+    public $startDate, $endDate, $filter;
 
     protected function rules()
     {
@@ -126,6 +126,10 @@ class DateTimeRecord extends Component
                 ->whereDate('date_at', '<=', $this->endDate);
         }
 
+        if ($this->filter == 'today') {
+            $dateTimeRecords->whereDate('date_at', today());
+        }
+
         return $dateTimeRecords->paginate();
     }
 
@@ -135,6 +139,7 @@ class DateTimeRecord extends Component
 
         $this->startDate = request()->start ?? null;
         $this->endDate = request()->end ?? null;
+        $this->filter = request()->filter ?? null;
     }
 
     public function hydrate()
