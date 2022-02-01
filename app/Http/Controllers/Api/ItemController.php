@@ -10,6 +10,7 @@ use App\Http\Resources\ItemResource;
 use App\Models\ItemMedia;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -40,32 +41,26 @@ class ItemController extends Controller
      */
     public function uploadImage(Request $request, Item $item)
     {
-        if (!$item) {
-            return response()->json([
-                "status" => "error",
-                "message" => "Item does not exist.",
-            ]);
-        }
-        
-        if (!base64_decode($request->data['media'])) {
-            return response()->json([
-                "status" => "error",
-            ]);
-        }
+        $mediaData = json_decode($request->data, true);
+
+        $request->merge(['data' => [
+            'media' => Arr::get($mediaData, '0.media', $mediaData['media']),
+            'media_thumbnail' => Arr::get($mediaData, '0.media_thumbnail', $mediaData['media_thumbnail']),
+            'isCover' => Arr::get($mediaData, '0.isCover', $mediaData['isCover']),
+        ]]);
 
         $validator = Validator::make($request->all(), [
-            'data.media' => ['required', 'base64file'],
+            'data.media' => ['required', 'image64:jpeg,jpg,png'],
+            'data.media_thumbnail' => ['required', 'image64:jpeg,jpg,png'],
             'data.isCover' => ['required', 'boolean'],
         ]);
 
         if ($validator->fails()) {
             throw new HttpResponseException(response()->json($validator->errors(), 422));
         }
-        
-        $itemMedia = new ItemMedia();
+
+        $itemMedia = new ItemMedia($request->data);
         $itemMedia->item_id = $item->id;
-        $itemMedia->media = $validator->validated()['data']['media'];
-        $itemMedia->is_cover = $validator->validated()['data']['isCover'];
         $itemMedia->save();
 
         if ($itemMedia) {
@@ -76,9 +71,6 @@ class ItemController extends Controller
             ]);
         }
 
-        return response()->json([
-            "status" => "error",
-            "message" => "Image was not uploaded."
-        ]);
+        return response()->json(["status" => "error", "message" => "Image was not uploaded."]);
     }
 }
