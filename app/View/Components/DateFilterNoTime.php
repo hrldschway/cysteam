@@ -4,16 +4,18 @@ namespace App\View\Components;
 
 use Illuminate\View\Component;
 
-class date-filter-no-time extends Component
+class DateFilterNoTime extends Component
 {
+    public $filter;
+
     /**
      * Create a new component instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct($filter = null)
     {
-        //
+        $this->filter = $filter;
     }
 
     /**
