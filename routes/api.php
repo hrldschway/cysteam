@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\RefundController;
 
@@ -104,6 +105,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('announcements.')->group(function () {
         Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
+    });
+
+    Route::name('categories.')->group(function () {
+        Route::put('categories/{category}/update', [CategoryController::class, 'updateCategory'])->name('updateCategory');
     });
 });
 

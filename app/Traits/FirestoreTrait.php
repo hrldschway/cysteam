@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\AccountTitle;
+use App\Models\Category;
 use Kreait\Firebase\Firestore;
 use App\Models\Item;
 use App\Models\Supplier;
@@ -259,5 +260,39 @@ trait FirestoreTrait
         $this->firestore->database()
             ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/account-titles')
             ->document($accountTitle->id)->delete();
+    }
+
+    /**
+     * Update Category in Firestore.
+     *
+     * @param Category $category
+     * @return void
+     */
+    public function updateCategoryInFirestore(Category $category)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($category->name));
+
+        $myCategory = [
+            "id" => $category->id,
+            "query_name" => $queryName,
+            "name" => $category->name,
+            "image" => $category->image ?? null,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')->document($category->id)->set($myCategory);
+    }
+
+    /**
+     * Delete Category in Firestore.
+     *
+     * @param Category $category
+     * @return void
+     */
+    public function deleteCategoryInFirestore(Category $category)
+    {
+        $this->firestore->database()
+            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')
+            ->document($category->id)->delete();
     }
 }
