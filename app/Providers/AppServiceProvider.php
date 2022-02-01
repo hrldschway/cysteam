@@ -88,9 +88,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Validator::extend('image64', function ($attribute, $value, $parameters, $validator) {
-            $type = explode('/', explode(':', substr($value, 0, strpos($value, ';')))[1])[1];
-            $isData = strtok(substr($value, 0, strpos($value, ';')), ':') == 'data';
-            if (in_array($type, $parameters) && $isData) return true;
+            $dataImageCount = count(explode(':', substr($value, 0, strpos($value, ';'))));
+            if ($dataImageCount > 1) {
+                $type = explode('/', explode(':', substr($value, 0, strpos($value, ';')))[1])[1];
+                $isData = strtok(substr($value, 0, strpos($value, ';')), ':') == 'data';
+                if (in_array($type, $parameters) && $isData) return true;
+            }
             return false;
         });
 
