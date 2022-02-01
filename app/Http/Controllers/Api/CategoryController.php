@@ -12,15 +12,16 @@ use Illuminate\Support\Facades\Validator;
 class CategoryController extends Controller
 {
     /**
-     * Upload Category Image.
+     * Update Category.
      *
      * @param Request $request
      * @param Category $category
      * @return void
      */
-    public function uploadCategoryImage(Request $request, Category $category)
+    public function updateCategory(Request $request, Category $category)
     {
         $validator = Validator::make($request->all(), [
+            'data.name' => ['required'],
             'data.image' => ['required', 'image64:jpeg,jpg,png'],
         ]);
 
@@ -28,6 +29,7 @@ class CategoryController extends Controller
             throw new HttpResponseException(response()->json($validator->errors(), 422));
         }
 
+        $category->name = $validator->validated()['data']['image'];
         $category->image = $validator->validated()['data']['image'];
         $category->save();
 
