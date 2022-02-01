@@ -29,7 +29,7 @@ class CategoryController extends Controller
             throw new HttpResponseException(response()->json($validator->errors(), 422));
         }
 
-        $category->name = $validator->validated()['data']['image'];
+        $category->name = $validator->validated()['data']['name'];
         $category->image = $validator->validated()['data']['image'];
         $category->save();
 
