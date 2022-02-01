@@ -54,7 +54,7 @@
         </div>
     </div>
 
-    @if(!$itemVariant->id)
+    @if(!$itemVariant->id && $itemVariants->isNotEmpty())
         <div class="form-group row">
             <label for="duplicate_ingredients" class="col-md-4 col-form-label text-md-right">
                 Duplicate Ingredients From:
