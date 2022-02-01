@@ -14,6 +14,7 @@ class AddMediaThumbnailToItemMediasTable extends Migration
     public function up()
     {
         Schema::table('item_medias', function (Blueprint $table) {
+            $table->unsignedBigInteger('document_id')->after('id')->nullable();
             $table->longText('media_thumbnail')->after('media');
         });
     }
@@ -26,6 +27,7 @@ class AddMediaThumbnailToItemMediasTable extends Migration
     public function down()
     {
         Schema::table('item_medias', function (Blueprint $table) {
+            $table->dropColumn('document_id');
             $table->dropColumn('media_thumbnail');
         });
     }
