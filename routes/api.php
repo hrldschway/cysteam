@@ -30,7 +30,7 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
     Route::post('register', [AuthenticationController::class, 'register'])->name('register');
 
     Route::group([
-      'middleware' => 'auth:api'
+        'middleware' => 'auth:api'
     ], function () {
         Route::get('logout', [AuthenticationController::class, 'logout'])->name('logout');
         Route::get('user', [AuthenticationController::class, 'user'])->name('user');
@@ -122,9 +122,9 @@ Route::name('api.')->group(function () {
 
     Route::get('sales-and-cost', [ApiReportController::class, 'salesAndCost'])->name('salesAndCost');
 
-    Route::name('refunds.')->group(function() {
+    Route::name('refunds.')->group(function () {
         Route::post('refund', [RefundController::class, 'refund'])->name('refund');
     });
 
-	Route::post('items/{item}/upload/image', [ItemController::class, 'uploadImage'])->name('uploadImage');
+    Route::post('items/{item}/upload/media', [ItemController::class, 'uploadMedia'])->name('uploadMedia');
 });
