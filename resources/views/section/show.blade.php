@@ -61,4 +61,5 @@
     </div>
 </div>
 <!--end::Card-->
+@livewire('section.section-items', ['sectionId' => $section->id])
 @endsection

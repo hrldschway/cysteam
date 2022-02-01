@@ -1396,15 +1396,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeBenefitTypes.')->group(function () {
         Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->middleware('can:viewAny,' . EmployeeBenefitType::class)->name('index');
-        Route::get('employee-benefit-types/create', [EmployeeBenefitTypeController::class, 'create'])->middleware('can:create,' . EmployeeBenefitType::class)->name('create');
-        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'edit'])->middleware('can:update,employeeBenefitType')->name('edit');
         Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->middleware('can:view,employeeBenefitType')->name('show');
-
-        Route::post('employee-benefit-types', [EmployeeBenefitTypeController::class, 'store'])->middleware('can:create,' . EmployeeBenefitType::class)->name('store');
-
-        Route::put('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'update'])->middleware('can:update,employeeBenefitType')->name('update');
-
-        Route::delete('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'destroy'])->middleware('can:delete,employeeBenefitType')->name('destroy');
     });
 
     /** Routes for employee Rates

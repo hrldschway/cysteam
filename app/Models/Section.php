@@ -13,14 +13,13 @@ class Section extends Model
 
     protected $fillable = ['name'];
 
-    public function items()
+    public function items($searchQuery = '')
     {
-        return $this->hasMany(Item::class);
+        return $this->hasMany(Item::class)->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     public function scopeSearchSections($query, $searchQuery = '')
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
-
 }
