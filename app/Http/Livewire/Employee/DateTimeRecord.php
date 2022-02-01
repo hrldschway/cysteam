@@ -8,8 +8,6 @@ use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-use function JmesPath\search;
-
 class DateTimeRecord extends Component
 {
     use WithPagination;
@@ -23,8 +21,7 @@ class DateTimeRecord extends Component
     public $employeeId;
 
     public $employee_id, $start_at, $end_at, $remarks, $date_at;
-
-    public $search;
+    public $startDate, $endDate, $filter;
 
     protected function rules()
     {
@@ -57,11 +54,6 @@ class DateTimeRecord extends Component
             'remarks',
             'date_at'
         ]);
-    }
-
-    public function updateSearch()
-    {
-        $this->resetPage();
     }
 
     public function openCreateModal()
@@ -124,9 +116,30 @@ class DateTimeRecord extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['dateTimeRecordId' => $dateTimeRecordId]);
     }
 
+    public function getDateTimeRecords()
+    {
+        $employee = Employee::find($this->employeeId);
+        $dateTimeRecords = $employee->dateTimeRecords();
+
+        if ($this->startDate && $this->endDate) {
+            $dateTimeRecords->whereDate('date_at', '>=', $this->startDate)
+                ->whereDate('date_at', '<=', $this->endDate);
+        }
+
+        if ($this->filter == 'today') {
+            $dateTimeRecords->whereDate('date_at', today());
+        }
+
+        return $dateTimeRecords->paginate();
+    }
+
     public function mount($employeeId)
     {
         $this->employee_id = $employeeId;
+
+        $this->startDate = request()->start ?? null;
+        $this->endDate = request()->end ?? null;
+        $this->filter = request()->filter ?? null;
     }
 
     public function hydrate()
@@ -139,7 +152,7 @@ class DateTimeRecord extends Component
     {
         $employee = Employee::find($this->employeeId);
 
-        $dateTimeRecords = $employee->dateTimeRecords($this->search)->paginate(15);
+        $dateTimeRecords = $this->getDateTimeRecords();
 
         return view('livewire.employee.date-time-record', compact('dateTimeRecords', 'employee'));
     }
