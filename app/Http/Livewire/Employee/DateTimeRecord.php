@@ -24,8 +24,6 @@ class DateTimeRecord extends Component
 
     public $employee_id, $start_at, $end_at, $remarks, $date_at;
 
-    public $search;
-
     protected function rules()
     {
         return [
@@ -57,11 +55,6 @@ class DateTimeRecord extends Component
             'remarks',
             'date_at'
         ]);
-    }
-
-    public function updateSearch()
-    {
-        $this->resetPage();
     }
 
     public function openCreateModal()
@@ -139,7 +132,7 @@ class DateTimeRecord extends Component
     {
         $employee = Employee::find($this->employeeId);
 
-        $dateTimeRecords = $employee->dateTimeRecords($this->search)->paginate(15);
+        $dateTimeRecords = $employee->dateTimeRecords->paginate(15);
 
         return view('livewire.employee.date-time-record', compact('dateTimeRecords', 'employee'));
     }
