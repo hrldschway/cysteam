@@ -93,8 +93,8 @@ class EmployeeSchedule extends Component
 
         $this->employee_id = $employeeSchedule->employee_id;
         $this->employee_shift_id = $employeeSchedule->employee_shift_id;
-        $this->start_at = Carbon::parse($employeeSchedule->start_at)->format('Y-m-d\TH:i');
-        $this->end_at = Carbon::parse($employeeSchedule->end_at)->format('Y-m-d\TH:i');
+        $this->start_at = Carbon::parse($employeeSchedule->start_at)->format('Y-m-d');
+        $this->end_at = Carbon::parse($employeeSchedule->end_at)->format('Y-m-d');
 
         $employeeShift = EmployeeShift::find($employeeSchedule->employeeShift->id);
         $this->selectedShift = $employeeShift->title;
@@ -125,9 +125,9 @@ class EmployeeSchedule extends Component
         EmployeeScheduleModel::find($employeeScheduleId)->delete();
     }
 
-    public function confirm($employeeScheduleId)
+    public function confirmDeleteEmployeeSchedule($employeeScheduleId)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['employeeScheduleId' => $employeeScheduleId]);
+        $this->dispatchBrowserEvent('swal:confirmDeleteEmployeeSchedule', ['employeeScheduleId' => $employeeScheduleId]);
     }
 
     public function mount($employeeId)
