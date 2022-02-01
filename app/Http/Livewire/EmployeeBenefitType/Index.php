@@ -81,7 +81,7 @@ class Index extends Component
 
     public function confirmDelete($employeeBenefitTypeId)
     {
-        session()->flash('message', 'Employee Schedule was deleted!');
+        session()->flash('message', 'Employee Benefit Type was deleted!');
 
         EmployeeBenefitType::find($employeeBenefitTypeId)->delete();
     }
