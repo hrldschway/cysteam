@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\RefundController;
 
@@ -127,4 +128,6 @@ Route::name('api.')->group(function () {
     });
 
 	Route::post('items/{item}/upload/image', [ItemController::class, 'uploadImage'])->name('uploadImage');
+
+    Route::put('categories/{category}/upload/image', [CategoryController::class, 'uploadCategoryImage'])->name('uploadCategoryImage');
 });
