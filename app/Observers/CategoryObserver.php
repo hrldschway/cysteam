@@ -3,7 +3,6 @@
 namespace App\Observers;
 
 use App\Models\Category;
-use App\Models\ItemPreparation;
 use App\Traits\FirestoreTrait;
 use App\Traits\ItemPreparationTrait;
 
@@ -24,6 +23,7 @@ class CategoryObserver
                 $this->updateItemInFirestore($item);
             }
 
+            $this->updateCategoryInFirestore($category);
             $this->itemPreparation($category);
         }
     }
@@ -37,6 +37,7 @@ class CategoryObserver
     public function deleted(Category $category)
     {
         if (env('APP_ENABLED') == 1) {
+            $this->deleteCategoryInFirestore($category);
             $this->itemPreparation($category);
         }
     }
