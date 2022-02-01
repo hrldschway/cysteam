@@ -18,7 +18,6 @@ use App\Models\Payment;
 use App\Models\Debt;
 use App\Models\ExpenseDistribution;
 use App\Models\ItemIngredient;
-use App\Models\ItemModifier;
 use App\Models\ItemVariant;
 use App\Models\Modifier;
 use App\Models\ModifierItem;
@@ -41,7 +40,6 @@ use App\Observers\DeductionObserver;
 use App\Observers\DebtObserver;
 use App\Observers\ExpenseDistributionObserver;
 use App\Observers\ItemIngredientObserver;
-use App\Observers\ItemModifierObserver;
 use App\Observers\ItemVariantObserver;
 use App\Observers\ModifierItemObserver;
 use App\Observers\ModifierObserver;
@@ -61,6 +59,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Intervention\Image\Image;
 use Optix\Media\Facades\Conversion;
@@ -84,41 +83,30 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(Charts $charts)
     {
-        /**
-         * Change the size of uploaded image.
-         *
-         * @return \Intervention\Image\Image $image
-         */
         Conversion::register('thumbnail', function (Image $image) {
             return $image->fit(150, 150);
         });
 
-        /**
-         * @route custom blade directive for checking the
-         * currently active route in side navigation.
-         *
-         * @return void
-         */
+        Validator::extend('image64', function ($attribute, $value, $parameters, $validator) {
+            $type = explode('/', explode(':', substr($value, 0, strpos($value, ';')))[1])[1];
+            $isData = strtok(substr($value, 0, strpos($value, ';')), ':') == 'data';
+            if (in_array($type, $parameters) && $isData) return true;
+            return false;
+        });
+
+        Validator::replacer('image64', function ($message, $attribute, $rule, $parameters) {
+            return str_replace(':values', join(",", $parameters), $message);
+        });
+
         Blade::if('route', function ($routes) {
             if (is_array($routes)) {
                 foreach ($routes as $route) {
-                    if (Str::is($route, Route::currentRouteName()) === true) {
-                        return true;
-                    }
+                    if (Str::is($route, Route::currentRouteName()) === true) return true;
                 }
             }
             return Str::is($routes, Route::currentRouteName());
         });
 
-        /**
-         * Paginate a standard Laravel Collection.
-         *
-         * @param int $perPage
-         * @param int $total
-         * @param int $page
-         * @param string $pageName
-         * @return array
-         */
         Collection::macro('paginate', function ($perPage, $total = null, $page = null, $pageName = 'page') {
             $page = $page ?: LengthAwarePaginator::resolveCurrentPage($pageName);
 
