@@ -12,7 +12,7 @@
         <!--end::Actions-->
 
         <!--begin::Daterange-->
-        <a href="#" class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+        <a  class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
             title="Select dashboard daterange" data-placement="left">
             <span class="text-muted font-size-base font-weight-bold mr-2" id="kt_dashboard_daterangepicker_title">
                 Custom Date
