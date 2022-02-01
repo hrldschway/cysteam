@@ -5,6 +5,7 @@
         <label for="itemVariant.variant_id" class="col-md-4 col-form-label text-md-right">
             Variant:
         </label>
+
         <div class="col-md-6">
             @if(!$itemVariant->id)
                 <div wire:ignore>
@@ -53,6 +54,34 @@
         </div>
     </div>
 
+    @if(!$itemVariant->id)
+        <div class="form-group row">
+            <label for="duplicate_ingredients" class="col-md-4 col-form-label text-md-right">
+                Duplicate Ingredients From:
+            </label>
+            
+            <div class="col-md-6">
+                <div wire:ignore>
+                    <select wire:model="selectedVariant" id="selected_variant"
+                        class="form-control @error('selectedVariant') is-invalid @enderror">
+                        <option value=""></option>
+                        @foreach ($itemVariants as $itemVariant)
+                            <option value="{{ $itemVariant->id }}">
+                                {{ $itemVariant->variant->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @error('selectedVariant')
+                    <span class="invalid-feedback d-block" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
+            </div>
+        </div>
+    @endif
+
     <div class="form-group row mb-0">
         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
             <button type="submit" class="btn btn-primary btn-app-create">
@@ -65,34 +94,50 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-                    renderItemsSelect();
-                    $('#selectedVariant').on('change', function(e) {
-                        @this.set('itemVariant.variant_id', e.target.value);
-                    });
-                });
-                function renderItemsSelect() {
-                    $('#selectedVariant').select2({
-                        placeholder: 'Select a variant.',
-                        width: "100%",
-                        ajax: {
-                            url: "{{ route('itemVariants.variants', $itemId) }}",
-                            data: function(params) {
-                                return {
-                                    search: params.term,
-                                    page: params.page || 1,
-                                    variant_id: "{{ $itemVariant->variant_id }}"
-                                }
-                            },
-                            processResults: function (data) {
-                                return {
-                                    results: data.results,
-                                    pagination: {
-                                        more: data.hasMorePages,
-                                    },
-                                };
-                            }
+            renderItemsSelect();
+            renderDuplicateSelect();
+
+            $('#selectedVariant').on('change', function(e) {
+                @this.set('itemVariant.variant_id', e.target.value);
+            });
+
+            $('#selected_variant').on('change', function(e) {
+                @this.set('selectedVariant', e.target.value);
+            });
+        });
+
+        function renderItemsSelect() {
+            $('#selectedVariant').select2({
+                placeholder: 'Select a variant.',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('itemVariants.variants', $itemId) }}",
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page || 1,
+                            variant_id: "{{ $itemVariant->variant_id }}"
                         }
-                    });
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
                 }
+            });
+        }
+
+        function renderDuplicateSelect()
+        {
+            $('#selected_variant').select2({
+                placeholder: 'Select item variant to duplicate ingredients.',
+                width: '100%',
+                dropdownAutoWidth: true,
+            });
+        }
     </script>
 @endpush
