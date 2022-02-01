@@ -88,7 +88,7 @@
                                         <td>
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $employeeSchedule->start_at }}
+                                                    {{ Carbon\Carbon::parse($employeeSchedule->start_at)->format('F j, Y') }}
                                                 </span>
                                             </div>
                                         </td>
@@ -96,7 +96,7 @@
                                         <td>
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $employeeSchedule->end_at }}
+                                                    {{ Carbon\Carbon::parse($employeeSchedule->end_at)->format('F j, Y') }}
                                                 </span>
                                             </div>
                                         </td>
