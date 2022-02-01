@@ -14,6 +14,7 @@ class ItemMedia extends Model
     protected $fillable = [
         'item_id',
         'media',
+        'media_thumbnail',
         'is_cover',
     ];
 
