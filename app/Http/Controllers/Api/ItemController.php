@@ -39,14 +39,15 @@ class ItemController extends Controller
      * @param Item $item
      * @return void
      */
-    public function uploadImage(Request $request, Item $item)
+    public function uploadMedia(Request $request, Item $item)
     {
         $mediaData = json_decode($request->data, true);
 
         $request->merge(['data' => [
-            'media' => Arr::get($mediaData, '0.media', $mediaData['media']),
-            'media_thumbnail' => Arr::get($mediaData, '0.media_thumbnail', $mediaData['media_thumbnail']),
-            'isCover' => Arr::get($mediaData, '0.isCover', $mediaData['isCover']),
+            'document_id' => Arr::get($mediaData, '0.document_id', Arr::get($mediaData, 'document_id', null)),
+            'media' => Arr::get($mediaData, '0.media', Arr::get($mediaData, 'media', null)),
+            'media_thumbnail' => Arr::get($mediaData, '0.media_thumbnail', Arr::get($mediaData, 'media_thumbnail', null)),
+            'isCover' => Arr::get($mediaData, '0.isCover', Arr::get($mediaData, 'isCover', null)),
         ]]);
 
         $validator = Validator::make($request->all(), [
@@ -61,13 +62,14 @@ class ItemController extends Controller
 
         $itemMedia = new ItemMedia($request->data);
         $itemMedia->item_id = $item->id;
+        $itemMedia->is_cover = Arr::get($mediaData, '0.isCover', Arr::get($mediaData, 'isCover', null));
         $itemMedia->save();
 
         if ($itemMedia) {
             return response()->json([
                 "status" => "success",
                 "message" => "Image was successfully uploaded.",
-                "image" => new ItemMediaResource($itemMedia),
+                "media" => new ItemMediaResource($itemMedia),
             ]);
         }
 
