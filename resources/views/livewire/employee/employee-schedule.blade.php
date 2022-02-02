@@ -88,7 +88,7 @@
                                         <td>
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $employeeSchedule->start_at }}
+                                                    {{ Carbon\Carbon::parse($employeeSchedule->start_at)->format('F j, Y') }}
                                                 </span>
                                             </div>
                                         </td>
@@ -96,7 +96,7 @@
                                         <td>
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $employeeSchedule->end_at }}
+                                                    {{ Carbon\Carbon::parse($employeeSchedule->end_at)->format('F j, Y') }}
                                                 </span>
                                             </div>
                                         </td>
@@ -117,8 +117,8 @@
                                                         </li>
 
                                                         <li class="navi-item">
-                                                            <a wire:click="confirm({{ $employeeSchedule->id }})"
-                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                            <a wire:click="confirmDeleteEmployeeSchedule({{ $employeeSchedule->id }})"
+                                                                class="navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete</span>
                                                             </a>
@@ -145,7 +145,7 @@
 
 @push('scripts')
     <script>
-        window.addEventListener('swal:confirm', event => {
+        window.addEventListener('swal:confirmDeleteEmployeeSchedule', event => {
             Swal.fire({
                 title: "Are you sure?",
                 text: "You won't be able to revert this!",

@@ -22,22 +22,6 @@
                         Employee Benefit Type Details
                     </h3>
                 </div>
-                <div class="card-toolbar">
-                    <!--begin::Button-->
-                    <a href="{{ route('employeeBenefitTypes.edit', $employeeBenefitType->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                        <i class="icon-xl la la-pencil" text-success mr-5></i>
-                    </a>
-
-                    <form class="d-inline" action="{{ route('employeeBenefitTypes.destroy', $employeeBenefitType->id)}}" method="post">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee-benefit-type"
-                            type="submit">
-                            <i class="icon-xl la la-trash"></i>
-                        </button>
-                    </form>
-                    <!--end::Button-->
-                </div>
             </div>
 
             <div class="card-body">

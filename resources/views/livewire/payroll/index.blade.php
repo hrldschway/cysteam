@@ -40,6 +40,8 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
                                     <th>Description</th>
                                     <th>Amount</th>
                                     <th></th>
@@ -59,6 +61,22 @@
                                                     {{ $payroll->name }}
                                                 </span>
                                             </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ Carbon\Carbon::parse($payroll->start_at)->format('F j, Y') }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ Carbon\Carbon::parse($payroll->end_at)->format('F j, Y') }}
+                                            </span>
                                         </div>
                                     </td>
 

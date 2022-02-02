@@ -84,7 +84,6 @@ use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
-use App\Http\Controllers\DateTimeRecordController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DisbursementController;
 use App\Http\Controllers\EmployeeBenefitController;
@@ -281,6 +280,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
+        Route::get('items/{item}/item-counterparts/attach', [ItemController::class, 'attachItemCounterparts'])->name('attachItemCounterparts');
         Route::get('items/{item}/sizes/attach', [ItemController::class, 'attachSizeForm'])->middleware('can:update,item')->name('attachSizeForm');
         Route::get('items/{item}/item-suppliers/create', [ItemController::class, 'itemSupplierCreate'])->middleware('can:update,item')->name('itemSupplierCreate');
         Route::get('items/{item}/modifiers/attach', [ItemController::class, 'attachModifierForm'])->middleware('can:update,item')->name('attachModifierForm');
@@ -291,6 +291,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('items/{item}/label', [ItemController::class, 'attachLabelStore'])->middleware('can:update,item')->name('attachLabelStore');
         Route::post('items/{item}/manufacturer', [ItemController::class, 'attachManufacturerStore'])->middleware('can:update,item')->name('attachManufacturerStore');
+        Route::post('items/{item}/item-counterpart', [ItemController::class, 'attachItemCounterpartStore'])->middleware('can:update,item')->name('attachItemCounterpartStore');
         Route::post('items/{item}/size', [ItemController::class, 'attachSizeStore'])->middleware('can:update,item')->name('attachSizeStore');
         Route::post('items/{item}/modifier', [ItemController::class, 'attachModifierStore'])->middleware('can:update,item')->name('attachModifierStore');
 
@@ -299,6 +300,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('can:forceDelete,item')->name('destroy');
         Route::delete('items/{item}/label/{label}/detach', [ItemController::class, 'detachLabel'])->middleware('can:update,item')->name('detachLabel');
         Route::delete('items/{item}/manufacturer/{manufacturer}/detach', [ItemController::class, 'detachManufacturer'])->middleware('can:update,item')->name('detachManufacturer');
+        Route::delete('items/{item}/item-counterpart/{itemCounterpart}/detach', [ItemController::class, 'detachItemCounterpart'])->middleware('can:update,item')->name('detachItemCounterpart');
         Route::delete('items/{item}/size/{size}/detach', [ItemController::class, 'detachSize'])->middleware('can:update,item')->name('detachSize');
         Route::delete('items/{item}/item-supplier/{supplierItem}', [ItemController::class, 'deleteItemSupplier'])->middleware('can:update,item')->name('deleteItemSupplier');
         Route::delete('items/{item}/modifier/{modifier}/detach', [ItemController::class, 'detachModifier'])->middleware('can:update,item')->name('detachModifier');
@@ -1394,15 +1396,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeBenefitTypes.')->group(function () {
         Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->middleware('can:viewAny,' . EmployeeBenefitType::class)->name('index');
-        Route::get('employee-benefit-types/create', [EmployeeBenefitTypeController::class, 'create'])->middleware('can:create,' . EmployeeBenefitType::class)->name('create');
-        Route::get('employee-benefit-types/edit/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'edit'])->middleware('can:update,employeeBenefitType')->name('edit');
         Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->middleware('can:view,employeeBenefitType')->name('show');
-
-        Route::post('employee-benefit-types', [EmployeeBenefitTypeController::class, 'store'])->middleware('can:create,' . EmployeeBenefitType::class)->name('store');
-
-        Route::put('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'update'])->middleware('can:update,employeeBenefitType')->name('update');
-
-        Route::delete('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'destroy'])->middleware('can:delete,employeeBenefitType')->name('destroy');
     });
 
     /** Routes for employee Rates
@@ -1606,23 +1600,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->middleware('can:delete,payslip')->name('destroy');
         Route::delete('payrolls/{payroll}/payslip/{payslip}/employee-benefit/{employeeBenefit}', [PayslipController::class, 'detachEmployeeBenefit'])->middleware('can:update,payslip')->name('detachEmployeeBenefit');
-    });
-
-    /**
-     * Routes for DTR
-     *
-     * @return route
-     */
-    Route::name('dateTimeRecords.')->group(function () {
-        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/create', [DateTimeRecordController::class, 'create'])->middleware('can:create,' . DateTimeRecord::class)->name('create');
-        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/edit/{dateTimeRecord}', [DateTimeRecordController::class, 'edit'])->middleware('can:update,dateTimeRecord')->name('edit');
-        Route::get('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'show'])->middleware('can:view,dateTimeRecord')->name('show');
-
-        Route::post('payrolls/{payroll}/payslip/{payslip}/date-time-record', [DateTimeRecordController::class, 'store'])->middleware('can:create,' . DateTimeRecord::class)->name('store');
-
-        Route::put('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'update'])->middleware('can:update,dateTimeRecord')->name('update');
-
-        Route::delete('payrolls/{payroll}/payslip/{payslip}/date-time-record/{dateTimeRecord}', [DateTimeRecordController::class, 'destroy'])->middleware('can:delete,dateTimeRecord')->name('destroy');
     });
 
     Route::name('admin.')->group(function () {

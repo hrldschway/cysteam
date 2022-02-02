@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PayrollRequest;
 use App\Models\Payroll;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class PayrollController extends Controller
 {
@@ -37,7 +38,8 @@ class PayrollController extends Controller
     public function store(PayrollRequest $request)
     {
         $payroll = new Payroll($request->validated());
-
+        $payroll->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
+        $payroll->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
         $payroll->save();
 
         return redirect()->route('payrolls.index')->withStatus('Payroll was added!');
@@ -74,9 +76,12 @@ class PayrollController extends Controller
      */
     public function update(PayrollRequest $request, Payroll $payroll)
     {
-        $payroll->fill($request->validated())->save();
+        $payroll->fill($request->validated());
+        $payroll->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
+        $payroll->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
+        $payroll->save();
 
-        return redirect()->route('payrolls.show', compact('payroll','employee'))->withStatus('The Payroll was updated.');
+        return redirect()->route('payrolls.show', compact('payroll'))->withStatus('The Payroll was updated.');
     }
 
     /**

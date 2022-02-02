@@ -12,8 +12,10 @@ class ItemMedia extends Model
     protected $table = "item_medias";
 
     protected $fillable = [
+        'document_id',
         'item_id',
         'media',
+        'media_thumbnail',
         'is_cover',
     ];
 

@@ -609,4 +609,9 @@ class Item extends Model
     {
         return $this->hasMany(ItemMedia::class);
     }
+
+    public function itemCounterparts()
+    {
+        return $this->hasMany(ItemCounterpart::class);
+    }
 }

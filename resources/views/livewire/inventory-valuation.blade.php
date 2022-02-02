@@ -1,28 +1,56 @@
-<div class="card card-custom mb-10  mt-5">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
+<div class="card card-custom mb-10">
+    <div class="card-header flex-wrap w-100 d-flex justify-content-between">
+        <div class="card-title d-flex align-items-center">
             <h3 class="card-label">
                 Inventory Valuation
             </h3>
-            <div class="card-toolbar">
-                <div wire:ignore>
-                    <div class="input-group mr-2 d-flex justify-content-end">
-                        <select wire:model="marginStatus" name="marginStatus" id="marginStatus"
-                            class="form-control searchable-select">
-                            <option value="all">All</option>
-                            <option value="zero">Zero Margin</option>
-                            <option value="positive">Positive Margin</option>
-                            <option value="negative">Negative Margin</option>
-                        </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
-                        </div>
+        </div>
+        <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group mr-2 d-flex justify-content-end">
+                    <select wire:model="sort" name="sort" id="sort"
+                        class="form-control searchable-select">
+                        <option value="All">All</option>
+                        <option value="desc">Highest to Lowest</option>
+                        <option value="asc">Lowest to Highest</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i>
+                            Sort By
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <div wire:ignore>
+                <div class="input-group mr-2 d-flex justify-content-end">
+                    <select wire:model="marginStatus" name="marginStatus" id="marginStatus"
+                        class="form-control searchable-select">
+                        <option value="all">All</option>
+                        <option value="zero">Zero Margin</option>
+                        <option value="positive">Positive Margin</option>
+                        <option value="negative">Negative Margin</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
     <div class="card-body">
+        <div class="card-toolbar d-flex justify-content-center align-items-center">
+            <div class="form-group w-100">
+                <div class="input-group">
+                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
+
+                    <div class="input-group-append">
+                        <button class="btn btn-secondary" type="submit">Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12 table-responsive">
@@ -146,6 +174,10 @@
 <script>
     $('#marginStatus').on('change', function (e) {
         @this.set('marginStatus', e.target.value);
+    });
+
+    $('#sort').on('change', function (e) {
+        @this.set('sort', e.target.value);
     });
 
 </script>

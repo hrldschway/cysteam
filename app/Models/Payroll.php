@@ -14,7 +14,9 @@ class Payroll extends Model
         'name',
         'description',
         'amount',
-        'is_submitted'
+        'is_submitted',
+        'start_at',
+        'end_at',
     ];
 
     public function scopeSearchPayrolls($query, $search = '')

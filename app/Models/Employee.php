@@ -93,4 +93,9 @@ class Employee extends Model
     {
         return $this->hasMany(EmployeeSchedule::class);
     }
+
+    public function dateTimeRecords()
+    {
+        return $this->hasMany(DateTimeRecord::class);
+    }
 }
