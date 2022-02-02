@@ -31,7 +31,17 @@ class EmployeeSchedule extends Component
         return [
             'employee_id' => ['bail', 'required'],
             'employee_shift_id' => ['bail', 'required'],
-            'start_at' => ['bail', 'required'],
+            'start_at' => ['bail', 'required', function($attribute, $value, $fail) {
+                $latestEmployeeSchedule = EmployeeScheduleModel::where('employee_id', $this->employee_id)
+                    ->latest()->first();
+                if($latestEmployeeSchedule) {
+                    $endAt = Carbon::createFromFormat('Y-m-d', $latestEmployeeSchedule->end_at);
+                    $startAt = Carbon::createFromFormat('Y-m-d', $this->start_at);
+                    if($endAt->gt($startAt)) {
+                        $fail('The start date must be after the end date of the previous schedule.');
+                    }
+                }
+            }],
             'end_at' => ['bail', 'required', 'after_or_equal:start_at'],
         ];
     }
