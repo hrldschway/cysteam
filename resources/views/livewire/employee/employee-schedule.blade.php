@@ -15,7 +15,7 @@
                     Employee Schedule
                 </h3>
             </div>
-
+            <x-date-filter-no-time :filter="request()->filter"/>
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create Employee Schedule
