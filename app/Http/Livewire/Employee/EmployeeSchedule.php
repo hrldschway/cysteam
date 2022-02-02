@@ -24,13 +24,22 @@ class EmployeeSchedule extends Component
 
     public $search;
 
+    public $startDate, $endDate, $filter;
+
     protected function rules()
-    {
+    {       
         return [
             'employee_id' => ['bail', 'required'],
             'employee_shift_id' => ['bail', 'required'],
             'start_at' => ['bail', 'required'],
-            'end_at' => ['bail', 'required'],
+            'end_at' => ['bail', 'required', 'after_or_equal:start_at'],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'end_at.after_or_equal' => 'The end date must be a date the same or after to start date.'
         ];
     }
 
@@ -83,7 +92,18 @@ class EmployeeSchedule extends Component
         $employee = Employee::find($this->employee_id);
         $this->employee_id = $employee->id;
 
-        return $employee->employeeSchedules()->searchEmployeeSchedules($this->search)->latest()->paginate();
+        $employeeSchedules = $employee->employeeSchedules();
+
+        if ($this->startDate && $this->endDate) {
+            $employeeSchedules->whereDate('start_at', '>=', $this->startDate)
+                ->whereDate('start_at', '<=', $this->endDate);
+        }
+
+        if ($this->filter == 'today') {
+            $employeeSchedules->whereDate('start_at', today());
+        }
+
+        return $employeeSchedules->searchEmployeeSchedules($this->search)->latest()->paginate();
     }
 
     public function openEditModal($employeeScheduleId)
@@ -133,6 +153,10 @@ class EmployeeSchedule extends Component
     public function mount($employeeId)
     {
         $this->employee_id = $employeeId;
+
+        $this->startDate = request()->start ?? null;
+        $this->endDate = request()->end ?? null;
+        $this->filter = request()->filter ?? null;
     }
 
     public function hydrate()
