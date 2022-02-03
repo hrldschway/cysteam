@@ -33,6 +33,8 @@ class Index extends Component
     
     public $order;
 
+    public $selectedFilter = 'All';
+
     public function updateSearch()
     {
         $this->resetPage();
@@ -67,6 +69,8 @@ class Index extends Component
                         $query->whereId($selectedBrand);
                 });
             });
+        })->when($this->selectedFilter == 'zero-cost', function($query){
+            $query->where('purchase_price', '=', 0);
         })->paginate(15);
 
         return view('livewire.inventories.index', compact('inventories'));
