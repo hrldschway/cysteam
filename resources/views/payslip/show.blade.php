@@ -60,24 +60,6 @@
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted">Start Date</span>
-                                        </td>
-                                        <td>
-                                            {{ Carbon\Carbon::parse($payslip->start_at)->format('F j, Y') }}
-                                        </td>
-                                    </tr>
-    
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted">End Date</span>
-                                        </td>
-                                        <td>
-                                            {{ Carbon\Carbon::parse($payslip->end_at)->format('F j, Y') }}
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
                                             <span class="text-muted">Amount</span>
                                         </td>
                                         <td>
@@ -94,14 +76,14 @@
                                         </td>
                                     </tr>
 
-                                    <tr>
+                                    {{-- <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">Total Hours</span>
                                         </td>
                                         <td>
                                             {{ $payslip->total_hours }} Hours
                                         </td>
-                                    </tr>
+                                    </tr> --}}
 
                                     <tr>
                                         <td style="width: 25%;">
@@ -124,7 +106,7 @@
     </div>
 </div>
 <!--end::Card-->
-@livewire('payroll.date-time-record', ['payrollId' => $payroll->id, 'payslipId' => $payslip->id])
+{{-- @livewire('payroll.date-time-record', ['payrollId' => $payroll->id, 'payslipId' => $payslip->id]) --}}
 
 @include('payslip.deduction')
 @endsection
