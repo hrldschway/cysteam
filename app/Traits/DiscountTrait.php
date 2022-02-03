@@ -28,21 +28,8 @@ trait DiscountTrait
                 foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                     if ($supplierItemDiscount->is_percentage) {
                         $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-
-                        foreach ($purchaseOrderItems as $purchaseOrderItem) {
-                            $discount = $purchaseOrderItem->discounted_price * ($supplierItemDiscount->discount / 100);
-                            $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $discount;
-                            $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
-                            $purchaseOrderItem->update();
-                        }
                     }else{
                         $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-
-                        foreach ($purchaseOrderItems as $purchaseOrderItem) {
-                            $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $supplierItemDiscount->discount;
-                            $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
-                            $purchaseOrderItem->update();
-                        }
                     }
 
                     // save discount
@@ -66,18 +53,37 @@ trait DiscountTrait
 
         $totalAmount = $totalItemAmount;
 
+        $totalSupplierPercentageDiscount = 0;
+        $totalSupplierAmountDiscount = 0;
+
         if (isset($purchaseOrder->supplier->supplierDiscounts)) {
+            if (!$purchaseOrder->supplier->is_trailing_discount) {
+                $supplierDiscounts = $purchaseOrder->supplier->supplierDiscounts();
+                $totalSupplierPercentageDiscount = $supplierDiscounts->where('is_percentage', true)->sum('discount');
+                $totalSupplierAmountDiscount = $supplierDiscounts->where('is_percentage', false)->sum('discount');
+    
+                foreach ($purchaseOrderItems as $purchaseOrderItem) {
+                    $discount = $purchaseOrderItem->discounted_price * ($totalSupplierPercentageDiscount / 100);
+                    $purchaseOrderItem->discounted_price = ($purchaseOrderItem->discounted_price - $discount) - $totalSupplierAmountDiscount;
+                    $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
+                    $purchaseOrderItem->update();
+                }
+
+                $totalAmount = ($totalAmount - ($totalAmount * ($totalSupplierPercentageDiscount / 100))) - $totalSupplierAmountDiscount;
+            }
+
             foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
-                if ($supplierDiscount->is_percentage) {
+                if ($supplierDiscount->is_percentage && $purchaseOrder->supplier->is_trailing_discount) {
                     $totalAmount = $totalAmount - ($totalAmount * ($supplierDiscount->discount / 100));
 
                     foreach ($purchaseOrderItems as $purchaseOrderItem) {
                         $discount = $purchaseOrderItem->discounted_price * ($supplierDiscount->discount / 100);
                         $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $discount;
+
                         $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
                         $purchaseOrderItem->update();
                     }
-                }else{
+                } elseif (!$supplierDiscount->is_percentage && $purchaseOrder->supplier->is_trailing_discount) {
                     $totalAmount = $totalAmount - $supplierDiscount->discount;
 
                     foreach ($purchaseOrderItems as $purchaseOrderItem) {
