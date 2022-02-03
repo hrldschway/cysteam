@@ -23,7 +23,7 @@
 
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        {{ $employeeBenefitTypeId ? 'Edit' : 'Create' }} Employee Schedule
+                        {{ $employeeBenefitTypeId ? 'Edit' : 'Create' }} Employee Benefit Type
                     </x-slot>
 
                     <x-slot name="content">

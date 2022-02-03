@@ -40,8 +40,6 @@
                             <thead>
                                 <tr>
                                     <th>Employee</th>
-                                    <th>Start Date</th>
-                                    <th>End Date</th>
                                     <th class="text-center">Amount</th>
                                     <th>Remarks</th>
                                     <th></th>
@@ -65,22 +63,7 @@
                                     </td>
 
                                     <td>
-                                        <div>
-                                            <span class="line-height-sm d-block pb-2">
-                                                {{ Carbon\Carbon::parse($payslip->start_at)->format('F j, Y') }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div>
-                                            <span class="line-height-sm d-block pb-2">
-                                                {{ Carbon\Carbon::parse($payslip->end_at)->format('F j, Y') }}
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div>
+                                        <div class="text-center">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                {{ $payslip->amount}}
                                             </span>
@@ -88,7 +71,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="text-center">
+                                        <div>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $payslip->remarks }}
                                             </span>
