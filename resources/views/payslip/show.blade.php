@@ -88,6 +88,7 @@
     </div>
 </div>
 <!--end::Card-->
+@livewire('payroll.payslip-item');
 
 @include('payslip.deduction')
 @endsection
