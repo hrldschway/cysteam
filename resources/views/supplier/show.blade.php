@@ -225,6 +225,13 @@
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <livewire:supplier.discount-toggle :model="$supplier" field="is_trailing_discount" key="{{ $supplier->id }}">
+                        </div>
+                    </div>
+                    
                     <div class="row">
                         <div class="col-sm-12">
                             <!--begin: Datatable-->
