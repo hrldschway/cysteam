@@ -33,4 +33,9 @@ class EmployeeSchedule extends Model
     {
         return $this->belongsTo(EmployeeShift::class);
     }
+
+    public function payslipItems()
+    {
+        return $this->hasMany(PayslipItem::class);
+    }
 }
