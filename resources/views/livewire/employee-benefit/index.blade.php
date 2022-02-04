@@ -7,11 +7,20 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('employeeBenefits.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Benefit
-                </a>
-                <!--end::Button-->
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Employee Benefit
+                </x-jet-button>
+
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        {{ $employeeBenefitId ? 'Edit' : 'Create' }} Employee Benefit
+                    </x-slot>
+
+                    <x-slot name="content">
+                        @include('livewire.employee-benefit.create')
+                    </x-slot>
+
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
@@ -40,9 +49,10 @@
                             <thead>
                                 <tr>
                                     <th>Employee</th>
-                                    <th>Employee Benefit Type</th>
-                                    <th>Employee Share Amount</th>
-                                    <th>Employer Share Amount</th>
+                                    <th class="text-center">Employee Benefit Type</th>
+                                    <th class="text-center">Employee Share Amount</th>
+                                    <th class="text-center">Employer Share Amount</th>
+                                    <th class="text-center">Based on Salary</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -64,7 +74,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div class="text-center">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $employeeBenefit->employeeBenefitType->name }}
                                             </span>
@@ -72,7 +82,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div class="text-center">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @money($employeeBenefit->employee_share_amount ?? 0, 'PHP')
                                             </span>
@@ -80,9 +90,21 @@
                                     </td>
 
                                     <td>
-                                        <div class="ml-3">
+                                        <div class="text-center">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @money($employeeBenefit->employer_share_amount ?? 0, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @if ($employeeBenefit->is_based_on_salary == 1)
+                                            <i class="fa fa-check text-success"></i>
+                                            @else
+                                            <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
+                                            @endif
                                             </span>
                                         </div>
                                     </td>
@@ -98,27 +120,23 @@
                                                     <li class="navi-item">
                                                         <a href="{{ route('employeeBenefits.show', $employeeBenefit->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Employee Benefit Details</span>
+                                                            <span class="navi-text">View Details</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('employeeBenefits.edit', $employeeBenefit->id) }}" class="navi-link">
+                                                        <a wire:click="openEditModal({{ $employeeBenefit->id }})" class="navi-link" style="cursor:pointer">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit Employee Benefit </span>
+                                                            <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form action="{{ route('employeeBenefits.destroy', $employeeBenefit->id) }}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-employee-benefit navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete Employee Benefit</span>
-                                                            </a>
-                                                        </form>
+                                                        <a wire:click="confirmDeleteEmployeeBenefit({{ $employeeBenefit->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
                                                     </li>
                                                 </ul>
                                             </div>
@@ -141,23 +159,19 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-employee-benefit').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Employee Benefit!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
+        window.addEventListener('swal:confirmDeleteEmployeeBenefit', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete employee benefit!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.employeeBenefitId);
+                }
             });
         });
     </script>
