@@ -7,6 +7,7 @@
                 </h3>
             </div>
         </div>
+
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
@@ -23,6 +24,7 @@
                                     <th></th>
                                 </tr>
                             </thead>
+
                             <thead>
                                 <tr>
                                     <th>Date</th>
@@ -35,7 +37,44 @@
                                     <th>Holiday</th>
                                 </tr>
                             </thead>
+
                             <tbody>
+                                @foreach ($payslipItems as $payslipItem)
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ Carbon\Carbon::parse($payslipItem->date_at)->format('F j, Y') }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div>
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $payslipItem->employeeSchedule->employeeShift->title }}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ Carbon\Carbon::createFromFormat('H:i:s', $payslipItem->employeeSchedule->employeeShift->time_start)->format('h:i A') }}
+                                                </span>
+                                            </div>
+                                        </td>
+    
+                                        <td>
+                                            <div class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ Carbon\Carbon::createFromFormat('H:i:s', $payslipItem->employeeSchedule->employeeShift->time_end)->format('h:i A') }}
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+
                                 <tr>
                                     <td>
                                         <div>
