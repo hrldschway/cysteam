@@ -14,6 +14,8 @@ class Index extends Component
     
     public $search;
 
+    public $selectedFilter = 'All';
+
     public function updatingSearch()
     {
         $this->resetPage();
@@ -28,6 +30,10 @@ class Index extends Component
                                         $query->whereHas('item', function ($query) {
                                             $query->where('name', 'LIKE', '%' . $this->search . '%');
                                         });
+                                    });
+                                })->when($this->selectedFilter == 'zero-cost', function($query){
+                                    $query->whereHas('cartItem', function ($query) {
+                                        $query->where('cost', '=', 0);
                                     });
                                 })->orderByDesc('created_at')->paginate();
 
