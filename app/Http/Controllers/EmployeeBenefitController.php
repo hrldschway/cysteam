@@ -109,4 +109,42 @@ class EmployeeBenefitController extends Controller
 
         return redirect()->route('employeeBenefits.index')->withStatus('Employee Benefit was deleted!');
     }
+
+    public function employees(Request $request)
+    {
+        $employees = Employee::query();
+
+        $employees->select('id')
+            ->selectRaw('first_name as text');
+
+        if ($request->search) {
+            $employees->where('first_name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $employees = $employees->paginate(5);
+
+        return response()->json([
+            'results' => $employees->items(),
+            'hasMorePages' => $employees->hasMorePages()
+        ]);
+    }
+
+    public function employeeBenefitTypes(Request $request)
+    {
+        $employeeBenefitTypes = EmployeeBenefitType::query();
+
+        $employeeBenefitTypes->select('id')
+            ->selectRaw('name as text');
+
+        if ($request->search) {
+            $employeeBenefitTypes->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $employeeBenefitTypes = $employeeBenefitTypes->paginate(5);
+
+        return response()->json([
+            'results' => $employeeBenefitTypes->items(),
+            'hasMorePages' => $employeeBenefitTypes->hasMorePages()
+        ]);
+    }
 }
