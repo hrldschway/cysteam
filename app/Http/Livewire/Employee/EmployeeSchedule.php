@@ -5,7 +5,9 @@ namespace App\Http\Livewire\Employee;
 use App\Models\Employee;
 use App\Models\EmployeeSchedule as EmployeeScheduleModel;
 use App\Models\EmployeeShift;
+use App\Models\PayslipItem;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -34,7 +36,7 @@ class EmployeeSchedule extends Component
             'start_at' => ['bail', 'required', function($attribute, $value, $fail) {
                 $latestEmployeeSchedule = EmployeeScheduleModel::where('employee_id', $this->employee_id)
                     ->latest()->first();
-                if($latestEmployeeSchedule) {
+                if($latestEmployeeSchedule && !$this->employeeScheduleId) {
                     $endAt = Carbon::createFromFormat('Y-m-d', $latestEmployeeSchedule->end_at);
                     $startAt = Carbon::createFromFormat('Y-m-d', $this->start_at);
                     if($endAt->gt($startAt)) {
@@ -136,12 +138,49 @@ class EmployeeSchedule extends Component
     {
         $validated = $this->validate();
 
-        EmployeeScheduleModel::updateOrCreate(['id' => $this->employeeScheduleId], [
+        $employeeSchedule = EmployeeScheduleModel::updateOrCreate(['id' => $this->employeeScheduleId], [
             'employee_id' => $validated['employee_id'],
             'employee_shift_id' => $validated['employee_shift_id'],
             'start_at' => $validated['start_at'],
             'end_at' => $validated['end_at'],
         ]);
+
+        $employee = $employeeSchedule->employee;
+        // dd($employee->payslips);
+        dump('fvck');
+
+        $payslip = $employee->payslips()->whereHas('payroll', function ($query) use ($employeeSchedule) {
+            $query->whereDate('start_at', '<=',$employeeSchedule->start_at)
+                ->whereDate('end_at', '>=', $employeeSchedule->end_at);
+        })->where('is_done', false)
+        ->latest()->first();
+
+        $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
+
+        foreach ($period as $date) {
+            $dtr = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+            
+            $payslipItem = new PayslipItem();
+            $payslipItem->payslip_id = $payslip->id;
+            $payslipItem->employee_schedule_id = $employeeSchedule->id;
+            $payslipItem->date_at = $date->format('Y-m-d');
+
+            if ($dtr->isNotEmpty()) {
+                $payslipItem->start_at = date("H:i:s",strtotime($dtr->first()->start_at));
+                $payslipItem->end_at = date("H:i:s",strtotime($dtr->last()->end_at));
+            }
+
+            $payslipItem->save();
+        }
+
+        // $payslips = $employee->payslips()->where(function ($query) use ($employeeSchedule) {
+        //     $query->whereHas('payroll', function ($query) use ($employeeSchedule) {
+        //         $query->whereDate('start_at', '>=',$employeeSchedule->start_at)
+        //             ->whereDate('end_at', '<=', $employeeSchedule->end_at);
+        //     });
+        // })->get();
+
+        dd($payslip);
 
         session()->flash('message', $this->employeeScheduleId ? 'Employee Schedule was updated.' : 'Employee Schedule was created.');
 
