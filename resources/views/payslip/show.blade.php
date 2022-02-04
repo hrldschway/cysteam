@@ -88,7 +88,7 @@
     </div>
 </div>
 <!--end::Card-->
-@livewire('payroll.payslip-item');
+@livewire('payroll.payslip-item', ["payslipId" => $payslip->id])
 
 @include('payslip.deduction')
 @endsection
