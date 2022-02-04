@@ -51,11 +51,6 @@
             </span>
         @enderror
     </div>
-
-    <a href="{{ route('employeeBenefitTypes.create', [request()->from, 
-    'employeeBenefitTypeId' => isset($employeeBenefit) && $employeeBenefit->employee_benefit_type_id ? $employeeBenefit->employee_benefit_type_id : request()->employeeBenefitTypeId]) }}" class="btn-sm btn-light">
-        <i class="icon-xl la la-plus"></i>
-    </a>
 </div>
 
 <div class="form-group row">

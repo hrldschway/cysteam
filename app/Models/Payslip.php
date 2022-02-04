@@ -13,8 +13,6 @@ class Payslip extends Model
     protected $fillable = [
         'payroll_id',
         'employee_id',
-        'start_at',
-        'end_at',
         'amount',
         'remarks',
         'is_done'

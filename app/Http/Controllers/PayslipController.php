@@ -45,8 +45,6 @@ class PayslipController extends Controller
     public function store(PayslipRequest $request, Payroll $payroll)
     {
         $payslip = new Payslip($request->validated());
-        $payslip->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
-        $payslip->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
         $payslip->save();
 
         return redirect()->route('payslips.show', [$payroll->id, $payslip->id])->withStatus('Payslip was added!');
@@ -90,8 +88,6 @@ class PayslipController extends Controller
     public function update(Payroll $payroll, PayslipRequest $request, Payslip $payslip, Employee $employee)
     {
         $payslip->fill($request->validated());
-        $payslip->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
-        $payslip->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
         $payslip->save();
 
         return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was updated.');
