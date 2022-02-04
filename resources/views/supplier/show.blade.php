@@ -216,22 +216,22 @@
                         Purchase Discounts
                     </h3>
                 </div>
+                
                 <div class="card-toolbar">
-                    <!--begin::Button-->
                     <a href="{{ route('supplierDiscounts.index', $supplier->id) }}" class="btn btn-sm btn-primary">
                         Manage Discount
                     </a>
                 </div>
             </div>
             <div class="card-body">
-                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="w-100 d-flex justify-content-end">
+                    <span class="mr-2">
+                        Trailing
+                    </span>
+                    <livewire:toggle :model="$supplier" field="is_trailing_discount" key="{{ $supplier->id }}">
+                </div>
 
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <livewire:supplier.discount-toggle :model="$supplier" field="is_trailing_discount" key="{{ $supplier->id }}">
-                        </div>
-                    </div>
-                    
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-sm-12">
                             <!--begin: Datatable-->
