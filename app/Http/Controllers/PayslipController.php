@@ -49,7 +49,8 @@ class PayslipController extends Controller
         $payslip = new Payslip($request->validated());
         $payslip->save();
 
-        $employeeSchedules = $payslip->employee->employeeSchedules()
+        $employee = $payslip->employee;
+        $employeeSchedules = $employee->employeeSchedules()
             ->whereDate('start_at', '>=', $payroll->start_at)
             ->whereDate('end_at', '<=', $payroll->end_at)
             ->get();
@@ -58,10 +59,18 @@ class PayslipController extends Controller
             $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
 
             foreach ($period as $date) {
+                $dtr = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+                
                 $payslipItem = new PayslipItem();
                 $payslipItem->payslip_id = $payslip->id;
                 $payslipItem->employee_schedule_id = $employeeSchedule->id;
                 $payslipItem->date_at = $date->format('Y-m-d');
+
+                if ($dtr->isNotEmpty()) {
+                    $payslipItem->start_at = date("H:i:s",strtotime($dtr->first()->start_at));
+                    $payslipItem->end_at = date("H:i:s",strtotime($dtr->last()->end_at));
+                }
+
                 $payslipItem->save();
             }
         }
