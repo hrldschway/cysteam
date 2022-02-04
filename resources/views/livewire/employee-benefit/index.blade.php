@@ -17,7 +17,11 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        @include('livewire.employee-benefit.create')
+                        @if ($employeeBenefitId)
+                            @include('livewire.employee-benefit.edit')
+                        @else
+                            @include('livewire.employee-benefit.create')
+                        @endif
                     </x-slot>
 
                 </x-jet-dialog-modal>
