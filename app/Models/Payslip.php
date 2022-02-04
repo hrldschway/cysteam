@@ -19,23 +19,23 @@ class Payslip extends Model
     ];
 
     protected $appends = [
-        'total_hours',
+        // 'total_hours',
         'total_deduction'
     ];
 
-    public function getTotalHoursAttribute()
-    {
-        $totalHours = 0;
+    // public function getTotalHoursAttribute()
+    // {
+    //     $totalHours = 0;
 
-        foreach ($this->dateTimeRecords as $dateTimeRecord){
-            $start = new \Carbon\Carbon($dateTimeRecord->start_at);
-            $end = new \Carbon\Carbon($dateTimeRecord->end_at);
-            $hoursToday = $end->diffInMinutes($start);
-            $totalHours += $hoursToday;
-        };
+    //     foreach ($this->dateTimeRecords as $dateTimeRecord){
+    //         $start = new \Carbon\Carbon($dateTimeRecord->start_at);
+    //         $end = new \Carbon\Carbon($dateTimeRecord->end_at);
+    //         $hoursToday = $end->diffInMinutes($start);
+    //         $totalHours += $hoursToday;
+    //     };
 
-        return round($totalHours/60, 2);
-    }
+    //     return round($totalHours/60, 2);
+    // }
 
     public function getTotalDeductionAttribute()
     {
@@ -74,5 +74,10 @@ class Payslip extends Model
     public function employeeBenefits()
     {
         return $this->belongsToMany(EmployeeBenefit::class)->withTimestamps();
+    }
+
+    public function payslipItems()
+    {
+        return $this->hasMany(PayslipItem::class);
     }
 }
