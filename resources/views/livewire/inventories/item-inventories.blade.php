@@ -21,9 +21,10 @@
                 Inventories
             </h3>
         </div>
+
         <div class="card-toolbar">
             <div wire:ignore>
-                <div class="input-group">
+                <div class="input-group mr-2">
                     <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
                         <option value="none">None</option>
                         <option value="desc">Highest</option>
@@ -31,6 +32,18 @@
                     </select>
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <div wire:ignore>
+                <div class="input-group">
+                    <select wire:model="selectedCostFilter" name="cost_filter" id="cost_filter" class="form-control searchable-select">
+                        <option value="All">All</option>
+                        <option value="zero-cost">Zero Cost</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Filter by<i class="la la-filter"></i></span>
                     </div>
                 </div>
             </div>
@@ -222,6 +235,10 @@
     <script>
         $('#sort').on('change', function (e) {
             @this.set('sortBy', e.target.value);
+        });
+
+        $('#cost_filter').on('change', function (e) {
+            @this.set('selectedCostFilter', e.target.value);
         });
     </script>
 @endpush
