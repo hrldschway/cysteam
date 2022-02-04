@@ -2,17 +2,14 @@
 
 namespace App\Traits;
 
-use App\Helpers\AttributeAccessorHelper;
 use App\Models\PurchaseDiscountSummary;
 use App\Models\PurchaseOrder;
-use App\Models\SupplierItemDiscount;
 
 trait DiscountTrait
 {
     public function calculatePurchaseDiscounts(PurchaseOrder $purchaseOrder, $from = null) {
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems;
 
-        $totalItemQuantity = $purchaseOrderItems->sum('quantity');
         $totalItemDiscounted = 0;
         $totalItemAmount = 0;
         $totalAmountDiscount = 0;
@@ -56,12 +53,44 @@ trait DiscountTrait
 
         $totalAmount = $totalItemAmount;
 
+        $totalSupplierPercentageDiscount = 0;
+        $totalSupplierAmountDiscount = 0;
+
         if (isset($purchaseOrder->supplier->supplierDiscounts)) {
+            if (!$purchaseOrder->supplier->is_trailing_discount) {
+                $supplierDiscounts = $purchaseOrder->supplier->supplierDiscounts();
+                $totalSupplierPercentageDiscount = $supplierDiscounts->where('is_percentage', true)->sum('discount');
+                $totalSupplierAmountDiscount = $supplierDiscounts->where('is_percentage', false)->sum('discount');
+    
+                foreach ($purchaseOrderItems as $purchaseOrderItem) {
+                    $discount = $purchaseOrderItem->discounted_price * ($totalSupplierPercentageDiscount / 100);
+                    $purchaseOrderItem->discounted_price = ($purchaseOrderItem->discounted_price - $discount) - $totalSupplierAmountDiscount;
+                    $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
+                    $purchaseOrderItem->update();
+                }
+
+                $totalAmount = ($totalAmount - ($totalAmount * ($totalSupplierPercentageDiscount / 100))) - $totalSupplierAmountDiscount;
+            }
+
             foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
-                if ($supplierDiscount->is_percentage) {
+                if ($supplierDiscount->is_percentage && $purchaseOrder->supplier->is_trailing_discount) {
                     $totalAmount = $totalAmount - ($totalAmount * ($supplierDiscount->discount / 100));
-                }else{
+
+                    foreach ($purchaseOrderItems as $purchaseOrderItem) {
+                        $discount = $purchaseOrderItem->discounted_price * ($supplierDiscount->discount / 100);
+                        $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $discount;
+
+                        $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
+                        $purchaseOrderItem->update();
+                    }
+                } elseif (!$supplierDiscount->is_percentage && $purchaseOrder->supplier->is_trailing_discount) {
                     $totalAmount = $totalAmount - $supplierDiscount->discount;
+
+                    foreach ($purchaseOrderItems as $purchaseOrderItem) {
+                        $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $supplierDiscount->discount;
+                        $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
+                        $purchaseOrderItem->update();
+                    }
                 }
 
                 // save discount
@@ -71,15 +100,8 @@ trait DiscountTrait
                 $purchaseDiscountSummary->total_discount = $totalAmount;
                 $purchaseDiscountSummary->is_item_discount = 0;
                 $purchaseDiscountSummary->save();
-            }
 
-            $totalAmountDiscount = $totalItemAmount - $totalAmount;
-            $lessAamountDistributeToItem = AttributeAccessorHelper::divnum($totalAmountDiscount, $totalItemQuantity);
-
-            foreach ($purchaseOrderItems as $purchaseOrderItem) {
-                $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - $lessAamountDistributeToItem;
-                $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
-                $purchaseOrderItem->update();
+                $totalAmountDiscount = $totalItemAmount - $totalAmount;
             }
         }
 

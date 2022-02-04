@@ -122,8 +122,6 @@ class ReceiptEntryInventory extends ModalComponent
                 $receiptEntryInventory->user()->associate(auth()->user())->save();
             }
 
-            $this->recalculateUnitPurchasePrice();
-
             $this->reset([
                 'quantity', 'free_quantity','warehouse_id',
                 'purchase_date', 'lot_number','expiration_at',
