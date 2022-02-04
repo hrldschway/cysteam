@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Employee;
 
 use App\Models\Employee;
 use App\Models\DateTimeRecord as DateTimeRecordModel;
+use App\Models\PayslipItem;
 use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -98,6 +99,25 @@ class DateTimeRecord extends Component
             $dtr->date_at = Carbon::parse(today())->format('Y-m-d');
             $dtr->save();
         }
+
+        $employee = $dtr->employee;
+        // dd($employee);
+
+        $employeeSchedule = $employee->employeeSchedules()
+            ->whereHas('payslipItems', function ($query) {
+                $query->whereHas('payslip', function ($query) {
+                    $query->where('is_done', false);
+                });
+            })
+            ->first();
+        // dd($employeeSchedule);
+
+        dump($dtr->start_at);
+        $payslipItems = PayslipItem::where('employee_schedule_id', $employeeSchedule->id)
+            // ->whereDate('date_at', $dtr->start_at)
+            ->get();
+
+        dd($payslipItems);
 
         session()->flash('message', $this->dateTimeRecordId ? 'DTR was updated.' : 'DTR was created.');
 
