@@ -19,15 +19,15 @@ use BenSampo\Enum\Enum;
  */
 final class ModeOfPayment extends Enum
 {
-    const CASH =                "Cash";
-    const ONLINE =              "Online";
-    const CREDIT =              "Credit";
-    const POST_DATEST_CHEQUE =  "Post-Dated Cheque";
-	const GCASH = "GCASH";
-	const PAYMAYA = "PAYMAYA";
-	const MONEYGMENT = "MONEYGMENT";
-	const PAYPAL = "PAYPAL";
-	const COINS = "COINS";
-	const DRAGONPAY = "DRAGONPAY";
-	const FOOD_PANDA = "FOOD PANDA";
+    const CASH 					=	"Cash";
+    const ONLINE				=   "Online";
+    const CREDIT 				=   "Credit";
+    const POST_DATEST_CHEQUE 	=  	"Post-Dated Cheque";
+	const GCASH 				= 	"GCASH";
+	const PAYMAYA 				= 	"PAYMAYA";
+	const MONEYGMENT 			= 	"MONEYGMENT";
+	const PAYPAL 				= 	"PAYPAL";
+	const COINS 				= 	"COINS";
+	const DRAGONPAY 			= 	"DRAGONPAY";
+	const FOOD_PANDA 			= 	"FOOD PANDA";
 }
