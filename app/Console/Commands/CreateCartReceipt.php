@@ -50,8 +50,8 @@ class CreateCartReceipt extends Command
 			return 0;
 		}
 
-		$receipt = $this->generateReceiptFromCart($cart, true);
-        $this->info('the receipt has been generated with id: ' . $receipt->id);
+		$this->generateReceipt($cart, true);
+        $this->info('the receipt has been generated with id:');
         return  "complete";
     }
 
