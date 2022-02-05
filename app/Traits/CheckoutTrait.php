@@ -36,6 +36,10 @@ trait CheckoutTrait
 			];
 		}
 
+		if ($cart['payment']['payment_type'] === 'E-Wallet') {
+			$cart['payment']['payment_type'] = $cart['payment']['type'];
+		}
+
 		$newCart = new Cart();
 		$newCart->user_id = $cart['user_id'];
 		$newCart->salesman_id = $cart['user_id'];
@@ -55,10 +59,6 @@ trait CheckoutTrait
 		$newCart->reference_number = $cart['reference_number'];
 		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at'] / 1000));
 		$newCart->payment_type = $cart['payment']['payment_type'];
-
-		if ($cart['payment']['payment_type'] === 'E-Wallet') {
-			$cart['payment']['payment_type'] = $cart['payment']['type'];
-		}
 
 		switch ($newCart->payment_type) {
 			case CartPaymentType::CASH:
