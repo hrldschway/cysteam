@@ -54,7 +54,11 @@ trait CheckoutTrait
 		$newCart->trucking_id = $cart['trucking_id'] ?? null;
 		$newCart->reference_number = $cart['reference_number'];
 		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at'] / 1000));
-		$newCart->payment_type = ucfirst($cart['payment']['payment_type']);
+		$newCart->payment_type = $cart['payment']['payment_type'];
+
+		if ($cart['payment']['payment_type'] === 'E-Wallet') {
+			$cart['payment']['payment_type'] = $cart['payment']['type'];
+		}
 
 		switch ($newCart->payment_type) {
 			case CartPaymentType::CASH:
