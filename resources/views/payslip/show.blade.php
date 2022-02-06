@@ -60,28 +60,10 @@
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted">Start Date</span>
-                                        </td>
-                                        <td>
-                                            {{ Carbon\Carbon::parse($payslip->start_at)->format('F j, Y') }}
-                                        </td>
-                                    </tr>
-    
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted">End Date</span>
-                                        </td>
-                                        <td>
-                                            {{ Carbon\Carbon::parse($payslip->end_at)->format('F j, Y') }}
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
                                             <span class="text-muted">Amount</span>
                                         </td>
-                                        <td>
-                                            {{ $payslip->amount }}
+                                        <td>    
+                                            @money($payslip->amount ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
@@ -92,25 +74,7 @@
                                         <td>
                                             {{ $payslip->remarks }}
                                         </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted">Total Hours</span>
-                                        </td>
-                                        <td>
-                                            {{ $payslip->total_hours }} Hours
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted">Total Deduction</span>
-                                        </td>
-                                        <td>
-                                            @money($payslip->total_deduction ?? 0, 'PHP')
-                                        </td>
-                                    </tr>
+                                    </tr>   
                                 
                                 </tbody>
 
@@ -124,7 +88,7 @@
     </div>
 </div>
 <!--end::Card-->
-@livewire('payroll.date-time-record', ['payrollId' => $payroll->id, 'payslipId' => $payslip->id])
+@livewire('payroll.payslip-item', ["payslipId" => $payslip->id])
 
 @include('payslip.deduction')
 @endsection

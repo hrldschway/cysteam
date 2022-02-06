@@ -6,6 +6,18 @@
                     Floating Inventory
                 </h3>
             </div>
+
+            <div wire:ignore>
+                <div class="input-group p-5">
+                    <select wire:model="selectedFilter" name="filter" id="filter" class="form-control searchable-select">
+                        <option value="All">All</option>
+                        <option value="zero-cost">Zero Cost</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Filter by<i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="card-body">
             <div class="row justify-content-end">
@@ -143,3 +155,11 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#filter').on('change', function (e) {
+            @this.set('selectedFilter', e.target.value);
+        });
+    </script>
+@endpush

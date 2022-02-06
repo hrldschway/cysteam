@@ -20,10 +20,21 @@ class ItemInventories extends Component
     ];
 
     public $itemId;
-
     public $search;
 
     public $sortBy = 'none';
+    public $selectedCostFilter = 'All';
+
+    public function getInventories($item)
+    {
+        $inventories = $item->inventories()->relatedInventoriesOfItem($this->search, $this->sortBy);
+
+        if ($this->selectedCostFilter != 'All') {
+            $inventories->where('purchase_price', 0);
+        }
+
+        return $inventories->paginate();
+    }
 
     public function mount($itemId)
     {
@@ -33,8 +44,7 @@ class ItemInventories extends Component
     public function render()
     {
         $item = Item::find($this->itemId);
-
-        $inventories = $item->inventories()->relatedInventoriesOfItem($this->search, $this->sortBy)->paginate();
+        $inventories = $this->getInventories($item);
 
         return view('livewire.inventories.item-inventories', compact('item', 'inventories'));
     }

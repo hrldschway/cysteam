@@ -27,15 +27,7 @@ class PayslipRequest extends FormRequest
         return [
             'payroll_id' => ['bail', 'required', 'exists:payrolls,id'],
             'employee_id' => ['bail', 'required', 'exists:employees,id', ($this->isMethod('post') ? new EmployeeUnique($this->route('payroll')) : null)],
-            'start_at' => ['bail', 'required', 'date'],
-            'end_at' => ['bail', 'required', 'date','after_or_equal:start_at']
-        ];
-    }
-
-    public function messages()
-    {
-        return [
-            'end_at.after_or_equal' => 'The end date must be a date after or equal to start date.'
+            'remarks' => ['nullable'],
         ];
     }
 }

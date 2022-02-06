@@ -28,7 +28,8 @@ class Supplier extends Model
         'is_principal',
         'withholding_tax',
         'vat_type',
-        'is_vatable'
+        'is_vatable',
+        'is_trailing_discount',
     ];
 
     protected $attributes = [

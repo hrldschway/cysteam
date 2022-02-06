@@ -50,7 +50,7 @@
             </div>
 
             <div wire:ignore>
-                <div class="input-group">
+                <div class="input-group mr-2">
                     <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
                         <option value="quantity-desc">Highest to Lowest Qty</option>
                         <option value="quantity-asc">Lowest to Highest Qty</option>
@@ -59,6 +59,18 @@
                     </select>
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <div wire:ignore>
+                <div class="input-group">
+                    <select wire:model="selectedFilter" name="filter" id="filter" class="form-control searchable-select">
+                        <option value="All">All</option>
+                        <option value="zero-cost">Zero Cost</option>
+                    </select>
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Filter by<i class="la la-filter"></i></span>
                     </div>
                 </div>
             </div>
@@ -177,6 +189,10 @@
 
         $('#sort').on('change', function (e) {
             @this.set('sortBy', e.target.value);
+        });
+
+        $('#filter').on('change', function (e) {
+            @this.set('selectedFilter', e.target.value);
         });
     </script>
 @endpush
