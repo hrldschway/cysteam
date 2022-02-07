@@ -57,12 +57,14 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
     public function headings(): array
     {
         return [
+            'Reference Number',
             'SI Number / DR Number',
             'Customer',
             'Extension Name',
             'Total Discounts',
             'Vatable Sales',
             'Total Sales',
+            'Payment Type',
             'Receipt Date',
         ];
     }
@@ -79,12 +81,14 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
         $total_discount = $cart->total_item_discount + $cart->discount;
 
         return [
+            $cart->reference_number,
             $cart->si_number ? $cart->si_number : $cart->dr_number,
             $cart->customer ? $cart->customer->company : " ",
             $cart->customer ? $cart->customer->extension_name : " ",
             $total_discount,
             $cart->vatable_sales,
             $cart->total_sales,
+            $cart->payment_type,
             $cart->receipt_date ? date('m/d/Y', strtotime($cart->receipt_date )) : date('m/d/Y', strtotime($cart->created_at )),
         ];
     }
