@@ -5,15 +5,14 @@ namespace App\Http\Livewire\Employee;
 use App\Models\Employee;
 use App\Models\EmployeeSchedule as EmployeeScheduleModel;
 use App\Models\EmployeeShift;
-use App\Models\PayslipItem;
+use App\Traits\PayslipItemTrait;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class EmployeeSchedule extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait;
 
     protected $paginationTheme = 'bootstrap';
     
@@ -146,41 +145,19 @@ class EmployeeSchedule extends Component
         ]);
 
         $employee = $employeeSchedule->employee;
-        // dd($employee->payslips);
-        dump('fvck');
 
-        $payslip = $employee->payslips()->whereHas('payroll', function ($query) use ($employeeSchedule) {
-            $query->whereDate('start_at', '<=',$employeeSchedule->start_at)
-                ->whereDate('end_at', '>=', $employeeSchedule->end_at);
-        })->where('is_done', false)
-        ->latest()->first();
-
-        $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
-
-        foreach ($period as $date) {
-            $dtr = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
-            
-            $payslipItem = new PayslipItem();
-            $payslipItem->payslip_id = $payslip->id;
-            $payslipItem->employee_schedule_id = $employeeSchedule->id;
-            $payslipItem->date_at = $date->format('Y-m-d');
-
-            if ($dtr->isNotEmpty()) {
-                $payslipItem->start_at = date("H:i:s",strtotime($dtr->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dtr->last()->end_at));
+        if ($employee->payslips->isNotEmpty()) {
+            $payslip = $employee->payslips()->whereHas('payroll', function ($query) use ($employeeSchedule) {
+                    $query->whereDate('start_at', '<=',$employeeSchedule->start_at)
+                        ->whereDate('end_at', '>=', $employeeSchedule->end_at)
+                        ->where('is_submitted', false);
+                })->where('is_done', false)
+                ->latest()->first();
+    
+            if ($payslip) {
+                $this->createPayslipItem($payslip, $employeeSchedule);
             }
-
-            $payslipItem->save();
         }
-
-        // $payslips = $employee->payslips()->where(function ($query) use ($employeeSchedule) {
-        //     $query->whereHas('payroll', function ($query) use ($employeeSchedule) {
-        //         $query->whereDate('start_at', '>=',$employeeSchedule->start_at)
-        //             ->whereDate('end_at', '<=', $employeeSchedule->end_at);
-        //     });
-        // })->get();
-
-        dd($payslip);
 
         session()->flash('message', $this->employeeScheduleId ? 'Employee Schedule was updated.' : 'Employee Schedule was created.');
 
