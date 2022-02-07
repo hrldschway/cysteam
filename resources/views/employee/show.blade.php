@@ -177,6 +177,8 @@
 
 @livewire('employee.employee-schedule', ['employeeId' => $employee->id])
 
+@livewire('employee.date-time-record', ['employeeId' => $employee->id])
+
 @endsection
 
 @push('scripts')

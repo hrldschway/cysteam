@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\AccountTitle;
+use App\Models\Category;
 use Kreait\Firebase\Firestore;
 use App\Models\Item;
 use App\Models\Supplier;
@@ -25,6 +26,7 @@ trait FirestoreTrait
         $category_name = '';
         $variants = [];
         $modifiers = [];
+        $itemMedias = [];
 
         if ($item->category) {
             $category_id = $item->category->id;
@@ -62,6 +64,14 @@ trait FirestoreTrait
             array_push($modifiers, $modifierArr);
         }
 
+        foreach ($item->itemMedias as $itemMedia) {
+            array_push($itemMedias, [
+                "id" => $itemMedia->id,
+                "image" => $itemMedia->media,
+                "isCover" => $itemMedia->is_cover == 0 ? false : true,
+            ]);
+        }
+
         $myItem = [
             "id" => $item->id,
             "query_name" => $queryName,
@@ -73,8 +83,9 @@ trait FirestoreTrait
             "category_name"=> $category_name,
             "variants" => $variants,
 			"modifiers" => $modifiers,
+            "images" => $itemMedias,
         ];
-		
+
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
     }
 
@@ -249,5 +260,39 @@ trait FirestoreTrait
         $this->firestore->database()
             ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/account-titles')
             ->document($accountTitle->id)->delete();
+    }
+
+    /**
+     * Update Category in Firestore.
+     *
+     * @param Category $category
+     * @return void
+     */
+    public function updateCategoryInFirestore(Category $category)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($category->name));
+
+        $myCategory = [
+            "id" => $category->id,
+            "query_name" => $queryName,
+            "name" => $category->name,
+            "image" => $category->image ?? null,
+        ];
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')->document($category->id)->set($myCategory);
+    }
+
+    /**
+     * Delete Category in Firestore.
+     *
+     * @param Category $category
+     * @return void
+     */
+    public function deleteCategoryInFirestore(Category $category)
+    {
+        $this->firestore->database()
+            ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')
+            ->document($category->id)->delete();
     }
 }

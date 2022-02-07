@@ -18,6 +18,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\ModifierItem;
 use App\Models\Payment;
+use Illuminate\Support\Arr;
 use NumberFormatter;
 
 trait CheckoutTrait
@@ -35,40 +36,49 @@ trait CheckoutTrait
 			];
 		}
 
+		if ($cart['payment']['payment_type'] === 'E-Wallet') {
+			$cart['payment']['payment_type'] = $cart['payment']['type'];
+		}
+
 		$newCart = new Cart();
 		$newCart->user_id = $cart['user_id'];
 		$newCart->salesman_id = $cart['user_id'];
 
 		// Todo: temporary lang ito dahil sa mga users na gamit pa rin yung old app version
-        if (isset($cart['customer'])) {
-            $customer = $this->getCustomer($cart);
+		if (isset($cart['customer'])) {
+			$customer = $this->getCustomer($cart);
 			$newCart->customer_id = object_get($customer, 'id', null);
-        }
+		}
 
 		// Todo: temporary lang ito dahil sa mga users na gamit pa rin yung old app version
 		if (isset($cart['customer_id'])) {
 			$newCart->customer_id = $cart['customer_id'] ?? null;
-        }
+		}
 
 		$newCart->trucking_id = $cart['trucking_id'] ?? null;
 		$newCart->reference_number = $cart['reference_number'];
 		$newCart->receipt_date = date('Y-m-d H:i:s', round($cart['created_at'] / 1000));
-		$newCart->payment_type = ucfirst($cart['payment']['payment_type']);
+		$newCart->payment_type = $cart['payment']['payment_type'];
 
-		if ($newCart->payment_type == CartPaymentType::CHEQUE) {
-			$newCart->bank = $cart['payment']['bank_name'];
-			$newCart->cheque = $cart['payment']['check_number'];
-			$newCart->cash = $cart['payment']['amount'];
-		}
-
-		if ($newCart->payment_type == CartPaymentType::CASH) {
-			$newCart->cash = $cart['payment']['amount'];
-			$newCart->change = $cart['payment']['change'] ?? 0;
-		}
-
-		if ($newCart->payment_type == CartPaymentType::CREDIT) {
-			$newCart->cash = 0;
-			$newCart->change = 0;
+		switch ($newCart->payment_type) {
+			case CartPaymentType::CASH:
+				$newCart->cash = $cart['payment']['amount'];
+				$newCart->change = $cart['payment']['change'] ?? 0;
+				break;
+			case CartPaymentType::CHEQUE:
+				$newCart->bank = $cart['payment']['bank_name'];
+				$newCart->cheque = $cart['payment']['check_number'];
+				$newCart->cash = $cart['payment']['amount'];
+				break;
+			case CartPaymentType::CREDIT:
+				$newCart->cash = 0;
+				$newCart->change = 0;
+				break;
+			default:
+				$newCart->payment_type = Arr::get($cart, 'payment.type', null);
+				$newCart->cash = $cart['payment']['amount'];
+				$newCart->change = $cart['payment']['change'] ?? 0;
+				break;
 		}
 
 		$newCart->gross_amount = $cart['sales']['gross_amount'];
@@ -85,8 +95,8 @@ trait CheckoutTrait
 		$newCart->state = CartState::DRAFT;
 		$newCart->pos_state = PosState::VALIDATION;
 		$newCart->module = CartModule::POS_APP;
-		
-		if($cart['payment'] && isset($cart['payment']['split_payments'])) {
+
+		if ($cart['payment'] && isset($cart['payment']['split_payments'])) {
 			$newCart->split_payments = json_encode($cart['payment']['split_payments']);
 		}
 
@@ -132,7 +142,7 @@ trait CheckoutTrait
 				$cartItem->cost_of_sales = ($cost['cartItemCostOfSales'] + $itemVariantCost);
 				if ($cartItem->quantity > 0) {
 					$cartItem->cost = $cartItem->cost_of_sales / $cartItem->quantity;
-				}else{
+				} else {
 					$cartItem->cost = 0;
 				}
 			}
@@ -187,7 +197,6 @@ trait CheckoutTrait
 
 		$inventories = $this->getItemInventories($cartItem->item);
 		$this->assignInventories($cartItem, $inventories, $cartItem->quantity, $cartItem->item->id);
-
 	}
 
 	protected function getCustomer($cartObject)
@@ -226,7 +235,7 @@ trait CheckoutTrait
 			// $amountToWords = $numberToWords->format(floatval($firestoreCart['payment']['partial_amount']));
 			// $amountToWords .= ($firestoreCart['payment']['partial_amount'] > 1) ? ' pesos' : ' peso';
 
-			if($collectionTransaction) {
+			if ($collectionTransaction) {
 				$payment = new Payment([
 					'customer_id' => $cart->customer_id,
 					'user_id' => $cart->user_id,

@@ -11,7 +11,14 @@ use BenSampo\Enum\Enum;
  */
 final class CartPaymentType extends Enum
 {
-    const CASH     = 'Cash';
-    const CHEQUE     = 'Cheque';
-    const CREDIT   = 'Credit';
+    const CASH          = 'Cash';
+    const CHEQUE        = 'Cheque';
+    const CREDIT        = 'Credit';
+    const GCASH         = "GCASH";
+    const PAYMAYA       = "PAYMAYA";
+    const MONEYGMENT    = "MONEYGMENT";
+    const PAYPAL        = "PAYPAL";
+    const COINS         = "COINS";
+    const DRAGONPAY     = "DRAGONPAY";
+    const FOOD_PANDA    = "FOOD PANDA";
 }

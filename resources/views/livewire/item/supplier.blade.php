@@ -101,50 +101,6 @@
                     </div>
                     {{-- Price --}}
 
-                    {{-- Discount Rate --}}
-                    <div class="form-group row">
-                        <label for="discountRate" class="col-md-4 col-form-label text-md-right">Discount Rate:</label>
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <input wire:model.debounce.500ms="discountRate" 
-                                    type="text" class="form-control text-right 
-                                    @error('discountRate') is-invalid @enderror" 
-                                    placeholder="Enter the discount rate.">
-                                <div class="input-group-append">
-                                    <span class="input-group-text">%</span>
-                                </div>
-                            </div>
-                            @error('discountRate')
-                                <span class="invalid-feedback ml-4 d-block" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- Discount Rate --}}
-
-                    {{-- Discount --}}
-                    <div class="form-group row">
-                        <label for="discount" class="col-md-4 col-form-label text-md-right">Discount:</label>
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">₱</span>
-                                </div>
-                                <input wire:model="discount" type="text" 
-                                    class="form-control text-right 
-                                    @error('discount') is-invalid @enderror"
-                                    placeholder="Enter discount.">
-                            </div>
-                            @error('discount')
-                                <span class="invalid-feedback ml-4 d-block" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- Discount --}}
-
                     {{-- Remarks --}}
                     <div class="form-group row">
                         <label for="remarks" class="col-md-4 col-form-label text-md-right">Remarks:</label>
@@ -162,24 +118,6 @@
                         </div>
                     </div>
                     {{-- Remarks --}}
-
-                    {{-- Use Discount Rate --}}
-                    <div class="form-group row">
-                        <label for="isDiscountRate" class="col-md-4 text-md-right">Use Discount Rate:</label>
-
-                        <div class="col-md-6">
-                            <label class="checkbox">
-                                <input wire:model="isDiscountRate" type="checkbox" id="isDiscountRate"
-                                    @if($isDiscountRate) checked="checked" @endif>
-                                <span></span>
-                            </label>
-                            @error('isDiscountRate')
-                                <span class="invalid-feedback ml-4 d-block" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                    </div>
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">

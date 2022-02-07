@@ -114,9 +114,11 @@ class TruckingController extends Controller
         return redirect()->route('truckings.show', compact('trucking'))->withStatus('Batch delivery was detached to the trucking!');
     }
 
-    public function cart(Trucking $trucking, Cart $cart)
+    public function cart(Request $request, Trucking $trucking, Cart $cart)
     {
-        $cartItems = $cart->cartItems()->paginate();
+        $cartItems = $cart->cartItems($request->get('searchQuery'))->paginate();
+
+        $cartItems->appends(['searchQuery' => $request->get('searchQuery')]);
 
         return view('trucking.cartItems', compact('trucking', 'cart', 'cartItems'));
     }

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\RefundController;
 
@@ -30,7 +31,7 @@ Route::name('api.auth.')->prefix('auth')->group(function () {
     Route::post('register', [AuthenticationController::class, 'register'])->name('register');
 
     Route::group([
-      'middleware' => 'auth:api'
+        'middleware' => 'auth:api'
     ], function () {
         Route::get('logout', [AuthenticationController::class, 'logout'])->name('logout');
         Route::get('user', [AuthenticationController::class, 'user'])->name('user');
@@ -105,6 +106,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('announcements.')->group(function () {
         Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
     });
+
+    Route::name('categories.')->group(function () {
+        Route::put('categories/{category}/update', [CategoryController::class, 'updateCategory'])->name('updateCategory');
+    });
 });
 
 
@@ -122,7 +127,9 @@ Route::name('api.')->group(function () {
 
     Route::get('sales-and-cost', [ApiReportController::class, 'salesAndCost'])->name('salesAndCost');
 
-    Route::name('refunds.')->group(function() {
+    Route::name('refunds.')->group(function () {
         Route::post('refund', [RefundController::class, 'refund'])->name('refund');
     });
+
+    Route::post('items/{item}/upload/media', [ItemController::class, 'uploadMedia'])->name('uploadMedia');
 });

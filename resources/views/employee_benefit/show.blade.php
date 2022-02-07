@@ -24,10 +24,6 @@
                 </div>
                 <div class="card-toolbar">
                     <!--begin::Button-->
-                    <a href="{{ route('employeeBenefits.edit', $employeeBenefit->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                        <i class="icon-xl la la-pencil" text-success mr-5></i>
-                    </a>
-
                     <form class="d-inline" action="{{ route('employeeBenefits.destroy', $employeeBenefit->id)}}" method="post">
                         @csrf
                         @method('DELETE')

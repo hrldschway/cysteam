@@ -2,8 +2,8 @@
 
 namespace App\Http\Livewire\ItemVariant;
 
-use App\Enums\ItemType;
 use App\Models\Item;
+use App\Models\ItemIngredient;
 use App\Models\ItemVariant;
 use App\Models\Variant;
 use Livewire\Component;
@@ -11,6 +11,7 @@ use Livewire\Component;
 class Form extends Component
 {
     public $itemId;
+    public $selectedVariant;
 
     public ItemVariant $itemVariant;
 
@@ -51,12 +52,24 @@ class Form extends Component
         $item = $this->getItem();
         $variant = Variant::find($this->itemVariant->variant_id);
         $message = 'The item variant was created.';
+
         if ($this->itemVariant->id) {
             $message = 'The item variant was updated.';
         }
+
         $this->itemVariant->price = $this->itemVariant->price ? $this->itemVariant->price : $variant->price;
         $this->itemVariant->item_id = $item->id;
         $this->itemVariant->save();
+
+        if ($this->selectedVariant) {
+            $itemVariant = ItemVariant::find($this->selectedVariant);
+            
+            foreach ($itemVariant->itemIngredients as $ingredient) {
+                $itemIngredient = new ItemIngredient($ingredient->getOriginal());
+                $itemIngredient->item_variant_id = $this->itemVariant->id;
+                $itemIngredient->save();
+            }
+        }
 
         request()->session()->flash('status', $message);
 
@@ -72,7 +85,8 @@ class Form extends Component
     public function render()
     {
         $item = $this->getItem();
+        $itemVariants = $item->itemVariants()->whereHas('itemIngredients')->get();
 
-        return view('livewire.item-variant.form', compact('item'));
+        return view('livewire.item-variant.form', compact('item', 'itemVariants'));
     }
 }

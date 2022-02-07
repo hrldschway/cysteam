@@ -6,6 +6,7 @@ use App\Enums\CostingMethod;
 use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use App\Exports\ItemsExport;
+use App\Http\Requests\ItemCounterpartRequest;
 use App\Http\Requests\ItemRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemResourceCollection;
@@ -15,6 +16,7 @@ use App\Imports\BeginningInventory;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\ItemCounterpart;
 use App\Models\Label;
 use App\Models\Manufacturer;
 use App\Models\Modifier;
@@ -484,5 +486,28 @@ class ItemController extends Controller
             'results' => SupplierResource::collection($suppliers),
             'hasMorePages' => $suppliers->hasMorePages()
         ]);
+    }
+
+    public function attachItemCounterparts(Item $item) 
+    {
+        $itemCounterpartIds = $item->itemCounterparts()->pluck('counterpart_id');
+
+        $itemCounterparts = Item::whereNotIn('id', $itemCounterpartIds)->get();
+
+        return view('item.counterparts.attach-counterpart', compact('itemCounterparts', 'item'));
+    }
+
+    public function attachItemCounterpartStore(ItemCounterpartRequest $request, Item $item)
+    {
+        $itemCounterpart = new ItemCounterpart($request->validated());
+        $itemCounterpart->save();
+        return redirect()->route('items.show', $item->id)->withStatus('Item counterpart was attached!');
+    }
+
+    public function detachItemCounterpart(Item $item, ItemCounterpart $itemCounterpart)
+    {
+        $itemCounterpart->delete();
+
+        return redirect()->route('items.show', $item->id)->withStatus('Item counterpart was detached!');
     }
 }

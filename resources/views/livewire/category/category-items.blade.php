@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Category Items
+                    Items
                 </h3>
             </div>
         </div>
@@ -74,7 +74,7 @@
                                     </td>
 
                                     <td class="text-left">
-                                        {{ $item->price }}
+                                        @money($item->price ?? 0, 'PHP')
                                     </td>
 
                                     <td class="text-center">
