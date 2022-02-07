@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Employee;
 
 use App\Models\Employee;
 use App\Models\DateTimeRecord as DateTimeRecordModel;
+use App\Models\PayslipItem;
 use App\Traits\PayslipItemTrait;
 use Illuminate\Support\Carbon;
 use Livewire\Component;
@@ -136,8 +137,22 @@ class DateTimeRecord extends Component
     public function confirmDelete($dateTimeRecordId)
     {
         session()->flash('message', 'DTR was deleted!');
+        
+        $dateTimeRecord = DateTimeRecordModel::find($dateTimeRecordId);
 
-        DateTimeRecordModel::find($dateTimeRecordId)->delete();
+        $dateAt = Carbon::parse($dateTimeRecord->start_at)->format('Y-m-d');
+        $employee = $dateTimeRecord->employee;
+
+        $dateTimeRecord->delete();
+        
+        if ($employee->payslips->isNotEmpty()) {
+            $payslipItem = PayslipItem::whereDate('date_at', $dateAt)->first();
+            $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $dateAt)->get();
+
+            $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
+            $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+            $payslipItem->save();
+        }
     }
 
     public function confirm($dateTimeRecordId)
