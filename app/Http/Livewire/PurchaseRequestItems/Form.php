@@ -45,11 +45,7 @@ class Form extends Component
 
     public $selectedSupplierItemId;
 
-    public $itemInsights = [];
-
     public $itemSizes = [];
-
-    public $itemInventories = [];
 
     public function rules()
     {
@@ -111,9 +107,6 @@ class Form extends Component
     public function updatedSelectedItem($value)
     {
         $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
-        $this->itemInsights = (new CartItemInventoryService())->itemInsights($value);
-        // $this->itemInventories = $supplierItem->item->inventoryAdjustments()->take(5)->get();
-        // $this->itemInventories = Inventory::whereItemId($value)->take(5)->get();
         $this->itemSizes = $supplierItem->item->sizes;
         $this->selectedSupplier = $supplierItem->supplier_id;
         $this->supplierItemPrice = $supplierItem->price;
@@ -304,6 +297,23 @@ class Form extends Component
         }
     }
 
+    public function getItemDetails() {
+        $item = Item::find($this->selectedItem);
+        $itemInsights = [];
+        $itemInventories = [];
+
+        if($item) {
+            $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
+            $itemInventories = Inventory::whereItemId($item->id)
+                ->orderByDesc('purchase_date')->take(5)->get();
+        }
+
+        return collect([
+            'itemInsights' => $itemInsights,
+            'itemInventories' => $itemInventories
+        ]);
+    }
+
     public function render()
     {
         $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
@@ -330,7 +340,13 @@ class Form extends Component
             ->whereHas('supplierItems')->orderBy('name')->get();
         }
 
-        return view('livewire.purchase-request-items.form',
-            compact('purchaseRequest', 'purchaseRequestItem', 'items'));
+        $itemDetails = $this->getItemDetails();
+        $itemInsights = $itemDetails['itemInsights'];
+        $itemInventories = $itemDetails['itemInventories'];
+
+        return view('livewire.purchase-request-items.form', compact(
+            'purchaseRequest', 'purchaseRequestItem', 'items',
+            'itemInsights', 'itemInventories'
+        ));
     }
 }
