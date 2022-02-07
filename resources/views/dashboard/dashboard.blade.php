@@ -51,6 +51,19 @@
                 <div class="card card-stretch gutter-b">
                     <div class="card-header align-items-center border-0 mt-4">
                         <h3 class="align-items-start flex-column">
+                            <span class="font-weight-bolder text-dark">Sales by Payment Method</span>
+                        </h3>
+                    </div>
+                    <div class="px-1">
+                        <div id="sales_by_payment_method" style="height: 300px; width:auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-12">
+                <div class="card card-stretch gutter-b">
+                    <div class="card-header align-items-center border-0 mt-4">
+                        <h3 class="align-items-start flex-column">
                             <span class="font-weight-bolder text-dark">Sales by Category Chart</span>
                         </h3>
                     </div>
@@ -251,6 +264,25 @@
             .datasets([{
                 type: 'pie',
                 radius: ['40%', '80%']
+            }, ])
+            .axis(false)
+            .tooltip()
+    });
+
+    const chart6 = new Chartisan({
+        el: '#sales_by_payment_method',
+        url: "@chart('sales_by_payment_method')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#ABDEE6', '#CBAACB', '#FFFFB5', '#FFCCB6', '#F3B0C3', '#C6DBDA', '#FED7C3', '#F6EAC2', '#ECD5E3', '#FF968A', '#FFAEA5', '#FFC5BF', '#FFD8BE', '#FFC8A2', '#D4F0F0', '#8FCACA', '#CCE2CB', '#B6CFB6', '#97C1A9',
+            '#FCB9AA', '#FFDBCC', '#ECEAE4', '#A2E1DB', '#55CBCD'])
+            .datasets([{
+                type: 'pie',
+                radius: ['20%', '80%'],
+                center: ['50%', '50%'],
+                roseType: 'area',
+                itemStyle: {
+                borderRadius: 8
+      },
             }, ])
             .axis(false)
             .tooltip()
