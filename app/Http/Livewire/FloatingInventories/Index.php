@@ -16,9 +16,17 @@ class Index extends Component
 
     public $selectedFilter = 'All';
 
+    public $startDate, $endDate;
+
     public function updatingSearch()
     {
         $this->resetPage();
+    }
+
+    public function mount()
+    {
+        $this->startDate = request()->start ? request()->start : null;
+        $this->endDate = request()->end ? request()->end : null;
     }
 
     public function render()
@@ -35,7 +43,11 @@ class Index extends Component
                                     $query->whereHas('cartItem', function ($query) {
                                         $query->where('cost', '=', 0);
                                     });
-                                })->orderByDesc('created_at')->paginate();
+                                })->when($this->startDate && $this->endDate, function($query) {
+                                    $query->whereDate('created_at', '>=', $this->startDate)
+                                        ->whereDate('created_at', '<=', $this->endDate);
+                                })
+                                ->orderByDesc('created_at')->paginate();
 
         return view('livewire.floating-inventories.index', compact('floatingInventories'));
     }
