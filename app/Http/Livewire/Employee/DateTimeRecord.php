@@ -4,14 +4,14 @@ namespace App\Http\Livewire\Employee;
 
 use App\Models\Employee;
 use App\Models\DateTimeRecord as DateTimeRecordModel;
-use App\Models\PayslipItem;
+use App\Traits\PayslipItemTrait;
 use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class DateTimeRecord extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -53,7 +53,8 @@ class DateTimeRecord extends Component
             'start_at',
             'end_at',
             'remarks',
-            'date_at'
+            'date_at',
+            'dateTimeRecordId',
         ]);
     }
 
@@ -87,37 +88,45 @@ class DateTimeRecord extends Component
     {
         $validated = $this->validate();
 
-        $dtr = DateTimeRecordModel::updateOrCreate(['id' => $this->dateTimeRecordId], [
-            'employee_id' => $validated['employee_id'],
-            'start_at' => $validated['start_at'],
-            'end_at' => $validated['end_at'],
-            'remarks' => $validated['remarks'],
-            'date_at' =>$validated['date_at'],
-        ]);
+        $dtr = DateTimeRecordModel::firstOrNew(
+            ['id' => $this->dateTimeRecordId],
+            ['employee_id' => $validated['employee_id']],
+        );
+
+        $dtr->employee_id = $validated['employee_id'];
+        $dtr->start_at = $validated['start_at'];
+        $dtr->end_at = $validated['end_at'];
+        $dtr->remarks = $validated['remarks'];
+        $dtr->date_at = $validated['date_at'];
 
         if (!$dtr->date_at) {
             $dtr->date_at = Carbon::parse(today())->format('Y-m-d');
-            $dtr->save();
         }
 
+        $dtr->save();
+
         $employee = $dtr->employee;
-        // dd($employee);
 
-        $employeeSchedule = $employee->employeeSchedules()
-            ->whereHas('payslipItems', function ($query) {
-                $query->whereHas('payslip', function ($query) {
-                    $query->where('is_done', false);
-                });
-            })
-            ->first();
-        // dd($employeeSchedule);
+        if ($employee->payslips->isNotEmpty()) {
+            $dateAt = Carbon::parse($dtr->start_at)->format('Y-m-d');
 
-        dump($dtr->start_at);
-        $payslipItems = PayslipItem::where('employee_schedule_id', $employeeSchedule->id)
-            // ->whereDate('date_at', $dtr->start_at)
-            ->get();
+            $employeeSchedule = $employee->employeeSchedules()
+                ->whereHas('payslipItems', function ($query) use ($dateAt) {
+                    $query->whereHas('payslip', function ($query) {
+                        $query->where('is_done', false);
+                    })->whereDate('date_at', $dateAt);
+                })->first();
 
-        dd($payslipItems);
+            if ($employeeSchedule) {
+                $payslipItem = $employeeSchedule->payslipItems()->whereDate('date_at', $dateAt)->first();
+
+                $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $dateAt)->get();
+                
+                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
+                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+                $payslipItem->save();
+            }
+        }
 
         session()->flash('message', $this->dateTimeRecordId ? 'DTR was updated.' : 'DTR was created.');
 
@@ -150,7 +159,7 @@ class DateTimeRecord extends Component
             $dateTimeRecords->whereDate('date_at', today());
         }
 
-        return $dateTimeRecords->paginate();
+        return $dateTimeRecords->orderBy('start_at')->paginate();
     }
 
     public function mount($employeeId)
