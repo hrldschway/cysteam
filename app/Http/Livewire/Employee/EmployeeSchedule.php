@@ -168,7 +168,11 @@ class EmployeeSchedule extends Component
     {
         session()->flash('message', 'Employee Schedule was deleted!');
 
-        EmployeeScheduleModel::find($employeeScheduleId)->delete();
+        $employeeSchedule = EmployeeScheduleModel::find($employeeScheduleId);
+
+        $this->deletePayslipItems($employeeSchedule);
+
+        $employeeSchedule->delete();
     }
 
     public function confirmDeleteEmployeeSchedule($employeeScheduleId)
