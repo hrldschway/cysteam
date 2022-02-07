@@ -46,4 +46,17 @@ trait PayslipItemTrait
             $payslipItem->save();
         }
     }
+
+    public function deletePayslipItems(EmployeeSchedule $employeeSchedule)
+    {
+        $payslipItems = PayslipItem::whereDate('date_at', '>=', $employeeSchedule->start_at)
+            ->whereDate('date_at', '<=', $employeeSchedule->end_at)
+            ->get();
+
+        if ($payslipItems->isNotEmpty()) {
+            foreach ($payslipItems as $payslipItem) {
+                $payslipItem->delete();
+            }
+        }
+    }
 }
