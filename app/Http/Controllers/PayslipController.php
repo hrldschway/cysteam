@@ -7,15 +7,13 @@ use App\Models\Employee;
 use App\Models\EmployeeBenefit;
 use App\Models\Payroll;
 use App\Models\Payslip;
-use App\Models\PayslipItem;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use App\Traits\AttachTrait;
-use Carbon\CarbonPeriod;
+use App\Traits\PayslipItemTrait;
 
 class PayslipController extends Controller
 {
-    use AttachTrait;
+    use AttachTrait, PayslipItemTrait;
     /**
      * Display a listing of the resource.
      *
@@ -49,22 +47,7 @@ class PayslipController extends Controller
         $payslip = new Payslip($request->validated());
         $payslip->save();
 
-        $employeeSchedules = $payslip->employee->employeeSchedules()
-            ->whereDate('start_at', '>=', $payroll->start_at)
-            ->whereDate('end_at', '<=', $payroll->end_at)
-            ->get();
-
-        foreach ($employeeSchedules as $employeeSchedule) {
-            $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
-
-            foreach ($period as $date) {
-                $payslipItem = new PayslipItem();
-                $payslipItem->payslip_id = $payslip->id;
-                $payslipItem->employee_schedule_id = $employeeSchedule->id;
-                $payslipItem->date_at = $date->format('Y-m-d');
-                $payslipItem->save();
-            }
-        }
+        $this->generatePayslipItems($payslip);
 
         return redirect()->route('payslips.show', [$payroll->id, $payslip->id])->withStatus('Payslip was added!');
     }

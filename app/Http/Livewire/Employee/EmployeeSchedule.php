@@ -5,13 +5,14 @@ namespace App\Http\Livewire\Employee;
 use App\Models\Employee;
 use App\Models\EmployeeSchedule as EmployeeScheduleModel;
 use App\Models\EmployeeShift;
+use App\Traits\PayslipItemTrait;
 use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class EmployeeSchedule extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait;
 
     protected $paginationTheme = 'bootstrap';
     
@@ -34,7 +35,7 @@ class EmployeeSchedule extends Component
             'start_at' => ['bail', 'required', function($attribute, $value, $fail) {
                 $latestEmployeeSchedule = EmployeeScheduleModel::where('employee_id', $this->employee_id)
                     ->latest()->first();
-                if($latestEmployeeSchedule) {
+                if($latestEmployeeSchedule && !$this->employeeScheduleId) {
                     $endAt = Carbon::createFromFormat('Y-m-d', $latestEmployeeSchedule->end_at);
                     $startAt = Carbon::createFromFormat('Y-m-d', $this->start_at);
                     if($endAt->gt($startAt)) {
@@ -136,12 +137,27 @@ class EmployeeSchedule extends Component
     {
         $validated = $this->validate();
 
-        EmployeeScheduleModel::updateOrCreate(['id' => $this->employeeScheduleId], [
+        $employeeSchedule = EmployeeScheduleModel::updateOrCreate(['id' => $this->employeeScheduleId], [
             'employee_id' => $validated['employee_id'],
             'employee_shift_id' => $validated['employee_shift_id'],
             'start_at' => $validated['start_at'],
             'end_at' => $validated['end_at'],
         ]);
+
+        $employee = $employeeSchedule->employee;
+
+        if ($employee->payslips->isNotEmpty()) {
+            $payslip = $employee->payslips()->whereHas('payroll', function ($query) use ($employeeSchedule) {
+                    $query->whereDate('start_at', '<=',$employeeSchedule->start_at)
+                        ->whereDate('end_at', '>=', $employeeSchedule->end_at)
+                        ->where('is_submitted', false);
+                })->where('is_done', false)
+                ->latest()->first();
+    
+            if ($payslip) {
+                $this->createPayslipItem($payslip, $employeeSchedule);
+            }
+        }
 
         session()->flash('message', $this->employeeScheduleId ? 'Employee Schedule was updated.' : 'Employee Schedule was created.');
 
@@ -152,7 +168,11 @@ class EmployeeSchedule extends Component
     {
         session()->flash('message', 'Employee Schedule was deleted!');
 
-        EmployeeScheduleModel::find($employeeScheduleId)->delete();
+        $employeeSchedule = EmployeeScheduleModel::find($employeeScheduleId);
+
+        $this->deletePayslipItems($employeeSchedule);
+
+        $employeeSchedule->delete();
     }
 
     public function confirmDeleteEmployeeSchedule($employeeScheduleId)
