@@ -28,7 +28,8 @@ class Index extends Component
 
     public $employeeBenefitTypes;
 
-    public $employee_id, $employee_benefit_type_id, $employee_share_amount, $employer_share_amount, $is_based_on_salary;
+    public $employee_id, $employee_benefit_type_id, $employee_share_amount, $employer_share_amount;
+    public $is_based_on_salary = false;
 
     protected function rules()
     {       
