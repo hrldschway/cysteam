@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\PurchaseRequestItems;
 
 use App\Enums\ItemType;
+use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
@@ -44,8 +45,6 @@ class Form extends Component
 
     public $selectedSupplierItemId;
 
-    public $itemInsights = [];
-
     public $itemSizes = [];
 
     public function rules()
@@ -66,7 +65,7 @@ class Form extends Component
 
     protected function calculateDiscountedPrice()
     {
-        if($this->isDiscountRate) {
+        if ($this->isDiscountRate) {
             $discount = (floatval($this->discountRate) / 100) * floatval($this->supplierItemPrice);
             $this->discountedPrice = floatval($this->supplierItemPrice) - $discount;
         } else {
@@ -77,8 +76,10 @@ class Form extends Component
     protected function getDiscountRate()
     {
         $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
-        if($purchaseRequestItem && ($purchaseRequestItem->item_id == $this->selectedItem)
-            && ($purchaseRequestItem->supplier_id == $this->selectedSupplier)) {
+        if (
+            $purchaseRequestItem && ($purchaseRequestItem->item_id == $this->selectedItem)
+            && ($purchaseRequestItem->supplier_id == $this->selectedSupplier)
+        ) {
             $this->discountRate = $purchaseRequestItem->discount_rate;
             $this->discount = $purchaseRequestItem->discount;
         } else {
@@ -92,7 +93,7 @@ class Form extends Component
     protected function calculateTotalQuantity()
     {
         $totalQuantity = 0;
-        foreach($this->selectedSizes as $selectedSize) {
+        foreach ($this->selectedSizes as $selectedSize) {
             $size = Size::find($selectedSize['id']);
             $totalQuantity += $size->quantity * $selectedSize['total'];
         }
@@ -108,29 +109,11 @@ class Form extends Component
     public function updatedSelectedItem($value)
     {
         $supplierItem = SupplierItem::whereItemId($value)->orderBy('price')->first();
-        $this->itemInsights = (new CartItemInventoryService())->itemInsights($value);
         $this->itemSizes = $supplierItem->item->sizes;
         $this->selectedSupplier = $supplierItem->supplier_id;
         $this->supplierItemPrice = $supplierItem->price;
         $this->isDiscountRate = $supplierItem->is_discount_rate;
         $this->getDiscountRate();
-
-        $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
-        
-        if ($purchaseRequest->supplier) {
-            $this->supplierItems = SupplierItem::whereItemId($value)
-                    ->where('supplier_id', object_get($purchaseRequest, 'supplier_id', 0))                
-                    ->orderBy('price')->get();
-
-            $supplierItem = SupplierItem::whereItemId($value)->where('supplier_id', $purchaseRequest->supplier->id)->first();
-            $this->selectedSupplier = $purchaseRequest->supplier->id;
-            $this->supplierItemPrice = $supplierItem->price;
-            $this->isDiscountRate = $supplierItem->is_discount_rate;
-            $this->getDiscountRate();
-        } else {
-            $this->supplierItems = SupplierItem::whereItemId($value)->orderBy('price')->get();
-        }
-
         $this->calculateDiscountedPrice();
         $this->sizes = $supplierItem->item->sizes()->orderBy('name')->get();
         $this->selectedSupplierItemId = $supplierItem->id;
@@ -156,7 +139,7 @@ class Form extends Component
     {
         $doesExists = array_key_exists($size, $this->selectedSizes);
 
-        if($doesExists) {
+        if ($doesExists) {
             $this->selectedSizes[$size]['total'] += 1;
         } else {
             $this->selectedSizes[$size] = [
@@ -170,12 +153,12 @@ class Form extends Component
 
     public function decreaseSelectedSize($size)
     {
-        if($size == 'piece') {
-            if($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
+        if ($size == 'piece') {
+            if ($this->quantityByPiece > 0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece--;
             }
         } else {
-            if($this->selectedSizes[$size]['total'] > 0) {
+            if ($this->selectedSizes[$size]['total'] > 0) {
                 $this->selectedSizes[$size]['total']--;
             }
         }
@@ -185,7 +168,7 @@ class Form extends Component
 
     public function increaseSelectedSize($size)
     {
-        if($size == 'piece') {
+        if ($size == 'piece') {
             $this->quantityByPiece++;
         } else {
             $this->selectedSizes[$size]['total'] += 1;
@@ -196,8 +179,8 @@ class Form extends Component
 
     public function manualSelectedSize($totalValue, $size)
     {
-        if($size == 'piece') {
-            if($totalValue >  0 && $this->totalQuantity > 0) {
+        if ($size == 'piece') {
+            if ($totalValue >  0 && $this->totalQuantity > 0) {
                 $this->quantityByPiece = $totalValue;
             } else {
                 $this->quantityByPiece = 1;
@@ -207,7 +190,7 @@ class Form extends Component
 
             $this->selectedSizes[$size]['total'] = $totalValue;
 
-            if($totalValue <= 0) {
+            if ($totalValue <= 0) {
                 $this->selectedSizes[$size]['total'] = 0;
             }
         }
@@ -228,7 +211,7 @@ class Form extends Component
 
         $purchaseRequestItem = PurchaseRequestItem::whereId($this->purchaseRequestItemId)->first();
 
-        if(!$purchaseRequestItem) {
+        if (!$purchaseRequestItem) {
             $purchaseRequestItem = new PurchaseRequestItem();
         }
 
@@ -243,12 +226,12 @@ class Form extends Component
         $purchaseRequestItem->quantity            = $this->totalQuantity;
         $purchaseRequestItem->save();
 
-        foreach($this->selectedSizes as $selectedSize) {
+        foreach ($this->selectedSizes as $selectedSize) {
             $currentSize = Size::find($selectedSize['id']);
 
             $attachedSize = $purchaseRequestItem->sizes()->where('sizes.id', $currentSize->id)->first();
 
-            if($attachedSize) {
+            if ($attachedSize) {
                 $attachedSize->pivot->total = $selectedSize['total'];
                 $attachedSize->pivot->save();
             } else {
@@ -259,7 +242,7 @@ class Form extends Component
         $detachedSizes = $purchaseRequestItem->sizes()
             ->whereNotIn('sizes.id', array_keys($this->selectedSizes))->get();
 
-        foreach($detachedSizes as $detachSize) {
+        foreach ($detachedSizes as $detachSize) {
             $purchaseRequestItem->sizes()->detach($detachSize);
         }
 
@@ -272,7 +255,7 @@ class Form extends Component
 
         $this->purchaseRequestItemId = $purchaseRequestItemId;
 
-        if($this->purchaseRequestItemId) {
+        if ($this->purchaseRequestItemId) {
             $purchaseRequestItem = PurchaseRequestItem::findOrFail($this->purchaseRequestItemId);
             $this->selectedItem = object_get($purchaseRequestItem, 'item_id', 0);
             $this->selectedSupplier = object_get($purchaseRequestItem, 'supplier_id', 0);
@@ -287,7 +270,7 @@ class Form extends Component
             $this->getDiscountRate();
             $this->calculateDiscountedPrice();
 
-            foreach($purchaseRequestItem->sizes as $size) {
+            foreach ($purchaseRequestItem->sizes as $size) {
                 $this->selectedSizes[$size->id] = [
                     'id'    => $size->id,
                     'total' => round($size->pivot->total, 3),
@@ -298,21 +281,59 @@ class Form extends Component
         }
     }
 
+    public function getItemDetails()
+    {
+        $item = Item::find($this->selectedItem);
+        $itemInsights = [];
+        $itemInventories = [];
+
+        if ($item) {
+            $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
+            $itemInventories = Inventory::whereItemId($item->id)
+                ->orderByDesc('purchase_date')->take(5)->get();
+        }
+
+        return collect([
+            'itemInsights' => $itemInsights,
+            'itemInventories' => $itemInventories
+        ]);
+    }
+
+    public function getSupplierItems()
+    {
+        $item = Item::find($this->selectedItem);
+        $supplierItems = [];
+        if ($this->purchaseRequestItemId) {
+            $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
+            $supplierItems = SupplierItem::whereItemId(
+                object_get($purchaseRequestItem->item, 'id', null)
+            )->orderBy('price')->get();
+        } elseif ($item) {
+            $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
+            if ($purchaseRequest->supplier) {
+                $supplierItems = SupplierItem::whereItemId($item->id)
+                    ->where('supplier_id', object_get($purchaseRequest, 'supplier_id', 0))
+                    ->orderBy('price')->get();
+
+                $supplierItem = SupplierItem::whereItemId($item->id)
+                    ->where('supplier_id', $purchaseRequest->supplier->id)->first();
+                $this->selectedSupplier = $purchaseRequest->supplier->id;
+                $this->supplierItemPrice = $supplierItem->price;
+                $this->isDiscountRate = $supplierItem->is_discount_rate;
+                $this->getDiscountRate();
+            } else {
+                $supplierItems = SupplierItem::whereItemId($item->id)->orderBy('price')->get();
+            }
+        }
+
+        return $supplierItems;
+    }
+
     public function render()
     {
         $purchaseRequest = PurchaseRequest::find($this->purchaseRequestId);
-        
-        $purchaseRequestItem = null;
-
+        $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
         $purchaseRequestItems = $purchaseRequest->purchaseRequestItems->pluck('item_id');
-
-        if($this->purchaseRequestItemId) {
-            $purchaseRequestItem = PurchaseRequestItem::find($this->purchaseRequestItemId);
-
-            $this->supplierItems = SupplierItem::whereItemId(
-                object_get($purchaseRequestItem->item, 'id', null))
-                ->orderBy('price')->get();
-        }
 
         if ($purchaseRequest->supplier) {
             $items = Item::select('id', 'name', 'brand_id')->where('item_type', ItemType::GOODS)->whereNotIn('id', $purchaseRequestItems)
@@ -321,10 +342,20 @@ class Form extends Component
                 })->orderBy('name')->get();
         } else {
             $items = Item::select('id', 'name', 'brand_id')->where('item_type', ItemType::GOODS)->whereNotIn('id', $purchaseRequestItems)
-            ->whereHas('supplierItems')->orderBy('name')->get();
+                ->whereHas('supplierItems')->orderBy('name')->get();
         }
 
-        return view('livewire.purchase-request-items.form',
-            compact('purchaseRequest', 'purchaseRequestItem', 'items'));
+        $itemDetails = $this->getItemDetails();
+        $itemInsights = $itemDetails['itemInsights'];
+        $itemInventories = $itemDetails['itemInventories'];
+        $supplierItems = $this->getSupplierItems();
+
+        return view('livewire.purchase-request-items.form', compact(
+            'purchaseRequest',
+            'purchaseRequestItem',
+            'items',
+            'itemInsights',
+            'itemInventories'
+        ));
     }
 }

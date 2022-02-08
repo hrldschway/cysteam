@@ -9,6 +9,7 @@ use App\Exports\ItemsExport;
 use App\Http\Requests\ItemCounterpartRequest;
 use App\Http\Requests\ItemRequest;
 use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemCategoryResource;
 use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Imports\ItemsImport;
@@ -432,7 +433,7 @@ class ItemController extends Controller
                 break;
         }
 
-        return response()->json(['results' => CategoryResource::collection($relatedModels),
+        return response()->json(['results' => ItemCategoryResource::collection($relatedModels),
             'hasMorePages' => $relatedModels->hasMorePages()]);
     }
 

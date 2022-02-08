@@ -110,6 +110,7 @@ trait CheckoutTrait
 			$cartItem = new CartItem();
 			$cartItem->cart_id = $newCart->id;
 			$cartItem->item_id = $item['id'];
+			$cartItem->item_variant_id = Arr::get($item, 'variant.id', null);
 			$cartItem->quantity = $item['quantity'];
 			$cartItem->price = floatval($item['price']);
 			$cartItem->item_discount = $item['item_discount'];
