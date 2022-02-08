@@ -1,53 +1,3 @@
-{{-- <x-guest-layout>
-    <x-jet-authentication-card>
-        <x-slot name="logo">
-            <img src="{{ env('APP_LOGO') }}" style="height: 80px"alt="">
-</x-slot>
-
-<x-jet-validation-errors class="mb-4" />
-
-@if (session('status'))
-<div class="mb-4 font-medium text-sm text-green-600">
-  {{ session('status') }}
-</div>
-@endif
-
-<form method="POST" action="{{ route('login') }}">
-  @csrf
-
-  <div>
-    <x-jet-label value="Email" />
-    <x-jet-input class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-  </div>
-
-  <div class="mt-4">
-    <x-jet-label value="Password" />
-    <x-jet-input class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" />
-  </div>
-
-  <div class="block mt-4">
-    <label class="flex items-center">
-      <input type="checkbox" class="form-checkbox" name="remember">
-      <span class="ml-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-    </label>
-  </div>
-
-  <div class="flex items-center justify-end mt-4">
-    @if (Route::has('password.request'))
-    <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('password.request') }}">
-      {{ __('Forgot your password?') }}
-    </a>
-    @endif
-
-    <x-jet-button class="ml-4">
-      {{ __('Login') }}
-    </x-jet-button>
-  </div>
-</form>
-</x-jet-authentication-card>
-</x-guest-layout> --}}
-
-
 <!DOCTYPE html>
 <html lang="en">
 <!--begin::Head-->
@@ -105,14 +55,9 @@
             <!--begin:Aside Content-->
             <div class="text-dark-75">
               <a href="#">
-                <img src="metronic/media/logos/logo-letter-13.png" class="max-h-75px" alt="" />
+                <img src="images/logo/SD/CYSTEAM - Logo 265x55.png" alt="" />
               </a>
-              <h3 class="mb-8 mt-22 font-weight-bold">JOIN OUR GREAT COMMUNITY</h3>
-              <p class="mb-15 text-muted font-weight-bold">
-                The ultimate Bootstrap & Angular 6 admin theme framework for next generation web apps.
-              </p>
-              <button type="button" id="kt_login_signup"
-                class="btn btn-outline-primary btn-pill py-4 px-9 font-weight-bold">Get An Account</button>
+              {{-- <h3 class="mb-8 mt-22 font-weight-bold">POWERED BY: SPRINTYDIGITAL IT SOLUTIONS</h3> --}}
             </div>
             <!--end:Aside Content-->
           </div>
@@ -127,83 +72,51 @@
 
         <!--begin:Content-->
         <div class="d-flex w-100 flex-center p-15 position-relative overflow-hidden">
-          <div class="login-wrapper">
+          <div class="login-wrapper p-5 rounded bg-success-o-10">
             <!--begin:Sign In Form-->
             <div class="login-signin">
               <div class="text-center mb-10 mb-lg-20">
                 <h2 class="font-weight-bold">Sign In</h2>
-                <p class="text-muted font-weight-bold">Enter your username and password</p>
+                <p class="text-gray-500 font-weight-bold">Enter your email and password</p>
               </div>
-              <form method="POST" action="{{ route('login') }}" class="form text-left" id="kt_login_signin_form">
+                @if (session('status'))
+                    <div class="mb-4 font-medium text-sm text-green-600">
+                    {{ session('status') }}
+                    </div>
+                @endif
+                <x-jet-validation-errors/>
+
+                <form method="POST" action="{{ route('login') }}">
+                @csrf
+
                 <div class="form-group py-2 m-0">
-                  <input class="form-control h-auto border-0 px-0 placeholder-dark-75" type="email"
-                    placeholder="Email" name="email" autocomplete="off" :value="old('email')" required autofocus />
+                    <input class="form-control h-auto border-0 px-0 placeholder-dark-75 bg-transparent" 
+                        placeholder="Email" type="email" name="email" :value="old('email')" required autofocus />
                 </div>
+
                 <div class="form-group py-2 border-top m-0">
-                  <input class="form-control h-auto border-0 px-0 placeholder-dark-75" type="Password"
-                    placeholder="Password" name="password" required autocomplete="current-password" />
+                    <input class="form-control h-auto border-0 px-0 placeholder-dark-75 bg-transparent" 
+                        placeholder="Password" type="password" name="password" required autocomplete="current-password" />
                 </div>
+
                 <div class="form-group d-flex flex-wrap justify-content-between align-items-center mt-5">
-                  <div class="checkbox-inline">
-                    <label class="checkbox m-0 text-muted font-weight-bold">
-                      <input type="checkbox" name="remember" />
-                      <span></span>
-                      Remember me
-                    </label>
-                  </div>
-                  <a href="javascript:;" id="kt_login_forgot"
-                    class="text-muted text-hover-primary font-weight-bold">Forget Password ?</a>
+                    <div class="checkbox-inline">
+                      <label class="checkbox m-0 text-gray-500 font-weight-bold">
+                        <input type="checkbox" name="remember" />
+                        <span></span>
+                        Remember me
+                      </label>
+                    </div>
                 </div>
-                <div class="text-center mt-15">
-                  <button id="kt_login_signin_submit"
-                    class="btn btn-primary btn-pill shadow-sm py-4 px-9 font-weight-bold">Sign In</button>
+
+                <div class="flex items-center justify-center mt-4">
+                    <button class="btn btn-primary btn-pill shadow-sm py-4 px-9 font-weight-bold">
+                        Sign In
+                    </button>
                 </div>
-              </form>
+                </form>
             </div>
             <!--end:Sign In Form-->
-
-            <!--begin:Sign Up Form-->
-            <div class="login-signup">
-              <div class="text-center mb-10 mb-lg-20">
-                <h3 class="">Sign Up</h3>
-                <p class="text-muted font-weight-bold">Enter your details to create your account</p>
-              </div>
-
-              <form class="form text-left" id="kt_login_signup_form">
-                <div class="form-group py-2 m-0">
-                  <input class="form-control h-auto border-0 px-0 placeholder-dark-75" type="text"
-                    placeholder="Fullname" name="fullname" />
-                </div>
-                <div class="form-group py-2 m-0 border-top">
-                  <input class="form-control h-auto border-0 px-0 placeholder-dark-75" type="text" placeholder="Email"
-                    name="email" autocomplete="off" />
-                </div>
-                <div class="form-group py-2 m-0 border-top">
-                  <input class="form-control h-auto border-0 px-0 placeholder-dark-75" type="password"
-                    placeholder="Password" name="password" />
-                </div>
-                <div class="form-group py-2 m-0 border-top">
-                  <input class="form-control h-auto border-0 px-0 placeholder-dark-75" type="password"
-                    placeholder="Confirm Password" name="cpassword" />
-                </div>
-                <div class="form-group mt-5">
-                  <div class="checkbox-inline">
-                    <label class="checkbox checkbox-outline font-weight-bold">
-                      <input type="checkbox" name="agree" />
-                      <span></span>
-                      I Agree the <a href="#" class="ml-1">terms and conditions</a>.
-                    </label>
-                  </div>
-                </div>
-                <div class="form-group d-flex flex-wrap flex-center">
-                  <button id="kt_login_signup_submit"
-                    class="btn btn-primary btn-pill font-weight-bold px-9 py-4 my-3 mx-2">Submit</button>
-                  <button id="kt_login_signup_cancel"
-                    class="btn btn-outline-primary btn-pill font-weight-bold px-9 py-4 my-3 mx-2">Cancel</button>
-                </div>
-              </form>
-            </div>
-            <!--end:Sign Up Form-->
 
             <!--begin:Forgot Password Form-->
             <div class="login-forgot">
