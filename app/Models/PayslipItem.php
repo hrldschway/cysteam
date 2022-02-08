@@ -13,6 +13,8 @@ class PayslipItem extends Model
         'payslip_id',
         'employee_schedule_id',
         'date_at',
+        'start_at',
+        'end_at',
     ];
 
     public function payslip()

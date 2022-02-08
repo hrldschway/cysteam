@@ -72,6 +72,20 @@
                     </div>
                 </div>
             </div>
+
+            <div class="col-xl-12">
+                <div class="card card-stretch gutter-b">
+                    <div class="card-header align-items-center border-0 mt-4">
+                        <h3 class="align-items-start flex-column">
+                            <span class="font-weight-bolder text-dark">Sales by Item Type</span>
+                        </h3>
+                    </div>
+                    <div class="px-1">
+                        <div id="sales_by_item_type" style="height: 300px; width:auto;"></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="col-xl-12">
                 <div class="card card-custom card-stretch gutter-b">
                     <div class="card-header align-items-center border-0 mt-4">
@@ -281,8 +295,26 @@
                 center: ['50%', '50%'],
                 roseType: 'area',
                 itemStyle: {
-                borderRadius: 8
-      },
+                    borderRadius: 8
+                },
+            }, ])
+            .axis(false)
+            .tooltip()
+    });
+
+    const chart7 = new Chartisan({
+        el: '#sales_by_item_type',
+        url: "@chart('sales_by_item_type')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#957DAD', '#D291BC', '#BCE5E2', '#F7A8B2', '#90DAD9', '#A09CF3', '#ADEAC3', '#FF6961', '#836853', '#EED8A8', '#BDC6AF', '#ABDEE6', '#CBAACB', '#FFFFB5', '#FFCCB6', '#F3B0C3', '#C6DBDA', '#FED7C3', '#F6EAC2', '#ECD5E3', '#FF968A', '#FFAEA5', '#FFC5BF', '#FFD8BE'])
+            .datasets([{
+                type: 'pie',
+                radius: ['1%', '80%'],
+                center: ['50%', '50%'],
+                roseType: 'radius',
+                itemStyle: {
+                    borderRadius: 8
+                },
             }, ])
             .axis(false)
             .tooltip()

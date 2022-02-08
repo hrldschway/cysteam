@@ -133,10 +133,11 @@
 
                                         <td class="text-right">
                                             <div class="dropdown dropdown-inline">
+                                                @if ($inventoryCountDiscrepancy->discrepancy > 0)
                                                 <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                     <i class="ki ki-bold-more-ver"></i>
                                                 </a>
-  
+                         
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
@@ -148,6 +149,7 @@
                                                     </ul>
                                                 </div>
                                             </div>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

@@ -79,7 +79,7 @@ class Employee extends Model
         return $this->belongsTo(Department::class);
     }
 
-    public function payslip()
+    public function payslips()
     {
         return $this->hasMany(Payslip::class);
     }
