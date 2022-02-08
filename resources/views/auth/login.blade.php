@@ -124,10 +124,6 @@
     <!--end::Login-->
   </div>
   <!--end::Main-->
-
-  <script>
-    var HOST_URL = "https://preview.keenthemes.com/metronic/theme/html/tools/preview";
-  </script>
 </body>
 <!--end::Body-->
 
