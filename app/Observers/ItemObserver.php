@@ -2,31 +2,36 @@
 
 namespace App\Observers;
 
+use App\Enums\ItemHistoryType;
 use App\Models\Item;
 use App\Models\ItemPreparation;
 use App\Traits\FirestoreTrait;
+use App\Traits\ItemHistoryTrait;
 use App\Traits\ItemPreparationTrait;
 
 class ItemObserver
 {
-    use FirestoreTrait, ItemPreparationTrait;
+    use ItemHistoryTrait;
+    use FirestoreTrait;
+    use ItemPreparationTrait;
 
     public function updated(Item $item)
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
-
             $this->itemPreparation($item);
         }
+
+        $this->generateItemHistory($item, ItemHistoryType::PRICE());
     }
 
     public function created(Item $item)
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
-
             $this->itemPreparation($item);
         }
+        $this->generateItemHistory($item, ItemHistoryType::PRICE(), null, true);
     }
 
     /**
