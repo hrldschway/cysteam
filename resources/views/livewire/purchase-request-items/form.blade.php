@@ -484,6 +484,10 @@
                                                             @break
                                                             @default
                                                         @endswitch
+                                                    @else
+                                                        <a href="{{ route('inventories.show', $itemInventory->id) }}" target="_blank">
+                                                            Inventory
+                                                        </a>
                                                     @endif
                                                 </span>
                                             </td>
