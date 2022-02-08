@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PayslipRequest;
+use App\Http\Resources\PayslipItemHolidayResource;
 use App\Models\Employee;
 use App\Models\EmployeeBenefit;
+use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use Illuminate\Http\Request;
@@ -126,5 +128,20 @@ class PayslipController extends Controller
 
         return redirect()->route('payslips.show', [$payroll->id, $payslip->id])
             ->withStatus('Employee Benefit  was detached to the Payslip!');
+    }
+
+    public function getHolidays(Request $request)
+    {
+        $holidays = EmployeeShiftHoliday::query();
+
+        $holidays->select('id', 'title as text')
+            ->where('title', 'LIKE', '%' . $request->search . '%');
+
+        $holidays = $holidays->orderBy('title')->simplePaginate(5);
+
+        return response()->json([
+            'results' => PayslipItemHolidayResource::collection($holidays),
+            'hasMorePages' => $holidays->hasMorePages()
+        ]);
     }
 }
