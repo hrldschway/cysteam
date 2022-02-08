@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CartItem;
 use App\Models\CartItemInventory;
+use App\Models\Inventory;
 use App\Models\Item;
 use Carbon\Carbon;
 
@@ -17,6 +18,8 @@ class CartItemInventoryService
         $sellingPrice = $item->price;
         $latestRecord = CartItem::where('item_id', $item->id)->latest()->first();
         $lastSoldDate = $latestRecord ? Carbon::parse($latestRecord->receipt_date)->format('F j, Y') : null;
+        $lastPurchaseRecord = Inventory::whereItemId($item->id)->latest()->first();
+        $lastPurchaseDate = $lastPurchaseRecord ? Carbon::parse($lastPurchaseRecord->purchase_date)->format('F j, Y') : null;
 
         $last7Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeek());
         $last7DaysTotal = $last7Days->sum('quantity');
@@ -46,7 +49,8 @@ class CartItemInventoryService
             'last21DaysTotal' => $last21DaysTotal, 
             'last21DaysDailyAverage' => $last21DaysDailyAverage,
             'last28DaysTotal' => $last28DaysTotal, 
-            'last28DaysDailyAverage' => $last28DaysDailyAverage
+            'last28DaysDailyAverage' => $last28DaysDailyAverage,
+            'lastPurchaseDate' => $lastPurchaseDate
         ]);
         
         return $itemInsights;
