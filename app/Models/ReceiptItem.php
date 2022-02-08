@@ -15,6 +15,7 @@ class ReceiptItem extends Model
     protected $fillable = [
         "receipt_id",
         "item_id",
+        "item_variant_id",
         "booking_item_id",
         "size_quantity",
         "quantity",
