@@ -21,4 +21,9 @@ class EmployeeShiftHoliday extends Model
                     $query->where('title', 'LIKE', '%' . $search . '%');
                 });
     }
+
+    public function payslipItems()
+    {
+        return $this->hasMany(PayslipItem::class);
+    }
 }

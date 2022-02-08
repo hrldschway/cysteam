@@ -12,6 +12,7 @@ class PayslipItem extends Model
     protected $fillable = [
         'payslip_id',
         'employee_schedule_id',
+        'employee_shift_holiday_id ',
         'date_at',
         'start_at',
         'end_at',
@@ -25,5 +26,10 @@ class PayslipItem extends Model
     public function employeeSchedule()
     {
         return $this->belongsTo(EmployeeSchedule::class);
+    }
+
+    public function employeeShiftHoliday()
+    {
+        return $this->belongsTo(EmployeeShiftHoliday::class);
     }
 }
