@@ -324,6 +324,16 @@
                                 </span>
                             </td>
                         </tr>
+                        <tr>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-semibold" style="text-transform: none;">Last purchase date:</span>
+                            </td>
+                            <td class="p-0" style="border: none;">
+                                <span class="font-medium" style="text-transform: none;">
+                                    {{ $itemInsights['lastPurchaseDate'] }}
+                                </span>
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
