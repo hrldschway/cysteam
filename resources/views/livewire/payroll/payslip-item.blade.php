@@ -6,6 +6,18 @@
                     Schedules and DTR
                 </h3>
             </div>
+
+            <div class="card-toolbar">
+                <x-jet-dialog-modal wire:model="isAttachHolidayModal">
+                    <x-slot name="title">
+                        Attach Holiday
+                    </x-slot>
+
+                    <x-slot name="content">
+                        @include('livewire.payroll.attach.holiday')
+                    </x-slot>
+                </x-jet-dialog-modal>
+            </div>
         </div>
 
         <div class="card-body">
@@ -22,6 +34,7 @@
                                     <th colspan="2" class="text-center">DTR</th>
                                     <th></th>
                                     <th></th>
+                                    <th></th>
                                 </tr>
                             </thead>
 
@@ -35,6 +48,7 @@
                                     <th class="text-center">Out</th>
                                     <th>Overtime</th>
                                     <th>Holiday</th>
+                                    <th></th>
                                 </tr>
                             </thead>
 
@@ -92,96 +106,52 @@
                                                 </span>
                                             </div>
                                         </td>
+
+                                        <td>
+                                            <div class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{--  --}}
+                                                </span>
+                                            </div>
+                                        </td>
+    
+                                        <td>
+                                            <div class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    @if ($payslipItem->employeeShiftHoliday)
+                                                        {{ $payslipItem->employeeShiftHoliday->title }}
+                                                    @endif
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-right">
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
+                                                </a>
+
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a wire:click="openAttachHolidayModal({{ $payslipItem->id }})" class="navi-link cursor-pointer">
+                                                                <span class="navi-icon"><i class="las la-link"></i></span>
+                                                                <span class="navi-text">Attach Holiday</span>
+                                                            </a>
+                                                        </li>
+
+                                                        <li class="navi-item">
+                                                            <a wire:click="detachHoliday({{ $payslipItem->id }})" class="navi-link cursor-pointer">
+                                                                <span class="navi-icon"><i class="las la-unlink"></i></span>
+                                                                <span class="navi-text">Detach Holiday</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </td>
                                     </tr>
                                 @endforeach
-
-                                <tr>
-                                    <td>
-                                        <div>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                Feb 2, 2022
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                Opening Shift
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="text-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                8:00am
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="text-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                5:00pm
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="text-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                8:02am
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="text-center">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                5:00pm
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    {{-- <td class="text-right">
-                                        <div class="dropdown dropdown-inline">
-                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <i class="ki ki-bold-more-ver"></i>
-                                            </a>
-
-                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                <ul class="navi navi-hover">
-                                                    <li class="navi-item">
-                                                        <a href="{{ route('payrolls.show', $payroll->id) }}" class="navi-link">
-                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Details</span>
-                                                        </a>
-                                                    </li>
-
-                                                    <li class="navi-item">
-                                                        <a href="{{ route('payrolls.edit', $payroll->id) }}" class="navi-link">
-                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit</span>
-                                                        </a>
-                                                    </li>
-
-                                                    <li class="navi-item">
-                                                        <form action="{{ route('payrolls.destroy', $payroll->id) }}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-payroll navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </form>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </td> --}}
-                                </tr>
                             </tbody>
                         </table>
                         <div class="d-flex justify-content-center">
