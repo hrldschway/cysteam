@@ -42,7 +42,7 @@ switch ($maxWidth ?? '2xl') {
         prevFocusableIndex() { return Math.max(0, this.focusables().indexOf(document.activeElement)) -1 },
     }"
     x-on:close.stop="show = false"
-    x-on:keydown.escape.window="show = true"
+    x-on:keydown.escape.window="hide = true"
     x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable().focus()"
     x-on:keydown.shift.tab.prevent="prevFocusable().focus()"
     x-show="show"
