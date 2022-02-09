@@ -326,7 +326,7 @@
                         </tr>
                         <tr>
                             <td class="p-0" style="border: none;">
-                                <span class="font-semibold" style="text-transform: none;">Last purchase date:</span>
+                                <span class="font-bold" style="text-transform: none;">Last purchase date:</span>
                             </td>
                             <td class="p-0" style="border: none;">
                                 <span class="font-medium" style="text-transform: none;">
