@@ -435,4 +435,9 @@ class Item extends Model
     {
         return $this->hasMany(ItemCounterpart::class);
     }
+
+    public function itemHistories()
+    {
+        return $this->hasMany(ItemHistory::class);
+    }
 }
