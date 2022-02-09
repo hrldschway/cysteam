@@ -5,11 +5,15 @@ namespace App\Http\Livewire\SupplierItems;
 use App\Models\Item;
 use App\Models\Supplier;
 use App\Models\SupplierItem as SupplierItemModel;
+use App\Traits\DiscountTrait;
+use App\Traits\HistoryTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use HistoryTrait;
+
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -107,13 +111,15 @@ class Index extends Component
     {
         $validated = $this->validate();
  
-        SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
+        $supplierItem = SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
             'supplier_id' => $validated['supplier_id'],
             'item_id' => $validated['item_id'],
             'price' => $validated['price'],
             'remarks' => $validated['remarks'],
             'discount' => 0,
         ]);
+
+        $this->generateSupplierItemHistory($supplierItem);
 
         session()->flash('message', $this->supplierItemId ? 'Supplier Item was updated.' : 'Supplier Item was created.');
 
