@@ -178,24 +178,4 @@ class DashboardController extends Controller
     {
         return view('dashboard.view.cart_items');
     }
-
-    public function cartItemCost(CartItem $cartItem)
-    {
-        return view('cart_item.update_item_cost', compact('cartItem'));
-    }
-
-    public function cartItemCostStore(Request $request, CartItem $cartItem)
-    {
-        $this->updateItemCost($request, $cartItem);
-
-        $statusMessage = 'The cost of '
-            . $cartItem->item->name . ($cartItem->item->brand
-                ? ' (' . object_get($cartItem->item->brand, 'name', null) . ')'
-                : null)
-            . ' of cart ' . $cartItem->cart->reference_number . ' was updated!';
-
-        session()->flash('status', $statusMessage);
-
-        return redirect()->route('dashboard.cartItems');
-    }
 }
