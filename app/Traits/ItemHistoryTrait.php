@@ -2,42 +2,55 @@
 
 namespace App\Traits;
 
-use Akaunting\Money\Money;
 use App\Enums\ItemHistoryType;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\ItemHistory;
+use Illuminate\Support\Arr;
 
 trait ItemHistoryTrait
 {
-    private function getDescription(Item $item, ItemHistoryType $itemHistoryType, $inventoryId = null, $isNew = false)
+    private function getItemPriceDescription(Item $item, $isNew = false)
     {
-        $inventory = Inventory::find($inventoryId);
-        switch ($itemHistoryType->value) {
-            case ItemHistoryType::COST:
-                if ($inventory) {
-                    dump('original inventory: ', $inventory->getOriginal());
-                    dump('updated inventory: ', $inventory->getDirty());
-                }
-                break;
-            case ItemHistoryType::PRICE:
-                $description = 'The selling price is set to ' . money(object_get($item, 'price_with_tax', 0), 'PHP') . '.';
-                if ($isNew) {
-                    $description = 'Created a new item with price ' . money(object_get($item, 'price_with_tax', 0), 'PHP') . '.';
-                }
-                break;
+        if ($isNew) {
+            $description = 'Created a new item with price ' . money(object_get($item, 'price_with_tax', 0), 'PHP') . '.';
+        } else {
+            $description = 'The selling price is set from ' . applyTax(Arr::get($item->getOriginal(), 'price', 0))
+                . ' to ' . money(object_get($item, 'price_with_tax', 0), 'PHP') . '.';
         }
         return $description;
     }
 
-    public function generateItemHistory(Item $item, ItemHistoryType $itemHistoryType, $inventoryId = null, $isNew = false)
+    private function getItemPurchasePriceDescription(Inventory $inventory, $isNew = false)
     {
-        $inventory = Inventory::find($inventoryId);
+        if ($isNew) {
+            $description = 'Added the inventory #' . $inventory->id . ' with purchase price of '
+                . money(object_get($inventory, 'purchase_price', 0), 'PHP') . '.';
+        } else {
+            $description = 'The purchase price of inventory #' . $inventory->id . ' is set from '
+                . money(Arr::get($inventory->getOriginal(), 'purchase_price', 0), 'PHP') . ' to '
+                . money(object_get($inventory, 'purchase_price', 0), 'PHP') . '.';
+        }
+        return $description;
+    }
+
+    public function generateItemPriceHistory(Item $item, $isNew = false)
+    {
         $itemHistory = new ItemHistory();
         $itemHistory->item_id = $item->id;
-        $itemHistory->inventory_id = object_get($inventory, 'id', null);
-        $itemHistory->type = $itemHistoryType;
-        $itemHistory->description = $this->getDescription($item, $itemHistoryType, $inventoryId, $isNew);
+        $itemHistory->inventory_id = null;
+        $itemHistory->type = ItemHistoryType::PRICE;
+        $itemHistory->description = $this->getItemPriceDescription($item, $isNew);
+        $itemHistory->save();
+    }
+
+    public function generateItemPurchasePriceHistory(Inventory $inventory, $isNew = false)
+    {
+        $itemHistory = new ItemHistory();
+        $itemHistory->item_id = $inventory->item_id;
+        $itemHistory->inventory_id = $inventory->id;
+        $itemHistory->type = ItemHistoryType::COST;
+        $itemHistory->description = $this->getItemPurchasePriceDescription($inventory, $isNew);
         $itemHistory->save();
     }
 }
