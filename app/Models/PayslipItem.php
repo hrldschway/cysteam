@@ -16,6 +16,7 @@ class PayslipItem extends Model
         'date_at',
         'start_at',
         'end_at',
+        'dtr_state'
     ];
 
     public function payslip()
