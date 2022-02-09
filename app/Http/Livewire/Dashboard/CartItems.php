@@ -4,11 +4,15 @@ namespace App\Http\Livewire\Dashboard;
 
 use App\Models\CartItem;
 use App\Models\Item;
+use App\Traits\CartItemUpdateCostTrait;
+use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class CartItems extends Component
 {
+    use CartItemUpdateCostTrait;
+
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -69,13 +73,12 @@ class CartItems extends Component
         $this->resetForm();
     }
 
-    public function store()
-    {
+    public function store(CartItem $cartItem)
+    {   
         $validated = $this->validate();
 
         $cartItem = CartItem::find($this->cartItemId);
-        $cartItem->cost = $validated['cost'];
-        $cartItem->save();
+        $this->updateItemCost($validated['cost'], $cartItem);
 
         session()->flash('message', 'Cart item cost was updated!');
 
