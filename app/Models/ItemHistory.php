@@ -12,8 +12,9 @@ class ItemHistory extends Model
     protected $fillable = [
         'inventory_id',
         'item_id',
+        'user_id',
+        'amount',
         'type',
-        'description'
     ];
 
     public function item()
