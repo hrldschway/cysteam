@@ -48,9 +48,9 @@ class ItemVariant extends Model
                 
                 if ($ingredient && $ingredient->inventories->isNotEmpty()) {
                     $inventories = $this->getItemInventories($ingredient);
-                    $inventory = $inventories->first();
+                    $inventory = collect($inventories)->first();
 
-                    $itemIngredientCost += ($itemIngredient->quantity * $inventory->purchase_price);
+                    $itemIngredientCost += ($itemIngredient->quantity * object_get($inventory, 'purchase_price', 0));
                 }
             }
         }
