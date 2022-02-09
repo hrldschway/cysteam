@@ -1,4 +1,6 @@
-<?php declare(strict_types = 1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Observers;
 
@@ -15,6 +17,15 @@ class ItemObserver
     use FirestoreTrait;
     use ItemPreparationTrait;
 
+    public function created(Item $item)
+    {
+        if (env('APP_ENABLED') == 1) {
+            $this->updateItemInFirestore($item);
+            $this->itemPreparation($item);
+        }
+        $this->generateItemPriceHistory($item, true);
+    }
+
     public function updated(Item $item)
     {
         if (env('APP_ENABLED') == 1) {
@@ -22,16 +33,7 @@ class ItemObserver
             $this->itemPreparation($item);
         }
 
-        $this->generateItemHistory($item, ItemHistoryType::PRICE());
-    }
-
-    public function created(Item $item)
-    {
-        if (env('APP_ENABLED') == 1) {
-            $this->updateItemInFirestore($item);
-            $this->itemPreparation($item);
-        }
-        $this->generateItemHistory($item, ItemHistoryType::PRICE(), null, true);
+        $this->generateItemPriceHistory($item);
     }
 
     /**
