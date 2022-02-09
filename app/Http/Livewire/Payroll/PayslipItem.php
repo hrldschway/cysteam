@@ -116,7 +116,7 @@ class PayslipItem extends Component
     public function render()
     {
         $payslip = Payslip::find($this->payslipId);
-        $payslipItems = $payslip->payslipItems()->paginate(30);
+        $payslipItems = $payslip->payslipItems()->orderBy('date_at')->paginate(30);
         
         $this->dtrStates = PayslipItemDtrState::getValues();
         
