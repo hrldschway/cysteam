@@ -39,7 +39,7 @@ class FloatingInventoryController extends Controller
 
             $message = $floatingInventory->item->name_with_brand . ' for ' . $cartItem->item->name_with_brand . ' add ons';
         } else {
-            $this->updateItemCost($request, $cartItem);
+            $this->updateItemCost($request->cost, $cartItem);
             $message = $cartItem->item->name_with_brand;
         }
 
