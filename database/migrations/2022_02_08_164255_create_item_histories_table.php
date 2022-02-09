@@ -17,12 +17,14 @@ class CreateItemHistoriesTable extends Migration
             $table->id();
             $table->foreignId('inventory_id')->nullable();
             $table->foreignId('item_id');
+            $table->foreignId('user_id');
             $table->string('type');
-            $table->text('description');
+            $table->decimal('amount', 16, 2);
             $table->timestamps();
 
             $table->foreign('inventory_id')->references('id')->on('inventories');
             $table->foreign('item_id')->references('id')->on('items');
+            $table->foreign('user_id')->references('id')->on('users');
         });
     }
 
