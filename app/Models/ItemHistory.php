@@ -15,4 +15,9 @@ class ItemHistory extends Model
         'type',
         'description'
     ];
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
 }
