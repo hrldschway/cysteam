@@ -254,7 +254,17 @@
         </div>
 
         <div class="col-12">
-            @livewire('histories.item-history', ['itemId' => $item->id])
+            <div class="row">
+                <div class="col-md-4">
+                    @livewire('histories.item-price', ['itemId' => $item->id])
+                </div>
+                <div class="col-md-4">
+                    @livewire('histories.item-purchase-price', ['itemId' => $item->id])
+                </div>
+                <div class="col-md-4">
+                    @livewire('histories.item-supplier-price', ['itemId' => $item->id])
+                </div>
+            </div>
         </div>
 
         <div class="col-12">
