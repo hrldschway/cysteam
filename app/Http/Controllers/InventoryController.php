@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 
 class InventoryController extends Controller
@@ -36,7 +37,7 @@ class InventoryController extends Controller
     {
         $inventories = Inventory::all();
 
-        return $inventories->isEmpty() ? view('inventory.empty') : view('inventory.index');    
+        return $inventories->isEmpty() ? view('inventory.empty') : view('inventory.index');
     }
 
     public function item(Request $request, Item $item)
@@ -56,8 +57,8 @@ class InventoryController extends Controller
      */
     public function create(Request $request)
     {
-        $items = Item::all();
-        
+        $items = Item::orderBy('name')->get();
+
         $inventoryStates = InventoryState::getValues();
 
         $tradeTypes = TradeType::getValues();
@@ -82,7 +83,7 @@ class InventoryController extends Controller
         $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
 
         $inventory->user()->associate($request->user())->save();
-        
+
         $this->generateGeneralInventory($inventory);
 
         return request()->from
@@ -104,26 +105,27 @@ class InventoryController extends Controller
 
 
         try {
-                DB::beginTransaction();
-                $previousPrice = $inventory->purchase_price;
-                $inventory->purchase_price = $request->purchase_price;
-                $inventory->save();
-        
-                $history = new History();
-                $history->user_id = auth()->user()->id;
-                $history->source_type = Inventory::class;
-                $history->source_id = $inventory->id;
-                $history->description = object_get($inventory->item, 'name_with_brand', null) 
-                    . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
-                    . money($inventory->purchase_price ?? 0, 'PHP') . ' from ' . money($previousPrice ?? 0, 'PHP') . '.';
-                $history->save();
-                DB::commit();
-                return redirect()->route('inventories.show', $inventory->id)
-                    ->withStatus('The inventory was updated.');
-            } catch(\Throwable $th) {
-                DB::rollBack();
-                throw $th;
-            }
+            DB::beginTransaction();
+            $previousPrice = Arr::get($inventory->getOriginal(), 'purchase_price', 0);
+            $inventory->purchase_price = $request->purchase_price;
+            $inventory->save();
+
+            $history = new History();
+            $history->user_id = auth()->user()->id;
+            $history->source_type = Inventory::class;
+            $history->source_id = $inventory->id;
+            $history->description = object_get($inventory->item, 'name_with_brand', null)
+                . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
+                . money(object_get($inventory, 'purchase_price', 0), 'PHP') . ' from '
+                . money($previousPrice, 'PHP') . '.';
+            $history->save();
+            DB::commit();
+            return redirect()->route('inventories.show', $inventory->id)
+                ->withStatus('The inventory was updated.');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
     }
 
     /**
@@ -136,9 +138,9 @@ class InventoryController extends Controller
     public function show(Request $request, Inventory $inventory)
     {
         $waybills = $inventory->waybills;
-        
+
         $shelves = $inventory->shelves($request->get('searchShelve'))->paginate(15);
-        
+
         $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
 
         $histories = $inventory->histories()->orderByDesc('id')->paginate(15, ['*'], 'history_page');
@@ -253,25 +255,25 @@ class InventoryController extends Controller
         $total_retail_value = 0;
         $potential_profit = 0;
         $margin = 0;
-        
+
         if ($allItems->isNotEmpty()) {
             foreach ($allItems as $item) {
                 $cost = 0;
                 $value = $item->inventories->sum('quantity') * ($item->price);
-    
+
                 foreach ($item->inventories as $inventory) {
                     $cost += $inventory->quantity * ($inventory->purchase_price / getBaseValueWithTax());
                 }
-    
+
                 $total_inventory_value += $cost;
                 $total_retail_value += $value;
                 $potential_profit += $value - $cost;
             }
-    
+
             $margin =  (AttributeAccessor::divnum(($total_retail_value - $total_inventory_value), $total_retail_value)) * 100;
         }
 
-        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin')); 
+        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
     }
 
     /**
@@ -306,33 +308,36 @@ class InventoryController extends Controller
     {
         $inventory->warehouse_id = null;
         $inventory->save();
-        
+
         return redirect()->route('inventories.show', $inventory->id)->withStatus('Warehouse was detached!');
     }
 
-    public function export(Request $request) 
+    public function export(Request $request)
     {
         // dd($request->all());
         return new InventoriesExport($request);
     }
 
-    public function importForm() {
+    public function importForm()
+    {
         return view('inventory.import');
     }
 
-    public function import(Request $request) {
+    public function import(Request $request)
+    {
         Validator::make(
             $request->all(),
             ['file' => ['bail', 'required', 'mimes:xlsx']],
             ['file.mimes' => 'Please upload an excel file.']
-            )->validate();
-            
+        )->validate();
+
         (new InventoriesImport)->import($request->file('file'));
-            
+
         return redirect()->route('inventories.index')->withStatus('Inventories was imported.');
     }
 
-    public function expiryWatcher() {
+    public function expiryWatcher()
+    {
         return view('inventory.expiry_watcher');
     }
 }
