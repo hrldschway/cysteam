@@ -18,7 +18,7 @@ class CartItemInventoryService
         $sellingPrice = $item->price;
         $latestRecord = CartItem::where('item_id', $item->id)->latest()->first();
         $lastSoldDate = $latestRecord ? Carbon::parse($latestRecord->receipt_date)->format('F j, Y') : null;
-        $lastPurchaseRecord = Inventory::whereItemId($item->id)->latest()->first();
+        $lastPurchaseRecord = Inventory::whereItemId($item->id)->latest('purchase_date')->first();
         $lastPurchaseDate = $lastPurchaseRecord ? Carbon::parse($lastPurchaseRecord->purchase_date)->format('F j, Y') : null;
 
         $last7Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeek());
