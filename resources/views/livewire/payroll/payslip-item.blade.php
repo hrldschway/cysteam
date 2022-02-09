@@ -48,6 +48,7 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
+                                    <th></th>
                                 </tr>
                             </thead>
 
@@ -59,6 +60,7 @@
                                     <th class="text-center">Out</th>
                                     <th class="text-center">In</th>
                                     <th class="text-center">Out</th>
+                                    <th class="text-center">Hours</th>
                                     <th class="text-center">Overtime</th>
                                     <th class="text-center">Holiday</th>
                                     <th class="text-center">State</th>
@@ -116,6 +118,16 @@
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @if ($payslipItem->end_at)
                                                         {{ Carbon\Carbon::createFromFormat('H:i:s', $payslipItem->end_at)->format('h:i A') }}
+                                                    @endif
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    @if ($payslipItem->hours)
+                                                        {{ round($payslipItem->hours, 2) }}
                                                     @endif
                                                 </span>
                                             </div>
