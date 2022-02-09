@@ -3,12 +3,16 @@
 namespace App\Http\Livewire\Dashboard;
 
 use App\Models\CartItem;
+use App\Models\Item;
+use App\Traits\CartItemUpdateCostTrait;
+use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\DB;
 
 class CartItems extends Component
 {
+    use CartItemUpdateCostTrait;
+
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -20,6 +24,75 @@ class CartItems extends Component
     public $endDate;
 
     public $selectedFilter = 'All';
+
+    public $cartItemId;
+
+    public $isModal = false;
+
+    public $selectedItem;
+
+    public $items;
+
+    public $cost, $item_id;
+
+    protected function rules()
+    {       
+        return [
+            'cost' => ['numeric', 'required'],
+        ];
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'cost'
+        ]);
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    public function openEditModal($cartItemId)
+    {
+        $cartItem = CartItem::find($cartItemId);
+        $this->cartItemId = $cartItemId;
+
+        $this->cost = $cartItem->cost;
+
+        $item = Item::find($cartItem->item->id);
+        $this->selectedItem = $item->name_with_brand;
+
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;
+        $this->resetForm();
+    }
+
+    public function store(CartItem $cartItem)
+    {   
+        $validated = $this->validate();
+
+        $cartItem = CartItem::find($this->cartItemId);
+        $this->updateItemCost($validated['cost'], $cartItem);
+
+        session()->flash('message', 'Cart item cost was updated!');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
 
     public function updateSearch()
     {
