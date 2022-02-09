@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Payroll;
 
+use App\Enums\PayslipItemDtrState;
 use App\Models\Payslip;
 use App\Models\PayslipItem as ModelsPayslipItem;
 use Livewire\Component;
@@ -14,10 +15,47 @@ class PayslipItem extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $payslipId;
+    public $payslipItemId;
+
+    public $isSetStateModal = false;
+    public $selectedState;
+    public $dtrStates;
 
     public $isAttachHolidayModal = false;
-    public $payslipItemId;
     public $selectedHoliday;
+
+    public function openSetStateModal(ModelsPayslipItem $payslipItem)
+    {
+        $this->reset(['payslipItemId', 'isSetStateModal', 'selectedState']);
+        $this->payslipItemId = $payslipItem->id;
+        $this->isSetStateModal = true;
+    }
+
+    public function closeStateModal()
+    {
+        if ($this->selectedState) {
+            $this->dispatchBrowserEvent('reset-selected-state');
+        }
+
+        $this->reset(['payslipItemId', 'selectedState']);
+        $this->isSetStateModal = false;
+    }
+
+    public function attachState()
+    {
+        $validatedData = $this->validate(
+            ['selectedState' => 'required|enum_value:' . PayslipItemDtrState::class],
+            [
+                'selectedState.required' => 'The :attribute cannot be empty.',
+                'selectedState.enum_value' => 'The :attribute is not valid.'
+            ],
+            ['selectedState' => 'DTR State']
+        );
+
+        $this->updatedPayslipItem('dtr_state', $validatedData['selectedState']);
+
+        $this->closeStateModal();
+    }
 
     public function openAttachHolidayModal(ModelsPayslipItem $payslipItem)
     {
@@ -46,10 +84,8 @@ class PayslipItem extends Component
             ],
             ['selectedHoliday' => 'Holiday']
         );
-
-        $payslipItem = ModelsPayslipItem::find($this->payslipItemId);
-        $payslipItem->employee_shift_holiday_id = $validatedData['selectedHoliday'];
-        $payslipItem->save();
+        
+        $this->updatedPayslipItem('employee_shift_holiday_id', $validatedData['selectedHoliday']);
 
         $this->closeAttachHolidayModal();
     }
@@ -58,6 +94,12 @@ class PayslipItem extends Component
     {
         $payslipItem->employee_shift_holiday_id = null;
         $payslipItem->save();
+    }
+    
+    public function updatedPayslipItem($field, $value)
+    {
+        $payslipItem = ModelsPayslipItem::find($this->payslipItemId);
+        $payslipItem->setAttribute($field, $value)->save();
     }
 
     public function hydrate()
@@ -75,6 +117,8 @@ class PayslipItem extends Component
     {
         $payslip = Payslip::find($this->payslipId);
         $payslipItems = $payslip->payslipItems()->paginate(30);
+        
+        $this->dtrStates = PayslipItemDtrState::getValues();
         
         return view('livewire.payroll.payslip-item', compact('payslip', 'payslipItems'));
     }
