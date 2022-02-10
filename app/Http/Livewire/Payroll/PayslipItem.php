@@ -24,6 +24,74 @@ class PayslipItem extends Component
     public $isAttachHolidayModal = false;
     public $selectedHoliday;
 
+    public $payslipItemIds = [];
+    public $hours = [];
+    public $overtime = [];
+
+    protected function rules()
+    {
+        $validations = [];
+
+        foreach ($this->payslipItemIds as $payslipItemId) {
+            $validations = array_merge([
+                'hours.' . $payslipItemId => ['required', 'numeric', 'gte:0', function($attribute, $value, $fail) use ($payslipItemId) {
+                    $payslipItem = ModelsPayslipItem::find($payslipItemId);
+                    $check = array_key_exists($payslipItemId, $this->overtime);
+
+                    if ($value > 8 && !$check) {
+                        $fail('Overtime is not applicable.');
+                    }
+                }],
+            ], $validations);
+        }
+
+        return $validations;
+    }
+
+    protected function validationAttributes()
+    {
+        $attributes = [];
+
+        foreach ($this->payslipItemIds as $payslipItemId) {
+            $attributes = array_merge([
+                'hours.' . $payslipItemId => 'hours'
+            ], $attributes);
+        }
+
+        return $attributes;
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    public function updatedOvertime()
+    {
+        foreach ($this->overtime as $key => $value) {
+            $payslipItem = ModelsPayslipItem::find($key);
+            
+            if ($value) {
+                $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
+            } else {
+                $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
+                unset($key);
+            }
+        }
+    }
+
+    public function updatedHours()
+    {
+        foreach ($this->hours as $key => $value) {
+            $payslipItem = ModelsPayslipItem::find($key);
+
+            if ($value != $payslipItem->hours) {
+                $payslipItem->hours = $value;
+                $payslipItem->save();
+            }
+        }
+    }
+
     public function openSetStateModal(ModelsPayslipItem $payslipItem)
     {
         $this->reset(['payslipItemId', 'isSetStateModal', 'selectedState']);
@@ -55,6 +123,12 @@ class PayslipItem extends Component
         $this->updatedPayslipItem('dtr_state', $validatedData['selectedState']);
 
         $this->closeStateModal();
+    }
+
+    public function detachState(ModelsPayslipItem $payslipItem)
+    {
+        $payslipItem->dtr_state = null;
+        $payslipItem->save();
     }
 
     public function openAttachHolidayModal(ModelsPayslipItem $payslipItem)
@@ -102,6 +176,21 @@ class PayslipItem extends Component
         $payslipItem->setAttribute($field, $value)->save();
     }
 
+    public function approvePaylistItems(Payslip $payslip)
+    {
+        foreach ($payslip->payslipItems as $payslipItem) {
+            // $payslipItem->is_approved = true;
+
+            if ($payslipItem->hours != $this->hours[$payslipItem->id]) {
+                $payslipItem->hours = $this->hours[$payslipItem->id];
+            }
+
+            // $payslipItem->save();
+        }
+
+        dd($payslip->payslipItems);
+    }
+
     public function hydrate()
     {
         $this->resetErrorBag();
@@ -111,12 +200,21 @@ class PayslipItem extends Component
     public function mount($payslipId)
     {
         $this->payslipId = $payslipId;
+        $payslip = Payslip::find ($this->payslipId);
+
+        foreach ($payslip->payslipItems as $payslipItem) {
+            array_push($this->payslipItemIds, $payslipItem->id);
+            
+            $hours = $payslipItem->hours;
+
+            $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
+        }
     }
 
     public function render()
     {
         $payslip = Payslip::find($this->payslipId);
-        $payslipItems = $payslip->payslipItems()->orderBy('date_at')->paginate(30);
+        $payslipItems = $payslip->payslipItems()->orderBy('date_at')->get();
         
         $this->dtrStates = PayslipItemDtrState::getValues();
         
