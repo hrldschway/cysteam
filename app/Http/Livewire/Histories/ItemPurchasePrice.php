@@ -23,7 +23,7 @@ class ItemPurchasePrice extends Component
     protected function getItemPurchasePriceHistories(Item $item)
     {
         return $item->itemHistories()->where('type', ItemHistoryType::COST)
-            ->orderByDesc('created_at')->paginate(10, ['*'], 'itemPurchasePricePage');
+            ->orderByDesc('created_at')->paginate(5);
     }
 
     public function mount($itemId)
