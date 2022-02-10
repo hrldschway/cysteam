@@ -129,18 +129,18 @@ class Item extends Model
 
     public function inventories()
     {
-        // if (!empty($searchQuery)) {
-        //     return $this->hasMany(Inventory::class)
-        //                 ->where('quantity', '>', 0)
-        //                 ->where(function ($query) use ($searchQuery) {
-        //                     $query->wherePurchasePrice($searchQuery)
-        //                         ->orWhere('quantity', $searchQuery)
-        //                         ->orWhere('warehouse', $searchQuery);
-        //                 });
-        // }
+        if (!empty($searchQuery)) {
+            return $this->hasMany(Inventory::class)
+                ->where('quantity', '>', 0)
+                ->where(function ($query) use ($searchQuery) {
+                    $query->wherePurchasePrice($searchQuery)
+                        ->orWhere('quantity', $searchQuery)
+                        ->orWhere('warehouse', $searchQuery);
+                });
+        }
 
-        return $this->hasMany(Inventory::class);
-        // ->where('quantity', '>', 0);
+        return $this->hasMany(Inventory::class)
+            ->where('quantity', '>', 0);
     }
 
     public function inventoryHistories()
