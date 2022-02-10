@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\SupplierItems;
 
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\Item;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
@@ -9,7 +10,6 @@ use App\Models\SupplierItem;
 use App\Traits\DiscountTrait;
 use App\Traits\HistoryTrait;
 use Livewire\Component;
-use AttributeAccessor;
 
 class Form extends Component
 {
@@ -50,7 +50,7 @@ class Form extends Component
     public function submit()
     {
         $this->validate();
-        
+
         $supplierItem = SupplierItem::find($this->supplierItemId);
         !$supplierItem && $supplierItem = new SupplierItem();
         $supplierItem->supplier_id      = $this->supplierId;
@@ -62,7 +62,7 @@ class Form extends Component
 
         $this->generateSupplierItemHistory($supplierItem);
 
-        session()->flash('status', 'The supplier item was ' 
+        session()->flash('status', 'The supplier item was '
             . ($this->supplierItemId ? 'updated' : 'create'));
 
         if ($this->from) {
@@ -87,7 +87,7 @@ class Form extends Component
 
         $supplierItem = SupplierItem::find($this->supplierItemId);
 
-        if($supplierItem) {
+        if ($supplierItem) {
             $this->selectedItem = $supplierItem->item_id;
             $this->price = AttributeAccessor::format_quantity($supplierItem->price);
             $this->remarks = $supplierItem->remarks;
