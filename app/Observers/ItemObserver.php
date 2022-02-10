@@ -6,22 +6,12 @@ namespace App\Observers;
 
 use App\Models\Item;
 use App\Traits\FirestoreTrait;
-use App\Traits\ItemHistoryTrait;
 use App\Traits\ItemPreparationTrait;
-use Illuminate\Support\Arr;
 
 class ItemObserver
 {
-    use ItemHistoryTrait;
     use FirestoreTrait;
     use ItemPreparationTrait;
-
-    private function generateItemHistory(Item $item)
-    {
-        $previousPrice = applyTax(Arr::get($item->getOriginal(), 'price', 0));
-        $updatedPrice = applyTax(Arr::get($item->getDirty(), 'price', 0));
-        $this->generateItemPriceHistory($item, $previousPrice, $updatedPrice);
-    }
 
     public function created(Item $item)
     {
@@ -29,7 +19,6 @@ class ItemObserver
             $this->updateItemInFirestore($item);
             $this->itemPreparation($item);
         }
-        $this->generateItemHistory($item);
     }
 
     public function updated(Item $item)
@@ -38,7 +27,6 @@ class ItemObserver
             $this->updateItemInFirestore($item);
             $this->itemPreparation($item);
         }
-        $this->generateItemHistory($item);
     }
 
     /**
