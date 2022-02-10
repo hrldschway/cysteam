@@ -23,7 +23,7 @@ class ItemSupplierPrice extends Component
     protected function getItemSupplierPriceHistories(Item $item)
     {
         return $item->itemHistories()->where('type', ItemHistoryType::SUPPLIER)
-            ->orderByDesc('created_at')->paginate(10, ['*'], 'itemSupplierPricePage');
+            ->orderByDesc('created_at')->paginate(5);
     }
 
     public function render()
