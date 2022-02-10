@@ -12,12 +12,10 @@ use Illuminate\Support\Facades\Validator;
 
 trait CartItemUpdateCostTrait
 {
-    public function updateItemCost(Request $request, CartItem $cartItem)
+    public function updateItemCost($cost = 0, CartItem $cartItem)
     {
-        $this->validateCost($request);
-
-        $cartItem->cost = $request->cost;
-        $cartItem->cost_of_sales = $cartItem->quantity * $request->cost;
+        $cartItem->cost = $cost;
+        $cartItem->cost_of_sales = $cartItem->quantity * $cost;
         $cartItem->save();
 
         $cart = $cartItem->cart;
