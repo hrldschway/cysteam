@@ -12,6 +12,7 @@ use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
 use Livewire\Component;
 use AttributeAccessor;
+use Illuminate\Support\Carbon;
 
 class Form extends Component
 {
@@ -286,16 +287,21 @@ class Form extends Component
         $item = Item::find($this->selectedItem);
         $itemInsights = [];
         $itemInventories = [];
+        $expiryWatchers = [];
 
         if ($item) {
             $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
             $itemInventories = Inventory::whereItemId($item->id)
                 ->orderByDesc('purchase_date')->take(5)->get();
+            $expiryWatchers = Inventory::whereItemId($item->id)
+                ->where('expiration_at', '>=', Carbon::today())
+                ->orderByDesc('expiration_at')->take(5)->get();
         }
 
         return collect([
             'itemInsights' => $itemInsights,
-            'itemInventories' => $itemInventories
+            'itemInventories' => $itemInventories,
+            'expiryWatchers' => $expiryWatchers
         ]);
     }
 
@@ -348,6 +354,7 @@ class Form extends Component
         $itemDetails = $this->getItemDetails();
         $itemInsights = $itemDetails['itemInsights'];
         $itemInventories = $itemDetails['itemInventories'];
+        $expiryWatchers = $itemDetails['expiryWatchers'];
         $supplierItems = $this->getSupplierItems();
 
         return view('livewire.purchase-request-items.form', compact(
@@ -355,7 +362,8 @@ class Form extends Component
             'purchaseRequestItem',
             'items',
             'itemInsights',
-            'itemInventories'
+            'itemInventories',
+            'expiryWatchers'
         ));
     }
 }
