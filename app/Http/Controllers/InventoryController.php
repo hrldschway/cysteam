@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InventoryState;
+use App\Enums\ItemHistoryType;
 use App\Enums\TradeType;
+use App\Events\Items\ItemHistoryWasGenerated;
 use App\Exports\InventoriesExport;
 use App\Http\Requests\InventoryRequest;
 use App\Imports\InventoriesImport;
@@ -19,7 +21,6 @@ use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -79,12 +80,11 @@ class InventoryController extends Controller
     public function store(InventoryRequest $request)
     {
         $inventory = new Inventory($request->validated());
-
         $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
-
         $inventory->user()->associate($request->user())->save();
 
         $this->generateGeneralInventory($inventory);
+        event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
 
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
@@ -100,15 +100,16 @@ class InventoryController extends Controller
 
     public function update(InventoryRequest $request, Inventory $inventory)
     {
+        $previousPurchasePrice = $inventory->purchase_price;
         $inventory->fill($request->validated());
         $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
-
 
         try {
             DB::beginTransaction();
             $previousPrice = Arr::get($inventory->getOriginal(), 'purchase_price', 0);
             $inventory->purchase_price = $request->purchase_price;
             $inventory->save();
+            event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, $previousPurchasePrice, $inventory->purchase_price, auth()->user()->id));
 
             $history = new History();
             $history->user_id = auth()->user()->id;
@@ -119,6 +120,7 @@ class InventoryController extends Controller
                 . money(object_get($inventory, 'purchase_price', 0), 'PHP') . ' from '
                 . money($previousPrice, 'PHP') . '.';
             $history->save();
+
             DB::commit();
             return redirect()->route('inventories.show', $inventory->id)
                 ->withStatus('The inventory was updated.');
