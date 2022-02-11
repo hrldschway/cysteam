@@ -254,7 +254,8 @@
             </div>
 
             <div class="col-12">
-                @include('item.related.inventories')
+                {{-- @include('item.related.inventories') --}}
+                @livewire('items.inventories', ['itemId' => $item->id], key(now()))
             </div>
 
             <div class="col-12">
