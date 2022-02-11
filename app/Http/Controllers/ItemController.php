@@ -134,10 +134,6 @@ class ItemController extends Controller
      */
     public function show(Request $request, Item $item)
     {
-        // $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
-
-        // $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
-
         $labels = $item->labels($request->get('searchLabel'))->paginate(15, ['*'], 'labels_page');
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
