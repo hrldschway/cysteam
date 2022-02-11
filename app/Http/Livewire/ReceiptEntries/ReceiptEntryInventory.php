@@ -3,7 +3,9 @@
 namespace App\Http\Livewire\ReceiptEntries;
 
 use App\Enums\GeneralInventoryType;
+use App\Enums\ItemHistoryType;
 use App\Enums\PurchaseOrderItemState;
+use App\Events\Items\ItemHistoryWasGenerated;
 use App\Helpers\AttributeAccessorHelper;
 use App\Models\Inventory;
 use App\Models\Lot;
@@ -52,7 +54,7 @@ class ReceiptEntryInventory extends ModalComponent
     {
         $receiptEntry = $this->getReceiptEntry();
         $unitPrice = AttributeAccessorHelper::divnum($receiptEntry->total_cost, $receiptEntry->receiptEntryInventories->sum('quantity'));
-        foreach($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
+        foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
             $receiptEntryInventory->purchase_price = $unitPrice;
             $receiptEntryInventory->save();
         }
@@ -72,7 +74,7 @@ class ReceiptEntryInventory extends ModalComponent
     {
         $purchase_date = $this->purchase_date
             ? Carbon::createFromFormat('y/m/d', $this->purchase_date)->format('Y-m-d') : null;
-        $expiration_at = $this->expiration_at 
+        $expiration_at = $this->expiration_at
             ? Carbon::createFromFormat('y/m/d', $this->expiration_at)->format('Y-m-d') : null;
 
         $receiptEntry = $this->getReceiptEntry();
@@ -98,15 +100,15 @@ class ReceiptEntryInventory extends ModalComponent
         DB::transaction(function () {
             $receiptEntryInventory = $this->getReceiptEntryInventory();
             $freeQuantity = $receiptEntryInventory->free_quantity;
-            
-            if($receiptEntryInventory->quantity) {
+
+            if ($receiptEntryInventory->quantity) {
                 $receiptEntryInventory = $this->getReceiptEntryInventory();
                 unset($receiptEntryInventory->free_quantity);
                 $receiptEntryInventory->save();
                 $receiptEntryInventory->user()->associate(auth()->user()->id)->save();
             }
 
-            if($freeQuantity) {
+            if ($freeQuantity) {
                 $receiptEntryInventory = $this->getReceiptEntryInventory();
                 $purchasePrice = ($receiptEntryInventory->quantity * $receiptEntryInventory->purchase_price)
                     / ($receiptEntryInventory->quantity + $freeQuantity);
@@ -123,8 +125,8 @@ class ReceiptEntryInventory extends ModalComponent
             }
 
             $this->reset([
-                'quantity', 'free_quantity','warehouse_id',
-                'purchase_date', 'lot_number','expiration_at',
+                'quantity', 'free_quantity', 'warehouse_id',
+                'purchase_date', 'lot_number', 'expiration_at',
             ]);
             $this->dispatchBrowserEvent('reset-warehouse-select');
         });
@@ -153,15 +155,16 @@ class ReceiptEntryInventory extends ModalComponent
                 $inventory->source_type = get_class($receiptEntryInventory->purchaseOrderItem);
                 $inventory->source_id = $receiptEntryInventory->purchaseOrderItem->id;
                 $inventory->save();
-                
+
+                event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
                 $this->generateHistory($inventory);
             }
-        
+
             if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories()->where('is_free', false)->sum('quantity')) {
                 if ($receiptEntry->received_quantity > 0) {
                     $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT, $receiptEntry->received_quantity);
                 }
-        
+
                 $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
                 $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
                 $purchaseOrderItem->save();
