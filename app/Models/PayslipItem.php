@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,49 @@ class PayslipItem extends Model
         'end_at',
         'dtr_state'
     ];
+    
+    protected $appends = [
+        'date_time_records',
+        'dtr_total_hours',
+    ];
+
+    public function getDateTimeRecordsAttribute()
+    {
+        $employee = $this->employeeSchedule->employee;
+        $date = $this->date_at;
+
+        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+
+        return $dateTimeRecords;
+    }
+
+    public function getDtrTotalHoursAttribute()
+    {
+        $dtrHours = 0;
+
+        $employeeSchedule = $this->employeeSchedule;
+        $employee = $employeeSchedule->employee;
+        $date = $this->date_at;
+
+        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+
+        if ($dateTimeRecords->isNotEmpty()) {
+            $totalHours = 0;
+
+            foreach ($dateTimeRecords as $dateTimeRecord) {
+                $start = Carbon::parse($dateTimeRecord->start_at);
+                $end = Carbon::parse($dateTimeRecord->end_at);
+
+                $hours = $start->diff($end)->format('%H:%I');
+                $time = explode(":", $hours);
+
+                $totalHours += $time[0] + ($time[1]/60);
+            }
+            $dtrHours = $totalHours;
+        }
+        
+        return $dtrHours;
+    }
 
     public function payslip()
     {

@@ -153,8 +153,9 @@ class EmployeeSchedule extends Component
                         ->where('is_submitted', false);
                 })->where('is_done', false)
                 ->latest()->first();
-    
+
             if ($payslip) {
+                $this->checkPayslipItems($payslip, $employeeSchedule);
                 $this->createPayslipItem($payslip, $employeeSchedule);
             }
         }
