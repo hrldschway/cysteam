@@ -37,7 +37,7 @@
         "phpoffice/phpspreadsheet": "^1.15",
         "sentry/sentry-laravel": "^2.7",
         "spatie/laravel-permission": "^5.1",
-        "wire-elements/modal": "^1.0"
+        "wire-elements/modal": "1.0"
     },
     "require-dev": {
         "facade/ignition": "^2.3.6",
