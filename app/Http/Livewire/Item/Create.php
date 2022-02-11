@@ -3,8 +3,10 @@
 namespace App\Http\Livewire\Item;
 
 use App\Enums\CostingMethod;
+use App\Enums\ItemHistoryType;
 use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
+use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\Item;
 use App\Models\SupplierItem;
 use BenSampo\Enum\Rules\EnumValue;
@@ -59,7 +61,7 @@ class Create extends Component
             $this->dispatchBrowserEvent('hide-suppliers-select');
         }
     }
-    
+
     public function attachSupplier()
     {
         $validatedSupplier = $this->validate([
@@ -97,34 +99,36 @@ class Create extends Component
 
         try {
             DB::beginTransaction();
-                $item = new Item();
-                $item->name                       = $validatedData['item']['name'];
-                $item->item_code                  = $validatedData['item']['item_code'] ?? null;
-                $item->box_code                   = $validatedData['item']['box_code'] ?? null;
-                $item->package_code               = $validatedData['item']['package_code'] ?? null;
-                $item->price                      = $validatedData['item']['price'];
-                $item->item_type                  = $validatedData['item']['item_type'];
-                $item->costing_method             = $validatedData['item']['costing_method'];
-                $item->reorder_point              = $validatedData['item']['reorder_point'] ?? 0;
-                $item->unit_of_measurement        = $validatedData['item']['unit_of_measurement'] ?? null;
-                $item->category_id                = $validatedData['item']['category_id'] ?? null;
-                $item->section_id                 = $validatedData['item']['section_id'] ?? null;
-                $item->brand_id                   = $validatedData['item']['brand_id'] ?? null;
-                $item->duration_before_expiration = $validatedData['item']['duration_before_expiration'] ?? null;
-                $item->is_available               = $validatedData['item']['is_available'];
-                $item->save();
+            $item = new Item();
+            $item->name                       = $validatedData['item']['name'];
+            $item->item_code                  = $validatedData['item']['item_code'] ?? null;
+            $item->box_code                   = $validatedData['item']['box_code'] ?? null;
+            $item->package_code               = $validatedData['item']['package_code'] ?? null;
+            $item->price                      = $validatedData['item']['price'];
+            $item->item_type                  = $validatedData['item']['item_type'];
+            $item->costing_method             = $validatedData['item']['costing_method'];
+            $item->reorder_point              = $validatedData['item']['reorder_point'] ?? 0;
+            $item->unit_of_measurement        = $validatedData['item']['unit_of_measurement'] ?? null;
+            $item->category_id                = $validatedData['item']['category_id'] ?? null;
+            $item->section_id                 = $validatedData['item']['section_id'] ?? null;
+            $item->brand_id                   = $validatedData['item']['brand_id'] ?? null;
+            $item->duration_before_expiration = $validatedData['item']['duration_before_expiration'] ?? null;
+            $item->is_available               = $validatedData['item']['is_available'];
+            $item->save();
 
-                if ($this->supplierInputs) {
-                    foreach ($this->supplierInputs as $key => $supplierInput) {
-                        $supplierItem = new SupplierItem();
-                        $supplierItem->supplier_id = $supplierInput['supplierId'];
-                        $supplierItem->item_id     = $item->id;
-                        $supplierItem->price       = $supplierInput['supplierPrice'];
-                        $supplierItem->discount    = 0;
-                        $supplierItem->remarks     = $supplierInput['supplierRemarks'] ?? null;
-                        $supplierItem->save();
-                    }
+            event(new ItemHistoryWasGenerated(ItemHistoryType::PRICE(), $item->id, 0, $item->price_with_tax, auth()->user()->id));
+
+            if ($this->supplierInputs) {
+                foreach ($this->supplierInputs as $key => $supplierInput) {
+                    $supplierItem = new SupplierItem();
+                    $supplierItem->supplier_id = $supplierInput['supplierId'];
+                    $supplierItem->item_id     = $item->id;
+                    $supplierItem->price       = $supplierInput['supplierPrice'];
+                    $supplierItem->discount    = 0;
+                    $supplierItem->remarks     = $supplierInput['supplierRemarks'] ?? null;
+                    $supplierItem->save();
                 }
+            }
             DB::commit();
 
             session()->flash('status', 'Item was added!');

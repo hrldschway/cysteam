@@ -28,7 +28,7 @@
                             <i class="icon-xl la la-pencil" text-success mr-5></i>
                         </a>
 
-                        <form class="d-inline" action="{{ route('items.destroy', $item->id)}}" method="post">
+                        <form class="d-inline" action="{{ route('items.destroy', $item->id) }}" method="post">
                             @csrf
                             @method('DELETE')
                             <button class="btn btn-danger font-weight-bolder m-2" type="submit">
@@ -82,7 +82,7 @@
                                             </td>
                                         </tr>
 
-                                        @if($item->generic_name)
+                                        @if ($item->generic_name)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Generic Name</span>
@@ -93,7 +93,7 @@
                                             </tr>
                                         @endif
 
-                                        @if($item->effects)
+                                        @if ($item->effects)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Effects</span>
@@ -114,7 +114,7 @@
                                                     @if ($item->itemVariants->isNotEmpty()) | @endif
                                                 @endif
 
-                                                @if ($item->item_type == "Services" && $item->itemVariants->isNotEmpty())
+                                                @if ($item->item_type == 'Services' && $item->itemVariants->isNotEmpty())
                                                     @php
                                                         $itemVariantCount = 1;
                                                     @endphp
@@ -161,13 +161,13 @@
                                             </td>
                                         </tr>
 
-                                        @if($item->is_prescribed)
+                                        @if ($item->is_prescribed)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Prescribed</span>
                                                 </td>
                                                 <td>
-                                                    @if($item->is_prescribed)
+                                                    @if ($item->is_prescribed)
                                                         <i class="la la-check text-success"></i>
                                                     @else
                                                         <i class="la la-remove text-danger"></i>
@@ -182,7 +182,8 @@
                                             </td>
                                             <td>
                                                 @if ($item->brand)
-                                                    <a href="{{ route('brands.show', $item->brand->id) }}">{{ $item->brand->name }}</a>
+                                                    <a
+                                                        href="{{ route('brands.show', $item->brand->id) }}">{{ $item->brand->name }}</a>
                                                 @endif
                                             </td>
                                         </tr>
@@ -193,7 +194,8 @@
                                             </td>
                                             <td>
                                                 @if ($item->category && is_object($item->category))
-                                                    <a href="{{ route('categories.show', $item->category->id) }}">{{ $item->category->name }}</a>
+                                                    <a
+                                                        href="{{ route('categories.show', $item->category->id) }}">{{ $item->category->name }}</a>
                                                 @else
                                                     <span>{{ $item->category }}</span>
                                                 @endif
@@ -206,7 +208,8 @@
                                             </td>
                                             <td>
                                                 @if ($item->section)
-                                                    <a href="{{ route('sections.show', $item->section->id) }}">{{ $item->section->name }}</a>
+                                                    <a
+                                                        href="{{ route('sections.show', $item->section->id) }}">{{ $item->section->name }}</a>
                                                 @endif
                                             </td>
                                         </tr>
@@ -234,7 +237,8 @@
                                                 <span class="text-muted"> Documents: </span>
                                             </td>
                                             <td>
-                                                <a href="{{ route('medias.show', ['items', $item->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                                <a href="{{ route('medias.show', ['items', $item->id]) }}"
+                                                    class="btn-link"> View Supporting Documents </a>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -249,38 +253,54 @@
             <!--end::Card-->
         </div>
 
-            <div class="col-12">
-                @livewire('item.variants', ['itemId' => $item->id])
-            </div>
-
-            <div class="col-12">
-                @livewire('inventories.item-inventories', ['itemId' => $item->id])
-            </div>
-
-            <div class="col-12">
-                @include('item.item-insights')
-            </div>
-
-            <div class="col-12">
-                @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
-            </div>
-
-            <div class="col-12">
-                @livewire('items.sizes', ['itemId' => $item->id], key(now()))
-            </div>
-
-            @if ($item->item_type != App\Enums\ItemType::GOODS )
-                <div class="col-12">
-                    @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
+        <div class="col-12">
+            <div class="row">
+                <div class="col-md-4">
+                    @livewire('histories.item-price', ['itemId' => $item->id])
                 </div>
-            @endif
-
-            <div class="col-sm-12 table-responsive">
-                @include('item.related.supplier')
+                <div class="col-md-4">
+                    @livewire('histories.item-purchase-price', ['itemId' => $item->id])
+                </div>
+                <div class="col-md-4">
+                    @livewire('histories.item-supplier-price', ['itemId' => $item->id])
+                </div>
             </div>
+        </div>
 
-            <div class="col-sm-12 table-responsive">
-                <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']" :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]" :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]"/>
+        <div class="col-12">
+            @livewire('inventories.item-inventories', ['itemId' => $item->id])
+        </div>
+
+        <div class="col-12">
+            @livewire('item.variants', ['itemId' => $item->id])
+        </div>
+
+        <div class="col-12">
+            @include('item.item-insights')
+        </div>
+
+        <div class="col-12">
+            @livewire('item.item-counterparts', ['itemId' => $item->id], key(now()))
+        </div>
+
+        <div class="col-12">
+            @livewire('items.sizes', ['itemId' => $item->id], key(now()))
+        </div>
+
+        @if ($item->item_type != App\Enums\ItemType::GOODS)
+            <div class="col-12">
+                @livewire('items.modifiers', ['itemId' => $item->id], key(now()))
             </div>
+        @endif
+
+        <div class="col-sm-12 table-responsive">
+            @include('item.related.supplier')
+        </div>
+
+        <div class="col-sm-12 table-responsive">
+            <x-items-table :items="$manufacturers" :modelName="'Manufacturer'" :columns="['name']"
+                :header="['routeText' => 'Attach Manufacturer', 'routeName' => 'items.attachManufacturerForm', 'routeParameters' => $item->id]"
+                :actionLinks="['show', 'destroy']" :detachParameters="[$item->id]" />
+        </div>
     </div>
 @endsection
