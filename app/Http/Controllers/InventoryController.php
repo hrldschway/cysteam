@@ -342,4 +342,9 @@ class InventoryController extends Controller
     {
         return view('inventory.expiry_watcher');
     }
+
+    public function notServedItems()
+    {
+        return view('inventory.not_served_items');
+    }
 }
