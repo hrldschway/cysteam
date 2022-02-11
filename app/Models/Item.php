@@ -5,8 +5,7 @@ namespace App\Models;
 use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
-use App\Enums\ItemType;
-use App\Helpers\AttributeAccessorHelper;
+use App\Models\Presenters\ItemPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -16,7 +15,11 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Item extends Model
 {
-    use HasFactory, HasMedia, LaravelSubQueryTrait, SoftDeletes;
+    use ItemPresenter;
+    use HasFactory;
+    use HasMedia;
+    use LaravelSubQueryTrait;
+    use SoftDeletes;
 
     /**
      * Set the fillable columns.
@@ -86,188 +89,6 @@ class Item extends Model
         'price_with_tax',
     ];
 
-    public function getNameWithBrandAttribute()
-    {
-        // Todo: make this per account setting
-        $brand = '';
-        if ($this->brand && isset($this->brand) && isset($this->brand->name)) {
-            $brand = ' (' . $this->brand->name . ')';
-        }
-
-        return $this->name . $brand;
-    }
-
-    public function getVatablePriceAttribute()
-    {
-        $price = round(applyTax($this->price), 2);
-
-        if ($this->item_type == ItemType::SERVICES && $this->itemVariants->isNotEmpty()) {
-            $itemVariants = $this->itemVariants;
-            $itemVariantPrice = 0;
-
-            foreach ($itemVariants as $itemVariant) {
-                $itemVariantPrice += $itemVariant->price;
-            }
-
-            $price = AttributeAccessorHelper::divnum($itemVariantPrice, $itemVariants->count());
-        }
-
-        return $price;
-    }
-
-    public function getPriceWithTaxAttribute()
-    {
-        return round(applyTax($this->price), 2);
-    }
-
-    /**
-     * Accessor for purchase price attribute.
-     *
-     * @return void
-     */
-    public function getPurchasePriceAttribute()
-    {
-        return $this->inventories->avg('purchase_price');
-    }
-
-    public function getInStockAttribute()
-    {
-        return $this->inventories->sum('quantity');
-    }
-
-    public function getInventoryValueAttribute()
-    {
-        return $this->in_stock * $this->purchase_price;
-    }
-
-    public function getRetailValueAttribute()
-    {
-        return $this->in_stock * ($this->price_with_tax);
-    }
-
-    public function getPotentialProfitAttribute()
-    {
-        return $this->retail_value - $this->inventory_value;
-    }
-
-    public function getMarginAttribute()
-    {
-        $retailValue = $this->retail_value;
-        $itemCost = 0;
-        foreach ($this->inventories as $inventory) {
-            $itemCost += $inventory->quantity * ($this->purchase_price / getBaseValueWithTax());
-        }
-        $salesLessCost = $retailValue - $itemCost;
-
-        if ($salesLessCost && $retailValue) {
-            return $margin = ($salesLessCost / $retailValue) * 100;
-        } else {
-            return $margin = 0;
-        }
-    }
-
-    /**
-     * Accessor for item price attribute.
-     *
-     * @return void
-     */
-    public function getItemPriceAttribute($value)
-    {
-        return $value;
-    }
-
-    /**
-     * Accessor for is prescribed attribute.
-     *
-     * @return void
-     */
-    public function getIsPrescribedAttribute($value)
-    {
-        return $value;
-    }
-
-    /**
-     * Get the sum of quantity of item that have been sold.
-     *
-     * @return void
-     */
-    public function getQuantityAttribute($filter = null)
-    {
-        $total = 0;
-
-        switch (request()->filter) {
-            case "today":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('quantity');
-                 break;
-            case "range":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('quantity');
-                break;
-            default:
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('quantity');
-                break;
-        }
-
-        $whole = (int) $total;
-        $fraction = $total - $whole;
-        if ($fraction == '.0') {
-            return $whole;
-        }
-
-        return $total;
-    }
-
-    /**
-     * Get the sum of cost of sales of item that have been sold.
-     *
-     * @return void
-     */
-    public function getCostOfSalesAttribute($filter = null)
-    {
-        $total = 0;
-
-        switch (request()->filter) {
-            case "today":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
-                break;
-            case "range":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('cost_of_sales');
-                break;
-            default:
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('cost_of_sales');
-                break;
-        }
-
-
-        return $total;
-    }
-
-    /**
-     * Get the sum of gross_profit of item that have been sold.
-     *
-     * @return void
-     */
-    public function getGrossProfitAttribute($filter = null)
-    {
-        $total = 0;
-
-        switch (request()->filter) {
-            case "today":
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('gross_profit');
-                 break;
-            case "range":
-                    $total = $this->cartItems()->whereDate('created_at', '>=', request()->start)
-                    ->whereDate('created_at', '<=', request()->end)->sum('gross_profit');
-                break;
-            default:
-                    $total = $this->cartItems()->whereDate('created_at', Carbon::now())->sum('gross_profit');
-                break;
-        }
-
-        return $total;
-    }
-
     /**
      * Local scope for filtering item by date.
      *
@@ -283,7 +104,7 @@ class Item extends Model
                 break;
             case "range":
                 $query->whereDate('created_at', '>=', request()->start)
-                      ->whereDate('created_at', '<=', request()->end);
+                    ->whereDate('created_at', '<=', request()->end);
                 break;
             default:
                 $query->whereDate('created_at', Carbon::now());
@@ -310,12 +131,12 @@ class Item extends Model
     {
         if (!empty($searchQuery)) {
             return $this->hasMany(Inventory::class)
-                        ->where('quantity', '>', 0)
-                        ->where(function ($query) use ($searchQuery) {
-                            $query->wherePurchasePrice($searchQuery)
-                                ->orWhere('quantity', $searchQuery)
-                                ->orWhere('warehouse', $searchQuery);
-                        });
+                ->where('quantity', '>', 0)
+                ->where(function ($query) use ($searchQuery) {
+                    $query->wherePurchasePrice($searchQuery)
+                        ->orWhere('quantity', $searchQuery)
+                        ->orWhere('warehouse', $searchQuery);
+                });
         }
 
         return $this->hasMany(Inventory::class)
@@ -331,13 +152,13 @@ class Item extends Model
      * The labels that belongs to me
      *
      * @return void
-     */ 
+     */
     public function labels($searchQuery = '')
     {
         return $this->belongsToMany(Label::class)
-                    ->withTimestamps()
-                    ->select('id', 'name')
-                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+            ->withTimestamps()
+            ->select('id', 'name')
+            ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     /**
@@ -348,9 +169,9 @@ class Item extends Model
     public function manufacturers($searchQuery = '')
     {
         return $this->belongsToMany(Manufacturer::class)
-                    ->withTimestamps()
-                    ->select('id', 'name')
-                    ->where('name', 'LIKE', '%' . $searchQuery . '%');
+            ->withTimestamps()
+            ->select('id', 'name')
+            ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
     /**
@@ -394,11 +215,11 @@ class Item extends Model
     {
         return $query->where(function ($query) use ($search) {
             $query->where('name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('item_code', 'LIKE', '%' . $search . '%')
-                        ->orWhereHas('brand', function ($query) use ($search) {
-                            $query->where('name', 'LIKE', '%' . $search . '%');
-                        });
+                ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
+                ->orWhere('item_code', 'LIKE', '%' . $search . '%')
+                ->orWhereHas('brand', function ($query) use ($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%');
+                });
         });
     }
 
@@ -469,11 +290,11 @@ class Item extends Model
     {
         if (!empty($searchQuery)) {
             return $this->hasMany(ExpiredInventory::class)
-                        ->where(function ($query) use ($searchQuery) {
-                            $query->wherePurchasePrice($searchQuery)
-                                ->orWhere('quantity', $searchQuery)
-                                ->orWhere('warehouse', $searchQuery);
-                        })->orderBy('purchase_date');
+                ->where(function ($query) use ($searchQuery) {
+                    $query->wherePurchasePrice($searchQuery)
+                        ->orWhere('quantity', $searchQuery)
+                        ->orWhere('warehouse', $searchQuery);
+                })->orderBy('purchase_date');
         }
 
         return $this->hasMany(ExpiredInventory::class)
@@ -565,14 +386,14 @@ class Item extends Model
     public function getTotalInventoryAttribute()
     {
         $totalInventory = $this->inventories()->sum('quantity');
-        
+
         return trimTrailingZeroes($totalInventory);
     }
 
     public function scopeWithWhereHas($query, $relation, $constraint)
     {
         return $query->whereHas($relation, $constraint)
-                    ->with([$relation => $constraint]);
+            ->with([$relation => $constraint]);
     }
 
     public function badOrderItems()
@@ -599,7 +420,7 @@ class Item extends Model
     {
         return $this->hasMany(FloatingInventory::class);
     }
-    
+
     public function cartItemInventories()
     {
         return $this->hasMany(CartItemInventory::class);
@@ -613,5 +434,15 @@ class Item extends Model
     public function itemCounterparts()
     {
         return $this->hasMany(ItemCounterpart::class);
+    }
+
+    public function itemHistories()
+    {
+        return $this->hasMany(ItemHistory::class);
+    }
+
+    public function notServedItems()
+    {
+        return $this->hasMany(NotServedItem::class);
     }
 }

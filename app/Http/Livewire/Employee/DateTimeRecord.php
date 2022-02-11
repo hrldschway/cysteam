@@ -85,6 +85,27 @@ class DateTimeRecord extends Component
         $this->isModal = true;
     }
 
+    public function updatePayslipItem(Employee $employee, $dateAt, PayslipItem $payslipItem)
+    {
+        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $dateAt)->get();
+        $totalHours = 0;
+
+        foreach ($dateTimeRecords as $dateTimeRecord) {
+            $start = Carbon::parse($dateTimeRecord->start_at);
+            $end = Carbon::parse($dateTimeRecord->end_at);
+
+            $hours = $start->diff($end)->format('%H:%I');
+            $time = explode(":", $hours);
+
+            $totalHours += $time[0] + ($time[1]/60);
+        }
+        
+        $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
+        $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+        $payslipItem->hours = $totalHours;
+        $payslipItem->save();
+    }
+
     public function store()
     {
         $validated = $this->validate();
@@ -120,12 +141,8 @@ class DateTimeRecord extends Component
 
             if ($employeeSchedule) {
                 $payslipItem = $employeeSchedule->payslipItems()->whereDate('date_at', $dateAt)->first();
-
-                $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $dateAt)->get();
                 
-                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-                $payslipItem->save();
+                $this->updatePayslipItem($employee, $dateAt, $payslipItem);
             }
         }
 
@@ -147,11 +164,8 @@ class DateTimeRecord extends Component
         
         if ($employee->payslips->isNotEmpty()) {
             $payslipItem = PayslipItem::whereDate('date_at', $dateAt)->first();
-            $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $dateAt)->get();
 
-            $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-            $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-            $payslipItem->save();
+            $this->updatePayslipItem($employee, $dateAt, $payslipItem);
         }
     }
 

@@ -530,6 +530,11 @@ class User extends Authenticatable
 
     public function announcements()
     {
-      return $this->hasMany(Announcement::class);
+        return $this->hasMany(Announcement::class);
+    }
+
+    public function notServedItems()
+    {
+        return $this->hasMany(NotServedItem::class);
     }
 }

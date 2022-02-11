@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use AttributeAccessor;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
 

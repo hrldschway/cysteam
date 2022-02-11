@@ -2,6 +2,8 @@
 
 namespace App\Http\Livewire\SupplierItems;
 
+use App\Enums\ItemHistoryType;
+use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\Item;
 use App\Models\Supplier;
 use App\Models\SupplierItem as SupplierItemModel;
@@ -37,14 +39,14 @@ class Index extends Component
         return [
             'supplier_id' => ['bail', 'required'],
             'item_id' => [
-                'required', 
-                'exists:items,id', 
+                'required',
+                'exists:items,id',
                 function ($attribute, $value, $fail) {
                     $exists = SupplierItemModel::where('item_id', $this->item_id)
                         ->where('supplier_id', $this->supplierId)
-                        ->where('id' , '!=' , $this->supplierItemId)
+                        ->where('id', '!=', $this->supplierItemId)
                         ->exists();
-                    if($exists) $fail('The item is already selected.');
+                    if ($exists) $fail('The item is already selected.');
                 }
             ],
             'price' => ['bail', 'numeric', 'required'],
@@ -110,7 +112,7 @@ class Index extends Component
     public function store()
     {
         $validated = $this->validate();
- 
+        $previousSupplierPrice = object_get(SupplierItemModel::find($this->supplierItemId), 'price', 0);
         $supplierItem = SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
             'supplier_id' => $validated['supplier_id'],
             'item_id' => $validated['item_id'],
@@ -120,7 +122,7 @@ class Index extends Component
         ]);
 
         $this->generateSupplierItemHistory($supplierItem);
-
+        event(new ItemHistoryWasGenerated(ItemHistoryType::SUPPLIER(), $supplierItem->item_id, $previousSupplierPrice, $supplierItem->price, auth()->user()->id));
         session()->flash('message', $this->supplierItemId ? 'Supplier Item was updated.' : 'Supplier Item was created.');
 
         $this->closeCreateModal();

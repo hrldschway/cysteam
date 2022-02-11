@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CostingMethod;
+use App\Enums\ItemHistoryType;
 use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
+use App\Events\Items\ItemHistoryWasGenerated;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemCounterpartRequest;
 use App\Http\Requests\ItemRequest;
@@ -28,6 +30,7 @@ use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -81,7 +84,7 @@ class ItemController extends Controller
                 'supplier_remarks' => ['nullable']
             ])->validate();
         }
-        
+
         try {
             DB::beginTransaction();
             $item = new Item($request->validated());
@@ -109,11 +112,11 @@ class ItemController extends Controller
                 }
                 if ($request->itemId) {
                     $appendedRequest .=  '&ingredientId=' . $item->id;
-    
-                    return redirect($request->from . '?itemId='. $request->itemId . $appendedRequest)
-                    ->with(['status' => 'Ingredient was added!']);
+
+                    return redirect($request->from . '?itemId=' . $request->itemId . $appendedRequest)
+                        ->with(['status' => 'Ingredient was added!']);
                 }
-                return redirect($request->from . '?itemId='. $item->id . $appendedRequest)
+                return redirect($request->from . '?itemId=' . $item->id . $appendedRequest)
                     ->with(['status' => 'Item was added!']);
             };
 
@@ -134,10 +137,6 @@ class ItemController extends Controller
      */
     public function show(Request $request, Item $item)
     {
-        $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
-
-        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
-
         $labels = $item->labels($request->get('searchLabel'))->paginate(15, ['*'], 'labels_page');
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
@@ -156,7 +155,7 @@ class ItemController extends Controller
 
         $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'modifiers', 'itemInsights'));
+        return view('item.show', compact('item', 'labels', 'manufacturers', 'supplierItems', 'modifiers', 'itemInsights'));
     }
 
     /**
@@ -170,7 +169,7 @@ class ItemController extends Controller
         $brands = Brand::select('id', 'name')->orderBy('name')->get();
 
         $costingMethods = CostingMethod::getValues();
-        
+
         $categories = Category::all('id', 'name');
 
         $sections = Section::all('id', 'name');
@@ -193,9 +192,14 @@ class ItemController extends Controller
      */
     public function update(ItemRequest $request, Item $item)
     {
+        $previousPrice = applyTax(Arr::get($item, 'price', 0));
+        $updatedPrice = applyTax(Arr::get($request, 'price', 0));
+
         $item->fill($request->validated());
         $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
         $item->save();
+
+        event(new ItemHistoryWasGenerated(ItemHistoryType::PRICE(), $item->id, $previousPrice, $updatedPrice, auth()->user()->id));
 
         return redirect()->route('items.show', compact('item'))
             ->withStatus('Item was updated!');
@@ -428,13 +432,17 @@ class ItemController extends Controller
                         $query->where('name', 'LIKE', '%' . trim($request->search) . '%');
                     })->orderBy('name')->simplePaginate();
 
-                return response()->json(['results' => ItemResourceCollection::collection($relatedModels),
-                    'hasMorePages' => $relatedModels->hasMorePages()]);
+                return response()->json([
+                    'results' => ItemResourceCollection::collection($relatedModels),
+                    'hasMorePages' => $relatedModels->hasMorePages()
+                ]);
                 break;
         }
 
-        return response()->json(['results' => ItemCategoryResource::collection($relatedModels),
-            'hasMorePages' => $relatedModels->hasMorePages()]);
+        return response()->json([
+            'results' => ItemCategoryResource::collection($relatedModels),
+            'hasMorePages' => $relatedModels->hasMorePages()
+        ]);
     }
 
     public function attachModifierForm(Item $item)
@@ -489,7 +497,7 @@ class ItemController extends Controller
         ]);
     }
 
-    public function attachItemCounterparts(Item $item) 
+    public function attachItemCounterparts(Item $item)
     {
         $itemCounterpartIds = $item->itemCounterparts()->pluck('counterpart_id');
 
