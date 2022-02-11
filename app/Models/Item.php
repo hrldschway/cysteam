@@ -440,4 +440,9 @@ class Item extends Model
     {
         return $this->hasMany(ItemHistory::class);
     }
+
+    public function notServedItems()
+    {
+        return $this->hasMany(NotServedItem::class);
+    }
 }
