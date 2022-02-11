@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Models\EmployeeSchedule;
 use App\Models\Payslip;
 use App\Models\PayslipItem;
+use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
 trait PayslipItemTrait
@@ -30,20 +31,51 @@ trait PayslipItemTrait
 
         foreach ($period as $date) {
             $employee = $employeeSchedule->employee;
-            $dtr = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+            $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
 
-            $payslipItem = new PayslipItem();
-            $payslipItem->payslip_id = $payslip->id;
-            $payslipItem->employee_schedule_id = $employeeSchedule->id;
-            $payslipItem->date_at = $date->format('Y-m-d');
+            $payslipItem = PayslipItem::firstOrNew(
+                ['date_at' => $date->format('Y-m-d')],
+                ['employee_schedule_id' => $employeeSchedule->id, 'payslip_id' => $payslip->id]
+            );
 
-            if ($dtr->isNotEmpty()) {
-                $payslipItem->start_at = date("H:i:s",strtotime($dtr->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dtr->last()->end_at));
+            if ($dateTimeRecords->isNotEmpty()) {
+                $totalHours = 0;
+
+                foreach ($dateTimeRecords as $dateTimeRecord) {
+                    $start = Carbon::parse($dateTimeRecord->start_at);
+                    $end = Carbon::parse($dateTimeRecord->end_at);
+
+                    $hours = $start->diff($end)->format('%H:%I');
+                    $time = explode(":", $hours);
+
+                    $totalHours += $time[0] + ($time[1]/60);
+                }
+
+                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
+                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+                $payslipItem->hours = $totalHours;
                 $payslipItem->save();
             }
 
             $payslipItem->save();
+        }
+    }
+
+    public function checkPayslipItems(Payslip $payslip, EmployeeSchedule $employeeSchedule)
+    {
+        $payslipItems = $payslip->payslipItems()->where('employee_schedule_id', $employeeSchedule->id)->get();
+
+        foreach ($payslipItems as $payslipItem) {
+            $startDate = Carbon::createFromFormat('Y-m-d', $employeeSchedule->start_at);
+            $endDate = Carbon::createFromFormat('Y-m-d', $employeeSchedule->end_at);
+
+            $date = Carbon::createFromFormat('Y-m-d', $payslipItem->date_at);
+
+            $check = $date->between($startDate, $endDate);
+
+            if (!$check) {
+                $payslipItem->delete();
+            }
         }
     }
 
