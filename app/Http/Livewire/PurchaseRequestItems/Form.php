@@ -4,6 +4,7 @@ namespace App\Http\Livewire\PurchaseRequestItems;
 
 use App\Enums\ItemType;
 use App\Models\Inventory;
+use App\Models\InventoryAdjustment;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
@@ -288,6 +289,7 @@ class Form extends Component
         $itemInsights = [];
         $itemInventories = [];
         $expiryWatchers = [];
+        $inventoryAdjustments = [];
 
         if ($item) {
             $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
@@ -296,12 +298,15 @@ class Form extends Component
             $expiryWatchers = Inventory::whereItemId($item->id)
                 ->where('expiration_at', '>=', Carbon::today())
                 ->orderByDesc('expiration_at')->take(5)->get();
+            $inventoryAdjustments = InventoryAdjustment::whereItemId($item->id)
+                ->orderByDesc('date')->take(5)->get();
         }
 
         return collect([
             'itemInsights' => $itemInsights,
             'itemInventories' => $itemInventories,
-            'expiryWatchers' => $expiryWatchers
+            'expiryWatchers' => $expiryWatchers,
+            'inventoryAdjustments' => $inventoryAdjustments
         ]);
     }
 
@@ -355,6 +360,7 @@ class Form extends Component
         $itemInsights = $itemDetails['itemInsights'];
         $itemInventories = $itemDetails['itemInventories'];
         $expiryWatchers = $itemDetails['expiryWatchers'];
+        $inventoryAdjustments = $itemDetails['inventoryAdjustments'];
         $supplierItems = $this->getSupplierItems();
 
         return view('livewire.purchase-request-items.form', compact(
@@ -363,7 +369,8 @@ class Form extends Component
             'items',
             'itemInsights',
             'itemInventories',
-            'expiryWatchers'
+            'expiryWatchers',
+            'inventoryAdjustments'
         ));
     }
 }
