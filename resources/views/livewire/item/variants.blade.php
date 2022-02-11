@@ -10,6 +10,27 @@
                 <i class="icon-xl la la-plus" text-success mr-5></i>Add Item Variant
             </a>
         </div>
+
+        <div class="card-toolbar">
+            <x-jet-button wire:click="openCreateModal">
+                <i class="icon-xl la la-plus text-white mr-2"></i> Add Item Variant
+            </x-jet-button>
+
+            <x-jet-dialog-modal wire:model="isModal">
+                <x-slot name="title">
+                    {{ $itemVariantId ? 'Edit' : 'Add' }} Item Variant
+                </x-slot>
+
+                <x-slot name="content">
+                    @if ($itemVariantId)
+                        @include('livewire.item.item-variant-edit')
+                    @else
+                        @include('livewire.item.item-variant-create')
+                    @endif
+                </x-slot>
+
+            </x-jet-dialog-modal>
+        </div>
     </div>
     <div class="card-body">
         <div class="w-100">
