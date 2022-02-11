@@ -137,10 +137,6 @@ class ItemController extends Controller
      */
     public function show(Request $request, Item $item)
     {
-        $inventories = $item->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
-
-        $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
-
         $labels = $item->labels($request->get('searchLabel'))->paginate(15, ['*'], 'labels_page');
 
         $labels->appends(['searchLabel' => $request->get('searchLabel')]);
@@ -159,7 +155,7 @@ class ItemController extends Controller
 
         $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
 
-        return view('item.show', compact('item', 'inventories', 'labels', 'manufacturers', 'supplierItems', 'modifiers', 'itemInsights'));
+        return view('item.show', compact('item', 'labels', 'manufacturers', 'supplierItems', 'modifiers', 'itemInsights'));
     }
 
     /**

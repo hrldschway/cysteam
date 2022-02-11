@@ -268,11 +268,11 @@
         </div>
 
         <div class="col-12">
-            @livewire('item.variants', ['itemId' => $item->id])
+            @livewire('inventories.item-inventories', ['itemId' => $item->id])
         </div>
 
         <div class="col-12">
-            @include('item.related.inventories')
+            @livewire('item.variants', ['itemId' => $item->id])
         </div>
 
         <div class="col-12">

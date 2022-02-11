@@ -2,6 +2,8 @@
 
 namespace App\Http\Livewire\Inventories;
 
+use App\Enums\ItemHistoryType;
+use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\Item;
 use App\Models\Inventory;
 use Livewire\Component;
@@ -66,10 +68,12 @@ class ItemInventories extends Component
     public function store()
     {   
         $validated = $this->validate();
-        
-        Inventory::updateOrCreate(['id' => $this->inventoryId], [
-            'purchase_price' => $this->purchase_price,
-        ]);
+
+        $inventory = Inventory::find($this->inventoryId);
+        $inventory->purchase_price = $this->purchase_price;
+        $inventory->save();
+
+        event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
 
         session()->flash('message', 'purchase price was updated!');
 
