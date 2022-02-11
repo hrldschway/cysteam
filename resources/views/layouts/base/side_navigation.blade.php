@@ -217,6 +217,18 @@
                                         </li>
                                     @endcan
                                     {{-- Bad Order --}}
+
+                                    {{-- Not Served Items --}}
+                                    <li class="menu-item menu-item-submenu @route('inventories.*') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('inventories.notServedItems') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Not Served Items</span>
+                                        </a>
+                                    </li>
+                                    {{-- Not Served Items --}}
                                 </ul>
                             </div>
                         </li>
