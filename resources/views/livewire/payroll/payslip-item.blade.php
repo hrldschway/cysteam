@@ -193,7 +193,7 @@
 
                                         <td>
                                             @if ($payslipItem->hours > 8)
-                                                <div class="text-center">
+                                                <div class="text-center">   
                                                     <input wire:model="overtime.{{ $payslipItem->id }}" key="payslip-item-overtime-{{ $payslipItem->id }}"
                                                         type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">  
                                                 </div>                                                  
@@ -205,11 +205,15 @@
                                             @if ($payslipItem->start_at && $payslipItem->start_at)
                                                 <div class="text-center">
                                                     @if (!$payslipItem->employeeShiftHoliday)
-                                                        <button wire:click="openAttachHolidayModal({{ $payslipItem->id }})">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                                                            </svg>
-                                                        </button>
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
+                                                            Attach Holiday
+
+                                                            <button wire:click="openAttachHolidayModal({{ $payslipItem->id }})" class="ml-2">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                                                                </svg>
+                                                            </button>
+                                                        </span>
                                                     @else
                                                         <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
                                                             {{ $payslipItem->employeeShiftHoliday->title }}
@@ -233,11 +237,15 @@
                                         <td>
                                             <div class="text-center">
                                                 @if (!$payslipItem->dtr_state)
-                                                    <button wire:click="openSetStateModal({{ $payslipItem->id }})">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                                                        </svg>
-                                                    </button>
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
+                                                        Set State
+
+                                                        <button wire:click="openSetStateModal({{ $payslipItem->id }})" class="ml-2">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                                                            </svg>
+                                                        </button>
+                                                    </span>
                                                 @else
                                                     <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
                                                         {{ $payslipItem->dtr_state }}
