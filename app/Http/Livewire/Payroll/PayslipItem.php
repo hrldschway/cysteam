@@ -70,11 +70,12 @@ class PayslipItem extends Component
     {
         foreach ($this->overtime as $key => $value) {
             $payslipItem = ModelsPayslipItem::find($key);
+            $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
             
             if ($value) {
-                $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
+                $this->hours[$payslipItem->id] = round($hours, 2);
             } else {
-                $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
+                $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
                 unset($key);
             }
         }
@@ -205,7 +206,7 @@ class PayslipItem extends Component
         foreach ($payslip->payslipItems as $payslipItem) {
             array_push($this->payslipItemIds, $payslipItem->id);
             
-            $hours = $payslipItem->hours;
+            $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
 
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
         }
