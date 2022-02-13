@@ -64,9 +64,11 @@
                                         <span>{{ date('F j, Y', strtotime($notServedItem->not_served_at)) }}</span>
                                     </td>
                                     <td class="text-right">
-                                        <a href="{{ route('users.show', $notServedItem->user->id) }}">
-                                            {{ $notServedItem->user->name }}
-                                        </a>
+										@if ($notServedItem->user)
+											<a href="{{ route('users.show', $notServedItem->user->id) }}">
+												{{ $notServedItem->user->name }}
+											</a>
+										@endif
                                     </td>
                                 </tr>
                                 @endforeach
