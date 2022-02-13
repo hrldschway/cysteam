@@ -2,17 +2,12 @@
 
 namespace App\Console;
 
-use App\Console\Commands\CompleteReadyPosCarts;
 use App\Console\Commands\ItemExpiration;
 use App\Console\Commands\LowStocksMonitoring;
-use App\Console\Commands\FirebaseItemJob;
-use App\Console\Commands\FirebaseCustomerJob;
-use App\Console\Commands\FirebaseCategoryob;
-use App\Console\Commands\FirebasePosAppTransactionJob;
 use App\Console\Commands\GeneratePurchaseRequest;
-// use App\Console\Commands\ValidatePosCarts;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use App\Console\Commands\FirestoreGetNotServedItems;
 
 class Kernel extends ConsoleKernel
 {
@@ -43,12 +38,10 @@ class Kernel extends ConsoleKernel
 
 		if (env('APP_ENABLED') == 1)
 		{
-			// $schedule->command('firebase:app-items')->hourly();
-			// $schedule->command('firebase:app-categories')->hourly();
-			// $schedule->command('firebase:app-customers')->hourly();
             $schedule->command('prepare:items')->everyMinute();
             $schedule->command('sync:items-to-firestore')->everyMinute();
 			$schedule->command('advance:item-inventory-movement')->dailyAt('02:00');
+			$schedule->command(FirestoreGetNotServedItems::class)->everyFifteenMinutes();
 		}
     }
 

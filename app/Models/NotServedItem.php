@@ -12,7 +12,8 @@ class NotServedItem extends Model
     protected $fillable = [
         'item_id',
         'not_served_at',
-        'user_id'
+        'user_id',
+		'document_id'
     ];
 
     public function scopeSearchNotServedItems($query, $search = '') 
