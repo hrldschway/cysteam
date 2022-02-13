@@ -63,7 +63,6 @@ class FirestoreGetNotServedItems extends Command
 			$notServedItem->save();
 
 			$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/not-serve-items')->document($document->id())->delete();
-			break;
         }
 
         return 1;
