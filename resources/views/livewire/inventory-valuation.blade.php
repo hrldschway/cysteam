@@ -62,7 +62,7 @@
                             <tr>
                                 <th>Item</th>
                                 <th>In Stock</th>
-                                <th>Cost</th>
+                                <th>Average Cost</th>
                                 <th>Selling Price</th>
                                 <th>Inventory Value</th>
                                 <th>Retail Value</th>
