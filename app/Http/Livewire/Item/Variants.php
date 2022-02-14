@@ -11,25 +11,20 @@ use Livewire\Component;
 class Variants extends Component
 {
     public $itemId;
-
     public $search;
 
     public $isModal = false;
-
     public $itemVariantId;
-
     public $variant_id, $price, $item_id;
 
     public $variants;
-
     public $selectedVariant;
 
     protected function rules()
     {
         return [
             'variant_id' => ['bail', 'required'],
-            'price' => ['bail','numeric', 'nullable'],
-            'item_id' => ['bail', 'required'],
+            'price' => ['bail','numeric', 'required', 'gt:0'],
         ];
     }
 
@@ -59,10 +54,17 @@ class Variants extends Component
         $this->dispatchBrowserEvent('load-variants');
     }
 
+    public function renderItemVariantOptions(Item $item)
+    {
+        $this->itemVariantOptions = $item->itemVariants()->whereHas('itemIngredients')->get();
+        $this->dispatchBrowserEvent('render-item-variant-options');
+    }
+
     public function openCreateModal()
     {
         $this->resetForm();
         $this->getVariants();
+
         $this->isModal = true;
     }
 
@@ -76,10 +78,10 @@ class Variants extends Component
     {
         $itemVariant = ItemVariant::find($itemVariantId);
         $this->itemVariantId = $itemVariantId;
-
+        
+        $this->item_id = $itemVariant->item_id;
         $this->variant_id = $itemVariant->variant_id;
         $this->price = $itemVariant->price;
-        $this->item_id = $itemVariant->item_id;
 
         $variant = Variant::find($itemVariant->variant->id);
         $this->selectedVariant = $variant->name;
@@ -91,20 +93,24 @@ class Variants extends Component
     {
         $validated = $this->validate();
 
-        $variant = Variant::find($this->itemVariant->variant_id);
+        // $itemVariant = new ItemVariant();
+        // $itemVariant->item_id = $this->itemId;
+        // $itemVariant->variant_id = $this->variant_id;
+        // $itemVariant->price = $this->price;
+        // $itemVariant->save();
 
-        $itemVariant = ItemVariant::find($this->itemVariantId);
-        $itemVariant->item_id = $this->item_id;
-        $itemVariant->variant_id = $this->variant_id;
-        $itemVariant->price = $this->price ? $this->price : $variant->price;;
-        $itemVariant->save();
+        $itemVariant = ItemVariant::updateOrCreate(['id' => $this->itemVariantId], [
+            'item_id' => $this->itemId,
+            'variant_id' => $validated['variant_id'],
+            'price' => $validated['price'],
+        ]);
 
         if ($this->selectedVariant) {
-            $itemVariant = ItemVariant::find($this->selectedVariant);
-            
-            foreach ($itemVariant->itemIngredients as $ingredient) {
+            $selectedItemVariant = ItemVariant::find($this->selectedVariant);
+
+            foreach ($selectedItemVariant->itemIngredients as $ingredient) {
                 $itemIngredient = new ItemIngredient($ingredient->getOriginal());
-                $itemIngredient->item_variant_id = $this->itemVariant->id;
+                $itemIngredient->item_variant_id = $itemVariant->id;
                 $itemIngredient->save();
             }
         }
@@ -116,7 +122,7 @@ class Variants extends Component
 
     public function confirmDelete($itemVariantId)
     {
-        session()->flash('message', 'Employee Benefit was deleted!');
+        session()->flash('message', 'Item Variant was deleted!');
 
         ItemVariant::find($itemVariantId)->delete();
     }
@@ -132,7 +138,8 @@ class Variants extends Component
         $this->resetValidation();
     }
 
-    public function mount($itemId = null) {
+    public function mount($itemId = null)
+    {
         $this->itemId = $itemId;
     }
 
