@@ -22,9 +22,6 @@
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                         id="exampleFormControlInput1" placeholder="Enter Price" wire:model="price"/>
-                    <small class="form-text text-muted d-block font-italic">
-                        If left empty, it will use the variant price.
-                    </small>
                     @error('price') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
@@ -69,10 +66,13 @@
         $(document).on('change','#variant',function (e){
             @this.set('variant_id', e.target.value);
         });
+
+        $(document).on('change','#selected_variant',function (e){
+            @this.set('selectedVariant', e.target.value);
+        });
         
         $(document).ready(function() {
             window.addEventListener('load-variants', event => {
-                console.log('open');
                 renderVariantSelect();
                 renderDuplicateSelect();
 
@@ -105,24 +105,44 @@
                 }
             })
 
+            function renderDuplicateSelect()
+            {
+                $('#selected_variant').select2({
+                    placeholder: 'Select item variant to duplicate ingredients.',
+                    width: "100%",
+                    allowClear: true,
+                    ajax: {
+                        url: "{{ route('items.getItemVariants', $item->id) }}",
+                        data: function (params) {
+                            var query = {
+                                search: params.term,
+                                page: params.page || 1
+                            }
+
+                            return query;
+                        },
+                        processResults: function (data) {
+                            console.log(data.results);
+                            return {
+                                results: data.results,
+                                pagination: {
+                                    more: data.hasMorePages,
+                                },
+                            };
+                        }
+                    },
+                });
+            }
+
             $('#close_modal').click(function () {
-                $('#variant').val(null).trigger('change');
+                $('#selected_variant').val(null).trigger('change');
                 console.log('close');
             });
 
             $('#save_variant').click(function () {
-                $('#variant').val(null).trigger('change');
+                $('#selected_variant').val(null).trigger('change');
                 console.log('save');
             })
         });
-
-        function renderDuplicateSelect()
-        {
-            $('#selected_variant').select2({
-                placeholder: 'Select item variant to duplicate ingredients.',
-                width: '100%',
-                dropdownAutoWidth: true,
-            });
-        }
     </script>
 @endpush
