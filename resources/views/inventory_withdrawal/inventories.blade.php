@@ -15,7 +15,7 @@
                             <thead>
                                 <tr>
                                     <th>Item</th>
-                                    <th>Purchase Price</th>
+                                    <th>Cost</th>
                                     <th>Quantity</th>
                                     <th>Warehouse</th>
                                     <th>Purchase Date</th>

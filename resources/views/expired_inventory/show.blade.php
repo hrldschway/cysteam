@@ -43,7 +43,7 @@
 
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> Purchase Price:</span>
+                                    <span class="text-muted"> Cost:</span>
                                 </td>
                                 <td>
                                     @money($expiredInventory->purchase_price ?? 0, 'PHP')
