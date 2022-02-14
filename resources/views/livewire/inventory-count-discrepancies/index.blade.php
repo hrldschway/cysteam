@@ -108,7 +108,11 @@
                                         <td>
                                             <div class="text-center">
                                                 <span class="text-dark-75 line-height-md d-block mt-4">
-                                                    @money($inventoryCountDiscrepancy->inventory->purchase_price ?? 0, 'PHP')
+                                                    @if ($inventoryCountDiscrepancy->inventory)
+                                                        @money($inventoryCountDiscrepancy->inventory->purchase_price ?? 0, 'PHP')
+                                                    @else
+                                                        @money($inventoryCountDiscrepancy->item->inventories()->latest()->first()->purchase_price ?? 0, 'PHP')
+                                                    @endif
                                                 </span>
                                             </div>
                                         </td>
