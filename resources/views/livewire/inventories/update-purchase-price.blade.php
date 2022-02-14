@@ -3,7 +3,7 @@
         <div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white mb-5">
                 <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2">Purchase Price</label>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Cost</label>
                     <input wire:model.lazy="purchase_price" type="input"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('purchase_price') <span class="text-red-500">{{ $message }}</span>@enderror

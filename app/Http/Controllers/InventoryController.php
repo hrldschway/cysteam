@@ -116,7 +116,7 @@ class InventoryController extends Controller
             $history->source_type = Inventory::class;
             $history->source_id = $inventory->id;
             $history->description = object_get($inventory->item, 'name_with_brand', null)
-                . ' with Inventory #' . $inventory->id . ' purchase price was updated to '
+                . ' with Inventory #' . $inventory->id . ' cost was updated to '
                 . money(object_get($inventory, 'purchase_price', 0), 'PHP') . ' from '
                 . money($previousPrice, 'PHP') . '.';
             $history->save();

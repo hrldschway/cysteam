@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Purchase Price History
+                Cost History
             </h3>
         </div>
     </div>
@@ -48,7 +48,7 @@
                         </table>
                     @else
                         <div class="text-center text-muted">
-                            No purchase price history.
+                            No Cost history.
                         </div>
                     @endif
 
