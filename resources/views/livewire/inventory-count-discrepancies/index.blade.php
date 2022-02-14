@@ -110,8 +110,6 @@
                                                 <span class="text-dark-75 line-height-md d-block mt-4">
                                                     @if ($inventoryCountDiscrepancy->inventory)
                                                         @money($inventoryCountDiscrepancy->inventory->purchase_price ?? 0, 'PHP')
-                                                    @else
-                                                        @money($inventoryCountDiscrepancy->item->inventories()->latest()->first()->purchase_price ?? 0, 'PHP')
                                                     @endif
                                                 </span>
                                             </div>
@@ -147,7 +145,7 @@
                                                         <li class="navi-item">
                                                             <a href="{{ route('inventoryCountDiscrepancies.inventoryPurchasePrice', $inventoryCountDiscrepancy->id) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                <span class="navi-text">Update Cost</span>
+                                                                <span class="navi-text">Update Discrepancy Cost</span>
                                                             </a>
                                                         </li>
                                                     </ul>
