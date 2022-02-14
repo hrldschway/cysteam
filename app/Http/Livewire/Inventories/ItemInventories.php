@@ -75,7 +75,7 @@ class ItemInventories extends Component
 
         event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
 
-        session()->flash('message', 'purchase price was updated!');
+        session()->flash('message', 'Cost was updated!');
 
         $this->resetForm();
         

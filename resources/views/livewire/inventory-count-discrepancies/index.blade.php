@@ -143,7 +143,7 @@
                                                         <li class="navi-item">
                                                             <a href="{{ route('inventoryCountDiscrepancies.inventoryPurchasePrice', $inventoryCountDiscrepancy->id) }}" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                <span class="navi-text">Update Purchase Price</span>
+                                                                <span class="navi-text">Update Cost</span>
                                                             </a>
                                                         </li>
                                                     </ul>

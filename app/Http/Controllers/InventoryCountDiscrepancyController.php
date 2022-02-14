@@ -64,7 +64,7 @@ class InventoryCountDiscrepancyController extends Controller
         $inventory->purchase_price = $request->purchase_price;
         $inventory->save();
         
-        $statusMessage = 'The purchase price for ' 
+        $statusMessage = 'The Cost for ' 
             . $inventoryCountDiscrepancy->item->name . ($inventoryCountDiscrepancy->item->brand 
                     ? ' (' . object_get($inventoryCountDiscrepancy->item->brand, 'name', null) . ')' 
                     : null)
