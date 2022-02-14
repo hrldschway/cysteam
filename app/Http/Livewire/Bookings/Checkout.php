@@ -166,7 +166,7 @@ class Checkout extends Component
     {
         $booking = Booking::find($this->bookingId);
 
-        $cartPaymentTypes = CartPaymentType::getValues();
+        $cartPaymentTypes = [CartPaymentType::CHEQUE(), CartPaymentType::CASH(), CartPaymentType::CREDIT()];
 
         return view('livewire.bookings.checkout', compact('booking', 'cartPaymentTypes'));
     }

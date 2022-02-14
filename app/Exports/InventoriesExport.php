@@ -57,7 +57,7 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
             'Item',
             'Box Code',
             'Package Code',
-            'Price',
+            'Cost',
             'Quantity',
         ];
     }
