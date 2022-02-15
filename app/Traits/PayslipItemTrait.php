@@ -57,7 +57,7 @@ trait PayslipItemTrait
 
                 $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
                 $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-                $payslipItem->hours = $totalHours;
+                $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
                 $payslipItem->save();
             }
 
