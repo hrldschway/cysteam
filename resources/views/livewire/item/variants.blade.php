@@ -94,12 +94,6 @@
                                         </div>
                                     </td>
                                     <td class="text-right">
-
-                                        <a href="{{ route('itemVariants.edit', [$itemVariant->item_id, $itemVariant->id]) }}"
-                                            class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip"
-                                            title="Edit Item Variant">
-                                            <i class="la la-edit"></i>
-                                        </a>
                                         <div wire:key="employee-schedule-{{ $itemVariant->id }}" class="dropdown dropdown-inline">
                                             <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                 <i class="ki ki-bold-more-ver"></i>
@@ -121,13 +115,15 @@
                                                         </a>
                                                     </li>
 
-                                                    <li class="navi-item">
-                                                        <a wire:click="confirmDeleteItemVariant({{ $itemVariant->id }})"
-                                                            class="navi-link" style="cursor: pointer">
-                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                            <span class="navi-text">Delete</span>
-                                                        </a>
-                                                    </li>
+                                                    @if ($itemVariant->itemIngredients->isEmpty())
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirmDeleteItemVariant({{ $itemVariant->id }})"
+                                                                class="navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
                                                 </ul>
                                             </div>
                                         </div>
