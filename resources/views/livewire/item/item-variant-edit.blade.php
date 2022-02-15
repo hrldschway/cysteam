@@ -4,10 +4,10 @@
             <div class="bg-white mb-5">
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">
-                        Employee Shift
+                        Variant
                     </label>
                     
-                    <input type="text" value="{{ $selectedVariant }}"
+                    <input type="text" value="{{ $displayVariant }}"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md" readonly>
     
                     @error('variant_id') <span class="text-red-500">{{ $message }}</span>@enderror
@@ -41,59 +41,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        $(document).on('change','#variant',function (e){
-            @this.set('variant_id', e.target.value);
-        });
-
-        $(document).on('change','#selected_variant',function (e){
-            @this.set('selectedVariant', e.target.value);
-        });
-        
-        $(document).ready(function() {
-            window.addEventListener('load-variants', event => {
-                renderVariantSelect();
-
-                function renderVariantSelect()
-                {
-                    $('#variant').select2({
-                        placeholder: 'Select Variant.',
-                        width: "100%",
-                        allowClear: true,
-                        ajax: {
-                            url: "{{ route('itemVariants.variants', $itemId) }}",
-                            data: function (params) {
-                                var query = {
-                                    search: params.term,
-                                    page: params.page || 1
-                                }
-
-                                return query;
-                            },
-                            processResults: function (data) {
-                                return {
-                                    results: data.results,
-                                    pagination: {
-                                        more: data.hasMorePages,
-                                    },
-                                };
-                            }
-                        },
-                    });
-                }
-            })
-
-            $('#close_modal').click(function () {
-                $('#variant').val(null).trigger('change');
-                console.log('close');
-            });
-
-            $('#save_variant').click(function () {
-                $('#variant').val(null).trigger('change');
-                console.log('save');
-            })
-        });
-    </script>
-@endpush
