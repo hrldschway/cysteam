@@ -73,14 +73,20 @@ class PayslipItem extends Component
     {
         foreach ($this->overtime as $key => $value) {
             $payslipItem = ModelsPayslipItem::find($key);
-            $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
+            // $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
+            // $hours = $payslipItem->hours > 8 ? $payslipItem->hours : 
             
             if ($value) {
-                $this->hours[$payslipItem->id] = round($hours, 2);
+                // $this->hours[$payslipItem->id] = round($hours, 2) ;
+                $this->hours[$payslipItem->id] = $payslipItem->dtr_total_hours > 8 ? $payslipItem->dtr_total_hours : $payslipItem->hours;
             } else {
-                $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
+                // $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
+                $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
                 unset($key);
             }
+            
+            $payslipItem->hours = $this->hours[$payslipItem->id];
+            $payslipItem->save();
         }
     }
 
@@ -88,6 +94,10 @@ class PayslipItem extends Component
     {
         foreach ($this->hours as $key => $value) {
             $payslipItem = ModelsPayslipItem::find($key);
+
+            // if (!array_key_exists($key, $this->overtime)) {
+            //     $this->addError('hours.' . $key, "Overtime is not applicable.");
+            // }
 
             if ($value != $payslipItem->hours) {
                 $payslipItem->hours = $value;
@@ -233,6 +243,11 @@ class PayslipItem extends Component
             $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
 
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
+
+            if ($payslipItem->hours > 8) {
+                $this->overtime[$payslipItem->id] = true;
+                $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
+            }
         }
     }
 
