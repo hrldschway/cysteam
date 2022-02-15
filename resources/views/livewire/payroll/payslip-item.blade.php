@@ -56,7 +56,7 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    {{-- <th></th> --}}
+                                    <th></th>
                                 </tr>
                             </thead>
 
@@ -213,7 +213,7 @@
                                             @if ($payslipItem->start_at && $payslipItem->start_at)
                                                 <div class="text-center">
                                                     @if (!$payslipItem->employeeShiftHoliday)
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
                                                             Attach Holiday
 
                                                             <button wire:click="openAttachHolidayModal({{ $payslipItem->id }})" class="ml-2">
@@ -223,7 +223,7 @@
                                                             </button>
                                                         </span>
                                                     @else
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
                                                             {{ $payslipItem->employeeShiftHoliday->title }}
 
                                                             <button wire:click="detachHoliday({{ $payslipItem->id }})" class="ml-2">
@@ -245,7 +245,7 @@
                                         <td>
                                             <div class="text-center">
                                                 @if (!$payslipItem->dtr_state)
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
                                                         Set State
 
                                                         <button wire:click="openSetStateModal({{ $payslipItem->id }})" class="ml-2">
@@ -255,7 +255,7 @@
                                                         </button>
                                                     </span>
                                                 @else
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
                                                         {{ $payslipItem->dtr_state }}
 
                                                         <button wire:click="detachState({{ $payslipItem->id }})" class="ml-2">
