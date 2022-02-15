@@ -193,7 +193,7 @@
                                         </td>
 
                                         <td>
-                                            @if ($payslipItem->hours > 8)
+                                            @if ($payslipItem->dtr_total_hours > 8)
                                                 <div class="text-center">   
                                                     <input wire:model="overtime.{{ $payslipItem->id }}" key="payslip-item-overtime-{{ $payslipItem->id }}"
                                                         type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">  
