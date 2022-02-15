@@ -70,6 +70,7 @@
                                     <th class="text-center">Out</th>
                                     <th class="text-center">Hours</th>
                                     <th class="text-center">Overtime</th>
+                                    <th class="text-center">Amount</th>
                                     <th class="text-center">Holiday</th>
                                     <th class="text-center">State</th>
                                     {{-- <th></th> --}}
@@ -199,9 +200,16 @@
                                                 </div>                                                  
                                             @endif
                                         </td>
+
+                                        <td>
+                                            <div>
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    @money($payslipItem->amount ?? 0, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
                                         
                                         <td>
-                                            
                                             @if ($payslipItem->start_at && $payslipItem->start_at)
                                                 <div class="text-center">
                                                     @if (!$payslipItem->employeeShiftHoliday)
