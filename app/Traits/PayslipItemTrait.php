@@ -2,6 +2,10 @@
 
 namespace App\Traits;
 
+use App\Enums\EmployeeType;
+use App\Enums\PayslipItemDtrState;
+use App\Enums\PayType;
+use App\Models\EmployeeRate;
 use App\Models\EmployeeSchedule;
 use App\Models\Payslip;
 use App\Models\PayslipItem;
@@ -90,5 +94,35 @@ trait PayslipItemTrait
                 $payslipItem->delete();
             }
         }
+    }
+
+    public function generatePayslipItemAmount(PayslipItem $payslipItem)
+    {
+        $payslip = $payslipItem->payslip;
+        $employee = $payslip->employee;
+        $employeeRate = $employee->employeeJob->employeeRate;
+        
+        if ($employeeRate->pay_type == PayType::DAILY) {
+            $this->calculatePayment($employeeRate, $payslipItem);
+        } elseif ($employeeRate->pay_type == PayType::HOURLY) {
+            $this->calculatePayment($employeeRate, $payslipItem, true);
+        }
+    }
+
+    private function calculatePayment(EmployeeRate $employeeRate, PayslipItem $payslipItem, $isHourly = false)
+    {
+        if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
+            $payslipItem->amount = $isHourly
+                ? $employeeRate->salary_rate * $payslipItem->hours
+                : $employeeRate->salary_rate;
+        } elseif ($payslipItem->dtr_state == PayslipItemDtrState::HALF_DAY) {
+            $payslipItem->amount =  $isHourly
+                ? ($employeeRate->salary_rate / 2) * $payslipItem->hours
+                : $employeeRate->salary_rate / 2;
+        } else {
+            $payslipItem->amount = 0;
+        }
+        
+        $payslipItem->save();
     }
 }
