@@ -129,6 +129,14 @@ class PayslipItem extends Component
             ['selectedState' => 'DTR State']
         );
 
+        $payslipItem = $this->getPayslipItem();
+        if ($payslipItem->dtr_total_hours <= 0
+            && ($validatedData['selectedState'] == PayslipItemDtrState::PRESENT
+            || $validatedData['selectedState'] == PayslipItemDtrState::HALF_DAY)) {
+            $this->addError('selectedState', "Unable to set state. Emplyoee doesn't have DTR.");
+            return;
+        }
+
         $this->updatedPayslipItem('dtr_state', $validatedData['selectedState']);
 
         $payslipItem = $this->getPayslipItem();
