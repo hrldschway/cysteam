@@ -2,15 +2,18 @@
 
 namespace App\Http\Livewire\Payroll;
 
+use App\Enums\EmployeeType;
 use App\Enums\PayslipItemDtrState;
+use App\Enums\PayType;
 use App\Models\Payslip;
 use App\Models\PayslipItem as ModelsPayslipItem;
+use App\Traits\PayslipItemTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class PayslipItem extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -93,6 +96,11 @@ class PayslipItem extends Component
         }
     }
 
+    public function getPayslipItem()
+    {
+        return ModelsPayslipItem::find($this->payslipItemId);
+    }
+
     public function openSetStateModal(ModelsPayslipItem $payslipItem)
     {
         $this->reset(['payslipItemId', 'isSetStateModal', 'selectedState']);
@@ -123,12 +131,20 @@ class PayslipItem extends Component
 
         $this->updatedPayslipItem('dtr_state', $validatedData['selectedState']);
 
+        $payslipItem = $this->getPayslipItem();
+        $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
+
+        if ($employeeRate->employee_type == EmployeeType::FULL_TIME) {
+            $this->generatePayslipItemAmount($payslipItem);
+        }
+
         $this->closeStateModal();
     }
 
     public function detachState(ModelsPayslipItem $payslipItem)
     {
         $payslipItem->dtr_state = null;
+        $payslipItem->amount = null;
         $payslipItem->save();
     }
 
@@ -173,7 +189,7 @@ class PayslipItem extends Component
     
     public function updatedPayslipItem($field, $value)
     {
-        $payslipItem = ModelsPayslipItem::find($this->payslipItemId);
+        $payslipItem = $this->getPayslipItem();
         $payslipItem->setAttribute($field, $value)->save();
     }
 
