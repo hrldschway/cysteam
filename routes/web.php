@@ -270,6 +270,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/create', [ItemController::class, 'create'])->middleware('can:create,' . Item::class)->name('create');
         Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
         Route::get('items/suppliers', [ItemController::class, 'getSuppliers'])->middleware('can:create,' . Item::class)->name('getSuppliers');
+        Route::get('items/item-variants/{item}', [ItemController::class, 'getItemVariants'])->middleware('can:create,' . Item::class)->name('getItemVariants');
         Route::get('items/related/{relatedModel?}/{parentId?}', [ItemController::class, 'getRelated'])->middleware('can:create,' . Item::class)->name('related');
         Route::get('items/import', [ItemController::class, 'importForm'])->middleware('can:viewAny,' . Item::class)->name('importForm');
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
@@ -1680,9 +1681,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('itemVariants.')->group(function() {
-        Route::get('items/{item}/item-variants/create', [ItemVariantController::class, 'create'])->middleware('can:create,' . ItemVariant::class)->name('create');
         Route::get('items/{item}/item-variants/variants', [ItemVariantController::class, 'variants'])->middleware('can:viewAny,' . ItemVariant::class)->name('variants');
-        Route::get('items/{item}/item-variants/{itemVariant}/edit', [ItemVariantController::class, 'edit'])->middleware('can:update,itemVariant')->name('edit');
         Route::get('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'show'])->middleware('can:view,itemVariant')->name('show');
 
         Route::delete('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'destroy'])->middleware('can:delete,itemVariant')->name('destroy');

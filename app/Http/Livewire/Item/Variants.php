@@ -3,15 +3,139 @@
 namespace App\Http\Livewire\Item;
 
 use App\Models\Item;
+use App\Models\ItemIngredient;
+use App\Models\ItemVariant;
+use App\Models\Variant;
 use Livewire\Component;
 
 class Variants extends Component
 {
     public $itemId;
-
     public $search;
 
-    public function mount($itemId = null) {
+    public $isModal = false;
+    public $itemVariantId;
+    public $variant_id, $price, $item_id;
+
+    public $variants;
+    public $selectedVariant;
+
+    public $displayVariant;
+
+    protected function rules()
+    {
+        return [
+            'variant_id' => ['bail', 'required'],
+            'price' => ['bail','numeric', 'required', 'gt:0'],
+        ];
+    }
+
+    protected $validationAttributes = [
+        'variant_id' => 'variant',
+    ];
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'variant_id',
+            'price',
+            'item_id',
+            'selectedVariant',
+            'variants',
+            'itemVariantId'
+        ]);
+    }
+
+    public function getVariants()
+    {
+        $this->dispatchBrowserEvent('load-variants');
+    }
+
+    public function renderItemVariantOptions(Item $item)
+    {
+        $this->itemVariantOptions = $item->itemVariants()->whereHas('itemIngredients')->get();
+        $this->dispatchBrowserEvent('render-item-variant-options');
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->getVariants();
+
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;
+        $this->resetForm();
+    }
+
+    public function openEditModal($itemVariantId)
+    {
+        $itemVariant = ItemVariant::find($itemVariantId);
+        $this->itemVariantId = $itemVariantId;
+        
+        $this->item_id = $itemVariant->item_id;
+        $this->variant_id = $itemVariant->variant_id;
+        $this->price = $itemVariant->price;
+
+        $variant = Variant::find($itemVariant->variant->id);
+        $this->displayVariant = $variant->name;
+
+        $this->isModal = true;
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        $itemVariant = ItemVariant::updateOrCreate(['id' => $this->itemVariantId], [
+            'item_id' => $this->itemId,
+            'variant_id' => $validated['variant_id'],
+            'price' => $validated['price'],
+        ]);
+
+        if ($this->selectedVariant && $this->itemVariantId) {
+            $selectedItemVariant = ItemVariant::find($this->selectedVariant);
+
+            foreach ($selectedItemVariant->itemIngredients as $ingredient) {
+                $itemIngredient = new ItemIngredient($ingredient->getOriginal());
+                $itemIngredient->item_variant_id = $itemVariant->id;
+                $itemIngredient->save();
+            }
+        }
+
+        session()->flash('message', $this->itemVariantId ? 'Item Variant was updated.' : 'Item Variant was created.');
+
+        $this->closeCreateModal();
+    }
+
+    public function confirmDelete($itemVariantId)
+    {
+        session()->flash('message', 'Item Variant was deleted!');
+
+        ItemVariant::find($itemVariantId)->delete();
+    }
+
+    public function confirmDeleteItemVariant($itemVariantId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteItemVariant', ['itemVariantId' => $itemVariantId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
+    public function mount($itemId = null)
+    {
         $this->itemId = $itemId;
     }
 

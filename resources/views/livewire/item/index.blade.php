@@ -31,6 +31,32 @@
             </div>
         </div>
 
+        <div class="card-toolbar">
+            <x-jet-dialog-modal wire:model="isModal">
+                <x-slot name="title">
+                     Update Name
+                </x-slot>
+    
+                <x-slot name="content">
+                    @include('livewire.items.edit-name')
+                </x-slot>
+    
+            </x-jet-dialog-modal>
+        </div>
+
+        <div class="card-toolbar">
+            <x-jet-dialog-modal wire:model="isPriceModal">
+                <x-slot name="title">
+                     Update Price
+                </x-slot>
+    
+                <x-slot name="content">
+                    @include('livewire.item.edit-price')
+                </x-slot>
+    
+            </x-jet-dialog-modal>
+        </div>
+
         <div class="card-body">
             <div class="row d-flex mb-5">
                 <div class="col-md-3">
@@ -154,13 +180,18 @@
                                                 </div>
                                             </div>
                                             @endif
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $item->name }}
-                                                </span>
-                                                <span class="text-muted font-weight-bold">
-                                                    #{{ $item->id }}
-                                                </span>
+                                            <div class="ml-3 d-flex">
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $item->name }}
+                                                    </span>
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $item->id }}
+                                                    </span>
+                                                </div>
+                                                <a wire:click="openEditModal({{ $item->id }})" class="btn btn-sm btn-clean btn-icon" style="cursor:pointer">
+                                                    <i class="la la-edit text-primary"></i>
+                                                </a>
                                             </div>
                                         </div>
                                     </td>
@@ -227,6 +258,12 @@
                                                 <i class="las la-plus text-primary fw-bold cursor-pointer" data-toggle="tooltip" 
                                                     title="@foreach ($item->itemVariants as $itemVariant) {{ $itemVariant->variant->name }} (@money($itemVariant->price ?? 0, 'PHP')) @if ($item->itemVariants->count() > 1 && $itemVariantCount < $item->itemVariants->count()) @php $itemVariantCount += 1; @endphp | @endif @endforeach"></i>
                                             @endif
+                                            
+                                            @if ($item->itemVariants->isEmpty())
+                                                <a wire:click="openPriceModal({{ $item->id }})" class="btn btn-sm btn-clean btn-icon" style="cursor:pointer">
+                                                    <i class="la la-edit text-primary"></i>
+                                                </a>
+                                            @endif
                                         </span>
                                     </td>
 
@@ -235,18 +272,36 @@
                                     </td>
 
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('items.show', $item->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
+                                        <div wire:key="employee-schedule-{{ $item->id }}" class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
                                             </a>
-                                            <a href="{{ route('items.edit', $item->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-edit"></i>
-                                            </a>
-                                            <button wire:click="confirm({{ $item->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                <i class="la la-trash"></i>
-                                            </button>
+
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('items.show', $item->id) }}" class="navi-link" style="cursor:pointer">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">Show</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('items.edit', $item->id) }}" class="navi-link" style="cursor:pointer">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">Edit</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirm({{ $item->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
