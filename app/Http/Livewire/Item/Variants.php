@@ -20,6 +20,8 @@ class Variants extends Component
     public $variants;
     public $selectedVariant;
 
+    public $displayVariant;
+
     protected function rules()
     {
         return [
@@ -84,7 +86,7 @@ class Variants extends Component
         $this->price = $itemVariant->price;
 
         $variant = Variant::find($itemVariant->variant->id);
-        $this->selectedVariant = $variant->name;
+        $this->displayVariant = $variant->name;
 
         $this->isModal = true;
     }
@@ -93,19 +95,13 @@ class Variants extends Component
     {
         $validated = $this->validate();
 
-        // $itemVariant = new ItemVariant();
-        // $itemVariant->item_id = $this->itemId;
-        // $itemVariant->variant_id = $this->variant_id;
-        // $itemVariant->price = $this->price;
-        // $itemVariant->save();
-
         $itemVariant = ItemVariant::updateOrCreate(['id' => $this->itemVariantId], [
             'item_id' => $this->itemId,
             'variant_id' => $validated['variant_id'],
             'price' => $validated['price'],
         ]);
 
-        if ($this->selectedVariant) {
+        if ($this->selectedVariant && $this->itemVariantId) {
             $selectedItemVariant = ItemVariant::find($this->selectedVariant);
 
             foreach ($selectedItemVariant->itemIngredients as $ingredient) {
