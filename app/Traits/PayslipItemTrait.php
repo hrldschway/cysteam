@@ -61,10 +61,9 @@ trait PayslipItemTrait
                 if (!$payslipItem->hours) {
                     $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
                 }
-                
-                $payslipItem->save();
             }
-
+            
+            $payslipItem->is_approved = false;
             $payslipItem->save();
         }
     }
