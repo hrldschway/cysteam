@@ -34,12 +34,13 @@ trait PayslipItemTrait
 
         foreach ($period as $date) {
             $employee = $employeeSchedule->employee;
-            $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+            $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $date)->get();
 
-            $payslipItem = PayslipItem::firstOrNew(
-                ['date_at' => $date->format('Y-m-d')],
-                ['employee_schedule_id' => $employeeSchedule->id, 'payslip_id' => $payslip->id]
-            );
+            $payslipItem = PayslipItem::firstOrNew([
+                'date_at' => $date->format('Y-m-d'),
+                'employee_schedule_id' => $employeeSchedule->id,
+                'payslip_id' => $payslip->id,
+            ]);
 
             if ($dateTimeRecords->isNotEmpty()) {
                 $totalHours = 0;
