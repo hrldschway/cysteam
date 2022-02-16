@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use App\Enums\EmployeeType;
 use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
 use App\Models\EmployeeRate;
@@ -57,7 +56,11 @@ trait PayslipItemTrait
 
                 $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
                 $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-                $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
+
+                if (!$payslipItem->hours) {
+                    $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
+                }
+                
                 $payslipItem->save();
             }
 
@@ -65,6 +68,13 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Check if Payslip Item date is on Employee Schedule
+     *
+     * @param Payslip $payslip
+     * @param EmployeeSchedule $employeeSchedule
+     * @return void
+     */
     public function checkPayslipItems(Payslip $payslip, EmployeeSchedule $employeeSchedule)
     {
         $payslipItems = $payslip->payslipItems()->where('employee_schedule_id', $employeeSchedule->id)->get();
@@ -83,6 +93,12 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Delete Payslip Items
+     *
+     * @param EmployeeSchedule $employeeSchedule
+     * @return void
+     */
     public function deletePayslipItems(EmployeeSchedule $employeeSchedule)
     {
         $payslipItems = PayslipItem::whereDate('date_at', '>=', $employeeSchedule->start_at)
@@ -96,6 +112,12 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Generate Payslip Item Amount
+     *
+     * @param PayslipItem $payslipItem
+     * @return void
+     */
     public function generatePayslipItemAmount(PayslipItem $payslipItem)
     {
         $payslip = $payslipItem->payslip;
@@ -109,6 +131,14 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Calculate Payslip Item Amount
+     *
+     * @param EmployeeRate $employeeRate
+     * @param PayslipItem $payslipItem
+     * @param boolean $isHourly
+     * @return void
+     */
     private function calculatePayment(EmployeeRate $employeeRate, PayslipItem $payslipItem, $isHourly = false)
     {
         if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
