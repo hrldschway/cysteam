@@ -63,7 +63,7 @@
                 </span>
 
                 <span class="flex w-full rounded-md ml-3 w-auto">
-                    <button wire:click.prevent="store()" type="button" id="save_schedule"
+                    <button wire:click.prevent="store()" type="button" id="ingredient"
                         class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                         Save
                     </button>
@@ -74,24 +74,24 @@
 </div>
 
 @push('scripts')
-    {{-- <script>
-        $(document).on('change','#employee-shift',function (e){
-            @this.set('employee_shift_id', e.target.value);
+    <script>
+        $(document).on('change','#ingredient',function (e){
+            @this.set('ingredient_id', e.target.value);
         });
         
         $(document).ready(function() {
-            window.addEventListener('load-shifts', event => {
+            window.addEventListener('load-ingredients', event => {
                 console.log('open');
-                renderEmployeeShiftSelect();
+                renderIngredientSelect();
 
-                function renderEmployeeShiftSelect()
+                function renderIngredientSelect()
                 {
-                    $('#employee-shift').select2({
-                        placeholder: 'Select shift.',
+                    $('#ingredient').select2({
+                        placeholder: 'Select ingredient.',
                         width: "100%",
                         allowClear: true,
                         ajax: {
-                            url: "{{ route('employees.employeeShifts') }}",
+                            url: "{{ route('itemIngredients.getIngredients') }}",
                             data: function (params) {
                                 var query = {
                                     search: params.term,
@@ -114,16 +114,16 @@
             })
 
             $('#close_modal').click(function () {
-                $('#employee-shift').val(null).trigger('change');
+                $('#ingredient').val(null).trigger('change');
                 console.log('close');
             });
 
-            $('#save_schedule').click(function () {
-                $('#employee-shift').val(null).trigger('change');
+            $('#ingredient').click(function () {
+                $('#ingredient').val(null).trigger('change');
                 console.log('save');
             })
         });
-    </script> --}}
+    </script>
     <script>
         $(document).ready(function() {
             renderUnitOfMeasurement();
