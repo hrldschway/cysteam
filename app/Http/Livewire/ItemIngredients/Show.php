@@ -41,7 +41,7 @@ class Show extends Component
                 $query->whereHas('ingredient', function ($query) {
                     $query->where('name', 'LIKE', '%' . $this->search . '%');
                 });
-            })->paginate(15, ['*'], 'ingredients_page');
+            })->paginate(15);
 
         return view('livewire.item-ingredients.show', compact('item', 'itemVariant', 'itemIngredients'));
     }
