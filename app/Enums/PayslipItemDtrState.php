@@ -10,6 +10,7 @@ use BenSampo\Enum\Enum;
  * @method static static HALF_DAY()
  * @method static static PAID_LEAVE()
  * @method static static OFF()
+ * @method static static VACATION()
  */
 final class PayslipItemDtrState extends Enum
 {
@@ -18,4 +19,5 @@ final class PayslipItemDtrState extends Enum
     const HALF_DAY   = "Half Day";
     const PAID_LEAVE = "Paid Leave";
     const OFF        = "Off";
+    const VACATION   = "Vacation";
 }
