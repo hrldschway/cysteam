@@ -116,4 +116,29 @@ class ItemIngredientController extends Controller
         $itemVariant->cost = $totalCost;
         $itemVariant->save();
     }
+
+    public function getIngredients(Request $request, ItemVariant $itemVariant)
+    {
+        // $excludedItems = $itemVariant->itemIngredients()->pluck('ingredient_id');
+
+        // $ingredients = Item::where('item_type', ItemType::GOODS)->whereNotIn('id', $excludedItems);
+
+        // $ingredients = Item::where('item_type', ItemType::GOODS);
+
+        $ingredients = Item::query();
+
+        $ingredients->select('id')
+            ->selectRaw("name as text");
+
+        if ($request->search) {
+            $ingredients->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $ingredients = $ingredients->paginate(5);
+
+        return response()->json([
+            'results' => $ingredients->items(),
+            'hasMorePages' => $ingredients->hasMorePages()
+        ]);
+    }
 }
