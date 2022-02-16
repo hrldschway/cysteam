@@ -30,6 +30,7 @@ class PayslipItem extends Component
     public $hours = [];
     public $overtime = [];
     public $isToApprove = false;
+    public $isPayslipItemsApproved = false;
 
     protected function rules()
     {
@@ -228,17 +229,19 @@ class PayslipItem extends Component
     public function approvePaylistItems(Payslip $payslip)
     {
         foreach ($payslip->payslipItems as $payslipItem) {
-            // $payslipItem->is_approved = true;
-
             $check = array_key_exists($payslipItem->id, $this->overtime);
             if ($check && $payslipItem->hours != $this->hours[$payslipItem->id]) {
                 $payslipItem->hours = $this->hours[$payslipItem->id];
             }
 
-            // $payslipItem->save();
+            $payslipItem->is_approved = true;
+            $payslipItem->save();
         }
 
-        dd($payslip->payslipItems);
+        $payslip->amount = $payslip->payslipItems->sum('amount');
+        $payslip->save();
+
+        $this->isPayslipItemsApproved = true;
     }
 
     public function hydrate()
@@ -264,6 +267,9 @@ class PayslipItem extends Component
                 $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
             }
         }
+        
+        $this->checkPayslipItemsForApproval();
+        $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
     }
 
     public function render()
