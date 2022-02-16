@@ -32,6 +32,6 @@ class PurchaseRequestChart extends BaseChart
        
         return Chartisan::build()
             ->labels($labels)
-            ->dataset('Total of', $data);
+            ->dataset('Total of Purchase Request', $data);
     }
 }
