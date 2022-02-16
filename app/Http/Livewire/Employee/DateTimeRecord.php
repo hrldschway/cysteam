@@ -87,7 +87,7 @@ class DateTimeRecord extends Component
 
     public function updatePayslipItem(Employee $employee, $dateAt, PayslipItem $payslipItem)
     {
-        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $dateAt)->get();
+        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $dateAt)->get();
         $totalHours = 0;
 
         foreach ($dateTimeRecords as $dateTimeRecord) {
