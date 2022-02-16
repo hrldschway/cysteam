@@ -7,11 +7,13 @@
                 </h3>
             </div>
 
-            <div class="card-toolbar">
-                <a wire:click="approvePaylistItems({{ $payslip->id }})" class="btn btn-primary">
-                    <i class="las la-check"></i>APPROVE
-                </a>
-            </div>
+            @if ($isToApprove)
+                <div class="card-toolbar">
+                    <a wire:click="approvePaylistItems({{ $payslip->id }})" class="btn btn-primary">
+                        <i class="las la-check"></i>APPROVE
+                    </a>
+                </div>
+            @endif
         </div>
 
         <div>
