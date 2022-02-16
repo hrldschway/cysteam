@@ -100,17 +100,24 @@ class Show extends Component
         $this->isModal = true;
     }
 
-    public function store()
+    public function store(ItemVariant $itemVariant)
     {
         $validated = $this->validate();
 
+        dd($this->validate());
         ItemIngredient::updateOrCreate(['id' => $this->itemIngredientId], [
-            'item_variant_id' => $this->item_variant_id,
+            'item_variant_id' => $this->itemVariantId,
             'ingredient_id' => $validated['ingredient_id'],
             'quantity' => $validated['quantity'],
             'cost' => $validated['cost'],
             'unit_of_measurement' => $validated['unit_of_measurement']
         ]);
+
+        // $ingredient = $itemIngredient->ingredient;
+        // $ingredient->is_display_pos = false; 
+        // $ingredient->save();
+
+        $this->calculateItemVariantCost($itemVariant);
 
         session()->flash('message', $this->itemIngredientId ? 'Item Ingredient was updated.' : 'Item Ingredient was created.');
 
@@ -135,6 +142,20 @@ class Show extends Component
         $this->resetValidation();
     }
 
+    protected function calculateItemVariantCost(ItemVariant $itemVariant)
+    {
+        $totalCost = 0;
+
+        if ($itemVariant->itemIngredients->isNotEmpty()) {
+            foreach($itemVariant->itemIngredients as $itemIngredient) {
+                $totalCost += $itemIngredient->cost ?? 0;
+            }
+        }
+
+        $itemVariant->cost = $totalCost;
+        $itemVariant->save();
+    }
+
     public function updatingSearch()
     {
         $this->resetPage();
@@ -156,7 +177,7 @@ class Show extends Component
                 $query->whereHas('ingredient', function ($query) {
                     $query->where('name', 'LIKE', '%' . $this->search . '%');
                 });
-            })->paginate(15, ['*'], 'ingredients_page');
+            })->paginate(15);
         
         $this->unitOfMeasurements = UnitOfMeasurement::getValues();
 
