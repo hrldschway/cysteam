@@ -106,6 +106,9 @@ class DateTimeRecord extends Component
 
         if ($payslipItem->hours > 8) $payslipItem->hours = 8;
 
+        $payslipItem->dtr_state = null;
+        $payslipItem->amount = null;
+        $payslipItem->is_approved = false;
         $payslipItem->save();
     }
 
