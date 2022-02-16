@@ -144,7 +144,7 @@ trait PayslipItemTrait
     {
         if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
             $payslipItem->amount = $isHourly
-                ? $employeeRate->salary_rate * $payslipItem->hours
+                ? $employeeRate->salary_rate * ($payslipItem->hours ?? 8)
                 : $employeeRate->salary_rate;
         } elseif ($payslipItem->dtr_state == PayslipItemDtrState::HALF_DAY) {
             $payslipItem->amount =  $isHourly
