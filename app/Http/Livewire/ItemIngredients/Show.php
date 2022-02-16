@@ -105,7 +105,7 @@ class Show extends Component
         $validated = $this->validate();
 
         dd($this->validate());
-        ItemIngredient::updateOrCreate(['id' => $this->itemIngredientId], [
+        $itemIngredient = ItemIngredient::updateOrCreate(['id' => $this->itemIngredientId], [
             'item_variant_id' => $this->itemVariantId,
             'ingredient_id' => $validated['ingredient_id'],
             'quantity' => $validated['quantity'],
@@ -113,9 +113,9 @@ class Show extends Component
             'unit_of_measurement' => $validated['unit_of_measurement']
         ]);
 
-        // $ingredient = $itemIngredient->ingredient;
-        // $ingredient->is_display_pos = false; 
-        // $ingredient->save();
+        $ingredient = $itemIngredient->ingredient;
+        $ingredient->is_display_pos = false; 
+        $ingredient->save();
 
         $this->calculateItemVariantCost($itemVariant);
 
