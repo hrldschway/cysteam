@@ -100,9 +100,12 @@ class DateTimeRecord extends Component
             $totalHours += $time[0] + ($time[1]/60);
         }
         
-        $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-        $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-        $payslipItem->hours = $totalHours;
+        $payslipItem->start_at = $dateTimeRecords->isNotEmpty() ? date("H:i:s",strtotime($dateTimeRecords->first()->start_at)) : null;
+        $payslipItem->end_at = $dateTimeRecords->isNotEmpty() ? date("H:i:s",strtotime($dateTimeRecords->last()->end_at)) : null;
+        $payslipItem->hours = $dateTimeRecords->isNotEmpty() ? $totalHours : null;
+
+        if ($payslipItem->hours > 8) $payslipItem->hours = 8;
+
         $payslipItem->save();
     }
 
