@@ -360,7 +360,7 @@
                                 <i class="menu-arrow"></i>
                                 <ul class="menu-subnav">
                                     @can('purchase_requests_access')
-                                        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*', 'purchaseOrders.*', 'purchaseOrderItems.*', 'purchaseDashboards.*']) menu-item-active @endroute"
+                                        <li class="menu-item menu-item-submenu @route(['purchaseDashboards.*', 'purchaseRequests.*', 'purchaseRequestItems.*', 'purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
                                             <a href="{{ route('purchaseDashboards.index') }}" class="menu-link menu-toggle">
                                                 <i class="menu-bullet menu-bullet-line">

@@ -1,7 +1,7 @@
 <div class="col-lg-6 col-xxl-4 order-1 order-xxl-2">
     <div class="card card-custom card-stretch gutter-b pb-5">
         <div class="card-header border-0">
-        <h3 class="card-title font-weight-bolder text-dark">List of Due Purchase Order</h3>
+        <h3 class="card-title font-weight-bolder text-dark">List of Overdue Purchase Order</h3>
         </div>
         @if ($totalDuePurchaseOrders->isNotEmpty())
             <div class="mb-5">
