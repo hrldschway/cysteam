@@ -17,22 +17,19 @@ class Show extends Component
     protected $paginationTheme = 'bootstrap';
     
     public $itemId;
-
     public $itemVariantId;
 
     public $search;
 
     public $isModal = false;
     public $itemIngredientId;
-    public $item_variant_id, $ingredient_id, $quantity, $cost, $unit_of_measurement;
+    public $ingredient_id, $quantity, $cost, $unit_of_measurement;
     public $selectedIngredient;
-    public $selectedUnitOfMeasurement;
-    public $ingredients;
+    public $unitOfMeasurements;
 
     protected function rules()
     {
         return [
-            'item_variant_id' => ['bail', 'required'],
             'ingredient_id' => ['bail', 'required'],
             'quantity' => ['bail', 'required', 'numeric', 'gt:0'],
             'cost' => ['bail', 'numeric', 'nullable', 'gt:0'],
@@ -52,19 +49,14 @@ class Show extends Component
     private function resetForm()
     {
         $this->reset([
-            'item_variant_id',
             'ingredient_id',
             'quantity',
             'cost',
             'unit_of_measurement',
-            'selectedIngredient',
-            'ingredients',
-            'selectedUnitOfMeasurement'
-
         ]);
     }
 
-    public function getIngredients()
+    public function loadIngredients()
     {
         $this->dispatchBrowserEvent('load-ingredients');
     }
@@ -72,15 +64,16 @@ class Show extends Component
     public function openCreateModal()
     {
         $this->resetForm();
-        $this->getIngredients();
+        $this->loadIngredients();
 
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->isModal = false;
         $this->resetForm();
+        $this->dispatchBrowserEvent('reset-select');
+        $this->isModal = false;
     }
 
     public function openEditModal($itemIngredientId)
@@ -100,26 +93,23 @@ class Show extends Component
         $this->isModal = true;
     }
 
-    public function store(ItemVariant $itemVariant)
+    public function store()
     {
         $validated = $this->validate();
 
-        dd($this->validate());
-        $itemIngredient = ItemIngredient::updateOrCreate(['id' => $this->itemIngredientId], [
+        $itemIngredient = ItemIngredient::firstOrNew([
+            'id' => $this->itemIngredientId,
             'item_variant_id' => $this->itemVariantId,
-            'ingredient_id' => $validated['ingredient_id'],
-            'quantity' => $validated['quantity'],
-            'cost' => $validated['cost'],
-            'unit_of_measurement' => $validated['unit_of_measurement']
         ]);
+
+        $itemIngredient->fill($validated);
+        $itemIngredient->save();
 
         $ingredient = $itemIngredient->ingredient;
         $ingredient->is_display_pos = false; 
         $ingredient->save();
 
-        $this->calculateItemVariantCost($itemVariant);
-
-        session()->flash('message', $this->itemIngredientId ? 'Item Ingredient was updated.' : 'Item Ingredient was created.');
+        $this->calculateItemVariantCost($itemIngredient->itemVariant);
 
         $this->closeCreateModal();
     }
@@ -134,12 +124,6 @@ class Show extends Component
     public function confirmDeleteItemVariant($itemIngredientId)
     {
         $this->dispatchBrowserEvent('swal:confirmDeleteItemVariant', ['itemIngredientId' => $itemIngredientId]);
-    }
-
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
     }
 
     protected function calculateItemVariantCost(ItemVariant $itemVariant)
@@ -159,6 +143,11 @@ class Show extends Component
     public function updatingSearch()
     {
         $this->resetPage();
+    }
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function mount($itemId, $itemVariantId)
