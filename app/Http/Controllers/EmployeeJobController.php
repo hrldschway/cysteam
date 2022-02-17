@@ -8,11 +8,14 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeJob;
 use App\Models\EmployeeRate;
+use App\Traits\PayslipItemTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class EmployeeJobController extends Controller
 {
+    use PayslipItemTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -104,6 +107,17 @@ class EmployeeJobController extends Controller
         $employeeJob->date_of_joining = Carbon::createFromFormat('m/d/Y', $request->date_of_joining);
 
         $employeeJob->save();
+
+        $payslips = $employee->payslips()->where('is_done', false)->get();
+        if ($employee->payslips->isNotEmpty()) {
+            foreach ($payslips as $payslip) {
+                if ($payslip->payslipItems->isNotEmpty()) {
+                    foreach($payslip->payslipItems as $payslipItem) {
+                        $this->generatePayslipItemAmount($payslipItem);
+                    }
+                }
+            }
+        }
 
         return redirect()->route('employees.show', $employee->id)->withStatus('The Employee Job was updated.');
     }
