@@ -87,7 +87,7 @@ class Show extends Component
         $this->cost = $itemIngredient->cost;
         $this->unit_of_measurement = $itemIngredient->unit_of_measurement;
 
-        $ingredient = Item::find($itemIngredient->ingredient->item->id);
+        $ingredient = Item::find($itemIngredient->item->id);
         $this->selectedIngredient = $ingredient->name;
 
         $this->isModal = true;
@@ -97,7 +97,7 @@ class Show extends Component
     {
         $validated = $this->validate();
 
-        $itemIngredient = ItemIngredient::firstOrNew([
+        $itemIngredient = ItemIngredient::updateOrCreate([
             'id' => $this->itemIngredientId,
             'item_variant_id' => $this->itemVariantId,
         ]);
@@ -111,6 +111,8 @@ class Show extends Component
 
         $this->calculateItemVariantCost($itemIngredient->itemVariant);
 
+        session()->flash('message', $this->itemIngredientId ? 'Item Variant was updated.' : 'Item Variant was created.');
+
         $this->closeCreateModal();
     }
 
@@ -121,9 +123,9 @@ class Show extends Component
         ItemIngredient::find($itemIngredientId)->delete();
     }
 
-    public function confirmDeleteItemVariant($itemIngredientId)
+    public function confirmDeleteItemIngredient($itemIngredientId)
     {
-        $this->dispatchBrowserEvent('swal:confirmDeleteItemVariant', ['itemIngredientId' => $itemIngredientId]);
+        $this->dispatchBrowserEvent('swal:confirmDeleteItemIngredient', ['itemIngredientId' => $itemIngredientId]);
     }
 
     protected function calculateItemVariantCost(ItemVariant $itemVariant)
