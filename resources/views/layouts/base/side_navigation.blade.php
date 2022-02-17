@@ -349,7 +349,7 @@
 
                     {{-- Purchases --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']))
-                        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'purchasePlannings.*', 'purchasePlannings.*']) menu-item-active menu-item-open @endroute"
+                        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseOrders.*', 'purchaseRequestItems.*', 'purchaseOrderItems.*', 'receiptEntries.*', 'purchasePlannings.*', 'purchasePlannings.*', 'purchaseDashboards.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
                                 <span class="menu-text">Purchases</span>
@@ -360,16 +360,6 @@
                                 <i class="menu-arrow"></i>
                                 <ul class="menu-subnav">
                                     @can('purchase_requests_access')
-                                        <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*', 'purchaseOrders.*', 'purchaseOrderItems.*']) menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('purchaseRequests.index') }}" class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Purchase Order</span>
-                                            </a>
-                                        </li>
-
                                         <li class="menu-item menu-item-submenu @route(['purchaseRequests.*', 'purchaseRequestItems.*', 'purchaseOrders.*', 'purchaseOrderItems.*', 'purchaseDashboards.*']) menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
                                             <a href="{{ route('purchaseDashboards.index') }}" class="menu-link menu-toggle">
