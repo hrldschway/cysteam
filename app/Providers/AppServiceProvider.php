@@ -153,6 +153,8 @@ class AppServiceProvider extends ServiceProvider
             \App\Charts\CompanyShareChart::class,
             \App\Charts\SalesByPaymentMethod::class,
             \App\Charts\SalesPerItemType::class,
+            \App\Charts\PurchaseRequestChart::class,
+            \App\Charts\PurchaseOrderChart::class
         ]);
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
