@@ -2,8 +2,8 @@
 
 namespace App\Http\Livewire\Payroll;
 
-use App\Enums\EmployeeType;
 use App\Enums\PayslipItemDtrState;
+use App\Enums\PayType;
 use App\Models\Payslip;
 use App\Models\PayslipItem as ModelsPayslipItem;
 use App\Traits\PayslipItemTrait;
@@ -70,6 +70,17 @@ class PayslipItem extends Component
         $this->validateOnly($propertyName);
     }
 
+    public function payslipItemToSave(ModelsPayslipItem $payslipItem)
+    {
+        if ($payslipItem->is_approved == true) {
+            $this->payslipItemId = $payslipItem->id;
+            $this->updatePayslipItem('is_approved', false);
+
+            $this->isToApprove = true;
+            $this->isPayslipItemsApproved = false;
+        }
+    }
+
     public function updatedOvertime()
     {
         foreach ($this->overtime as $key => $value) {
@@ -86,8 +97,10 @@ class PayslipItem extends Component
             $payslipItem->save();
 
             if ($payslipItem->dtr_state) {
-                $this->getPayslipItemAmount($payslipItem);
+                $this->generatePayslipItemAmount($payslipItem);
             }
+
+            $this->payslipItemToSave($payslipItem);
         }
     }
 
@@ -100,8 +113,10 @@ class PayslipItem extends Component
                 $payslipItem->hours = $value;
                 $payslipItem->save();
 
+                $this->payslipItemToSave($payslipItem);
+
                 if ($payslipItem->dtr_state) {
-                    $this->getPayslipItemAmount($payslipItem);
+                    $this->generatePayslipItemAmount($payslipItem);
                 }
             }
         }
@@ -110,15 +125,6 @@ class PayslipItem extends Component
     public function getPayslipItem($payslipItemId)
     {
         return ModelsPayslipItem::find($payslipItemId);
-    }
-
-    public function getPayslipItemAmount(ModelsPayslipItem $payslipItem)
-    {
-        $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
-        
-        if ($employeeRate->employee_type == EmployeeType::FULL_TIME) {
-            $this->generatePayslipItemAmount($payslipItem);
-        }
     }
 
     public function checkPayslipItemsForApproval()
@@ -159,14 +165,25 @@ class PayslipItem extends Component
         if ($payslipItem->dtr_total_hours <= 0
             && ($validatedData['selectedState'] == PayslipItemDtrState::PRESENT
             || $validatedData['selectedState'] == PayslipItemDtrState::HALF_DAY)) {
-            $this->addError('selectedState', "Unable to set state. Emplyoee doesn't have DTR.");
+            $this->addError('selectedState', "Unable to set state. Employee doesn't have DTR.");
+            return;
+        }
+
+        if (!$payslipItem->payslip->employee->employeeJob) {
+            $this->addError('selectedState', "Unable to set state. Set job to employee.");
+            return;
+        }
+
+        $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
+        if ($employeeRate->pay_type == PayType::HOURLY && $validatedData['selectedState'] == PayslipItemDtrState::HALF_DAY) {
+            $this->addError('selectedState', "Half Day is not applicable to hourly rate.");
             return;
         }
 
         $this->updatePayslipItem('dtr_state', $validatedData['selectedState']);
 
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
-        $this->getPayslipItemAmount($payslipItem);
+        $this->generatePayslipItemAmount($payslipItem);
 
         $this->checkPayslipItemsForApproval();
         $this->closeStateModal();
@@ -177,6 +194,8 @@ class PayslipItem extends Component
         $payslipItem->dtr_state = null;
         $payslipItem->amount = null;
         $payslipItem->save();
+
+        $this->payslipItemToSave($payslipItem);
 
         $this->checkPayslipItemsForApproval();
     }
@@ -218,6 +237,8 @@ class PayslipItem extends Component
     {
         $payslipItem->employee_shift_holiday_id = null;
         $payslipItem->save();
+        
+        $this->payslipItemToSave($payslipItem);
     }
     
     public function updatePayslipItem($field, $value)
@@ -226,7 +247,7 @@ class PayslipItem extends Component
         $payslipItem->setAttribute($field, $value)->save();
     }
 
-    public function approvePaylistItems(Payslip $payslip)
+    public function savePaylistItems(Payslip $payslip)
     {
         foreach ($payslip->payslipItems as $payslipItem) {
             $check = array_key_exists($payslipItem->id, $this->overtime);
