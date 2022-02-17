@@ -117,23 +117,20 @@ class ItemIngredientController extends Controller
         $itemVariant->save();
     }
 
-    public function getIngredients(Request $request, ItemVariant $itemVariant)
+    public function getIngredients(Request $request)
     {
-        // $excludedItems = $itemVariant->itemIngredients()->pluck('ingredient_id');
-
-        // $ingredients = Item::where('item_type', ItemType::GOODS)->whereNotIn('id', $excludedItems);
-
-        // $ingredients = Item::where('item_type', ItemType::GOODS);
-
-        $ingredients = Item::query();
-
-        $ingredients->select('id')
-            ->selectRaw("name as text");
-
-        if ($request->search) {
-            $ingredients->where('name', 'LIKE', '%' . $request->search . '%');
-        }
+        $itemVariant = ItemVariant::find($request->itemVariant);
         
+        $ingredients = Item::select('id')
+            ->selectRaw("name as text")
+            ->like('name', $request->search)
+            ->where('item_type', ItemType::GOODS);
+
+        if ($itemVariant->itemIngredients->isNotEmpty()) {
+            $excludedItems = $itemVariant->itemIngredients()->pluck('ingredient_id');
+            $ingredients->whereNotIn('id', $excludedItems);
+        }
+
         $ingredients = $ingredients->paginate(5);
 
         return response()->json([
