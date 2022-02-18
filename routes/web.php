@@ -1685,6 +1685,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('modifiers.')->group(function() {
         Route::get('modifiers', [ModifierController::class, 'index'])->middleware('can:viewAny,' . Modifier::class)->name('index');
         Route::get('modifiers/create', [ModifierController::class, 'create'])->middleware('can:create,' . Modifier::class)->name('create');
+        Route::get('modifiers/items', [ModifierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('modifiers/attach/items-by-category', [ModifierController::class, 'attachItemByCategory'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategory');
         Route::get('modifiers/{modifier}/edit', [ModifierController::class, 'edit'])->middleware('can:update,modifier')->name('edit');
         Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->middleware('can:view,modifier')->name('show');
@@ -1710,22 +1711,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->middleware('can:update,announcement')->name('update');
 
         Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->middleware('can:delete,announcement')->name('destroy');
-    });
-
-    /**
-     * Routes for modifier items
-     * 
-     * @return route
-     */
-    Route::name('modifierItems.')->group(function () {
-        Route::get('modifiers/{modifier}/modifier-items/create', [ModifierItemController::class, 'create'])->middleware('can:create,' . ModifierItem::class)->name('create');
-        Route::get('modifiers/{modifier}/modifier-items/edit/{modifierItem}', [ModifierItemController::class, 'edit'])->middleware('can:update,modifierItem')->name('edit');
-
-        Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store'])->middleware('can:create,' . ModifierItem::class)->name('store');
-        
-        Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update'])->middleware('can:update,modifierItem')->name('update');
-
-        Route::delete('modifiers/{modifier}/modifier-item/{modifierItem}', [ModifierItemController::class, 'destroy'])->middleware('can:delete,modifierItem')->name('destroy');
     });
 
     /**
