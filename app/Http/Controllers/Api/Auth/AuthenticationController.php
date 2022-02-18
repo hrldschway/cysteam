@@ -44,17 +44,18 @@ class AuthenticationController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
+        $accessToken =  $request->user()->createToken('Personal Access Token')->accessToken;
+
         if (!$user->active_user_device) {
             $userDevice = UserDevice::firstOrNew([
                 'user_id' => $user->id,
                 'device_id' => $request->device_id,
             ]);
+            $userDevice->access_token_id = object_get($user->active_access_token, 'id', null);
             $userDevice->model = $request->device_model;
             $userDevice->state = DeviceState::ACTIVE;
             $userDevice->save();
         }
-
-        $accessToken =  $request->user()->createToken('Personal Access Token')->accessToken;
 
         return response()->json([
             'access_token' => $accessToken,
