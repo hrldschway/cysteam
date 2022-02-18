@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DeviceState;
 use App\Enums\UserRole;
 use App\Enums\NotificationType;
 use App\Models\ReceiveNotification;
 use App\Models\User;
 use App\Traits\AttachTrait;
 use App\Http\Requests\UserRequest;
+use App\Models\AccessToken;
+use App\Models\UserDevice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -55,10 +58,10 @@ class UserController extends Controller
         $user->save();
 
         if ($request->employeeId) {
-            return redirect($request->from . '?userId='. $user->id)->with(['status' => 'User account was added!']);
+            return redirect($request->from . '?userId=' . $user->id)->with(['status' => 'User account was added!']);
         } elseif ($request->from) {
             return redirect(request()->from)->withStatus('Salesman was added.');
-        } 
+        }
 
         return redirect()->route('users.index')->withStatus('User was created!');
     }
@@ -160,7 +163,8 @@ class UserController extends Controller
         return redirect()->route('users.show', compact('user'))->withStatus('Role was detached to the user!');
     }
 
-    public function attachReceiveNotificationForm(User $user) {
+    public function attachReceiveNotificationForm(User $user)
+    {
         $notificationTypes = NotificationType::getValues();
 
         return view('user.notification', compact('user', 'notificationTypes'));
@@ -168,18 +172,18 @@ class UserController extends Controller
 
     public function attachReceiveNotificationStore(Request $request, User $user)
     {
-        if(!is_array($request->notificationType)) {
+        if (!is_array($request->notificationType)) {
             $user->receiveNotifications()->delete();
             return redirect()->route('users.show', $user->id)->withStatus('Notification types was detached successfully.');
-        } else {                    
-            foreach($user->receiveNotifications as $userNotification) {
-                if(!in_array($userNotification->type, $request->notificationType)) {
+        } else {
+            foreach ($user->receiveNotifications as $userNotification) {
+                if (!in_array($userNotification->type, $request->notificationType)) {
                     $userNotification->delete();
                 }
             }
 
-            foreach($request->notificationType as $type) {
-                if($user->receiveNotifications()->where('type', $type)->doesntExist()) {
+            foreach ($request->notificationType as $type) {
+                if ($user->receiveNotifications()->where('type', $type)->doesntExist()) {
                     $notification = new ReceiveNotification();
                     $notification->user_id = $user->id;
                     $notification->type = $type;
@@ -191,9 +195,30 @@ class UserController extends Controller
         return redirect()->route('users.show', $user->id)->withStatus('Notification type/s was attached successfully.');
     }
 
-    public function detachReceiveNotification(User $user, ReceiveNotification $receiveNotification) {
+    public function detachReceiveNotification(User $user, ReceiveNotification $receiveNotification)
+    {
         $receiveNotification->delete();
 
         return redirect()->route('users.show', $user->id)->withStatus('Notification type was detached successfully.');
+    }
+
+    public function logoutUserDevice(User $user, UserDevice $userDevice)
+    {
+        $userDeviceAccessToken = AccessToken::where('id', $userDevice->access_token_id)
+            ->where('user_id', $user->id)->first();
+
+        if ($userDeviceAccessToken) {
+            $userDeviceAccessToken->revoked = true;
+            $userDeviceAccessToken->save();
+        } else {
+            $userDeviceAccessToken = $user->active_access_token;
+            $userDeviceAccessToken->revoked = true;
+            $userDeviceAccessToken->save();
+        }
+
+        $userDevice->state = DeviceState::INACTIVE;
+        $userDevice->save();
+
+        return redirect()->route('users.show', $user->id)->withStatus('The user has been logged out to the device.');
     }
 }

@@ -900,6 +900,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('users', [UserController::class, 'store'])->middleware('can:create,' . User::class)->name('store');
         Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->middleware('can:attachRole,user')->name('attachRoleStore');
         Route::post('users/{user}/notification', [UserController::class, 'attachReceiveNotificationStore'])->middleware('can:edit,user')->name('attachReceiveNotificationStore');
+        Route::post('users/{user}/user-device/{userDevice}/logout', [UserController::class, 'logoutUserDevice'])->middleware('can:logoutUserDevice,user')->name('logoutUserDevice');
 
         Route::put('users/{user}', [UserController::class, 'update'])->middleware('can:update,user')->name('update');
 
