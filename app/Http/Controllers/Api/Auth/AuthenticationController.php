@@ -45,12 +45,12 @@ class AuthenticationController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (!$user->active_user_device) {
-            $userDevice = new UserDevice([
+            $userDevice = UserDevice::firstOrNew([
                 'user_id' => $user->id,
                 'device_id' => $request->device_id,
-                'model' => $request->device_model,
-                'state' => DeviceState::ACTIVE
             ]);
+            $userDevice->model = $request->device_model;
+            $userDevice->state = DeviceState::ACTIVE;
             $userDevice->save();
         }
 
@@ -106,6 +106,12 @@ class AuthenticationController extends Controller
      */
     public function logout(Request $request)
     {
+        if (object_get($request->user(), 'active_user_device', false)) {
+            $activeUserDevice = $request->user()->active_user_device;
+            $activeUserDevice->state = DeviceState::INACTIVE;
+            $activeUserDevice->save();
+        }
+
         $request->user()->token()->revoke();
 
         return response()->json([
