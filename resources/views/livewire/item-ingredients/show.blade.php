@@ -16,26 +16,17 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('itemIngredients.create', [$item->id, $itemVariant->id]) }}" class="ml-3 btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Add Item Variant Ingredient
-                </a>
-            </div>
-            <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i> Add Item Variant Ingredient
                 </x-jet-button>
     
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        {{ $itemIngredientId ? 'Edit' : 'Add' }} Item Variant
+                        Add Item Variant
                     </x-slot>
     
                     <x-slot name="content">
-                        @if ($itemIngredientId)
-                            @include('livewire.item-ingredients.edit')
-                        @else
-                            @include('livewire.item-ingredients.create')
-                        @endif
+                        @include('livewire.item-ingredients.create')
                     </x-slot>
     
                 </x-jet-dialog-modal>
@@ -116,16 +107,6 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <div>
-                                                <div class="d-inline-flex">
-                                                    <a href="{{ route('itemIngredients.edit', [$item->id, $itemVariant->id, $itemIngredient->id]) }}"
-                                                        class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Item Ingredient">
-                                                        <i class="la la-edit"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="text-right">
                                             <div wire:key="item-ingredient{{ $itemIngredient->id }}" class="dropdown dropdown-inline">
                                                 <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                     <i class="ki ki-bold-more-ver"></i>
@@ -134,7 +115,7 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a wire:click="openEditModal({{ $itemIngredient->id }})" class="navi-link" style="cursor:pointer">
+                                                            <a href="{{ route('itemIngredients.edit', [$item->id, $itemVariant->id, $itemIngredient->id]) }}" class="navi-link" style="cursor:pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                             </a>
