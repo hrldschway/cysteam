@@ -1304,6 +1304,7 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('itemIngredients.')->group(function () {
+        Route::get('item-variants/item-ingredients', [ItemIngredientController::class, 'getIngredients'])->middleware('can:create,' . ItemIngredient::class)->name('getIngredients');
         Route::get('items/{item}/item-variants/{itemVariant}/ingredients/create', [ItemIngredientController::class, 'create'])->middleware('can:create,' . ItemIngredient::class)->name('create');
         Route::get('items/{item}/item-variants/{itemVariant}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->middleware('can:update,itemIngredient')->name('edit');
 
