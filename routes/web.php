@@ -191,6 +191,7 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
+use App\Http\Controllers\PurchaseDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -1801,6 +1802,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('wallets.')->group(function () {
         Route::get('wallets', [WalletController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('wallets/transactions/{wallet}', [WalletController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
+    });
+
+    Route::name('purchaseDashboards.')->group(function () {
+        Route::get('purchaseDashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
     });
 
     /**

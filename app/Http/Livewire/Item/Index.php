@@ -106,10 +106,11 @@ class Index extends Component
     public function storePrice()
     {   
         $item = Item::find($this->itemId);
+        $previousPrice = object_get($item, 'price_with_tax', 0);
         $item->price = $this->price;
         $item->save();
 
-        event(new ItemHistoryWasGenerated(ItemHistoryType::PRICE(), $item->id, 0, $item->price_with_tax, auth()->user()->id));
+        event(new ItemHistoryWasGenerated(ItemHistoryType::PRICE(), $item->id, $previousPrice, $item->price_with_tax, auth()->user()->id));
 
         session()->flash('message', 'Price was updated!');
         

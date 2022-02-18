@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'contact_no' => object_get($this->employee, 'contact_number', null),
+            'device_id' => object_get($this->active_user_device, 'device_id', null),
             'profile_photo_url' => $this->profile_photo_url,
             'roles' => RoleResource::collection($this->roles),
         ];

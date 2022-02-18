@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Enums\DeviceState;
 use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Hash;
+use App\Models\UserDevice;
+use App\Rules\ActiveUserDevice;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -20,12 +21,14 @@ class AuthenticationController extends Controller
      * @param  Request $request
      * @return void
      */
-    public function login(Request $request) {
+    public function login(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'email' => ['bail', 'required', 'string', 'email'],
             'password' => ['bail', 'required', 'string'],
             'business_code' => ['bail', 'required', 'size:6', 'in:' . env('BUSINESS_CODE')],
-            'device_id' => ['bail', 'required'],
+            'device_id' => ['bail', 'required', new ActiveUserDevice($request->email, $request->password)],
+            'device_model' => ['bail', 'nullable'],
         ]);
 
         if ($validator->fails()) {
@@ -34,10 +37,22 @@ class AuthenticationController extends Controller
 
         $credentials = request(['email', 'password']);
 
-        if(!Auth::attempt($credentials))
+        if (!Auth::attempt($credentials))
             return response()->json([
                 'message' => 'Unauthorized'
             ], 401);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user->active_user_device) {
+            $userDevice = new UserDevice([
+                'user_id' => $user->id,
+                'device_id' => $request->device_id,
+                'model' => $request->device_model,
+                'state' => DeviceState::ACTIVE
+            ]);
+            $userDevice->save();
+        }
 
         $accessToken =  $request->user()->createToken('Personal Access Token')->accessToken;
 
@@ -107,5 +122,4 @@ class AuthenticationController extends Controller
     {
         return response()->json($request->user());
     }
-
 }
