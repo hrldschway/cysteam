@@ -900,6 +900,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('users', [UserController::class, 'store'])->middleware('can:create,' . User::class)->name('store');
         Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->middleware('can:attachRole,user')->name('attachRoleStore');
         Route::post('users/{user}/notification', [UserController::class, 'attachReceiveNotificationStore'])->middleware('can:edit,user')->name('attachReceiveNotificationStore');
+        Route::post('users/{user}/user-device/{userDevice}/logout', [UserController::class, 'logoutUserDevice'])->middleware('can:logoutUserDevice,user')->name('logoutUserDevice');
 
         Route::put('users/{user}', [UserController::class, 'update'])->middleware('can:update,user')->name('update');
 
@@ -1687,7 +1688,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('modifiers/create', [ModifierController::class, 'create'])->middleware('can:create,' . Modifier::class)->name('create');
         Route::get('modifiers/items', [ModifierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('modifiers/attach/items-by-category', [ModifierController::class, 'attachItemByCategory'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategory');
-        Route::get('modifiers/{modifier}/edit', [ModifierController::class, 'edit'])->middleware('can:update,modifier')->name('edit');
         Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->middleware('can:view,modifier')->name('show');
         
         Route::post('modifiers/attach', [ModifierController::class, 'attachItemByCategoryStore'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategoryStore');

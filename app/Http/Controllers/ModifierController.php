@@ -17,19 +17,9 @@ class ModifierController extends Controller
         return view('modifiers.index');
     }
 
-    public function create()
-    {
-        return view('modifiers.create');
-    }
-
     public function show(Modifier $modifier)
     {
         return view('modifiers.show', compact('modifier'));
-    }
-
-    public function edit(Modifier $modifier)
-    {
-        return view('modifiers.edit', compact('modifier'));
     }
 
     public function destroy(Modifier $modifier)

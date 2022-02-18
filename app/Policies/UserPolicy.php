@@ -2,8 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\UserRole;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -153,6 +151,11 @@ class UserPolicy
      * @return mixed
      */
     public function attachAnyRole(User $user, User $model)
+    {
+        return $user->hasAnyRole(['Super Admin', 'Manager']);
+    }
+
+    public function logoutUserDevice(User $user)
     {
         return $user->hasAnyRole(['Super Admin', 'Manager']);
     }

@@ -234,4 +234,10 @@ trait UserPresenter
     {
         return $this->userDevices()->where('state', DeviceState::ACTIVE)->first();
     }
+
+    public function getActiveAccessTokenAttribute()
+    {
+        return $this->accessTokens()->where('revoked', false)
+            ->orderByDesc('created_at')->first();
+    }
 }
