@@ -11,6 +11,7 @@ class UserDevice extends Model
 
     protected $fillable = [
         'user_id',
+        'access_token_id',
         'device_id',
         'model',
         'state'
