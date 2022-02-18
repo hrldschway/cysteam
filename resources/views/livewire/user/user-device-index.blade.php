@@ -65,33 +65,37 @@
                                         </div>
                                     </td>
                                     <td class="text-right">
-                                        <div class="dropdown dropdown-inline">
-                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <i class="ki ki-bold-more-ver"></i>
-                                            </a>
+                                        @if ($userDevice->state === App\Enums\DeviceState::ACTIVE)
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#"
+                                                    class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
+                                                </a>
 
-                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                <ul class="navi navi-hover">
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                    style="">
+                                                    <ul class="navi navi-hover">
 
-                                                    <li class="navi-item">
-                                                        <form
-                                                            action="{{ route('users.logoutUserDevice', [$user->id, $userDevice->id]) }}"
-                                                            method="post">
-                                                            @csrf
-                                                            @method('POST')
-                                                            <a id="logout-user-device" class="navi-link"
-                                                                style="cursor: pointer">
-                                                                <span class="navi-icon">
-                                                                    <i class="la la-trash"></i>
-                                                                </span>
-                                                                <span class="navi-text">Logout</span>
-                                                            </a>
-                                                        </form>
-                                                    </li>
-                                                </ul>
+                                                        <li class="navi-item">
+                                                            <form
+                                                                action="{{ route('users.logoutUserDevice', [$user->id, $userDevice->id]) }}"
+                                                                method="post">
+                                                                @csrf
+                                                                @method('POST')
+                                                                <a id="logout-user-device" class="navi-link"
+                                                                    style="cursor: pointer">
+                                                                    <span class="navi-icon">
+                                                                        <i class="la la-trash"></i>
+                                                                    </span>
+                                                                    <span class="navi-text">Logout</span>
+                                                                </a>
+                                                            </form>
+                                                        </li>
+                                                    </ul>
+                                                </div>
                                             </div>
-                                        </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
