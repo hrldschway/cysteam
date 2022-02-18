@@ -9,8 +9,6 @@
                     
                     <input type="text" value="{{ $selectedItem }}"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md" readonly>
-    
-                    @error('item_id') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="mb-4">
