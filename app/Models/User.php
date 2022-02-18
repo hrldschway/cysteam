@@ -257,4 +257,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserDevice::class);
     }
+
+    public function accessTokens()
+    {
+        return $this->hasMany(AccessToken::class);
+    }
 }
