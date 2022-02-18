@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ItemType;
+use App\Http\Resources\ItemResourceCollection;
 use App\Models\Category;
+use App\Models\Item;
 use App\Models\Modifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -75,5 +77,18 @@ class ModifierController extends Controller
         }
 
         return redirect()->route('modifiers.index')->withStatus('Items was attached!');
+    }
+
+    public function items(Request $request)
+    {
+        $items = Item::select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->where('item_type', ItemType::GOODS);
+
+        $items = $items->orderBy('name')->simplePaginate(5);
+        return response()->json([
+            'results' => ItemResourceCollection::collection($items),
+            'hasMorePages' => $items->hasMorePages()
+        ]);
     }
 }
