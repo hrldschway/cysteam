@@ -14,6 +14,67 @@ class Index extends Component
 
     public $search;
 
+    public $isModal = false;
+
+    public $categoryId;
+
+    public $name;
+
+    protected function rules()
+    {
+        return [
+            'name' => ['bail', 'required'],
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->name = '';
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        Category::updateOrCreate(['id' => $this->categoryId], [
+            'name' => $this->name,
+        ]);
+
+        session()->flash('message', $this->categoryId ? 'Category was updated.' : 'Category was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($categoryId)
+    {
+        $categorie = Category::find($categoryId);
+        $this->categoryId = $categoryId;
+
+        $this->name = $categorie->name;
+
+        $this->isModal = true;
+    }
+
     public function updatedSearch()
     {
         $this->resetPage();

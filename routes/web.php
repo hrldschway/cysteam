@@ -233,14 +233,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('categories.')->group(function () {
         Route::get('categories', [CategoryController::class, 'index'])->middleware('can:viewAny,' . Category::class)->name('index');
-        Route::get('categories/create', [CategoryController::class, 'create'])->middleware('can:create,' . Category::class)->name('create');
-        Route::get('categories/edit/{category}', [CategoryController::class, 'edit'])->middleware('can:update,category')->name('edit');
         Route::get('categories/{category}', [CategoryController::class, 'show'])->middleware('can:view,category')->name('show');
-
-        Route::post('categories', [CategoryController::class, 'store'])->middleware('can:create,' . Category::class)->name('store');
-
-        Route::put('categories/{category}', [CategoryController::class, 'update'])->middleware('can:update,category')->name('update');
-
         Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->middleware('can:forceDelete,category')->name('destroy');
     });
 
@@ -1312,6 +1305,7 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('itemIngredients.')->group(function () {
+        Route::get('item-variants/item-ingredients', [ItemIngredientController::class, 'getIngredients'])->middleware('can:create,' . ItemIngredient::class)->name('getIngredients');
         Route::get('items/{item}/item-variants/{itemVariant}/ingredients/create', [ItemIngredientController::class, 'create'])->middleware('can:create,' . ItemIngredient::class)->name('create');
         Route::get('items/{item}/item-variants/{itemVariant}/ingredients/edit/{itemIngredient}', [ItemIngredientController::class, 'edit'])->middleware('can:update,itemIngredient')->name('edit');
 
