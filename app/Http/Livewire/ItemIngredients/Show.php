@@ -97,7 +97,7 @@ class Show extends Component
     {
         $validated = $this->validate();
 
-        $itemIngredient = ItemIngredient::updateOrCreate([
+        $itemIngredient = ItemIngredient::firstOrNew([
             'id' => $this->itemIngredientId,
             'item_variant_id' => $this->itemVariantId,
         ]);
