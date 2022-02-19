@@ -3,6 +3,7 @@
         <tr>
             <th>Item</th>
             <th>Quantity Purchased</th>
+            <th>Total Amount</th>
         </tr>
     </thead>
     <tbody>
@@ -27,7 +28,10 @@
                     {{ object_get($customer, 'name', null) }}
                 </td>
                 <td>
-                    {{ object_get($customer, 'cart_items_sum_quantity', 0) }}
+                    {{ $customer->cartItems->sum('quantity') }}
+                </td>
+                <td>
+                    {{ $customer->cartItems->sum('total_amount') }}
                 </td>
             </tr>
         @endforeach
