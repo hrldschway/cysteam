@@ -360,9 +360,9 @@ class ItemController extends Controller
         return new ItemsExport();
     }
 
-    public function exportCustomerPurchases()
+    public function exportCustomerPurchases(Item $item)
     {
-        return (new ItemCustomerPurchaseExport())
+        return (new ItemCustomerPurchaseExport($item))
             ->download(date('ymd') . '-item-customer-purchases.xlsx');
     }
 
