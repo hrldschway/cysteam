@@ -270,6 +270,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
         Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
+        Route::get('items/{item}/export-customer-purchases', [ItemController::class, 'exportCustomerPurchases'])->middleware('can:view,item')->name('exportCustomerPurchases');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');
         Route::get('items/{item}/item-counterparts/attach', [ItemController::class, 'attachItemCounterparts'])->name('attachItemCounterparts');
@@ -621,10 +622,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/{supplier}/supplier-items', [SupplierItemController::class, 'index'])->middleware('can:viewAny,' . SupplierItem::class)->name('index');
         Route::get('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'show'])->middleware('can:view,supplierItem')->name('show');
 
-		Route::get('suppliers/{supplier}/supplier-items/create', [SupplierItemController::class, 'create'])->middleware('can:create,' . SupplierItem::class)->name('create');
+        Route::get('suppliers/{supplier}/supplier-items/create', [SupplierItemController::class, 'create'])->middleware('can:create,' . SupplierItem::class)->name('create');
         Route::get('suppliers/{supplier}/supplier-items/edit/{supplierItem}', [SupplierItemController::class, 'edit'])->middleware('can:update,supplierItem')->name('edit');
 
-		Route::post('suppliers/{supplier}/supplier-items', [SupplierItemController::class, 'store'])->middleware('can:create,' . SupplierItem::class)->name('store');
+        Route::post('suppliers/{supplier}/supplier-items', [SupplierItemController::class, 'store'])->middleware('can:create,' . SupplierItem::class)->name('store');
 
         Route::put('suppliers/{supplier}/supplier-items/{supplierItem}', [SupplierItemController::class, 'update'])->middleware('can:update,supplierItem')->name('update');
 
@@ -1100,11 +1101,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
         Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
         Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('items');
-        Route::get('inventory-count-discrepancies/{inventoryCountDiscrepancy}/update-purchase-price',
-            [InventoryCountDiscrepancyController::class, 'inventoryPurchasePrice'])->middleware('can:update,inventoryCountDiscrepancy')->name('inventoryPurchasePrice');
+        Route::get(
+            'inventory-count-discrepancies/{inventoryCountDiscrepancy}/update-purchase-price',
+            [InventoryCountDiscrepancyController::class, 'inventoryPurchasePrice']
+        )->middleware('can:update,inventoryCountDiscrepancy')->name('inventoryPurchasePrice');
 
-        Route::put('inventory-count-discrepancies/{inventoryCountDiscrepancy}',
-            [InventoryCountDiscrepancyController::class, 'inventoryPurchasePriceStore'])->middleware('can:update,inventoryCountDiscrepancy')->name('inventoryPurchasePriceStore');
+        Route::put(
+            'inventory-count-discrepancies/{inventoryCountDiscrepancy}',
+            [InventoryCountDiscrepancyController::class, 'inventoryPurchasePriceStore']
+        )->middleware('can:update,inventoryCountDiscrepancy')->name('inventoryPurchasePriceStore');
     });
 
     Route::name('batchDeliveries.')->group(function () {
@@ -1207,7 +1212,7 @@ Route::group(['middleware' => ['auth']], function () {
     /**
      * Route for payable transactions.
      */
-    Route::name('payableTransactions.')->group(function() {
+    Route::name('payableTransactions.')->group(function () {
         Route::get('payable-transactions', [PayableTransactionController::class, 'index'])->middleware('can:viewAny,' . PayableTransaction::class)->name('index');
         Route::get('payables/{payable}/transactions/cancel/{payableTransaction}', [PayableTransactionController::class, 'cancel'])->middleware('can:update,payableTransaction')->name('cancel');
     });
@@ -1411,7 +1416,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('employee-rates/{employeeRate}', [EmployeeRateController::class, 'destroy'])->middleware('can:delete,employeeRate')->name('destroy');
     });
 
-     /**
+    /**
      * Routes for department
      *
      * @return route
@@ -1461,7 +1466,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'destroy'])->middleware('can:delete,employeeJob')->name('destroy');
     });
 
-     /**
+    /**
      * Routes for claim type
      *
      * @return route
@@ -1479,7 +1484,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('claim-types/{claimType}', [ClaimTypeController::class, 'destroy'])->middleware('can:delete,claimType')->name('destroy');
     });
 
-     /**
+    /**
      * Routes for claim type
      *
      * @return route
@@ -1510,7 +1515,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->middleware('can:update,badOrder')->name('edit');
         Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->middleware('can:view,badOrder')->name('show');
         Route::get('bad-orders/{badOrder}/print', [BadOrderController::class, 'badOrderPrint'])->middleware('can:view,badOrder')->name('badOrderPrint');
-        
+
         Route::get('bad-orders/{badOrder}/cart-item', [BadOrderController::class, 'showCartItem'])->middleware('can:view,badOrder')->name('showCartItem');
 
         Route::get('bad-orders/{badOrder}/categories', [BadOrderController::class, 'categories'])->middleware('can:create,' . BadOrder::class)->name('categories');
@@ -1555,7 +1560,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->middleware('can:delete,accountTitle')->name('destroy');
     });
 
-     /**
+    /**
      * Routes for claim type
      *
      * @return route
@@ -1574,7 +1579,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->middleware('can:delete,payroll')->name('destroy');
     });
 
-     /**
+    /**
      * Routes for payslip
      *
      * @return route
@@ -1607,7 +1612,7 @@ Route::group(['middleware' => ['auth']], function () {
         // Routes for permissions
         Route::get('admin/permissions', [AdminController::class, 'permissionsIndex'])->middleware('can:viewAny,' . Permission::class)->name('permissions.index');
         Route::get('admin/permissions/{permission}', [AdminController::class, 'permissionsShow'])->middleware('can:view,permission')->name('permissions.show');
-        
+
         Route::get('admin/permissions/{permission}/add/role', [AdminController::class, 'permissionsAddRole'])->middleware('can:update,role')->name('permissions.add-role');
         Route::put('admin/permissions/{permission}/add', [AdminController::class, 'permissionsAddRoleStore'])->middleware('can:update,role')->name('permissions.add-role-store');
 
@@ -1667,7 +1672,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->middleware('can:update,team')->name('detachUser');
     });
 
-    Route::name('variants.')->group(function() {
+    Route::name('variants.')->group(function () {
         Route::get('variants', [VariantController::class, 'index'])->middleware('can:viewAny,' . Variant::class)->name('index');
         Route::get('variants/create', [VariantController::class, 'create'])->middleware('can:create,' . Variant::class)->name('create');
         Route::get('variants/{variant}/edit', [VariantController::class, 'edit'])->middleware('can:update,variant')->name('edit');
@@ -1676,20 +1681,20 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->middleware('can:delete,variant')->name('destroy');
     });
 
-    Route::name('itemVariants.')->group(function() {
+    Route::name('itemVariants.')->group(function () {
         Route::get('items/{item}/item-variants/variants', [ItemVariantController::class, 'variants'])->middleware('can:viewAny,' . ItemVariant::class)->name('variants');
         Route::get('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'show'])->middleware('can:view,itemVariant')->name('show');
 
         Route::delete('items/{item}/item-variants/{itemVariant}', [ItemVariantController::class, 'destroy'])->middleware('can:delete,itemVariant')->name('destroy');
     });
 
-    Route::name('modifiers.')->group(function() {
+    Route::name('modifiers.')->group(function () {
         Route::get('modifiers', [ModifierController::class, 'index'])->middleware('can:viewAny,' . Modifier::class)->name('index');
         Route::get('modifiers/create', [ModifierController::class, 'create'])->middleware('can:create,' . Modifier::class)->name('create');
         Route::get('modifiers/items', [ModifierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('modifiers/attach/items-by-category', [ModifierController::class, 'attachItemByCategory'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategory');
         Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->middleware('can:view,modifier')->name('show');
-        
+
         Route::post('modifiers/attach', [ModifierController::class, 'attachItemByCategoryStore'])->middleware('can:create,' . Modifier::class)->name('attachItemByCategoryStore');
 
         Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->middleware('can:delete,modifier')->name('destroy');
@@ -1702,11 +1707,11 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('announcements.')->group(function () {
         Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('can:viewAny,' . Announcement::class)->name('index');
-        Route::get('announcements/create', [AnnouncementController::class, 'create'])->middleware('can:create,'. Announcement::class)->name('create');
+        Route::get('announcements/create', [AnnouncementController::class, 'create'])->middleware('can:create,' . Announcement::class)->name('create');
         Route::get('announcements/edit/{announcement}', [AnnouncementController::class, 'edit'])->middleware('can:update,announcement')->name('edit');
         Route::get('announcements/{announcement}', [AnnouncementController::class, 'show'])->middleware('can:view,announcement')->name('show');
 
-        Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('can:create,'. Announcement::class)->name('store');
+        Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('can:create,' . Announcement::class)->name('store');
 
         Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->middleware('can:update,announcement')->name('update');
 
@@ -1720,11 +1725,11 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeShifts.')->group(function () {
         Route::get('employee-shifts', [EmployeeShiftController::class, 'index'])->middleware('can:viewAny,' . EmployeeShift::class)->name('index');
-        Route::get('employee-shifts/create', [EmployeeShiftController::class, 'create'])->middleware('can:create,'. EmployeeShift::class)->name('create');
+        Route::get('employee-shifts/create', [EmployeeShiftController::class, 'create'])->middleware('can:create,' . EmployeeShift::class)->name('create');
         Route::get('employee-shifts/edit/{employeeShift}', [EmployeeShiftController::class, 'edit'])->middleware('can:update,employeeShift')->name('edit');
         Route::get('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'show'])->middleware('can:view,employeeShift')->name('show');
 
-        Route::post('employee-shifts', [EmployeeShiftController::class, 'store'])->middleware('can:create,'. EmployeeShift::class)->name('store');
+        Route::post('employee-shifts', [EmployeeShiftController::class, 'store'])->middleware('can:create,' . EmployeeShift::class)->name('store');
 
         Route::put('employee-shifts/{employeeShift}', [EmployeeShiftController::class, 'update'])->middleware('can:update,employeeShift')->name('update');
 
@@ -1806,6 +1811,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('{route}/{id}/profile-photo', [MediaController::class, 'attachProfilePhotoStore'])->name('medias.attachProfilePhotoStore');
     Route::get('{route}/{id}/profile-photo/{profilePhoto}/detachProfile', [MediaController::class, 'detachProfilePhoto'])->name('medias.detachProfilePhoto');
 
-	Route::get('calendar-event', [CalenderController::class, 'index']);
-	Route::post('calendar-crud-ajax', [CalenderController::class, 'calendarEvents']);
+    Route::get('calendar-event', [CalenderController::class, 'index']);
+    Route::post('calendar-crud-ajax', [CalenderController::class, 'calendarEvents']);
 });
