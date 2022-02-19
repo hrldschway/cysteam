@@ -15,9 +15,6 @@
                     <a class="dropdown-item" href="{{ route('items.export') }}">
                         Export
                     </a>
-                    <a class="dropdown-item" href="{{ route('items.exportCustomerPurchases') }}">
-                        Export Customer Purchases
-                    </a>
                     <a class="dropdown-item" href="{{ route('items.importForm') }}">
                         Import
                     </a>
