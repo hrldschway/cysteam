@@ -1,31 +1,54 @@
-<div class="row">
-    <div class="col-6">
-        <div class="form-group">
-            <div class="input-group">
-                <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..." />
-                <div class="input-group-append">
-                    <button class="btn btn-secondary" type="submit">Search</button>
-                </div>
-            </div>
-        </div>
+<div>
+    @if (session()->has('message'))
+    <div class="alert alert-success alert-styled-left alert-dismissible">
+      <div>
+        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        <p class="text-md">{{ session('message') }}</p>
+      </div>
     </div>
-    <div class="col-6">
-        <a href="{{ route('pricings.create') }}" class="btn btn-primary float-right">
-            <i class="icon-xl la la-plus" text-success mr-5></i> Create Pricing
-        </a>
-    </div>
+    @endif
 
-    <div class="col-12">
+    @if ($pricings->isNotEmpty())
         <div class="card card-custom mb-10 mt-5">
             <div class="card-header flex-wrap">
                 <div class="card-title">
-                    <h3 class="card-label">
-                        Pricing
-                    </h3>
+                  <h3 class="card-label">
+                    Pricing
+                  </h3>
                 </div>
+          
+                  <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateModal">
+                      <i class="icon-xl la la-plus text-white mr-2"></i>Create Pricing
+                    </x-jet-button>
+          
+                    <x-jet-dialog-modal wire:model="isModal">
+                      <x-slot name="title">
+                        {{ $pricingId ? 'Edit' : 'Create' }} Pricing
+                      </x-slot>
+          
+                      <x-slot name="content">
+                        @include('livewire.pricings.create')
+                      </x-slot>
+                    </x-jet-dialog-modal>
+                  </div>
             </div>
 
             <div class="card-body">
+                <div class="row justify-content-end">
+                    <div class="w-100">
+                      <form action="" method="GET">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..." />
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-md-12">
@@ -70,11 +93,39 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <a href="{{ route('pricings.show', $pricing->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
-                                            </a>
-                                        </td>
+                                            <div class="dropdown dropdown-inline">
+                                              <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown"
+                                                aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
+                                              </a>
+                        
+                                              <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                  <li class="navi-item">
+                                                    <a href="{{ route('pricings.show', $pricing->id) }}" class="navi-link">
+                                                      <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                      <span class="navi-text">View</span>
+                                                    </a>
+                                                  </li>
+                                                  <li class="navi-item">
+                                                    <a wire:click="openEditModal({{ $pricing->id }})" class="navi-link" style="cursor:pointer">
+                                                      <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                      <span class="navi-text">Edit</span>
+                                                    </a>
+                                                  </li>
+                                                  @if ($pricing->pricingItems->isEmpty())
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirm({{ $pricing->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
+                                                    </li>
+                                                  @endif
+                                                </ul>
+                                              </div>
+                                            </div>
+                                          </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -91,5 +142,27 @@
                 </div>
             </div>
         </div>
-    </div>
+    @else
+        @include('livewire.pricings.empty')
+    @endif
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete pricing!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.pricingId);
+                }
+            });
+        });
+    </script>
+@endpush
