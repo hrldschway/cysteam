@@ -47,10 +47,12 @@ class FirebaseCategoryJob extends Command
 
 		$categories = Category::all();
 		foreach ($categories as $category) {
+			$queryName = strtolower(trim($category->name));
             $myCategory = [
                 "id" => $category->id,
                 "name" => $category->name,
                 "image" => $category->image ?? null,
+								"query_name" => $queryName
             ];
 
             $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('categories')->document($category->id);
