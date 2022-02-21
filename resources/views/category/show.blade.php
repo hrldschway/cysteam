@@ -20,12 +20,9 @@
                 Category Details
             </h3>
         </div>
+        
         <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('categories.edit', $category->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
-
+            @if ($category->items->count() <=0)
             <form class="d-inline" action="{{ route('categories.destroy', $category->id)}}" method="post">
                 @csrf
                 @method('DELETE')
@@ -34,7 +31,7 @@
                     <i class="icon-xl la la-trash"></i>
                 </button>
             </form>
-            <!--end::Button-->
+            @endif
         </div>
     </div>
     <div class="card-body">

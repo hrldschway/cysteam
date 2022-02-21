@@ -57,7 +57,7 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
             'Item',
             'Box Code',
             'Package Code',
-            'Price',
+            'Cost',
             'Quantity',
         ];
     }
@@ -65,7 +65,10 @@ class InventoriesExport implements FromQuery, Responsable, WithHeadings, WithMap
     public function map($inventory): array
     {
         $item = $inventory->item;
-        $latestItem = $item ? $item->inventoryHistories()->latest()->first() : null;
+        $latestItem = $item ? $item->inventoryHistories()->where(function ($query) {
+            $query->where('quantity', '>', 0)
+                ->where('purchase_price', '>', 0);
+        })->latest()->first() : null;
 
         return [
             $inventory->id,

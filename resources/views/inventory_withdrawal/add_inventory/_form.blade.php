@@ -30,12 +30,12 @@
 </div>
 {{-- Item --}}
 
-{{-- Purchase Price --}}
+{{-- Cost --}}
 <div class="form-group row">
-    <label for="purchase_price" class="col-md-4 col-form-label text-md-right">Purchase Price:</label>
+    <label for="purchase_price" class="col-md-4 col-form-label text-md-right">Cost:</label>
 
     <div class="col-md-6">
-        <input id="purchase_price" type="text" class="form-control @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price', $inventory->purchase_price ?? null) }}" placeholder="Purchase Price" required>
+        <input id="purchase_price" type="text" class="form-control @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price', $inventory->purchase_price ?? null) }}" placeholder="Cost" required>
 
         @error('purchase_price')
             <span class="invalid-feedback" role="alert">
@@ -44,7 +44,7 @@
          @enderror
     </div>
 </div>
-{{-- Purchase Price --}}
+{{-- Cost --}}
 
 {{-- Quantity --}}
 <div class="form-group row">

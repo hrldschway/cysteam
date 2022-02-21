@@ -22,11 +22,6 @@
             </div>
 
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('modifiers.edit', $modifier->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                    <i class="icon-xl la la-pencil" text-success mr-5></i>
-                </a>
-
                 @if ($modifier->modifierItems->isEmpty())
                     <form class="d-inline" action="{{ route('modifiers.destroy', $modifier->id)}}" method="post">
                         @csrf
@@ -36,7 +31,6 @@
                         </button>
                     </form>
                 @endif
-                <!--end::Button-->
             </div>
         </div>
 

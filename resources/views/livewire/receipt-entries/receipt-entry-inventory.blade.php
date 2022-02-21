@@ -46,10 +46,10 @@
                             </div>
                             {{-- Purchase Order --}}
 
-                            {{-- Purchase Price --}}
+                            {{-- Cost --}}
                             <div class="form-group row">
                                 <label for="purchase_price" class="col-md-4 col-form-label text-md-right">
-                                    Purchase Price:
+                                    Cost:
                                 </label>
 
                                 <div class="col-md-6">
@@ -60,7 +60,7 @@
                                     </div>
                                 </div>
                             </div>
-                            {{-- Purchase Price --}}
+                            {{-- Cost --}}
 
                             {{-- Quantity --}}
                             <div class="form-group row">

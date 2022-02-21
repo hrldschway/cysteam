@@ -7,11 +7,14 @@ use App\Enums\ItemHistoryType;
 use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use App\Events\Items\ItemHistoryWasGenerated;
+use App\Exports\ItemCustomerPurchase;
+use App\Exports\ItemCustomerPurchaseExport;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemCounterpartRequest;
 use App\Http\Requests\ItemRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemCategoryResource;
+use App\Http\Resources\ItemItemVariantResource;
 use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Imports\ItemsImport;
@@ -20,6 +23,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemCounterpart;
+use App\Models\ItemVariant;
 use App\Models\Label;
 use App\Models\Manufacturer;
 use App\Models\Modifier;
@@ -356,6 +360,12 @@ class ItemController extends Controller
         return new ItemsExport();
     }
 
+    public function exportCustomerPurchases(Item $item)
+    {
+        return (new ItemCustomerPurchaseExport($item))
+            ->download(date('ymd') . '-item-customer-purchases.xlsx');
+    }
+
     /**
      * Show the form for importing items.
      *
@@ -518,5 +528,22 @@ class ItemController extends Controller
         $itemCounterpart->delete();
 
         return redirect()->route('items.show', $item->id)->withStatus('Item counterpart was detached!');
+    }
+
+    public function getItemVariants(Request $request, Item $item)
+    {
+        $itemVariants = ItemVariant::query();
+        $itemVariants
+            ->select('item_variants.id', 'item_variants.item_id', 'variants.name as text')
+            ->join('variants', 'variants.id', '=', 'item_variants.variant_id')
+            ->where('item_variants.item_id', $item->id)
+            ->where('variants.name', 'LIKE', '%' . $request->search . '%');
+
+        $itemVariants = $itemVariants->whereHas('itemIngredients')->orderBy('variants.name')->simplePaginate(5);
+
+        return response()->json([
+            'results' => ItemItemVariantResource::collection($itemVariants),
+            'hasMorePages' => $itemVariants->hasMorePages()
+        ]);
     }
 }

@@ -36,13 +36,11 @@ class PurchaseOrderController extends Controller
 
         $deliveryToday = PurchaseOrder::where('expected_delivery_at', Carbon::today())->where('is_paid', false)->count();
 
-        $totalPaidPurchaseOrder = PurchaseOrder::where('is_paid', true)->count();
-
         $totalPendingPurchaseOrder = PurchaseOrder::where('state', PurchaseOrderState::IN_PROGRESS())->count();
 
         $purchaseOrders = PurchaseOrder::all();
 
-        return $purchaseOrders->isEmpty() ? view('purchase_orders.empty') : view('purchase_orders.index', compact('totalDuePurchaseOrder', 'totalPaidPurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
+        return $purchaseOrders->isEmpty() ? view('purchase_orders.empty') : view('purchase_orders.index', compact('totalDuePurchaseOrder', 'totalPendingPurchaseOrder', 'deliveryToday'));
     }
 
     public function edit(PurchaseOrder $purchaseOrder)

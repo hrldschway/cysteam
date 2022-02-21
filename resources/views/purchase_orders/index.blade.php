@@ -4,13 +4,16 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
+        <a href="{{ route('purchaseDashboards.index') }}" class="text-primary">Purchase Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-muted">Overview</a>
     </li>
 @endsection
 
 @section('content')
     <div class="row">
-        <div class="col-xl-3">
+        <div class="col-xl-4">
             <div class="card card-custom  gutter-b">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
@@ -30,7 +33,7 @@
             </div>
         </div>
 
-        <div class="col-xl-3">
+        <div class="col-xl-4">
             <div class="card card-custom  gutter-b">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
@@ -50,27 +53,7 @@
             </div>
         </div>
 
-        <div class="col-xl-3">
-            <div class="card card-custom  gutter-b">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <div class="font-size-h3 font-weight-bolder">{{ $totalPaidPurchaseOrder }}</div>
-                            <div class="text-black-50 font-size-lg font-weight-bold">
-                                <a href="{{ route('purchaseOrders.paid') }}">
-                                    Paid Purchase Orders
-                                </a>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <i class="flaticon2-check-mark text-success icon-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3">
+        <div class="col-xl-4">
             <div class="card card-custom  gutter-b">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">

@@ -37,7 +37,7 @@ class Form extends Component
             'selectedItem' => ['required', 'exists:items,id'],
             'date' => ['required', 'date', 'after:' . $this->latestInventoryCountDiscrepancyDate,
                 'before_or_equal:' . date('m/d/Y')],
-            'actualInventoryQuantity' => ['numeric']
+            'actualInventoryQuantity' => ['required', 'numeric']
         ];
     }
 
@@ -153,6 +153,11 @@ class Form extends Component
     public function save()
     {
         $this->validate();
+
+        if ($this->actualInventoryQuantity == $this->selectedItemInventoryQuantity) {
+            $this->addError('actualInventoryQuantity', 'The Actual Inventory Quantity must not be equal to Item Inventory Quantity');
+            return;
+        }
         
         $item = Item::find($this->selectedItem);
 

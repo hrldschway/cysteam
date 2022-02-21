@@ -21,24 +21,20 @@
                             Item Variant Details
                         </h3>
                     </div>
-                    <div class="card-toolbar">
+                    @if ($itemVariant->itemIngredients->isEmpty())
                         <div class="card-toolbar">
-                            <a href="{{ route('itemVariants.edit', [$item->id, $itemVariant->id]) }}"
-                                class="btn btn-primary font-weight-bolder m-2">
-                                <i class="icon-xl la la-pencil" text-success mr-5></i>
-                            </a>
-
-                            <form class="d-inline" action="{{ route('itemVariants.destroy',
-                                [$item->id, $itemVariant->id])}}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-danger font-weight-bolder m-2 btn-delete-item-variant" type="submit">
-                                    <i class="icon-xl la la-trash"></i>
-                                </button>
-                            </form>
+                            <div class="card-toolbar">
+                                <form class="d-inline" action="{{ route('itemVariants.destroy',
+                                    [$item->id, $itemVariant->id])}}" method="post">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-danger font-weight-bolder m-2 btn-delete-item-variant" type="submit">
+                                        <i class="icon-xl la la-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
-                        <!--end::Button-->
-                    </div>
+                    @endif
                 </div>
 
                 <div class="card-body">

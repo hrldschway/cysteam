@@ -28,11 +28,6 @@
                         Item categories are defined to provide additional control functions for the sales documents and thus meet the demands resulting from different business transactions. 
                     </span>
                 </div>
-                <div class="d-flex justify-content-end mt-5">
-                    <a class="btn btn-primary" href="{{ route('categories.create') }}">
-                        <i class="icon-xl la la-plus"></i> Create Category
-                    </a>
-                </div>
             </div>
         </div>
     </div>

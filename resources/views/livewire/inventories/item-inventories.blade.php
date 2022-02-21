@@ -33,7 +33,7 @@
                 <div class="card-toolbar">
                     <x-jet-dialog-modal wire:model="isModal">
                         <x-slot name="title">
-                             Update Purchase Price
+                             Update Cost
                         </x-slot>
         
                         <x-slot name="content">
@@ -82,7 +82,7 @@
                                 <thead>
                                     <tr>
                                         <th>Item</th>
-                                        <th>Purchase Price</th>
+                                        <th>Cost</th>
                                         <th>Quantity</th>
                                         <th>Amount</th>
                                         <th>Warehouse</th>

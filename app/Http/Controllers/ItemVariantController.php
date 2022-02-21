@@ -9,16 +9,6 @@ use Illuminate\Http\Request;
 
 class ItemVariantController extends Controller
 {
-    public function create(Item $item)
-    {
-        return view('itemVariant.create', compact('item'));
-    }
-
-    public function edit(Item $item, ItemVariant $itemVariant)
-    {
-        return view('itemVariant.edit', compact('item', 'itemVariant'));
-    }
-
     public function show(Item $item, ItemVariant $itemVariant)
     {
         return view('itemVariant.show', compact('item', 'itemVariant'));

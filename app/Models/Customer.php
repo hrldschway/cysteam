@@ -349,4 +349,9 @@ class Customer extends Model
     {
         return $this->hasMany(BadOrder::class);
     }
+
+    public function cartItems()
+    {
+        return $this->hasManyThrough(CartItem::class, Cart::class);
+    }
 }

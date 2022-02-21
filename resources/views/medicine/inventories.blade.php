@@ -36,7 +36,7 @@
                             <thead>
                                 <tr>
                                     <th>Item</th>
-                                    <th>Purchase Price</th>
+                                    <th>Cost</th>
                                     <th>Quantity</th>
                                     {{-- <th>Trade Type</th> --}}
                                     <th>Warehouse</th>
