@@ -24,7 +24,7 @@ class Create extends Component
     protected function rules()
     {
         return [
-            'item.name' => ['required'],
+            'item.name' => ['required', 'unique:items,name'],
             'item.item_code' => ['nullable', 'unique:items,item_code'],
             'item.box_code' => ['nullable', 'unique:items,box_code'],
             'item.package_code' => ['nullable', 'unique:items,package_code'],

@@ -13,41 +13,41 @@ class PricingController extends Controller
     {
         $pricings = Pricing::all();
 
-        return $pricings->isEmpty() ? view('pricing.empty') : view('pricing.index'); 
+        return view('pricing.index'); 
     }
 
-    public function create()
-    {
-        return view('pricing.create');
-    }
+    // public function create()
+    // {
+    //     return view('pricing.create');
+    // }
 
-    public function store(PricingRequest $request)
-    {
-        $pricing = new Pricing($request->validated());
+    // public function store(PricingRequest $request)
+    // {
+    //     $pricing = new Pricing($request->validated());
 
-        $pricing->save();
+    //     $pricing->save();
 
-        return redirect()->route('pricings.index')->withStatus('Pricing was created.');
-    }
+    //     return redirect()->route('pricings.index')->withStatus('Pricing was created.');
+    // }
 
     public function show(Pricing $pricing)
     {
         return view('pricing.show', compact('pricing'));
     }
 
-    public function edit(Pricing $pricing)
-    {  
-        return view('pricing.edit', compact('pricing'));
-    }
+    // public function edit(Pricing $pricing)
+    // {  
+    //     return view('pricing.edit', compact('pricing'));
+    // }
 
-    public function update(PricingRequest $request, Pricing $pricing)
-    {
-        $pricing->fill($request->validated());
+    // public function update(PricingRequest $request, Pricing $pricing)
+    // {
+    //     $pricing->fill($request->validated());
 
-        $pricing->save();
+    //     $pricing->save();
 
-        return redirect()->route('pricings.show', $pricing->id)->withStatus('Pricing was updated.');
-    }
+    //     return redirect()->route('pricings.show', $pricing->id)->withStatus('Pricing was updated.');
+    // }
 
     public function destroy(Pricing $pricing)
     {
