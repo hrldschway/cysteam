@@ -16,7 +16,7 @@ class CategoryController extends Controller
 
         $categories->appends(['searchCategory' => $request->get('searchCategory')]);
 
-        return $categories->isEmpty() ? view('category.empty') : view('category.index', compact('categories')); 
+        return view('category.index', compact('categories')); 
     }
 
     public function show(Category $category)
