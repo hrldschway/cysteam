@@ -47,7 +47,7 @@ switch ($maxWidth ?? '2xl') {
     x-on:keydown.shift.tab.prevent="prevFocusable().focus()"
     x-show="show"
     id="{{ $id }}"
-    class="fixed top-60 inset-x-0 px-4 pt-6 z-50 sm:px-0 sm:flex sm:items-top sm:justify-center"
+    class="absolute top-0 inset-x-0 px-4 pt-1 z-50 sm:px-0 sm:flex sm:items-top sm:justify-center"
     {{-- class="fixed top-100 inset-x-0 z-50 flex justify-content-center items-center sm:px-0 sm:flex sm:items-top sm:justify-center" --}}
     style="display: none;"
 >
