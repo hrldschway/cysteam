@@ -95,13 +95,13 @@
                                                     <li class="navi-item">
                                                         <a href="{{ route('employeeJobs.show', [$employee->id, $employeeJob->id]) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Employee Job</span>
+                                                            <span class="navi-text">View</span>
                                                         </a>
                                                     </li>
                                                     <li class="navi-item">
                                                         <a href="{{ route('employeeJobs.edit', [$employee->id, $employeeJob->id]) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit Employee Job </span>
+                                                            <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
 
@@ -112,7 +112,7 @@
                                                             @method('DELETE')
                                                             <a class="btn-delete-employee-job navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete Employee Job</span>
+                                                                <span class="navi-text">Delete</span>
                                                             </a>
                                                         </form>
                                                     </li>

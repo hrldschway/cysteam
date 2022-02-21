@@ -107,28 +107,30 @@
                                                     <li class="navi-item">
                                                         <a href="{{ route('payrolls.show', $payroll->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Details</span>
+                                                            <span class="navi-text">View</span>
                                                         </a>
                                                     </li>
 
-                                                    <li class="navi-item">
-                                                        <a href="{{ route('payrolls.edit', $payroll->id) }}" class="navi-link">
-                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit</span>
-                                                        </a>
-                                                    </li>
-
-                                                    <li class="navi-item">
-                                                        <form action="{{ route('payrolls.destroy', $payroll->id) }}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-payroll navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
+                                                    @if ($payroll->payslips->isEmpty())
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('payrolls.edit', $payroll->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit</span>
                                                             </a>
-                                                        </form>
-                                                    </li>
+                                                        </li>
+
+                                                        <li class="navi-item">
+                                                            <form action="{{ route('payrolls.destroy', $payroll->id) }}"
+                                                            method="post">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <a class="btn-delete-payroll navi-link" style="cursor: pointer">
+                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </form>
+                                                        </li>
+                                                    @endif
                                                 </ul>
                                             </div>
                                         </div>
