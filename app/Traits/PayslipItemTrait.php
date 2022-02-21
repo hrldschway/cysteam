@@ -2,6 +2,9 @@
 
 namespace App\Traits;
 
+use App\Enums\PayslipItemDtrState;
+use App\Enums\PayType;
+use App\Models\EmployeeRate;
 use App\Models\EmployeeSchedule;
 use App\Models\Payslip;
 use App\Models\PayslipItem;
@@ -31,12 +34,13 @@ trait PayslipItemTrait
 
         foreach ($period as $date) {
             $employee = $employeeSchedule->employee;
-            $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+            $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $date)->get();
 
-            $payslipItem = PayslipItem::firstOrNew(
-                ['date_at' => $date->format('Y-m-d')],
-                ['employee_schedule_id' => $employeeSchedule->id, 'payslip_id' => $payslip->id]
-            );
+            $payslipItem = PayslipItem::firstOrNew([
+                'date_at' => $date->format('Y-m-d'),
+                'employee_schedule_id' => $employeeSchedule->id,
+                'payslip_id' => $payslip->id,
+            ]);
 
             if ($dateTimeRecords->isNotEmpty()) {
                 $totalHours = 0;
@@ -53,14 +57,24 @@ trait PayslipItemTrait
 
                 $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
                 $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-                $payslipItem->hours = $totalHours;
-                $payslipItem->save();
-            }
 
+                if (!$payslipItem->hours) {
+                    $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
+                }
+            }
+            
+            $payslipItem->is_approved = false;
             $payslipItem->save();
         }
     }
 
+    /**
+     * Check if Payslip Item date is on Employee Schedule
+     *
+     * @param Payslip $payslip
+     * @param EmployeeSchedule $employeeSchedule
+     * @return void
+     */
     public function checkPayslipItems(Payslip $payslip, EmployeeSchedule $employeeSchedule)
     {
         $payslipItems = $payslip->payslipItems()->where('employee_schedule_id', $employeeSchedule->id)->get();
@@ -79,6 +93,12 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Delete Payslip Items
+     *
+     * @param EmployeeSchedule $employeeSchedule
+     * @return void
+     */
     public function deletePayslipItems(EmployeeSchedule $employeeSchedule)
     {
         $payslipItems = PayslipItem::whereDate('date_at', '>=', $employeeSchedule->start_at)
@@ -90,5 +110,49 @@ trait PayslipItemTrait
                 $payslipItem->delete();
             }
         }
+    }
+
+    /**
+     * Generate Payslip Item Amount
+     *
+     * @param PayslipItem $payslipItem
+     * @return void
+     */
+    public function generatePayslipItemAmount(PayslipItem $payslipItem)
+    {
+        $payslip = $payslipItem->payslip;
+        $employee = $payslip->employee;
+        $employeeRate = $employee->employeeJob->employeeRate;
+        
+        if ($employeeRate->pay_type == PayType::DAILY) {
+            $this->calculatePayment($employeeRate, $payslipItem);
+        } elseif ($employeeRate->pay_type == PayType::HOURLY) {
+            $this->calculatePayment($employeeRate, $payslipItem, true);
+        }
+    }
+
+    /**
+     * Calculate Payslip Item Amount
+     *
+     * @param EmployeeRate $employeeRate
+     * @param PayslipItem $payslipItem
+     * @param boolean $isHourly
+     * @return void
+     */
+    private function calculatePayment(EmployeeRate $employeeRate, PayslipItem $payslipItem, $isHourly = false)
+    {
+        if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
+            $payslipItem->amount = $isHourly
+                ? $employeeRate->salary_rate * ($payslipItem->hours ?? 8)
+                : $employeeRate->salary_rate;
+        } elseif ($payslipItem->dtr_state == PayslipItemDtrState::HALF_DAY) {
+            $payslipItem->amount =  $isHourly
+                ? ($employeeRate->salary_rate / 2) * $payslipItem->hours
+                : $employeeRate->salary_rate / 2;
+        } else {
+            $payslipItem->amount = 0;
+        }
+        
+        $payslipItem->save();
     }
 }

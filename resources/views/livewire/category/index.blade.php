@@ -8,9 +8,19 @@
                     </h3>
                 </div>
                 <div class="card-toolbar">
-                    <a href="{{ route('categories.create') }}" class="btn btn-primary">
-                        <i class="icon-xl la la-plus" text-success mr-5></i> Create Category
-                    </a>
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Category
+                    </x-jet-button>
+    
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $categoryId ? 'Edit' : 'Create' }} Category
+                        </x-slot>
+    
+                        <x-slot name="content">
+                            @include('livewire.category.create')
+                        </x-slot>
+                    </x-jet-dialog-modal>
                 </div>
             </div>
         
@@ -81,20 +91,38 @@
                                         </td>
         
                                         <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('categories.show', $category->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-eye"></i>
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
                                                 </a>
-        
-                                                <a href="{{ route('categories.edit', $category->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon">
-                                                    <i class="la la-edit"></i>
-                                                </a>
-        
-                                                <button wire:click="confirm({{ $category->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
+    
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('categories.show', $category->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                <span class="navi-text">View</span>
+                                                            </a>
+                                                        </li>
+    
+                                                        <li class="navi-item">
+                                                            <a wire:click="openEditModal({{ $category->id }})" class="navi-link" style="cursor:pointer">
+                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit</span>
+                                                            </a>
+                                                        </li>
+    
+                                                        @if ($category->items->count() <= 0)
+                                                            <li class="navi-item">
+                                                                <a wire:click="confirm({{ $category->id }})"
+                                                                    class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
+                                                    </ul>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>

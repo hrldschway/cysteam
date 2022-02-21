@@ -30,7 +30,7 @@ class PayslipItem extends Model
         $employee = $this->employeeSchedule->employee;
         $date = $this->date_at;
 
-        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $date)->get();
 
         return $dateTimeRecords;
     }
@@ -43,7 +43,7 @@ class PayslipItem extends Model
         $employee = $employeeSchedule->employee;
         $date = $this->date_at;
 
-        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('start_at', $date)->get();
+        $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $date)->get();
 
         if ($dateTimeRecords->isNotEmpty()) {
             $totalHours = 0;
