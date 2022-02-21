@@ -7,6 +7,8 @@ use App\Enums\ItemHistoryType;
 use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use App\Events\Items\ItemHistoryWasGenerated;
+use App\Exports\ItemCustomerPurchase;
+use App\Exports\ItemCustomerPurchaseExport;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemCounterpartRequest;
 use App\Http\Requests\ItemRequest;
@@ -356,6 +358,12 @@ class ItemController extends Controller
     public function export()
     {
         return new ItemsExport();
+    }
+
+    public function exportCustomerPurchases(Item $item)
+    {
+        return (new ItemCustomerPurchaseExport($item))
+            ->download(date('ymd') . '-item-customer-purchases.xlsx');
     }
 
     /**
