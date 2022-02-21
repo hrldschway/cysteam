@@ -7,10 +7,30 @@
                 </h3>
             </div>
 
-            @if ($isToApprove && !$isPayslipItemsApproved)
+            @if (!$isPayslipItemsApproved)
                 <div class="card-toolbar">
-                    <a wire:click="approvePaylistItems({{ $payslip->id }})" class="btn btn-primary">
-                        <i class="las la-check"></i>APPROVE
+                    <div wire:loading.remove wire:target="savePaylistItems({{ $payslip->id }})">
+                        <a wire:click="savePaylistItems({{ $payslip->id }})" class="btn btn-primary d-flex">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                            </svg>
+                            SAVE
+                        </a>
+                    </div>
+
+                    <div wire:loading.block wire:target="savePaylistItems({{ $payslip->id }})">
+                        <a class="btn btn-primary d-flex" type="button" style="cursor: not-allowed" disable>
+                            Saving...
+                        </a>
+                    </div>
+                </div>
+            @else
+                <div class="card-toolbar">
+                    <a class="btn btn-light d-flex" type="button" style="cursor: not-allowed" disable>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                        </svg>
+                        SAVE
                     </a>
                 </div>
             @endif
@@ -41,11 +61,7 @@
                 </x-jet-dialog-modal>
             </div>
         </div>
-
-        @if ($isPayslipItemsApproved)
-            @include('livewire.payroll.payslip_items.approved_payslip_items')
-        @else
-            @include('livewire.payroll.payslip_items.payslip_items')
-        @endif
+        
+        @include('livewire.payroll.payslip_items.payslip_items')
     </div>
 </div>

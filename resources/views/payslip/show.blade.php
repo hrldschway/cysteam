@@ -22,22 +22,23 @@
                         Payslip Details
                     </h3>
                 </div>
-                <div class="card-toolbar">
-                    <!--begin::Button-->
-                    <a href="{{ route('payslips.edit', [$payroll->id, $payslip->id]) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                        <i class="icon-xl la la-pencil" text-success mr-5></i>
-                    </a>
+                
+                @if ($payslip->payslipItems->isEmpty())
+                    <div class="card-toolbar">
+                        <a href="{{ route('payslips.edit', [$payroll->id, $payslip->id]) }}" class="btn btn-primary font-weight-bolder btn-sm">
+                            <i class="icon-xl la la-pencil" text-success mr-5></i>
+                        </a>
 
-                    <form class="d-inline" action="{{ route('payslips.destroy', [$payroll->id, $payslip->id])}}" method="post">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee-dtr"
-                            ="submit">
-                            <i class="icon-xl la la-trash"></i>
-                        </button>
-                    </form>
-                    <!--end::Button-->
-                </div>
+                        <form class="d-inline" action="{{ route('payslips.destroy', [$payroll->id, $payslip->id])}}" method="post">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee-dtr"
+                                ="submit">
+                                <i class="icon-xl la la-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                @endif
             </div>
 
             <div class="card-body">
