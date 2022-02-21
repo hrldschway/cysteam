@@ -79,7 +79,7 @@
                                             {{ round($size->pivot->total, 3) }}
                                         </td>
                                         <td class="text-center text-xl p-0">
-                                            {{ $size->unit_of_measurement }}
+                                            {{ $size->unit_of_measurement }} ({{ $size->name }})
                                         </td>
                                         <td class="text-right p-0">
                                             @money($truckingItem->item->price_with_tax ?? 0, 'PHP')
