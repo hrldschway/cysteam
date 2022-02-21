@@ -539,14 +539,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('pricings.')->group(function () {
         Route::get('pricings', [PricingController::class, 'index'])->middleware('can:viewAny,' . Pricing::class)->name('index');
-        Route::get('pricings/create', [PricingController::class, 'create'])->middleware('can:create,' . Pricing::class)->name('create');
-        Route::get('pricings/{pricing}/edit', [PricingController::class, 'edit'])->middleware('can:update,pricing')->name('edit');
         Route::get('pricings/{pricing}', [PricingController::class, 'show'])->middleware('can:view,pricing')->name('show');
         Route::get('pricings/{pricing}/pricing-items/export', [PricingController::class, 'export'])->middleware('can:view,trucking')->name('export');
-
-        Route::post('pricings', [PricingController::class, 'store'])->middleware('can:create,' . Pricing::class)->name('store');
-
-        Route::put('pricings/{pricing}', [PricingController::class, 'update'])->middleware('can:update,pricing')->name('update');
 
         Route::delete('pricings/{pricing}', [PricingController::class, 'destroy'])->middleware('can:forceDelete,pricing')->name('destroy');
     });
