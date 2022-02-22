@@ -91,8 +91,9 @@
                         <select wire:model="selectedPayableTransaction" name="payableTransaction" id="payableTransaction"
                             class="form-control searchable-select input-group-text">
                             <option value="All">All</option>
-                            <option value="isExpense">Expenses</option>
                             <option value="isDisbursement">Disbursement</option>
+                            <option value="isExpense">Expenses</option>
+                            <option value="isPayroll">Payrolls</option>
                             <option value="isPurchaseOrder">Purchase Order</option>
                         </select>
                         <div class="input-group-append">
@@ -142,13 +143,19 @@
                                                 <span> Disbursement </span><br>
                                                 <span class="text-muted"> Payment to:
                                                     <span class="text-info">
-                                                        @if ($payableTransaction->source->payableTransaction->source_type == 'App\Models\PurchaseOrder')
-                                                            {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
-                                                        @elseif ($payableTransaction->source->payableTransaction->source_type == 'App\Models\Liquidation')
-                                                            {{ $payableTransaction->source->payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->payableTransaction->source->series_id }})
-                                                        @else
-                                                            {{ $payableTransaction->source->payableTransaction->source->particulars }}
-                                                        @endif
+                                                        @switch($payableTransaction->source->payableTransaction->source_type)
+                                                            @case(App\Models\PurchaseOrder::class)
+                                                                {{ $payableTransaction->source->payableTransaction->source->name }} ({{ $payableTransaction->source->payableTransaction->source->purchase_order_no }})
+                                                                @break
+                                                            @case(App\Models\Liquidation::class)
+                                                                {{ $payableTransaction->source->payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->payableTransaction->source->series_id }})
+                                                                @break
+                                                            @case(App\Models\Payroll::class)
+                                                                    {{ $payableTransaction->source->payableTransaction->source->name }}
+                                                                @break
+                                                            @default
+                                                                {{ $payableTransaction->source->payableTransaction->source->particulars }}
+                                                        @endswitch
                                                     </span>
                                                 </span>
                                                 @break
@@ -179,6 +186,11 @@
                                                     <span> Petty Cash </span>
                                                 </a>
                                                 @break
+                                            @case(App\Models\Payroll::class)
+                                                <a href="{{ route('payrolls.show', $payableTransaction->source->id) }}">
+                                                    <span> Payroll </span>
+                                                </a>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
@@ -202,6 +214,9 @@
                                                 @break
                                             @case(App\Models\Liquidation::class)
                                                 {{ $payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->series_id }})
+                                                @break
+                                            @case(App\Models\Payroll::class)
+                                                {{ $payableTransaction->source->name }}
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}
