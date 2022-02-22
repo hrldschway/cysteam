@@ -307,7 +307,7 @@ class PayslipItem extends Component
 
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
         $this->calculateHolidayRate($payslipItem);
-
+        $this->updatePayslipItem('is_approved', false);
         $this->checkPayslipItemsForApproval();
 
         $this->closeAttachHolidayModal();
