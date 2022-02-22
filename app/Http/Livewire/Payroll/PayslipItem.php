@@ -93,6 +93,10 @@ class PayslipItem extends Component
                 $this->generatePayslipItemAmount($payslipItem);
             }
 
+            if ($payslipItem->employee_shift_holiday_id) {
+                $this->calculateHolidayRate($payslipItem);
+            }
+
             $this->payslipItemToSave($payslipItem);
         }
     }
@@ -236,6 +240,7 @@ class PayslipItem extends Component
     public function detachState(ModelsPayslipItem $payslipItem)
     {
         $payslipItem->dtr_state = null;
+        $payslipItem->employee_shift_holiday_id = null;
         $payslipItem->amount = null;
         $payslipItem->save();
 
@@ -286,8 +291,23 @@ class PayslipItem extends Component
             ],
             ['selectedHoliday' => 'Holiday']
         );
-        
+
+        $payslipItem = $this->getPayslipItem($this->payslipItemId);
+        if (!$payslipItem->dtr_state) {
+            $this->addError('selectedHoliday', "Unable to attach holiday. Set state.");
+            return;
+        }
+
+        if ($payslipItem->dtr_state != PayslipItemDtrState::PRESENT && $payslipItem->dtr_state != PayslipItemDtrState::HALF_DAY) {
+            $this->addError('selectedHoliday', "Unable to attach holiday. Not applicable to current state.");
+            return;
+        }
+
         $this->updatePayslipItem('employee_shift_holiday_id', $validatedData['selectedHoliday']);
+
+        $payslipItem = $this->getPayslipItem($this->payslipItemId);
+        $this->calculateHolidayRate($payslipItem);
+
         $this->checkPayslipItemsForApproval();
 
         $this->closeAttachHolidayModal();
@@ -303,6 +323,8 @@ class PayslipItem extends Component
     {
         $payslipItem->employee_shift_holiday_id = null;
         $payslipItem->save();
+
+        $this->generatePayslipItemAmount($payslipItem);
         
         $this->payslipItemToSave($payslipItem);
         $this->checkPayslipItemsForApproval();
