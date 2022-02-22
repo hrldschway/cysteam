@@ -152,6 +152,7 @@ class EmployeeJobController extends Controller
 
                         if ($jobIsDeleted) {
                             $payslipItem->dtr_state = null;
+                            $payslipItem->employee_shift_holiday_id = null;
                             $payslipItem->amount = 0;
                         }
 
@@ -159,6 +160,10 @@ class EmployeeJobController extends Controller
                         $payslipItem->save();
 
                         $this->generatePayslipItemAmount($payslipItem);
+
+                        if ($payslipItem->employee_shift_holiday_id) {
+                            $this->calculateHolidayRate($payslipItem);
+                        }
                     }
 
                     $payslip->amount = $payslip->payslipItems->sum('amount');
