@@ -39,6 +39,20 @@
                         </form>
                     </div>
                 @endif
+
+                @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
+                    <div class="card-toolbar">
+                        <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary">
+                            <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                        </a>
+                    </div>
+                @elseif ($payroll->is_submitted)
+                    <div class="card-toolbar">
+                        <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                        <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                        </button>
+                    </div>
+                @endif
             </div>
 
             <div class="card-body">
