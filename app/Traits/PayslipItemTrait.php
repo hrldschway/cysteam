@@ -153,4 +153,21 @@ trait PayslipItemTrait
         
         $payslipItem->save();
     }
+
+    /**
+     * Calculate Holiday Rate and add to Payslip Item Amount.
+     *
+     * @param PayslipItem $payslipItem
+     * @return void
+     */
+    public function calculateHolidayRate(PayslipItem $payslipItem)
+    {
+        $holidayRate = $payslipItem->employeeShiftHoliday->rate;
+        $holidayFee = $payslipItem->amount * ($holidayRate / 100);
+
+        $amount = $payslipItem->amount + $holidayFee;
+
+        $payslipItem->amount = $amount;
+        $payslipItem->save();
+    }
 }
