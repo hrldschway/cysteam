@@ -6,7 +6,7 @@
                     class="block text-gray-700 text-sm font-bold mb-2">Name</label>
                 <input type="text"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Name" wire:model="name">
+                    id="exampleFormControlInput1" placeholder="Enter Name" wire:model.lazy="name">
                 @error('name') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
             <div class="mb-4">
@@ -14,7 +14,7 @@
                     class="block text-gray-700 text-sm font-bold mb-2">Acronym</label>
                 <input type="text"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Acronym" wire:model="acronym">
+                    id="exampleFormControlInput1" placeholder="Enter Name" wire:model.lazy="acronym">
                 @error('acronym') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
         </div>
