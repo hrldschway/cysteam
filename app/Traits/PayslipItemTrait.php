@@ -13,6 +13,12 @@ use Carbon\CarbonPeriod;
 
 trait PayslipItemTrait
 {
+    /**
+     * Generate Payslip Items for Payslip.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
     public function generatePayslipItems(Payslip $payslip)
     {
         $employee = $payslip->employee;
@@ -28,6 +34,13 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Create Payslip Items.
+     *
+     * @param Payslip $payslip
+     * @param EmployeeSchedule $employeeSchedule
+     * @return void
+     */
     public function createPayslipItem(Payslip $payslip, EmployeeSchedule $employeeSchedule)
     {
         $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
