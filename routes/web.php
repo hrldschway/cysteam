@@ -1668,8 +1668,6 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('variants.')->group(function () {
         Route::get('variants', [VariantController::class, 'index'])->middleware('can:viewAny,' . Variant::class)->name('index');
-        Route::get('variants/create', [VariantController::class, 'create'])->middleware('can:create,' . Variant::class)->name('create');
-        Route::get('variants/{variant}/edit', [VariantController::class, 'edit'])->middleware('can:update,variant')->name('edit');
         Route::get('variants/{variant}', [VariantController::class, 'show'])->middleware('can:view,variant')->name('show');
 
         Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->middleware('can:delete,variant')->name('destroy');
