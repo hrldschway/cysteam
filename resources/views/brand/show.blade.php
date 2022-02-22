@@ -22,10 +22,6 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('brands.edit', $brand->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
-
             <form class="d-inline" action="{{ route('brands.destroy', $brand->id)}}" method="post">
                 @csrf
                 @method('DELETE')
@@ -99,7 +95,6 @@
                             <thead>
                                 <tr>
                                     <th style="width: 25%;">Item</th>
-                                    <th>Generic Name</th>
                                 </tr>
                             </thead>
 
@@ -121,16 +116,6 @@
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-md d-block pb-2">
                                                         <a href="{{ route('items.show', $item->id) }}">{{ $item->name }}</a>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $item->generic_name }}
                                                     </span>
                                                 </div>
                                             </div>
