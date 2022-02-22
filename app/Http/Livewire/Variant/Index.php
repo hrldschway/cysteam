@@ -15,9 +15,7 @@ class Index extends Component
     public $search;
 
     public $isModal = false;
-
     public $variantId;
-
     public $name, $acronym;
 
     protected function rules()
@@ -30,8 +28,7 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->acronym = '';
+        $this->reset(['variantId', 'name', 'acronym']);
     }
 
     public function store()
@@ -58,18 +55,18 @@ class Index extends Component
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
-        $this->isModal = false;    
+        $this->isModal = false;
     }
 
     public function openEditModal($variantId)
     {
+        $this->resetForm();
         $variant = Variant::find($variantId);
         $this->variantId = $variantId;
 
@@ -77,6 +74,12 @@ class Index extends Component
         $this->acronym = $variant->acronym;
 
         $this->isModal = true;
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
