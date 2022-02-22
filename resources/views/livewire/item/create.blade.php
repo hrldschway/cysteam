@@ -244,6 +244,10 @@
                                     </span>
                                 @enderror
                             </div>
+
+                            <a href="{{ route('categories.index') }}" class="btn-sm btn-light" target="_blank">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
                         {{-- Category --}}
 
@@ -285,7 +289,7 @@
                                 @enderror
                             </div>
 
-                            <a href="{{ route('brands.create') }}" class="btn-sm btn-light" target="_blank">
+                            <a href="{{ route('brands.index') }}" class="btn-sm btn-light" target="_blank">
                                 <i class="icon-xl la la-plus"></i>
                             </a>
                         </div>
