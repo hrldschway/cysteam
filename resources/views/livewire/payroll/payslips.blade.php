@@ -55,9 +55,12 @@
                                                 <div class="symbol-label font-size-h5">
                                                     {{ strToUpper(substr($payslip->employee->fullname, 0, 3)) }}</div>
                                             </div>
+
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $payslip->employee->full_name }}
+                                                    <a href="{{ route('employees.show', $payslip->employee->id) }}">
+                                                        {{ $payslip->employee->full_name }}
+                                                    </a>
                                                 </span>
                                             </div>
                                         </div>
