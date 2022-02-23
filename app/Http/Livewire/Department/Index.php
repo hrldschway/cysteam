@@ -14,10 +14,84 @@ class Index extends Component
 
     public $search;
 
-    public function updateSearch()
+    public $isModal = false;
+
+    public $departmentId;
+
+    public $name;
+
+    protected function rules()
+    {
+        return [
+            'name' => ['bail', 'required'],
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->name = '';
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        Department::updateOrCreate(['id' => $this->departmentId], [
+            'name' => $this->name,
+        ]);
+
+        session()->flash('message', $this->departmentId ? 'Department was updated.' : 'Department was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($departmentId)
+    {
+        $department = Department::find($departmentId);
+        $this->departmentId = $departmentId;
+
+        $this->name = $department->name;
+
+        $this->isModal = true;
+    }
+
+    public function updatedSearch()
     {
         $this->resetPage();
     }
+
+    public function confirmDelete($departmentId)
+    {
+        session()->flash('message', 'Department was deleted!');
+
+        Department::find($departmentId)->delete();
+    }
+
+    public function confirm($departmentId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['departmentId' => $departmentId]);
+    }
+
 
     public function render()
     {
