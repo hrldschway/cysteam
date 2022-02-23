@@ -937,13 +937,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('warehouses.')->group(function () {
         Route::get('warehouses', [WarehouseController::class, 'index'])->middleware('can:viewAny,' . Warehouse::class)->name('index');
-        Route::get('warehouses/create', [WarehouseController::class, 'create'])->middleware('can:create,' . Warehouse::class)->name('create');
-        Route::get('warehouses/edit/{warehouse}', [WarehouseController::class, 'edit'])->middleware('can:update,warehouse')->name('edit');
         Route::get('warehouses/{warehouse}', [WarehouseController::class, 'show'])->middleware('can:view,warehouse')->name('show');
-
-        Route::post('warehouses', [WarehouseController::class, 'store'])->middleware('can:create,' . Warehouse::class)->name('store');
-
-        Route::put('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:update,warehouse')->name('update');
 
         Route::delete('warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:forceDelete,warehouse')->name('destroy');
     });
