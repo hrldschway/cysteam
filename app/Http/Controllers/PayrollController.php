@@ -110,11 +110,13 @@ class PayrollController extends Controller
      */
     public function submit(Payroll $payroll)
     {
-        $payroll->is_submitted = true;
-        $payroll->save();
-
         $user = Auth::user();
         $employee = $user->employee;
+
+        abort_if(!$employee, 403);
+
+        $payroll->is_submitted = true;
+        $payroll->save();
 
         $payable = Payable::firstOrNew([
             'partner_type' => get_class($employee),
