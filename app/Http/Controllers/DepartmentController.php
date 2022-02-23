@@ -23,31 +23,6 @@ class DepartmentController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('department.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(DepartmentRequest $request)
-    {
-        $department = new Department($request->validated());
-
-        $department->save();
-
-        return redirect()->route('departments.index')->withStatus('Department was added!');
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\Department  $department
@@ -56,33 +31,6 @@ class DepartmentController extends Controller
     public function show(Department $department)
     {
         return view('department.show', compact('department'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Department  $department
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Department $department)
-    {
-        return view('department.edit', compact('department'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Department  $department
-     * @return \Illuminate\Http\Response
-     */
-    public function update(DepartmentRequest $request, Department $department)
-    {
-        $department->fill($request->validated());
-
-        $department->save();
-
-        return redirect()->route('departments.index')->withStatus('Department was updated!');
     }
 
     /**
