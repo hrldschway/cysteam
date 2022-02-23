@@ -1,4 +1,13 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif
+
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,9 +16,19 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('warehouses.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i> Create Warehouse
-                </a>
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Warehouse
+                </x-jet-button>
+
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        {{ $warehouseId ? 'Edit' : 'Create' }} Warehouse
+                    </x-slot>
+
+                    <x-slot name="content">
+                        @include('livewire.warehouse.create')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
     
@@ -79,26 +98,46 @@
                                     </td>
     
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('warehouses.show', $warehouse->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
                                             </a>
-    
-                                            <a href="{{ route('warehouses.edit', $warehouse->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-edit"></i>
-                                            </a>
-    
-                                            <button wire:click="confirm({{ $warehouse->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                <i class="la la-trash"></i>
-                                            </button>
+
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('warehouses.show', $warehouse->id) }}" class="navi-link">
+                                                            <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a wire:click="openEditModal({{ $warehouse->id }})" class="navi-link" style="cursor:pointer">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit</span>
+                                                        </a>
+                                                    </li>
+
+                                                    @if ($warehouse->inventories->count() <= 0)
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirm({{ $warehouse->id }})"
+                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
                                 @endforeach
                             </tbody>
                         </table>
+                        @else
+                            @include('livewire.warehouse.empty')
                         @endif
     
                         @if(method_exists($warehouses, 'links'))
