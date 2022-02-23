@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,11 +15,25 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
                 <a href="{{ route('employeeRates.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Rate
                 </a>
-                <!--end::Button-->
+            </div>
+            <div class="card-toolbar">
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i> Create Employee Rate
+                </x-jet-button>
+    
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        {{ $employeeRateId ? 'Edit' : 'Create' }} Employee Rate
+                    </x-slot>
+    
+                    <x-slot name="content">
+                        @include('livewire.employee-rates.create')
+                    </x-slot>
+    
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
@@ -106,6 +128,13 @@
                                                         <a href="{{ route('employeeRates.edit', $employeeRate->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                             <span class="navi-text">Edit Employee Rate</span>
+                                                        </a>
+                                                    </li>
+
+                                                    <li class="navi-item">
+                                                        <a wire:click="openEditModal({{ $employeeRate->id }})" class="navi-link" style="cursor:pointer">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
 
