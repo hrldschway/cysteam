@@ -217,13 +217,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('brands.')->group(function () {
         Route::get('brands', [BrandController::class, 'index'])->middleware('can:viewAny,' . Brand::class)->name('index');
-        Route::get('brands/create', [BrandController::class, 'create'])->middleware('can:create,' . Brand::class)->name('create');
-        Route::get('brands/edit/{brand}', [BrandController::class, 'edit'])->middleware('can:update,brand')->name('edit');
         Route::get('brands/{brand}', [BrandController::class, 'show'])->middleware('can:view,brand')->name('show');
-
-        Route::post('brands', [BrandController::class, 'store'])->middleware('can:create,' . Brand::class)->name('store');
-
-        Route::put('brands/{brand}', [BrandController::class, 'update'])->middleware('can:update,brand')->name('update');
 
         Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->middleware('can:forceDelete,brand')->name('destroy');
     });
