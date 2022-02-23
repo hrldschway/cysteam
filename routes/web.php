@@ -1388,13 +1388,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('departments.')->group(function () {
         Route::get('department', [DepartmentController::class, 'index'])->middleware('can:viewAny,' . Department::class)->name('index');
-        Route::get('department/create', [DepartmentController::class, 'create'])->middleware('can:create,' . Department::class)->name('create');
-        Route::get('department/edit/{department}', [DepartmentController::class, 'edit'])->middleware('can:update,department')->name('edit');
         Route::get('department/{department}', [DepartmentController::class, 'show'])->middleware('can:view,department')->name('show');
-
-        Route::post('department', [DepartmentController::class, 'store'])->middleware('can:create,' . Department::class)->name('store');
-
-        Route::put('department/{department}', [DepartmentController::class, 'update'])->middleware('can:update,department')->name('update');
 
         Route::delete('department/{department}', [DepartmentController::class, 'destroy'])->middleware('can:delete,department')->name('destroy');
     });
@@ -1751,7 +1745,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('purchaseDashboards.')->group(function () {
-        Route::get('purchaseDashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
+        Route::get('purchase-dashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
     });
 
     /**
