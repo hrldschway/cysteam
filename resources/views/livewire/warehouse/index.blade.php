@@ -119,13 +119,15 @@
                                                         </a>
                                                     </li>
 
-                                                    <li class="navi-item">
-                                                        <a wire:click="confirm({{ $warehouse->id }})"
-                                                            class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                            <span class="navi-text">Delete</span>
-                                                        </a>
-                                                    </li>
+                                                    @if ($warehouse->inventories->count() <= 0)
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirm({{ $warehouse->id }})"
+                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
                                                 </ul>
                                             </div>
                                         </div>
