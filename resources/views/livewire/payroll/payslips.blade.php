@@ -6,13 +6,14 @@
                     Payslips
                 </h3>
             </div>
-            <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('payslips.create', $payroll->id) }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Payslip
-                </a>
-                 <!--end::Button-->
-           </div>
+
+            @if (!$payroll->is_submitted)
+                <div class="card-toolbar">
+                    <a href="{{ route('payslips.create', $payroll->id) }}" class="btn btn-primary">
+                        <i class="icon-xl la la-plus" text-success mr-5></i>Create Payslip
+                    </a>
+                </div>
+            @endif
         </div>
         <div class="card-body">
             <div class="row justify-content-end">
