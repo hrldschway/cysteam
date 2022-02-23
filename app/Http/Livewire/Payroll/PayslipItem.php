@@ -160,7 +160,7 @@ class PayslipItem extends Component
         $payslip = Payslip::find($this->payslipId);
         $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
 
-        if ($payslip->is_done) {
+        if (!$this->isPayslipItemsApproved && $payslip->is_done) {
             $payslip->is_done = false;
             $payslip->save();
         }
