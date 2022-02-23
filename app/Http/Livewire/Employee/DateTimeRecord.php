@@ -169,8 +169,16 @@ class DateTimeRecord extends Component
         $dateTimeRecord->delete();
         
         if ($employee->payslips->isNotEmpty()) {
-            $payslipItem = PayslipItem::whereDate('date_at', $dateAt)->first();
+            $payslip = $employee->payslips()
+                ->whereHas('payroll', function ($query) use ($dateAt) {
+                    $query->whereDate('start_at', '<=', $dateAt)
+                    ->whereDate('end_at', '>=', $dateAt);
+                })->where('is_done', false)->latest()->first();
 
+            $payslipItem = PayslipItem::where('payslip_id', $payslip->id)
+                ->whereDate('date_at', $dateAt)
+                ->first();
+                
             $this->updatePayslipItem($employee, $dateAt, $payslipItem);
         }
     }

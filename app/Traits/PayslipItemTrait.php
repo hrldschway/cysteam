@@ -13,6 +13,12 @@ use Carbon\CarbonPeriod;
 
 trait PayslipItemTrait
 {
+    /**
+     * Generate Payslip Items for Payslip.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
     public function generatePayslipItems(Payslip $payslip)
     {
         $employee = $payslip->employee;
@@ -28,6 +34,13 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Create Payslip Items.
+     *
+     * @param Payslip $payslip
+     * @param EmployeeSchedule $employeeSchedule
+     * @return void
+     */
     public function createPayslipItem(Payslip $payslip, EmployeeSchedule $employeeSchedule)
     {
         $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
@@ -101,9 +114,7 @@ trait PayslipItemTrait
      */
     public function deletePayslipItems(EmployeeSchedule $employeeSchedule)
     {
-        $payslipItems = PayslipItem::whereDate('date_at', '>=', $employeeSchedule->start_at)
-            ->whereDate('date_at', '<=', $employeeSchedule->end_at)
-            ->get();
+        $payslipItems = $employeeSchedule->payslipItems;
 
         if ($payslipItems->isNotEmpty()) {
             foreach ($payslipItems as $payslipItem) {
@@ -153,6 +164,23 @@ trait PayslipItemTrait
             $payslipItem->amount = 0;
         }
         
+        $payslipItem->save();
+    }
+
+    /**
+     * Calculate Holiday Rate and add to Payslip Item Amount.
+     *
+     * @param PayslipItem $payslipItem
+     * @return void
+     */
+    public function calculateHolidayRate(PayslipItem $payslipItem)
+    {
+        $holidayRate = $payslipItem->employeeShiftHoliday->rate;
+        $rate = $holidayRate / 100;
+
+        $amount = $payslipItem->amount * $rate;
+
+        $payslipItem->amount = $amount;
         $payslipItem->save();
     }
 }

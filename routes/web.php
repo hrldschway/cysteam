@@ -498,26 +498,15 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('municipalities.')->group(function () {
         Route::get('municipalities', [MunicipalityController::class, 'index'])->middleware('can:viewAny,' . Municipality::class)->name('index');
-        Route::get('municipalities/create', [MunicipalityController::class, 'create'])->middleware('can:create,' . Municipality::class)->name('create');
-        Route::get('municipalities/edit/{municipality}', [MunicipalityController::class, 'edit'])->middleware('can:update,municipality')->name('edit');
         Route::get('municipalities/{municipality}', [MunicipalityController::class, 'show'])->middleware('can:view,municipality')->name('show');
-
-        Route::post('municipalities', [MunicipalityController::class, 'store'])->middleware('can:create,' . Municipality::class)->name('store');
-
-        Route::put('municipalities/{municipality}', [MunicipalityController::class, 'update'])->middleware('can:update,municipality')->name('update');
 
         Route::delete('municipalities/{municipality}', [MunicipalityController::class, 'destroy'])->middleware('can:forceDelete,municipality')->name('destroy');
     });
 
     Route::name('barangays.')->group(function () {
         Route::get('barangays', [BarangayController::class, 'index'])->middleware('can:viewAny,' . Barangay::class)->name('index');
-        Route::get('barangays/create', [BarangayController::class, 'create'])->middleware('can:create,' . Barangay::class)->name('create');
-        Route::get('barangays/edit/{barangay}', [BarangayController::class, 'edit'])->middleware('can:update,barangay')->name('edit');
+        Route::get('barangays/municipalities', [BarangayController::class, 'municipalities'])->name('municipalities');
         Route::get('barangays/{barangay}', [BarangayController::class, 'show'])->middleware('can:view,barangay')->name('show');
-
-        Route::post('barangays', [BarangayController::class, 'store'])->middleware('can:create,' . Barangay::class)->name('store');
-
-        Route::put('barangays/{barangay}', [BarangayController::class, 'update'])->middleware('can:update,barangay')->name('update');
 
         Route::delete('barangays/{barangay}', [BarangayController::class, 'destroy'])->middleware('can:forceDelete,barangay')->name('destroy');
     });
@@ -1668,8 +1657,6 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('variants.')->group(function () {
         Route::get('variants', [VariantController::class, 'index'])->middleware('can:viewAny,' . Variant::class)->name('index');
-        Route::get('variants/create', [VariantController::class, 'create'])->middleware('can:create,' . Variant::class)->name('create');
-        Route::get('variants/{variant}/edit', [VariantController::class, 'edit'])->middleware('can:update,variant')->name('edit');
         Route::get('variants/{variant}', [VariantController::class, 'show'])->middleware('can:view,variant')->name('show');
 
         Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->middleware('can:delete,variant')->name('destroy');

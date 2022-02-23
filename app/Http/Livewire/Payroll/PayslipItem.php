@@ -2,8 +2,8 @@
 
 namespace App\Http\Livewire\Payroll;
 
-use App\Enums\EmployeeType;
 use App\Enums\PayslipItemDtrState;
+use App\Enums\PayType;
 use App\Models\Payslip;
 use App\Models\PayslipItem as ModelsPayslipItem;
 use App\Traits\PayslipItemTrait;
@@ -29,7 +29,6 @@ class PayslipItem extends Component
     public $payslipItemIds = [];
     public $hours = [];
     public $overtime = [];
-    public $isToApprove = false;
     public $isPayslipItemsApproved = false;
 
     protected function rules()
@@ -70,6 +69,11 @@ class PayslipItem extends Component
         $this->validateOnly($propertyName);
     }
 
+    /**
+     * Update Overtime.
+     *
+     * @return void
+     */
     public function updatedOvertime()
     {
         foreach ($this->overtime as $key => $value) {
@@ -86,11 +90,22 @@ class PayslipItem extends Component
             $payslipItem->save();
 
             if ($payslipItem->dtr_state) {
-                $this->getPayslipItemAmount($payslipItem);
+                $this->generatePayslipItemAmount($payslipItem);
             }
+
+            if ($payslipItem->employee_shift_holiday_id) {
+                $this->calculateHolidayRate($payslipItem);
+            }
+
+            $this->payslipItemToSave($payslipItem);
         }
     }
 
+    /**
+     * Update Hours.
+     *
+     * @return void
+     */
     public function updatedHours()
     {
         foreach ($this->hours as $key => $value) {
@@ -100,33 +115,54 @@ class PayslipItem extends Component
                 $payslipItem->hours = $value;
                 $payslipItem->save();
 
+                $this->payslipItemToSave($payslipItem);
+
                 if ($payslipItem->dtr_state) {
-                    $this->getPayslipItemAmount($payslipItem);
+                    $this->generatePayslipItemAmount($payslipItem);
                 }
             }
         }
     }
 
+    // Get Payslip Item
     public function getPayslipItem($payslipItemId)
     {
         return ModelsPayslipItem::find($payslipItemId);
     }
 
-    public function getPayslipItemAmount(ModelsPayslipItem $payslipItem)
+    /**
+     * Update Payslip Item is_approve to false.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
+    public function payslipItemToSave(ModelsPayslipItem $payslipItem)
     {
-        $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
-        
-        if ($employeeRate->employee_type == EmployeeType::FULL_TIME) {
-            $this->generatePayslipItemAmount($payslipItem);
+        if ($payslipItem->is_approved == true) {
+            $this->payslipItemId = $payslipItem->id;
+            $this->updatePayslipItem('is_approved', false);
+
+            $this->checkPayslipItemsForApproval();
         }
     }
 
+    /**
+     * Check Payslip Items for Approval.
+     *
+     * @return void
+     */
     public function checkPayslipItemsForApproval()
     {
         $payslip = Payslip::find($this->payslipId);
-        $this->isToApprove = !$payslip->payslipItems->contains('dtr_state', null);
+        $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
     }
 
+    /**
+     * Open Set State Modal.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
     public function openSetStateModal(ModelsPayslipItem $payslipItem)
     {
         $this->reset(['payslipItemId', 'isSetStateModal', 'selectedState']);
@@ -134,6 +170,11 @@ class PayslipItem extends Component
         $this->isSetStateModal = true;
     }
 
+    /**
+     * Close State Modal.
+     *
+     * @return void
+     */
     public function closeStateModal()
     {
         if ($this->selectedState) {
@@ -144,6 +185,11 @@ class PayslipItem extends Component
         $this->isSetStateModal = false;
     }
 
+    /**
+     * Attach State to Payslip Item.
+     *
+     * @return void
+     */
     public function attachState()
     {
         $validatedData = $this->validate(
@@ -159,28 +205,55 @@ class PayslipItem extends Component
         if ($payslipItem->dtr_total_hours <= 0
             && ($validatedData['selectedState'] == PayslipItemDtrState::PRESENT
             || $validatedData['selectedState'] == PayslipItemDtrState::HALF_DAY)) {
-            $this->addError('selectedState', "Unable to set state. Emplyoee doesn't have DTR.");
+            $this->addError('selectedState', "Unable to set state. Employee doesn't have DTR.");
+            return;
+        }
+
+        if (!$payslipItem->payslip->employee->employeeJob) {
+            $this->addError('selectedState', "Unable to set state. Set job to employee.");
+            return;
+        }
+
+        $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
+        if ($employeeRate->pay_type == PayType::HOURLY && $validatedData['selectedState'] == PayslipItemDtrState::HALF_DAY) {
+            $this->addError('selectedState', "Half Day is not applicable to hourly rate.");
             return;
         }
 
         $this->updatePayslipItem('dtr_state', $validatedData['selectedState']);
 
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
-        $this->getPayslipItemAmount($payslipItem);
+        $this->generatePayslipItemAmount($payslipItem);
 
+        $this->updatePayslipItem('is_approved', false);
         $this->checkPayslipItemsForApproval();
+
         $this->closeStateModal();
     }
 
+    /**
+     * Detach State from Payslip Item.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
     public function detachState(ModelsPayslipItem $payslipItem)
     {
         $payslipItem->dtr_state = null;
+        $payslipItem->employee_shift_holiday_id = null;
         $payslipItem->amount = null;
         $payslipItem->save();
 
+        $this->payslipItemToSave($payslipItem);
         $this->checkPayslipItemsForApproval();
     }
 
+    /**
+     * Open Attach Holiday Modal.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
     public function openAttachHolidayModal(ModelsPayslipItem $payslipItem)
     {
         $this->reset(['payslipItemId', 'isAttachHolidayModal', 'selectedHoliday']);
@@ -188,6 +261,11 @@ class PayslipItem extends Component
         $this->isAttachHolidayModal = true;
     }
 
+    /**
+     * Close Attach Holiday Modal.
+     *
+     * @return void
+     */
     public function closeAttachHolidayModal()
     {
         if ($this->selectedHoliday) {
@@ -198,6 +276,11 @@ class PayslipItem extends Component
         $this->isAttachHolidayModal = false;
     }
 
+    /**
+     * Attach Holiday to Payslip Item.
+     *
+     * @return void
+     */
     public function attachHoliday()
     {
         $validatedData = $this->validate(
@@ -208,25 +291,59 @@ class PayslipItem extends Component
             ],
             ['selectedHoliday' => 'Holiday']
         );
-        
+
+        $payslipItem = $this->getPayslipItem($this->payslipItemId);
+        if (!$payslipItem->dtr_state) {
+            $this->addError('selectedHoliday', "Unable to attach holiday. Set state.");
+            return;
+        }
+
+        if ($payslipItem->dtr_state != PayslipItemDtrState::PRESENT && $payslipItem->dtr_state != PayslipItemDtrState::HALF_DAY) {
+            $this->addError('selectedHoliday', "Unable to attach holiday. Not applicable to current state.");
+            return;
+        }
+
         $this->updatePayslipItem('employee_shift_holiday_id', $validatedData['selectedHoliday']);
+
+        $payslipItem = $this->getPayslipItem($this->payslipItemId);
+        $this->calculateHolidayRate($payslipItem);
+        $this->updatePayslipItem('is_approved', false);
+        $this->checkPayslipItemsForApproval();
 
         $this->closeAttachHolidayModal();
     }
 
+    /**
+     * Detach Holiday from Payslip Item.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
     public function detachHoliday(ModelsPayslipItem $payslipItem)
     {
         $payslipItem->employee_shift_holiday_id = null;
         $payslipItem->save();
+
+        $this->generatePayslipItemAmount($payslipItem);
+        
+        $this->payslipItemToSave($payslipItem);
+        $this->checkPayslipItemsForApproval();
     }
     
+    // Update Payslip Item.
     public function updatePayslipItem($field, $value)
     {
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
         $payslipItem->setAttribute($field, $value)->save();
     }
 
-    public function approvePaylistItems(Payslip $payslip)
+    /**
+     * Save Payslip Items.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
+    public function savePaylistItems(Payslip $payslip)
     {
         foreach ($payslip->payslipItems as $payslipItem) {
             $check = array_key_exists($payslipItem->id, $this->overtime);
@@ -234,14 +351,18 @@ class PayslipItem extends Component
                 $payslipItem->hours = $this->hours[$payslipItem->id];
             }
 
-            $payslipItem->is_approved = true;
+            $payslipItem->is_approved = $payslipItem->dtr_state ? true : false;
             $payslipItem->save();
         }
 
         $payslip->amount = $payslip->payslipItems->sum('amount');
         $payslip->save();
 
-        $this->isPayslipItemsApproved = true;
+        $payroll = $payslip->payroll;
+        $payroll->amount = $payroll->payslips->sum('amount');
+        $payroll->save();
+
+        $this->checkPayslipItemsForApproval();
     }
 
     public function hydrate()
@@ -269,7 +390,6 @@ class PayslipItem extends Component
         }
         
         $this->checkPayslipItemsForApproval();
-        $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
     }
 
     public function render()
