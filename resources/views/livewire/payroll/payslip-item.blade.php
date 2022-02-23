@@ -62,6 +62,10 @@
             </div>
         </div>
         
-        @include('livewire.payroll.payslip_items.payslip_items')
+        @if ($payslip->payroll->is_submitted)
+            @include('livewire.payroll.payslip_items.approved_payslip_items')
+        @else
+            @include('livewire.payroll.payslip_items.payslip_items')
+        @endif
     </div>
 </div>
