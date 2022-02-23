@@ -6,13 +6,14 @@
                     Payslips
                 </h3>
             </div>
-            <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('payslips.create', $payroll->id) }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Payslip
-                </a>
-                 <!--end::Button-->
-           </div>
+
+            @if (!$payroll->is_submitted)
+                <div class="card-toolbar">
+                    <a href="{{ route('payslips.create', $payroll->id) }}" class="btn btn-primary">
+                        <i class="icon-xl la la-plus" text-success mr-5></i>Create Payslip
+                    </a>
+                </div>
+            @endif
         </div>
         <div class="card-body">
             <div class="row justify-content-end">
@@ -54,9 +55,12 @@
                                                 <div class="symbol-label font-size-h5">
                                                     {{ strToUpper(substr($payslip->employee->fullname, 0, 3)) }}</div>
                                             </div>
+
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $payslip->employee->full_name }}
+                                                    <a href="{{ route('employees.show', $payslip->employee->id) }}">
+                                                        {{ $payslip->employee->full_name }}
+                                                    </a>
                                                 </span>
                                             </div>
                                         </div>

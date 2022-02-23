@@ -45,7 +45,6 @@
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-sm-12">
-                            <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <tbody>
                                     <tr>
@@ -75,12 +74,29 @@
                                         <td>
                                             {{ $payslip->remarks }}
                                         </td>
-                                    </tr>   
-                                
+                                    </tr>
+                                    
+                                    @if ($payslip->employee->employeeJob)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Payment Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $payslip->employee->employeeJob->employeeRate->pay_type }}
+                                            </td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Payment Rate</span>
+                                            </td>
+                                            <td>
+                                                @money($payslip->employee->employeeJob->employeeRate->salary_rate ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
+                                    @endif
                                 </tbody>
-
                             </table>
-                            <!--end: Datatable-->
                         </div>
                     </div>
                 </div>
@@ -88,7 +104,7 @@
         </div>
     </div>
 </div>
-<!--end::Card-->
+
 @livewire('payroll.payslip-item', ["payslipId" => $payslip->id])
 
 @include('payslip.deduction')

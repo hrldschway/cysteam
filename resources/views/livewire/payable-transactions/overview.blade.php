@@ -116,45 +116,38 @@
                                             Disbursement
                                         </a>
                                         @break
+                                    @case(App\Models\Refund::class)
+                                        <a href="{{ route('cart.details', $payableTransaction->source->cartItem->cart_id) }}">
+                                            <span> Refund </span>
+                                        </a>
+                                        @break
+                                    @case(App\Models\Payroll::class)
+                                        <a href="{{ route('payrolls.show', $payableTransaction->source_id) }}" target="_blank">
+                                            Payroll
+                                        </a>
+                                        @break
                                 @endswitch
                             </td>
 
                             <td>
                                 @switch($payableTransaction->source_type)
                                     @case(App\Models\BadOrder::class)
-                                        @php
-                                            $badOrder = App\Models\BadOrder::find($payableTransaction->source_id);
-                                        @endphp
-
-                                        {{ $badOrder->remarks }}
+                                        {{ $payableTransaction->source->remarks }}
                                         @break
                                     @case(App\Models\Refund::class)
-                                        @php
-                                            $refund = App\Models\Refund::find($payableTransaction->source_id);
-                                        @endphp
-
-                                        {{ $refund->remarks }}
+                                        {{ $payableTransaction->source->remarks }}
                                         @break
                                     @case(App\Models\Expense::class)
-                                        @php
-                                            $expense = App\Models\Expense::find($payableTransaction->source_id);
-                                        @endphp
-
-                                        {{ $expense->particulars }}
+                                        {{ $payableTransaction->source->particulars }}
                                         @break
                                     @case(App\Models\Disbursement::class)
-                                        @php
-                                            $disbursement = App\Models\Disbursement::find($payableTransaction->source_id);
-                                        @endphp
-
-                                        {{ $disbursement->particulars }}
+                                        {{ $payableTransaction->source->particulars }}
                                         @break
                                     @case(App\Models\PurchaseOrder::class)
-                                        @php
-                                            $purchaseOrder = App\Models\PurchaseOrder::find($payableTransaction->source_id);
-                                        @endphp
-
-                                        {{ $purchaseOrder->name }} ({{ $purchaseOrder->purchase_order_no }})
+                                        {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
+                                        @break
+                                    @case(App\Models\Payroll::class)
+                                        {{ $payableTransaction->source->name }}
                                         @break
                                 @endswitch
                             </td>

@@ -120,6 +120,10 @@ class PayslipItem extends Component
                 if ($payslipItem->dtr_state) {
                     $this->generatePayslipItemAmount($payslipItem);
                 }
+
+                if ($payslipItem->employee_shift_holiday_id) {
+                    $this->calculateHolidayRate($payslipItem);
+                }
             }
         }
     }
@@ -155,6 +159,11 @@ class PayslipItem extends Component
     {
         $payslip = Payslip::find($this->payslipId);
         $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
+
+        if (!$this->isPayslipItemsApproved && $payslip->is_done) {
+            $payslip->is_done = false;
+            $payslip->save();
+        }
     }
 
     /**
@@ -356,6 +365,7 @@ class PayslipItem extends Component
         }
 
         $payslip->amount = $payslip->payslipItems->sum('amount');
+
         $payslip->save();
 
         $payroll = $payslip->payroll;
@@ -363,6 +373,11 @@ class PayslipItem extends Component
         $payroll->save();
 
         $this->checkPayslipItemsForApproval();
+
+        if (!$payslip->payslipItems()->where('is_approved', false)->count()) {
+            $payslip->is_done = true;
+            $payslip->save();
+        }
     }
 
     public function hydrate()

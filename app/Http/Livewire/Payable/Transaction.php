@@ -2,8 +2,12 @@
 
 namespace App\Http\Livewire\Payable;
 
+use App\Models\Disbursement;
+use App\Models\Expense;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
+use App\Models\Payroll;
+use App\Models\PurchaseOrder;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -27,6 +31,25 @@ class Transaction extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['payableId' => $payableId, 'payableTransactionId' => $payableTransactionId]);
     }
 
+    public function getPayableTransactions(Payable $payable)
+    {
+        $payableTransactions = PayableTransaction::where('payable_id', $payable->id);
+
+        if ($this->selectedPayableTransaction != 'All') {
+            $payableTransactions->when($this->selectedPayableTransaction == 'isExpense', function ($query) {
+                $query->where('source_type', Expense::class);
+            })->when($this->selectedPayableTransaction == 'isPurchaseOrder', function ($query) {
+                $query->where('source_type', PurchaseOrder::class);
+            })->when($this->selectedPayableTransaction == 'isDisbursement', function ($query) {
+                $query->where('source_type', Disbursement::class);
+            })->when($this->selectedPayableTransaction == 'isPayroll', function ($query) {
+                $query->where('source_type', Payroll::class);
+            });
+        }
+        
+        return $payableTransactions->orderByDesc('id')->paginate();
+    }
+
     public function mount($payableId)
     {
         $this->payableId = $payableId;
@@ -36,17 +59,7 @@ class Transaction extends Component
     {
         $payable = Payable::find($this->payableId);
 
-        $payableTransactions = PayableTransaction::where('payable_id', $payable->id)
-            ->when($this->selectedPayableTransaction == 'isExpense', function($query){
-                $query->where('source_type', '=', 'App\Models\Expense');
-            })
-            ->when($this->selectedPayableTransaction == 'isPurchaseOrder', function($query){
-                $query->where('source_type', '=', 'App\Models\PurchaseOrder');
-            })
-            ->when($this->selectedPayableTransaction == 'isDisbursement', function($query){
-                $query->where('source_type', '=', 'App\Models\Disbursement');
-            })
-            ->orderByDesc('id')->paginate();
+        $payableTransactions = $this->getPayableTransactions($payable);
 
         return view('livewire.payable.transaction', compact('payable', 'payableTransactions'));
     }
