@@ -267,7 +267,7 @@
                                 @enderror
                             </div>
 
-                            <a href="{{ route('sections.create') }}" class="btn-sm btn-light" target="_blank">
+                            <a href="{{ route('sections.index') }}" class="btn-sm btn-light" target="_blank">
                                 <i class="icon-xl la la-plus"></i>
                             </a>
                         </div>

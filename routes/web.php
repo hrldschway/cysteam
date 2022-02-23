@@ -317,13 +317,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('sections.')->group(function () {
         Route::get('sections', [SectionController::class, 'index'])->middleware('can:viewAny,' . Section::class)->name('index');
-        Route::get('sections/create', [SectionController::class, 'create'])->middleware('can:create,' . Section::class)->name('create');
-        Route::get('sections/edit/{section}', [SectionController::class, 'edit'])->middleware('can:update,section')->name('edit');
         Route::get('sections/{section}', [SectionController::class, 'show'])->middleware('can:view,section')->name('show');
-
-        Route::post('sections', [SectionController::class, 'store'])->middleware('can:create,' . Section::class)->name('store');
-
-        Route::put('sections/{section}', [SectionController::class, 'update'])->middleware('can:update,section')->name('update');
 
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->middleware('can:forceDelete,section')->name('destroy');
     });
