@@ -76,11 +76,6 @@ class Index extends Component
         $this->isModal = true;
     }
 
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
     public function confirmDelete($warehouseId)
     {
         session()->flash('message', 'Warehouse was deleted!');
