@@ -19,41 +19,7 @@ class WarehouseController extends Controller
 
         $warehouses->appends(['searchWarehouse' => $request->get('searchWarehouse')]);
 
-        return $warehouses->isEmpty() ? view('warehouse.empty') : view('warehouse.index', compact('warehouses'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('warehouse.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(WarehouseRequest $request)
-    {
-        $warehouse = new Warehouse($request->validated());
-
-        $warehouse->save();
-
-        if($request->from) {
-            $appendedRequest = '';
-            if($request->itemId) {
-                $appendedRequest .=  '&itemId=' . $request->itemId;
-            }
-            return redirect($request->from . '?warehouseId='. $warehouse->id . $appendedRequest)
-                ->with(['status' => 'Warehouse was added!']);
-        };
-
-        return redirect()->route('warehouses.index')->withStatus('Warehouse was added!');
+        return view('warehouse.index', compact('warehouses'));
     }
 
     /**
@@ -65,31 +31,6 @@ class WarehouseController extends Controller
     public function show(Warehouse $warehouse)
     {
         return view('warehouse.show', compact('warehouse'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Warehouse  $warehouse
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Warehouse $warehouse)
-    {
-        return view('warehouse.edit', compact('warehouse'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Warehouse  $warehouse
-     * @return \Illuminate\Http\Response
-     */
-    public function update(WarehouseRequest $request, Warehouse $warehouse)
-    {
-        $warehouse->fill($request->validated())->save();
-
-        return redirect()->route('warehouses.show', compact('warehouse'))->withStatus('Warehouse was updated!');
     }
 
     /**
