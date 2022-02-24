@@ -24,6 +24,34 @@ trait PayslipDeductionTrait
         ]);
 
         $payslipDeduction->amount = $model->employee_share_amount;
+        $payslipDeduction->is_deducted = false;
         $payslipDeduction->save();
+    }
+
+    /**
+     * Deduct Payslip.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
+    public function deductPayslip(Payslip $payslip)
+    {
+        foreach ($payslip->payslipDeductions as $payslipDeduction) {
+            $payslipDeduction->update([
+                'is_deducted' => true,
+            ]);
+        }
+
+        $deductions = $payslip->deductions;
+        $salary = $payslip->salary;
+
+        $payslip->update([
+            'amount' => $salary - $deductions,
+        ]);
+        
+        $payroll = $payslip->payroll;
+        $payroll->update([
+            'amount' => $payroll->payslips->sum('amount'),
+        ]);
     }
 }
