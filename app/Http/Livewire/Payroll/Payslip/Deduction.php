@@ -3,12 +3,13 @@
 namespace App\Http\Livewire\Payroll\Payslip;
 
 use App\Models\Payslip;
+use App\Traits\PayslipDeductionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Deduction extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipDeductionTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -21,12 +22,7 @@ class Deduction extends Component
     {
         $payslip = $this->getPayslip();
 
-        $salary = $payslip->payslipItems->sum('amount');
-        $deductions = $payslip->payslipDeductions->sum('amount');
-
-        $deductedAmount = $salary - $deductions;
-
-        $this->isDeducted = ($payslip->amount == $deductedAmount);
+        $this->isDeducted = !$payslip->payslipDeductions->contains('is_deducted', false);
     }
 
     public function getPayslip()
@@ -36,13 +32,15 @@ class Deduction extends Component
 
     public function saveDeductions(Payslip $payslip)
     {
-        $deductions = $payslip->payslipDeductions->sum('amount');
-        $salary = $payslip->payslipItems->sum('amount');
-
-        $payslip->amount = $salary - $deductions;
-        $payslip->save();
+        $this->deductPayslip($payslip);
 
         $this->checkDeductions();
+
+        if (!$payslip->payslipItems()->where('is_approved', false)->count()
+            && !$payslip->payslipDeductions()->where('is_deducted', false)->count()) {
+            $payslip->is_done = true;
+            $payslip->save();
+        }
     }
 
     public function mount($payslipId)
