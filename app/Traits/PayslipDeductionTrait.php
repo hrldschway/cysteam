@@ -54,4 +54,21 @@ trait PayslipDeductionTrait
             'amount' => $payroll->payslips->sum('amount'),
         ]);
     }
+
+    /**
+     * Generate Payslip Deductions.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
+    public function generatePayslipDeductions(Payslip $payslip)
+    {
+        $employee = $payslip->employee;
+
+        if ($employee->employeeBenefits->isNotEmpty()) {
+            foreach ($employee->employeeBenefits as $employeeBenefit) {
+                $this->addPayslipDeduction($payslip, $employeeBenefit);
+            }
+        }
+    }
 }
