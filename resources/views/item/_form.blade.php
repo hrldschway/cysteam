@@ -213,10 +213,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('categories.create', ['from' => isset($item) && $item ? route('items.edit', $item->id) : route('items.create'), 
-        'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
-        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId
-        ]) }}" class="btn-sm btn-light">
+    <a href="{{ route('categories.index') }}" class="btn-sm btn-light" target="_blank">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -238,9 +235,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('sections.create', ['from' => isset($item) && $item ? route('items.edit', $item->id) : route('items.create'), 
-        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId, 
-        'brandId' => isset($item) && $item->brand_id ? $item->brand_id : request()->brandId]) }}" class="btn-sm btn-light">
+    <a href="{{ route('sections.index') }}" class="btn-sm btn-light" target="_blank">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
@@ -263,9 +258,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('brands.create', ['from' => isset($item) && $item ? route('items.edit', $item->id) : route('items.create'), 
-        'sectionId' => isset($item) && $item->section_id ? $item->section_id : request()->sectionId, 
-        'categoryId' => isset($item) && $item->category_id ? $item->category_id : request()->categoryId]) }}" class="btn-sm btn-light">
+    <a href="{{ route('brands.index') }}" class="btn-sm btn-light" target="_blank">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
