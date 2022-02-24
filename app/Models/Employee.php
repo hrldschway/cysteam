@@ -64,7 +64,7 @@ class Employee extends Model
         return $this->hasMany(PettyCash::class);
     }
 
-    public function employeeBenefit()
+    public function employeeBenefits()
     {
         return $this->hasMany(EmployeeBenefit::class);
     }
