@@ -5,12 +5,13 @@ namespace App\Http\Livewire\EmployeeBenefit;
 use App\Models\Employee;
 use App\Models\EmployeeBenefit as EmployeeBenefitModel;
 use App\Models\EmployeeBenefitType;
+use App\Traits\PayslipDeductionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipDeductionTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -121,7 +122,7 @@ class Index extends Component
     {
         $validated = $this->validate();
 
-        EmployeeBenefitModel::updateOrCreate(['id' => $this->employeeBenefitId], [
+        $employeeBenefit = EmployeeBenefitModel::updateOrCreate(['id' => $this->employeeBenefitId], [
             'employee_id' => $validated['employee_id'],
             'employee_benefit_type_id' => $validated['employee_benefit_type_id'],
             'employee_share_amount' => $validated['employee_share_amount'],
@@ -129,9 +130,30 @@ class Index extends Component
             'is_based_on_salary' => $validated['is_based_on_salary'],
         ]);
 
+        $this->checkForEmployeePayslips($employeeBenefit);
+
         session()->flash('message', $this->employeeBenefitId ? 'Employee Benefit was updated.' : 'Employee Benefit was created.');
 
         $this->closeCreateModal();
+    }
+
+    public function checkForEmployeePayslips(EmployeeBenefitModel $employeeBenefit)
+    {
+        $employee = Employee::find($employeeBenefit->employee->id);
+        
+        $payslips = $employee->payslips()->whereHas('payroll', function ($query) {
+            $query->where('is_submitted', false);
+        })->get();
+        
+        if ($payslips) {
+            foreach ($payslips as $payslip) {
+                $this->addPayslipDeduction($payslip, $employeeBenefit);
+
+                if ($payslip->is_done) $payslip->update([
+                    'is_done' => false
+                ]);
+            }
+        }
     }
 
     public function confirmDelete($employeeBenefitId)
