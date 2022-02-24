@@ -19,6 +19,7 @@ class CreatePayslipDeductionsTable extends Migration
             $table->unsignedBigInteger('source_id');
             $table->string('source_type');
             $table->decimal('amount', 16, 2);
+            $table->boolean('is_deducted')->default(0);
             $table->timestamps();
 
             $table->foreign('payslip_id')->references('id')->on('payslips')->onDelete('cascade');
