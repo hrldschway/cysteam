@@ -468,13 +468,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('customerCategories.')->group(function () {
         Route::get('customer-categories', [CustomerCategoryController::class, 'index'])->middleware('can:viewAny,' . CustomerCategory::class)->name('index');
-        Route::get('customer-categories/create', [CustomerCategoryController::class, 'create'])->middleware('can:create,' . CustomerCategory::class)->name('create');
-        Route::get('customer-categories/edit/{customerCategory}', [CustomerCategoryController::class, 'edit'])->middleware('can:update,customerCategory')->name('edit');
         Route::get('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'show'])->middleware('can:view,customerCategory')->name('show');
-
-        Route::post('customer-categories', [CustomerCategoryController::class, 'store'])->middleware('can:create,' . CustomerCategory::class)->name('store');
-
-        Route::put('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'update'])->middleware('can:update,customerCategory')->name('update');
 
         Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->middleware('can:forceDelete,customerCategory')->name('destroy');
     });

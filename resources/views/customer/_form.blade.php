@@ -71,8 +71,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('customerCategories.create', ['from' => url()->current(), 
-    'customerCategoryId' => isset($customer) && $customer->customer_category_id ? $customer->customer_category_id : request()->customerCategoryId]) }}" class="btn-sm btn-light">
+    <a href="{{ route('customerCategories.index') }}" class="btn-sm btn-light" target="_blank">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
