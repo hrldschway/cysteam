@@ -33,7 +33,7 @@
                             @csrf
                             @method('DELETE')
                             <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee-dtr"
-                                ="submit">
+                                type="submit">
                                 <i class="icon-xl la la-trash"></i>
                             </button>
                         </form>
@@ -60,7 +60,25 @@
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted">Amount</span>
+                                            <span class="text-muted">Salary</span>
+                                        </td>
+                                        <td>    
+                                            @money($payslip->salary ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Deductions</span>
+                                        </td>
+                                        <td>    
+                                            @money($payslip->deductions ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Total Amount</span>
                                         </td>
                                         <td>    
                                             @money($payslip->amount ?? 0, 'PHP')
@@ -105,9 +123,8 @@
     </div>
 </div>
 
-@livewire('payroll.payslip-item', ["payslipId" => $payslip->id])
-
-@include('payslip.deduction')
+    @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-items'))
+    @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-deduction'))
 @endsection
 
 @push('scripts')

@@ -93,10 +93,6 @@ class PayslipItem extends Component
                 $this->generatePayslipItemAmount($payslipItem);
             }
 
-            if ($payslipItem->employee_shift_holiday_id) {
-                $this->calculateHolidayRate($payslipItem);
-            }
-
             $this->payslipItemToSave($payslipItem);
         }
     }
@@ -119,10 +115,6 @@ class PayslipItem extends Component
 
                 if ($payslipItem->dtr_state) {
                     $this->generatePayslipItemAmount($payslipItem);
-                }
-
-                if ($payslipItem->employee_shift_holiday_id) {
-                    $this->calculateHolidayRate($payslipItem);
                 }
             }
         }
@@ -164,6 +156,8 @@ class PayslipItem extends Component
             $payslip->is_done = false;
             $payslip->save();
         }
+
+        $this->emit('checkDeductions');
     }
 
     /**
@@ -254,7 +248,6 @@ class PayslipItem extends Component
         $payslipItem->save();
 
         $this->payslipItemToSave($payslipItem);
-        $this->checkPayslipItemsForApproval();
     }
 
     /**
@@ -336,7 +329,6 @@ class PayslipItem extends Component
         $this->generatePayslipItemAmount($payslipItem);
         
         $this->payslipItemToSave($payslipItem);
-        $this->checkPayslipItemsForApproval();
     }
     
     // Update Payslip Item.
@@ -365,8 +357,11 @@ class PayslipItem extends Component
         }
 
         $payslip->amount = $payslip->payslipItems->sum('amount');
-
         $payslip->save();
+
+        if ($payslip->payslipDeductions->isNotEmpty()) {
+            $this->deductPayslip($payslip);
+        }
 
         $payroll = $payslip->payroll;
         $payroll->amount = $payroll->payslips->sum('amount');
@@ -374,7 +369,8 @@ class PayslipItem extends Component
 
         $this->checkPayslipItemsForApproval();
 
-        if (!$payslip->payslipItems()->where('is_approved', false)->count()) {
+        if (!$payslip->payslipItems()->where('is_approved', false)->count()
+            && !$payslip->payslipDeductions()->where('is_deducted', false)->count()) {
             $payslip->is_done = true;
             $payslip->save();
         }
