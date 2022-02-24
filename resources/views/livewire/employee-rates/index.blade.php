@@ -15,11 +15,6 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('employeeRates.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee Rate
-                </a>
-            </div>
-            <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i> Create Employee Rate
                 </x-jet-button>
@@ -120,34 +115,23 @@
                                                     <li class="navi-item">
                                                         <a href="{{ route('employeeRates.show', $employeeRate->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                            <span class="navi-text">View Employee Rate Details</span>
+                                                            <span class="navi-text">View Details</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
                                                         <a href="{{ route('employeeRates.edit', $employeeRate->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit Employee Rate</span>
-                                                        </a>
-                                                    </li>
-
-                                                    <li class="navi-item">
-                                                        <a wire:click="openEditModal({{ $employeeRate->id }})" class="navi-link" style="cursor:pointer">
-                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                             <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form action="{{ route('employeeRates.destroy', $employeeRate->id) }}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-employee-rate navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete Employee Rate</span>
-                                                            </a>
-                                                        </form>
+                                                        <a wire:click="confirmDeleteEmployeeRate({{ $employeeRate->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
                                                     </li>
                                                 </ul>
                                             </div>
@@ -170,23 +154,19 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-employee-rate').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Employee Rate!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
+        window.addEventListener('swal:confirmDeleteEmployeeRate', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete employee rate!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.employeeRateId);
+                }
             });
         });
     </script>
