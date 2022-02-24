@@ -95,7 +95,7 @@ class Index extends Component
 
     public function confirmDelete($employeeRateId)
     {
-        session()->flash('message', 'Item Ingredient was deleted!');
+        session()->flash('message', 'Employee Rate was deleted!');
 
         EmployeeRate::find($employeeRateId)->delete();
     }
