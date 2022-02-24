@@ -60,7 +60,6 @@ class Index extends Component
     public function closeCreateModal()
     {
         $this->resetForm();
-        // $this->dispatchBrowserEvent('reset-select');
         $this->isModal = false;
     }
 
