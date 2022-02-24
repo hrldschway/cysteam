@@ -1370,11 +1370,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeRates.')->group(function () {
         Route::get('employee-rates', [EmployeeRateController::class, 'index'])->middleware('can:viewAny,' . EmployeeRate::class)->name('index');
-        Route::get('employee-rates/create', [EmployeeRateController::class, 'create'])->middleware('can:create,' . EmployeeRate::class)->name('create');
         Route::get('employee-rates/edit/{employeeRate}', [EmployeeRateController::class, 'edit'])->middleware('can:update,employeeRate')->name('edit');
         Route::get('employee-rates/{employeeRate}', [EmployeeRateController::class, 'show'])->middleware('can:view,employeeRate')->name('show');
-
-        Route::post('employee-rates', [EmployeeRateController::class, 'store'])->middleware('can:create,' . EmployeeRate::class)->name('store');
 
         Route::put('employee-rates/{employeeRate}', [EmployeeRateController::class, 'update'])->middleware('can:update,employeeRate')->name('update');
 

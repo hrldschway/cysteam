@@ -25,35 +25,6 @@ class EmployeeRateController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        $employeeTypes = EmployeeType::getValues();
-
-        $payTypes = PayType::getValues();
-
-        return view('employee_rate.create', compact('employeeTypes', 'payTypes'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(EmployeeRateRequest $request)
-    {
-        $employeeRate = new EmployeeRate($request->validated());
-
-        $employeeRate->save();
-
-        return redirect()->route('employeeRates.show', $employeeRate->id)->withStatus('Employee rate was added!');
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\EmployeeRate  $employeeRates
