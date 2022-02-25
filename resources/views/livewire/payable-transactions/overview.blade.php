@@ -121,9 +121,9 @@
                                             <span> Refund </span>
                                         </a>
                                         @break
-                                    @case(App\Models\Payroll::class)
-                                        <a href="{{ route('payrolls.show', $payableTransaction->source_id) }}" target="_blank">
-                                            Payroll
+                                    @case(App\Models\Payslip::class)
+                                        <a href="{{ route('payrolls.show', $payableTransaction->source->payroll->id) }}" target="_blank">
+                                            Payslip
                                         </a>
                                         @break
                                 @endswitch
@@ -146,8 +146,8 @@
                                     @case(App\Models\PurchaseOrder::class)
                                         {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
                                         @break
-                                    @case(App\Models\Payroll::class)
-                                        {{ $payableTransaction->source->name }}
+                                    @case(App\Models\Payslip::class)
+                                        {{ $payableTransaction->source->payroll->name }}
                                         @break
                                 @endswitch
                             </td>

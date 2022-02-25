@@ -7,7 +7,7 @@ use App\Models\CancelTransaction;
 use App\Models\Disbursement;
 use App\Models\Expense;
 use App\Models\PayableTransaction;
-use App\Models\Payroll;
+use App\Models\Payslip;
 use App\Models\PurchaseOrder;
 use App\Models\Refund;
 use Illuminate\Contracts\Support\Responsable;
@@ -106,10 +106,10 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
                     $partner = $payableTransaction->reference->source->payableTransaction->source->supplier->name;
                 }
                 break;
-            case Payroll::class:
-                $transaction = 'Payroll (' . $payableTransaction->id . ')';
-                $particulars = $payableTransaction->source->name;
-                $partner = $payableTransaction->payable->partner->fullname;
+            case Payslip::class:
+                $transaction = 'Payslip (' . $payableTransaction->id . ')';
+                $particulars = $payableTransaction->source->payroll->name;
+                $partner = $payableTransaction->source->employee->fullname;
                 break;
         }
 
