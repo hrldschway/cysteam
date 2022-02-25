@@ -12,7 +12,7 @@
             </div>
 
             <div class="card-body">
-                <form wire:submit.prevent="submit" method="POST">
+                <form  wire:submit.prevent="submit" method="POST">
                     @csrf
                     {{-- Trucking --}}
                     <div class="form-group row">
@@ -214,7 +214,7 @@
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary" 
+                            <button wire:loading.attr="disabled" type="submit" class="btn btn-primary" 
                                 @if($totalQuantity == 0) disabled @endif>
                                 @if($truckingItemId)
                                     Update
