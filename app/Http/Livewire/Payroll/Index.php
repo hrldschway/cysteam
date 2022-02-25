@@ -14,6 +14,76 @@ class Index extends Component
 
     public $search;
 
+    public $isModal = false;
+
+    public $payrollId;
+
+    public $name, $start_at, $end_at, $description;
+
+    protected function rules()
+    {
+        return [
+            'name' => ['bail', 'required'],
+            'start_at' => ['date', 'required'],
+            'end_at' => ['date', 'required', 'after_or_equal:start_at'],
+            'description' => ['nullable']
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->name = '';
+        $this->start_at = '';
+        $this->end_at = '';
+        $this->description = '';
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        Payroll::updateOrCreate(['id' => $this->payrollId], [
+            'name' => $this->name,
+            'start_at' => $this->start_at,
+            'end_at' => $this->end_at,
+            'description' => $this->description
+        ]);
+
+        session()->flash('message', $this->payrollId ? 'Payroll was updated.' : 'Payroll was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($payrollId)
+    {
+        $department = Department::find($payrollId);
+        $this->payrollId = $payrollId;
+
+        $this->name = $department->name;
+
+        $this->isModal = true;
+    }
+
     public function updatingSearch()
     {
         $this->resetPage();
