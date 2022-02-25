@@ -4,17 +4,12 @@ namespace App\Http\Livewire\Bookings\BookingItems;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
-use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemVariant;
 use App\Models\Size;
-use App\Models\Supplier;
-use App\Models\Trucking;
 use App\Models\TruckingItem;
 use Livewire\Component;
 use AttributeAccessor;
-use phpDocumentor\Reflection\PseudoTypes\True_;
-
 class Form extends Component
 {
     public $bookingId;
