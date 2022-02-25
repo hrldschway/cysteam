@@ -110,25 +110,24 @@ class PayrollController extends Controller
      */
     public function submit(Payroll $payroll)
     {
-        $user = Auth::user();
-        $employee = $user->employee;
+        foreach ($payroll->payslips as $payslip) {
+            $employee = $payslip->employee;
 
-        abort_if(!$employee, 403);
+            $payable = Payable::firstOrNew([
+                'partner_type' => get_class($employee),
+                'partner_id' => $employee->id,
+            ]);
+    
+            $payable->balance = $payable->balance ?? 0;
+            $payable->last_payment = $payable->last_payment ?? 0;
+            $payable->last_payment_at = $payable->last_payment_at ?? null;
+            $payable->save();
+    
+            $this->createPayableTransaction($payslip, $payable->id, $payslip->amount, 'add', null, null, null);
+        }
 
         $payroll->is_submitted = true;
         $payroll->save();
-
-        $payable = Payable::firstOrNew([
-            'partner_type' => get_class($employee),
-            'partner_id' => $employee->id,
-        ]);
-
-        $payable->balance = $payable->balance ?? 0;
-        $payable->last_payment = $payable->last_payment ?? 0;
-        $payable->last_payment_at = $payable->last_payment_at ?? null;
-        $payable->save();
-
-        $this->createPayableTransaction($payroll, $payable->id, $payroll->amount, 'add', null, null, null);
 
         return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payroll was submitted!');
     }
