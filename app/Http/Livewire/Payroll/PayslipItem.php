@@ -37,14 +37,7 @@ class PayslipItem extends Component
 
         foreach ($this->payslipItemIds as $payslipItemId) {
             $validations = array_merge([
-                'hours.' . $payslipItemId => ['required', 'numeric', 'gte:0', function($attribute, $value, $fail) use ($payslipItemId) {
-                    $payslipItem = $this->getPayslipItem($payslipItemId);
-                    $check = array_key_exists($payslipItem->id, $this->overtime);
-
-                    if ($value > 8 && !$check) {
-                        $fail('Overtime is not applicable.');
-                    }
-                }],
+                'hours.' . $payslipItemId => ['required', 'numeric', 'gte:0'],
             ], $validations);
         }
 
@@ -78,16 +71,14 @@ class PayslipItem extends Component
     {
         foreach ($this->overtime as $key => $value) {
             $payslipItem = $this->getPayslipItem($key);
-            
-            if ($value) {
-                $this->hours[$payslipItem->id] = $payslipItem->dtr_total_hours > 8 ? $payslipItem->dtr_total_hours : $payslipItem->hours;
-            } else {
+
+            if (!$value) {
                 $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
                 unset($this->overtime[$payslipItem->id]);
+
+                $payslipItem->hours = $this->hours[$payslipItem->id];
+                $payslipItem->save();
             }
-            
-            $payslipItem->hours = $this->hours[$payslipItem->id];
-            $payslipItem->save();
 
             if ($payslipItem->dtr_state) {
                 $this->generatePayslipItemAmount($payslipItem);
@@ -348,8 +339,15 @@ class PayslipItem extends Component
     {
         foreach ($payslip->payslipItems as $payslipItem) {
             $check = array_key_exists($payslipItem->id, $this->overtime);
+
+            if (!$check && $payslipItem->hours > 8) {
+                $this->addError('hours.' . $payslipItem->id, "Overtime is not applicable.");
+                return;
+            }
+
             if ($check && $payslipItem->hours != $this->hours[$payslipItem->id]) {
                 $payslipItem->hours = $this->hours[$payslipItem->id];
+                $this->generatePayslipItemAmount($payslipItem);
             }
 
             $payslipItem->is_approved = $payslipItem->dtr_state ? true : false;
@@ -395,7 +393,7 @@ class PayslipItem extends Component
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
 
             if ($payslipItem->hours > 8) {
-                $this->overtime[$payslipItem->id] = true;
+                if ($payslipItem->is_approved) $this->overtime[$payslipItem->id] = true;
                 $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
             }
         }
