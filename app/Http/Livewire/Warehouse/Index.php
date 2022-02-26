@@ -15,9 +15,70 @@ class Index extends Component
 
     public $search;
 
+    public $isModal = false;
+
+    public $warehouseId;
+
+    public $name;
+
+    protected function rules()
+    {
+        return [
+            'name' => ['bail', 'required'],
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->name = '';
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        Warehouse::updateOrCreate(['id' => $this->warehouseId], [
+            'name' => $this->name,
+        ]);
+
+        session()->flash('message', $this->warehouseId ? 'Warehouse was updated.' : 'Warehouse was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($warehouseId)
+    {
+        $warehouse = Warehouse::find($warehouseId);
+        $this->warehouseId = $warehouseId;
+
+        $this->name = $warehouse->name;
+
+        $this->isModal = true;
+    }
+
     public function confirmDelete($warehouseId)
     {
-        session()->flash('status', 'Warehouse was deleted!');
+        session()->flash('message', 'Warehouse was deleted!');
 
         Warehouse::find($warehouseId)->delete();
     }

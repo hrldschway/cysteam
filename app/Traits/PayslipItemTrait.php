@@ -13,6 +13,8 @@ use Carbon\CarbonPeriod;
 
 trait PayslipItemTrait
 {
+    use PayslipDeductionTrait;
+
     /**
      * Generate Payslip Items for Payslip.
      *
@@ -139,6 +141,14 @@ trait PayslipItemTrait
             $this->calculatePayment($employeeRate, $payslipItem);
         } elseif ($employeeRate->pay_type == PayType::HOURLY) {
             $this->calculatePayment($employeeRate, $payslipItem, true);
+        }
+
+        if ($payslipItem->employee_shift_holiday_id) {
+            $this->calculateHolidayRate($payslipItem);
+        }
+
+        if ($payslip->payslipDeductions->contains('is_deducted', true)) {
+            $this->deductPayslip($payslip);
         }
     }
 

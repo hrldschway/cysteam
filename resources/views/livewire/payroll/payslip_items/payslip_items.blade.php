@@ -119,7 +119,7 @@
                                         <div class="text-center h-auto d-flex justify-content-center">
                                             <div class="w-20">
                                                 <input wire:model.lazy="hours.{{ $payslipItem->id }}" key="payslip-item-hours-{{ $payslipItem->id }}"
-                                                    id="input_component" name="input_component" type="text" class="form-control">
+                                                    id="input_component" name="input_component" type="text" class="form-control" autocomplete="false">
 
                                                 @error('hours.' . $payslipItem->id)
                                                     <div class="text-danger">{{ $message }}</div>
@@ -130,7 +130,7 @@
                                 </td>
 
                                 <td>
-                                    @if ($payslipItem->dtr_total_hours > 8)
+                                    @if ($payslipItem->dtr_total_hours)
                                         <div class="text-center">   
                                             <input wire:model="overtime.{{ $payslipItem->id }}" key="payslip-item-overtime-{{ $payslipItem->id }}"
                                                 type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">  

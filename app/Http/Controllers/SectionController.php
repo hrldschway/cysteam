@@ -19,44 +19,7 @@ class SectionController extends Controller
 
         $sections->appends(['searchSection' => $request->get('searchSection')]);
 
-        return $sections->isEmpty() ? view('section.empty') : view('section.index', compact('sections')); 
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('section.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(SectionRequest $request)
-    {
-        $section = new Section($request->validated());
-
-        $section->save();
-
-        if($request->from) {
-            $appendedRequest = '';
-            if($request->categoryId) {
-                $appendedRequest .=  '&categoryId=' . $request->categoryId;
-            }
-            if($request->brandId) {
-                $appendedRequest .='&brandId=' . $request->brandId;
-            }
-            return redirect($request->from . '?sectionId='. $section->id . $appendedRequest)
-                ->with(['status' => 'Section was added!']);
-        };
-
-        return redirect()->route('sections.index')->withStatus('Section was created.');
+        return view('section.index', compact('sections')); 
     }
 
     /**
@@ -68,31 +31,6 @@ class SectionController extends Controller
     public function show(Section $section)
     {
         return view('section.show', compact('section'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Section  $section
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Section $section)
-    {
-        return view('section.edit', compact('section'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Section  $section
-     * @return \Illuminate\Http\Response
-     */
-    public function update(SectionRequest $request, Section $section)
-    {
-        $section->fill($request->validated())->save();
-
-        return redirect()->route('sections.show', compact('section'))->withStatus('Section was updated!');
     }
 
     /**

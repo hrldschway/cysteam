@@ -1,0 +1,92 @@
+<div>
+    <div class="card card-custom mb-10">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Deductions
+                </h3>
+            </div>
+
+            @if (!$isDeducted)
+                <div class="card-toolbar">
+                    <div wire:loading.remove wire:target="saveDeductions({{ $payslip->id }})">
+                        <a wire:click="saveDeductions({{ $payslip->id }})" class="btn btn-primary d-flex">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                            </svg>
+                            SAVE
+                        </a>
+                    </div>
+
+                    <div wire:loading.block wire:target="saveDeductions({{ $payslip->id }})">
+                        <a class="btn btn-primary d-flex" type="button" style="cursor: not-allowed" disable>
+                            Saving...
+                        </a>
+                    </div>
+                </div>
+            @else
+                <div class="card-toolbar">
+                    <a class="btn btn-light d-flex" type="button" style="cursor: not-allowed" disable>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                        </svg>
+                        SAVE
+                    </a>
+                </div>
+            @endif
+        </div>
+
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12">
+                        @if ($payslipDeductions->isNotEmpty())
+                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <thead>
+                                    <tr>
+                                        <th>Source</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody>
+                                    @foreach ($payslipDeductions as $payslipDeduction)
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
+                                                            {{ strToUpper(substr($payslipDeduction->source->employeeBenefitType->name, 0, 3)) }}
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $payslipDeduction->source->employeeBenefitType->name }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($payslipDeduction->amount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+
+                            <div class="d-flex justify-content-center">
+                                {{ $payslipDeductions->links() }}
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

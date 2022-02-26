@@ -33,7 +33,7 @@
                             @csrf
                             @method('DELETE')
                             <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee-dtr"
-                                ="submit">
+                                type="submit">
                                 <i class="icon-xl la la-trash"></i>
                             </button>
                         </form>
@@ -45,7 +45,6 @@
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-sm-12">
-                            <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <tbody>
                                     <tr>
@@ -61,7 +60,25 @@
 
                                     <tr>
                                         <td style="width: 25%;">
-                                            <span class="text-muted">Amount</span>
+                                            <span class="text-muted">Salary</span>
+                                        </td>
+                                        <td>    
+                                            @money($payslip->salary ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Deductions</span>
+                                        </td>
+                                        <td>    
+                                            @money($payslip->deductions ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Total Amount</span>
                                         </td>
                                         <td>    
                                             @money($payslip->amount ?? 0, 'PHP')
@@ -75,12 +92,29 @@
                                         <td>
                                             {{ $payslip->remarks }}
                                         </td>
-                                    </tr>   
-                                
+                                    </tr>
+                                    
+                                    @if ($payslip->employee->employeeJob)
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Payment Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $payslip->employee->employeeJob->employeeRate->pay_type }}
+                                            </td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Payment Rate</span>
+                                            </td>
+                                            <td>
+                                                @money($payslip->employee->employeeJob->employeeRate->salary_rate ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
+                                    @endif
                                 </tbody>
-
                             </table>
-                            <!--end: Datatable-->
                         </div>
                     </div>
                 </div>
@@ -88,10 +122,9 @@
         </div>
     </div>
 </div>
-<!--end::Card-->
-@livewire('payroll.payslip-item', ["payslipId" => $payslip->id])
 
-@include('payslip.deduction')
+    @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-items'))
+    @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-deduction'))
 @endsection
 
 @push('scripts')

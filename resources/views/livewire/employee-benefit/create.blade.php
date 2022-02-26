@@ -33,18 +33,18 @@
                 <div class="mb-4">
                     <label for="exampleFormControlInput1"
                         class="block text-gray-700 text-sm font-bold mb-2">Employee Share Amount</label>
-                    <input type="text"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Employee Share Amount" wire:model="employee_share_amount">
+
+                    <input wire:model="employee_share_amount" type="text" placeholder="Enter Employee Share Amount"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+
                     @error('employee_share_amount') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="mb-4">
                     <label for="exampleFormControlInput1"
                         class="block text-gray-700 text-sm font-bold mb-2">Employer Share Amount</label>
-                    <input type="text"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Employer Share Amount" wire:model="employer_share_amount">
+                    <input wire:model="employer_share_amount" type="text" placeholder="Enter Employer Share Amount"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('employer_share_amount') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 

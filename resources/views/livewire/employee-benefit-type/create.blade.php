@@ -2,19 +2,19 @@
     <div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
         <div class="bg-white mb-5">
             <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Name</label>
-                <input type="text"
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Name" wire:model="name">
+                <label class="block text-gray-700 text-sm font-bold mb-2">Name</label>
+
+                <input wire:model.lazy="name" type="text" placeholder="Enter Name"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+
                 @error('name') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
             <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Description</label>
-                <textarea type="text"
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Description" wire:model="description"></textarea>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Description</label>
+
+                <textarea wire:model.lazy="description" type="text" placeholder="Enter Description"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"></textarea>
+
                 @error('description') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
         </div>

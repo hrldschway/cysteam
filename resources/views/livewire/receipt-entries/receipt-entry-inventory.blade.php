@@ -123,8 +123,7 @@
                                     @enderror
                                 </div>
 
-                                <a href="{{ route('warehouses.create', ['from' => route('receiptEntries.inventory', $receiptEntry->id), 'itemId' => isset($receiptEntry) && $receiptEntry->item_id ? $receiptEntry->item_id : request()->itemId]) }}"
-                                    class="btn-sm btn-light" target="_blank">
+                                <a href="{{ route('warehouses.index') }}" class="btn-sm btn-light" target="_blank">
                                     <i class="icon-xl la la-plus"></i>
                                 </a>
                             </div>

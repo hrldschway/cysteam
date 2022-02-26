@@ -719,7 +719,7 @@
 
                     {{-- Partners --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
-                        <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*', 'employees.*', 'employeeRates.*', 'employeeBenefitTypes.*', 'employeeBenefits.*', 'departments.*', 'employeeJobs.*', 'payrolls.*']) menu-item-active menu-item-open @endroute"
+                        <li class="menu-item menu-item-submenu @route(['suppliers.*', 'customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*', 'employees.*', 'employeeRates.*', 'employeeBenefitTypes.*', 'employeeBenefits.*', 'departments.*', 'employeeJobs.*', 'payrolls.*', 'customerCategories.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
                                 <span class="menu-text">Partners</span>
@@ -731,7 +731,7 @@
                                     <i class="menu-arrow"></i>
                                     {{-- Customer --}}
                                     @can('customers_access')
-                                        <li class="menu-item menu-item-submenu @route(['customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*']) menu-item-active @endroute"
+                                        <li class="menu-item menu-item-submenu @route(['customers.*', 'adjustments.*', 'adjustmentRequests.*', 'adjustmentRequestItems.*', 'deductions.*','customerCategories.*']) menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
                                             <a href="{{ route('customers.index') }}" class="menu-link menu-toggle">
                                                 <i class="menu-bullet menu-bullet-line">

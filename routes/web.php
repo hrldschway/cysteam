@@ -217,13 +217,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('brands.')->group(function () {
         Route::get('brands', [BrandController::class, 'index'])->middleware('can:viewAny,' . Brand::class)->name('index');
-        Route::get('brands/create', [BrandController::class, 'create'])->middleware('can:create,' . Brand::class)->name('create');
-        Route::get('brands/edit/{brand}', [BrandController::class, 'edit'])->middleware('can:update,brand')->name('edit');
         Route::get('brands/{brand}', [BrandController::class, 'show'])->middleware('can:view,brand')->name('show');
-
-        Route::post('brands', [BrandController::class, 'store'])->middleware('can:create,' . Brand::class)->name('store');
-
-        Route::put('brands/{brand}', [BrandController::class, 'update'])->middleware('can:update,brand')->name('update');
 
         Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->middleware('can:forceDelete,brand')->name('destroy');
     });
@@ -323,13 +317,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('sections.')->group(function () {
         Route::get('sections', [SectionController::class, 'index'])->middleware('can:viewAny,' . Section::class)->name('index');
-        Route::get('sections/create', [SectionController::class, 'create'])->middleware('can:create,' . Section::class)->name('create');
-        Route::get('sections/edit/{section}', [SectionController::class, 'edit'])->middleware('can:update,section')->name('edit');
         Route::get('sections/{section}', [SectionController::class, 'show'])->middleware('can:view,section')->name('show');
-
-        Route::post('sections', [SectionController::class, 'store'])->middleware('can:create,' . Section::class)->name('store');
-
-        Route::put('sections/{section}', [SectionController::class, 'update'])->middleware('can:update,section')->name('update');
 
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->middleware('can:forceDelete,section')->name('destroy');
     });
@@ -480,13 +468,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('customerCategories.')->group(function () {
         Route::get('customer-categories', [CustomerCategoryController::class, 'index'])->middleware('can:viewAny,' . CustomerCategory::class)->name('index');
-        Route::get('customer-categories/create', [CustomerCategoryController::class, 'create'])->middleware('can:create,' . CustomerCategory::class)->name('create');
-        Route::get('customer-categories/edit/{customerCategory}', [CustomerCategoryController::class, 'edit'])->middleware('can:update,customerCategory')->name('edit');
         Route::get('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'show'])->middleware('can:view,customerCategory')->name('show');
-
-        Route::post('customer-categories', [CustomerCategoryController::class, 'store'])->middleware('can:create,' . CustomerCategory::class)->name('store');
-
-        Route::put('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'update'])->middleware('can:update,customerCategory')->name('update');
 
         Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->middleware('can:forceDelete,customerCategory')->name('destroy');
     });
@@ -949,13 +931,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('warehouses.')->group(function () {
         Route::get('warehouses', [WarehouseController::class, 'index'])->middleware('can:viewAny,' . Warehouse::class)->name('index');
-        Route::get('warehouses/create', [WarehouseController::class, 'create'])->middleware('can:create,' . Warehouse::class)->name('create');
-        Route::get('warehouses/edit/{warehouse}', [WarehouseController::class, 'edit'])->middleware('can:update,warehouse')->name('edit');
         Route::get('warehouses/{warehouse}', [WarehouseController::class, 'show'])->middleware('can:view,warehouse')->name('show');
-
-        Route::post('warehouses', [WarehouseController::class, 'store'])->middleware('can:create,' . Warehouse::class)->name('store');
-
-        Route::put('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:update,warehouse')->name('update');
 
         Route::delete('warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:forceDelete,warehouse')->name('destroy');
     });
@@ -1388,11 +1364,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeRates.')->group(function () {
         Route::get('employee-rates', [EmployeeRateController::class, 'index'])->middleware('can:viewAny,' . EmployeeRate::class)->name('index');
-        Route::get('employee-rates/create', [EmployeeRateController::class, 'create'])->middleware('can:create,' . EmployeeRate::class)->name('create');
         Route::get('employee-rates/edit/{employeeRate}', [EmployeeRateController::class, 'edit'])->middleware('can:update,employeeRate')->name('edit');
         Route::get('employee-rates/{employeeRate}', [EmployeeRateController::class, 'show'])->middleware('can:view,employeeRate')->name('show');
-
-        Route::post('employee-rates', [EmployeeRateController::class, 'store'])->middleware('can:create,' . EmployeeRate::class)->name('store');
 
         Route::put('employee-rates/{employeeRate}', [EmployeeRateController::class, 'update'])->middleware('can:update,employeeRate')->name('update');
 
@@ -1406,13 +1379,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('departments.')->group(function () {
         Route::get('department', [DepartmentController::class, 'index'])->middleware('can:viewAny,' . Department::class)->name('index');
-        Route::get('department/create', [DepartmentController::class, 'create'])->middleware('can:create,' . Department::class)->name('create');
-        Route::get('department/edit/{department}', [DepartmentController::class, 'edit'])->middleware('can:update,department')->name('edit');
         Route::get('department/{department}', [DepartmentController::class, 'show'])->middleware('can:view,department')->name('show');
-
-        Route::post('department', [DepartmentController::class, 'store'])->middleware('can:create,' . Department::class)->name('store');
-
-        Route::put('department/{department}', [DepartmentController::class, 'update'])->middleware('can:update,department')->name('update');
 
         Route::delete('department/{department}', [DepartmentController::class, 'destroy'])->middleware('can:delete,department')->name('destroy');
     });
@@ -1769,7 +1736,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('purchaseDashboards.')->group(function () {
-        Route::get('purchaseDashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
+        Route::get('purchase-dashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
     });
 
     /**

@@ -12,7 +12,6 @@
 @endsection
 
 @section('content')
-<!--begin::Card-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -20,28 +19,23 @@
                 Section Details
             </h3>
         </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('sections.edit', $section->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
-
-            <form class="d-inline" action="{{ route('sections.destroy', $section->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            <!--end::Button-->
-        </div>
+        @if ($section->items->count() <= 0)
+            <div class="card-toolbar">
+                <form class="d-inline" action="{{ route('sections.destroy', $section->id)}}" method="post">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-danger font-weight-bolder m-2"
+                        type="submit">
+                        <i class="icon-xl la la-trash"></i>
+                    </button>
+                </form>
+            </div>
+        @endif
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
-                    <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
                             <tr>
@@ -54,12 +48,10 @@
                             </tr>
                         </tbody>
                     </table>
-                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
     </div>
 </div>
-<!--end::Card-->
 @livewire('section.section-items', ['sectionId' => $section->id])
 @endsection

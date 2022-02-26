@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PayrollRequest;
+use App\Models\Payable;
 use App\Models\Payroll;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class PayrollController extends Controller
 {
+    use PayableTransactionTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -97,8 +102,30 @@ class PayrollController extends Controller
         return redirect()->route('payrolls.index')->withStatus('Payroll was deleted!');
     }
 
+    /**
+     * Submit Payroll
+     *
+     * @param Payroll $payroll
+     * @return void
+     */
     public function submit(Payroll $payroll)
     {
+        foreach ($payroll->payslips as $payslip) {
+            $employee = $payslip->employee;
+
+            $payable = Payable::firstOrNew([
+                'partner_type' => get_class($employee),
+                'partner_id' => $employee->id,
+            ]);
+    
+            $payable->balance = $payable->balance ?? 0;
+            $payable->last_payment = $payable->last_payment ?? 0;
+            $payable->last_payment_at = $payable->last_payment_at ?? null;
+            $payable->save();
+    
+            $this->createPayableTransaction($payslip, $payable->id, $payslip->amount, 'add', null, null, null);
+        }
+
         $payroll->is_submitted = true;
         $payroll->save();
 

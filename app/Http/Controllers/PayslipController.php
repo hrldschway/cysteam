@@ -11,11 +11,12 @@ use App\Models\Payroll;
 use App\Models\Payslip;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
+use App\Traits\PayslipDeductionTrait;
 use App\Traits\PayslipItemTrait;
 
 class PayslipController extends Controller
 {
-    use AttachTrait, PayslipItemTrait;
+    use AttachTrait, PayslipItemTrait, PayslipDeductionTrait;
     /**
      * Display a listing of the resource.
      *
@@ -50,6 +51,7 @@ class PayslipController extends Controller
         $payslip->save();
 
         $this->generatePayslipItems($payslip);
+        $this->generatePayslipDeductions($payslip);
 
         return redirect()->route('payslips.show', [$payroll->id, $payslip->id])->withStatus('Payslip was added!');
     }

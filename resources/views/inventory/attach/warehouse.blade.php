@@ -51,7 +51,7 @@
                                 @enderror
                             </div>
 
-                            <a href="{{ route('warehouses.create', ['from' => url()->current()]) }}" class="btn-sm btn-light font-weight-bolder">
+                            <a href="{{ route('warehouses.index') }}" class="btn-sm btn-light" target="_blank">
                                 <i class="icon-xl la la-plus"></i>
                             </a>
                         </div>

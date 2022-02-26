@@ -3,9 +3,11 @@
 namespace App\Exports;
 
 use App\Models\BadOrder;
+use App\Models\CancelTransaction;
 use App\Models\Disbursement;
 use App\Models\Expense;
 use App\Models\PayableTransaction;
+use App\Models\Payslip;
 use App\Models\PurchaseOrder;
 use App\Models\Refund;
 use Illuminate\Contracts\Support\Responsable;
@@ -80,6 +82,7 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
             case Disbursement::class:
                 $transaction = 'Disbursement (' . $payableTransaction->id . ')';
                 $particulars = $payableTransaction->source->particulars;
+                $partner = $payableTransaction->source->partner->name ?? $payableTransaction->source->partner->fullname;
                 break;
             case Refund::class:
                 $transaction = 'Refund (' . $payableTransaction->id . ')';
@@ -94,6 +97,19 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
                                 ? $payableTransaction->source->cartItem->cart->customer->company 
                                 : $payableTransaction->source->cartItem->cart->customer->personnel_name;
                 $particulars = $payableTransaction->source->remarks;
+                break;
+            case CancelTransaction::class:
+                $transaction = 'Cancel (' . $payableTransaction->id . ')';
+                $particulars = $payableTransaction->reference->source->name . ' (' . $payableTransaction->reference->source->purchase_order_no . ')';
+
+                if ($payableTransaction->reference->source_type == PurchaseOrder::class) {
+                    $partner = $payableTransaction->reference->source->payableTransaction->source->supplier->name;
+                }
+                break;
+            case Payslip::class:
+                $transaction = 'Payslip (' . $payableTransaction->id . ')';
+                $particulars = $payableTransaction->source->payroll->name;
+                $partner = $payableTransaction->source->employee->fullname;
                 break;
         }
 

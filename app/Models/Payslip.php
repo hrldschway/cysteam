@@ -20,8 +20,22 @@ class Payslip extends Model
 
     protected $appends = [
         // 'total_hours',
-        'total_deduction'
+        'total_deduction',
+        'salary',
+        'deductions',
     ];
+
+    public function getSalaryAttribute()
+    {
+        return $this->payslipItems->sum('amount');
+    }
+
+    public function getDeductionsAttribute()
+    {
+        return $this->payslipDeductions()
+            ->where('is_deducted', true)
+            ->sum('amount');
+    }
 
     // public function getTotalHoursAttribute()
     // {
@@ -79,5 +93,10 @@ class Payslip extends Model
     public function payslipItems()
     {
         return $this->hasMany(PayslipItem::class);
+    }
+
+    public function payslipDeductions()
+    {
+        return $this->hasMany(PayslipDeduction::class);
     }
 }
