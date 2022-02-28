@@ -7,14 +7,32 @@
     </div>
 
     <div class="card card-custom mb-10">
-        <div class="card-header flex-wrap">
+        <div class="card-header d-flex flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
                     Statement of Accounts
                 </h3>
             </div>
-            <div class="card-toolbar d-flex justify-content-end align-items-center col-md-6">
-                <div class="col-md-8">
+            <div class="card-toolbar d-flex col-md-6">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select
+                            wire:model="selectedFilter" name="filter" id="filter"
+                                class="form-control searchable-select" style="width: 70%">
+                                <option value="All">All</option>
+                                <option value="Upcoming">Due date</option>
+                                <option value="NoDate">No Due date</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Filter
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
                     <div wire:ignore>
                         <div class="input-group w-100">
                             <select wire:model="selectedSalesperson" name="selectedSalesperson" id="selectedSalesperson"
@@ -32,7 +50,7 @@
                         </div>
                     </div>
                 </div>
-            </div> 
+            </div>
         </div>
     
         <div class="card-body">
@@ -100,7 +118,11 @@
                                     @endif
                                 </td>
                                 <td>@money($collectionTransaction->balance ?? 0, 'PHP')</td>
-                                <td>{{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}</td>
+                                <td>
+                                    @if ($collectionTransaction->due_date_at)
+                                        {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
+                                    @endif
+                                </td>
                                 <td class="text-right">
                                     @switch($collectionTransaction->source_type)
                                         @case("App\Models\Cart")
@@ -191,6 +213,11 @@
     <script>
         $('#selectedSalesperson').on('change', function (e) {
             @this.set('selectedSalesperson', e.target.value);
+        });
+    </script>
+    <script>
+        $('#filter').on('change', function (e) {
+            @this.set('selectedFilter', e.target.value);
         });
     </script>
 @endpush
