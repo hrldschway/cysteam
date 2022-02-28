@@ -164,8 +164,7 @@
                                         {{ $payableTransaction->source->payroll->name }}
                                         @break
                                     @case(App\Models\PayslipDeduction::class)
-                                        {{ $payableTransaction->source->payslip->employee->full_name }}
-                                        ({{ $payableTransaction->source->payslip->payroll->name }})
+                                        {{ $payableTransaction->source->particulars }}
                                         @break
                                 @endswitch
                             </td>
