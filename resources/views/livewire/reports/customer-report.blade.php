@@ -35,7 +35,24 @@
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">Supplier<i class="la la-filter"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <div class="input-group w-100">
+                        <select wire:model="selectedSalesperson" name="selectedSalesperson" id="selectedSalesperson"
+                            class="form-control searchable-select">
+                            <option value="All">All</option>
+                            @foreach ($salespersons as $salesperson)
+                                <option value="{{ $salesperson->name }}">{{ $salesperson->name }}</option>
+                            @endforeach
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Salesperson<i
+                                    class="la la-filter"></i></span>
                         </div>
                     </div>
                 </div>
@@ -114,6 +131,11 @@
     <script>
         $('#supplier').on('change', function (e) {
             @this.set('selectedSupplier', e.target.value);
+        });
+    </script>
+    <script>
+        $('#selectedSalesperson').on('change', function(e) {
+            @this.set('selectedSalesperson', e.target.value);
         });
     </script>
 @endpush
