@@ -154,7 +154,7 @@ class PayrollController extends Controller
 
         if ($payable->partner_type == EmployeeBenefitType::class) {
             $employeeBenefit = EmployeeBenefit::find($source->source_id);
-            $amount = $employeeBenefit->employee_share_amount + $employeeBenefit->employee_share_amount;
+            $amount = $employeeBenefit->employee_share_amount + $employeeBenefit->employer_share_amount;
         }
 
         $this->createPayableTransaction($source, $payable->id, $amount, 'add', null, null, null);
