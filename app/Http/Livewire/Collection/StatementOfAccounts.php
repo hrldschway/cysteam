@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\Debt;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -21,6 +22,8 @@ class StatementOfAccounts extends Component
     ];
 
     public $selectedSalesperson = 'All';
+
+    public $selectedFilter = 'All';
     
     public $search;
 
@@ -34,7 +37,6 @@ class StatementOfAccounts extends Component
         $salespersons = User::all()->except(1);
 
         $collectionTransactions = CollectionTransaction::searchCollectionTransactions($this->search)
-                    ->whereNotNull('due_date_at')
                     ->whereHasMorph('source', [Cart::class, Debt::class])
                     ->when($this->selectedSalesperson != 'All', function ($query) {
                         $query->whereHasMorph('source', [Cart::class], function ($query) {
@@ -42,6 +44,12 @@ class StatementOfAccounts extends Component
                                 $query->where('name', $this->selectedSalesperson);
                             });
                         });
+                    })->when($this->selectedFilter == 'Upcoming', function ($query) {
+                        $query->whereNotNull('due_date_at');
+                        $query->where('balance', '>', 0);
+                    })->when($this->selectedFilter == 'NoDate', function ($query) {
+                        $query->whereNull('due_date_at');
+                        $query->where('balance', '>', 0);
                     })->where('balance', '>', 0)
                     ->orderBy('due_date_at')
                     ->paginate();
