@@ -45,6 +45,7 @@
                                 <thead>
                                     <tr>
                                         <th>Source</th>
+                                        <th>Employer Share Amount</th>
                                         <th>Amount</th>
                                     </tr>
                                 </thead>
@@ -62,9 +63,19 @@
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $payslipDeduction->source->employeeBenefitType->name }}
+                                                            <a href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
+                                                                {{ $payslipDeduction->source->employeeBenefitType->name }}
+                                                            </a>
                                                         </span>
                                                     </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($payslipDeduction->source->employer_share_amount ?? 0, 'PHP')
+                                                    </span>
                                                 </div>
                                             </td>
 

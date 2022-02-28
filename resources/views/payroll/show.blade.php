@@ -41,7 +41,7 @@
                 @else
                     @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
                         <div class="card-toolbar">
-                            <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary">
+                            <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary btn-submit-payroll">
                                 <i class="icon-xl la la-send" text-success mr-5></i> Submit
                             </a>
                         </div>
@@ -144,4 +144,25 @@
             });
         });
     </script>
+
+<script>
+    $(document).ready(function(e) {
+        $('.btn-submit-payroll').on('click', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to edit and delete this after it's submitted.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes",
+                cancelButtonText: "Cancel",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    location.href = $('.btn-submit-payroll').attr('href');
+                }
+            });
+        });
+    });
+</script>
 @endpush
