@@ -1058,6 +1058,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
+        Route::get('inventory-count-discrepancies/export', [InventoryCountDiscrepancyController::class, 'export'])->middleware('can:viewAny')->name('export');
         Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
         Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('items');
         Route::get(
