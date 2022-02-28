@@ -17,6 +17,15 @@ class PayslipDeduction extends Model
         'is_deducted',
     ];
 
+    protected $appends = [
+        'particulars'
+    ];
+
+    public function getParticularsAttribute()
+    {
+        return $this->payslip->employee->full_name . ' (' . $this->payslip->payroll->name . ')';
+    }
+
     public function payslip()
     {
         return $this->belongsTo(Payslip::class);
