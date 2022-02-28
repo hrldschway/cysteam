@@ -109,13 +109,15 @@
                                                         </a>
                                                     </li>
 
-                                                    <li class="navi-item">
-                                                        <a wire:click="confirm({{ $employeeBenefitType->id }})"
-                                                            class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                            <span class="navi-text">Delete</span>
-                                                        </a>
-                                                    </li>
+                                                    @if ($employeeBenefitType->employeeBenefits->isEmpty())
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirm({{ $employeeBenefitType->id }})"
+                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
                                                 </ul>
                                             </div>
                                         </div>

@@ -23,8 +23,13 @@ class EmployeeBenefitType extends Model
         });
     }
 
-    public function employeeBenefit()
+    public function employeeBenefits()
     {
         return $this->hasMany(EmployeeBenefit::class);
+    }
+    
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
     }
 }

@@ -144,7 +144,7 @@
                 e.preventDefault();
                 Swal.fire({
                     title: "Are you sure?",
-                    text: "Delete Logs!",
+                    text: "Delete Paylip!",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonText: "Yes",

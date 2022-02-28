@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\GeneralInventoryType;
+use App\Exports\InventoryCountDiscrepancyExport;
 use App\Models\Item;
 use App\Models\InventoryCountDiscrepancy;
 use App\Http\Resources\ItemResourceCollection;
@@ -73,5 +74,10 @@ class InventoryCountDiscrepancyController extends Controller
         session()->flash('status', $statusMessage);
 
         return redirect()->route('inventoryCountDiscrepancies.index');
+    }
+
+    public function export(Request $request)
+    {
+        return new InventoryCountDiscrepancyExport($request);
     }
 }

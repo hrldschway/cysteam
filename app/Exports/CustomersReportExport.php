@@ -38,18 +38,27 @@ class CustomersReportExport implements FromQuery, Responsable, WithHeadings, Wit
     public function query()
     {
         return DB::table('customers')
-                    ->selectRaw('customers.id, customers.company, customers.personnel_name, customers.extension_name, sum(cart_items.price * cart_items.quantity) * 1.12 as total_gross_sales')
+                    ->selectRaw('customers.id,
+                        customers.company,
+                        customers.personnel_name,
+                        customers.extension_name,
+                        sum(cart_items.total_amount) as total_gross_sales')
                     ->join('carts', 'carts.customer_id', '=', 'customers.id')
                     ->join('cart_items', 'cart_items.cart_id', '=', 'carts.id')
-                    ->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
                     ->when($this->request->filter == 'today', function ($query) {
                         $query->whereDate('carts.receipt_date', Carbon::today());
                     })->when($this->request->filter == 'range', function ($query) {
                         $query->whereDate('carts.receipt_date', '>=' , $this->request->start)
                             ->whereDate('carts.receipt_date', '<=' , $this->request->end);
-                    })->when($this->request->supplierId != 0, function ($query) {
-                        $query->where('supplier_items.supplier_id', $this->request->supplierId);
-                    })->groupBy('cart_items.cart_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+                    })->when($this->request->supplierId != 'All', function ($query) {
+                        $query->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
+                            ->where('supplier_items.supplier_id', $this->request->supplierId);
+                    })
+                    ->when($this->request->salesPersonId != 'All', function ($query) {
+                        $query->join('users', 'users.id', '=', 'carts.salesman_id')
+                            ->where('users.id', $this->request->salesPersonId);
+                    })
+                    ->groupBy('cart_items.cart_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
                     ->orderBy('customers.company');
     }
 
