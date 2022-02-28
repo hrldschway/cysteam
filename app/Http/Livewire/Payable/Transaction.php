@@ -7,6 +7,7 @@ use App\Models\Expense;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Models\Payslip;
+use App\Models\PayslipDeduction;
 use App\Models\PurchaseOrder;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -44,6 +45,8 @@ class Transaction extends Component
                 $query->where('source_type', Disbursement::class);
             })->when($this->selectedPayableTransaction == 'isPayslip', function ($query) {
                 $query->where('source_type', Payslip::class);
+            })->when($this->selectedPayableTransaction == 'isPayslipDeduction', function ($query) {
+                $query->where('source_type', PayslipDeduction::class);
             });
         }
         
