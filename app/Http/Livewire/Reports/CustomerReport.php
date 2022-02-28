@@ -14,7 +14,7 @@ class CustomerReport extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $selectedSupplier = 0;
+    public $selectedSupplier = 'All';
 
     public $selectedSalesperson = 'All';
     
@@ -60,13 +60,12 @@ class CustomerReport extends Component
                                 ->orWhere('company', 'LIKE', '%' . $this->search . '%')
                                 ->orWhere('extension_name', 'LIKE', '%' . $this->search . '%');
                         });
-                    })
-                    ->when($this->selectedSalesperson != 'All', function ($query) {
-                            $query->where('salesman_id', $this->selectedSalesperson);
-                    })
-                    ->when($this->selectedSupplier != 0, function ($query) {
+                    })->when($this->selectedSupplier != 'All', function ($query) {
                         $query->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
                             ->where('supplier_items.supplier_id', $this->selectedSupplier);
+                    })->when($this->selectedSalesperson != 'All', function ($query) {
+                            $query->join('users', 'users.id', '=', 'carts.salesman_id')
+                                ->where('users.id', $this->selectedSalesperson);
                     })->groupBy('cart_items.cart_id',
                         'customers.id',
                         'customers.company',
