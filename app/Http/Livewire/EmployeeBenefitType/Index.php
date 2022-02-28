@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\EmployeeBenefitType;
 
 use App\Models\EmployeeBenefitType;
+use App\Models\Payable;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -33,39 +34,25 @@ class Index extends Component
         $this->validateOnly($propertyName);
     }
 
-    private function resetForm()
+    public function updatingSearch()
     {
-        $this->name = '';
-        $this->description = '';
+        $this->resetPage();
     }
 
-    public function store()
+    private function resetForm()
     {
-        $validated = $this->validate();
-
-        EmployeeBenefitType::updateOrCreate(['id' => $this->employeeBenefitTypeId], [
-            'name' => $this->name,
-            'description' => $this->description,
-        ]);
-
-        session()->flash('message', $this->employeeBenefitTypeId ? 'Employee Benefit Type was updated.' : 'Employee Benefit Type was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
+        $this->reset(['name', 'description', 'employeeBenefitTypeId']);
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
-        $this->isModal = false;    
+        $this->isModal = false;
     }
 
     public function openEditModal($employeeBenefitTypeId)
@@ -83,7 +70,15 @@ class Index extends Component
     {
         session()->flash('message', 'Employee Benefit Type was deleted!');
 
-        EmployeeBenefitType::find($employeeBenefitTypeId)->delete();
+        $employeeBenefitType = EmployeeBenefitType::find($employeeBenefitTypeId);
+
+        $payable = $employeeBenefitType->payable;
+
+        if ($payable && $payable->payableTransactions->isEmpty()) {
+            $payable->delete();
+        }
+
+        $employeeBenefitType->delete();
     }
 
     public function confirm($employeeBenefitTypeId)
@@ -91,9 +86,36 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['employeeBenefitTypeId' => $employeeBenefitTypeId]);
     }
 
-    public function updatingSearch()
+    public function store()
     {
-        $this->resetPage();
+        $this->validate();
+
+        $employeeBenefitType = EmployeeBenefitType::updateOrCreate(['id' => $this->employeeBenefitTypeId], [
+            'name' => $this->name,
+            'description' => $this->description,
+        ]);
+
+        if (!$employeeBenefitType->payable) {
+            $payable = Payable::firstOrNew([
+                'partner_type' => get_class($employeeBenefitType),
+                'partner_id' => $employeeBenefitType->id,
+            ]);
+    
+            $payable->balance = $payable->balance ?? 0;
+            $payable->last_payment = $payable->last_payment ?? 0;
+            $payable->last_payment_at = $payable->last_payment_at ?? null;
+            $payable->save();
+        }
+
+        session()->flash('message', $this->employeeBenefitTypeId ? 'Employee Benefit Type was updated.' : 'Employee Benefit Type was created.');
+        
+        $this->closeCreateModal();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
@@ -101,12 +123,5 @@ class Index extends Component
         $employeeBenefitTypes = EmployeeBenefitType::searchEmployeeBenefitTypes($this->search)->latest()->paginate();
 
         return view('livewire.employee-benefit-type.index', compact('employeeBenefitTypes'));
-    }
-
-    public function getListeners()
-    {
-        return [
-            'employeeBenefitTypeCreated' =>'$refresh',
-        ];
     }
 }

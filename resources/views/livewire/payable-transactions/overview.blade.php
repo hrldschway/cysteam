@@ -74,6 +74,12 @@
                                                 {{ $payableTransaction->payable->partner->name }}
                                             </a>
                                             @break
+                                        @case(App\Models\EmployeeBenefitType::class)
+                                            <a href="{{ route('employeeBenefitTypes.show', $payableTransaction->payable->partner_id) }}"
+                                                target="_blank">
+                                                {{ $payableTransaction->payable->partner->name }}
+                                            </a>
+                                            @break
                                     @endswitch
                                 @elseif (!$payableTransaction->payable)
                                     @php
@@ -126,6 +132,14 @@
                                             Payslip
                                         </a>
                                         @break
+                                    @case(App\Models\PayslipDeduction::class)
+                                        <a href="{{ route('payslips.show', [
+                                            $payableTransaction->source->payslip->payroll->id,
+                                            $payableTransaction->source->payslip->id
+                                        ]) }}" target="_blank">
+                                            Payslip Deduction
+                                        </a>
+                                        @break
                                 @endswitch
                             </td>
 
@@ -148,6 +162,10 @@
                                         @break
                                     @case(App\Models\Payslip::class)
                                         {{ $payableTransaction->source->payroll->name }}
+                                        @break
+                                    @case(App\Models\PayslipDeduction::class)
+                                        {{ $payableTransaction->source->payslip->employee->full_name }}
+                                        ({{ $payableTransaction->source->payslip->payroll->name }})
                                         @break
                                 @endswitch
                             </td>

@@ -191,6 +191,14 @@
                                                     <span> Payslip </span>
                                                 </a>
                                                 @break
+                                            @case(App\Models\PayslipDeduction::class)
+                                                <a href="{{ route('payslips.show', [
+                                                        $payableTransaction->source->payslip->payroll->id,
+                                                        $payableTransaction->source->payslip->id
+                                                    ]) }}">
+                                                    <span> Payslip Deduction </span>
+                                                </a>
+                                                @break
                                             @default
                                         @endswitch
                                     </td>
@@ -217,6 +225,10 @@
                                                 @break
                                             @case(App\Models\Payslip::class)
                                                 {{ $payableTransaction->source->payroll->name }}
+                                                @break
+                                            @case(App\Models\PayslipDeduction::class)
+                                                {{ $payableTransaction->source->payslip->employee->full_name }}
+                                                ({{ $payableTransaction->source->payslip->payroll->name }})
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}
