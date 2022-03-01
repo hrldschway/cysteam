@@ -98,4 +98,9 @@ class Employee extends Model
     {
         return $this->hasMany(DateTimeRecord::class);
     }
+
+    public function employeeDeductions()
+    {
+        return $this->hasMany(EmployeeDeduction::class);
+    }
 }
