@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Payroll\Payslip;
 
 use App\Models\Payslip;
+use App\Models\PayslipDeduction;
 use App\Traits\PayslipDeductionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -41,6 +42,24 @@ class Deduction extends Component
             $payslip->is_done = true;
             $payslip->save();
         }
+    }
+
+    public function confirm($payslipDeductionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['payslipDeductionId' => $payslipDeductionId]);
+    }
+
+    public function confirmDelete($payslipDeductionId)
+    {
+        $payslipDeduction = PayslipDeduction::find($payslipDeductionId);
+
+        if ($payslipDeduction->is_deducted) {
+            $payslip = $payslipDeduction->payslip;
+            $payslip->amount = $payslip->amount + $payslipDeduction->amount;
+            $payslip->save();
+        }
+
+        $payslipDeduction->delete();
     }
 
     public function mount($payslipId)
