@@ -55,10 +55,8 @@ class Payslip extends Model
     {
         $totalDeduction = 0;
 
-        $payslipDeductions = $this->payslipDeductions()->where('is_deducted', true)->get();
-
-        foreach($payslipDeductions as $payslipDeduction) {
-            $totalDeduction += $payslipDeduction->amount;
+        foreach($this->employeeBenefits as $employeeBenefit) {
+            $totalDeduction += $employeeBenefit->amount;
         }
 
         return $totalDeduction;
