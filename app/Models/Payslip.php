@@ -23,6 +23,7 @@ class Payslip extends Model
         'total_deduction',
         'salary',
         'deductions',
+        'particulars',
     ];
 
     public function getSalaryAttribute()
@@ -35,6 +36,11 @@ class Payslip extends Model
         return $this->payslipDeductions()
             ->where('is_deducted', true)
             ->sum('amount');
+    }
+
+    public function getParticularsAttribute()
+    {
+        return $this->payroll->name;
     }
 
     // public function getTotalHoursAttribute()
