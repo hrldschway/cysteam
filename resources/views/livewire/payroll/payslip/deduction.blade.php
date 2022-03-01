@@ -47,6 +47,7 @@
                                         <th>Source</th>
                                         <th>Employer Share Amount</th>
                                         <th>Amount</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 
@@ -86,6 +87,18 @@
                                                     </span>
                                                 </div>
                                             </td>
+
+                                            <td class="text-right">
+                                                @if (!$payslipDeduction->payslip->payroll->is_submitted)
+                                                    <div class="d-inline-flex">
+                                                        <button wire:click="confirm({{ $payslipDeduction->id }})"
+                                                            wire:key="delete-deduction-{{ $payslipDeduction->id }}"
+                                                            class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                @endif
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -101,3 +114,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Remove Deduction!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.payslipDeductionId);
+                }
+            });
+        });
+    </script>
+@endpush
