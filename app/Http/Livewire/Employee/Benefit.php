@@ -30,7 +30,14 @@ class Benefit extends Component
             'employeeBenefit.employee_benefit_type_id' => [
                 'required',
                 'exists:employee_benefit_types,id',
-                'unique:employee_benefits,employee_benefit_type_id,' . $this->employeeBenefit->id
+                function ($attribute, $value, $fail) {
+                    $employee = Employee::find($this->employeeId);
+                    $employeeBenefits = $employee->employeeBenefits;
+                    
+                    if (!$this->employeeBenefit->id && $employeeBenefits->contains('employee_benefit_type_id', $this->employeeBenefit->employee_benefit_type_id)) {
+                        $fail('The employee benefit type has already been taken.');
+                    }
+                },
             ],
             'employeeBenefit.employee_share_amount' => ['required', 'numeric', 'min:0'],
             'employeeBenefit.employer_share_amount' => ['required', 'numeric', 'min:0'],
@@ -94,6 +101,8 @@ class Benefit extends Component
 
     public function store()
     {
+        $this->validate();
+
         $this->employeeBenefit->employee_id = $this->employeeId;
 
         if (!$this->employeeBenefit->is_based_on_salary) {
