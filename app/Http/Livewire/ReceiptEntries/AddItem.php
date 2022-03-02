@@ -57,7 +57,7 @@ class AddItem extends Component
             'discountedPrice' => ['required', 'numeric'],
             'selectedSizes.*.total' => ['nullable', 'numeric', 'min:0'],
             'quantityByPiece' => ['nullable', 'numeric', 'min:0'],
-            'isFree' => ['required', 'boolean'],
+            'isFree' => ['nullable', 'boolean'],
         ];
     }
 
