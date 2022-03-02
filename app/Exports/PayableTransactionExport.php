@@ -8,6 +8,7 @@ use App\Models\Disbursement;
 use App\Models\Expense;
 use App\Models\PayableTransaction;
 use App\Models\Payslip;
+use App\Models\PayslipDeduction;
 use App\Models\PurchaseOrder;
 use App\Models\Refund;
 use Illuminate\Contracts\Support\Responsable;
@@ -111,6 +112,11 @@ class PayableTransactionExport implements FromQuery, Responsable, WithHeadings, 
                 $particulars = $payableTransaction->source->payroll->name;
                 $partner = $payableTransaction->source->employee->fullname;
                 break;
+
+            case PayslipDeduction::class;
+                $transaction = 'Payable Deduction (' . $payableTransaction->id . ')';
+                $particulars = $payableTransaction->source->particulars;
+                $partner = $payableTransaction->payable->partner->name;
         }
 
         return [

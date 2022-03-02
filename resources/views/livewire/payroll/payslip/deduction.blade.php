@@ -7,8 +7,36 @@
                 </h3>
             </div>
 
-            @if (!$isDeducted)
-                <div class="card-toolbar">
+            <div class="card-toolbar">
+                <div>
+                    <x-jet-button wire:click="openCreateDeductionModal" class="btn-primary d-flex mr-2">
+                        <i class="icon-lg la la-plus text-white mr-2"></i> Add Deduction
+                    </x-jet-button>
+        
+                    @if ($isDeductionModal)
+                        <x-jet-dialog-modal wire:model="isDeductionModal">
+                            <x-slot name="title">
+                                Deduction
+                            </x-slot>
+            
+                            <x-slot name="content">
+                                @include('livewire.payroll.payslip.employee_deduction_form')
+                            </x-slot>
+                        </x-jet-dialog-modal>
+                    @elseif ($isEditDeductionModal)
+                        <x-jet-dialog-modal wire:model="isEditDeductionModal">
+                            <x-slot name="title">
+                                Edit Deduction
+                            </x-slot>
+            
+                            <x-slot name="content">
+                                @include('livewire.payroll.payslip.employee_deduction_form')
+                            </x-slot>
+                        </x-jet-dialog-modal>
+                    @endif
+                </div>
+
+                @if (!$isDeducted)
                     <div wire:loading.remove wire:target="saveDeductions({{ $payslip->id }})">
                         <a wire:click="saveDeductions({{ $payslip->id }})" class="btn btn-primary d-flex">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -23,17 +51,17 @@
                             Saving...
                         </a>
                     </div>
-                </div>
-            @else
-                <div class="card-toolbar">
-                    <a class="btn btn-light d-flex" type="button" style="cursor: not-allowed" disable>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-                        </svg>
-                        SAVE
-                    </a>
-                </div>
-            @endif
+                @else
+                    <div>
+                        <a class="btn btn-light d-flex" type="button" style="cursor: not-allowed" disable>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                            </svg>
+                            SAVE
+                        </a>
+                    </div>
+                @endif
+            </div>
         </div>
 
         <div class="card-body">
@@ -47,6 +75,7 @@
                                         <th>Source</th>
                                         <th>Employer Share Amount</th>
                                         <th>Amount</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 
@@ -57,14 +86,14 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($payslipDeduction->source->employeeBenefitType->name, 0, 3)) }}
+                                                            {{ strToUpper(substr($payslipDeduction->source->deduction_source_name, 0, 3)) }}
                                                         </div>
                                                     </div>
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             <a href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
-                                                                {{ $payslipDeduction->source->employeeBenefitType->name }}
+                                                                {{ $payslipDeduction->source->deduction_source_name }}
                                                             </a>
                                                         </span>
                                                     </div>
@@ -74,7 +103,9 @@
                                             <td>
                                                 <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($payslipDeduction->source->employer_share_amount ?? 0, 'PHP')
+                                                        @if ($payslipDeduction->source_type == App\Models\EmployeeBenefit::class)
+                                                            @money($payslipDeduction->source->employer_share_amount ?? 0, 'PHP')
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </td>
@@ -85,6 +116,42 @@
                                                         @money($payslipDeduction->amount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
+                                            </td>
+
+                                            <td class="text-right">
+                                                @if (!$payslipDeduction->payslip->payroll->is_submitted)
+                                                    <div class="dropdown dropdown-inline">
+                                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                            <i class="ki ki-bold-more-ver"></i>
+                                                        </a>
+            
+                                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                            <ul class="navi navi-hover">
+                                                                @if ($payslipDeduction->source_type == App\Models\EmployeeDeduction::class)
+                                                                    <li class="navi-item">
+                                                                        <a wire:click="openEditDeductionModal({{ $payslipDeduction->id }})"
+                                                                            wire:key="edit-deduction-{{ $payslipDeduction->id }}"
+                                                                            class="navi-link" style="cursor: pointer">
+                                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                            <span class="navi-text">Edit</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
+            
+                                                                @if (!$payslipDeduction->payslip->payroll->is_submitted)
+                                                                    <li class="navi-item">
+                                                                        <a wire:click="confirm({{ $payslipDeduction->id }})"
+                                                                            wire:key="delete-deduction-{{ $payslipDeduction->id }}"
+                                                                            class="navi-link" style="cursor: pointer">
+                                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                            <span class="navi-text">Delete</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
@@ -101,3 +168,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Remove Deduction!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.payslipDeductionId);
+                }
+            });
+        });
+    </script>
+@endpush

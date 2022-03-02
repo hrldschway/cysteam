@@ -94,6 +94,7 @@
                             <option value="isDisbursement">Disbursement</option>
                             <option value="isExpense">Expenses</option>
                             <option value="isPayslip">Payslips</option>
+                            <option value="isPayslipDeduction">Payslip Deduction</option>
                             <option value="isPurchaseOrder">Purchase Order</option>
                         </select>
                         <div class="input-group-append">
@@ -225,10 +226,6 @@
                                                 @break
                                             @case(App\Models\Payslip::class)
                                                 {{ $payableTransaction->source->payroll->name }}
-                                                @break
-                                            @case(App\Models\PayslipDeduction::class)
-                                                {{ $payableTransaction->source->payslip->employee->full_name }}
-                                                ({{ $payableTransaction->source->payslip->payroll->name }})
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}
