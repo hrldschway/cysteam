@@ -61,6 +61,7 @@
     </div>
 </div>
 <!--end::Card-->
+    @livewire('employee-benefit-type.show', ['employeeBenefitTypeId' => $employeeBenefitType->id], key('employee-benefit-type-{{ $employeeBenefitType->id }}'))
 @endsection
 
 @push('scripts')
