@@ -86,12 +86,19 @@
                                     @foreach ($employeeBenefits as $employeeBenefit)
                                         <tr>
                                             <td>
-                                                <div class="text-center">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('employeeBenefitTypes.show', $employeeBenefit->employeeBenefitType->id) }}">
-                                                            {{ $employeeBenefit->employeeBenefitType->name }}
-                                                        </a>
-                                                    </span>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
+                                                            {{ strToUpper(substr($employeeBenefit->employeeBenefitType->name, 0, 3)) }}</div>
+                                                    </div>
+
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a href="{{ route('employeeBenefitTypes.show', $employeeBenefit->employeeBenefitType->id) }}">
+                                                                {{ $employeeBenefit->employeeBenefitType->name }}
+                                                            </a>
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </td>
 
