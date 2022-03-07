@@ -5,13 +5,21 @@
                 Inventory Withdrawal Items
             </h3>
         </div>
-        @if (!$inventoryWithdrawal->is_submitted)
+        <div class="d-flex">
+            <div class="d-flex align-items-center">
+                <a href="{{ route('inventoryWithdrawals.export', $inventoryWithdrawal->id) }}" class="btn btn-primary font-weight-bolder mr-2">
+                    <i class="icon-xl la la-receipt"></i> Export
+                </a>
+            </div>
+            
+            @if (!$inventoryWithdrawal->is_submitted)
             <div class="card-toolbar">
                 <a href="{{ route('inventoryWithdrawalItems.create', $inventoryWithdrawal->id) }}" class="ml-3 btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Add Inventory Withdrawal Item
                 </a>
             </div>
         @endif
+        </div>
     </div>
     <div class="card-body">
         <div class="w-100">
@@ -27,6 +35,7 @@
                 </div>
             </form>
         </div>
+        
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
@@ -36,7 +45,9 @@
                             <thead>
                                 <tr>
                                     <th width="40%">Item</th>
-                                    <th>Quantity</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-center">Cost</th>
+                                    <th class="text-center">Total Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -68,9 +79,21 @@
                                             </div>
                                         </td>
 
-                                        <td>
-                                            <div class="d-flex align-items-center">                                                
+                                        <td class="text-center">
+                                            <div>                                                
                                                 {{ $inventoryWithdrawalItem->quantity }}
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div>
+                                                @money($inventoryWithdrawalItem->item->purchase_price ?? 0, 'PHP')
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div>
+                                                @money($inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->price_with_tax ?? 0, 'PHP')
                                             </div>
                                         </td>
 
