@@ -22,22 +22,22 @@
                         Employee Details
                     </h3>
                 </div>
+
                 <div class="card-toolbar">
                     <div class="card-toolbar">
-                            <a href="{{ route('employees.edit', $employee->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                                <i class="icon-xl la la-pencil" text-success mr-5></i>
-                            </a>
-          
-                            <form class="d-inline" action="{{ route('employees.destroy', $employee->id)}}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee"
-                                    type="submit">
-                                    <i class="icon-xl la la-trash"></i>
-                                </button>
-                            </form>
+                        <a href="{{ route('employees.edit', $employee->id) }}" class="btn btn-primary font-weight-bolder m-2">
+                            <i class="icon-xl la la-pencil" text-success mr-5></i>
+                        </a>
+        
+                        <form class="d-inline" action="{{ route('employees.destroy', $employee->id)}}" method="post">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-danger font-weight-bolder m-2 btn-delete-employee"
+                                type="submit">
+                                <i class="icon-xl la la-trash"></i>
+                            </button>
+                        </form>
                     </div>
-                    <!--end::Button-->
                 </div>
             </div>
 
@@ -45,7 +45,6 @@
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-sm-12">
-                            <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                 <tbody>
                                     <tr>
@@ -162,9 +161,7 @@
                                         </td>
                                     </tr>
                                 </tbody>
-
                             </table>
-                            <!--end: Datatable-->
                         </div>
                     </div>
                 </div>
@@ -172,12 +169,11 @@
         </div>
     </div>
 </div>
-<!--end::Card-->
-@include('employee.job')
 
-@livewire('employee.employee-schedule', ['employeeId' => $employee->id])
-
-@livewire('employee.date-time-record', ['employeeId' => $employee->id])
+    @include('employee.job')
+    @livewire('employee.employee-schedule', ['employeeId' => $employee->id])
+    @livewire('employee.date-time-record', ['employeeId' => $employee->id])
+    @livewire('employee.benefit', ['employeeId' => $employee->id], key('employee-benefit-{{ $employee->id }}'))
 
 @endsection
 

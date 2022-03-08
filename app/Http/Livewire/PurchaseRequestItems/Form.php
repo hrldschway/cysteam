@@ -49,6 +49,8 @@ class Form extends Component
 
     public $itemSizes = [];
 
+    public $isButtonEnabled = true;
+
     public function rules()
     {
         return [
@@ -211,41 +213,45 @@ class Form extends Component
     {
         $this->validate();
 
-        $purchaseRequestItem = PurchaseRequestItem::whereId($this->purchaseRequestItemId)->first();
+        if ($this->isButtonEnabled) {
+            $purchaseRequestItem = PurchaseRequestItem::whereId($this->purchaseRequestItemId)->first();
 
-        if (!$purchaseRequestItem) {
-            $purchaseRequestItem = new PurchaseRequestItem();
-        }
-
-        $purchaseRequestItem->item_id             = $this->selectedItem;
-        $purchaseRequestItem->supplier_id         = $this->selectedSupplier;
-        $purchaseRequestItem->supplier_item_id    = $this->selectedSupplierItemId;
-        $purchaseRequestItem->purchase_request_id = $this->purchaseRequestId;
-        $purchaseRequestItem->price               = $this->supplierItemPrice;
-        $purchaseRequestItem->discount_rate       = $this->discountRate;
-        $purchaseRequestItem->discount            = $this->discount;
-        $purchaseRequestItem->discounted_price    = $this->discountedPrice;
-        $purchaseRequestItem->quantity            = $this->totalQuantity;
-        $purchaseRequestItem->save();
-
-        foreach ($this->selectedSizes as $selectedSize) {
-            $currentSize = Size::find($selectedSize['id']);
-
-            $attachedSize = $purchaseRequestItem->sizes()->where('sizes.id', $currentSize->id)->first();
-
-            if ($attachedSize) {
-                $attachedSize->pivot->total = $selectedSize['total'];
-                $attachedSize->pivot->save();
-            } else {
-                $purchaseRequestItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+            if (!$purchaseRequestItem) {
+                $purchaseRequestItem = new PurchaseRequestItem();
             }
-        }
 
-        $detachedSizes = $purchaseRequestItem->sizes()
-            ->whereNotIn('sizes.id', array_keys($this->selectedSizes))->get();
+            $purchaseRequestItem->item_id             = $this->selectedItem;
+            $purchaseRequestItem->supplier_id         = $this->selectedSupplier;
+            $purchaseRequestItem->supplier_item_id    = $this->selectedSupplierItemId;
+            $purchaseRequestItem->purchase_request_id = $this->purchaseRequestId;
+            $purchaseRequestItem->price               = $this->supplierItemPrice;
+            $purchaseRequestItem->discount_rate       = $this->discountRate;
+            $purchaseRequestItem->discount            = $this->discount;
+            $purchaseRequestItem->discounted_price    = $this->discountedPrice;
+            $purchaseRequestItem->quantity            = $this->totalQuantity;
+            $purchaseRequestItem->save();
 
-        foreach ($detachedSizes as $detachSize) {
-            $purchaseRequestItem->sizes()->detach($detachSize);
+            foreach ($this->selectedSizes as $selectedSize) {
+                $currentSize = Size::find($selectedSize['id']);
+
+                $attachedSize = $purchaseRequestItem->sizes()->where('sizes.id', $currentSize->id)->first();
+
+                if ($attachedSize) {
+                    $attachedSize->pivot->total = $selectedSize['total'];
+                    $attachedSize->pivot->save();
+                } else {
+                    $purchaseRequestItem->sizes()->attach($currentSize, ['total' => $selectedSize['total']]);
+                }
+            }
+
+            $detachedSizes = $purchaseRequestItem->sizes()
+                ->whereNotIn('sizes.id', array_keys($this->selectedSizes))->get();
+
+            foreach ($detachedSizes as $detachSize) {
+                $purchaseRequestItem->sizes()->detach($detachSize);
+            }
+            
+            $this->isButtonEnabled = false;
         }
 
         return redirect()->route('purchaseRequests.show', $this->purchaseRequestId);

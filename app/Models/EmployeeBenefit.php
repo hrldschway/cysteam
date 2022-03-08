@@ -24,7 +24,7 @@ class EmployeeBenefit extends Model
 
     public function getDeductionSourceNameAttribute()
     {
-        return $this->employeeBenefitType->name;
+        return $this->employeeBenefitType->name ?? '';
     }
 
     public function scopeSearchEmployeeBenefits($query, $search = '')
