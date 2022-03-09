@@ -76,17 +76,32 @@ class Index extends Component
 
     public function openEditModal($payrollId)
     {
-        $department = Department::find($payrollId);
+        $payroll = Payroll::find($payrollId);
         $this->payrollId = $payrollId;
 
-        $this->name = $department->name;
+        $this->name = $payroll->name;
+        $this->start_at = $payroll->start_at;
+        $this->end_at = $payroll->end_at;
+        $this->description = $payroll->description;
 
         $this->isModal = true;
     }
 
-    public function updatingSearch()
+    public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function confirmDelete($payrollId)
+    {
+        session()->flash('message', 'Payroll was deleted!');
+
+        Payroll::find($payrollId)->delete();
+    }
+
+    public function confirm($payrollId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['payrollId' => $payrollId]);
     }
 
     public function render()
