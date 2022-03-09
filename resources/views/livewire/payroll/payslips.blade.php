@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif 
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -9,9 +17,24 @@
 
             @if (!$payroll->is_submitted)
                 <div class="card-toolbar">
-                    <a href="{{ route('payslips.create', $payroll->id) }}" class="btn btn-primary">
-                        <i class="icon-xl la la-plus" text-success mr-5></i>Create Payslip
-                    </a>
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Payslip
+                    </x-jet-button>
+    
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $payslipId ? 'Edit' : 'Create' }} Payslip
+                        </x-slot>
+    
+                        <x-slot name="content">
+                            @if ($payslipId)
+                                @include('livewire.payroll.payslip.edit_payslip')
+                            @else
+                                @include('livewire.payroll.payslip.create_payslip')
+                            @endif
+                        </x-slot>
+    
+                    </x-jet-dialog-modal>
                 </div>
             @endif
         </div>
@@ -99,22 +122,18 @@
 
                                                     @if ($payslip->payslipItems->isEmpty())
                                                         <li class="navi-item">
-                                                            <a href="{{ route('payslips.edit', [$payroll->id, $payslip->id]) }}" class="navi-link">
+                                                            <a wire:click="openEditModal({{ $payslip->id }})" class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit</span>
+                                                                <span class="navi-text">Edit </span>
                                                             </a>
                                                         </li>
 
                                                         <li class="navi-item">
-                                                            <form action="{{ route('payslips.destroy', [$payroll->id, $payslip->id]) }}"
-                                                            method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <a class="btn-delete-payslip navi-link" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete</span>
-                                                                </a>
-                                                            </form>
+                                                            <a wire:click="confirmDeletePayslip({{ $payslip->id }})"
+                                                                class="navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
                                                         </li>
                                                     @endif
                                                 </ul>
@@ -138,23 +157,19 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-payslip').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Paylip!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
+        window.addEventListener('swal:confirmDeletePayslip', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete payslip",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.payslipId);
+                }
             });
         });
     </script>
