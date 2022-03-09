@@ -41,6 +41,7 @@ class Index extends Component
         $this->start_at = '';
         $this->end_at = '';
         $this->description = '';
+        $this->payrollId = '';
     }
 
     public function store()
