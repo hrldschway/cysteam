@@ -3,6 +3,14 @@
         <div class="card-header">
             <h3 class="card-title">Payable Amount Confirmation</h3>
         </div>
+        @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible m-2">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+        @endif
         <div class="card-body">
             <div class="form-group row">
                 <label class="col-md-5 col-form-label text-md-right">Purchase Order No.:</label>
@@ -15,7 +23,7 @@
 
             <div class="form-group row">
                 <label for="total_amount" class="col-md-5 col-form-label text-md-right">Total Cost/Payable Amount:</label>
-            
+               
                 <div class="col-md-7">
                     <input name="total_amount" id="total_amount"
                         wire:model="totalAmount" 
@@ -28,7 +36,7 @@
                             <i class="spinner-border spinner-border-sm"></i>
                         </div>
                         <div wire:loading.remove wire:target="update">
-                            <span class="font-weight-bold text-primary">Update amount</span>
+                            <span class="btn btn-primary">Update amount</span>
                         </div>
                     </button>
                 </div>
