@@ -1538,14 +1538,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('payslips.')->group(function () {
         Route::get('payslip-items/holidays', [PayslipController::class, 'getHolidays'])->middleware('can:view,payslip')->name('getHolidays');
-        Route::get('payrolls/{payroll}/payslip/create', [PayslipController::class, 'create'])->middleware('can:create,' . Payslip::class)->name('create');
-        Route::get('payrolls/{payroll}/payslip/edit/{payslip}', [PayslipController::class, 'edit'])->middleware('can:update,payslip')->name('edit');
         Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->middleware('can:view,payslip')->name('show');
 
-        Route::post('payrolls/{payroll}/payslip', [PayslipController::class, 'store'])->middleware('can:create,' . Payslip::class)->name('store');
         Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->middleware('can:update,payslip')->name('attachEmployeeBenefitStore');
-
-        Route::put('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'update'])->middleware('can:update,payslip')->name('update');
 
         Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->middleware('can:delete,payslip')->name('destroy');
         Route::delete('payrolls/{payroll}/payslip/{payslip}/employee-benefit/{employeeBenefit}', [PayslipController::class, 'detachEmployeeBenefit'])->middleware('can:update,payslip')->name('detachEmployeeBenefit');
