@@ -14,7 +14,9 @@
                         class="form-control searchable-select">
                         <option value="All">All</option>
                         @foreach($partnerTypes as $partnerType)
-                            <option value="{{ $partnerType }}">{{ class_basename($partnerType) }}</option>
+                            <option value="{{ $partnerType }}">
+                                {{ preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($partnerType)) }}
+                            </option>
                         @endforeach
                     </select>
                     <div class="input-group-append">
@@ -52,12 +54,14 @@
                     @foreach ($payables as $payable )
                     <tr>
                         <td class="text-left">
-                            @if($payable->partner_type == App\Models\Customer::class)
+                            @if ($payable->partner_type == App\Models\Customer::class)
                                 <a href="{{ route('customers.show', $payable->partner->id) }}">
-                            @elseif($payable->partner_type == App\Models\Supplier::class)
+                            @elseif ($payable->partner_type == App\Models\Supplier::class)
                                 <a href="{{ route('suppliers.show', $payable->partner->id) }}">
-                            @elseif($payable->partner_type == App\Models\Employee::class)
+                            @elseif ($payable->partner_type == App\Models\Employee::class)
                                 <a href="{{ route('employees.show', $payable->partner->id) }}">
+                            @elseif ($payable->partner_type == App\Models\EmployeeBenefitType::class)
+                                <a href="{{ route('employeeBenefitTypes.show', $payable->partner->id) }}">
                             @endif
                                 {{ $payable->partner->name ?? $payable->partner->full_name }}
                             </a>

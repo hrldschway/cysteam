@@ -4,16 +4,12 @@ namespace App\Http\Livewire\Bookings\BookingItems;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
-use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemVariant;
 use App\Models\Size;
-use App\Models\Supplier;
-use App\Models\Trucking;
 use App\Models\TruckingItem;
 use Livewire\Component;
 use AttributeAccessor;
-
 class Form extends Component
 {
     public $bookingId;
@@ -55,6 +51,8 @@ class Form extends Component
     public $allowedTotalQuantity = 0;
 
     public $errorMessage = null;
+
+    public $isButtonEnabled = true;
 
     protected function getTruckingItem()
     {
@@ -313,10 +311,8 @@ class Form extends Component
         $this->calculateTotalQuantity();
     }
 
-    public function save()
+    public function saveBookingItem()
     {
-        $this->validate();
-
         if ($this->errorMessage) {
             return;
         }
@@ -356,6 +352,16 @@ class Form extends Component
                 $this->getTruckingItem(),
                 ['quantity' => $bookingItem->quantity]
             );
+        }
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        if ($this->isButtonEnabled) {
+            $this->saveBookingItem();
+            $this->isButtonEnabled = false;
         }
 
         request()->session()->flash('status', 'The booking item was created.');

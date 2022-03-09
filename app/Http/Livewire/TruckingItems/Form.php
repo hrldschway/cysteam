@@ -32,6 +32,8 @@ class Form extends Component
 
     public $selectedSizeMessage;
 
+    public $isButtonEnabled = true;
+
     public function rules()
     {
         return [
@@ -180,10 +182,8 @@ class Form extends Component
         $this->calculateTotalQuantity($size);
     }
 
-    public function submit()
+    public function saveTruckingItem()
     {
-        $this->validate();
-
         DB::transaction(function () {
             $item = Item::findOrFail($this->selectedItem);
             $truckingItem = TruckingItem::whereId($this->truckingItemId)->first();
@@ -213,9 +213,18 @@ class Form extends Component
             foreach($detachedSizes as $detachSize) {
                 $truckingItem->sizes()->detach($detachSize);
             }
-            
             // $this->generateGeneralInventory($truckingItem, GeneralInventoryType::getValue('CREDIT'));
         });
+    }
+
+    public function submit()
+    {
+        $this->validate();
+
+        if ($this->isButtonEnabled) {
+            $this->saveTruckingItem();
+            $this->isButtonEnabled = false;
+        }
 
         $messageStatus = 'The trucking item was created.';
         if($this->truckingItemId) {

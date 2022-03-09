@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Reports;
 
 use App\Models\Supplier;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,7 +14,9 @@ class CustomerReport extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $selectedSupplier = 0;
+    public $selectedSupplier = 'All';
+
+    public $selectedSalesperson = 'All';
     
     public $filter;
 
@@ -37,6 +40,8 @@ class CustomerReport extends Component
 
     public function render()
     {
+        $salespersons = User::all()->except(1);
+
         $suppliers = Supplier::where('is_principal', 1)->get();
 
         $customers = DB::table('customers')
@@ -55,9 +60,12 @@ class CustomerReport extends Component
                                 ->orWhere('company', 'LIKE', '%' . $this->search . '%')
                                 ->orWhere('extension_name', 'LIKE', '%' . $this->search . '%');
                         });
-                    })->when($this->selectedSupplier != 0, function ($query) {
+                    })->when($this->selectedSupplier != 'All', function ($query) {
                         $query->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
                             ->where('supplier_items.supplier_id', $this->selectedSupplier);
+                    })->when($this->selectedSalesperson != 'All', function ($query) {
+                            $query->join('users', 'users.id', '=', 'carts.salesman_id')
+                                ->where('users.id', $this->selectedSalesperson);
                     })->groupBy('cart_items.cart_id',
                         'customers.id',
                         'customers.company',
@@ -66,6 +74,6 @@ class CustomerReport extends Component
                     ->orderBy('customers.company')
                     ->paginate();
 
-        return view('livewire.reports.customer-report', compact('suppliers', 'customers'));
+        return view('livewire.reports.customer-report', compact('suppliers', 'customers', 'salespersons'));
     }
 }

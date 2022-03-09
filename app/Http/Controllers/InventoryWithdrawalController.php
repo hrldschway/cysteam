@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\InventoryState;
 use App\Enums\ItemType;
+use App\Exports\InventoryWithdrawalItemExport;
 use App\Http\Requests\InventoryRequest;
 use App\Http\Requests\InventoryWithdrawalRequest;
 use App\Models\Employee;
@@ -152,5 +153,10 @@ class InventoryWithdrawalController extends Controller
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
             : redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('Inventory was created!');
+    }
+
+    public function export(InventoryWithdrawal $inventoryWithdrawal)
+    {
+        return new InventoryWithdrawalItemExport($inventoryWithdrawal);
     }
 }

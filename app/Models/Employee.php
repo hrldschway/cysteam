@@ -64,7 +64,7 @@ class Employee extends Model
         return $this->hasMany(PettyCash::class);
     }
 
-    public function employeeBenefit()
+    public function employeeBenefits()
     {
         return $this->hasMany(EmployeeBenefit::class);
     }
@@ -97,5 +97,10 @@ class Employee extends Model
     public function dateTimeRecords()
     {
         return $this->hasMany(DateTimeRecord::class);
+    }
+
+    public function employeeDeductions()
+    {
+        return $this->hasMany(EmployeeDeduction::class);
     }
 }

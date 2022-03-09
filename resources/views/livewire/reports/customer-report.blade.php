@@ -1,8 +1,13 @@
 <div>
     <div class="d-flex justify-content-end mr-5">
         <a class="btn btn-primary m-2 float-right" href="
-        {{ route('reports.exportCustomersReport', 
-            ['filter' => $filter, 'start' => $startDate, 'end' => $endDate, 'supplierId' => $selectedSupplier]) }}">
+        {{ route('reports.exportCustomersReport', [
+                'filter' => $filter,
+                'start' => $startDate,
+                'end' => $endDate,
+                'supplierId' => $selectedSupplier,
+                'salesPersonId' => $selectedSalesperson
+            ]) }}">
             <i class="icon-xl la la-download"></i> Export
         </a>
     </div>
@@ -25,6 +30,7 @@
                     Customer Report
                 </h3>
             </div>
+            
             <div class="card-toolbar">
                 <div wire:ignore>
                     <div class="input-group">
@@ -34,8 +40,29 @@
                                 <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
                             @endforeach
                         </select>
+                        
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">Supplier<i class="la la-filter"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <div class="input-group w-100">
+                        <select wire:model="selectedSalesperson" name="selectedSalesperson" id="selectedSalesperson"
+                            class="form-control searchable-select">
+                            <option value="All">All</option>
+                            @foreach ($salespersons as $salesperson)
+                                <option value="{{ $salesperson->id }}">{{ $salesperson->name }}</option>
+                            @endforeach
+                        </select>
+
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">
+                                Salesperson <i class="la la-filter"></i>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -114,6 +141,11 @@
     <script>
         $('#supplier').on('change', function (e) {
             @this.set('selectedSupplier', e.target.value);
+        });
+    </script>
+    <script>
+        $('#selectedSalesperson').on('change', function(e) {
+            @this.set('selectedSalesperson', e.target.value);
         });
     </script>
 @endpush

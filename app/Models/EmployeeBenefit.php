@@ -18,6 +18,15 @@ class EmployeeBenefit extends Model
         'is_based_on_salary'
     ];
 
+    protected $appends = [
+        'deduction_source_name',
+    ];
+
+    public function getDeductionSourceNameAttribute()
+    {
+        return $this->employeeBenefitType->name ?? '';
+    }
+
     public function scopeSearchEmployeeBenefits($query, $search = '')
     {
         return $query->whereHas('employee', function($query) use($search) {

@@ -146,11 +146,9 @@ class SingleReceiptEntry extends Component
                 $selectedSize->pivot->total = $this->receivedQuantity;
                 $selectedSize->pivot->save();
             } elseif ($this->sizeId = 'piece') {
-                if ($this->receivedQuantity != null) {
-                    $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $this->receivedQuantity;
+                $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $this->receivedQuantity;
                     $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
                       - $receiptEntry->received_quantity;
-                }
             }
 
             $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;

@@ -9,6 +9,7 @@ use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
 use App\Http\Resources\PayableTransactionCollection;
 use App\Models\Employee;
+use App\Models\EmployeeBenefitType;
 use App\Models\Supplier;
 use Carbon\Carbon;
 
@@ -84,7 +85,7 @@ class PayableController extends Controller
 
         $partners = collect();
 
-        foreach($suppliers as $supplier) { // Todo: make dynamic to include customer too
+        foreach ($suppliers as $supplier) { // Todo: make dynamic to include customer too
 			$payableTransactions = $supplier->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
             
             $partners->push([
@@ -101,12 +102,13 @@ class PayableController extends Controller
         }
 
         $employees = Employee::select('id', 'first_name', 'middle_name', 'last_name')
-            ->where('first_name', 'LIKE', '%' . $request->search . '%')
-            ->orWhere('middle_name', 'LIKE', '%' . $request->search . '%')
-            ->orWhere('last_name', 'LIKE', '%' . $request->search . '%')
-            ->orderBy('first_name')->get();
+            ->where(function ($query) use ($request) {
+                $query->where('first_name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('middle_name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('last_name', 'LIKE', '%' . $request->search . '%');
+            })->orderBy('first_name')->get();
 
-        foreach($employees as $employee) {
+        foreach ($employees as $employee) {
             $payableTransactions = $employee->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
 
             $partners->push([
@@ -122,6 +124,28 @@ class PayableController extends Controller
             ]);
         }
 
+        $employeeBenefitTypes = EmployeeBenefitType::select('id', 'name', 'description')
+            ->where(function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('description', 'LIKE', '%' . $request->search . '%');
+            })->orderBy('name')->get();
+
+        foreach ($employeeBenefitTypes as $employeeBenefitType) {
+            $payableTransactions = $employeeBenefitType->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+
+            $partners->push([
+                'id' => $employeeBenefitType->id . '-' . get_class($employeeBenefitType),
+                'partner_id' => $employeeBenefitType->id,
+                'partner_type' => get_class($employeeBenefitType),
+                'text' => $employeeBenefitType->name . ' (' . preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($employeeBenefitType)) . ')',
+                'tin' => '',
+                'withholding_tax' => '',
+                'vat_type' => '',
+                'total_payable' => $employeeBenefitType->payable->balance,
+                'payable_transactions' => new PayableTransactionCollection($payableTransactions)
+            ]);
+        }
+        
         $partners = $partners->paginate(5);
 
         return response()->json([

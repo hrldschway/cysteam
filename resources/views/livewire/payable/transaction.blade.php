@@ -93,7 +93,8 @@
                             <option value="All">All</option>
                             <option value="isDisbursement">Disbursement</option>
                             <option value="isExpense">Expenses</option>
-                            <option value="isPayroll">Payrolls</option>
+                            <option value="isPayslip">Payslips</option>
+                            <option value="isPayslipDeduction">Payslip Deduction</option>
                             <option value="isPurchaseOrder">Purchase Order</option>
                         </select>
                         <div class="input-group-append">
@@ -150,8 +151,8 @@
                                                             @case(App\Models\Liquidation::class)
                                                                 {{ $payableTransaction->source->payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->payableTransaction->source->series_id }})
                                                                 @break
-                                                            @case(App\Models\Payroll::class)
-                                                                    {{ $payableTransaction->source->payableTransaction->source->name }}
+                                                            @case(App\Models\Payslip::class)
+                                                                    {{ $payableTransaction->source->payableTransaction->source->payroll->name }}
                                                                 @break
                                                             @default
                                                                 {{ $payableTransaction->source->payableTransaction->source->particulars }}
@@ -186,9 +187,17 @@
                                                     <span> Petty Cash </span>
                                                 </a>
                                                 @break
-                                            @case(App\Models\Payroll::class)
-                                                <a href="{{ route('payrolls.show', $payableTransaction->source->id) }}">
-                                                    <span> Payroll </span>
+                                            @case(App\Models\Payslip::class)
+                                                <a href="{{ route('payrolls.show', $payableTransaction->source->payroll->id) }}">
+                                                    <span> Payslip </span>
+                                                </a>
+                                                @break
+                                            @case(App\Models\PayslipDeduction::class)
+                                                <a href="{{ route('payslips.show', [
+                                                        $payableTransaction->source->payslip->payroll->id,
+                                                        $payableTransaction->source->payslip->id
+                                                    ]) }}">
+                                                    <span> Payslip Deduction </span>
                                                 </a>
                                                 @break
                                             @default
@@ -215,8 +224,8 @@
                                             @case(App\Models\Liquidation::class)
                                                 {{ $payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->series_id }})
                                                 @break
-                                            @case(App\Models\Payroll::class)
-                                                {{ $payableTransaction->source->name }}
+                                            @case(App\Models\Payslip::class)
+                                                {{ $payableTransaction->source->payroll->name }}
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}
