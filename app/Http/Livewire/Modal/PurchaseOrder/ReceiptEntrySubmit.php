@@ -29,6 +29,7 @@ class ReceiptEntrySubmit extends ModalComponent
 
         $this->purchaseOrder->payable_amount = $validated['totalAmount'];
         $this->purchaseOrder->save();
+        session()->flash('message', 'Payable amount was updated!');
     }
 
     public function mount(PurchaseOrder $purchaseOrder)
