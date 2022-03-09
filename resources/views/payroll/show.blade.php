@@ -23,12 +23,9 @@
                     </h3>
                 </div>
                 
-                @if ($payroll->payslips->isEmpty())
+                
                     <div class="card-toolbar">
-                        <a href="{{ route('payrolls.edit', $payroll->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i>
-                        </a>
-
+                        @if ($payroll->payslips->isEmpty())
                         <form class="d-inline" action="{{ route('payrolls.destroy', $payroll->id)}}" method="post">
                             @csrf
                             @method('DELETE')
@@ -37,22 +34,22 @@
                                 <i class="icon-xl la la-trash"></i>
                             </button>
                         </form>
-                    </div>
-                @else
-                    @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
+                        @endif
+
+                        @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
                         <div class="card-toolbar">
-                            <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary btn-submit-payroll">
+                            <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary">
                                 <i class="icon-xl la la-send" text-success mr-5></i> Submit
                             </a>
                         </div>
-                    @elseif ($payroll->is_submitted)
-                        <div class="card-toolbar">
-                            <button class="btn btn-secondary" disabled style="cursor: not-allowed">
-                            <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
-                            </button>
-                        </div>
-                    @endif
-                @endif
+                        @elseif ($payroll->is_submitted)
+                            <div class="card-toolbar">
+                                <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                                <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                                </button>
+                            </div>
+                        @endif
+                    </div>
             </div>
 
             <div class="card-body">

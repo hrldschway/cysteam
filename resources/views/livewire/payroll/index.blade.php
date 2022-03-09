@@ -1,4 +1,13 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif
+    
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,11 +16,19 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('payrolls.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Payroll
-                </a>
-                <!--end::Button-->
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Payroll
+                </x-jet-button>
+
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        {{ $payrollId ? 'Edit' : 'Create' }} Payroll
+                    </x-slot>
+
+                    <x-slot name="content">
+                        @include('livewire.payroll.create')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
@@ -113,22 +130,18 @@
 
                                                     @if ($payroll->payslips->isEmpty())
                                                         <li class="navi-item">
-                                                            <a href="{{ route('payrolls.edit', $payroll->id) }}" class="navi-link">
+                                                            <a wire:click="openEditModal({{ $payroll->id }})" class="navi-link" style="cursor:pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                             </a>
                                                         </li>
 
                                                         <li class="navi-item">
-                                                            <form action="{{ route('payrolls.destroy', $payroll->id) }}"
-                                                            method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <a class="btn-delete-payroll navi-link" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete</span>
-                                                                </a>
-                                                            </form>
+                                                            <a wire:click="confirm({{ $payroll->id }})"
+                                                                class="navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
                                                         </li>
                                                     @endif
                                                 </ul>
@@ -152,23 +165,19 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-payroll').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Payroll!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete Payroll!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.payrollId);
+                }
             });
         });
     </script>
