@@ -1586,13 +1586,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('appDiscounts.')->group(function () {
         Route::get('app-discounts', [AppDiscountController::class, 'index'])->middleware('can:viewAny,' . AppDiscount::class)->name('index');
-        Route::get('app-discounts/create', [AppDiscountController::class, 'create'])->middleware('can:create,' . AppDiscount::class)->name('create');
-        Route::get('app-discounts/edit/{appDiscount}', [AppDiscountController::class, 'edit'])->middleware('can:update,appDiscount')->name('edit');
         Route::get('app-discounts/{appDiscount}', [AppDiscountController::class, 'show'])->middleware('can:view,appDiscount')->name('show');
-
-        Route::post('app-discounts', [AppDiscountController::class, 'store'])->middleware('can:create,' . AppDiscount::class)->name('store');
-
-        Route::put('app-discounts/{appDiscount}', [AppDiscountController::class, 'update'])->middleware('can:update,appDiscount')->name('update');
 
         Route::delete('app-discounts/{appDiscount}', [AppDiscountController::class, 'destroy'])->middleware('can:delete,appDiscount')->name('destroy');
     });
