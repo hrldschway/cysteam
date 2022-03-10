@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -8,9 +16,19 @@
             </div>
 
             <div class="card-toolbar">
-                <a href="{{ route('tables.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Table
-                </a>
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Table
+                </x-jet-button>
+      
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        {{ $tableId ? 'Edit' : 'Create' }} Table
+                    </x-slot>
+        
+                    <x-slot name="content">
+                        @include('livewire.tables.create')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
 
@@ -66,23 +84,18 @@
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                         <ul class="navi navi-hover">
                                                             <li class="navi-item">
-                                                                <a href="{{ route('tables.edit', $table->id) }}" class="navi-link">
+                                                                <a wire:click="openEditModal({{ $table->id }})" class="navi-link" style="cursor:pointer">
                                                                     <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                     <span class="navi-text">Edit</span>
                                                                 </a>
                                                             </li>
 
                                                             <li class="navi-item">
-                                                                <form class="navi-link" action="{{ route('tables.destroy', $table->id) }}"
-                                                                    method="post">
-                                                                    @csrf
-                                                                    @method('DELETE')
-
-                                                                    <button class="btn-delete-table">
-                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete</span>
-                                                                    </button>
-                                                                </form>
+                                                                <a wire:click="confirm({{ $table->id }})"
+                                                                    class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
                                                             </li>
                                                         </ul>
                                                     </div>
@@ -106,23 +119,19 @@
   
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-table').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Table.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete table!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.tableId);
+                }
             });
         });
     </script>
