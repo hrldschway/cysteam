@@ -245,9 +245,6 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        <a href="{{ route('truckings.edit', $trucking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i>
-                        </a>
                         @if ($trucking->is_closed == 0)
                             <button wire:click="confirmDeleteTrucking({{ $trucking->id }})" class="btn btn-danger font-weight-bolder m-2 d-inline" type="submit">
                                 <i class="icon-xl la la-trash"></i>
