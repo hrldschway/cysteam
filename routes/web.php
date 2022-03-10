@@ -1700,14 +1700,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('tables.')->group(function () {
         Route::get('tables', [TableController::class, 'index'])->middleware('can:viewAny,' . Table::class)->name('index');
-        Route::get('tables/create', [TableController::class, 'create'])->middleware('can:create,' . Table::class)->name('create');
-        Route::get('tables/edit/{table}', [TableController::class, 'edit'])->middleware('can:update,table')->name('edit');
-
-        Route::post('tables', [TableController::class, 'store'])->middleware('can:create,' . Table::class)->name('store');
-
-        Route::put('tables/{table}', [TableController::class, 'update'])->middleware('can:update,table')->name('update');
-
-        Route::delete('tables/{table}', [TableController::class, 'destroy'])->middleware('can:delete,table')->name('destroy');
     });
 
     /**
