@@ -23,7 +23,7 @@ class Index extends Component
     protected function rules()
     {
         return [
-            'name' => ['required'],
+            'name' => ['required', 'unique:tables,name'],
         ];
     }
 
