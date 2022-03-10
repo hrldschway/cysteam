@@ -34,40 +34,6 @@ class TruckingController extends Controller
         // return view('trucking.index', compact('truckings'));
     }
 
-    public function create(Request $request)
-    {
-        return view('trucking.create', ['from' => $request->from]);
-    }
-
-    public function store(TruckingRequest $request)
-    {
-        $trucking = new Trucking($request->validated());
-        $trucking->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
-        $trucking->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
-        $trucking->save();
-
-        if($request->from) {
-            return redirect(request()->from)->withStatus('Trucking was added.');
-        }
-
-        return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking was added!');
-    }
-
-    public function edit(Trucking $trucking)
-    {
-        return view('trucking.edit', compact('trucking'));
-    }
-
-    public function update(TruckingRequest $request, Trucking $trucking)
-    {
-        $trucking->fill($request->validated());
-        $trucking->start_at = Carbon::createFromFormat('m/d/Y', $request->start_at);
-        $trucking->end_at = Carbon::createFromFormat('m/d/Y', $request->end_at);
-        $trucking->save();
-
-        return redirect()->route('truckings.show', $trucking->id)->withStatus('Trucking was updated!');
-    }
-
     /**
      * Display the specified trucking.
      *
