@@ -1284,13 +1284,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('purchasePlannings.')->group(function () {
         Route::get('purchasePlannings', [PurchasePlanningController::class, 'index'])->middleware('can:viewAny,' . PurchasePlanning::class)->name('index');
-        Route::get('purchasePlannings/create', [PurchasePlanningController::class, 'create'])->middleware('can:create,' . PurchasePlanning::class)->name('create');
-        Route::get('purchasePlannings/edit/{purchasePlanning}', [PurchasePlanningController::class, 'edit'])->middleware('can:update,purchasePlanning')->name('edit');
         Route::get('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'show'])->middleware('can:view,purchasePlanning')->name('show');
         Route::get('purchasePlannings/{purchasePlanning}/purchase-request/attach', [PurchasePlanningController::class, 'attachPurchaseRequestForm'])->middleware('can:update,purchasePlanning')->name('attachPurchaseRequestForm');
 
-        Route::post('purchasePlannings', [PurchasePlanningController::class, 'store'])->middleware('can:create,' . PurchasePlanning::class)->name('store');
-        Route::put('purchasePlannings/{purchasePlanning}', [PurchasePlanningController::class, 'update'])->middleware('can:update,purchasePlanning')->name('update');
         Route::post('purchasePlannings/{purchasePlanning}/purchase-request', [PurchasePlanningController::class, 'attachPurchaseRequestStore'])->middleware('can:update,purchasePlanning')->name('attachPurchaseRequestStore');
         Route::delete('purchasePlannings/{purchasePlanning}/purchase-request/{purchaseRequest}', [PurchasePlanningController::class, 'detachPurchaseRequest'])->middleware('can:update,purchasePlanning')->name('detachPurchaseRequest');
 
