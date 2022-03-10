@@ -63,7 +63,7 @@ class Index extends Component
             'end_at' => $this->end_at
         ]);
 
-        session()->flash('message', $this->truckingId ? 'Municipality was updated.' : 'Municipality was created.');
+        session()->flash('message', $this->truckingId ? 'Trucking was updated.' : 'Trucking was created.');
 
         $this->resetForm();
         
