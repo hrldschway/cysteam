@@ -14,9 +14,82 @@ class Index extends Component
 
     public $search;
 
+    public $isModal = false;
+
+    public $tableId ;
+
+    public $name;
+
+    protected function rules()
+    {
+        return [
+            'name' => ['required', 'unique:tables,name'],
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->name = '';
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        Table::updateOrCreate(['id' => $this->tableId], [
+            'name' => $this->name,
+        ]);
+
+        session()->flash('message', $this->tableId ? 'Table was updated.' : 'Table was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($tableId)
+    {
+        $table = Table::find($tableId);
+        $this->tableId = $tableId;
+
+        $this->name = $table->name;
+
+        $this->isModal = true;
+    }
+
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function confirmDelete($tableId)
+    {
+        session()->flash('message', 'Table was deleted!');
+
+        Table::find($tableId)->delete();
+    }
+
+    public function confirm($tableId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['tableId' => $tableId]);
     }
 
     public function getTables()
