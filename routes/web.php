@@ -1692,14 +1692,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('reasons.')->group(function () {
         Route::get('reasons', [ReasonController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
-        Route::get('reasons/create', [ReasonController::class, 'create'])->middleware('can:create,' . Reason::class)->name('create');
-        Route::get('reasons/edit/{reason}', [ReasonController::class, 'edit'])->middleware('can:update,reason')->name('edit');
-
-        Route::post('reasons', [ReasonController::class, 'store'])->middleware('can:create,' . Reason::class)->name('store');
-
-        Route::put('reasons/{reason}', [ReasonController::class, 'update'])->middleware('can:update,reason')->name('update');
-
-        Route::delete('reasons/{reason}', [ReasonController::class, 'destroy'])->middleware('can:delete,reason')->name('destroy');
     });
 
     Route::name('wallets.')->group(function () {
