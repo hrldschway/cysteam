@@ -12,7 +12,6 @@
 @endsection
 
 @section('content')
-<!--begin::Customer Customer Category-->
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -21,11 +20,6 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('appDiscounts.edit', $appDiscount->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
-
             <form class="d-inline" action="{{ route('appDiscounts.destroy', $appDiscount->id)}}" method="post">
                 @csrf
                 @method('DELETE')
@@ -34,14 +28,12 @@
                     <i class="icon-xl la la-trash"></i>
                 </button>
             </form>
-            <!--end::Button-->
         </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
-                    <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
                             <tr>
@@ -82,13 +74,11 @@
                             </tr>
                         </tbody>
                     </table>
-                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
     </div>
 </div>
-<!--end::Customer Category-->
 
 @endsection
 

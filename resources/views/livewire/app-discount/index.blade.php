@@ -1,4 +1,13 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
+
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,11 +16,20 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('appDiscounts.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create App Discount
-                </a>
-                <!--end::Button-->
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i> Create App Discount
+                </x-jet-button>
+    
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        {{ $appDiscountId ? 'Edit' : 'Create' }} App Discount
+                    </x-slot>
+    
+                    <x-slot name="content">
+                        @include('livewire.app-discount.create')
+                    </x-slot>
+    
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
@@ -105,22 +123,18 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('appDiscounts.edit', $appDiscount->id) }}" class="navi-link">
+                                                        <a wire:click="openEditModal({{ $appDiscount->id }})" class="navi-link" style="cursor:pointer">
                                                             <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                             <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form action="{{ route('appDiscounts.destroy', $appDiscount->id) }}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-app-discount navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </form>
+                                                        <a wire:click="confirm({{ $appDiscount->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
                                                     </li>
                                                 </ul>
                                             </div>
@@ -142,25 +156,21 @@
 </div>
 
 @push('scripts')
-    <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-app-discount').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete App Discount!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
-            });
+<script>
+    window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, delete App Discount!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDelete(event.detail.appDiscountId);
+            }
         });
-    </script>
+    });
+</script>
 @endpush
