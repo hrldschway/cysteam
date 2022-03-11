@@ -174,4 +174,23 @@ class ExpenseController extends Controller
         
         return redirect()->route('expenses.show', $expense->id)->withStatus('Marked as paid!');
     }
+
+    public function suppliers(Request $request)
+    {
+        $suppliers = Supplier::query();
+
+        $suppliers->select('id')
+            ->selectRaw('name as text');
+
+        if ($request->search) {
+            $suppliers->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $suppliers = $suppliers->paginate(5);
+
+        return response()->json([
+            'results' => $suppliers->items(),
+            'hasMorePages' => $suppliers->hasMorePages()
+        ]);
+    }
 }
