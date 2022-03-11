@@ -23,11 +23,6 @@
                     </div>
 
                     <div class="card-toolbar">
-                        <a href="{{ route('sizes.edit', $size->id) }}"
-                            class="btn btn-primary font-weight-bolder m-2">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i>
-                        </a>
-
                         <form class="d-inline" action="{{ route('sizes.destroy', $size->id)}}"
                             method="post">
                             @csrf

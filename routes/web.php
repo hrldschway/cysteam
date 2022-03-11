@@ -490,15 +490,10 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('sizes.')->group(function () {
         Route::get('sizes', [SizeController::class, 'index'])->middleware('can:viewAny,' . Size::class)->name('index');
-        Route::get('sizes/create', [SizeController::class, 'create'])->middleware('can:create,' . Size::class)->name('create');
-        Route::get('sizes/edit/{size}', [SizeController::class, 'edit'])->middleware('can:update,size')->name('edit');
         Route::get('sizes/{size}/attach-item', [SizeController::class, 'attachItemForm'])->middleware('can:update,size')->name('attachItemForm');
         Route::get('sizes/{size}', [SizeController::class, 'show'])->middleware('can:view,size')->name('show');
 
-        Route::post('sizes', [SizeController::class, 'store'])->middleware('can:create,' . Size::class)->name('store');
         Route::post('sizes/{size}/attach-item', [SizeController::class, 'attachItemStore'])->middleware('can:update,size')->name('attachItemStore');
-
-        Route::put('sizes/{size}', [SizeController::class, 'update'])->middleware('can:update,size')->name('update');
 
         Route::delete('sizes/{size}', [SizeController::class, 'destroy'])->middleware('can:forceDelete,size')->name('destroy');
         Route::delete('sizes/{size}/items/{item}', [SizeController::class, 'detachItem'])->middleware('can:update,size')->name('detachItem');

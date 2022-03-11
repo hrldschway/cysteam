@@ -15,48 +15,12 @@ class SizeController extends Controller
 
     public function index()
     {
-        $sizes = Size::all();
-
-        return $sizes->isEmpty() ? view('size.empty') : view('size.index');
-    }
-
-    public function create()
-    {
-        $unitOfMeasurements = UnitOfMeasurement::getValues();
-
-        return view('size.create', compact('unitOfMeasurements'));
-    }
-
-    public function store(SizeRequest $request)
-    {
-        $size = new Size($request->validated());
-
-        $size->save();
-
-        return redirect()->route('sizes.show', compact('size'))
-            ->withStatus('The size was created.');
+        return view('size.index');
     }
 
     public function show(Size $size)
     {
         return view('size.show', compact('size'));
-    }
-
-    public function edit(Size $size)
-    {
-        $unitOfMeasurements = UnitOfMeasurement::getValues();
-
-        return view('size.edit', compact('size', 'unitOfMeasurements'));
-    }
-
-    public function update(SizeRequest $request, Size $size)
-    {
-        $size->fill($request->validated());
-
-        $size->save();
-
-        return redirect()->route('sizes.show', compact('size'))
-            ->withStatus('The size was updated.');
     }
 
     public function destroy(Size $size)
