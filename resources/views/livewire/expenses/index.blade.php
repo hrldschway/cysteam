@@ -285,10 +285,26 @@
 
     })
 
-</script>
-    <script>
-        $('#sort').on('change', function (e) {
-            @this.set('sortBy', e.target.value);
+    window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, delete expense!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDelete(event.detail.expenseId);
+            }
         });
-    </script>
+    });
+
+</script>
+<script>
+    $('#sort').on('change', function (e) {
+        @this.set('sortBy', e.target.value);
+    });
+</script>
 @endpush
