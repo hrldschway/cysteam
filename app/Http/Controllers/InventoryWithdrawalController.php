@@ -33,32 +33,6 @@ class InventoryWithdrawalController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        $employees = Employee::all();
-
-        return view('inventory_withdrawal.create', compact('employees'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(InventoryWithdrawalRequest $request)
-    {
-        $inventoryWithdrawal = new InventoryWithdrawal($request->validated());
-        $inventoryWithdrawal->save();
-
-        return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('Inventory withdrawal was created!');
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\InventoryWithdrawal  $inventoryWithdrawal
@@ -69,33 +43,6 @@ class InventoryWithdrawalController extends Controller
         $inventories = $inventoryWithdrawal->inventories($request->get('searchInventory'))->paginate(15, ['*'], 'inventories_page');
 
         return view('inventory_withdrawal.show', compact('inventoryWithdrawal', 'inventories'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\InventoryWithdrawal  $inventoryWithdrawal
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(InventoryWithdrawal $inventoryWithdrawal)
-    {
-        $employees = Employee::all();
-
-        return view('inventory_withdrawal.edit', compact('inventoryWithdrawal', 'employees'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\InventoryWithdrawal  $inventoryWithdrawal
-     * @return \Illuminate\Http\Response
-     */
-    public function update(InventoryWithdrawalRequest $request, InventoryWithdrawal $inventoryWithdrawal)
-    {
-        $inventoryWithdrawal->fill($request->validated())->save();
-
-        return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('Inventory withdrawal was updated!');
     }
 
     /**
