@@ -123,7 +123,7 @@
                                             </td>
     
                                             <td class="text-right">
-                                                <<div class="dropdown dropdown-inline">
+                                                <div class="dropdown dropdown-inline">
                                                     <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                         <i class="ki ki-bold-more-ver"></i>
                                                     </a>
@@ -171,12 +171,12 @@
                 text: "You won't be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonText: "Yes, delete payslip",
+                confirmButtonText: "Yes, delete Inventory Withdrawal Item",
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    @this.confirmDelete(event.detail.inventoryWithdrawalItemss);
+                    @this.confirmDelete(event.detail.inventoryWithdrawalItemId);
                 }
             });
         });
