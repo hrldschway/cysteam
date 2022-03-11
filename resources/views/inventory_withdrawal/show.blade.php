@@ -34,12 +34,6 @@
             </div>
             
             <div class="card-toolbar">
-                @if (!$inventoryWithdrawal->is_submitted)
-                    <a href="{{ route('inventoryWithdrawals.edit', $inventoryWithdrawal->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                        <i class="icon-xl la la-pencil" text-success mr-5></i>
-                    </a>
-                @endif
-
                 @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
                     <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}" method="post">
                         @csrf
