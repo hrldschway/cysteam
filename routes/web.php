@@ -1416,13 +1416,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('claimTypes.')->group(function () {
         Route::get('claim-types', [ClaimTypeController::class, 'index'])->middleware('can:viewAny,' . ClaimType::class)->name('index');
-        Route::get('claim-types/create', [ClaimTypeController::class, 'create'])->middleware('can:create,' . ClaimType::class)->name('create');
-        Route::get('claim-types/edit/{claimType}', [ClaimTypeController::class, 'edit'])->middleware('can:update,claimType')->name('edit');
         Route::get('claim-types/{claimType}', [ClaimTypeController::class, 'show'])->middleware('can:view,claimType')->name('show');
-
-        Route::post('claim-types', [ClaimTypeController::class, 'store'])->middleware('can:create,' . ClaimType::class)->name('store');
-
-        Route::put('claim-types/{claimType}', [ClaimTypeController::class, 'update'])->middleware('can:update,claimType')->name('update');
 
         Route::delete('claim-types/{claimType}', [ClaimTypeController::class, 'destroy'])->middleware('can:delete,claimType')->name('destroy');
     });
