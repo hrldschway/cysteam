@@ -1241,22 +1241,6 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for inventory withdrawal items
-     *
-     * @return route
-     */
-    Route::name('inventoryWithdrawalItems.')->group(function () {
-        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/create', [InventoryWithdrawalItemController::class, 'create'])->middleware('can:create,' . InventoryWithdrawalItem::class)->name('create');
-        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/edit/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'edit'])->middleware('can:update,inventoryWithdrawalItem')->name('edit');
-
-        Route::post('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'store'])->middleware('can:create,' . InventoryWithdrawalItem::class)->name('store');
-
-        Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->middleware('can:update,inventoryWithdrawalItem')->name('update');
-
-        Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->middleware('can:delete,inventoryWithdrawalItem')->name('destroy');
-    });
-
-    /**
      * Routes for item ingredients
      *
      * @return route
