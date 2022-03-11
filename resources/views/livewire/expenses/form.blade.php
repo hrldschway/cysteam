@@ -7,11 +7,14 @@
                     <label class="block text-gray-700 text-sm font-bold mb-1">
                         Employee
                     </label>
-                    <div wire:ignore>
+                    <div wire:ignore class="flex items-center">
                         <select wire:model="employee_id" id="employee"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                            style="width: 100%">
+                            style="width: 90%">
                         </select>
+                        <a href="{{ route('employees.create') }}" target="_blank" class="btn-sm btn-light ml-2">
+                            <i class="icon-xl la la-plus"></i>
+                        </a>
                     </div>
                     @error('employee_id') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
@@ -20,11 +23,14 @@
                     <label class="block text-gray-700 text-sm font-bold mb-1">
                         Supplier
                     </label>
-                    <div wire:ignore>
+                    <div wire:ignore class="flex items-center">
                         <select wire:model="supplier_id" id="supplier"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                            style="width: 100%">
+                            style="width: 90%">
                         </select>
+                        <a href="{{ route('suppliers.create') }}" target="_blank" class="btn-sm btn-light ml-2">
+                            <i class="icon-xl la la-plus"></i>
+                        </a>
                     </div>
                     @error('supplier_id') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
