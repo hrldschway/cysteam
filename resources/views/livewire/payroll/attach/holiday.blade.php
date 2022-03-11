@@ -73,7 +73,6 @@
                         return query;
                     },
                     processResults: function (data) {
-                        console.log(data.results);
                         return {
                             results: data.results,
                             pagination: {
