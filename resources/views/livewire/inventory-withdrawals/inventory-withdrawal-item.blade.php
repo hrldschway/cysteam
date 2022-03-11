@@ -121,32 +121,34 @@
                                                     @money($inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->price_with_tax ?? 0, 'PHP')
                                                 </div>
                                             </td>
-    
+                 
                                             <td class="text-right">
-                                                <div class="dropdown dropdown-inline">
-                                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                        <i class="ki ki-bold-more-ver"></i>
-                                                    </a>
+                                                @if (!$inventoryWithdrawal->is_submitted && !$inventoryWithdrawalItem->generalInventory)
+                                                    <div class="dropdown dropdown-inline">
+                                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                            <i class="ki ki-bold-more-ver"></i>
+                                                        </a>
+            
+                                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                            <ul class="navi navi-hover">
+                                                                <li class="navi-item">
+                                                                    <a wire:click="openEditModal({{ $inventoryWithdrawalItem->id }})" class="navi-link">
+                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                        <span class="navi-text">Edit </span>
+                                                                    </a>
+                                                                </li>
         
-                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                        <ul class="navi navi-hover">
-                                                            <li class="navi-item">
-                                                                <a wire:click="openEditModal({{ $inventoryWithdrawalItem->id }})" class="navi-link">
-                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                    <span class="navi-text">Edit </span>
-                                                                </a>
-                                                            </li>
-    
-                                                            <li class="navi-item">
-                                                                <a wire:click="confirmDeleteInventoryWithdrawalItem({{ $inventoryWithdrawalItem->id }})"
-                                                                    class="navi-link" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete</span>
-                                                                </a>
-                                                            </li>
-                                                        </ul>
+                                                                <li class="navi-item">
+                                                                    <a wire:click="confirmDeleteInventoryWithdrawalItem({{ $inventoryWithdrawalItem->id }})"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-text">Delete</span>
+                                                                    </a>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
