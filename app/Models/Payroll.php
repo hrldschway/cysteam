@@ -31,8 +31,8 @@ class Payroll extends Model
         return $this->hasMany(Payslip::class);
     }
 
-    public function employeeShiftHolidays()
+    public function payrollHolidays()
     {
-        return $this->belongsToMany(EmployeeShiftHoliday::class)->withPivot('date');
+        return $this->hasMany(PayrollHoliday::class);
     }
 }
