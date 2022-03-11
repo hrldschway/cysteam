@@ -23,11 +23,6 @@
                     </h3>
                 </div>
                 <div class="card-toolbar">
-                    <!--begin::Button-->
-                    <a href="{{ route('accountTitles.edit', $accountTitle->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                        <i class="icon-xl la la-pencil" text-success mr-5></i>
-                    </a>
-
                     <form class="d-inline" action="{{ route('accountTitles.destroy', $accountTitle->id)}}" method="post">
                         @csrf
                         @method('DELETE')
@@ -36,7 +31,6 @@
                             <i class="icon-xl la la-trash"></i>
                         </button>
                     </form>
-                    <!--end::Button-->
                 </div>
             </div>
 
