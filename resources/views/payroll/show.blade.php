@@ -116,7 +116,8 @@
     </div>
 </div>
 <!--end::Card-->
-@livewire('payroll.payslips', ['payrollId' => $payroll->id])
+    @livewire('payroll.payslips', ['payrollId' => $payroll->id], key('payslips-{{ $payroll->id }}'))
+    @livewire('payroll.holidays', ['payrollId' => $payroll->id], key('holidays-{{ $payroll->id }}'))
 @endsection
 
 @push('scripts')
@@ -142,24 +143,24 @@
         });
     </script>
 
-<script>
-    $(document).ready(function(e) {
-        $('.btn-submit-payroll').on('click', function(e) {
-            e.preventDefault();
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to edit and delete this after it's submitted.",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes",
-                cancelButtonText: "Cancel",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    location.href = $('.btn-submit-payroll').attr('href');
-                }
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-submit-payroll').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to edit and delete this after it's submitted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-submit-payroll').attr('href');
+                    }
+                });
             });
         });
-    });
-</script>
+    </script>
 @endpush
