@@ -26,4 +26,9 @@ class EmployeeShiftHoliday extends Model
     {
         return $this->hasMany(PayslipItem::class);
     }
+
+    public function payrolls()
+    {
+        return $this->belongsToMany(Payroll::class)->withPivot('date');
+    }
 }
