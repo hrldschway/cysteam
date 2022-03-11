@@ -191,6 +191,15 @@
                                                                 <span class="navi-text">View Expense Details</span>
                                                             </a>
                                                         </li>
+                                                        @if ($expense->expenseDistributions->isEmpty())
+                                                            <li class="navi-item">
+                                                                <a wire:click="confirm({{ $expense->id }})" title="Delete expense" 
+                                                                    class="navi-link cursor-pointer">
+                                                                    <span class="navi-icon mr-1"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
                                                     </ul>
                                                 </div>
                                             </div>
