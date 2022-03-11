@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Payroll;
 
 use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
+use App\Models\PayrollHoliday;
 use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -76,25 +77,29 @@ class Holidays extends Component
         $this->validate();
 
         $payroll = $this->getPayroll();
-        
-        if ($payroll->employeeShiftHolidays->contains($this->validate()['selectedHoliday'])) {
-            $this->addError('selectedHoliday', "Holiday already exists.");
+
+        if ($payroll->payrollHolidays->contains('date', $this->validate()['selectedDate'])) {
+            $this->addError('selectedDate', "Holiday already exists on "  . Carbon::parse($this->validate()['selectedDate'])->format('F j, Y') . " .");
             return;
         }
 
-        $payroll->employeeShiftHolidays()->attach($this->validate()['selectedHoliday'], ['date' => $this->validate()['selectedDate']]);
+        $payrollHoliday = new PayrollHoliday();
+        $payrollHoliday->payroll_id = $payroll->id;
+        $payrollHoliday->employee_shift_holiday_id = $this->validate()['selectedHoliday'];
+        $payrollHoliday->date = $this->validate()['selectedDate'];
+        $payrollHoliday->save();
 
         $this->closeAttachHolidayModal();
     }
 
-    public function confirmDetachHoliday($employeeShiftHolidayId)
+    public function confirmDetachHoliday($payrollHolidayId)
     {
-        $this->dispatchBrowserEvent('swal:confirmDetachHoliday', ['employeeShiftHolidayId' => $employeeShiftHolidayId]);
+        $this->dispatchBrowserEvent('swal:confirmDetachHoliday', ['payrollHolidayId' => $payrollHolidayId]);
     }
 
-    public function confirmRemoveHoliday(EmployeeShiftHoliday $employeeShiftHoliday)
+    public function confirmRemoveHoliday(PayrollHoliday $payrollHoliday)
     {
-        $employeeShiftHoliday->payrolls()->detach($this->payrollId);
+        $payrollHoliday->delete();
     }
 
     public function getPayroll()
@@ -120,10 +125,12 @@ class Holidays extends Component
     public function render()
     {
         $payroll = $this->getPayroll();
-        $employeeShiftHolidays = $payroll->employeeShiftHolidays()
-            ->searchEmployeeShiftHolidays($this->search)
+
+        $payrollHolidays = $payroll->payrollHolidays()
+            ->searchPayrollHolidays($this->search)
+            ->orderBy('date')
             ->paginate();
 
-        return view('livewire.payroll.holidays', compact('payroll', 'employeeShiftHolidays'));
+        return view('livewire.payroll.holidays', compact('payroll', 'payrollHolidays'));
     }
 }
