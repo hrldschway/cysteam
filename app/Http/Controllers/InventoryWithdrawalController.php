@@ -7,6 +7,7 @@ use App\Enums\ItemType;
 use App\Exports\InventoryWithdrawalItemExport;
 use App\Http\Requests\InventoryRequest;
 use App\Http\Requests\InventoryWithdrawalRequest;
+use App\Http\Resources\ItemResourceCollection;
 use App\Models\Employee;
 use App\Models\Inventory;
 use App\Models\InventoryWithdrawal;
@@ -158,5 +159,17 @@ class InventoryWithdrawalController extends Controller
     public function export(InventoryWithdrawal $inventoryWithdrawal)
     {
         return new InventoryWithdrawalItemExport($inventoryWithdrawal);
+    }
+
+    public function items(Request $request)
+    {
+        $items = Item::select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        $items = $items->orderBy('name')->simplePaginate(5);
+        return response()->json([
+            'results' => ItemResourceCollection::collection($items),
+            'hasMorePages' => $items->hasMorePages()
+        ]);
     }
 }
