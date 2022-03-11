@@ -47,7 +47,7 @@
 
 @push('scripts')
     <script>
-        $(document).on('change','#employee',function (e){
+        $(document).on('change','#item',function (e){
             @this.set('item_id', e.target.value);
         });
         
