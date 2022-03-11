@@ -2,16 +2,16 @@
 
 namespace App\Http\Livewire\Payroll;
 
-use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\PayrollHoliday;
+use App\Traits\PayslipItemTrait;
 use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Holidays extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait;
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
@@ -88,6 +88,21 @@ class Holidays extends Component
         $payrollHoliday->employee_shift_holiday_id = $this->validate()['selectedHoliday'];
         $payrollHoliday->date = $this->validate()['selectedDate'];
         $payrollHoliday->save();
+
+        if ($payroll->payslips->isNotEmpty()) {
+            foreach ($payroll->payslips as $payslip) {
+                $payslipItems = $payslip->payslipItems()->where('date_at', $payrollHoliday->date)->get();
+                
+                foreach ($payslipItems as $payslipItem) {
+                    $payslipItem->update([
+                        'employee_shift_holiday_id' => $payrollHoliday->employeeShiftHoliday->id,
+                        'is_approved' => false,
+                    ]);
+
+                    $this->calculateHolidayRate($payslipItem);
+                }
+            }
+        }
 
         session()->flash('message', 'Payroll Holiday was added!');
         $this->closeAttachHolidayModal();
