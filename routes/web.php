@@ -1492,13 +1492,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('accountTitles.')->group(function () {
         Route::get('account-titles', [AccountTitleController::class, 'index'])->middleware('can:viewAny,' . AccountTitle::class)->name('index');
-        Route::get('account-titles/create', [AccountTitleController::class, 'create'])->middleware('can:create,' . AccountTitle::class)->name('create');
-        Route::get('account-titles/edit/{accountTitle}', [AccountTitleController::class, 'edit'])->middleware('can:update,accountTitle')->name('edit');
         Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->middleware('can:view,accountTitle')->name('show');
-
-        Route::post('account-titles', [AccountTitleController::class, 'store'])->middleware('can:create,' . AccountTitle::class)->name('store');
-
-        Route::put('account-titles/{accountTitle}', [AccountTitleController::class, 'update'])->middleware('can:update,accountTitle')->name('update');
 
         Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->middleware('can:delete,accountTitle')->name('destroy');
     });
