@@ -116,8 +116,8 @@
     </div>
 </div>
 <!--end::Card-->
-    @livewire('payroll.payslips', ['payrollId' => $payroll->id], key('payslips-{{ $payroll->id }}'))
     @livewire('payroll.holidays', ['payrollId' => $payroll->id], key('holidays-{{ $payroll->id }}'))
+    @livewire('payroll.payslips', ['payrollId' => $payroll->id], key('payslips-{{ $payroll->id }}'))
 @endsection
 
 @push('scripts')
