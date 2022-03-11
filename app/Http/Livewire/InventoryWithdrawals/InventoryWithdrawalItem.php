@@ -3,6 +3,8 @@
 namespace App\Http\Livewire\InventoryWithdrawals;
 
 use App\Models\InventoryWithdrawal;
+use App\Models\InventoryWithdrawalItem as ModelsInventoryWithdrawalItem;
+use App\Models\Item;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -14,7 +16,105 @@ class InventoryWithdrawalItem extends Component
 
     public $inventoryWithdrawalId;
 
-    public $search;
+    public $search; 
+
+    public $isModal = false;
+
+    public $inventoryWithdrawalItemId;
+
+    public $selectedItem;
+
+    public $items;
+
+    public $quantity, $item_id, $inventory_withdrawal_id;
+
+    protected function rules()
+    {
+        return [
+            'item_id' => ['required'],
+            'quantity' => ['numeric', 'required', 'gt:0']
+        ];
+    }
+
+    protected $validationAttributes = [
+        'item_id' => 'item',
+    ];
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'item_id',
+            'quantity',
+            'inventoryWithdrawalItemId',
+            'selectedItem',
+            'items'
+        ]);
+    }
+
+    public function getItems()
+    {
+        $this->dispatchBrowserEvent('load-items');
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->getItems();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;
+        $this->resetForm();
+    }
+
+    public function openEditModal($inventoryWithdrawalItemId)
+    {
+        $inventoryWithdrawalItem = ModelsInventoryWithdrawalItem::find($inventoryWithdrawalItemId);
+        $this->inventoryWithdrawalItemId = $inventoryWithdrawalItemId;
+
+        $this->item_id = $inventoryWithdrawalItem->item_id;
+        $this->inventory_withdrawal_id = $inventoryWithdrawalItem->inventory_withdrawal_id;
+        $this->quantity = $inventoryWithdrawalItem->quantity;
+
+        $item = Item::find($inventoryWithdrawalItem->item->id);
+        $this->selectedItem = $item->name_with_brand;
+
+        $this->isModal = true;
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        ModelsInventoryWithdrawalItem::updateOrCreate(['id' => $this->inventoryWithdrawalItemId], [
+            'inventory_withdrawal_id' => $this->inventoryWithdrawalId,
+            'item_id' => $validated['item_id'],
+            'quantity' => $validated['quantity'],
+        ]);
+
+        session()->flash('message', $this->inventoryWithdrawalItemId ? 'Inventory Withdrawal Item was updated.' : 'Inventory Withdrawal Item was created.');
+
+        $this->closeCreateModal();
+    }
+
+    public function confirmDeleteInventoryWithdrawalItem($inventoryWithdrawalItemId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteInventoryWithdrawalItem', ['inventoryWithdrawalItemId' => $inventoryWithdrawalItemId]);
+    }
+
+    public function confirmDelete($inventoryWithdrawalItemId)
+    {
+        session()->flash('message', 'Inventory Withdrawal Item was deleted!');
+
+        ModelsInventoryWithdrawalItem::find($inventoryWithdrawalItemId)->delete();
+    }
 
     public function updatingSearch()
     {
