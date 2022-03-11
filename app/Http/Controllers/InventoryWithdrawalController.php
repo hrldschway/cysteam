@@ -164,7 +164,8 @@ class InventoryWithdrawalController extends Controller
     public function items(Request $request)
     {
         $items = Item::select('id', 'name as text')
-            ->where('name', 'LIKE', '%' . $request->search . '%');
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->whereHas('inventories');
 
         $items = $items->orderBy('name')->simplePaginate(5);
         return response()->json([
