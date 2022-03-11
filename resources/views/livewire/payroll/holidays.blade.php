@@ -47,7 +47,7 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        @if ($employeeShiftHolidays->isNotEmpty())
+                        @if ($payrollHolidays->isNotEmpty())
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
@@ -59,19 +59,19 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($employeeShiftHolidays as $employeeShiftHoliday)
+                                    @foreach ($payrollHolidays as $payrollHoliday)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
                                                     <div class="symbol-label font-size-h5">
-                                                        {{ strToUpper(substr($employeeShiftHoliday->title, 0, 3)) }}</div>
+                                                        {{ strToUpper(substr($payrollHoliday->employeeShiftHoliday->title, 0, 3)) }}</div>
                                                 </div>
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('employeeShiftHolidays.show', $employeeShiftHoliday->id) }}">
-                                                            {{ $employeeShiftHoliday->title }}
+                                                        <a href="{{ route('employeeShiftHolidays.show', $payrollHoliday->employeeShiftHoliday->id) }}">
+                                                            {{ $payrollHoliday->employeeShiftHoliday->title }}
                                                         </a>
                                                     </span>
                                                 </div>
@@ -81,7 +81,7 @@
                                         <td>
                                             <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ Carbon\Carbon::parse($employeeShiftHoliday->pivot->date)->format('F j, Y') }}
+                                                    {{ Carbon\Carbon::parse($payrollHoliday->date)->format('F j, Y') }}
                                                 </span>
                                             </div>
                                         </td>
@@ -89,7 +89,7 @@
                                         <td>
                                             <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $employeeShiftHoliday->rate}}
+                                                {{ $payrollHoliday->employeeShiftHoliday->rate}}
                                                 </span>
                                             </div>
                                         </td>
@@ -97,8 +97,8 @@
                                         <td>
                                             @if (!$payroll->is_submitted)
                                                 <div class="text-right">
-                                                    <a wire:click="confirmDetachHoliday({{ $employeeShiftHoliday->id }})"
-                                                        wire:key="detach-holiday-{{ $employeeShiftHoliday->id }}"
+                                                    <a wire:click="confirmDetachHoliday({{ $payrollHoliday->id }})"
+                                                        wire:key="detach-holiday-{{ $payrollHoliday->id }}"
                                                         class="navi-link" style="cursor: pointer">
                                                         <span class="navi-icon"><i class="la la-trash"></i></span>
                                                     </a>
@@ -111,7 +111,7 @@
                             </table>
 
                             <div class="d-flex justify-content-center">
-                                {{ $employeeShiftHolidays->links() }}
+                                {{ $payrollHolidays->links() }}
                             </div>
                         @endif
                     </div>
@@ -134,7 +134,7 @@
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    @this.confirmRemoveHoliday(event.detail.employeeShiftHolidayId);
+                    @this.confirmRemoveHoliday(event.detail.payrollHolidayId);
                 }
             });
         });
