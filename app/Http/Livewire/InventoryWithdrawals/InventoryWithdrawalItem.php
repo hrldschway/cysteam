@@ -80,6 +80,10 @@ class InventoryWithdrawalItem extends Component
 
     public function closeCreateModal()
     {
+        if ($this->item_id) {
+            $this->dispatchBrowserEvent('reset-selected-item');
+        }
+
         $this->isModal = false;
         $this->resetForm();
     }
@@ -130,6 +134,12 @@ class InventoryWithdrawalItem extends Component
     public function updatingSearch()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function mount($inventoryWithdrawalId)

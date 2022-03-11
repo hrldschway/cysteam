@@ -94,5 +94,9 @@
                 console.log('save');
             })
         });
+
+        window.addEventListener('reset-selected-item', event => {
+            $('#item').val(null).trigger('change');
+        })
     </script>
 @endpush
