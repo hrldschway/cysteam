@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
     @if ($startDateRange && $endDateRange)
         <div class="d-flex justify-content-end">
             <a class="btn btn-primary m-2 float-right" href="
@@ -22,11 +30,21 @@
                 </div>
             </div>
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
-                <div class="card-toolbar">
-                    <a href="{{ route('expenses.create') }}" class="btn btn-primary">
-                        <i class="icon-xl la la-plus"></i>Create Expense
-                    </a>
-                </div>
+            <div class="card-toolbar">
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Expense
+                </x-jet-button>
+        
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                    {{ $expenseId ? 'Edit' : 'Create' }} Expense
+                    </x-slot>
+        
+                    <x-slot name="content">
+                    @include('livewire.expenses.form')
+                    </x-slot>
+                </x-jet-dialog-modal>
+            </div>
             @endif
         </div>
     
@@ -173,6 +191,15 @@
                                                                 <span class="navi-text">View Expense Details</span>
                                                             </a>
                                                         </li>
+                                                        @if ($expense->expenseDistributions->isEmpty())
+                                                            <li class="navi-item">
+                                                                <a wire:click="confirm({{ $expense->id }})" title="Delete expense" 
+                                                                    class="navi-link cursor-pointer">
+                                                                    <span class="navi-icon mr-1"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
                                                     </ul>
                                                 </div>
                                             </div>
@@ -258,10 +285,26 @@
 
     })
 
-</script>
-    <script>
-        $('#sort').on('change', function (e) {
-            @this.set('sortBy', e.target.value);
+    window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, delete expense!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDelete(event.detail.expenseId);
+            }
         });
-    </script>
+    });
+
+</script>
+<script>
+    $('#sort').on('change', function (e) {
+        @this.set('sortBy', e.target.value);
+    });
+</script>
 @endpush

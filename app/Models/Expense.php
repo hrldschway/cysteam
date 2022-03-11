@@ -26,6 +26,7 @@ class Expense extends Model
         'trucking_id',
         'expense_at',
         'is_paid',
+        'user_id'
     ];
 
     /**
