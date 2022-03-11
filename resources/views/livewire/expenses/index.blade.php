@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif
     @if ($startDateRange && $endDateRange)
         <div class="d-flex justify-content-end">
             <a class="btn btn-primary m-2 float-right" href="
@@ -22,11 +30,21 @@
                 </div>
             </div>
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
-                <div class="card-toolbar">
-                    <a href="{{ route('expenses.create') }}" class="btn btn-primary">
-                        <i class="icon-xl la la-plus"></i>Create Expense
-                    </a>
-                </div>
+            <div class="card-toolbar">
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Expense
+                </x-jet-button>
+        
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                    {{ $expenseId ? 'Edit' : 'Create' }} Expense
+                    </x-slot>
+        
+                    <x-slot name="content">
+                    @include('livewire.expenses.form')
+                    </x-slot>
+                </x-jet-dialog-modal>
+            </div>
             @endif
         </div>
     
