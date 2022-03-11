@@ -99,7 +99,6 @@ use App\Http\Controllers\EmployeeShiftHolidayController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
-use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
 use App\Http\Controllers\ItemVariantController;
@@ -154,6 +153,7 @@ use App\Models\GeneralInventory;
 use App\Models\InventoryAdjustment;
 use App\Models\InventoryCountDiscrepancy;
 use App\Models\InventoryWithdrawal;
+use App\Models\InventoryWithdrawalItem;
 use App\Models\ItemIngredient;
 use App\Models\ItemVariant;
 use App\Models\Modifier;
@@ -1223,8 +1223,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventoryWithdrawals.')->group(function () {
         Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->middleware('can:viewAny,' . InventoryWithdrawal::class)->name('index');
-        Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
         Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/export', [InventoryWithdrawalController::class, 'export'])->middleware('can:view,' . InventoryWithdrawal::class)->name('export');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/submit', [InventoryWithdrawalController::class, 'submit'])->middleware('can:update,inventoryWithdrawal')->name('submit');
 
