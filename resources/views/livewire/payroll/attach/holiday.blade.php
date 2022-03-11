@@ -16,6 +16,14 @@
         
                         @error('selectedHoliday') <span class="text-red-500">{{ $message }}</span> @enderror
                     </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Date</label>
+                        <input wire:model="selectedDate" type="date"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+
+                        @error('selectedDate') <span class="text-red-500">{{ $message }}</span> @enderror
+                    </div>
                 </div>
     
                 <div wire:ignore class="bg-white-50 flex justify-end">
