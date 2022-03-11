@@ -89,6 +89,7 @@ class Holidays extends Component
         $payrollHoliday->date = $this->validate()['selectedDate'];
         $payrollHoliday->save();
 
+        session()->flash('message', 'Payroll Holiday was added!');
         $this->closeAttachHolidayModal();
     }
 
@@ -100,6 +101,7 @@ class Holidays extends Component
     public function confirmRemoveHoliday(PayrollHoliday $payrollHoliday)
     {
         $payrollHoliday->delete();
+        session()->flash('message', 'Payroll Holiday was removed!');
     }
 
     public function getPayroll()
