@@ -31,7 +31,17 @@ class InventoryWithdrawalItem extends Component
     protected function rules()
     {
         return [
-            'item_id' => ['required'],
+            'item_id' => ['bail', 
+                    'required', 
+                    'exists:items,id',
+                    function ($attribute, $value, $fail) {
+                        $exists = ModelsInventoryWithdrawalItem::where('item_id', $this->item_id)
+                            ->where('inventory_withdrawal_id', $this->inventoryWithdrawalId)
+                            ->where('id', '!=', $this->inventoryWithdrawalItemId)
+                            ->exists();
+                        if ($exists) $fail('The item is already selected.');
+                    }
+                ],
             'quantity' => ['numeric', 'required', 'gt:0']
         ];
     }
@@ -91,14 +101,15 @@ class InventoryWithdrawalItem extends Component
 
     public function store()
     {
+        
         $validated = $this->validate();
 
         ModelsInventoryWithdrawalItem::updateOrCreate(['id' => $this->inventoryWithdrawalItemId], [
             'inventory_withdrawal_id' => $this->inventoryWithdrawalId,
-            'item_id' => $validated['item_id'],
-            'quantity' => $validated['quantity'],
+            'item_id' => $this->item_id,
+            'quantity' => $this->quantity,
         ]);
-
+        
         session()->flash('message', $this->inventoryWithdrawalItemId ? 'Inventory Withdrawal Item was updated.' : 'Inventory Withdrawal Item was created.');
 
         $this->closeCreateModal();
@@ -131,11 +142,11 @@ class InventoryWithdrawalItem extends Component
         $inventoryWithdrawal = InventoryWithdrawal::find($this->inventoryWithdrawalId);
 
         $inventoryWithdrawalItems = $inventoryWithdrawal->inventoryWithdrawalItems()
-                                    ->when($this->search, function ($query) {
-                                        $query->whereHas('item', function ($query) {
-                                            $query->searchItems($this->search);
-                                        });
-                                    })->paginate();
+            ->when($this->search, function ($query) {
+                $query->whereHas('item', function ($query) {
+                    $query->searchItems($this->search);
+                });
+            })->paginate();
 
         return view('livewire.inventory-withdrawals.inventory-withdrawal-item', compact('inventoryWithdrawal', 'inventoryWithdrawalItems'));
     }
