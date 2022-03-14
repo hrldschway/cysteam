@@ -39,6 +39,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->manufacturerId = '';
     }
 
     public function store()
