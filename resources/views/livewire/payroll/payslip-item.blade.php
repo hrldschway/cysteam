@@ -37,18 +37,6 @@
         </div>
 
         <div>
-            {{-- <div class="card-toolbar">
-                <x-jet-dialog-modal wire:model="isAttachHolidayModal">
-                    <x-slot name="title">
-                        Attach Holiday
-                    </x-slot>
-
-                    <x-slot name="content">
-                        @include('livewire.payroll.attach.holiday')
-                    </x-slot>
-                </x-jet-dialog-modal>
-            </div> --}}
-            
             <div class="card-toolbar">
                 <x-jet-dialog-modal wire:model="isSetStateModal">
                     <x-slot name="title">
