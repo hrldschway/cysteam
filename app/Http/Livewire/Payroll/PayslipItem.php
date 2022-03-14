@@ -23,9 +23,6 @@ class PayslipItem extends Component
     public $selectedState;
     public $dtrStates;
 
-    // public $isAttachHolidayModal = false;
-    // public $selectedHoliday;
-
     public $payslipItemIds = [];
     public $hours = [];
     public $overtime = [];
@@ -234,93 +231,11 @@ class PayslipItem extends Component
     public function detachState(ModelsPayslipItem $payslipItem)
     {
         $payslipItem->dtr_state = null;
-        // $payslipItem->employee_shift_holiday_id = null;
         $payslipItem->amount = null;
         $payslipItem->save();
 
         $this->payslipItemToSave($payslipItem);
     }
-
-    /**
-     * Open Attach Holiday Modal.
-     *
-     * @param ModelsPayslipItem $payslipItem
-     * @return void
-     */
-    // public function openAttachHolidayModal(ModelsPayslipItem $payslipItem)
-    // {
-    //     $this->reset(['payslipItemId', 'isAttachHolidayModal', 'selectedHoliday']);
-    //     $this->payslipItemId = $payslipItem->id;
-    //     $this->isAttachHolidayModal = true;
-    // }
-
-    /**
-     * Close Attach Holiday Modal.
-     *
-     * @return void
-     */
-    // public function closeAttachHolidayModal()
-    // {
-    //     if ($this->selectedHoliday) {
-    //         $this->dispatchBrowserEvent('reset-selected-holiday');
-    //     }
-
-    //     $this->reset(['payslipItemId', 'selectedHoliday']);
-    //     $this->isAttachHolidayModal = false;
-    // }
-
-    /**
-     * Attach Holiday to Payslip Item.
-     *
-     * @return void
-     */
-    // public function attachHoliday()
-    // {
-    //     $validatedData = $this->validate(
-    //         ['selectedHoliday' => 'required|exists:employee_shift_holidays,id'],
-    //         [
-    //             'selectedHoliday.required' => 'The :attribute cannot be empty.',
-    //             'selectedHoliday.exists' => 'The :attribute does not exists.'
-    //         ],
-    //         ['selectedHoliday' => 'Holiday']
-    //     );
-
-    //     $payslipItem = $this->getPayslipItem($this->payslipItemId);
-    //     if (!$payslipItem->dtr_state) {
-    //         $this->addError('selectedHoliday', "Unable to attach holiday. Set state.");
-    //         return;
-    //     }
-
-    //     if ($payslipItem->dtr_state != PayslipItemDtrState::PRESENT && $payslipItem->dtr_state != PayslipItemDtrState::HALF_DAY) {
-    //         $this->addError('selectedHoliday', "Unable to attach holiday. Not applicable to current state.");
-    //         return;
-    //     }
-
-    //     $this->updatePayslipItem('employee_shift_holiday_id', $validatedData['selectedHoliday']);
-
-    //     $payslipItem = $this->getPayslipItem($this->payslipItemId);
-    //     $this->calculateHolidayRate($payslipItem);
-    //     $this->updatePayslipItem('is_approved', false);
-    //     $this->checkPayslipItemsForApproval();
-
-    //     $this->closeAttachHolidayModal();
-    // }
-
-    /**
-     * Detach Holiday from Payslip Item.
-     *
-     * @param ModelsPayslipItem $payslipItem
-     * @return void
-     */
-    // public function detachHoliday(ModelsPayslipItem $payslipItem)
-    // {
-    //     $payslipItem->employee_shift_holiday_id = null;
-    //     $payslipItem->save();
-
-    //     $this->generatePayslipItemAmount($payslipItem);
-        
-    //     $this->payslipItemToSave($payslipItem);
-    // }
     
     // Update Payslip Item.
     public function updatePayslipItem($field, $value)
