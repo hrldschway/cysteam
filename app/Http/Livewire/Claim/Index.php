@@ -14,6 +14,111 @@ class Index extends Component
 
     public $search;
 
+    public $isModal = false;
+
+    public $claimId;
+
+    public $partner, $claim_type_id, $amount;
+
+    protected $validationAttributes = [
+        'partner' => 'partner',
+        'claim_type_id' => 'claim type',
+    ];
+
+    public function getPartners()
+    {
+        $this->dispatchBrowserEvent('load-partners');
+    }
+
+    public function getClaimTypes()
+    {
+        $this->dispatchBrowserEvent('load-claim-types');
+    }
+
+    protected function rules()
+    {
+        return [
+            'partner' => ['bail', 'required'],
+            'claim_type_id' => ['bail', 'required'],
+            'amount' => ['bail', 'numeric', 'required']
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->partner = '';
+        $this->claim_type_id = '';
+        $this->amount = '';
+    }
+
+    public function store()
+    {
+        $this->validate();
+        
+        $partner = explode('-', $this->validate()['partner']);
+        $partnerId = $partner[0];
+        $partnerType = $partner[1];
+
+        Claim::updateOrCreate(['id' => $this->claimId], [
+            'partner_id' => $partnerId,
+            'partner_type' => $partnerType,
+            'claim_type_id' => $this->claim_type_id,
+            'amount' => $this->amount,
+        ]);
+
+        session()->flash('message', $this->claimId ? 'Claim was updated.' : 'Claim was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->getPartners();
+        $this->getClaimTypes();
+
+        $this->reset(['isModal', 'claimId']);
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($claimId)
+    {
+        $claim = Claim::find($claimId);
+        $this->claimId = $claimId;
+
+        $this->partner = [$claim->partner_id, $claim->partner_type];
+        $this->claim_type_id = $claim->claim_type_id;
+        $this->amount = $claim->amount;
+
+        $this->isModal = true;
+    }
+
+    public function confirmDelete($claimId)
+    {
+        session()->flash('message', 'Claim was deleted!');
+
+        Claim::find($claimId)->delete();
+    }
+
+    public function confirm($claimId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['claimId' => $claimId]);
+    }
+
     public function updateSearch()
     {
         $this->resetPage();
