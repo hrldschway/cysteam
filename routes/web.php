@@ -99,7 +99,6 @@ use App\Http\Controllers\EmployeeShiftHolidayController;
 use App\Http\Controllers\ItemIngredientController;
 use App\Http\Controllers\PayableTransactionController;
 use App\Http\Controllers\InventoryWithdrawalController;
-use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\PurchasePlanningController;
 use App\Http\Controllers\FloatingInventoryController;
 use App\Http\Controllers\ItemVariantController;
@@ -1224,6 +1223,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventoryWithdrawals.')->group(function () {
         Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->middleware('can:viewAny,' . InventoryWithdrawal::class)->name('index');
+        Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/export', [InventoryWithdrawalController::class, 'export'])->middleware('can:view,' . InventoryWithdrawal::class)->name('export');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/submit', [InventoryWithdrawalController::class, 'submit'])->middleware('can:update,inventoryWithdrawal')->name('submit');
@@ -1232,22 +1232,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/create-inventory', [InventoryWithdrawalController::class, 'createInventory'])->middleware('can:create,' . InventoryWithdrawal::class)->name('createInventory');
         Route::post('inventory-withdrawals/{inventoryWithdrawal}/save-to-inventory', [InventoryWithdrawalController::class, 'storeInventory'])->middleware('can:create,' . InventoryWithdrawal::class)->name('storeInventory');
-    });
-
-    /**
-     * Routes for inventory withdrawal items
-     *
-     * @return route
-     */
-    Route::name('inventoryWithdrawalItems.')->group(function () {
-        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/create', [InventoryWithdrawalItemController::class, 'create'])->middleware('can:create,' . InventoryWithdrawalItem::class)->name('create');
-        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/edit/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'edit'])->middleware('can:update,inventoryWithdrawalItem')->name('edit');
-
-        Route::post('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'store'])->middleware('can:create,' . InventoryWithdrawalItem::class)->name('store');
-
-        Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->middleware('can:update,inventoryWithdrawalItem')->name('update');
-
-        Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->middleware('can:delete,inventoryWithdrawalItem')->name('destroy');
     });
 
     /**
