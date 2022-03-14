@@ -39,7 +39,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('claimTypes.index') }}" target="_blank" class="btn-sm btn-light ml-2">
+    <a href="{{ route('claimTypes.index') }}" class="btn-sm btn-light" target="_blank">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
