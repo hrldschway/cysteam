@@ -89,20 +89,7 @@ class Holidays extends Component
         $payrollHoliday->date = $this->validate()['selectedDate'];
         $payrollHoliday->save();
 
-        if ($payroll->payslips->isNotEmpty()) {
-            foreach ($payroll->payslips as $payslip) {
-                $payslipItems = $payslip->payslipItems()->where('date_at', $payrollHoliday->date)->get();
-                
-                foreach ($payslipItems as $payslipItem) {
-                    $payslipItem->update([
-                        'employee_shift_holiday_id' => $payrollHoliday->employeeShiftHoliday->id,
-                        'is_approved' => false,
-                    ]);
-
-                    $this->calculateHolidayRate($payslipItem);
-                }
-            }
-        }
+        $this->attachHolidayToPayslipItem($payroll, $payrollHoliday);
 
         session()->flash('message', 'Payroll Holiday was added!');
         $this->closeAttachHolidayModal();
@@ -115,6 +102,10 @@ class Holidays extends Component
 
     public function confirmRemoveHoliday(PayrollHoliday $payrollHoliday)
     {
+        $payroll = $payrollHoliday->payroll;
+
+        $this->attachHolidayToPayslipItem($payroll, $payrollHoliday, true);
+
         $payrollHoliday->delete();
         session()->flash('message', 'Payroll Holiday was removed!');
     }
