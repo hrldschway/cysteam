@@ -1433,24 +1433,19 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for claim type
+     * Routes for claim
      *
      * @return route
      */
     Route::name('claims.')->group(function () {
         Route::get('claims', [ClaimController::class, 'index'])->middleware('can:viewAny,' . Claim::class)->name('index');
-        Route::get('claims/create', [ClaimController::class, 'create'])->middleware('can:create,' . Claim::class)->name('create');
         Route::get('claims/claim-types', [ClaimController::class, 'claimTypes'])->name('claimTypes');
         Route::get('claims/partners', [ClaimController::class, 'getPartners'])->middleware('can:create,' . Claim::class)->name('getPartners');
         Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->middleware('can:update,claim')->name('edit');
         Route::get('claims/{claim}', [ClaimController::class, 'show'])->middleware('can:view,claim')->name('show');
         Route::get('claims/{claim}/submit', [ClaimController::class, 'submit'])->middleware('can:update,claim')->name('submit');
 
-        Route::post('claims', [ClaimController::class, 'store'])->middleware('can:create,' . Claim::class)->name('store');
-
         Route::put('claims/{claim}', [ClaimController::class, 'update'])->middleware('can:update,claim')->name('update');
-
-        Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->middleware('can:delete,claim')->name('destroy');
     });
 
     /**
