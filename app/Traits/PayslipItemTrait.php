@@ -6,6 +6,8 @@ use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
 use App\Models\EmployeeRate;
 use App\Models\EmployeeSchedule;
+use App\Models\Payroll;
+use App\Models\PayrollHoliday;
 use App\Models\Payslip;
 use App\Models\PayslipItem;
 use Carbon\Carbon;
@@ -56,6 +58,9 @@ trait PayslipItemTrait
                 'employee_schedule_id' => $employeeSchedule->id,
                 'payslip_id' => $payslip->id,
             ]);
+            
+            $payslipItem->is_approved = false;
+            $payslipItem->save();
 
             if ($dateTimeRecords->isNotEmpty()) {
                 $totalHours = 0;
@@ -70,16 +75,25 @@ trait PayslipItemTrait
                     $totalHours += $time[0] + ($time[1]/60);
                 }
 
-                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-
                 if (!$payslipItem->hours) {
                     $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
                 }
+
+                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
+                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+                $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
+                $payslipItem->save();
+
+                $this->generatePayslipItemAmount($payslipItem);
+
+                $payroll = $payslip->payroll;
+
+                if ($payroll->payrollHolidays->isNotEmpty()) {
+                    foreach ($payroll->payrollHolidays as $payrollHoliday) {
+                        $this->attachHolidayToPayslipItem($payroll, $payrollHoliday);
+                    }
+                }
             }
-            
-            $payslipItem->is_approved = false;
-            $payslipItem->save();
         }
     }
 
@@ -192,5 +206,32 @@ trait PayslipItemTrait
 
         $payslipItem->amount = $amount;
         $payslipItem->save();
+    }
+
+    /**
+     * Attach Holiday to Payslip Item.
+     *
+     * @param Payroll $payroll
+     * @param PayrollHoliday $payrollHoliday
+     * @param boolean $isDetach
+     * @return void
+     */
+    public function attachHolidayToPayslipItem(Payroll $payroll, PayrollHoliday $payrollHoliday, $isDetach = false)
+    {
+        if ($payroll->payslips->isNotEmpty()) {
+            foreach ($payroll->payslips as $payslip) {
+                $employee = $payslip->employee;
+
+                if ($employee->dateTimeRecords->contains('date_at', $payrollHoliday->date)) {
+                    $payslipItem = $payslip->payslipItems()->where('date_at', $payrollHoliday->date)->first();
+    
+                    $payslipItem->employee_shift_holiday_id = $isDetach ? null : $payrollHoliday->employeeShiftHoliday->id;
+                    $payslipItem->is_approved = false;
+                    $payslipItem->save();
+    
+                    $this->generatePayslipItemAmount($payslipItem);
+                }
+            }
+        }
     }
 }
