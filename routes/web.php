@@ -1446,6 +1446,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('claims/{claim}/submit', [ClaimController::class, 'submit'])->middleware('can:update,claim')->name('submit');
 
         Route::put('claims/{claim}', [ClaimController::class, 'update'])->middleware('can:update,claim')->name('update');
+
+        Route::delete('claims/{claim}', [ClaimController::class, 'destroy'])->middleware('can:delete,claim')->name('destroy');
     });
 
     /**
