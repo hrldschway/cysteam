@@ -107,15 +107,13 @@
                                                         </a>
                                                     </li>
 
-                                                    {{-- @if ($section->items->count() <= 0) --}}
-                                                        <li class="navi-item">
-                                                            <a wire:click="confirm({{ $shelve->id }})"
-                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </li>
-                                                    {{-- @endif --}}
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirm({{ $shelve->id }})"
+                                                            class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
