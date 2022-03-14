@@ -33,8 +33,10 @@ trait PayslipItemTrait
             ->whereDate('end_at', '<=', $payroll->end_at)
             ->get();
 
-        foreach ($employeeSchedules as $employeeSchedule) {
-            $this->createPayslipItem($payslip, $employeeSchedule);
+        if ($employeeSchedules) {
+            foreach ($employeeSchedules as $employeeSchedule) {
+                $this->createPayslipItem($payslip, $employeeSchedule);
+            }
         }
     }
 
@@ -85,14 +87,14 @@ trait PayslipItemTrait
                 $payslipItem->save();
 
                 $this->generatePayslipItemAmount($payslipItem);
+            }
+        }
 
-                $payroll = $payslip->payroll;
+        $payroll = $payslip->payroll;
 
-                if ($payroll->payrollHolidays->isNotEmpty()) {
-                    foreach ($payroll->payrollHolidays as $payrollHoliday) {
-                        $this->attachHolidayToPayslipItem($payroll, $payrollHoliday);
-                    }
-                }
+        if ($payroll->payrollHolidays->isNotEmpty()) {
+            foreach ($payroll->payrollHolidays as $payrollHoliday) {
+                $this->attachHolidayToPayslipItem($payroll, $payrollHoliday);
             }
         }
     }
@@ -225,7 +227,12 @@ trait PayslipItemTrait
                 if ($employee->dateTimeRecords->contains('date_at', $payrollHoliday->date)) {
                     $payslipItem = $payslip->payslipItems()->where('date_at', $payrollHoliday->date)->first();
     
-                    $payslipItem->employee_shift_holiday_id = $isDetach ? null : $payrollHoliday->employeeShiftHoliday->id;
+                    $payslipItem->employee_shift_holiday_id = null;
+
+                    if (!$isDetach) {
+                        $payslipItem->employee_shift_holiday_id = $payrollHoliday->employeeShiftHoliday->id;
+                    }
+
                     $payslipItem->is_approved = false;
                     $payslipItem->save();
     
