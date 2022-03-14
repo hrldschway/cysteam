@@ -62,6 +62,7 @@ trait PayslipItemTrait
             ]);
             
             $payslipItem->is_approved = false;
+            $payslipItem->dtr_state = PayslipItemDtrState::ABSENT;
             $payslipItem->save();
 
             if ($dateTimeRecords->isNotEmpty()) {
