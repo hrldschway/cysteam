@@ -148,14 +148,6 @@
                                                             <span class="navi-text">Edit</span>
                                                         </a>
                                                     </li>
-
-                                                    <li class="navi-item">
-                                                        <a wire:click="confirm({{ $chartOfAccount->id }})"
-                                                            class="navi-link cursor-pointer">
-                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                            <span class="navi-text">Delete</span>
-                                                        </a>
-                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
@@ -177,23 +169,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, delete chart of account!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDelete(event.detail.chartOfAccountId);
-                }
-            });
-        });
-    </script>
-@endpush
