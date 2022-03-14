@@ -1440,6 +1440,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('claims.')->group(function () {
         Route::get('claims', [ClaimController::class, 'index'])->middleware('can:viewAny,' . Claim::class)->name('index');
         Route::get('claims/create', [ClaimController::class, 'create'])->middleware('can:create,' . Claim::class)->name('create');
+        Route::get('claims/claim-types', [ClaimController::class, 'claimTypes'])->name('claimTypes');
         Route::get('claims/partners', [ClaimController::class, 'getPartners'])->middleware('can:create,' . Claim::class)->name('getPartners');
         Route::get('claims/edit/{claim}', [ClaimController::class, 'edit'])->middleware('can:update,claim')->name('edit');
         Route::get('claims/{claim}', [ClaimController::class, 'show'])->middleware('can:view,claim')->name('show');
