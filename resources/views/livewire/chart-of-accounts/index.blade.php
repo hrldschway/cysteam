@@ -7,9 +7,19 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('chartOfAccounts.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i> Create Chart Of Account
-                </a>
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Chart of Account
+                </x-jet-button>
+        
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                    {{ $chartOfAccountId ? 'Edit' : 'Create' }} Chart of Account
+                    </x-slot>
+        
+                    <x-slot name="content">
+                    @include('livewire.chart-of-accounts.form')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
 
@@ -118,25 +128,36 @@
                                     </td>
 
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('chartOfAccounts.show', $chartOfAccount->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
                                             </a>
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 20px">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('chartOfAccounts.show', $chartOfAccount->id) }}"
+                                                            class="navi-link" title="Show details">
+                                                            <span class="navi-icon mr-1"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View</span>
+                                                        </a>
+                                                    </li>
+                                                    <li class="navi-item">
+                                                        <a wire:click="openEditModal({{ $chartOfAccount->id }})"
+                                                            class="navi-link cursor-pointer" title="Edit details">
+                                                            <span class="navi-icon mr-1"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit</span>
+                                                        </a>
+                                                    </li>
 
-                                            <a href="{{ route('chartOfAccounts.edit', $chartOfAccount->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-edit"></i>
-                                            </a>
-
-                                            <form class="d-inline" action="{{ route('chartOfAccounts.destroy', $chartOfAccount->id) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form> 
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirm({{ $chartOfAccount->id }})"
+                                                            class="navi-link cursor-pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
@@ -156,3 +177,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete chart of account!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.chartOfAccountId);
+                }
+            });
+        });
+    </script>
+@endpush
