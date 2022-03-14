@@ -20,35 +20,7 @@ class ShelveController extends Controller
      */
     public function index(Request $request)
     {
-        $shelves = Shelve::searchShelves($request->get('searchShelve'))->paginate(15);
-
-        $shelves->appends(['searchShelve' => $request->get('searchShelve')]);
-
-        return $shelves->isEmpty() ? view('shelve.empty') : view('shelve.index', compact('shelves'));
-    }
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('shelve.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\ShelveRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(ShelveRequest $request)
-    {
-        $shelve = new Shelve($request->validated());
-
-        $shelve->save();
-
-        return redirect()->route('shelves.index')->withStatus('Shelve was added!');
+        return view('shelve.index');
     }
 
     /**
@@ -65,31 +37,6 @@ class ShelveController extends Controller
         $inventories->appends(['searchInventory' => $request->get('searchInventory')]);
 
         return view('shelve.show', compact('shelve', 'inventories'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Shelve  $shelve
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Shelve $shelve)
-    {
-        return view('shelve.edit', compact('shelve'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Shelve  $shelve
-     * @return \Illuminate\Http\Response
-     */
-    public function update(ShelveRequest $request, Shelve $shelve)
-    {
-        $shelve->fill($request->validated())->save();
-
-        return redirect()->route('shelves.show', compact('shelve'))->withStatus('Shelve was updated!');
     }
 
     /**
