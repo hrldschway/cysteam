@@ -7,6 +7,7 @@ use App\Http\Requests\ClaimRequest;
 use App\Models\Claim;
 use App\Models\ClaimType;
 use App\Models\Customer;
+use App\Models\Employee;
 use App\Models\Supplier;
 use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
@@ -157,6 +158,25 @@ class ClaimController extends Controller
             ]);
         }
 
+        $employees = Employee::select('id', 'first_name', 'middle_name', 'last_name')
+        ->where(function ($query) use ($request) {
+            $query->where('first_name', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('middle_name', 'LIKE', '%' . $request->search . '%')
+            ->orWhere('last_name', 'LIKE', '%' . $request->search . '%');
+        })->orderBy('first_name')->get();
+
+        foreach($employees as $employee) {
+            $partners->push([
+                'id' => $employee->id . '-' . get_class($employee),
+                'partner_id' => $employee->id,
+                'partner_type' => get_class($employee),
+                'text' => $employee->full_name . ' (' . class_basename($employee) . ')',
+                'tin' => '',
+                'withholding_tax' => '',
+                'vat_type' => '',
+            ]);
+        }
+
         $partners = $partners->paginate(10000);
 
         return response()->json([
@@ -173,5 +193,24 @@ class ClaimController extends Controller
         $claim->save();
 
         return redirect()->route('claims.show', $claim->id)->withStatus('Claim was submitted!');
+    }
+
+    public function claimTypes(Request $request)
+    {
+        $claimTypes = ClaimType::query();
+
+        $claimTypes->select('id')
+            ->selectRaw('title as text');
+
+        if ($request->search) {
+            $claimTypes->where('title', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $claimTypes = $claimTypes->paginate(5);
+
+        return response()->json([
+            'results' => $claimTypes->items(),
+            'hasMorePages' => $claimTypes->hasMorePages()
+        ]);
     }
 }
