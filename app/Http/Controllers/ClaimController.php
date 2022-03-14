@@ -27,38 +27,6 @@ class ClaimController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Request $request)
-    {
-        $claimTypes = ClaimType::all('id', 'title');
-
-        return view('claim.create', compact('claimTypes'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(ClaimRequest $request)
-    {
-        $partner = explode('-', $request->partner_id);
-        $partnerId = $partner[0];
-        $partnerType = $partner[1];
-
-        $claim = new Claim($request->validated());
-        $claim->partner_id = $partnerId;
-        $claim->partner_type = $partnerType;
-        $claim->save();
-
-        return redirect()->route('claims.show', $claim->id)->withStatus('Claim was added!');
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\Claim  $claim
@@ -106,19 +74,6 @@ class ClaimController extends Controller
         $claim->save();
 
         return redirect()->route('claims.show', $claim->id)->withStatus('Claim was updated!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Claim  $claim
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Claim $claim)
-    {
-        $claim->delete();
-
-        return redirect()->route('claims.index')->withStatus('Claim was deleted!');
     }
 
     public function getPartners(Request $request)
