@@ -107,12 +107,12 @@ class DateTimeRecord extends Component
 
         if ($payslipItem->hours > 8) $payslipItem->hours = 8;
 
+        $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
+
         if ($isDelete) {
             $payslipItem->employee_shift_holiday_id = null;
-            $payslipItem->dtr_state = null;
+            $payslipItem->dtr_state = PayslipItemDtrState::ABSENT;
             $payslipItem->amount = null;
-        } else {
-            $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
         }
         
         $payslipItem->is_approved = false;
