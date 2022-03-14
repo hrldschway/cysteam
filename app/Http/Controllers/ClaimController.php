@@ -76,6 +76,19 @@ class ClaimController extends Controller
         return redirect()->route('claims.show', $claim->id)->withStatus('Claim was updated!');
     }
 
+      /**
+     * Remove the specified resource in storage.
+     *
+     * @param  \App\Models\Claim  $claim
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Claim $claim)
+    {
+        $claim->delete();
+
+        return redirect()->route('claims.index')->withStatus('Claim was deleted!');
+    }
+
     public function getPartners(Request $request)
     {
         $suppliers = Supplier::select('id', 'name')
@@ -132,7 +145,7 @@ class ClaimController extends Controller
             ]);
         }
 
-        $partners = $partners->paginate(10000);
+        $partners = $partners->paginate(10);
 
         return response()->json([
             'results' => $partners->items(),
