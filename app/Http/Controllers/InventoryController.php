@@ -175,7 +175,7 @@ class InventoryController extends Controller
     {
         $shelves = Shelve::all('id', 'name');
 
-        if ($shelves->isEmpty()) return redirect()->route('shelves.create')->withStatus('Create a shelve first!');
+        if ($shelves->isEmpty()) return redirect()->route('shelves.index')->withStatus('Create a shelve first!');
 
         return view('inventory.shelve', compact('inventory', 'shelves'));
     }
