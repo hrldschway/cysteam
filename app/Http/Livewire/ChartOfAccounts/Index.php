@@ -52,6 +52,7 @@ class Index extends Component
         $this->notes_classification = '';
         $this->account_number = '';
         $this->module = '';
+        $this->chartOfAccountId = '';
     }
 
     public function store()
@@ -111,18 +112,6 @@ class Index extends Component
         $this->module = $chartOfAccount->module;
 
         $this->isModal = true;
-    }
-
-    public function confirmDelete($chartOfAccountId)
-    {
-        session()->flash('message', 'Chart of account was deleted!');
-
-        ChartOfAccount::find($chartOfAccountId)->delete();
-    }
-
-    public function confirm($chartOfAccountId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['chartOfAccountId' => $chartOfAccountId]);
     }
 
     public function updatingSearch(): void
