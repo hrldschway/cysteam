@@ -25,7 +25,7 @@
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                             style="width: 90%">
                         </select>
-                        <a href="{{ route('claimTypes.create') }}" target="_blank" class="btn-sm btn-light ml-2">
+                        <a href="{{ route('claimTypes.index') }}" target="_blank" class="btn-sm btn-light ml-2">
                             <i class="icon-xl la la-plus"></i>
                         </a>
                     </div>

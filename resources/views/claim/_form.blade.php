@@ -39,7 +39,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('claimTypes.create', ['from' => isset($claim) && $claim ? route('claims.edit', $claim->id) : route('claims.create')]) }}" class="btn-sm btn-light">
+    <a href="{{ route('claimTypes.index') }}" target="_blank" class="btn-sm btn-light ml-2">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
