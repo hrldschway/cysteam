@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Employee;
 
+use App\Enums\PayslipItemDtrState;
 use App\Models\Employee;
 use App\Models\DateTimeRecord as DateTimeRecordModel;
 use App\Models\PayslipItem;
@@ -85,7 +86,7 @@ class DateTimeRecord extends Component
         $this->isModal = true;
     }
 
-    public function updatePayslipItem(Employee $employee, $dateAt, PayslipItem $payslipItem)
+    public function updatePayslipItem(Employee $employee, $dateAt, PayslipItem $payslipItem, $isDelete = false)
     {
         $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $dateAt)->get();
         $totalHours = 0;
@@ -106,10 +107,26 @@ class DateTimeRecord extends Component
 
         if ($payslipItem->hours > 8) $payslipItem->hours = 8;
 
-        $payslipItem->dtr_state = null;
-        $payslipItem->amount = null;
+        if ($isDelete) {
+            $payslipItem->employee_shift_holiday_id = null;
+            $payslipItem->dtr_state = null;
+            $payslipItem->amount = null;
+        } else {
+            $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
+        }
+        
         $payslipItem->is_approved = false;
         $payslipItem->save();
+
+        $this->generatePayslipItemAmount($payslipItem);
+
+        $payroll = $payslipItem->payslip->payroll;
+
+        if ($payroll->payrollHolidays->isNotEmpty()) {
+            foreach ($payroll->payrollHolidays as $payrollHoliday) {
+                $this->attachHolidayToPayslipItem($payroll, $payrollHoliday);
+            }
+        }
     }
 
     public function store()
@@ -179,7 +196,7 @@ class DateTimeRecord extends Component
                 ->whereDate('date_at', $dateAt)
                 ->first();
                 
-            $this->updatePayslipItem($employee, $dateAt, $payslipItem);
+            $this->updatePayslipItem($employee, $dateAt, $payslipItem, true);
         }
     }
 
