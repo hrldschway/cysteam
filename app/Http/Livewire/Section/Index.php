@@ -35,6 +35,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->sectionId = '';
     }
 
     public function store()
@@ -82,7 +83,7 @@ class Index extends Component
 
     public function confirmDelete($sectionId)
     {
-        session()->flash('status', 'Section was deleted!');
+        session()->flash('message', 'Section was deleted!');
 
         Section::find($sectionId)->delete();
     }
@@ -90,6 +91,12 @@ class Index extends Component
     public function confirm($sectionId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['sectionId' => $sectionId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
