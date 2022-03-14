@@ -250,7 +250,4 @@
         </div>
     </div>
 </div>
-
-
 @endsection
-
