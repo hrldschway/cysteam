@@ -413,15 +413,10 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('shelves.')->group(function () {
         Route::get('shelves', [ShelveController::class, 'index'])->middleware('can:viewAny,' . Shelve::class)->name('index');
-        Route::get('shelves/create', [ShelveController::class, 'create'])->middleware('can:create,' . Shelve::class)->name('create');
-        Route::get('shelves/edit/{shelve}', [ShelveController::class, 'edit'])->middleware('can:update,shelve')->name('edit');
         Route::get('shelves/{shelve}', [ShelveController::class, 'show'])->middleware('can:view,shelve')->name('show');
         Route::get('shelves/{shelve}/inventory/attach', [ShelveController::class, 'attachInventoryForm'])->middleware('can:update,shelve')->name('attachInventoryForm');
 
-        Route::post('shelves', [ShelveController::class, 'store'])->middleware('can:create,' . Shelve::class)->name('store');
         Route::post('shelves/{shelve}/inventory', [ShelveController::class, 'attachInventoryStore'])->middleware('can:update,shelve')->name('attachInventoryStore');
-
-        Route::put('shelves/{shelve}', [ShelveController::class, 'update'])->middleware('can:update,shelve')->name('update');
 
         Route::delete('shelves/{shelve}', [ShelveController::class, 'destroy'])->middleware('can:forceDelete,shelve')->name('destroy');
         Route::delete('shelves/{shelve}/inventory/{inventory}/detach', [ShelveController::class, 'detachInventory'])->middleware('can:update,shelve')->name('detachInventory');

@@ -3,7 +3,7 @@
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                <p class="text-md">{{ session('message') }}</p>
+                <span class="text-md">{{ session('message') }}</span>
             </div>
         </div>
     @endif
@@ -46,10 +46,11 @@
                     </form>
                 </div>
             </div>
-            @if($sections->isNotEmpty())    
+              
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
+                        @if($sections->isNotEmpty())  
                         <table
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
@@ -136,16 +137,16 @@
                         </table>
     
                         @if(method_exists($sections, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $sections->links() }}
-                        </div>
+                            <div class="d-flex justify-content-center">
+                                {{ $sections->links() }}
+                            </div>
                         @endif
+                        @else
+                            @include('livewire.section.empty')
+                         @endif
                     </div>
                 </div>
             </div>
-            @else
-            @include('livewire.section.empty')
-            @endif
         </div>
     </div>
 </div>
