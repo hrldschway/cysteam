@@ -186,8 +186,15 @@ trait PayslipItemTrait
             $salaryRate = $employeeRate->salary_rate;
 
             if ($payslipItem->start_at > $startTime && $hours < 8 && !$isHourly) {
+                $scheduleStart = Carbon::parse($payslipItem->employeeSchedule->employeeShift->time_start);
+                $dtrStart = Carbon::parse($payslipItem->start_at);
+                $diff = $scheduleStart->diff($dtrStart)->format('%H:%I');
+
+                $time = explode(":", $diff);
+                $totalLateHours = $time[0] + ($time[1]/60);
+                
                 $perHour = $salaryRate / 8;
-                $salaryRate = $perHour * $hours;
+                $salaryRate = $salaryRate - ($perHour * round($totalLateHours, 2));
             }
             
             $payslipItem->amount = $isHourly
