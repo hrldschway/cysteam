@@ -5,12 +5,13 @@ namespace App\Http\Livewire\Payroll;
 use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\Payslip;
+use App\Traits\PayslipItemTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Payslips extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -98,11 +99,13 @@ class Payslips extends Component
     {
         $validated = $this->validate();
 
-        Payslip::updateOrCreate(['id' => $this->payslipId], [
+        $payslip = Payslip::updateOrCreate(['id' => $this->payslipId], [
             'payroll_id' => $this->payrollId,
             'employee_id' => $validated['employee_id'],
             'remarks' => $validated['remarks'],
         ]);
+
+        $this->generatePayslipItems($payslip);
 
         session()->flash('message', $this->payslipId ? 'Payslip was updated.' : 'Payslip was created.');
 
