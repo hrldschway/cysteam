@@ -180,13 +180,19 @@ trait PayslipItemTrait
     private function calculatePayment(EmployeeRate $employeeRate, PayslipItem $payslipItem, $isHourly = false)
     {
         if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
+            $hours = $payslipItem->hours;
+            $salaryRate = $employeeRate->salary_rate;
+            
+            if ($hours < 8 && !$isHourly) {
+                $perHour = $salaryRate / 8;
+                $salaryRate = $perHour * $hours;
+            }
+
             $payslipItem->amount = $isHourly
-                ? $employeeRate->salary_rate * ($payslipItem->hours ?? 8)
-                : $employeeRate->salary_rate;
+                ? $salaryRate * ($hours ?? 8)
+                : $salaryRate;
         } elseif ($payslipItem->dtr_state == PayslipItemDtrState::HALF_DAY) {
-            $payslipItem->amount =  $isHourly
-                ? ($employeeRate->salary_rate / 2) * $payslipItem->hours
-                : $employeeRate->salary_rate / 2;
+            $payslipItem->amount =  $employeeRate->salary_rate / 2;
         } else {
             $payslipItem->amount = 0;
         }
