@@ -185,7 +185,7 @@ trait PayslipItemTrait
             $hours = round($payslipItem->hours, 2);
             $salaryRate = $employeeRate->salary_rate;
 
-            if ($payslipItem->start_at > $startTime && $hours < 8 && !$isHourly) {
+            if ($payslipItem->start_at > $startTime && !$isHourly) {
                 $scheduleStart = Carbon::parse($payslipItem->employeeSchedule->employeeShift->time_start);
                 $dtrStart = Carbon::parse($payslipItem->start_at);
                 $diff = $scheduleStart->diff($dtrStart)->format('%H:%I');
