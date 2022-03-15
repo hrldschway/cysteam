@@ -179,15 +179,17 @@ trait PayslipItemTrait
      */
     private function calculatePayment(EmployeeRate $employeeRate, PayslipItem $payslipItem, $isHourly = false)
     {
+        $startTime = $payslipItem->employeeSchedule->employeeShift->time_start;
+
         if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
-            $hours = $payslipItem->hours;
+            $hours = round($payslipItem->hours, 2);
             $salaryRate = $employeeRate->salary_rate;
-            
-            if ($hours < 8 && !$isHourly) {
+
+            if ($payslipItem->start_at > $startTime && $hours < 8 && !$isHourly) {
                 $perHour = $salaryRate / 8;
                 $salaryRate = $perHour * $hours;
             }
-
+            
             $payslipItem->amount = $isHourly
                 ? $salaryRate * ($hours ?? 8)
                 : $salaryRate;
