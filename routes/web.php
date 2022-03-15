@@ -1527,15 +1527,10 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('teams.')->group(function () {
         Route::get('teams', [TeamController::class, 'index'])->middleware('can:viewAny,' . Team::class)->name('index');
-        Route::get('teams/create', [TeamController::class, 'create'])->middleware('can:create,' . Team::class)->name('create');
-        Route::get('teams/edit/{team}', [TeamController::class, 'edit'])->middleware('can:update,team')->name('edit');
         Route::get('teams/{team}', [TeamController::class, 'show'])->middleware('can:view,team')->name('show');
         Route::get('teams/{team}/users/attach', [TeamController::class, 'attachUserForm'])->middleware('can:update,team')->name('attachUserForm');
 
-        Route::post('teams', [TeamController::class, 'store'])->middleware('can:create,' . Team::class)->name('store');
         Route::post('teams/{team}/user', [TeamController::class, 'attachUserStore'])->middleware('can:update,team')->name('attachUserStore');
-
-        Route::put('teams/{team}', [TeamController::class, 'update'])->middleware('can:update,team')->name('update');
 
         Route::delete('teams/{team}', [TeamController::class, 'destroy'])->middleware('can:delete,team')->name('destroy');
         Route::delete('teams/{team}/user/{user}/detach', [TeamController::class, 'detachUser'])->middleware('can:update,team')->name('detachUser');
