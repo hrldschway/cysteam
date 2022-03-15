@@ -5,13 +5,14 @@ namespace App\Http\Livewire\Payroll;
 use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\Payslip;
+use App\Traits\PayslipDeductionTrait;
 use App\Traits\PayslipItemTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Payslips extends Component
 {
-    use WithPagination, PayslipItemTrait;
+    use WithPagination, PayslipItemTrait, PayslipDeductionTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -106,6 +107,7 @@ class Payslips extends Component
         ]);
 
         $this->generatePayslipItems($payslip);
+        $this->generatePayslipDeductions($payslip);
 
         session()->flash('message', $this->payslipId ? 'Payslip was updated.' : 'Payslip was created.');
 
