@@ -133,6 +133,12 @@ class Index extends Component
         Expense::find($expenseId)->delete();
     }
 
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function updateSearch()
     {
         $this->resetPage();

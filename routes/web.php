@@ -90,7 +90,6 @@ use App\Http\Controllers\EmployeeBenefitController;
 use App\Http\Controllers\EmployeeBenefitTypeController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ReceiptController;
-use App\Http\Controllers\ExpenseDistributionController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeJobController;
 use App\Http\Controllers\EmployeeRateController;
@@ -146,7 +145,6 @@ use App\Models\EmployeeRate;
 use App\Models\EmployeeShift;
 use App\Models\EmployeeShiftHoliday;
 use App\Models\EndingInventory;
-use App\Models\ExpenseDistribution;
 use App\Models\ExpiredInventory;
 use App\Models\FloatingInventory;
 use App\Models\GeneralInventory;
@@ -813,6 +811,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('expenses.')->group(function () {
         Route::get('purchases/expenses', [ExpenseController::class, 'index'])->middleware('can:viewAny,' . Expense::class)->name('index');
+        Route::get('expenses/accountTitles', [ExpenseController::class, 'accountTitles'])->name('accountTitles');
         Route::get('expenses/create/{payable?}', [ExpenseController::class, 'create'])->middleware('can:create,' . Expense::class)->name('create');
         Route::get('expenses/suppliers', [ExpenseController::class, 'suppliers'])->name('suppliers');
         Route::get('expenses/edit/{expense}', [ExpenseController::class, 'edit'])->middleware('can:update,expense')->name('edit');
@@ -1184,13 +1183,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('receipts.')->group(function () {
         Route::get('receipts/index', [ReceiptController::class, 'index'])->middleware('can:viewAny,' . Receipt::class)->name('index');
-    });
-
-    Route::name('expenseDistributions.')->group(function () {
-        Route::get('expenses/{expense}/expense-distributions/create', [ExpenseDistributionController::class, 'create'])->middleware('can:create,' . ExpenseDistribution::class)->name('create');
-        Route::post('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'store'])->middleware('can:create,' . ExpenseDistribution::class)->name('store');
-
-        Route::delete('expenses/{expense}/expense-distributions/{expenseDistribution}', [ExpenseDistributionController::class, 'destroy'])->middleware('can:delete,expenseDistribution')->name('destroy');
     });
 
     /**
