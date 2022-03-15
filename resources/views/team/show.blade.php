@@ -11,7 +11,7 @@
     </li>
 @endsection
 
-@section('content')<!--begin::Card-->
+@section('content')
 <div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
@@ -20,11 +20,6 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <!--begin::Button-->
-            <a href="{{ route('teams.edit', $team->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
-
             <form class="d-inline" action="{{ route('teams.destroy', $team->id)}}" method="post">
                 @csrf
                 @method('DELETE')
@@ -33,14 +28,12 @@
                     <i class="icon-xl la la-trash"></i>
                 </button>
             </form>
-            <!--end::Button-->
         </div>
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer d-flex flex-col">
             <div class="row">
                 <div class="col-sm-12">
-                    <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>
                             <tr>
@@ -54,13 +47,11 @@
                         </tbody>
 
                     </table>
-                    <!--end: Datatable-->
                 </div>
             </div>
         </div>
     </div>
 </div>
-<!--end::Card-->
 <div class="col-12">
     @livewire('team.users', ['teamId' => $team->id], key(now()))
 </div>
