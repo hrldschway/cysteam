@@ -18,38 +18,9 @@ class ManufacturerController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $manufacturers = Manufacturer::searchManufacturers($request->get('searchManufacturer'))->orderBy('name')->paginate(15);
-
-        $manufacturers->appends(['searchManufacturer' => $request->get('searchManufacturer')]);
-
-        return $manufacturers->isEmpty() ? view('manufacturer.empty') : view('manufacturer.index', compact('manufacturers'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('manufacturer.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(ManufacturerRequest $request)
-    {
-        $manufacturer = new Manufacturer($request->validated());
-
-        $manufacturer->save();
-
-        return redirect()->route('manufacturers.index')->withStatus('Manufacturer was added!');
+        return view('manufacturer.index');
     }
 
     /**
@@ -66,31 +37,6 @@ class ManufacturerController extends Controller
         $items->appends(['searchItem' => $request->get('searchItem')]);
 
         return view('manufacturer.show', compact('manufacturer', 'items'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Manufacturer  $manufacturer
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Manufacturer $manufacturer)
-    {
-        return view('manufacturer.edit', compact('manufacturer'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\ManufacturerRequest  $request
-     * @param  \App\Models\Manufacturer  $manufacturer
-     * @return \Illuminate\Http\Response
-     */
-    public function update(ManufacturerRequest $request, Manufacturer $manufacturer)
-    {
-        $manufacturer->fill($request->validated())->save();
-
-        return redirect()->route('manufacturers.show', compact('manufacturer'))->withStatus('Manufacturer was updated!');
     }
 
     /**

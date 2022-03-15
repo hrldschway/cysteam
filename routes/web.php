@@ -295,15 +295,10 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('manufacturers.')->group(function () {
         Route::get('manufacturers', [ManufacturerController::class, 'index'])->middleware('can:viewAny,' . Manufacturer::class)->name('index');
-        Route::get('manufacturers/create', [ManufacturerController::class, 'create'])->middleware('can:create,' . Manufacturer::class)->name('create');
-        Route::get('manufacturers/edit/{manufacturer}', [ManufacturerController::class, 'edit'])->middleware('can:update,manufacturer')->name('edit');
         Route::get('manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->middleware('can:view,manufacturer')->name('show');
         Route::get('manufacturers/{manufacturer}/item/attach', [ManufacturerController::class, 'attachItemForm'])->middleware('can:update,manufacturer')->name('attachItemForm');
 
-        Route::post('manufacturers', [ManufacturerController::class, 'store'])->middleware('can:create,' . Manufacturer::class)->name('store');
         Route::post('manufacturers/{manufacturer}/item', [ManufacturerController::class, 'attachItemStore'])->middleware('can:update,manufacturer')->name('attachItemStore');
-
-        Route::put('manufacturers/{manufacturer}', [ManufacturerController::class, 'update'])->middleware('can:update,manufacturer')->name('update');
 
         Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('can:forceDelete,manufacturer')->name('destroy');
         Route::delete('manufacturers/{manufacturer}/item/{item}/detach', [ManufacturerController::class, 'detachItem'])->middleware('can:update,manufacturer')->name('detachItem');
