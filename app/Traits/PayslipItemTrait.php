@@ -179,14 +179,29 @@ trait PayslipItemTrait
      */
     private function calculatePayment(EmployeeRate $employeeRate, PayslipItem $payslipItem, $isHourly = false)
     {
+        $startTime = $payslipItem->employeeSchedule->employeeShift->time_start;
+
         if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
+            $hours = round($payslipItem->hours, 2);
+            $salaryRate = $employeeRate->salary_rate;
+
+            if ($payslipItem->start_at > $startTime && !$isHourly) {
+                $scheduleStart = Carbon::parse($payslipItem->employeeSchedule->employeeShift->time_start);
+                $dtrStart = Carbon::parse($payslipItem->start_at);
+                $diff = $scheduleStart->diff($dtrStart)->format('%H:%I');
+
+                $time = explode(":", $diff);
+                $totalLateHours = $time[0] + ($time[1]/60);
+                
+                $perHour = $salaryRate / 8;
+                $salaryRate = $salaryRate - ($perHour * round($totalLateHours, 2));
+            }
+            
             $payslipItem->amount = $isHourly
-                ? $employeeRate->salary_rate * ($payslipItem->hours ?? 8)
-                : $employeeRate->salary_rate;
+                ? $salaryRate * ($hours ?? 8)
+                : $salaryRate;
         } elseif ($payslipItem->dtr_state == PayslipItemDtrState::HALF_DAY) {
-            $payslipItem->amount =  $isHourly
-                ? ($employeeRate->salary_rate / 2) * $payslipItem->hours
-                : $employeeRate->salary_rate / 2;
+            $payslipItem->amount =  $employeeRate->salary_rate / 2;
         } else {
             $payslipItem->amount = 0;
         }
