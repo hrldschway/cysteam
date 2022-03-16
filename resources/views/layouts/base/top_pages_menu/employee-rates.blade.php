@@ -85,7 +85,14 @@
                                         <i class="menu-bullet menu-bullet-line"></i>
                                         <span class="menu-text">Holidays</span>
                                     </a>
-                                </li>      
+                                </li>    
+                                
+                                <li class="menu-item" aria-haspopup="true">
+                                    <a href="{{ route('overtimes.index') }}" class="menu-link">
+                                        <i class="menu-bullet menu-bullet-line"></i>
+                                        <span class="menu-text">Overtime</span>
+                                    </a>
+                                </li>   
                             </ul>
                         </li>
                     </ul>
