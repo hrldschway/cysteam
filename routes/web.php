@@ -188,6 +188,7 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
+use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PurchaseDashboardController;
 
 /*
@@ -1640,6 +1641,10 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('purchaseDashboards.')->group(function () {
         Route::get('purchase-dashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
+    });
+
+    Route::name('overtimes.')->group(function () {
+        Route::get('overtimes', [OvertimeController::class, 'index'])->name('index');
     });
 
     /**
