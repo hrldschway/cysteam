@@ -42,13 +42,12 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->reset(['title', 'rate', 'overtimeId']);
+        $this->reset(['title', 'rate', 'overtimeId', 'isButtonEnabled']);
     }
 
     public function openCreateModal()
     {
         $this->resetForm();
-        $this->reset('isButtonEnabled');
 
         $this->isModal = true;
     }
@@ -60,6 +59,8 @@ class Index extends Component
 
     public function openEditModal(Overtime $overtime)
     {
+        $this->resetForm();
+        
         $this->overtimeId = $overtime->id;
         $this->title = $overtime->title;
         $this->rate = $overtime->rate;
