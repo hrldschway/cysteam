@@ -11,7 +11,7 @@
                         <li class="menu-item ">
                             <ul class="menu-inner">
                                 @can('employees_access')
-                                <li class="menu-item menu-item-active" aria-haspopup="true">
+                                <li class="menu-item" aria-haspopup="true">
                                     <a href="{{ route('employees.index') }}" class="menu-link">
                                         <i class="menu-bullet menu-bullet-line"></i>
                                         <span class="menu-text">Employee</span>
@@ -87,7 +87,7 @@
                                     </a>
                                 </li>
 
-                                <li class="menu-item" aria-haspopup="true">
+                                <li class="menu-item menu-item-active" aria-haspopup="true">
                                     <a href="{{ route('overtimes.index') }}" class="menu-link">
                                         <i class="menu-bullet menu-bullet-line"></i>
                                         <span class="menu-text">Overtime</span>
