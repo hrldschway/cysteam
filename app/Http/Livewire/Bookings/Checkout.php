@@ -40,6 +40,8 @@ class Checkout extends Component
 
     public $walletBalance;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         if($this->transactionType == CartPaymentType::CHEQUE) {
@@ -120,7 +122,7 @@ class Checkout extends Component
             || $this->transactionType == CartPaymentType::CHEQUE())
             && $this->validate();
 
-        if($this->isCreditLimitReached === false) {
+        if ($this->isButtonEnabled && $this->isCreditLimitReached === false) {
             $booking = Booking::find($this->bookingId);
             $customerWalletBalance = $booking->customer->wallet->balance;
 
@@ -128,8 +130,8 @@ class Checkout extends Component
 
             if ($this->walletAmount != null && $this->validate()['walletAmount'] && $customerWalletBalance >= $this->validate()['walletAmount']) {
                 Validator::make($this->validate(), [
-                    'walletAmount' => ['nullable', 'numeric', 'min:0', 'lte:' . $this->walletBalance],
-                ])->validate();
+                'walletAmount' => ['nullable', 'numeric', 'min:0', 'lte:' . $this->walletBalance],
+            ])->validate();
 
                 $cash = $this->validate()['cash'] + $this->validate()['walletAmount'];
                 $this->selectedWallet = true;
@@ -141,8 +143,10 @@ class Checkout extends Component
 
             $this->generateReceipt($cart, true);
 
-            session()->flash('message', 'The booking was successfully booked.');
+            $this->isButtonEnabled = false;
 
+            session()->flash('message', 'The booking was successfully booked.');
+        
             if ($cart->payment_type == CartPaymentType::CREDIT()) {
                 return redirect()->route('collections.transactions', $cart->customer->id);
             } else {
