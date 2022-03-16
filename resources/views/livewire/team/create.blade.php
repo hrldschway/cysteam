@@ -6,7 +6,7 @@
                     class="block text-gray-700 text-sm font-bold mb-2">Name</label>
                 <input type="text"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Name" wire:model="name">
+                    id="exampleFormControlInput1" placeholder="Enter Name" wire:model.lazy="name">
                 @error('name') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
         </div>
