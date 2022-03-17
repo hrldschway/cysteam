@@ -1,5 +1,30 @@
 <div>
+    <div class="d-flex justify-content-end mr-5">
+        <a class="btn btn-primary m-2 float-right" href="
+        {{ route('reports.exportCustomersReportDetails', [
+                'start' => $start,
+                'end' => $end,
+                'supplierId' => $supplierId,
+                'salesPersonId' => $salesPersonId,
+                $customerId
+            ]) }}">
+            <i class="icon-xl la la-download"></i> Export
+        </a>
+    </div>
+
     <div class="card card-custom mb-10 mt-5">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <div class="input-group">
+                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+    
+                    <div class="input-group-append">
+                        <span class="input-group-text" type="submit">Search</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
