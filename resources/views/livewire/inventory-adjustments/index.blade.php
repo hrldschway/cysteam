@@ -1,4 +1,13 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
+
     <div class="row mb-5">
         <div class="col-xl-3">
             <div class="card card-custom card-stretch">
@@ -73,11 +82,19 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('inventoryAdjustments.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Inventory Adjustment
-                </a>
-                <!--end::Button-->
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Inventory Adjustment
+                </x-jet-button>
+        
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                    {{ $inventoryAdjustmentId ? 'Edit' : 'Create' }} Inventory Adjustment
+                    </x-slot>
+        
+                    <x-slot name="content">
+                    @include('livewire.inventory-adjustments.create')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
