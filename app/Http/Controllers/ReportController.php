@@ -658,6 +658,29 @@ class ReportController extends Controller
     }
 
     /**
+     * Customers Report Details.
+     *
+     * @param Request $request
+     * @param Customer $customer
+     * @return void
+     */
+    public function customerReportDetails(Request $request, Customer $customer)
+    {
+        $start = $request->all()['start'];
+        $end = $request->all()['end'];
+        $supplierId = $request->all()['supplier'];
+        $salesPersonId = $request->all()['salesPerson'];
+
+        return view('reports.details.customer_report_details', compact(
+            'customer',
+            'start',
+            'end',
+            'supplierId',
+            'salesPersonId',
+        ));
+    }
+
+    /**
     * Export to excel file the list of customers from the database.
     *
     * @return void
