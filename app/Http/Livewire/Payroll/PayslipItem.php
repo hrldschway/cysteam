@@ -28,6 +28,9 @@ class PayslipItem extends Component
     public $overtime = [];
     public $isPayslipItemsApproved = false;
 
+    public $isAttachOvertimeModal = false;
+    public $selectedOvertime;
+
     protected function rules()
     {
         $validations = [];
@@ -64,26 +67,26 @@ class PayslipItem extends Component
      *
      * @return void
      */
-    public function updatedOvertime()
-    {
-        foreach ($this->overtime as $key => $value) {
-            $payslipItem = $this->getPayslipItem($key);
+    // public function updatedOvertime()
+    // {
+    //     foreach ($this->overtime as $key => $value) {
+    //         $payslipItem = $this->getPayslipItem($key);
 
-            if (!$value) {
-                $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
-                unset($this->overtime[$payslipItem->id]);
+    //         if (!$value) {
+    //             $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
+    //             unset($this->overtime[$payslipItem->id]);
 
-                $payslipItem->hours = $this->hours[$payslipItem->id];
-                $payslipItem->save();
-            }
+    //             $payslipItem->hours = $this->hours[$payslipItem->id];
+    //             $payslipItem->save();
+    //         }
 
-            if ($payslipItem->dtr_state) {
-                $this->generatePayslipItemAmount($payslipItem);
-            }
+    //         if ($payslipItem->dtr_state) {
+    //             $this->generatePayslipItemAmount($payslipItem);
+    //         }
 
-            $this->payslipItemToSave($payslipItem);
-        }
-    }
+    //         $this->payslipItemToSave($payslipItem);
+    //     }
+    // }
 
     /**
      * Update Hours.
@@ -146,6 +149,55 @@ class PayslipItem extends Component
         }
 
         $this->emit('checkDeductions');
+    }
+
+    public function openAttachOvertimeModal(ModelsPayslipItem $payslipItem)
+    {
+        $this->reset(['payslipItemId', 'isAttachOvertimeModal', 'selectedOvertime']);
+        $this->payslipItemId = $payslipItem->id;
+        $this->isAttachOvertimeModal = true;
+    }
+
+    public function closeOvertimeModal()
+    {
+        if ($this->selectedOvertime) {
+            $this->dispatchBrowserEvent('reset-selected-overtime');
+        }
+
+        $this->reset(['payslipItemId', 'selectedOvertime']);
+        $this->isAttachOvertimeModal = false;
+    }
+
+    public function attachOvertime()
+    {
+        $validatedData = $this->validate(
+            ['selectedOvertime' => 'required|exists:overtimes,id'],
+            [
+                'selectedOvertime.required' => 'The :attribute cannot be empty.',
+                'selectedOvertime.exists' => 'The :attribute does not exist.'
+            ],
+            ['selectedOvertime' => 'overtime']
+        );
+
+        $this->updatePayslipItem('overtime_id', $validatedData['selectedOvertime']);
+
+        $payslipItem = $this->getPayslipItem($this->payslipItemId);
+        $this->generatePayslipItemAmount($payslipItem);
+
+        $this->updatePayslipItem('is_approved', false);
+        $this->checkPayslipItemsForApproval();
+
+        $this->closeOvertimeModal();
+    }
+
+    public function detachOvertime(ModelsPayslipItem $payslipItem)
+    {
+        $payslipItem->update([
+            'overtime_id' => null
+        ]);
+
+        $this->generatePayslipItemAmount($payslipItem);
+        $this->payslipItemToSave($payslipItem);
     }
 
     /**
