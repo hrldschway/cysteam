@@ -1640,6 +1640,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('overtimes.')->group(function () {
         Route::get('overtimes', [OvertimeController::class, 'index'])->name('index');
+        Route::get('payslip-items/overtimes', [OvertimeController::class, 'getPayslipItemOvertimes'])->name('getPayslipItemOvertimes');
     });
 
     /**
