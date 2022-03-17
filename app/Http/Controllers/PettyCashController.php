@@ -25,34 +25,6 @@ class PettyCashController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        $employees = Employee::whereDoesntHave('pettyCashes')->get();
-
-        $modeOfPayments = collect(['Cash', 'Check', 'Online']);
-
-        return view('petty_cash.create', compact('employees', 'modeOfPayments'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(PettyCashRequest $request)
-    {
-        $pettyCash = new PettyCash($request->validated());
-        $pettyCash->save();
-
-        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was created!');
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\PettyCash  $pettyCash
@@ -61,38 +33,6 @@ class PettyCashController extends Controller
     public function show(PettyCash $pettyCash)
     {
         return view('petty_cash.show', compact('pettyCash'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\PettyCash  $pettyCash
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(PettyCash $pettyCash)
-    {
-        $employees = Employee::whereDoesntHave('pettyCashes')
-                        ->orWhereHas('pettyCashes', function ($query) use ($pettyCash) {
-                            $query->where('employee_id', $pettyCash->employee->id);
-                        })->get();
-
-        $modeOfPayments = collect(['Cash', 'Check', 'Online']);
-
-        return view('petty_cash.edit', compact('pettyCash', 'employees', 'modeOfPayments'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\PettyCash  $pettyCash
-     * @return \Illuminate\Http\Response
-     */
-    public function update(PettyCashRequest $request, PettyCash $pettyCash)
-    {
-        $pettyCash->fill($request->validated())->save();
-
-        return redirect()->route('pettyCashes.show', $pettyCash->id)->withStatus('Petty cash was updated!');
     }
 
     /**
