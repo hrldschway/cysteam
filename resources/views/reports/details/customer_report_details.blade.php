@@ -3,13 +3,6 @@
 @section('title', 'Customer Report')
 
 @section('breadcrumb-items')
-<li class="breadcrumb-item">
-    <a class="text-muted">Overview</a>
-</li>
-@endsection
-
-
-@section('breadcrumb-items')
     <li class="breadcrumb-item">
         <a href="{{ route('reports.customersReport') }}" class="text-primary">Overview</a>
     </li>
