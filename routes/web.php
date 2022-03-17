@@ -902,6 +902,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/customers-report/export', [ReportController::class, 'exportCustomersReport'])->middleware('can:export,' . Cart::class)->name('exportCustomersReport');
         Route::get('reports/sales-per-item/export', [ReportController::class, 'exportSalesPerItem'])->middleware('can:export,' . Cart::class)->name('exportSalesPerItem');
         Route::get('reports/bad-order-item/export', [ReportController::class, 'exportBadOrderItems'])->middleware('can:export,' . BadOrderItem::class)->name('exportBadOrderItems');
+        Route::get('reports/customers-report/{customer}', [ReportController::class, 'customerReportDetails'])->middleware('can:viewReports,' . Cart::class)->name('customerReportDetails');
+        Route::get('reports/customers-report/{customer}/export', [ReportController::class, 'exportCustomersReportDetails'])->middleware('can:export,' . Cart::class)->name('exportCustomersReportDetails');
     });
 
     /**

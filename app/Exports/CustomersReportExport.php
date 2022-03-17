@@ -45,21 +45,20 @@ class CustomersReportExport implements FromQuery, Responsable, WithHeadings, Wit
                         sum(cart_items.total_amount) as total_gross_sales')
                     ->join('carts', 'carts.customer_id', '=', 'customers.id')
                     ->join('cart_items', 'cart_items.cart_id', '=', 'carts.id')
-                    ->when($this->request->filter == 'today', function ($query) {
-                        $query->whereDate('carts.receipt_date', Carbon::today());
-                    })->when($this->request->filter == 'range', function ($query) {
-                        $query->whereDate('carts.receipt_date', '>=' , $this->request->start)
-                            ->whereDate('carts.receipt_date', '<=' , $this->request->end);
-                    })->when($this->request->supplierId != 'All', function ($query) {
+                    ->whereDate('carts.receipt_date', '>=', $this->request->start)
+                    ->whereDate('carts.receipt_date', '<=', $this->request->end)
+                    ->when($this->request->supplierId != 'All', function ($query) {
                         $query->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
                             ->where('supplier_items.supplier_id', $this->request->supplierId);
-                    })
-                    ->when($this->request->salesPersonId != 'All', function ($query) {
+                    })->when($this->request->salesPersonId != 'All', function ($query) {
                         $query->join('users', 'users.id', '=', 'carts.salesman_id')
                             ->where('users.id', $this->request->salesPersonId);
-                    })
-                    ->groupBy('cart_items.cart_id', 'customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
-                    ->orderBy('customers.company');
+                    })->groupBy(
+                        'customers.id',
+                        'customers.company',
+                        'customers.personnel_name',
+                        'customers.extension_name'
+                    )->orderBy('customers.company');
     }
 
     /**

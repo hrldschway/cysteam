@@ -2,7 +2,6 @@
     <div class="d-flex justify-content-end mr-5">
         <a class="btn btn-primary m-2 float-right" href="
         {{ route('reports.exportCustomersReport', [
-                'filter' => $filter,
                 'start' => $startDate,
                 'end' => $endDate,
                 'supplierId' => $selectedSupplier,
@@ -80,6 +79,7 @@
                                     <th>Personnel Name</th>
                                     <th>Extension Name</th>
                                     <th>Total Gross Sales</th>
+                                    <th></th>
                                 </tr>
                             </thead>
     
@@ -119,6 +119,20 @@
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @money($customer->total_gross_sales ?? 0, 'PHP')
                                             </span>
+                                        </td>
+
+                                        <td>
+                                            <a href="{{ route('reports.customerReportDetails', [
+                                                    'start' => $startDate,
+                                                    'end' => $endDate,
+                                                    'supplier' => $selectedSupplier,
+                                                    'salesPerson' => $selectedSalesperson,
+                                                    $customer->id
+                                                ]) }}">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <i class="la la-eye"></i>
+                                                </span>
+                                            </a>
                                         </td>
                                     </tr>
                                 @endforeach
