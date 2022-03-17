@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Expenses;
 
 use App\Models\Expense;
+use Illuminate\Support\Facades\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -25,6 +26,118 @@ class Index extends Component
     public $startDateRange;
 
     public $endDateRange;
+
+    public $isModal = false;
+
+    public $expenseId;
+
+    public $employee_id, $supplier_id, $reference, $particulars, $expense_at, $is_paid = 0;
+
+    protected $validationAttributes = [
+        'employee_id' => 'employee',
+        'supplier_id' => 'supplier'
+    ];
+
+    public function getEmployees()
+    {
+        $this->dispatchBrowserEvent('load-employees');
+    }
+
+    public function getSuppliers()
+    {
+        $this->dispatchBrowserEvent('load-suppliers');
+    }
+
+    protected function rules()
+    {
+        return [
+            'employee_id' => ['nullable', 'exists:employees,id'],
+            'supplier_id' => ['bail', Request::capture()->method_exists == 'POST' ? ['required', 'exists:suppliers,id'] : 'nullable'],
+            'reference' => ['required'],
+            'particulars' => ['required'],
+            'expense_at' => ['bail', 'date', 'required'],
+            'is_paid' => ['bail', 'nullable', 'boolean']
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->employee_id = '';
+        $this->supplier_id = '';
+        $this->reference = '';
+        $this->particulars = '';
+        $this->expense_at = '';
+        $this->is_paid = '';
+    }
+
+    public function store()
+    {
+        $this->validate();
+
+        Expense::updateOrCreate(['id' => $this->expenseId], [
+            'employee_id' => $this->employee_id,
+            'supplier_id' => $this->supplier_id,
+            'reference'   => $this->reference,
+            'particulars' => $this->particulars,
+            'expense_at'  => $this->expense_at,
+            'is_paid'     => $this->is_paid,
+            'user_id'     => auth()->user()->id
+        ]);
+
+        session()->flash('message', $this->expenseId ? 'Expense was updated.' : 'Expense was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->getEmployees();
+        $this->getSuppliers();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($expenseId)
+    {
+        $expense = Expense::find($expenseId);
+        $this->expenseId = $expenseId;
+
+        $this->employee_id = $expense->employee_id;
+        $this->supplier_id = $expense->supplier_id;
+        $this->reference = $expense->reference;
+        $this->particulars = $expense->particulars;
+        $this->expense_at = $expense->expense_at;
+        $this->is_paid = $expense->is_paid;
+
+        $this->isModal = true;
+    }
+
+    public function confirmDelete($expenseId)
+    {
+        session()->flash('message', 'Expense was deleted!');
+
+        Expense::find($expenseId)->delete();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
 
     public function updateSearch()
     {

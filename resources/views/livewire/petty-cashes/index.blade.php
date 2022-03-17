@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
     <div class="card card-custom mb-10 mt-5">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -13,9 +21,24 @@
             
             @can('petty_cashes_create')
                 <div class="card-toolbar">
-                    <a href="{{ route('pettyCashes.create') }}" class="btn btn-primary">
-                        <i class="icon-xl la la-plus"></i>Create Petty Cash
-                    </a>
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Petty Cash
+                    </x-jet-button>
+
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $pettyCashId ? 'Edit' : 'Create' }} Petty Cash
+                        </x-slot>
+
+                        <x-slot name="content">
+                            @if ($pettyCashId)
+                                @include('livewire.petty-cashes.edit')
+                            @else
+                                @include('livewire.petty-cashes.create')
+                            @endif
+                        </x-slot>
+
+                    </x-jet-dialog-modal>
                 </div>
             @endcan
         </div>
@@ -50,9 +73,9 @@
                             <thead>
                                 <tr>
                                     <th>Employee</th>
-                                    <th>Amount</th>
-                                    <th>Remaining Amount</th>
-                                    <th>Purpose</th>
+                                    <th class="text-center">Amount</th>
+                                    <th class="text-center">Remaining Amount</th>
+                                    <th class="text-center">Purpose</th>
                                     <th class="text-right"></th>
                                 </tr>
                             </thead>
@@ -82,7 +105,7 @@
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
+                                            <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @money($pettyCash->amount ?? 0, 'PHP')
                                                 </span>
@@ -90,7 +113,7 @@
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
+                                            <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     @money($pettyCash->remaining_amount ?? $pettyCash->amount, 'PHP')
                                                 </span>
@@ -98,7 +121,7 @@
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
+                                            <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $pettyCash->purpose }}
                                                 </span>
@@ -124,12 +147,12 @@
 
                                                         @if (!$pettyCash->is_submitted)
                                                             @can('petty_cashes_edit')
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="navi-link">
+                                                                <li wire:ignore class="navi-item">
+                                                                    <a wire:click="openEditModal({{ $pettyCash->id }})" class="navi-link" style="cursor:pointer">
                                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                         <span class="navi-text">Edit</span>
                                                                     </a>
-                                                                </li>
+                                                                <li
                                                             @endcan
                                                         @endif
     

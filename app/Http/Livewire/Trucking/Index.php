@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Trucking;
 
 use App\Models\Trucking;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -22,14 +23,87 @@ class Index extends Component
 
     public $selectedStatus;
 
-    public function updateSearch()
+    public $isModal = false;
+
+    public $truckingId;
+
+    public $name, $details, $start_at, $end_at;
+
+    protected function rules()
+    {
+        return [
+            'name' => ['bail', 'required'],
+            'details' => ['bail', 'nullable'],
+            'start_at' => ['bail', 'required', 'date'],
+            'end_at' => ['bail', 'required', 'date', 'after_or_equal:start_at']
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->name = '';
+        $this->details = '';
+        $this->start_at = '';
+        $this->end_at = '';
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        Trucking::updateOrCreate(['id' => $this->truckingId], [
+            'name' => $this->name,
+            'details' => $this->details,
+            'start_at' => $this->start_at,
+            'end_at' => $this->end_at
+        ]);
+
+        session()->flash('message', $this->truckingId ? 'Trucking was updated.' : 'Trucking was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
+
+    public function openCreateModal()
+    {
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($truckingId)
+    {
+        $trucking = Trucking::find($truckingId);
+        $this->truckingId = $truckingId;
+
+        $this->name = $trucking->name;
+        $this->details = $trucking->details;
+        $this->start_at = Carbon::parse($trucking->start_at)->format('Y-m-d');
+        $this->end_at = Carbon::parse($trucking->end_at)->format('Y-m-d');
+
+        $this->isModal = true;
+    }
+
+    public function updatedSearch()
     {
         $this->resetPage();
     }
 
     public function confirmDelete($truckingId)
     {
-        session()->flash('status', 'Trucking was deleted!');
+        session()->flash('message', 'Trucking was deleted!');
 
         Trucking::find($truckingId)->delete();
     }
@@ -37,6 +111,11 @@ class Index extends Component
     public function confirm($truckingId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['truckingId' => $truckingId]);
+    }
+
+    public function updateSearch()
+    {
+        $this->resetPage();
     }
 
     public function render(Request $request)

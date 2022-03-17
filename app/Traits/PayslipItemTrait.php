@@ -6,6 +6,8 @@ use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
 use App\Models\EmployeeRate;
 use App\Models\EmployeeSchedule;
+use App\Models\Payroll;
+use App\Models\PayrollHoliday;
 use App\Models\Payslip;
 use App\Models\PayslipItem;
 use Carbon\Carbon;
@@ -31,8 +33,10 @@ trait PayslipItemTrait
             ->whereDate('end_at', '<=', $payroll->end_at)
             ->get();
 
-        foreach ($employeeSchedules as $employeeSchedule) {
-            $this->createPayslipItem($payslip, $employeeSchedule);
+        if ($employeeSchedules) {
+            foreach ($employeeSchedules as $employeeSchedule) {
+                $this->createPayslipItem($payslip, $employeeSchedule);
+            }
         }
     }
 
@@ -56,6 +60,10 @@ trait PayslipItemTrait
                 'employee_schedule_id' => $employeeSchedule->id,
                 'payslip_id' => $payslip->id,
             ]);
+            
+            $payslipItem->is_approved = false;
+            $payslipItem->dtr_state = PayslipItemDtrState::ABSENT;
+            $payslipItem->save();
 
             if ($dateTimeRecords->isNotEmpty()) {
                 $totalHours = 0;
@@ -70,16 +78,25 @@ trait PayslipItemTrait
                     $totalHours += $time[0] + ($time[1]/60);
                 }
 
-                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
-
                 if (!$payslipItem->hours) {
                     $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
                 }
+
+                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
+                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+                $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
+                $payslipItem->save();
+
+                $this->generatePayslipItemAmount($payslipItem);
             }
-            
-            $payslipItem->is_approved = false;
-            $payslipItem->save();
+        }
+
+        $payroll = $payslip->payroll;
+
+        if ($payroll->payrollHolidays->isNotEmpty()) {
+            foreach ($payroll->payrollHolidays as $payrollHoliday) {
+                $this->attachHolidayToPayslipItem($payroll, $payrollHoliday);
+            }
         }
     }
 
@@ -162,14 +179,29 @@ trait PayslipItemTrait
      */
     private function calculatePayment(EmployeeRate $employeeRate, PayslipItem $payslipItem, $isHourly = false)
     {
+        $startTime = $payslipItem->employeeSchedule->employeeShift->time_start;
+
         if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
+            $hours = round($payslipItem->hours, 2);
+            $salaryRate = $employeeRate->salary_rate;
+
+            if ($payslipItem->start_at > $startTime && !$isHourly) {
+                $scheduleStart = Carbon::parse($payslipItem->employeeSchedule->employeeShift->time_start);
+                $dtrStart = Carbon::parse($payslipItem->start_at);
+                $diff = $scheduleStart->diff($dtrStart)->format('%H:%I');
+
+                $time = explode(":", $diff);
+                $totalLateHours = $time[0] + ($time[1]/60);
+                
+                $perHour = $salaryRate / 8;
+                $salaryRate = $salaryRate - ($perHour * round($totalLateHours, 2));
+            }
+            
             $payslipItem->amount = $isHourly
-                ? $employeeRate->salary_rate * ($payslipItem->hours ?? 8)
-                : $employeeRate->salary_rate;
+                ? $salaryRate * ($hours ?? 8)
+                : $salaryRate;
         } elseif ($payslipItem->dtr_state == PayslipItemDtrState::HALF_DAY) {
-            $payslipItem->amount =  $isHourly
-                ? ($employeeRate->salary_rate / 2) * $payslipItem->hours
-                : $employeeRate->salary_rate / 2;
+            $payslipItem->amount =  $employeeRate->salary_rate / 2;
         } else {
             $payslipItem->amount = 0;
         }
@@ -192,5 +224,37 @@ trait PayslipItemTrait
 
         $payslipItem->amount = $amount;
         $payslipItem->save();
+    }
+
+    /**
+     * Attach Holiday to Payslip Item.
+     *
+     * @param Payroll $payroll
+     * @param PayrollHoliday $payrollHoliday
+     * @param boolean $isDetach
+     * @return void
+     */
+    public function attachHolidayToPayslipItem(Payroll $payroll, PayrollHoliday $payrollHoliday, $isDetach = false)
+    {
+        if ($payroll->payslips->isNotEmpty()) {
+            foreach ($payroll->payslips as $payslip) {
+                $employee = $payslip->employee;
+
+                if ($employee->dateTimeRecords->contains('date_at', $payrollHoliday->date)) {
+                    $payslipItem = $payslip->payslipItems()->where('date_at', $payrollHoliday->date)->first();
+    
+                    $payslipItem->employee_shift_holiday_id = null;
+
+                    if (!$isDetach) {
+                        $payslipItem->employee_shift_holiday_id = $payrollHoliday->employeeShiftHoliday->id;
+                    }
+
+                    $payslipItem->is_approved = false;
+                    $payslipItem->save();
+    
+                    $this->generatePayslipItemAmount($payslipItem);
+                }
+            }
+        }
     }
 }

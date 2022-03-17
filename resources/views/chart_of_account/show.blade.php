@@ -12,10 +12,6 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <a href="{{ route('chartOfAccounts.edit', $chartOfAccount->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                <i class="icon-xl la la-pencil" text-success mr-5></i> 
-            </a> 
-
             <form class="d-inline" action="{{ route('chartOfAccounts.destroy', $chartOfAccount->id)}}" method="post">
                 @csrf
                 @method('DELETE')
@@ -254,7 +250,4 @@
         </div>
     </div>
 </div>
-
-
 @endsection
-

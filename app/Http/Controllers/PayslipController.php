@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\PayslipRequest;
 use App\Http\Resources\PayslipItemHolidayResource;
-use App\Models\Employee;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
@@ -17,44 +15,6 @@ use App\Traits\PayslipItemTrait;
 class PayslipController extends Controller
 {
     use AttachTrait, PayslipItemTrait, PayslipDeductionTrait;
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Payroll $payroll)
-    {
-        $employees = Employee::all('id', 'first_name', 'last_name');
-
-        return view('payslip.create', compact('payroll','employees'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(PayslipRequest $request, Payroll $payroll)
-    {
-        $payslip = new Payslip($request->validated());
-        $payslip->save();
-
-        $this->generatePayslipItems($payslip);
-        $this->generatePayslipDeductions($payslip);
-
-        return redirect()->route('payslips.show', [$payroll->id, $payslip->id])->withStatus('Payslip was added!');
-    }
 
     /**
      * Display the specified resource.
@@ -69,34 +29,6 @@ class PayslipController extends Controller
         $employeeBenefits = $payslip->employeeBenefits()->paginate(15, ['*'], 'employee_benefits_page');
 
         return view('payslip.show', compact('payslip', 'payroll', 'employeeBenefitOptions', 'employeeBenefits'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Payslip  $payslip
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Payroll $payroll, Payslip $payslip)
-    {
-        $employees = Employee::all('id', 'first_name', 'last_name');
-
-        return view('payslip.edit', compact('payslip','payroll', 'employees'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Payslip  $payslip
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Payroll $payroll, PayslipRequest $request, Payslip $payslip, Employee $employee)
-    {
-        $payslip->fill($request->validated());
-        $payslip->save();
-
-        return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was updated.');
     }
 
     /**

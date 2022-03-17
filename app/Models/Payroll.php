@@ -30,4 +30,9 @@ class Payroll extends Model
     {
         return $this->hasMany(Payslip::class);
     }
+
+    public function payrollHolidays()
+    {
+        return $this->hasMany(PayrollHoliday::class);
+    }
 }

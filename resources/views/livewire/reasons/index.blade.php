@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+    <div class="alert alert-success alert-styled-left alert-dismissible">
+      <div>
+        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        <span class="text-md">{{ session('message') }}</span>
+      </div>
+    </div>
+    @endif
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -8,9 +16,19 @@
             </div>
 
             <div class="card-toolbar">
-                <a href="{{ route('reasons.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Reason
-                </a>
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Reason
+                </x-jet-button>
+        
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                    {{ $reasonId ? 'Edit' : 'Create' }} Reason
+                    </x-slot>
+        
+                    <x-slot name="content">
+                    @include('livewire.reasons.form')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
 
@@ -66,23 +84,19 @@
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                         <ul class="navi navi-hover">
                                                             <li class="navi-item">
-                                                                <a href="{{ route('reasons.edit', $reason->id) }}" class="navi-link">
-                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <a wire:click="openEditModal({{ $reason->id }})"
+                                                                    class="navi-link cursor-pointer" title="Edit reason">
+                                                                    <span class="navi-icon mr-1"><i class="la la-pencil"></i></span>
                                                                     <span class="navi-text">Edit</span>
                                                                 </a>
                                                             </li>
-
+    
                                                             <li class="navi-item">
-                                                                <form class="navi-link" action="{{ route('reasons.destroy', $reason->id) }}"
-                                                                    method="post">
-                                                                    @csrf
-                                                                    @method('DELETE')
-
-                                                                    <button class="btn-delete-reason">
-                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete</span>
-                                                                    </button>
-                                                                </form>
+                                                                <a wire:click="confirm({{ $reason->id }})" title="Delete reason" 
+                                                                    class="navi-link cursor-pointer">
+                                                                    <span class="navi-icon mr-1"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
                                                             </li>
                                                         </ul>
                                                     </div>
@@ -105,25 +119,21 @@
 </div>
   
 @push('scripts')
-    <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-reason').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Reason.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
-            });
+<script>
+    window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, delete reason!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDelete(event.detail.reasonId);
+            }
         });
-    </script>
+    });
+</script>
 @endpush

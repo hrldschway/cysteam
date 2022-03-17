@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TypeOfExpense;
 use App\Http\Requests\ExpenseRequest;
+use App\Models\AccountTitle;
 use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\Expense;
@@ -173,5 +174,43 @@ class ExpenseController extends Controller
         $expense->save();
         
         return redirect()->route('expenses.show', $expense->id)->withStatus('Marked as paid!');
+    }
+
+    public function suppliers(Request $request)
+    {
+        $suppliers = Supplier::query();
+
+        $suppliers->select('id')
+            ->selectRaw('name as text');
+
+        if ($request->search) {
+            $suppliers->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $suppliers = $suppliers->paginate(5);
+
+        return response()->json([
+            'results' => $suppliers->items(),
+            'hasMorePages' => $suppliers->hasMorePages()
+        ]);
+    }
+
+    public function accountTitles(Request $request)
+    {
+        $accountTitles = AccountTitle::query();
+
+        $accountTitles->select('id')
+            ->selectRaw('name as text');
+
+        if ($request->search) {
+            $accountTitles->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $accountTitles = $accountTitles->paginate(5);
+
+        return response()->json([
+            'results' => $accountTitles->items(),
+            'hasMorePages' => $accountTitles->hasMorePages()
+        ]);
     }
 }

@@ -23,31 +23,6 @@ class TeamController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('team.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(TeamRequest $request)
-    {
-        $teams = new Team($request->validated());
-
-        $teams->save();
-
-        return redirect()->route('teams.index')->withStatus('Team was added!');
-    }
-
-    /**
      * Display the specified resource.
      *
      * @param  \App\Models\Team  $team
@@ -56,33 +31,6 @@ class TeamController extends Controller
     public function show(Team $team)
     {
         return view('team.show', compact('team'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Team  $team
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Team $team)
-    {
-        return view('team.edit', compact('team'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Team  $team
-     * @return \Illuminate\Http\Response
-     */
-    public function update(TeamRequest $request, Team $team)
-    {
-        $team->fill($request->validated());
-        
-        $team->save();
-
-        return redirect()->route('teams.index')->withStatus('Team was updated!');
     }
 
     /**

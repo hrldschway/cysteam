@@ -26,4 +26,9 @@ class EmployeeShiftHoliday extends Model
     {
         return $this->hasMany(PayslipItem::class);
     }
+
+    public function payrollHolidays()
+    {
+        return $this->hasMany(PayrollHoliday::class);
+    }
 }

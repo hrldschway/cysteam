@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+    <div class="alert alert-success alert-styled-left alert-dismissible">
+      <div>
+        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        <span class="text-md">{{ session('message') }}</span>
+      </div>
+    </div>
+    @endif
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,11 +15,19 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('truckings.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Trucking
-                </a>
-                <!--end::Button-->
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Trucking
+                </x-jet-button>
+        
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                    {{ $truckingId ? 'Edit' : 'Create' }} Trucking
+                    </x-slot>
+        
+                    <x-slot name="content">
+                    @include('livewire.trucking.create')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
@@ -102,21 +118,38 @@
                                         </div>
                                     </td>
                                     <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <a href="{{ route('truckings.show', $trucking->id) }}"
-                                                class="btn btn-sm btn-clean btn-icon">
-                                                <i class="la la-eye"></i>
+                                        <div class="dropdown dropdown-inline">
+                                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                <i class="ki ki-bold-more-ver"></i>
                                             </a>
-                                            @if ($trucking->is_closed == 0)
-                                                <a href="{{ route('truckings.edit', $trucking->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" title="Edit details">
-                                                    <i class="la la-edit"></i>
-                                                </a>
-        
-                                                <button wire:click="confirm({{ $trucking->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            @endif
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 20px">
+                                                <ul class="navi navi-hover">
+                                                    <li class="navi-item">
+                                                        <a href="{{ route('truckings.show', $trucking->id) }}"
+                                                            class="navi-link">
+                                                            <span class="navi-icon mr-1"><i class="la la-eye"></i></span>
+                                                            <span class="navi-text">View</span>
+                                                        </a>
+                                                    </li>
+                                                    @if ($trucking->is_closed == 0)
+                                                        <li class="navi-item">
+                                                            <a wire:click="openEditModal({{ $trucking->id }})"
+                                                                class="navi-link cursor-pointer" title="Edit details">
+                                                                <span class="navi-icon mr-1"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit</span>
+                                                            </a>
+                                                        </li>
+
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirm({{ $trucking->id }})" title="Delete trucking" 
+                                                                class="navi-link cursor-pointer">
+                                                                <span class="navi-icon mr-1"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
+                                                </ul>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
@@ -126,6 +159,8 @@
                         <div class="d-flex justify-content-center">
                             {{ $truckings->links() }}
                         </div>
+                        @else
+                            @include('livewire.trucking.empty')
                         @endif
                     </div>
                 </div>
@@ -144,7 +179,7 @@
         window.addEventListener('swal:confirm', event => {
             Swal.fire({
                 title: "Are you sure?",
-                text: "Please be sure that there are no trucking item/s remaining!",
+                text: "You won't be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonText: "Yes, delete trucking!",

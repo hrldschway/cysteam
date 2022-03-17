@@ -1,4 +1,12 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,9 +15,21 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('deductions.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i> Add Deduction
-                </a>
+                <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Deductions
+                    </x-jet-button>
+    
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $deductionId ? 'Edit' : 'Create' }} Deductions
+                        </x-slot>
+    
+                        <x-slot name="content">
+                            @include('livewire.deduction.create')
+                        </x-slot>
+                    </x-jet-dialog-modal>
+                </div>
             </div>
         </div>
     

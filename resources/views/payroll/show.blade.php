@@ -23,12 +23,9 @@
                     </h3>
                 </div>
                 
-                @if ($payroll->payslips->isEmpty())
+                
                     <div class="card-toolbar">
-                        <a href="{{ route('payrolls.edit', $payroll->id) }}" class="btn btn-primary font-weight-bolder btn-sm">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i>
-                        </a>
-
+                        @if ($payroll->payslips->isEmpty())
                         <form class="d-inline" action="{{ route('payrolls.destroy', $payroll->id)}}" method="post">
                             @csrf
                             @method('DELETE')
@@ -37,22 +34,22 @@
                                 <i class="icon-xl la la-trash"></i>
                             </button>
                         </form>
-                    </div>
-                @else
-                    @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
+                        @endif
+
+                        @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
                         <div class="card-toolbar">
-                            <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary btn-submit-payroll">
+                            <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary">
                                 <i class="icon-xl la la-send" text-success mr-5></i> Submit
                             </a>
                         </div>
-                    @elseif ($payroll->is_submitted)
-                        <div class="card-toolbar">
-                            <button class="btn btn-secondary" disabled style="cursor: not-allowed">
-                            <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
-                            </button>
-                        </div>
-                    @endif
-                @endif
+                        @elseif ($payroll->is_submitted)
+                            <div class="card-toolbar">
+                                <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                                <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                                </button>
+                            </div>
+                        @endif
+                    </div>
             </div>
 
             <div class="card-body">
@@ -119,7 +116,8 @@
     </div>
 </div>
 <!--end::Card-->
-@livewire('payroll.payslips', ['payrollId' => $payroll->id])
+    @livewire('payroll.holidays', ['payrollId' => $payroll->id], key('holidays-{{ $payroll->id }}'))
+    @livewire('payroll.payslips', ['payrollId' => $payroll->id], key('payslips-{{ $payroll->id }}'))
 @endsection
 
 @push('scripts')
@@ -145,24 +143,24 @@
         });
     </script>
 
-<script>
-    $(document).ready(function(e) {
-        $('.btn-submit-payroll').on('click', function(e) {
-            e.preventDefault();
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to edit and delete this after it's submitted.",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes",
-                cancelButtonText: "Cancel",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    location.href = $('.btn-submit-payroll').attr('href');
-                }
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-submit-payroll').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to edit and delete this after it's submitted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-submit-payroll').attr('href');
+                    }
+                });
             });
         });
-    });
-</script>
+    </script>
 @endpush

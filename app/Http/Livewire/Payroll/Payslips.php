@@ -2,14 +2,17 @@
 
 namespace App\Http\Livewire\Payroll;
 
+use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\Payslip;
+use App\Traits\PayslipDeductionTrait;
+use App\Traits\PayslipItemTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Payslips extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait, PayslipDeductionTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -21,6 +24,107 @@ class Payslips extends Component
     public $payrollId;
 
     public $search;
+
+    public $isModal = false;
+
+    public $payslipId;
+
+    public $selectedEmployee;
+
+    public $employees;
+
+    public $remarks, $employee_id, $payroll_id;
+
+    protected function rules()
+    {
+        return [
+            'employee_id' => ['required'],
+            'remarks' => ['nullable']
+        ];
+    }
+
+    protected $validationAttributes = [
+        'employee_id' => 'employee',
+    ];
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'employee_id',
+            'remarks',
+            'payslipId',
+            'selectedEmployee',
+            'employees'
+        ]);
+    }
+
+    public function getEmployees()
+    {
+        $this->dispatchBrowserEvent('load-employees');
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->getEmployees();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;
+        $this->resetForm();
+    }
+
+    public function openEditModal($payslipId)
+    {
+        $payslip = Payslip::find($payslipId);
+        $this->payslipId = $payslipId;
+
+        $this->employee_id = $payslip->employee_id;
+        $this->payroll_id = $payslip->payroll_id;
+        $this->remarks = $payslip->remarks;
+
+        $employee = Employee::find($payslip->employee->id);
+        $this->selectedEmployee = $employee->full_name;
+
+        $this->isModal = true;
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        $payslip = Payslip::updateOrCreate(['id' => $this->payslipId], [
+            'payroll_id' => $this->payrollId,
+            'employee_id' => $validated['employee_id'],
+            'remarks' => $validated['remarks'],
+        ]);
+
+        $this->generatePayslipItems($payslip);
+        $this->generatePayslipDeductions($payslip);
+
+        session()->flash('message', $this->payslipId ? 'Payslip was updated.' : 'Payslip was created.');
+
+        $this->closeCreateModal();
+    }
+
+    public function confirmDeletePayslip($payslipId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeletePayslip', ['payslipId' => $payslipId]);
+    }
+
+    public function confirmDelete($payslipId)
+    {
+        session()->flash('message', 'Payslip was deleted!');
+
+        Payslip::find($payslipId)->delete();
+    }
 
     public function updatingSearch()
     {

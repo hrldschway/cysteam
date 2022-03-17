@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Create Shelve')
+@section('title', 'Shelve')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
@@ -9,9 +9,7 @@
 @endsection
 
 @section('content')
-{{-- Items Table --}}
-<x-items-table :items="$shelves" :modelName="'Shelve'" :columns="['name']" :header="['routeText' => 'Create Shelve']"/>
-{{-- Items Table --}}
+
+@livewire('shelves.index')
+
 @endsection
-
-

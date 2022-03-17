@@ -1,4 +1,13 @@
 <div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif 
+
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -7,11 +16,20 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('inventoryWithdrawals.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Inventory Withdrawal
-                </a>
-                <!--end::Button-->
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Inventory Withdrawal
+                </x-jet-button>
+
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                        {{ $inventoryWithdrawalId ? 'Edit' : 'Create' }} Inventory Withdrawal
+                    </x-slot>
+
+                    <x-slot name="content">
+                        @include('livewire.inventory-withdrawals.create')
+                    </x-slot>
+
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
@@ -73,29 +91,40 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <div class="d-inline-flex">
-                                                <a href="{{ route('inventoryWithdrawals.show', $inventoryWithdrawal->id) }}"
-                                                    class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Inventory Withdrawal Details'>
-                                                    <i class="la la-eye"></i>
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
                                                 </a>
-
-                                                @if (!$inventoryWithdrawal->is_submitted)
-                                                    <a href="{{ route('inventoryWithdrawals.edit', $inventoryWithdrawal->id) }}"
-                                                        class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="Edit Inventory Withdrawal">
-                                                        <i class="la la-edit"></i>
-                                                    </a>
-                                                @endif
     
-                                                @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
-                                                    <form class="d-inline" action="{{ route('inventoryWithdrawals.destroy', $inventoryWithdrawal->id)}}"
-                                                        method="post">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit" data-toggle="tooltip" title='Delete Inventory Withdrawal'>
-                                                            <i class="la la-trash"></i>
-                                                        </button>
-                                                    </form>
-                                                @endif
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('inventoryWithdrawals.show', $inventoryWithdrawal->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                <span class="navi-text">View</span>
+                                                            </a>
+                                                        </li>
+    
+                                                        @if (!$inventoryWithdrawal->is_submitted)
+                                                            <li class="navi-item">
+                                                                <a wire:click="openEditModal({{ $inventoryWithdrawal->id }})" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                    <span class="navi-text">Edit </span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
+
+                                                        @if (!$inventoryWithdrawal->inventoryWithdrawalItems->count())
+                                                            <li class="navi-item">
+                                                                <a wire:click="confirmDeleteInventoryWithdrawal({{ $inventoryWithdrawal->id }})"
+                                                                    class="navi-link" style="cursor: pointer">
+                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </li>
+                                                        @endif
+                                                    </ul>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>
@@ -112,3 +141,24 @@
         </div>
     </div>
 </div>
+
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirmDeleteInventoryWithdrawal', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete inventory withdrawals",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.inventoryWithdrawalId);
+                }
+            });
+        });
+    </script>
+@endpush

@@ -13,29 +13,40 @@ class CustomerReport extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-
-    public $selectedSupplier = 'All';
-
-    public $selectedSalesperson = 'All';
-    
-    public $filter;
-
-    public $startDate;
-
-    public $endDate;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'page' => ['except' => 1],
+        'selectedSupplier' => ['except' => 'All'],
+        'selectedSalesperson' => ['except' => 'All'],
+    ];
 
     public $search;
+    public $selectedSupplier = 'All';
+    public $selectedSalesperson = 'All';
+    public $startDate, $endDate;
+
 
     public function updatingSearch()
     {
         $this->resetPage();
     }
 
+    public function updatedSelectedSupplier()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSelectedSalesperson()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
-        $this->filter = request()->filter;
         $this->startDate = request()->start ? request()->start : date('Y-m-d');
         $this->endDate = request()->end ? request()->end : date('Y-m-d');
+        $this->selectedSupplier = request()->supplierId ? request()->supplierId : 'All';
+        $this->selectedSalesperson = request()->salesPersonId ? request()->salesPersonId : 'All';
     }
 
     public function render()
@@ -66,12 +77,12 @@ class CustomerReport extends Component
                     })->when($this->selectedSalesperson != 'All', function ($query) {
                             $query->join('users', 'users.id', '=', 'carts.salesman_id')
                                 ->where('users.id', $this->selectedSalesperson);
-                    })->groupBy('cart_items.cart_id',
+                    })->groupBy(
                         'customers.id',
                         'customers.company',
                         'customers.personnel_name',
-                        'customers.extension_name')
-                    ->orderBy('customers.company')
+                        'customers.extension_name'
+                    )->orderBy('customers.company')
                     ->paginate();
 
         return view('livewire.reports.customer-report', compact('suppliers', 'customers', 'salespersons'));

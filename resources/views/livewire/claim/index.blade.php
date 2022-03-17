@@ -1,4 +1,12 @@
-<div>
+<div>    
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -8,9 +16,19 @@
             </div>
 
             <div class="card-toolbar">
-                <a href="{{ route('claims.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Create Claim
-                </a>
+                <x-jet-button wire:click="openCreateModal">
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Claim
+                </x-jet-button>
+        
+                <x-jet-dialog-modal wire:model="isModal">
+                    <x-slot name="title">
+                    {{ $claimId ? 'Edit' : 'Create' }} Claim
+                    </x-slot>
+        
+                    <x-slot name="content">
+                    @include('livewire.claim.form')
+                    </x-slot>
+                </x-jet-dialog-modal>
             </div>
         </div>
         <div class="card-body">
@@ -122,22 +140,19 @@
 
                                                       @if (!$claim->is_submitted)
                                                         <li class="navi-item">
-                                                            <a href="{{ route('claims.edit', $claim->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit Claim</span>
+                                                            <a href="{{ route('claims.edit', $claim->id) }}"
+                                                                class="navi-link cursor-pointer" title="Edit claim">
+                                                                <span class="navi-icon mr-1"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit</span>
                                                             </a>
                                                         </li>
 
                                                         <li class="navi-item">
-                                                            <form class="navi-link" action="{{ route('claims.destroy', $claim->id) }}"
-                                                              method="post">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button class="btn-delete-claim">
-                                                                  <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                  <span class="navi-text">Delete Claim</span>
-                                                                </button>
-                                                            </form>
+                                                            <a wire:click="confirm({{ $claim->id }})" title="Delete claim" 
+                                                                class="navi-link cursor-pointer">
+                                                                <span class="navi-icon mr-1"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
                                                         </li>
                                                       @endif
                                                   </ul>
@@ -162,24 +177,20 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-claim').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Claim!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
-            });
+        window.addEventListener('swal:confirm', event => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, delete claim!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDelete(event.detail.claimId);
+            }
         });
+    });
     </script>
 @endpush
