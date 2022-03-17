@@ -1270,14 +1270,9 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('pettyCashes.')->group(function () {
         Route::get('petty-cashes', [PettyCashController::class, 'index'])->middleware('can:viewAny,' . PettyCash::class)->name('index');
-        Route::get('petty-cashes/create', [PettyCashController::class, 'create'])->middleware('can:create,' . PettyCash::class)->name('create');
-        Route::get('petty-cashes/edit/{pettyCash}', [PettyCashController::class, 'edit'])->middleware('can:update,pettyCash')->name('edit');
         Route::get('petty-cashes/{pettyCash}', [PettyCashController::class, 'show'])->middleware('can:view,pettyCash')->name('show');
 
-        Route::post('petty-cashes', [PettyCashController::class, 'store'])->middleware('can:create,' . PettyCash::class)->name('store');
         Route::get('petty-cashes/{pettyCash}/submit', [PettyCashController::class, 'submit'])->middleware('can:update,pettyCash')->name('submit');
-
-        Route::put('petty-cashes/{pettyCash}', [PettyCashController::class, 'update'])->middleware('can:update,pettyCash')->name('update');
 
         Route::delete('petty-cashes/{pettyCash}', [PettyCashController::class, 'destroy'])->middleware('can:delete,pettyCash')->name('destroy');
     });
