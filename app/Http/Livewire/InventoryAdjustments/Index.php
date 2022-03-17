@@ -3,9 +3,12 @@
 namespace App\Http\Livewire\InventoryAdjustments;
 
 use App\Enums\AdjustmentType;
+use App\Enums\TransactionType;
 use App\Models\InventoryAdjustment;
+use BenSampo\Enum\Rules\EnumValue;
 use Livewire\Component;
 use Livewire\WithPagination;
+use phpDocumentor\Reflection\PseudoTypes\True_;
 
 class Index extends Component
 {
@@ -27,6 +30,93 @@ class Index extends Component
 
     public $endDate;
 
+    public $isModal = false;
+
+    public $inventoryAdjustmentId;
+
+    public $user_id, $item_id, $date, $adjustment_type, $transaction_type, $quantity, $reason;
+
+    public $is_subtracted = true;
+
+    public $adjustmentTypes, $transactionTypes;
+
+    public $items;
+
+    protected function rules()
+    {
+        return [
+            'item_id' => ['required'],
+            'date' => ['date'],
+            'adjustment_type' => ['bail', 'required', new EnumValue(AdjustmentType::class)],
+            'quantity' => ['numeric', 'required', 'gt:0'],
+            'transaction_type' => ['bail', 'required', new EnumValue(TransactionType::class)],
+            'reason' => ['bail', 'required'],
+            'is_subtracted' => ['bail', 'boolean', 'required'],
+        ];
+    }
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'item_id',
+            'date',
+            'adjustment_type',
+            'transaction_type',
+            'quantity',
+            'reason',
+            'items',
+            'inventoryAdjustmentId'
+        ]);
+    }
+
+    public function getItems()
+    {
+        $this->dispatchBrowserEvent('load-items');
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->getItems();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        if ($this->item_id) {
+            $this->dispatchBrowserEvent('reset-selected-item');
+        }
+
+        $this->isModal = false;
+        $this->resetForm();
+    }
+
+    public function store()
+    {
+        $this->validate();
+
+        InventoryAdjustment::updateOrCreate(['id' => $this->inventoryAdjustmentId], [
+            'item_id' => $this->item_id,
+            'adjustment_type' => $this->adjustment_type,
+            'transaction_type'   => $this->transaction_type,
+            'quantity' => $this->quantity,
+            'reason'  => $this->reason,
+            'is_subtracted'     => $this->is_subtracted,
+            'user_id'     => auth()->user()->id
+        ]);
+
+        session()->flash('message', $this->inventoryAdjustmentId ? 'Expense was updated.' : 'Expense was created.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
+
+    }
 
     public function updateSearch()
     {
