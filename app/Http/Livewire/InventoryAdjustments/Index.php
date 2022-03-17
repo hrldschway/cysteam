@@ -3,8 +3,10 @@
 namespace App\Http\Livewire\InventoryAdjustments;
 
 use App\Enums\AdjustmentType;
+use App\Enums\GeneralInventoryType;
 use App\Enums\TransactionType;
 use App\Models\InventoryAdjustment;
+use App\Traits\GeneralInventorable;
 use BenSampo\Enum\Rules\EnumValue;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -12,6 +14,8 @@ use phpDocumentor\Reflection\PseudoTypes\True_;
 
 class Index extends Component
 {
+    use GeneralInventorable;
+
     use WithPagination;
 
     protected $paginationTheme  = 'bootstrap';
@@ -38,7 +42,7 @@ class Index extends Component
 
     public $is_subtracted = true;
 
-    public $adjustmentTypes, $transactionTypes;
+    public $adjustmentTypes1, $transactionTypes;
 
     public $items;
 
@@ -46,7 +50,7 @@ class Index extends Component
     {
         return [
             'item_id' => ['required'],
-            'date' => ['date'],
+            'date' => ['date', 'required'],
             'adjustment_type' => ['bail', 'required', new EnumValue(AdjustmentType::class)],
             'quantity' => ['numeric', 'required', 'gt:0'],
             'transaction_type' => ['bail', 'required', new EnumValue(TransactionType::class)],
@@ -69,8 +73,11 @@ class Index extends Component
             'transaction_type',
             'quantity',
             'reason',
+            'is_subtracted',
             'items',
-            'inventoryAdjustmentId'
+            'inventoryAdjustmentId',
+            'adjustmentTypes1',
+            'transactionTypes'
         ]);
     }
 
@@ -100,8 +107,9 @@ class Index extends Component
     {
         $this->validate();
 
-        InventoryAdjustment::updateOrCreate(['id' => $this->inventoryAdjustmentId], [
+        $inventoryAdjustment = InventoryAdjustment::updateOrCreate(['id' => $this->inventoryAdjustmentId], [
             'item_id' => $this->item_id,
+            'date' => $this->date,
             'adjustment_type' => $this->adjustment_type,
             'transaction_type'   => $this->transaction_type,
             'quantity' => $this->quantity,
@@ -110,12 +118,35 @@ class Index extends Component
             'user_id'     => auth()->user()->id
         ]);
 
-        session()->flash('message', $this->inventoryAdjustmentId ? 'Expense was updated.' : 'Expense was created.');
+        if ($inventoryAdjustment->is_subtracted == true) {
+            $inventories = $inventoryAdjustment->item->inventories()->oldest()->get();
+
+            $quantity = $inventoryAdjustment->quantity;
+
+            foreach ($inventories as $inventory) {
+                if($quantity > $inventory->quantity) {
+                    $quantity -= $inventory->quantity;
+                    $inventory->quantity = 0;
+                } else {
+                    $inventory->quantity -= $quantity;
+                    $quantity = 0;
+                }
+
+                $inventory->save();
+
+                if($quantity === 0) {
+                    continue;
+                }
+            }
+
+            $this->generateGeneralInventory($inventoryAdjustment, GeneralInventoryType::CREDIT());
+        }
+
+        session()->flash('message', $this->inventoryAdjustmentId ? 'Inventory Adjustment was updated.' : 'Inventory Adjustment was created.');
 
         $this->resetForm();
         
         $this->closeCreateModal();
-
     }
 
     public function updateSearch()
@@ -126,6 +157,12 @@ class Index extends Component
     public function updatedAdjustmentType()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function mount($startDate = null, $endDate = null)
@@ -169,6 +206,10 @@ class Index extends Component
                 })->when($this->adjustmentType != 'All', function($query) {
                     $query->where('adjustment_type', $this->adjustmentType);
                 })->orderByDesc('created_at')->orderBy('adjustment_type')->paginate(15);
+
+        $this->adjustmentTypes1 = AdjustmentType::getValues();
+
+        $this->transactionTypes = TransactionType::getValues();
 
         return view('livewire.inventory-adjustments.index', compact('inventoryAdjustments', 'adjustmentTypes', 'totalBadStock', 'totalLosses', 'totalObsolete', 'totalBreakages'));
     }
