@@ -7,6 +7,7 @@ use App\Enums\CartPaymentType;
 use App\Enums\CompanyDetailType;
 use App\Enums\ReceiptDetailType;
 use App\Exports\BadOrderItemsExport;
+use App\Exports\CustomerReportDetailsExport;
 use App\Exports\CustomersReportExport;
 use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
@@ -743,5 +744,10 @@ class ReportController extends Controller
     public function exportBadOrderItems(Request $request)
     {
         return new BadOrderItemsExport($request);
+    }
+
+    public function exportCustomersReportDetails(Request $request, Customer $customer)
+    {
+        return new CustomerReportDetailsExport($request, $customer);
     }
 }
