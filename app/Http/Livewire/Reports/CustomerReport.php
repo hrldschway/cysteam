@@ -66,12 +66,12 @@ class CustomerReport extends Component
                     })->when($this->selectedSalesperson != 'All', function ($query) {
                             $query->join('users', 'users.id', '=', 'carts.salesman_id')
                                 ->where('users.id', $this->selectedSalesperson);
-                    })->groupBy('cart_items.cart_id',
+                    })->groupBy(
                         'customers.id',
                         'customers.company',
                         'customers.personnel_name',
-                        'customers.extension_name')
-                    ->orderBy('customers.company')
+                        'customers.extension_name'
+                    )->orderBy('customers.company')
                     ->paginate();
 
         return view('livewire.reports.customer-report', compact('suppliers', 'customers', 'salespersons'));
