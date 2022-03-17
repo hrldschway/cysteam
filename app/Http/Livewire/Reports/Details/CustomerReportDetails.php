@@ -11,8 +11,18 @@ class CustomerReportDetails extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'page' => ['except' => 1]
+    ];
 
+    public $search;
     public $customerId, $start, $end, $supplierId, $salesPersonId;
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     public function mount($customerId, $start, $end, $supplierId, $salesPersonId)
     {
@@ -38,7 +48,9 @@ class CustomerReportDetails extends Component
             ->where('customers.id', $this->customerId)
             ->whereDate('carts.receipt_date', '>=', $this->start)
             ->whereDate('carts.receipt_date', '<=', $this->end)
-            ->when($this->supplierId != 'All', function ($query) {
+            ->when($this->search, function ($query) {
+                $query->where('items.name', 'LIKE', '%' . $this->search . '%');
+            })->when($this->supplierId != 'All', function ($query) {
                 $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
                     ->where('supplier_items.supplier_id', $this->supplierId);
             })->when($this->salesPersonId != 'All', function ($query) {
