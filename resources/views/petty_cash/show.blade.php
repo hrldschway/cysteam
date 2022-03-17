@@ -22,10 +22,6 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        <a href="{{ route('pettyCashes.edit', $pettyCash->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i>
-                        </a>
-
                         @if (!$pettyCash->is_submitted && $pettyCash->pettyCashDisbursements->isEmpty())
                             <form class="d-inline" action="{{ route('pettyCashes.destroy', $pettyCash->id) }}" method="post">
                                 @csrf
