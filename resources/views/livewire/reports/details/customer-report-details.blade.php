@@ -16,10 +16,10 @@
                             <thead>
                                 <tr>
                                     <th>Items</th>
-                                    <th class="text-right">Total Quantity</th>
-                                    <th class="text-right">Price</th>
-                                    <th class="text-right">Total Discount</th>
-                                    <th class="text-right">Total Sales</th>
+                                    <th class="text-center">Total Quantity</th>
+                                    <th class="text-center">Price</th>
+                                    <th class="text-center">Total Discount</th>
+                                    <th class="text-center">Total Sales</th>
                                 </tr>
                             </thead>
     
@@ -44,25 +44,25 @@
                                         </td>
 
                                         <td>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-right">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-center">
                                                 {{ round($item->total_quantity, 2) }}
                                             </span>
                                         </td>
                                         
                                         <td>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-right">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-center">
                                                 @money(round(applyTax($item->price), 2) ?? 0, 'PHP')
                                             </span>
                                         </td>
 
                                         <td>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-right">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-center">
                                                 @money($item->total_discount ?? 0, 'PHP')
                                             </span>
                                         </td>
                                         
                                         <td>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-right">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2 text-center">
                                                 @money($item->total_gross_sales ?? 0, 'PHP')
                                             </span>
                                         </td>
