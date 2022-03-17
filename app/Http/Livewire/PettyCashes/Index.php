@@ -85,11 +85,11 @@ class Index extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-        $this->resetForm();
     }
 
     public function openEditModal($pettyCashId)
     {
+        $this->resetForm();
         $pettyCash = PettyCash::find($pettyCashId);
         $this->pettyCashId = $pettyCashId;
 
