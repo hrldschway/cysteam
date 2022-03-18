@@ -10,7 +10,6 @@ use App\Models\Payroll;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class PayrollController extends Controller
 {
@@ -61,14 +60,40 @@ class PayrollController extends Controller
         foreach ($payroll->payslips as $payslip) {
             $employee = $payslip->employee;
             $this->generatePayable($employee, $payslip);
+        }
 
-            $payslipDeductions = $payslip->payslipDeductions()
-                ->where('source_type', EmployeeBenefit::class)->get();
+        $employeeBenefitTypes = EmployeeBenefitType::selectRaw('
+                employee_benefit_types.id,
+                employee_benefit_types.name,
+                SUM(employee_benefits.employee_share_amount) as total_employee_share_amount,
+                SUM(employee_benefits.employer_share_amount) as total_employer_share_amount
+            ')->join('employee_benefits', 'employee_benefits.employee_benefit_type_id', '=' ,'employee_benefit_types.id')
+            ->join('payslip_deductions', function ($query) {
+                $query->on('payslip_deductions.source_id', '=', 'employee_benefits.id')
+                    ->where('source_type', EmployeeBenefit::class);
+            })->join('payslips', 'payslips.id', '=' ,'payslip_deductions.payslip_id')
+            ->join('payrolls', function ($query) use ($payroll) {
+                $query->on('payrolls.id', '=', 'payslips.payroll_id')
+                    ->where('payrolls.id', $payroll->id);
+            })->groupBy(
+                'employee_benefit_types.id',
+                'employee_benefit_types.name',
+            )->get();
 
-            foreach ($payslipDeductions as $payslipDeduction) {
-                $employeeBenefit = EmployeeBenefit::find($payslipDeduction->source_id);
-                $this->generatePayable($employeeBenefit->employeeBenefitType, $payslipDeduction);
-            }
+        foreach ($employeeBenefitTypes as $employeeBenefitType) {
+            $payable = Payable::firstOrNew([
+                'partner_type' => get_class($employeeBenefitType),
+                'partner_id' => $employeeBenefitType->id,
+            ]);
+
+            $payable->balance = $payable->balance ?? 0;
+            $payable->last_payment = $payable->last_payment ?? 0;
+            $payable->last_payment_at = $payable->last_payment_at ?? null;
+            $payable->save();
+
+            $amount = $employeeBenefitType->total_employee_share_amount + $employeeBenefitType->total_employer_share_amount;
+
+            $this->createPayableTransaction($payroll, $payable->id, $amount, 'add', null, null, null);
         }
 
         $payroll->is_submitted = true;
