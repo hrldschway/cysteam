@@ -1,10 +1,33 @@
 <div class="row">
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
+            </div>
+        </div>
+    @endif
     <div class="col-12">
         @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
             <div class="text-right">
                 <a class="btn btn-primary" href="{{ route('endingInventories.create') }}">
                     <i class="icon-xl la la-plus"></i> Create Ending Inventory
                 </a>
+                <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Department
+                    </x-jet-button>
+    
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $endingInventoryId ? 'Edit' : 'Create' }} Department
+                        </x-slot>
+    
+                        <x-slot name="content">
+                            @include('livewire.ending-inventories.create')
+                        </x-slot>
+                    </x-jet-dialog-modal>
+                </div>
             </div>
         @endif
         <div class="card card-custom mb-10 mt-5">
