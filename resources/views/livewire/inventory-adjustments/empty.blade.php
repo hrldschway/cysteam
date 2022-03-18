@@ -8,7 +8,9 @@
         <div class="">
             <div class="text-justify">
                 <span class="text-xl">                
-                    Inventory adjustments are increases or decreases made in inventory to account for theft, loss, breakages, and errors in the amount or number of items received.
+                    Inventory adjustments are increases or decreases made in 
+                    inventory to account for theft, loss, breakages, and errors 
+                    in the amount or number of items received.
                 </span>
             </div>
         </div>

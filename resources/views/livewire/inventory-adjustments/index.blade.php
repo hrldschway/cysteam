@@ -129,7 +129,7 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        @if ($inventoryAdjustments->isNotEmpty())
+                        @if($inventoryAdjustments->isNotEmpty())
                         <table
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
@@ -211,11 +211,14 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <div class="d-flex justify-content-center">
-                            {{ $inventoryAdjustments->links() }}
-                        </div>
+
+                        @if(method_exists($inventoryAdjustments, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $inventoryAdjustments->links() }}
+                            </div>
+                        @endif
                         @else
-                            @include('inventory_adjustment.empty')
+                            @include('livewire.inventory-adjustments.empty')
                         @endif
                     </div>
                 </div>
