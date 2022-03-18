@@ -317,11 +317,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('endingInventories.')->group(function () {
         Route::get('ending-inventories', [EndingInventoryController::class, 'index'])->middleware('can:viewAny,' . EndingInventory::class)->name('index');
-        Route::get('ending-inventories/create', [EndingInventoryController::class, 'create'])->middleware('can:create,' . EndingInventory::class)->name('create');
         Route::get('ending-inventories/edit/{endingInventory}', [EndingInventoryController::class, 'edit'])->middleware('can:update,endingInventory')->name('edit');
         Route::get('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'show'])->middleware('can:view,endingInventory')->name('show');
-
-        Route::post('ending-inventories', [EndingInventoryController::class, 'store'])->middleware('can:create,' . EndingInventory::class)->name('store');
 
         Route::post('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'update'])->middleware('can:update,endingInventory')->name('update');
 
