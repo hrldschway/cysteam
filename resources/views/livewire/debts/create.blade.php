@@ -63,8 +63,13 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
+            $('#customer1').on('change', function(e) {
+                @this.set('customer_id', e.target.value);
+            });
+        });
+
+        $(document).ready(function() {
             window.addEventListener('load-customers', event => {
-                console.log('open');
                 renderCustomerSelect();
 
                 function renderCustomerSelect()
@@ -94,16 +99,11 @@
                         },
                     });
                 }
-            })
-            $('#close_modal').click(function () {
-                $('#customer_1').val(null).trigger('change');
-                console.log('close');
             });
+        });
 
-            $('#save_schedule').click(function () {
-                $('#customer_1').val(null).trigger('change');
-                console.log('save');
-            })
+        window.addEventListener('reset-selected-customer', event => {
+            $('#customer1').val(null).trigger('change');
         });
     </script>
 @endpush
