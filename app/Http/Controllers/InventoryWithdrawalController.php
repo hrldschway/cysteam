@@ -11,6 +11,7 @@ use App\Http\Resources\ItemResourceCollection;
 use App\Models\Employee;
 use App\Models\Inventory;
 use App\Models\InventoryWithdrawal;
+use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
 use App\Models\Lot;
 use App\Models\Warehouse;
@@ -119,5 +120,10 @@ class InventoryWithdrawalController extends Controller
             'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
+    }
+
+    public function inventoryWithdrawalPrint(InventoryWithdrawal $inventoryWithdrawal, InventoryWithdrawalItem $inventoryWithdrawalItem)
+    {
+        return view('inventory_withdrawal.print', compact('inventoryWithdrawal', 'inventoryWithdrawalItem'));
     }
 }

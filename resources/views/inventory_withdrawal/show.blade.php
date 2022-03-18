@@ -14,7 +14,15 @@
 @section('content')
     <div class="row">
         <div class="col-12 d-flex flex-row-reverse">
-            
+            <div>
+                <a href="{{ route('inventoryWithdrawals.inventoryWithdrawalPrint', $inventoryWithdrawal->id) }}" class="btn btn-primary  ml-5">
+                    <span class="navi-icon">
+                        <i class="la la-print"></i>
+                    </span>
+                    <span class="navi-text">Print</span>
+                </a>
+            </div>
+
             @if (!$inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
                 <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-primary btn-submit-expense">
                     <i class="icon-xl la la-send" text-success mr-5></i> Submit
