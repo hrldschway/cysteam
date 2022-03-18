@@ -140,6 +140,11 @@
                                             Payslip Deduction
                                         </a>
                                         @break
+                                    @case(App\Models\Payroll::class)
+                                        <a href="{{ route('payrolls.show', $payableTransaction->source->id) }}" target="_blank">
+                                            Payroll
+                                        </a>
+                                        @break
                                 @endswitch
                             </td>
 
@@ -166,6 +171,8 @@
                                     @case(App\Models\PayslipDeduction::class)
                                         {{ $payableTransaction->source->particulars }}
                                         @break
+                                    @default
+                                        {{ $payableTransaction->source->particulars }}
                                 @endswitch
                             </td>
 

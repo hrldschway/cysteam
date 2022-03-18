@@ -6,6 +6,7 @@ use App\Models\Disbursement;
 use App\Models\Expense;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
+use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\PayslipDeduction;
 use App\Models\PurchaseOrder;
@@ -47,6 +48,8 @@ class Transaction extends Component
                 $query->where('source_type', Payslip::class);
             })->when($this->selectedPayableTransaction == 'isPayslipDeduction', function ($query) {
                 $query->where('source_type', PayslipDeduction::class);
+            })->when($this->selectedPayableTransaction == 'isPayroll', function ($query) {
+                $query->where('source_type', Payroll::class);
             });
         }
         
