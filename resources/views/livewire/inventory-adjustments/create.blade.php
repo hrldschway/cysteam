@@ -158,7 +158,6 @@
         
         $(document).ready(function() {
             window.addEventListener('load-items', event => {
-                console.log('open');
                 renderItemSelect();
 
                 function renderItemSelect()
@@ -189,16 +188,18 @@
                     });
                 }
             })
+        });
 
-            $('#close_modal').click(function () {
-                $('#item').val(null).trigger('change');
-                console.log('close');
-            });
+        window.addEventListener('reset-selected-item', event => {
+            $('#item').val(null).trigger('change');
+        });
 
-            $('#save_modifier_item').click(function () {
-                $('#item').val(null).trigger('change');
-                console.log('save');
-            })
+        window.addEventListener('reset-selected-adjustment_type', event => {
+            $('#adjustment_type1').val(null).trigger('change');
+        });
+        
+        window.addEventListener('reset-selected-transaction_type', event => {
+            $('#transaction_type').val(null).trigger('change');
         });
     </script>
 @endpush
