@@ -66,4 +66,24 @@ class DebtController extends Controller
 
         return redirect()->route('collections.transactions', $customer->id)->withStatus("Debt was added!");
     }
+
+    public function customers(Request $request)
+    {
+        $customers = Customer::query();
+
+        $customers->select('id')
+        ->selectRaw("CONCAT(company, ' ', extension_name) as text");
+
+        if ($request->search) {
+            $customers->where('company', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('extension_name', '%' . $request->search . '%');
+        }
+        
+        $customers = $customers->paginate(5);
+
+        return response()->json([
+            'results' => $customers->items(),
+            'hasMorePages' => $customers->hasMorePages()
+        ]);
+    }
 }
