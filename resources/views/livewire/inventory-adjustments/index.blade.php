@@ -214,6 +214,8 @@
                         <div class="d-flex justify-content-center">
                             {{ $inventoryAdjustments->links() }}
                         </div>
+                        @else
+                            @include('inventory_adjustment.empty')
                         @endif
                     </div>
                 </div>
