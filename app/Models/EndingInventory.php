@@ -12,7 +12,8 @@ class EndingInventory extends Model
 
     protected $fillable = [
         'requested_at',
-        'description'
+        'description',
+        'user_id'
     ];
 
     public function user()
