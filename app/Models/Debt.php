@@ -14,7 +14,8 @@ class Debt extends Model
         'customer_id',
         'amount_due',
         'due_date_at',
-        'remarks'
+        'remarks',
+        'user_id'
     ];
 
     public function customer()
