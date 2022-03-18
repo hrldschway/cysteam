@@ -13,4 +13,9 @@ class Overtime extends Model
         'title',
         'rate',
     ];
+
+    public function payslipItems()
+    {
+        return $this->hasMany(PayslipItem::class);
+    }
 }

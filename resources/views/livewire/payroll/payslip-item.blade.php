@@ -38,6 +38,18 @@
 
         <div>
             <div class="card-toolbar">
+                <x-jet-dialog-modal wire:model="isAttachOvertimeModal">
+                    <x-slot name="title">
+                        Attach Overtime
+                    </x-slot>
+
+                    <x-slot name="content">
+                        @include('livewire.payroll.attach.overtime')
+                    </x-slot>
+                </x-jet-dialog-modal>
+            </div>
+
+            <div class="card-toolbar">
                 <x-jet-dialog-modal wire:model="isSetStateModal">
                     <x-slot name="title">
                         Set State

@@ -78,7 +78,7 @@
 
                                         @foreach ($payslipItem->date_time_records as $dateTimeRecord)
                                             <span class="text-dark-75 line-height-sm d-block">
-                                                {{ Carbon\Carbon::parse($dateTimeRecord->start_at)->format('H:i A') }}
+                                                {{ Carbon\Carbon::parse($dateTimeRecord->start_at)->format('h:i A') }}
                                             </span>
 
                                             @if ($payslipItem->date_time_records->count() > 1 && $dtrStartCount < $payslipItem->date_time_records->count())
@@ -100,7 +100,7 @@
 
                                         @foreach ($payslipItem->date_time_records as $dateTimeRecord)
                                             <span class="text-dark-75 line-height-sm d-block">
-                                                {{ Carbon\Carbon::parse($dateTimeRecord->end_at)->format('H:i A') }}
+                                                {{ Carbon\Carbon::parse($dateTimeRecord->end_at)->format('h:i A') }}
                                             </span>
 
                                             @if ($payslipItem->date_time_records->count() > 1 && $dtrEndCount < $payslipItem->date_time_records->count())
@@ -131,10 +131,29 @@
 
                                 <td>
                                     @if ($payslipItem->dtr_total_hours)
-                                        <div class="text-center">   
-                                            <input wire:model="overtime.{{ $payslipItem->id }}" key="payslip-item-overtime-{{ $payslipItem->id }}"
-                                                type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">  
-                                        </div>                                                  
+                                        <div class="text-center">
+                                            @if (!$payslipItem->overtime)
+                                                <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
+                                                    Attach OT
+            
+                                                    <button wire:click="openAttachOvertimeModal({{ $payslipItem->id }})" class="ml-2">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                                                        </svg>
+                                                    </button>
+                                                </span>
+                                            @else
+                                                <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
+                                                    {{ $payslipItem->overtime->title }}
+
+                                                    <button wire:click="detachOvertime({{ $payslipItem->id }})" class="ml-2">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                        </svg>
+                                                    </button>
+                                                </span>
+                                            @endif
+                                        </div>
                                     @endif
                                 </td>
 
