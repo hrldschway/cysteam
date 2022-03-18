@@ -920,6 +920,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('debts.')->group(function () {
         Route::get('debts', [DebtController::class, 'index'])->middleware('can:viewAny,' . Debt::class)->name('index');
+        Route::get('debts/customers', [DebtController::class, 'customers'])->name('customers');
         Route::get('debts/create', [DebtController::class, 'create'])->middleware('can:create,' . Debt::class)->name('create');
         Route::get('debts/edit/{debt}', [DebtController::class, 'edit'])->middleware('can:update,debt')->name('edit');
         Route::get('debts/{debt}', [DebtController::class, 'show'])->middleware('can:view,debt')->name('show');
