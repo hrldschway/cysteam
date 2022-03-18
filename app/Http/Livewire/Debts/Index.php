@@ -14,8 +14,9 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
 
     protected $queryString = [
-        'search',
-        'selectedCustomer'
+        'search' => ['except' => ''],
+        'selectedCustomer' => ['except' => 'All'],
+        'page' => ['except' => 1],
     ];
 
     public $search;
@@ -48,6 +49,16 @@ class Index extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSelectedCustomer()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
@@ -67,14 +78,20 @@ class Index extends Component
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->getCustomers();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
         $this->isModal = false;
+
+        if ($this->customer_id) {
+            $this->dispatchBrowserEvent('reset-selected-customer');
+        }
+        
+        $this->getCustomerFilter();
     }
 
     public function store()
@@ -83,10 +100,10 @@ class Index extends Component
 
        Debt::updateOrCreate([
             'id' => $this->debtId,
-            'customer_id' => $this->customer_id,
-            'amount_due' => $this->amount_due,
-            'due_date_at' => $this->due_date_at,
-            'remarks' => $this->remarks,
+            'customer_id' => $validated['customer_id'],
+            'amount_due' => $validated['amount_due'],
+            'due_date_at' => $validated['due_date_at'],
+            'remarks' => $validated['remarks'],
             'user_id' => auth()->user()->id,
         ]);
 
@@ -95,20 +112,20 @@ class Index extends Component
         $this->closeCreateModal();
     }
 
+    public function getCustomerFilter()
+    {
+        $this->customers = Customer::whereHas('debts')->get();
+    }
+
     public function hydrate()
     {
         $this->resetErrorBag();
         $this->resetValidation();
     }
 
-    public function updateSearch()
-    {
-        $this->resetPage();
-    }
-
     public function mount()
     {
-        return $this->customers = Customer::whereHas('debts')->get();
+        $this->getCustomerFilter();
     }
 
     public function render()
