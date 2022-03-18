@@ -25,7 +25,6 @@ class PayslipItem extends Component
 
     public $payslipItemIds = [];
     public $hours = [];
-    public $overtime = [];
     public $isPayslipItemsApproved = false;
 
     public $isAttachOvertimeModal = false;
@@ -61,32 +60,6 @@ class PayslipItem extends Component
     {
         $this->validateOnly($propertyName);
     }
-
-    /**
-     * Update Overtime.
-     *
-     * @return void
-     */
-    // public function updatedOvertime()
-    // {
-    //     foreach ($this->overtime as $key => $value) {
-    //         $payslipItem = $this->getPayslipItem($key);
-
-    //         if (!$value) {
-    //             $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
-    //             unset($this->overtime[$payslipItem->id]);
-
-    //             $payslipItem->hours = $this->hours[$payslipItem->id];
-    //             $payslipItem->save();
-    //         }
-
-    //         if ($payslipItem->dtr_state) {
-    //             $this->generatePayslipItemAmount($payslipItem);
-    //         }
-
-    //         $this->payslipItemToSave($payslipItem);
-    //     }
-    // }
 
     /**
      * Update Hours.
@@ -151,6 +124,12 @@ class PayslipItem extends Component
         $this->emit('checkDeductions');
     }
 
+    /**
+     * Open Attach Overtime modal.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
     public function openAttachOvertimeModal(ModelsPayslipItem $payslipItem)
     {
         $this->reset(['payslipItemId', 'isAttachOvertimeModal', 'selectedOvertime']);
@@ -158,6 +137,11 @@ class PayslipItem extends Component
         $this->isAttachOvertimeModal = true;
     }
 
+    /**
+     * Close Overtime Modal.
+     *
+     * @return void
+     */
     public function closeOvertimeModal()
     {
         if ($this->selectedOvertime) {
@@ -168,6 +152,11 @@ class PayslipItem extends Component
         $this->isAttachOvertimeModal = false;
     }
 
+    /**
+     * Attach Overtime.
+     *
+     * @return void
+     */
     public function attachOvertime()
     {
         $validatedData = $this->validate(
@@ -190,6 +179,12 @@ class PayslipItem extends Component
         $this->closeOvertimeModal();
     }
 
+    /**
+     * Detach Overtime.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
     public function detachOvertime(ModelsPayslipItem $payslipItem)
     {
         $payslipItem->update([
@@ -305,7 +300,7 @@ class PayslipItem extends Component
     public function savePaylistItems(Payslip $payslip)
     {
         foreach ($payslip->payslipItems as $payslipItem) {
-            $check = array_key_exists($payslipItem->id, $this->overtime);
+            $check = $payslipItem->overtime;
 
             if (!$check && $payslipItem->hours > 8) {
                 $this->addError('hours.' . $payslipItem->id, "Overtime is not applicable.");
@@ -360,7 +355,6 @@ class PayslipItem extends Component
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
 
             if ($payslipItem->hours > 8) {
-                if ($payslipItem->is_approved) $this->overtime[$payslipItem->id] = true;
                 $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
             }
         }
