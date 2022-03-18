@@ -4,7 +4,7 @@
             <div class="bg-white mb-5">
                 <div class="mb-3">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Date</label>
-                    <input wire:model="date" type="date"
+                    <input wire:model.lazy="date" type="date"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('date') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
@@ -15,7 +15,7 @@
                     </label>
 
                     <div wire:ignore>
-                        <select wire:model="item_id" id="item"
+                        <select wire:model.lazy="item_id" id="item"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
                     </div>
@@ -29,7 +29,7 @@
                     </label>
 
                     <div wire:ignore>
-                        <select wire:model="adjustment_type" id="adjustment_type1"
+                        <select wire:model.lazy="adjustment_type" id="adjustment_type1"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                             <option value=""></option>
@@ -51,7 +51,7 @@
                     </label>
 
                     <div wire:ignore>
-                        <select wire:model="transaction_type" id="transaction_type"
+                        <select wire:model.lazy="transaction_type" id="transaction_type"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                             <option value=""></option>
@@ -72,7 +72,7 @@
                         class="block text-gray-700 text-sm font-bold mb-2">Quantity</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Quantity" wire:model="quantity">
+                        id="exampleFormControlInput1" placeholder="Enter Quantity" wire:model.lazy="quantity">
                     @error('quantity') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
@@ -81,7 +81,7 @@
                         class="block text-gray-700 text-sm font-bold mb-2">Reason</label>
                     <textarea type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Reason" wire:model="reason"></textarea>
+                        id="exampleFormControlInput1" placeholder="Enter Reason" wire:model.lazy="reason"></textarea>
                     @error('reason') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
@@ -91,9 +91,9 @@
 
                         <label class="checkbox">
                             <input type="hidden" id="is_subtracted" name="is_subtracted" value="0" 
-                            wire:model="is_subtracted">
+                            wire:model.lazy="is_subtracted">
                             <input type="checkbox" id="is_subtracted" name="is_subtracted" value="1"
-                            wire:model="is_subtracted">
+                            wire:model.lazy="is_subtracted">
                             <span class="mr-2"></span> Check if Yes
                         </label>
                         @error('is_subtracted') <span class="text-red-500">{{ $message }}</span>@enderror
