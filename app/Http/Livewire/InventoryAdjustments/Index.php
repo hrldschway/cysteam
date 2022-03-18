@@ -46,6 +46,8 @@ class Index extends Component
 
     public $items;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -77,7 +79,8 @@ class Index extends Component
             'items',
             'inventoryAdjustmentId',
             'adjustmentTypes1',
-            'transactionTypes'
+            'transactionTypes',
+            'isButtonEnabled',
         ]);
     }
 
@@ -95,17 +98,28 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        $this->isModal = false;
+
         if ($this->item_id) {
             $this->dispatchBrowserEvent('reset-selected-item');
         }
 
-        $this->isModal = false;
-        $this->resetForm();
+        if ($this->adjustment_type) {
+            $this->dispatchBrowserEvent('reset-selected-adjustment_type');
+        }
+
+        if ($this->transaction_type) {
+            $this->dispatchBrowserEvent('reset-selected-transaction_type');
+        }
     }
 
     public function store()
     {
         $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         $inventoryAdjustment = InventoryAdjustment::updateOrCreate(['id' => $this->inventoryAdjustmentId], [
             'item_id' => $this->item_id,
@@ -143,8 +157,8 @@ class Index extends Component
         }
 
         session()->flash('message', $this->inventoryAdjustmentId ? 'Inventory Adjustment was updated.' : 'Inventory Adjustment was created.');
-
-        $this->resetForm();
+        
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
     }
