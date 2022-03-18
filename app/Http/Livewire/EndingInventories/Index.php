@@ -52,7 +52,7 @@ class Index extends Component
             'user_id' => auth()->user()->id
         ]);
 
-        session()->flash('message', $this->endingInventoryId ? 'Department was updated.' : 'Department was created.');
+        session()->flash('message', $this->endingInventoryId ? 'Ending Inventory was updated.' : 'Ending Inventory was created.');
 
         $this->resetForm();
         
@@ -70,29 +70,6 @@ class Index extends Component
         $this->resetForm();
 
         $this->isModal = false;    
-    }
-
-    public function openEditModal($endingInventoryId)
-    {
-        $endingInventory = EndingInventory::find($endingInventoryId);
-        $this->endingInventoryId = $endingInventoryId;
-
-        $this->requested_at = $endingInventory->requested_at;
-        $this->description = $endingInventory->description;
-
-        $this->isModal = true;
-    }
-
-    public function confirmDelete($endingInventoryId)
-    {
-        session()->flash('message', 'Ending Inventory was deleted!');
-
-        EndingInventory::find($endingInventoryId)->delete();
-    }
-
-    public function confirm($endingInventoryId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['endingInventoryId' => $endingInventoryId]);
     }
 
     public function render()
