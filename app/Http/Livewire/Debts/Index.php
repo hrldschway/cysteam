@@ -97,10 +97,21 @@ class Index extends Component
     public function store()
     {
         $validated = $this->validate();
+        
+        $customer = Customer::find($validated['customer_id']);
+        $outstandingBalance = $customer->collection
+            ? $customer->collection->balance + floatval($validated['amount_due']) + floatval($validated['amount_due'])
+            : floatval($validated['amount_due']);
+
+
+        if ( $outstandingBalance > floatval($customer->credit_limit)) {
+            $this->addError('amount_due', "Customer exceeds credit limit of " . number_format($customer->credit_limit));
+            return;
+        }
 
        Debt::updateOrCreate([
             'id' => $this->debtId,
-            'customer_id' => $validated['customer_id'],
+            'customer_id' => $customer->id,
             'amount_due' => $validated['amount_due'],
             'due_date_at' => $validated['due_date_at'],
             'remarks' => $validated['remarks'],
