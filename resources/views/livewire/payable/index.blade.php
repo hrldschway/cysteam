@@ -60,19 +60,19 @@
                         <td class="text-left">
                             @switch($payable->partner_type)
                                 @case(App\Models\Customer::class)
-                                    <a href="{{ route('customers.show', $payable->partner->id) }}">
+                                    <a href="{{ route('customers.show', $payable->partner->id) }}" target="_blank">
                                     @break
-                                @case($payable->partner_type == App\Models\Supplier::class)
-                                    <a href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                @case(App\Models\Supplier::class)
+                                    <a href="{{ route('suppliers.show', $payable->partner->id) }}" target="_blank">
                                     @break
                                 @case(App\Models\Employee::class)
-                                    <a href="{{ route('employees.show', $payable->partner->id) }}">
+                                    <a href="{{ route('employees.show', $payable->partner->id) }}" target="_blank">
                                     @break
                                 @case(App\Models\EmployeeBenefitType::class)
-                                    <a href="{{ route('employeeBenefitTypes.show', $payable->partner->id) }}">
+                                    <a href="{{ route('employeeBenefitTypes.show', $payable->partner->id) }}" target="_blank">
                                     @break
                                 @case(App\Models\CompanyDetail::class)
-                                    <a href="{{ route('companyDetails.index') }}">
+                                    <a href="{{ route('companyDetails.index') }}" target="_blank">
                                     @break
                             @endswitch
                                 {{ $payable->partner->name ?? $payable->partner->full_name }}

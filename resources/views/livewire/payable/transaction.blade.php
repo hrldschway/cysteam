@@ -46,15 +46,22 @@
                                         <span class="text-muted"> Partner</span>
                                     </td>
                                     <td>
-                                        @if($payable->partner_type == App\Models\Supplier::class)
-                                            <a target="_blank" href="{{ route('suppliers.show', $payable->partner->id) }}">
-                                        @elseif($payable->partner_type == App\Models\Customer::class)
-                                            <a target="_blank" href="{{ route('customers.show', $payable->partner->id) }}">
-                                        @elseif($payable->partner_type == App\Models\Employee::class)
-                                            <a target="_blank" href="{{ route('employees.show', $payable->partner->id) }}">
-                                        @else
-                                            <a>
-                                        @endif
+                                        @switch($payable->partner_type)
+                                            @case(App\Models\Customer::class)
+                                                <a target="_blank" href="{{ route('customers.show', $payable->partner->id) }}">
+                                                @break
+                                            @case(App\Models\Supplier::class)
+                                                <a target="_blank" href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                                @break
+                                            @case(App\Models\Employee::class)
+                                                <a target="_blank" href="{{ route('employees.show', $payable->partner->id) }}">
+                                                @break
+                                            @case(App\Models\CompanyDetail::class)
+                                                <a target="_blank" href="{{ route('companyDetails.index') }}">
+                                                @break
+                                            @default
+                                                <a>
+                                        @endswitch
                                             {{ $payable->partner->name ?? $payable->partner->full_name }}
                                         </a>
                                     </td>
