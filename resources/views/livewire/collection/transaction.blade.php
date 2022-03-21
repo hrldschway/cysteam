@@ -28,7 +28,7 @@
                             </a>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('debts.create', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}" class="navi-link">
+                            <a href="{{ route('debts.index', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}" class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-plus"></i>
                                 </span>
