@@ -422,9 +422,9 @@
                                     @endcan
 
                                     @can('debts_access')
-                                        <li class="menu-item menu-item-submenu @route('debts.create') menu-item-active @endroute"
+                                        <li class="menu-item menu-item-submenu @route('debts.index') menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('debts.create') }}" class="menu-link menu-toggle">
+                                            <a href="{{ route('debts.index') }}" class="menu-link menu-toggle">
                                                 <i class="menu-bullet menu-bullet-line">
                                                     <span></span>
                                                 </i>
