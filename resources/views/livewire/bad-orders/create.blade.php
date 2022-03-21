@@ -81,15 +81,9 @@
                     });
                 }
             })
-            $('#close_modal').click(function () {
+            window.addEventListener('reset-selected-customer', event => {
                 $('#customer').val(null).trigger('change');
-                console.log('close');
             });
-
-            $('#save_schedule').click(function () {
-                $('#customer').val(null).trigger('change');
-                console.log('save');
-            })
         });
     </script>
 @endpush
