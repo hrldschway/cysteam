@@ -3,6 +3,8 @@
 namespace App\Http\Livewire\BadOrders;
 
 use App\Models\BadOrder;
+use App\Models\Customer;
+use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -13,6 +15,107 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $search;
+
+    public $isModal = false;
+
+    public $badOrderId;
+
+    public $customer_id, $date;
+
+    public $customers;
+
+    public $selectedCustomer;
+
+    protected function rules()
+    {
+        return [
+            'customer_id' => ['required'],
+            'date' => ['date', 'required']
+        ];
+    }
+
+    protected $validationAttributes = [
+        'customer_id' => 'customer'
+    ];
+
+    public function updated($propertyName)
+    {
+        $this->validateOnly($propertyName);
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'customer_id',
+            'date',
+            'badOrderId',
+            'customers'
+        ]);
+    }
+
+    public function getCustomers()
+    {
+        $this->dispatchBrowserEvent('load-customers');
+    }
+
+    public function openCreateModal()
+    {
+        $this->getCustomers();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->resetForm();
+        $this->isModal = false;
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+       BadOrder::updateOrCreate([
+            'id' => $this->badOrderId,
+            'customer_id' => $this->customer_id,
+            'date' => $this->date
+        ]);
+
+        session()->flash('message', $this->badOrderId ? 'Bad Order was updated.' : 'Bad Order was created.');
+
+        $this->closeCreateModal();
+    }
+
+    public function openEditModal($badOrderId)
+    {
+        $badOrder = BadOrder::find($badOrderId);
+        $this->badOrderId = $badOrderId;
+
+        $this->customer_id = $badOrder->customer_id;
+        $this->date = Carbon::parse($badOrder->date)->format('Y-m-d');
+
+        $customer = Customer::find($badOrder->customer->id);
+        $this->selectedCustomer = $customer->company;
+
+        $this->isModal = true;
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
+    public function confirmDelete($badOrderId)
+    {
+        session()->flash('message', 'Bad Order was deleted!');
+
+        BadOrder::find($badOrderId)->delete();
+    }
+
+    public function confirm($badOrderId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['badOrderId' => $badOrderId]);
+    }
 
     public function updatingSearch()
     {
@@ -25,7 +128,7 @@ class Index extends Component
             $query->whereHas('customer', function ($query) {
                 $query->searchCustomers($this->search);
             });
-        })->paginate();
+        })->orderBy('id', 'DESC')->paginate();
 
 
         return view('livewire.bad-orders.index', compact('badOrders'));
