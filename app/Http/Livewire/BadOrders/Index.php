@@ -60,25 +60,31 @@ class Index extends Component
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->getCustomers();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
         $this->isModal = false;
+
+        if ($this->customer_id) {
+            $this->dispatchBrowserEvent('reset-selected-customer');
+        }
     }
 
     public function store()
     {
         $validated = $this->validate();
 
-       BadOrder::updateOrCreate([
+        $badOrder = BadOrder::updateOrCreate([
             'id' => $this->badOrderId,
             'customer_id' => $this->customer_id,
-            'date' => $this->date
         ]);
+
+        $badOrder->date = $this->date;
+        $badOrder->save();
 
         session()->flash('message', $this->badOrderId ? 'Bad Order was updated.' : 'Bad Order was created.');
 
