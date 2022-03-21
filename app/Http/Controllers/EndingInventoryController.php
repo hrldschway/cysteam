@@ -18,24 +18,7 @@ class EndingInventoryController extends Controller
 {
     public function index()
     {
-        $endingInventories = EndingInventory::all();
-
-        return $endingInventories->isEmpty() ? view('endingInventory.empty') : view('endingInventory.index');
-    }
-
-    public function create()
-    {
-        return view('endingInventory.create');
-    }
-
-    public function store(EndingInventoryRequest $request)
-    {
-        $endingInventory = new EndingInventory($request->validated());
-        $endingInventory->requested_at = Carbon::createFromFormat('m/d/Y', $request->requested_at);
-        $endingInventory->user_id = auth()->user()->id;
-        $endingInventory->save();
-
-        return redirect()->route('endingInventories.show', $endingInventory->id)->withStatus('The ending inventory was created.');
+        return view('endingInventory.index');
     }
 
     public function show(EndingInventory $endingInventory)

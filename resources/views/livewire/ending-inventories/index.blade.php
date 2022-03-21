@@ -1,98 +1,119 @@
-<div class="row">
-    <div class="col-12">
-        @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
-            <div class="text-right">
-                <a class="btn btn-primary" href="{{ route('endingInventories.create') }}">
-                    <i class="icon-xl la la-plus"></i> Create Ending Inventory
-                </a>
+<div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <p class="text-md">{{ session('message') }}</p>
             </div>
-        @endif
-        <div class="card card-custom mb-10 mt-5">
-            <div class="card-header flex-wrap">
-                <div class="card-title">
-                    <h3 class="card-label">
-                        Ending Inventory
-                    </h3>
+        </div>
+    @endif
+    <div class="card card-custom mb-10 mt-5">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Ending Inventory
+                </h3>
+            </div>
+
+            @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
+                <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Ending Inventory
+                    </x-jet-button>
+    
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $endingInventoryId ? 'Edit' : 'Create' }} Ending Inventory
+                        </x-slot>
+    
+                        <x-slot name="content">
+                            @include('livewire.ending-inventories.create')
+                        </x-slot>
+                    </x-jet-dialog-modal>
                 </div>
-            </div>
+            @endif
+        </div>
 
-            <div class="card-body">
-                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <!--begin: Datatable-->
-                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                                <thead>
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12">
+                        @if ($endingInventories->isNotEmpty())
+                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+                                    <th>Requested By</th>
+                                    <th class="text-center">Date Requested</th>
+                                    <th class="text-center">State</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach($endingInventories as $endingInventory)
                                     <tr>
-                                        <th>Requested By</th>
-                                        <th class="text-center">Date Requested</th>
-                                        <th class="text-center">State</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    @foreach($endingInventories as $endingInventory)
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    @if((method_exists($endingInventory->user, 'thumbnails') && $endingInventory->user->thumbnails()->isNotEmpty()))
-                                                        <img src="{{ $endingInventory->user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
-                                                    @else
-                                                        <div class="symbol symbol-50 symbol-light-success">
-                                                            <div class="symbol-label font-size-h5">
-                                                                @if($endingInventory->user)
-                                                                    {{ strToUpper(substr($endingInventory->user->name, 0, 3)) }}
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    @endif
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @if((method_exists($endingInventory->user, 'thumbnails') && $endingInventory->user->thumbnails()->isNotEmpty()))
+                                                    <img src="{{ $endingInventory->user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
+                                                @else
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
                                                             @if($endingInventory->user)
-                                                                <a href="{{ route('users.show', $endingInventory->user->id) }}">
-                                                                    {{ $endingInventory->user->name }}
-                                                                </a>
+                                                                {{ strToUpper(substr($endingInventory->user->name, 0, 3)) }}
                                                             @endif
-                                                        </span>
+                                                        </div>
                                                     </div>
+                                                @endif
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @if($endingInventory->user)
+                                                            <a href="{{ route('users.show', $endingInventory->user->id) }}">
+                                                                {{ $endingInventory->user->name }}
+                                                            </a>
+                                                        @endif
+                                                    </span>
                                                 </div>
-                                            </td>
+                                            </div>
+                                        </td>
 
-                                            <td>
-                                                <div class="text-center pb-2">
-                                                    {{ Carbon\Carbon::parse($endingInventory->requested_at)->format('F j, Y') }}
-                                                </div>
-                                            </td>
+                                        <td>
+                                            <div class="text-center pb-2">
+                                                {{ Carbon\Carbon::parse($endingInventory->requested_at)->format('F j, Y') }}
+                                            </div>
+                                        </td>
 
-                                            <td>
-                                                <div class="text-center pb-2">
-                                                    @if($endingInventory->is_completed)
-                                                        {{ App\Enums\EndingInventoryState::COMPLETED() }}
-                                                    @else
-                                                        {{ App\Enums\EndingInventoryState::PENDING() }}
-                                                    @endif
-                                                </div>
-                                            </td>
+                                        <td>
+                                            <div class="text-center pb-2">
+                                                @if($endingInventory->is_completed)
+                                                    {{ App\Enums\EndingInventoryState::COMPLETED() }}
+                                                @else
+                                                    {{ App\Enums\EndingInventoryState::PENDING() }}
+                                                @endif
+                                            </div>
+                                        </td>
 
-                                            <td class="text-center">
-                                                <div class="d-inline-flex">
-                                                    <a href="{{ route('endingInventories.show', $endingInventory->id) }}" class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-eye"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                                        <td class="text-center">
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('endingInventories.show', $endingInventory->id) }}" class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-eye"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
 
-                            @if(method_exists($endingInventories, 'links'))
-                                <div class="d-flex justify-content-center">
-                                    {{ $endingInventories->links() }}
-                                </div>
-                            @endif
-                        </div>
+                        @if(method_exists($endingInventories, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $endingInventories->links() }}
+                            </div>
+                        @endif
+
+                        @else
+                            @include('endingInventory.empty')
+                        @endif
                     </div>
                 </div>
             </div>
