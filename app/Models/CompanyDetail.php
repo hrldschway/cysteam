@@ -14,4 +14,9 @@ class CompanyDetail extends Model
         'type', 
         'content'
     ];
+    
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
 }
