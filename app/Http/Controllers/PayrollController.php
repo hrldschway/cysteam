@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyDetailType;
 use App\Http\Requests\PayrollRequest;
+use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
 use App\Models\Payable;
@@ -10,6 +12,7 @@ use App\Models\Payroll;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PayrollController extends Controller
 {
@@ -57,11 +60,61 @@ class PayrollController extends Controller
      */
     public function submit(Payroll $payroll)
     {
-        foreach ($payroll->payslips as $payslip) {
-            $employee = $payslip->employee;
-            $this->generatePayable($employee, $payslip);
+        $companyDetail = CompanyDetail::where('type', CompanyDetailType::NAME)->first();
+
+        if (!$companyDetail) {
+            return redirect()->route('payrolls.show', $payroll->id)->withError("Company name not set! Please set company name on Company Details.");
         }
 
+        try {
+            DB::beginTransaction();
+
+            $this->generatePayable($companyDetail, $payroll);
+            $this->generateEmployeeBenefitTypePayable($payroll);
+
+            $payroll->is_submitted = true;
+            $payroll->save();
+
+            DB::commit();
+            
+            return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payroll was submitted!');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            
+            return redirect()->route('payrolls.show', $payroll->id)->withError('Something went wrong. Failed to submit payroll to payables.');
+        }
+    }
+
+    /**
+     * Generate Payable.
+     *
+     * @param Model $partner
+     * @param Model $source
+     * @return void
+     */
+    private function generatePayable(Model $partner, Model $source)
+    {
+        $payable = Payable::firstOrNew([
+            'partner_type' => get_class($partner),
+            'partner_id' => $partner->id,
+        ]);
+
+        $payable->balance = $payable->balance ?? 0;
+        $payable->last_payment = $payable->last_payment ?? 0;
+        $payable->last_payment_at = $payable->last_payment_at ?? null;
+        $payable->save();
+
+        $this->createPayableTransaction($source, $payable->id, $source->amount, 'add', null, null, null);
+    }
+
+    /**
+     * Generate Payables for Employee Benefit Types.
+     *
+     * @param Payroll $payroll
+     * @return void
+     */
+    private function generateEmployeeBenefitTypePayable(Payroll $payroll)
+    {
         $employeeBenefitTypes = EmployeeBenefitType::selectRaw('
                 employee_benefit_types.id,
                 employee_benefit_types.name,
@@ -95,39 +148,5 @@ class PayrollController extends Controller
 
             $this->createPayableTransaction($payroll, $payable->id, $amount, 'add', null, null, null);
         }
-
-        $payroll->is_submitted = true;
-        $payroll->save();
-
-        return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payroll was submitted!');
-    }
-
-    /**
-     * Generate Payable.
-     *
-     * @param Model $partner
-     * @param Model $source
-     * @return void
-     */
-    private function generatePayable(Model $partner, Model $source)
-    {
-        $payable = Payable::firstOrNew([
-            'partner_type' => get_class($partner),
-            'partner_id' => $partner->id,
-        ]);
-
-        $payable->balance = $payable->balance ?? 0;
-        $payable->last_payment = $payable->last_payment ?? 0;
-        $payable->last_payment_at = $payable->last_payment_at ?? null;
-        $payable->save();
-
-        $amount = $source->amount;
-
-        if ($payable->partner_type == EmployeeBenefitType::class) {
-            $employeeBenefit = EmployeeBenefit::find($source->source_id);
-            $amount = $employeeBenefit->employee_share_amount + $employeeBenefit->employer_share_amount;
-        }
-
-        $this->createPayableTransaction($source, $payable->id, $amount, 'add', null, null, null);
     }
 }

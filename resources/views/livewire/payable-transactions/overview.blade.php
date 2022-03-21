@@ -80,6 +80,11 @@
                                                 {{ $payableTransaction->payable->partner->name }}
                                             </a>
                                             @break
+                                        @case(App\Models\CompanyDetail::class)
+                                            <a href="{{ route('companyDetails.index') }}" target="_blank">
+                                                {{ $payableTransaction->payable->partner->name }}
+                                            </a>
+                                            @break
                                     @endswitch
                                 @elseif (!$payableTransaction->payable)
                                     @php
@@ -127,19 +132,6 @@
                                             <span> Refund </span>
                                         </a>
                                         @break
-                                    @case(App\Models\Payslip::class)
-                                        <a href="{{ route('payrolls.show', $payableTransaction->source->payroll->id) }}" target="_blank">
-                                            Payslip
-                                        </a>
-                                        @break
-                                    @case(App\Models\PayslipDeduction::class)
-                                        <a href="{{ route('payslips.show', [
-                                            $payableTransaction->source->payslip->payroll->id,
-                                            $payableTransaction->source->payslip->id
-                                        ]) }}" target="_blank">
-                                            Payslip Deduction
-                                        </a>
-                                        @break
                                     @case(App\Models\Payroll::class)
                                         <a href="{{ route('payrolls.show', $payableTransaction->source->id) }}" target="_blank">
                                             Payroll
@@ -164,12 +156,6 @@
                                         @break
                                     @case(App\Models\PurchaseOrder::class)
                                         {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
-                                        @break
-                                    @case(App\Models\Payslip::class)
-                                        {{ $payableTransaction->source->payroll->name }}
-                                        @break
-                                    @case(App\Models\PayslipDeduction::class)
-                                        {{ $payableTransaction->source->particulars }}
                                         @break
                                     @default
                                         {{ $payableTransaction->source->particulars }}
