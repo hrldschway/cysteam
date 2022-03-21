@@ -61,7 +61,8 @@
                               <thead>
                                   <tr>
                                       <th>Customer</th>
-                                      <th>Estimated Total Amount</th>
+                                      <th class="text-center">Estimated Total Amount</th>
+                                      <th class="text-center">Date</th>
                                       <th></th>
                                   </tr>
                               </thead>
@@ -98,13 +99,13 @@
   
                                           <td>
                                               @if ($badOrder->cartItem)
-                                                  <div class="ml-3">
+                                                  <div class="text-center">
                                                       <span class="text-dark-75 line-height-sm d-block pb-2">
                                                           @money($badOrder->amount ?? 0, 'PHP')
                                                       </span>
                                                   </div>
                                               @else
-                                                  <div class="ml-3">
+                                                  <div class="text-center">
                                                       <span class="text-dark-75 line-height-sm d-block pb-2">
                                                           @money($badOrder->total_amount ?? 0, 'PHP')
                                                       </span>
@@ -112,6 +113,14 @@
                                               @endif
                                               
                                           </td>
+
+                                          <td>
+                                            <div class="text-center">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ Carbon\Carbon::parse($badOrder->date)->format('F j, Y') }}
+                                                </span>
+                                            </div>
+                                        </td>
   
                                           <td class="text-right">
                                               <div class="dropdown dropdown-inline">
