@@ -26,26 +26,25 @@
                 
                     <div class="card-toolbar">
                         @if ($payroll->payslips->isEmpty())
-                        <form class="d-inline" action="{{ route('payrolls.destroy', $payroll->id)}}" method="post">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger font-weight-bolder m-2 btn-delete-payroll"
-                                ="submit">
-                                <i class="icon-xl la la-trash"></i>
-                            </button>
-                        </form>
+                            <form class="d-inline" action="{{ route('payrolls.destroy', $payroll->id)}}" method="post">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-danger font-weight-bolder m-2 btn-delete-payroll" type="submit">
+                                    <i class="icon-xl la la-trash"></i>
+                                </button>
+                            </form>
                         @endif
 
                         @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
-                        <div class="card-toolbar">
-                            <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary">
-                                <i class="icon-xl la la-send" text-success mr-5></i> Submit
-                            </a>
-                        </div>
+                            <div class="card-toolbar">
+                                <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary btn-submit-payroll">
+                                    <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                                </a>
+                            </div>
                         @elseif ($payroll->is_submitted)
                             <div class="card-toolbar">
                                 <button class="btn btn-secondary" disabled style="cursor: not-allowed">
-                                <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                                    <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
                                 </button>
                             </div>
                         @endif
