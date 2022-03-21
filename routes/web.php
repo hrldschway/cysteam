@@ -921,15 +921,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('debts.')->group(function () {
         Route::get('debts', [DebtController::class, 'index'])->middleware('can:viewAny,' . Debt::class)->name('index');
         Route::get('debts/customers', [DebtController::class, 'customers'])->name('customers');
-        Route::get('debts/create', [DebtController::class, 'create'])->middleware('can:create,' . Debt::class)->name('create');
-        Route::get('debts/edit/{debt}', [DebtController::class, 'edit'])->middleware('can:update,debt')->name('edit');
-        Route::get('debts/{debt}', [DebtController::class, 'show'])->middleware('can:view,debt')->name('show');
-
-        Route::post('debts', [DebtController::class, 'store'])->middleware('can:create,' . Debt::class)->name('store');
-
-        Route::put('debts/{debt}', [DebtController::class, 'update'])->middleware('can:update,debt')->name('update');
-
-        Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->middleware('can:delete,debt')->name('destroy');
     });
 
     Route::name('payments.')->group(function () {
