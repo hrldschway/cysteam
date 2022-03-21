@@ -1399,7 +1399,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('badOrders.')->group(function () {
         Route::get('bad-orders', [BadOrderController::class, 'index'])->middleware('can:viewAny,' . BadOrder::class)->name('index');
-        Route::get('bad-orders/create', [BadOrderController::class, 'create'])->middleware('can:create,' . BadOrder::class)->name('create');
         Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->middleware('can:update,badOrder')->name('edit');
         Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->middleware('can:view,badOrder')->name('show');
         Route::get('bad-orders/{badOrder}/print', [BadOrderController::class, 'badOrderPrint'])->middleware('can:view,badOrder')->name('badOrderPrint');
@@ -1410,8 +1409,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/{badOrder}/items', [BadOrderController::class, 'items'])->middleware('can:create,' . BadOrder::class)->name('items');
         Route::get('bad-orders/{badOrder}/suppliers', [BadOrderController::class, 'suppliers'])->middleware('can:create,' . BadOrder::class)->name('suppliers');
         Route::get('bad-orders/{badOrder}/submit', [BadOrderController::class, 'submit'])->middleware('can:update,badOrder')->name('submit');
-
-        Route::post('bad-orders', [BadOrderController::class, 'store'])->middleware('can:create,' . BadOrder::class)->name('store');
 
         Route::put('bad-orders/{badOrder}', [BadOrderController::class, 'update'])->middleware('can:update,badOrder')->name('update');
 
