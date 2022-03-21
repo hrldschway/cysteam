@@ -64,8 +64,7 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-    
-                        <!--begin: Datatable-->
+                        @if ($debts->isNotEmpty())
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
@@ -127,6 +126,10 @@
                             <div class="d-flex justify-content-center">
                                 {{ $debts->links() }}
                             </div>
+                        @endif
+
+                        @else
+                            @include('collection.empty')
                         @endif
                     </div>
                 </div>
