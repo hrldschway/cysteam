@@ -31,6 +31,8 @@ class Index extends Component
 
     public $customer_id, $user_id, $amount_due, $due_date_at, $remarks;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -67,7 +69,8 @@ class Index extends Component
             'amount_due',
             'due_date_at',
             'remarks',
-            'debtId'
+            'debtId',
+            'isButtonEnabled',
         ]);
     }
 
@@ -97,21 +100,14 @@ class Index extends Component
     public function store()
     {
         $validated = $this->validate();
-        
-        $customer = Customer::find($validated['customer_id']);
-        $outstandingBalance = $customer->collection
-            ? $customer->collection->balance + floatval($validated['amount_due']) + floatval($validated['amount_due'])
-            : floatval($validated['amount_due']);
 
-
-        if ( $outstandingBalance > floatval($customer->credit_limit)) {
-            $this->addError('amount_due', "Customer exceeds credit limit of " . number_format($customer->credit_limit));
+        if (!$this->isButtonEnabled) {
             return;
         }
 
        Debt::updateOrCreate([
             'id' => $this->debtId,
-            'customer_id' => $customer->id,
+            'customer_id' => $validated['customer_id'],
             'amount_due' => $validated['amount_due'],
             'due_date_at' => $validated['due_date_at'],
             'remarks' => $validated['remarks'],
@@ -120,6 +116,8 @@ class Index extends Component
 
         session()->flash('message', $this->debtId ? 'Debt was updated.' : 'Debt was created.');
 
+        $this->isButtonEnabled = false;
+        
         $this->closeCreateModal();
     }
 
