@@ -31,6 +31,8 @@ class Index extends Component
 
     public $customer_id, $user_id, $amount_due, $due_date_at, $remarks;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -67,7 +69,8 @@ class Index extends Component
             'amount_due',
             'due_date_at',
             'remarks',
-            'debtId'
+            'debtId',
+            'isButtonEnabled',
         ]);
     }
 
@@ -98,6 +101,10 @@ class Index extends Component
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
        Debt::updateOrCreate([
             'id' => $this->debtId,
             'customer_id' => $validated['customer_id'],
@@ -109,6 +116,8 @@ class Index extends Component
 
         session()->flash('message', $this->debtId ? 'Debt was updated.' : 'Debt was created.');
 
+        $this->isButtonEnabled = false;
+        
         $this->closeCreateModal();
     }
 
