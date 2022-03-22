@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Livewire\Modal\Wallet;
+
+use App\Models\Customer;
+use App\Models\Wallet;
+use App\Models\WalletTransaction;
+use LivewireUI\Modal\ModalComponent;
+
+class UseWallet extends ModalComponent
+{
+    public $customerId;
+    public $selectedWalletTransactions = [];
+    public $walletAmount = 0;
+
+    public function updatedSelectedWalletTransactions()
+    {
+        $this->reset('walletAmount');
+
+        $walletTransactions = WalletTransaction::whereIn('id', $this->selectedWalletTransactions)->get();
+
+        if ($walletTransactions) {
+            foreach ($walletTransactions as $walletTransaction) {
+                $this->walletAmount += $walletTransaction->amount;
+            }
+        }
+    }
+
+    public function useWallet()
+    {
+        $this->emit('getWalletAmount', $this->walletAmount);
+        $this->closeModal();
+    }
+
+    public function close()
+    {
+        $this->reset(['selectedWalletTransactions', 'walletAmount']);
+        $this->emit('getWalletAmount', $this->walletAmount);
+        $this->closeModal();
+    }
+
+    public static function closeModalOnEscape(): bool
+    {
+        return false;
+    }
+    
+    public static function closeModalOnClickAway(): bool
+    {
+        return false;
+    }
+
+    public function mount($customerId)
+    {
+        $this->customerId = $customerId;
+    }
+
+    public function render()
+    {
+        $customer = Customer::find($this->customerId);
+
+        $wallet = Wallet::where('partner_type', get_class($customer))
+            ->where('partner_id', $customer->id)
+            ->first();
+
+        return view('livewire.modal.wallet.use-wallet', compact('customer', 'wallet'));
+    }
+}
