@@ -10,12 +10,6 @@
 
 @section('content')
 
-{{-- Users Items Table --}}
-<x-items-table 
-    :items="$users" 
-    :modelName="'User'" 
-    :columns="['name', 'email']"
-/>
-{{-- Users Items Table --}}
+@livewire('user.index')
 
 @endsection
