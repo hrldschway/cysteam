@@ -100,7 +100,6 @@ class Index extends Component
     public function closePriceModal()
     {
         $this->isPriceModal = false;
-        $this->reset(['price']);
     }
 
     public function storePrice()
