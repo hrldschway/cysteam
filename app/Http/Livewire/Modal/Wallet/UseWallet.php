@@ -2,9 +2,11 @@
 
 namespace App\Http\Livewire\Modal\Wallet;
 
+use App\Enums\WalletTransactionType;
 use App\Models\Customer;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use Livewire\WithPagination;
 use LivewireUI\Modal\ModalComponent;
 
 class UseWallet extends ModalComponent
@@ -28,7 +30,7 @@ class UseWallet extends ModalComponent
 
     public function useWallet()
     {
-        $this->emit('getWalletAmount', $this->walletAmount);
+        $this->emit('getWalletAmount', $this->walletAmount, $this->selectedWalletTransactions);
         $this->closeModal();
     }
 
@@ -62,6 +64,10 @@ class UseWallet extends ModalComponent
             ->where('partner_id', $customer->id)
             ->first();
 
-        return view('livewire.modal.wallet.use-wallet', compact('customer', 'wallet'));
+        $walletTransactions = $wallet->walletTransactions()
+            ->where('type', '!=', WalletTransactionType::LESS)
+            ->orderBy('amount')->get();
+
+        return view('livewire.modal.wallet.use-wallet', compact('customer', 'wallet', 'walletTransactions'));
     }
 }
