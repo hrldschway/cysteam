@@ -36,7 +36,6 @@ class ModifierItem extends Component
     protected function rules()
     {       
         return [
-            // 'modifier_id' => ['bail', 'required'],
             'item_id' => ['bail',
                  'required',
                  'exists:items,id',
@@ -139,6 +138,12 @@ class ModifierItem extends Component
     public function confirmDeleteModifierItem($modifierItemId)
     {
         $this->dispatchBrowserEvent('swal:confirmDeleteModifierItem', ['modifierItemId' => $modifierItemId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function mount($modifierId)
