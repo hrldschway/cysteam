@@ -20,6 +20,8 @@ class Index extends Component
 
     public $name;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -42,6 +44,10 @@ class Index extends Component
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         Shelve::updateOrCreate(['id' => $this->shelveId], [
             'name' => $this->name,
         ]);
@@ -49,6 +55,8 @@ class Index extends Component
         session()->flash('message', $this->shelveId ? 'Shelves was updated.' : 'Shelves was created.');
 
         $this->resetForm();
+
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
 
