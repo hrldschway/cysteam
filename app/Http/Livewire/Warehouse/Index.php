@@ -21,6 +21,8 @@ class Index extends Component
 
     public $name;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -36,11 +38,16 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->warehouseId = '';
     }
 
     public function store()
     {
         $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         Warehouse::updateOrCreate(['id' => $this->warehouseId], [
             'name' => $this->name,
@@ -49,6 +56,8 @@ class Index extends Component
         session()->flash('message', $this->warehouseId ? 'Warehouse was updated.' : 'Warehouse was created.');
 
         $this->resetForm();
+
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
 
