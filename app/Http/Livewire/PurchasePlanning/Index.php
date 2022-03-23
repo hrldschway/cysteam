@@ -39,6 +39,7 @@ class Index extends Component
         $this->from_at = '';
         $this->to_at = '';
         $this->description = '';
+        $this->purchasePlanningId = '';
     }
 
     public function store()
@@ -99,6 +100,12 @@ class Index extends Component
     public function updateSearchQuery()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
