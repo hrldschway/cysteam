@@ -232,52 +232,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- <div class="col-md-4">
-            <div class="card">
-                <div class="card-header">
-                    <h3>Wallet</h3>
-                </div>
-    
-                <div class="card-body">
-                    <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                        <thead>
-                            <tr>
-                                <th>Source</th>
-                                <th>Amount</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach ($wallet->walletTransactions as $walletTransaction)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <input wire:model="selectedWalletTransactions" wire:key="wallet-transaction-{{ $walletTransaction }}"
-                                                value="{{ $walletTransaction->id }}" type="checkbox" class="form-checkbox h-4 w-4 text-green-500 mr-3">
-
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block">
-                                                    {{ preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($walletTransaction->source)) }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block">
-                                                @money($walletTransaction->amount ?? 0, 'PHP')
-                                            </span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div> --}}
     </div>
 </div>
 
@@ -307,6 +261,7 @@
                 @this.set('isUseWallet', false);
                 @this.set('walletAmount', 0);
                 @this.set('remainingAmount', '{{ $collectionTransaction->balance }}');
+                @this.set('selectedWalletTransactions', []);
             }
         });
     });
