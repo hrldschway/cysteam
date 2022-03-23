@@ -25,6 +25,8 @@ class Index extends Component
 
     public $description, $employee_id;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -89,12 +91,18 @@ class Index extends Component
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         InventoryWithdrawal::updateOrCreate(['id' => $this->inventoryWithdrawalId], [
             'employee_id' => $validated['employee_id'],
             'description' => $validated['description'],
         ]);
 
         session()->flash('message', $this->inventoryWithdrawalId ? 'Inventory Withdrawal was updated.' : 'Inventory Withdrawal was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }
