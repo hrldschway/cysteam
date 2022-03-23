@@ -1,6 +1,6 @@
 <div>
     <div class="card card-custom">
-        <div class="card-header flex-wrap">
+        <div class="card-header flex">
             <div class="card-title">
                 <h3 class="card-label">
                     {{ $customer->name }}'s Wallet
@@ -12,7 +12,7 @@
                     <i class="las la-times"></i>
                 </button>
 
-                <button wire:click="useWallet" class="btn btn-primary float-right">
+                <button wire:click="useWallet" class="btn btn-primary">
                     <i class="las la-check"></i>
                 </button>
             </div>
