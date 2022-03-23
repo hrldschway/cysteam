@@ -20,6 +20,8 @@ class Index extends Component
 
     public $name;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -35,11 +37,16 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->categoryId = '';
     }
 
     public function store()
     {
         $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         Category::updateOrCreate(['id' => $this->categoryId], [
             'name' => $this->name,
@@ -48,6 +55,8 @@ class Index extends Component
         session()->flash('message', $this->categoryId ? 'Category was updated.' : 'Category was created.');
 
         $this->resetForm();
+
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
 
@@ -82,7 +91,7 @@ class Index extends Component
 
     public function confirmDelete($categoryId)
     {
-        session()->flash('status', 'Category was deleted!');
+        session()->flash('message', 'Category was deleted!');
 
         Category::find($categoryId)->delete();
     }
