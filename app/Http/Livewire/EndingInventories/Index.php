@@ -22,6 +22,8 @@ class Index extends Component
 
     public $user_id, $requested_at, $description;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -46,6 +48,10 @@ class Index extends Component
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         EndingInventory::updateOrCreate(['id' => $this->endingInventoryId], [
             'requested_at' => $this->requested_at,
             'description' => $this->description,
@@ -55,6 +61,8 @@ class Index extends Component
         session()->flash('message', $this->endingInventoryId ? 'Ending Inventory was updated.' : 'Ending Inventory was created.');
 
         $this->resetForm();
+
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
 
