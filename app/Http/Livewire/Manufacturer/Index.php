@@ -85,9 +85,15 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function confirmDelete($manufacturerId)
     {
-        session()->flash('status', 'Manufacturer was deleted!');
+        session()->flash('message', 'Manufacturer was deleted!');
 
         Manufacturer::find($manufacturerId)->delete();
     }
