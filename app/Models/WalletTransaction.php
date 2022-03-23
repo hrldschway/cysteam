@@ -19,4 +19,9 @@ class WalletTransaction extends Model
     {
         return $this->belongsTo(Wallet::class);
     }
+    
+    public function paymentAmountDetails()
+    {
+        return $this->hasMany(PaymentAmountDetail::class);
+    }
 }
