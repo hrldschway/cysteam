@@ -28,7 +28,7 @@
                 </thead>
 
                 <tbody>
-                    @foreach ($wallet->walletTransactions as $walletTransaction)
+                    @foreach ($walletTransactions as $walletTransaction)
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center">
