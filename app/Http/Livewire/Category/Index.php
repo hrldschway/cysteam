@@ -101,6 +101,12 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['categoryId' => $categoryId]);
     }
 
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function render()
     {
         $categories = Category::searchCategories($this->search)->latest()->paginate(15);

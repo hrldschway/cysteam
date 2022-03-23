@@ -20,6 +20,8 @@ class Index extends Component
 
     public $name;
 
+    // public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -35,6 +37,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->brandId = '';
     }
 
     public function store()
@@ -82,7 +85,7 @@ class Index extends Component
 
     public function confirmDelete($brandId)
     {
-        session()->flash('status', 'Brand was deleted!');
+        session()->flash('message', 'Brand was deleted!');
 
         Brand::find($brandId)->delete();
     }
@@ -90,6 +93,12 @@ class Index extends Component
     public function confirm($brandId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['brandId' => $brandId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
