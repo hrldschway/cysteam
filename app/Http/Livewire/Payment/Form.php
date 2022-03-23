@@ -3,27 +3,28 @@
 namespace App\Http\Livewire\Payment;
 
 use App\Enums\PaymentType;
+use App\Enums\WalletTransactionType;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
-use App\Models\Customer;
 use App\Models\Payment;
-use App\Models\User;
+use App\Models\PaymentAmountDetail;
 use App\Models\WalletTransaction;
+use App\Traits\CollectionTrait;
+use App\Traits\WalletTrait;
 use Livewire\Component;
 
 class Form extends Component
 {
+    use WalletTrait, CollectionTrait;
+
     public $collectionId, $collectionTransactionId;
     public Payment $payment;
     
     public $amount = 0;
-
     public $walletAmount = 0;
-
+    public $selectedWalletTransactions = [];
     public $remainingAmount;
-
     public $walletBalance;
-
     public $isUseWallet = false;
 
     protected $listeners = ['getWalletAmount'];
@@ -35,7 +36,7 @@ class Form extends Component
             'payment.amount_to_words' => ['required'],
             'payment.business_style' => ['nullable'],
             'payment.date' => ['required'],
-            'payment.payment_for' => ['nullable'],
+            'payment.payment_for' => ['required'],
             'payment.payment_type' => ['required'],
             'payment.bank'  => ['nullable'],
             'payment.check_number' => ['nullable'],
@@ -47,11 +48,12 @@ class Form extends Component
         $this->validateOnly($propertyName);
     }
 
-    public function getWalletAmount($amount)
+    public function getWalletAmount($amount, $walletTransactionIds = [])
     {
         $this->walletAmount = $amount;
+        $this->selectedWalletTransactions = $walletTransactionIds;
 
-        $collectionTransaction = CollectionTransaction::find($this->collectionId);
+        $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
 
         if ($collectionTransaction->balance > $this->walletAmount) {
             $this->remainingAmount = $collectionTransaction->balance - $this->walletAmount;
@@ -75,20 +77,75 @@ class Form extends Component
 
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
 
-        $amount = $this->payment->amount + $this->walletAmount;
+        $inputAmount = $this->payment->amount ? $this->payment->amount : 0;
+        $amount = $inputAmount + $this->walletAmount;
+        $balance = $collectionTransaction->balance;
 
-        if ($this->walletAmount > $collectionTransaction->balance) {
-            $this->payment->amount = $collectionTransaction->balance;
-            // $this->payment->save();
-            dd($this->payment);
+        $this->payment->amount = $amount;
+
+        if ($this->payment->amount > $balance) {
+            $this->payment->change = $amount - $balance;
         }
 
-        // dd($this->selectedWalletTransactions);
-        dd('wtf');
+        if ($this->walletAmount > $balance) {
+            if ($inputAmount) {
+                $this->payment->change = $this->payment->amount;
+            }
 
-        // if ($this->selectedWalletTransactions && $this->walletAmount > 0) {
+            $this->payment->amount = $balance + $inputAmount;
+        }
 
-        // }
+        if ($this->payment->amount >= $balance) {
+            $this->payment->is_full = true;
+        }
+
+        $collection = Collection::find($this->collectionId);
+        $customer = $collection->customer;
+
+        $this->payment->collection_transaction_id = $collectionTransaction->id;
+        $this->payment->customer_id = $customer->id;
+        $this->payment->user_id = auth()->user()->id;
+        $this->payment->save();
+
+        if (count($this->selectedWalletTransactions) > 0) {
+            $walletTransactions = WalletTransaction::whereIn('id', $this->selectedWalletTransactions)->orderBy('amount')->get();
+            $usedInputAmount = $inputAmount;
+            $remainingBalance = $balance;
+
+            foreach ($walletTransactions as $walletTransaction) {
+                if ($remainingBalance == 0) {
+                    break;
+                }
+
+                $paymentAmountDetail = new PaymentAmountDetail();
+                $paymentAmountDetail->wallet_transaction_id = $walletTransaction->id;
+                $paymentAmountDetail->source_id = $this->payment->id;
+                $paymentAmountDetail->source_type = get_class($this->payment);
+                $paymentAmountDetail->input_amount = $usedInputAmount;
+                $paymentAmountDetail->wallet_amount = $remainingBalance;
+                
+                if ($walletTransaction->amount < $balance) {
+                    $paymentAmountDetail->wallet_amount = $walletTransaction->amount;
+                }
+
+                $paymentAmountDetail->save();
+
+                $remainingBalance -= $paymentAmountDetail->wallet_amount;
+                $usedInputAmount = 0;
+            }
+        } else {
+            $paymentAmountDetail = new PaymentAmountDetail();
+            $paymentAmountDetail->source_id = $this->payment->id;
+            $paymentAmountDetail->source_type = get_class($this->payment);
+            $paymentAmountDetail->input_amount = $inputAmount;
+            $paymentAmountDetail->save();
+        }
+
+        if ($this->walletAmount > 0) {
+            $this->transaction($this->payment, $customer, WalletTransactionType::LESS(), $this->walletAmount);
+        }
+        
+        return redirect()->route('payments.receipt', [$customer->id, $this->payment->id]);
     }
 
     public function mount($collectionId, $collectionTransactionId)
@@ -112,7 +169,6 @@ class Form extends Component
         $paymentTypes = PaymentType::getValues();
 
         $wallet = $collection->customer->wallet;
-        // dd($collection);
 
         return view('livewire.payment.form', compact('collection', 'collectionTransaction', 'paymentTypes', 'wallet'));
     }
