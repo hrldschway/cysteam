@@ -46,7 +46,7 @@
                             <td>
                                 <div class="ml-3">
                                     <span class="text-dark-75 line-height-sm d-block">
-                                        @money($walletTransaction->amount ?? 0, 'PHP')
+                                        @money($walletTransaction->remaining_amount ?? 0, 'PHP')
                                     </span>
                                 </div>
                             </td>
