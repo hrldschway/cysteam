@@ -39,20 +39,26 @@
                                 <div class="col-4"></div>
                                 <div class="col-7 flex align-items-center">
                                     <div class="flex-column justify-content-center ml-3">
-                                        <div class="font-weight-bolder">
-                                            {{-- Wallet Balance: @money($collection->customer->wallet->balance ?? 0, 'PHP') --}}
+                                        <div class="font-weight-bolder d-flex align-items-center">
                                             Use Wallet
-                                            <div class="relative inline-block w-10 ml-2 align-middle select-none transition duration-200 ease-in">
-                                                <input 
-                                                @if (!$isUseWallet) 
-                                                    wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode(["customerId" => $collection->customer->id]) }})'
-                                                @endif
+                                            <div class="relative inline-block w-10 ml-2 align-middle select-none transition duration-200 ease-in mt-2">
+                                                <input  wire:key="collection-transaction-{{ $collectionTransaction->id }}-payment-toggle"
+                                                    @if (!$isUseWallet) 
+                                                        wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode(["customerId" => $collection->customer->id]) }})'
+                                                    @endif 
                                                     type="checkbox" name="toggle" id="toggle" 
-                                                @if ($isUseWallet) checked @endif
+                                                    @if ($isUseWallet) checked @endif
                                                 class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer">
 
                                                 <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
                                             </div>
+
+                                            @if ($isUseWallet)
+                                                <div wire:key="collection-transaction-{{ $collectionTransaction->id }}-payment" class="ml-2 cursor-pointer"
+                                                    wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode([ "customerId" => $collection->customer->id, "walletTransactionIds" => $selectedWalletTransactions]) }})'>
+                                                    <i class="las la-plus text-success icon-lg"></i>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
