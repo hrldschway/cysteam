@@ -73,6 +73,7 @@ class Index extends Component
         $this->particulars = '';
         $this->expense_at = '';
         $this->is_paid = '';
+        $this->expenseId = '';
     }
 
     public function store()
@@ -90,11 +91,8 @@ class Index extends Component
         ]);
 
         session()->flash('message', $this->expenseId ? 'Expense was updated.' : 'Expense was created.');
-
-        $this->resetForm();
         
         $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
@@ -106,6 +104,14 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->supplier_id) {
+            $this->dispatchBrowserEvent('reset-selected-supplier');
+        }
+
+        if ($this->employee_id) {
+            $this->dispatchBrowserEvent('reset-selected-employee');
+        }
+
         $this->resetForm();
 
         $this->isModal = false;    
