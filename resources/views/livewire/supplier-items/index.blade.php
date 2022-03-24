@@ -3,7 +3,7 @@
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                <p class="text-md">{{ session('message') }}</p>
+                <span class="text-md">{{ session('message') }}</span>
             </div>
         </div>
     @endif 
@@ -53,7 +53,6 @@
                 <div class="card-body">
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                         <div class="col-md-12">
-                            <!--begin: Datatable-->
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
