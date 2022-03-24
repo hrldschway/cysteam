@@ -6,7 +6,6 @@ use App\Enums\WalletTransactionType;
 use App\Models\Customer;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
-use Livewire\WithPagination;
 use LivewireUI\Modal\ModalComponent;
 
 class UseWallet extends ModalComponent
@@ -23,7 +22,7 @@ class UseWallet extends ModalComponent
 
         if ($walletTransactions) {
             foreach ($walletTransactions as $walletTransaction) {
-                $this->walletAmount += $walletTransaction->amount;
+                $this->walletAmount += $walletTransaction->remaining_amount;
             }
         }
     }
@@ -36,8 +35,7 @@ class UseWallet extends ModalComponent
 
     public function close()
     {
-        $this->reset(['selectedWalletTransactions', 'walletAmount']);
-        $this->emit('getWalletAmount', $this->walletAmount);
+        $this->emit('toggleWalletOff');
         $this->closeModal();
     }
 
@@ -51,9 +49,10 @@ class UseWallet extends ModalComponent
         return false;
     }
 
-    public function mount($customerId)
+    public function mount($customerId, $walletTransactionIds = [])
     {
         $this->customerId = $customerId;
+        $this->selectedWalletTransactions = $walletTransactionIds;
     }
 
     public function render()
@@ -66,7 +65,8 @@ class UseWallet extends ModalComponent
 
         $walletTransactions = $wallet->walletTransactions()
             ->where('type', '!=', WalletTransactionType::LESS)
-            ->orderBy('amount')->get();
+            ->where('remaining_amount', '!=', 0)
+            ->orderBy('remaining_amount')->get();
 
         return view('livewire.modal.wallet.use-wallet', compact('customer', 'wallet', 'walletTransactions'));
     }
