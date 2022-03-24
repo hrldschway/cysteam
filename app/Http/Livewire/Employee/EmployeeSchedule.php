@@ -94,6 +94,10 @@ class EmployeeSchedule extends Component
 
     public function closeCreateModal()
     {
+        if ($this->employee_shift_id) {
+            $this->dispatchBrowserEvent('reset-selected-employee-shift');
+        }
+
         $this->isModal = false;
         $this->resetForm();
     }
