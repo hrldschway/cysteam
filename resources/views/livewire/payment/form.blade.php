@@ -30,7 +30,6 @@
                     </div>
                     {{-- Outstanding Balance --}}
                     
-                    {{-- <form class="form-app-create" method="POST" action="{{ route('payments.store', [$collection, $collectionTransaction]) }}"> --}}
                     <form wire:submit.prevent="savePayment">
                         @csrf
                         
@@ -55,7 +54,7 @@
 
                                             @if ($isUseWallet)
                                                 <div wire:key="collection-transaction-{{ $collectionTransaction->id }}-payment" class="ml-2 cursor-pointer"
-                                                    wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode([ "customerId" => $collection->customer->id, "walletTransactionIds" => $selectedWalletTransactions]) }})'>
+                                                    wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode([ "customerId" => $collection->customer->id, "walletTransactionIds" => $selectedWalletTransactions, "walletAmount" => $walletAmount]) }})'>
                                                     <i class="las la-plus text-success icon-lg"></i>
                                                 </div>
                                             @endif
@@ -225,9 +224,9 @@
     
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                {{-- <button name="redirectTo" value="paymentReceipt" type="submit" class="btn btn-primary mr-3">
+                                <button wire:click.prevent="savePayment(true)" type="button" class="btn btn-primary mr-3">
                                     Create and redirect to Receipt
-                                </button> --}}
+                                </button>
     
                                 <button type="submit" class="btn btn-primary btn-app-create">
                                     Create
@@ -240,7 +239,6 @@
         </div>
     </div>
 </div>
-
 
 <style>
     /* CHECKBOX TOGGLE SWITCH */
@@ -255,7 +253,6 @@
       background-color: #68D391;
     }
 </style>
-
 
 @push('scripts')
   <script>
