@@ -8,14 +8,8 @@
                     </label>
 
                     <div wire:ignore>
-                        <select wire:model="employee_shift_id" id="employee-shift"
+                        <select wire:model.lazy="employee_shift_id" id="employee-shift"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                            {{-- <option value="">Select Shift</option>
-                            @foreach ($employeeShifts as $employeeShift)
-                                <option value="{{ $employeeShift->id }}">
-                                    {{ $employeeShift->title }}
-                                </option>
-                            @endforeach --}}
                         </select>
                     </div>
     
@@ -24,14 +18,14 @@
     
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Start</label>
-                    <input wire:model="start_at" type="date"
+                    <input wire:model.lazy="start_at" type="date"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('start_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
     
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">End</label>
-                    <input wire:model="end_at" type="date"
+                    <input wire:model.lazy="end_at" type="date"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('end_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
@@ -106,5 +100,8 @@
                 console.log('save');
             })
         });
+        window.addEventListener('reset-selected-employee-shift', event => {
+            $('#employee-shift').val(null).trigger('change');
+        })
     </script>
 @endpush
