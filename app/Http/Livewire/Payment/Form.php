@@ -27,7 +27,7 @@ class Form extends Component
     public $walletBalance;
     public $isUseWallet = false;
 
-    protected $listeners = ['getWalletAmount'];
+    protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
 
     protected function rules()
     {
@@ -61,6 +61,13 @@ class Form extends Component
             $this->remainingAmount = 0;
         }
 
+        if ($this->walletAmount == 0) {
+            $this->isUseWallet = false;
+        }
+    }
+
+    public function toggleWalletOff()
+    {
         if ($this->walletAmount == 0) {
             $this->isUseWallet = false;
         }
@@ -124,14 +131,21 @@ class Form extends Component
                 $paymentAmountDetail->input_amount = $usedInputAmount;
                 $paymentAmountDetail->wallet_amount = $remainingBalance;
                 
-                if ($walletTransaction->amount < $balance) {
+                if ($walletTransaction->amount < $remainingBalance) {
                     $paymentAmountDetail->wallet_amount = $walletTransaction->amount;
+
+                    $walletTransaction->is_used = true;
                 }
 
                 $paymentAmountDetail->save();
 
+                $walletTransaction->remaining_amount = $walletTransaction->amount - $paymentAmountDetail->wallet_amount;
+                $walletTransaction->save();
+
                 $remainingBalance -= $paymentAmountDetail->wallet_amount;
                 $usedInputAmount = 0;
+                
+                $this->transaction($this->payment, $customer, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
             }
         } else {
             $paymentAmountDetail = new PaymentAmountDetail();
@@ -139,10 +153,6 @@ class Form extends Component
             $paymentAmountDetail->source_type = get_class($this->payment);
             $paymentAmountDetail->input_amount = $inputAmount;
             $paymentAmountDetail->save();
-        }
-
-        if ($this->walletAmount > 0) {
-            $this->transaction($this->payment, $customer, WalletTransactionType::LESS(), $this->walletAmount);
         }
         
         return redirect()->route('payments.receipt', [$customer->id, $this->payment->id]);
