@@ -35,6 +35,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->category = '';
+        $this->customerCategoryId = '';
     }
 
     public function store()
@@ -90,6 +91,12 @@ class Index extends Component
     public function confirm($customerCategoryId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['customerCategoryId' => $customerCategoryId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
