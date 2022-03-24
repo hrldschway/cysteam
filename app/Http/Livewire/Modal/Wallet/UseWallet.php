@@ -49,10 +49,11 @@ class UseWallet extends ModalComponent
         return false;
     }
 
-    public function mount($customerId, $walletTransactionIds = [])
+    public function mount($customerId, $walletTransactionIds = [], $walletAmount = 0)
     {
         $this->customerId = $customerId;
         $this->selectedWalletTransactions = $walletTransactionIds;
+        $this->walletAmount = $walletAmount;
     }
 
     public function render()
