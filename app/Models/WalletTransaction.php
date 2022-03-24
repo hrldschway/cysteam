@@ -10,6 +10,16 @@ class WalletTransaction extends Model
 {
     use HasFactory, Loggable;
 
+    protected $fillable = [
+        'wallet_id',
+        'source_id',
+        'source_type',
+        'amount',
+        'remaining_amount',
+        'type',
+        'is_used',
+    ];
+
     public function source()
     {
         return $this->morphTo('source');
