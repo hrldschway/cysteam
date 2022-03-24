@@ -95,5 +95,9 @@
                 console.log('save');
             })
         });
+
+        window.addEventListener('reset-selected-municipality', event => {
+            $('#municipality').val(null).trigger('change');
+        })
     </script>
 @endpush
