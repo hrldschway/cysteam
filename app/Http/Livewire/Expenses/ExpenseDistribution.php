@@ -79,6 +79,10 @@ class ExpenseDistribution extends Component
 
     public function closeCreateModal()
     {
+        if ($this->account_title_id) {
+            $this->dispatchBrowserEvent('reset-selected-account-title');
+        }
+
         $this->isModal = false;
         $this->resetForm();
     }
