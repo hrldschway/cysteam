@@ -51,6 +51,7 @@ class Index extends Component
             'deduction_type',
             'amount',
             'description',
+            'deductionId'
         ]);
     }
 
@@ -67,6 +68,14 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->customer_id) {
+            $this->dispatchBrowserEvent('reset-selected-customer');
+        }
+
+        if ($this->deduction_type) {
+            $this->dispatchBrowserEvent('reset-selected-deduction-type');
+        }
+
         $this->resetForm();
         $this->isModal = false;
     }
