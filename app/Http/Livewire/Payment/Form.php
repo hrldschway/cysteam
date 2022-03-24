@@ -24,7 +24,6 @@ class Form extends Component
     public $walletAmount = 0;
     public $selectedWalletTransactions = [];
     public $remainingAmount;
-    public $walletBalance;
     public $isUseWallet = false;
 
     protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
@@ -52,7 +51,7 @@ class Form extends Component
     {
         $this->walletAmount = $amount;
         $this->selectedWalletTransactions = $walletTransactionIds;
-
+        
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
 
         if ($collectionTransaction->balance > $this->walletAmount) {
@@ -73,7 +72,7 @@ class Form extends Component
         }
     }
 
-    public function savePayment()
+    public function savePayment($isToSoa = false)
     {
         $this->validate();
 
@@ -154,8 +153,10 @@ class Form extends Component
             $paymentAmountDetail->input_amount = $inputAmount;
             $paymentAmountDetail->save();
         }
-        
-        return redirect()->route('payments.receipt', [$customer->id, $this->payment->id]);
+
+        return $isToSoa
+            ? redirect()->route('collections.transactions', $collection->customer->id)
+            : redirect()->route('payments.receipt', [$customer->id, $this->payment->id]);
     }
 
     public function mount($collectionId, $collectionTransactionId)
@@ -165,9 +166,6 @@ class Form extends Component
 
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
         $this->remainingAmount = $collectionTransaction->balance;
-
-        $collection = Collection::find($this->collectionId);
-        $this->walletBalance = $collection->customer->wallet->balance;
 
         $this->payment = new Payment();
     }
