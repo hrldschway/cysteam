@@ -22,7 +22,8 @@ class Payment extends Model
         'payment_type',
         'bank',
         'check_number',
-        'date'
+        'date',
+        'change',
     ];
 
     public function customer()

@@ -39,7 +39,7 @@
                             </td>
                             <td> @money($wallet->balance ?? 0, 'PHP') </td>
                             <td class="text-right">
-                                <a href="{{ route('wallets.transactions', $wallet->partner->id) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                <a href="{{ route('wallets.transactions', $wallet->id) }}" class="btn btn-sm btn-clean btn-icon"> 
                                     <i class="la la-eye"></i>
                                 </a>
                             </td>
