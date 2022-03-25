@@ -46,6 +46,7 @@ class Index extends Component
         $this->discount = '';
         $this->is_percentage = '';
         $this->type = '';
+        $this->appDiscountId = '';
     }
 
     public function store()
@@ -74,6 +75,10 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->type) {
+            $this->dispatchBrowserEvent('reset-selected-discount-type');
+        }
+
         $this->resetForm();
 
         $this->isModal = false;    
@@ -107,6 +112,12 @@ class Index extends Component
     public function updateSearch()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
