@@ -37,6 +37,7 @@ class Index extends Component
     {
         $this->title = '';
         $this->description = '';
+        $this->claimTypeId = '';
     }
 
     public function store()
