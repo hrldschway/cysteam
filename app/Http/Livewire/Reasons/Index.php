@@ -36,6 +36,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->title = '';
+        $this->reasonId = '';
     }
 
     public function store()
@@ -92,6 +93,12 @@ class Index extends Component
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function getReasons()
