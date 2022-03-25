@@ -1,6 +1,6 @@
 <div>
     <div class="card card-custom">
-        <div class="card-header flex">
+        <div class="card-header d-flex">
             <div class="card-title">
                 <h3 class="card-label">
                     {{ $customer->name }}'s Wallet
