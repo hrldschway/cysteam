@@ -35,6 +35,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->tableId = '';
     }
 
     public function store()
@@ -90,6 +91,12 @@ class Index extends Component
     public function confirm($tableId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['tableId' => $tableId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function getTables()
