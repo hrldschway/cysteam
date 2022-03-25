@@ -8,7 +8,7 @@
                         Partners
                     </label>
                     <div wire:ignore class="flex items-center">
-                        <select wire:model="partner" id="partner"
+                        <select wire:model.lazy="partner" id="partner"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                             style="width: 100%">
                         </select>
@@ -21,7 +21,7 @@
                         Claim Type
                     </label>
                     <div wire:ignore class="flex items-center">
-                        <select wire:model="claim_type_id" id="claimType"
+                        <select wire:model.lazy="claim_type_id" id="claimType"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                             style="width: 90%">
                         </select>
@@ -35,7 +35,7 @@
                 <div class="mb-4">
                     <label for="exampleFormControlInput1"
                         class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
-                    <input wire:model="amount" type="text"
+                    <input wire:model.lazy="amount" type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                         id="exampleFormControlInput1" placeholder="Enter amount"/>
                     @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
@@ -163,5 +163,9 @@
                 console.log('save');
             });
         });
+
+        window.addEventListener('reset-selected-claim-type', event => {
+            $('#claimType').val(null).trigger('change');
+        })
     </script>
 @endpush
