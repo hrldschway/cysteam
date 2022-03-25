@@ -89,19 +89,12 @@ class Form extends Component
 
         $this->payment->amount = $amount;
 
-        if ($this->payment->amount > $balance) {
-            $this->payment->change = $amount - $balance;
-        }
-
         if ($this->walletAmount > $balance) {
-            if ($inputAmount) {
-                $this->payment->change = $this->payment->amount;
-            }
-
             $this->payment->amount = $balance + $inputAmount;
         }
 
         if ($this->payment->amount >= $balance) {
+            $this->payment->amount = $balance;
             $this->payment->is_full = true;
         }
 
@@ -130,15 +123,15 @@ class Form extends Component
                 $paymentAmountDetail->input_amount = $usedInputAmount;
                 $paymentAmountDetail->wallet_amount = $remainingBalance;
                 
-                if ($walletTransaction->amount < $remainingBalance) {
-                    $paymentAmountDetail->wallet_amount = $walletTransaction->amount;
+                if ($walletTransaction->remaining_amount < $remainingBalance) {
+                    $paymentAmountDetail->wallet_amount = $walletTransaction->remaining_amount;
 
                     $walletTransaction->is_used = true;
                 }
 
                 $paymentAmountDetail->save();
 
-                $walletTransaction->remaining_amount = $walletTransaction->amount - $paymentAmountDetail->wallet_amount;
+                $walletTransaction->remaining_amount = $walletTransaction->remaining_amount - $paymentAmountDetail->wallet_amount;
                 $walletTransaction->save();
 
                 $remainingBalance -= $paymentAmountDetail->wallet_amount;
