@@ -3,7 +3,7 @@
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                <p class="text-md">{{ session('message') }}</p>
+                <span class="text-md">{{ session('message') }}</span>
             </div>
         </div>
     @endif
@@ -110,15 +110,11 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <form action="{{ route('employeeShiftHolidays.destroy', $employeeShiftHoliday->id) }}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-employee-shift-holiday navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </form>
+                                                        <a wire:click="confirm({{ $employeeShiftHoliday->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
                                                     </li>
                                                 </ul>
                                             </div>
@@ -138,26 +134,21 @@
         </div>
     </div>
 </div>
-
 @push('scripts')
     <script>
-        $(document).ready(function(e) {
-            $('.btn-delete-employee-shift-holiday').on('click', function(e) {
-                var form =  $(this).closest("form");
-                e.preventDefault();
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Delete Employee Shift Holiday!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        form.submit();
-                    }
-                });
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete holiday!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDelete(event.detail.employeeShiftHolidayId);
+                }
             });
         });
     </script>
