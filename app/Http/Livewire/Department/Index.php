@@ -35,6 +35,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->departmentId = '';
     }
 
     public function store()
@@ -92,6 +93,11 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['departmentId' => $departmentId]);
     }
 
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
 
     public function render()
     {
