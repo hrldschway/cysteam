@@ -54,6 +54,7 @@ class Index extends Component
         $this->partner = '';
         $this->claim_type_id = '';
         $this->amount = '';
+        $this->claimId = '';
     }
 
     public function store()
@@ -90,6 +91,10 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->claim_type_id) {
+            $this->dispatchBrowserEvent('reset-selected-claim-type');
+        }
+
         $this->resetForm();
 
         $this->isModal = false;    
@@ -123,6 +128,13 @@ class Index extends Component
     {
         $this->resetPage();
     }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function render()
     {
         $claims = Claim::searchClaims($this->search)->latest()->paginate();
