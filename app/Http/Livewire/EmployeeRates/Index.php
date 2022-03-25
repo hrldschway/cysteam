@@ -47,6 +47,7 @@ class Index extends Component
             'employee_type',
             'salary_rate',
             'pay_type',
+            'employeeRateId'
         ]);
     }
 
@@ -59,6 +60,14 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->employee_type) {
+            $this->dispatchBrowserEvent('reset-selected-employee-type');
+        }
+
+        if ($this->pay_type) {
+            $this->dispatchBrowserEvent('reset-selected-pay-type');
+        }
+        
         $this->resetForm();
         $this->isModal = false;
     }
