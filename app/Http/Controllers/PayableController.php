@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyDetailType;
 use App\Exports\PayableTransactionExport;
 use App\Exports\PayableExport;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
 use App\Http\Resources\PayableTransactionCollection;
+use App\Models\CompanyDetail;
 use App\Models\Employee;
 use App\Models\EmployeeBenefitType;
 use App\Models\Supplier;
@@ -142,6 +144,26 @@ class PayableController extends Controller
                 'withholding_tax' => '',
                 'vat_type' => '',
                 'total_payable' => $employeeBenefitType->payable->balance,
+                'payable_transactions' => new PayableTransactionCollection($payableTransactions)
+            ]);
+        }
+
+        $companyDetail = CompanyDetail::select('id', 'content')
+            ->where('type', CompanyDetailType::NAME)
+            ->where('content',  'LIKE', '%' . $request->search . '%')->first();
+
+        if ($companyDetail) {
+            $payableTransactions = $companyDetail->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+
+            $partners->push([
+                'id' => $companyDetail->id . '-' . get_class($companyDetail),
+                'partner_id' => $companyDetail->id,
+                'partner_type' => get_class($companyDetail),
+                'text' => $companyDetail->content . ' (Company)',
+                'tin' => '',
+                'withholding_tax' => '',
+                'vat_type' => '',
+                'total_payable' => $companyDetail->payable->balance,
                 'payable_transactions' => new PayableTransactionCollection($payableTransactions)
             ]);
         }

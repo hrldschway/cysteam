@@ -1,127 +1,137 @@
-<div class="card card-custom mb-10 mt-5">
-    <div class="card-header flex-wrap bg-light">
-        <div class="card-title">
-            <div class="input-group">
-                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
-
-                <div class="input-group-append">
-                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
+<div>
+    @if (session()->has('message'))
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
+    <div class="card card-custom mb-10 mt-5">
+        <div class="card-header flex-wrap bg-light">
+            <div class="card-title">
+                <div class="input-group">
+                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+    
+                    <div class="input-group-append">
+                        <button class="btn btn-sm btn-secondary" type="submit">Search</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-toolbar">
+                <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Debt
+                    </x-jet-button>
+    
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            {{ $debtId ? 'Edit' : 'Create' }} Debt
+                        </x-slot>
+    
+                        <x-slot name="content">
+                            @include('livewire.debts.create')
+                        </x-slot>
+                    </x-jet-dialog-modal>
                 </div>
             </div>
         </div>
-        <div class="card-toolbar">
-            <a class="btn btn-primary" href="{{ route('debts.create') }}">
-                <i class="icon-xl la la-plus"></i> Create Debt
-            </a>
-        </div>
-    </div>
-
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Debts
-            </h3>
-        </div>
-        <div class="card-toolbar">
-            <div wire:ignore>
-                <div class="input-group">
-                    <select wire:model="selectedCustomer" name="customer" id="customer" class="form-control searchable-select">
-                        <option value="All">All</option>
-                        @foreach($customers as $customer)
-                            <option value="{{ $customer->id }}">{{ $customer->company }} - ({{ $customer->personnel_name }})</option>
-                        @endforeach
-                    </select>
-                    <div class="input-group-append">
-                        <span class="input-group-text" type="submit">Customer<i class="la la-filter"></i></span>
+    
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Debts
+                </h3>
+            </div>
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="selectedCustomer" name="customer" id="customer" class="form-control searchable-select">
+                            <option value="All">All</option>
+                            @foreach($customers as $customer)
+                                <option value="{{ $customer->id }}">{{ $customer->company }} - ({{ $customer->personnel_name }})</option>
+                            @endforeach
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Customer<i class="la la-filter"></i></span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="card-body">
-        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-            <div class="row">
-                <div class="col-md-12 table-responsive">
-
-                    <!--begin: Datatable-->
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                        <thead>
-                            <tr>
-                                <th>Customer</th>
-                                <th>Amount Due</th>
-                                <th>Due Date</th>
-                                <th>Remarks</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach($debts as $debt)
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <a href="{{ route('customers.show', $debt->customer->id) }}">
-                                            {{ $debt->customer->company }} ({{ $debt->customer->personnel_name }})
-                                            </a>
+    
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12 table-responsive">
+                        @if ($debts->isNotEmpty())
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Amount Due</th>
+                                    <th>Due Date</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+    
+                            <tbody>
+                                @foreach($debts as $debt)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <a href="{{ route('customers.show', $debt->customer->id) }}">
+                                                {{ $debt->customer->company }} ({{ $debt->customer->personnel_name }})
+                                                </a>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
-                                                @money($debt->amount_due ?? 0, 'PHP')
-                                            </span>
+                                    </td>
+    
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-md d-block pb-2">
+                                                    @money($debt->amount_due ?? 0, 'PHP')
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
-                                                {{ date('F j, Y') }}
-                                            </span>
+                                    </td>
+    
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-md d-block pb-2">
+                                                    {{ date('F j, Y') }}
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
-                                                {{ $debt->remarks }}
-                                            </span>
+                                    </td>
+    
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-md d-block pb-2">
+                                                    {{ $debt->remarks }}
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+    
+                        @if(method_exists($debts, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $debts->links() }}
+                            </div>
+                        @endif
 
-                                <td class="text-center">
-                                    <div class="d-flex align-items-center d-inline">
-                                        <div class="ml-3">
-                                            {{-- <a href="{{ route('collections.create', $customer->id) }}" class="btn btn-sm btn-primary">
-                                                Collect
-                                            </a>
-
-                                            <a href="{{ route('collections.transaction', $customer->id) }}" class="btn btn-sm btn-primary">
-                                                Transactions
-                                            </a> --}}
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-
-                    @if(method_exists($debts, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $debts->links() }}
-                        </div>
-                    @endif
+                        @else
+                            @include('collection.empty')
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

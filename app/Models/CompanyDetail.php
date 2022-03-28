@@ -14,4 +14,18 @@ class CompanyDetail extends Model
         'type', 
         'content'
     ];
+
+    protected $appends = [
+        'name',
+    ];
+
+    public function getNameAttribute()
+    {
+        return $this->content;
+    }
+    
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
 }

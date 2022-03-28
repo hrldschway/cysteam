@@ -14,6 +14,7 @@ class PayslipItem extends Model
         'payslip_id',
         'employee_schedule_id',
         'employee_shift_holiday_id ',
+        'overtime_id',
         'date_at',
         'start_at',
         'end_at',
@@ -76,5 +77,10 @@ class PayslipItem extends Model
     public function employeeShiftHoliday()
     {
         return $this->belongsTo(EmployeeShiftHoliday::class);
+    }
+
+    public function overtime()
+    {
+        return $this->belongsTo(Overtime::class);
     }
 }

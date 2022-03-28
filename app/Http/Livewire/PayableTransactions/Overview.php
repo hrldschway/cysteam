@@ -4,6 +4,7 @@ namespace App\Http\Livewire\PayableTransactions;
 
 use App\Enums\PaymentTerms;
 use App\Enums\PurchaseOrderState;
+use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\PayableTransaction;
@@ -157,6 +158,9 @@ class Overview extends Component
                                             $query->where('first_name', 'LIKE', '%' . trim($this->search) . '%')
                                                         ->orWhere('middle_name', 'LIKE', '%' . trim($this->search) . '%')
                                                         ->orWhere('last_name', 'LIKE', '%' . trim($this->search) . '%');
+                                            break;
+                                        case CompanyDetail::class:
+                                            $query->where('content', 'LIKE', '%' . trim($this->search) . '%');
                                             break;
                                     }
                                 });

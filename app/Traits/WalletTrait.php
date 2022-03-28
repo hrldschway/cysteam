@@ -32,6 +32,11 @@ trait WalletTrait
                 $walletTransaction->source_type = get_class($model);
                 $walletTransaction->amount = $amount <> 0 ? $amount : $model->amount;
                 $walletTransaction->type = $type;
+
+                if ($walletTransaction->type != WalletTransactionType::LESS) {
+                    $walletTransaction->remaining_amount = $walletTransaction->amount;
+                }
+                
                 $walletTransaction->save();
 
                 $fund = WalletTransaction::where('wallet_id', $wallet->id)->where('type', WalletTransactionType::FUND)->get();

@@ -188,6 +188,7 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
+use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PurchaseDashboardController;
 
@@ -317,11 +318,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('endingInventories.')->group(function () {
         Route::get('ending-inventories', [EndingInventoryController::class, 'index'])->middleware('can:viewAny,' . EndingInventory::class)->name('index');
-        Route::get('ending-inventories/create', [EndingInventoryController::class, 'create'])->middleware('can:create,' . EndingInventory::class)->name('create');
         Route::get('ending-inventories/edit/{endingInventory}', [EndingInventoryController::class, 'edit'])->middleware('can:update,endingInventory')->name('edit');
         Route::get('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'show'])->middleware('can:view,endingInventory')->name('show');
-
-        Route::post('ending-inventories', [EndingInventoryController::class, 'store'])->middleware('can:create,' . EndingInventory::class)->name('store');
 
         Route::post('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'update'])->middleware('can:update,endingInventory')->name('update');
 
@@ -920,15 +918,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('debts.')->group(function () {
         Route::get('debts', [DebtController::class, 'index'])->middleware('can:viewAny,' . Debt::class)->name('index');
-        Route::get('debts/create', [DebtController::class, 'create'])->middleware('can:create,' . Debt::class)->name('create');
-        Route::get('debts/edit/{debt}', [DebtController::class, 'edit'])->middleware('can:update,debt')->name('edit');
-        Route::get('debts/{debt}', [DebtController::class, 'show'])->middleware('can:view,debt')->name('show');
-
-        Route::post('debts', [DebtController::class, 'store'])->middleware('can:create,' . Debt::class)->name('store');
-
-        Route::put('debts/{debt}', [DebtController::class, 'update'])->middleware('can:update,debt')->name('update');
-
-        Route::delete('debts/{debt}', [DebtController::class, 'destroy'])->middleware('can:delete,debt')->name('destroy');
+        Route::get('debts/customers', [DebtController::class, 'customers'])->name('customers');
     });
 
     Route::name('payments.')->group(function () {
@@ -975,10 +965,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryAdjustments.')->group(function () {
         Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->middleware('can:viewAny,' . InventoryAdjustment::class)->name('index');
-        Route::get('inventory-adjustments/create', [InventoryAdjustmentController::class, 'create'])->middleware('can:create,' . InventoryAdjustment::class)->name('create');
         Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->middleware('can:view,inventoryAdjustment')->name('show');
-
-        Route::post('inventory-adjustments', [InventoryAdjustmentController::class, 'store'])->middleware('can:create,' . InventoryAdjustment::class)->name('store');
     });
 
     Route::name('receiptEntries.')->group(function () {
@@ -1211,6 +1198,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->middleware('can:viewAny,' . InventoryWithdrawal::class)->name('index');
         Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/print', [InventoryWithdrawalController::class, 'inventoryWithdrawalPrint'])->middleware('can:view,inventoryWithdrawal')->name('inventoryWithdrawalPrint');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/export', [InventoryWithdrawalController::class, 'export'])->middleware('can:view,' . InventoryWithdrawal::class)->name('export');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/submit', [InventoryWithdrawalController::class, 'submit'])->middleware('can:update,inventoryWithdrawal')->name('submit');
 
@@ -1401,7 +1389,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('badOrders.')->group(function () {
         Route::get('bad-orders', [BadOrderController::class, 'index'])->middleware('can:viewAny,' . BadOrder::class)->name('index');
-        Route::get('bad-orders/create', [BadOrderController::class, 'create'])->middleware('can:create,' . BadOrder::class)->name('create');
         Route::get('bad-orders/edit/{badOrder}', [BadOrderController::class, 'edit'])->middleware('can:update,badOrder')->name('edit');
         Route::get('bad-orders/{badOrder}', [BadOrderController::class, 'show'])->middleware('can:view,badOrder')->name('show');
         Route::get('bad-orders/{badOrder}/print', [BadOrderController::class, 'badOrderPrint'])->middleware('can:view,badOrder')->name('badOrderPrint');
@@ -1412,8 +1399,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('bad-orders/{badOrder}/items', [BadOrderController::class, 'items'])->middleware('can:create,' . BadOrder::class)->name('items');
         Route::get('bad-orders/{badOrder}/suppliers', [BadOrderController::class, 'suppliers'])->middleware('can:create,' . BadOrder::class)->name('suppliers');
         Route::get('bad-orders/{badOrder}/submit', [BadOrderController::class, 'submit'])->middleware('can:update,badOrder')->name('submit');
-
-        Route::post('bad-orders', [BadOrderController::class, 'store'])->middleware('can:create,' . BadOrder::class)->name('store');
 
         Route::put('bad-orders/{badOrder}', [BadOrderController::class, 'update'])->middleware('can:update,badOrder')->name('update');
 
@@ -1635,8 +1620,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-dashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
     });
 
+    Route::name('employeeDashboards.')->group(function () {
+        Route::get('employee-dashboards', [EmployeeDashboardController::class, 'index'])->name('index');
+    });
+
     Route::name('overtimes.')->group(function () {
         Route::get('overtimes', [OvertimeController::class, 'index'])->name('index');
+        Route::get('payslip-items/overtimes', [OvertimeController::class, 'getPayslipItemOvertimes'])->name('getPayslipItemOvertimes');
     });
 
     /**

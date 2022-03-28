@@ -1585,3 +1585,168 @@
   font-family: 'Courier New';
 }
 
+.announce::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.container-2 {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .container-2 {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media only screen and (max-width: 75em) {
+  .container-2 {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media only screen and (max-width: 71em) {
+  .container-2 {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media only screen and (max-width: 450px) {
+  .container-2 {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    height: 90vh;
+    justify-content: flex-start;
+  }
+}
+
+.container-2 .payroll {
+  margin-top: 20px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .container-2 .payroll {
+    width: 100%;
+    margin-top: 15px;
+  }
+}
+
+@media only screen and (max-width: 71em) {
+  .container-2 .payroll {
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+  }
+}
+
+@media only screen and (max-width: 450px) {
+  .container-2 .payroll {
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.container-2 .payroll__items-5 {
+  width: auto !important;
+}
+
+.container-2 .payroll-card {
+  -webkit-animation: moveInBottom 1s ease-out .75s;
+          animation: moveInBottom 1s ease-out .75s;
+  margin: 15px;
+  height: 150px;
+  width: 150px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .container-2 .payroll-card {
+    width: 200px;
+    height: 200px;
+    margin: 20px;
+  }
+}
+
+@media only screen and (max-width: 71em) {
+  .container-2 .payroll-card {
+    height: 150px;
+    width: 150px;
+    margin: 15px;
+  }
+}
+
+@media only screen and (max-width: 450px) {
+  .container-2 .payroll-card {
+    width: 48.8%;
+    height: 120px;
+    margin: unset;
+  }
+}
+
+.container-2 .payroll-card:hover {
+  background-image: linear-gradient(to bottom, #7edff5, #2193b0);
+  color: #ffffff;
+  transition: 0.2s all ease-in-out;
+  transform: scale(1.2);
+  box-shadow: 0 10px 13px -7px #585858;
+}
+
+.container-2 .payroll-card:active {
+  box-shadow: none;
+}
+
+.container-2 .payroll-card__icon {
+  font-size: 35px;
+  color: #686868;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .container-2 .payroll-card__icon {
+    font-size: 55px;
+  }
+}
+
+@media only screen and (max-width: 71em) {
+  .container-2 .payroll-card__icon {
+    font-size: 40px;
+  }
+}
+
+.container-2 .payroll-card__text {
+  font-size: 15px;
+}
+
+@media only screen and (max-width: 85.4em) {
+  .container-2 .payroll-card__text {
+    font-size: 25px;
+  }
+}
+
+@media only screen and (max-width: 71em) {
+  .container-2 .payroll-card__text {
+    font-size: 17px;
+  }
+}
+

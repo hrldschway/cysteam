@@ -9,16 +9,20 @@
         <div class="card-toolbar">
             <div wire:ignore>
                 <div class="input-group">
-                    <select 
-                    wire:model="selectedPayable" name="filter" id="filter"
+                    <select wire:model="selectedPayable" name="filter" id="filter"
                         class="form-control searchable-select">
                         <option value="All">All</option>
                         @foreach($partnerTypes as $partnerType)
                             <option value="{{ $partnerType }}">
-                                {{ preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($partnerType)) }}
+                                @if ($partnerType == App\Models\CompanyDetail::class)
+                                    Company
+                                @else
+                                    {{ preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($partnerType)) }}
+                                @endif
                             </option>
                         @endforeach
                     </select>
+
                     <div class="input-group-append">
                         <span class="input-group-text" type="submit">Filter
                             <i class="la la-filter"></i>
@@ -54,15 +58,23 @@
                     @foreach ($payables as $payable )
                     <tr>
                         <td class="text-left">
-                            @if ($payable->partner_type == App\Models\Customer::class)
-                                <a href="{{ route('customers.show', $payable->partner->id) }}">
-                            @elseif ($payable->partner_type == App\Models\Supplier::class)
-                                <a href="{{ route('suppliers.show', $payable->partner->id) }}">
-                            @elseif ($payable->partner_type == App\Models\Employee::class)
-                                <a href="{{ route('employees.show', $payable->partner->id) }}">
-                            @elseif ($payable->partner_type == App\Models\EmployeeBenefitType::class)
-                                <a href="{{ route('employeeBenefitTypes.show', $payable->partner->id) }}">
-                            @endif
+                            @switch($payable->partner_type)
+                                @case(App\Models\Customer::class)
+                                    <a href="{{ route('customers.show', $payable->partner->id) }}" target="_blank">
+                                    @break
+                                @case(App\Models\Supplier::class)
+                                    <a href="{{ route('suppliers.show', $payable->partner->id) }}" target="_blank">
+                                    @break
+                                @case(App\Models\Employee::class)
+                                    <a href="{{ route('employees.show', $payable->partner->id) }}" target="_blank">
+                                    @break
+                                @case(App\Models\EmployeeBenefitType::class)
+                                    <a href="{{ route('employeeBenefitTypes.show', $payable->partner->id) }}" target="_blank">
+                                    @break
+                                @case(App\Models\CompanyDetail::class)
+                                    <a href="{{ route('companyDetails.index') }}" target="_blank">
+                                    @break
+                            @endswitch
                                 {{ $payable->partner->name ?? $payable->partner->full_name }}
                             </a>
                         </td>

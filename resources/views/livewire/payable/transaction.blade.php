@@ -46,15 +46,22 @@
                                         <span class="text-muted"> Partner</span>
                                     </td>
                                     <td>
-                                        @if($payable->partner_type == App\Models\Supplier::class)
-                                            <a target="_blank" href="{{ route('suppliers.show', $payable->partner->id) }}">
-                                        @elseif($payable->partner_type == App\Models\Customer::class)
-                                            <a target="_blank" href="{{ route('customers.show', $payable->partner->id) }}">
-                                        @elseif($payable->partner_type == App\Models\Employee::class)
-                                            <a target="_blank" href="{{ route('employees.show', $payable->partner->id) }}">
-                                        @else
-                                            <a>
-                                        @endif
+                                        @switch($payable->partner_type)
+                                            @case(App\Models\Customer::class)
+                                                <a target="_blank" href="{{ route('customers.show', $payable->partner->id) }}">
+                                                @break
+                                            @case(App\Models\Supplier::class)
+                                                <a target="_blank" href="{{ route('suppliers.show', $payable->partner->id) }}">
+                                                @break
+                                            @case(App\Models\Employee::class)
+                                                <a target="_blank" href="{{ route('employees.show', $payable->partner->id) }}">
+                                                @break
+                                            @case(App\Models\CompanyDetail::class)
+                                                <a target="_blank" href="{{ route('companyDetails.index') }}">
+                                                @break
+                                            @default
+                                                <a>
+                                        @endswitch
                                             {{ $payable->partner->name ?? $payable->partner->full_name }}
                                         </a>
                                     </td>
@@ -93,8 +100,7 @@
                             <option value="All">All</option>
                             <option value="isDisbursement">Disbursement</option>
                             <option value="isExpense">Expenses</option>
-                            <option value="isPayslip">Payslips</option>
-                            <option value="isPayslipDeduction">Payslip Deduction</option>
+                            <option value="isPayroll">Payrolls</option>
                             <option value="isPurchaseOrder">Purchase Order</option>
                         </select>
                         <div class="input-group-append">
@@ -151,9 +157,6 @@
                                                             @case(App\Models\Liquidation::class)
                                                                 {{ $payableTransaction->source->payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->payableTransaction->source->series_id }})
                                                                 @break
-                                                            @case(App\Models\Payslip::class)
-                                                                    {{ $payableTransaction->source->payableTransaction->source->payroll->name }}
-                                                                @break
                                                             @default
                                                                 {{ $payableTransaction->source->payableTransaction->source->particulars }}
                                                         @endswitch
@@ -187,20 +190,11 @@
                                                     <span> Petty Cash </span>
                                                 </a>
                                                 @break
-                                            @case(App\Models\Payslip::class)
-                                                <a href="{{ route('payrolls.show', $payableTransaction->source->payroll->id) }}">
-                                                    <span> Payslip </span>
+                                            @case(App\Models\Payroll::class)
+                                                <a href="{{ route('payrolls.show', $payableTransaction->source->id) }}">
+                                                    <span> Payroll </span>
                                                 </a>
-                                                @break
-                                            @case(App\Models\PayslipDeduction::class)
-                                                <a href="{{ route('payslips.show', [
-                                                        $payableTransaction->source->payslip->payroll->id,
-                                                        $payableTransaction->source->payslip->id
-                                                    ]) }}">
-                                                    <span> Payslip Deduction </span>
-                                                </a>
-                                                @break
-                                            @default
+                                            @break
                                         @endswitch
                                     </td>
 
@@ -223,9 +217,6 @@
                                                 @break
                                             @case(App\Models\Liquidation::class)
                                                 {{ $payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->series_id }})
-                                                @break
-                                            @case(App\Models\Payslip::class)
-                                                {{ $payableTransaction->source->payroll->name }}
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}

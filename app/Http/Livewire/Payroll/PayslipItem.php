@@ -25,8 +25,10 @@ class PayslipItem extends Component
 
     public $payslipItemIds = [];
     public $hours = [];
-    public $overtime = [];
     public $isPayslipItemsApproved = false;
+
+    public $isAttachOvertimeModal = false;
+    public $selectedOvertime;
 
     protected function rules()
     {
@@ -57,32 +59,6 @@ class PayslipItem extends Component
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
-    }
-
-    /**
-     * Update Overtime.
-     *
-     * @return void
-     */
-    public function updatedOvertime()
-    {
-        foreach ($this->overtime as $key => $value) {
-            $payslipItem = $this->getPayslipItem($key);
-
-            if (!$value) {
-                $this->hours[$payslipItem->id] = $payslipItem->hours > 8 ? 8 : round($payslipItem->hours, 2);
-                unset($this->overtime[$payslipItem->id]);
-
-                $payslipItem->hours = $this->hours[$payslipItem->id];
-                $payslipItem->save();
-            }
-
-            if ($payslipItem->dtr_state) {
-                $this->generatePayslipItemAmount($payslipItem);
-            }
-
-            $this->payslipItemToSave($payslipItem);
-        }
     }
 
     /**
@@ -146,6 +122,77 @@ class PayslipItem extends Component
         }
 
         $this->emit('checkDeductions');
+    }
+
+    /**
+     * Open Attach Overtime modal.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
+    public function openAttachOvertimeModal(ModelsPayslipItem $payslipItem)
+    {
+        $this->reset(['payslipItemId', 'isAttachOvertimeModal', 'selectedOvertime']);
+        $this->payslipItemId = $payslipItem->id;
+        $this->isAttachOvertimeModal = true;
+    }
+
+    /**
+     * Close Overtime Modal.
+     *
+     * @return void
+     */
+    public function closeOvertimeModal()
+    {
+        if ($this->selectedOvertime) {
+            $this->dispatchBrowserEvent('reset-selected-overtime');
+        }
+
+        $this->reset(['payslipItemId', 'selectedOvertime']);
+        $this->isAttachOvertimeModal = false;
+    }
+
+    /**
+     * Attach Overtime.
+     *
+     * @return void
+     */
+    public function attachOvertime()
+    {
+        $validatedData = $this->validate(
+            ['selectedOvertime' => 'required|exists:overtimes,id'],
+            [
+                'selectedOvertime.required' => 'The :attribute cannot be empty.',
+                'selectedOvertime.exists' => 'The :attribute does not exist.'
+            ],
+            ['selectedOvertime' => 'overtime']
+        );
+
+        $this->updatePayslipItem('overtime_id', $validatedData['selectedOvertime']);
+
+        $payslipItem = $this->getPayslipItem($this->payslipItemId);
+        $this->generatePayslipItemAmount($payslipItem);
+
+        $this->updatePayslipItem('is_approved', false);
+        $this->checkPayslipItemsForApproval();
+
+        $this->closeOvertimeModal();
+    }
+
+    /**
+     * Detach Overtime.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @return void
+     */
+    public function detachOvertime(ModelsPayslipItem $payslipItem)
+    {
+        $payslipItem->update([
+            'overtime_id' => null
+        ]);
+
+        $this->generatePayslipItemAmount($payslipItem);
+        $this->payslipItemToSave($payslipItem);
     }
 
     /**
@@ -253,7 +300,7 @@ class PayslipItem extends Component
     public function savePaylistItems(Payslip $payslip)
     {
         foreach ($payslip->payslipItems as $payslipItem) {
-            $check = array_key_exists($payslipItem->id, $this->overtime);
+            $check = $payslipItem->overtime;
 
             if (!$check && $payslipItem->hours > 8) {
                 $this->addError('hours.' . $payslipItem->id, "Overtime is not applicable.");
@@ -308,7 +355,6 @@ class PayslipItem extends Component
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
 
             if ($payslipItem->hours > 8) {
-                if ($payslipItem->is_approved) $this->overtime[$payslipItem->id] = true;
                 $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
             }
         }

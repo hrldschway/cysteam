@@ -167,6 +167,10 @@ trait PayslipItemTrait
         if ($payslip->payslipDeductions->contains('is_deducted', true)) {
             $this->deductPayslip($payslip);
         }
+
+        if ($payslipItem->overtime) {
+            $this->calculateOvertime($payslipItem);
+        }
     }
 
     /**
@@ -183,6 +187,7 @@ trait PayslipItemTrait
 
         if ($payslipItem->dtr_state == PayslipItemDtrState::PRESENT || $payslipItem->dtr_state == PayslipItemDtrState::PAID_LEAVE) {
             $hours = round($payslipItem->hours, 2);
+
             $salaryRate = $employeeRate->salary_rate;
 
             if ($payslipItem->start_at > $startTime && !$isHourly) {
@@ -255,6 +260,40 @@ trait PayslipItemTrait
                     $this->generatePayslipItemAmount($payslipItem);
                 }
             }
+        }
+    }
+
+    public function calculateOvertime(PayslipItem $payslipItem)
+    {
+        if (!$payslipItem->overtime) {
+            return;
+        }
+
+        $overtime = $payslipItem->overtime;
+        $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
+        $salaryRate = $employeeRate->salary_rate;
+        
+        $endTime = $payslipItem->employeeSchedule->employeeShift->time_end;
+
+        if ($payslipItem->end_at > $endTime) {
+            $scheduleEnd = Carbon::parse($endTime);
+            $dtrEnd = Carbon::parse($payslipItem->end_at);
+            $diff = $scheduleEnd->diff($dtrEnd)->format('%H:%I');
+
+            $time = explode(":", $diff);
+            $totalOvertimeHours = $time[0] + ($time[1]/60);
+            
+            $perHour = $salaryRate / 8;
+
+            if ($employeeRate->pay_type == PayType::HOURLY) {
+                $perHour = $salaryRate;
+            }
+
+            $overtimeRate = $perHour * ($overtime->rate / 100);
+            $overtimePayment = round($totalOvertimeHours, 2) * $overtimeRate;
+
+            $payslipItem->amount = $payslipItem->amount + $overtimePayment;
+            $payslipItem->save();
         }
     }
 }
