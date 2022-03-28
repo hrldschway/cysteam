@@ -136,7 +136,7 @@ trait Cartable
                 $remainingBalance -= $paymentAmountDetail->wallet_amount;
                 $usedInputAmount = 0;
                 
-                $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $useWalletAmount);
+                $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
             }
         }
          else {
