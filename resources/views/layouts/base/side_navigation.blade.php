@@ -776,6 +776,13 @@
                     @endif
                     {{-- Partners --}}
 
+                    <li class="menu-item menu-item-submenu @route('employeeDashboards.*') menu-item-active @endroute"
+                        aria-haspopup="true" data-menu-toggle="hover">
+                        <a href="{{ route('employeeDashboards.index') }}" class="menu-link menu-toggle">
+                            <span class="menu-text">Payroll Menu</span>
+                        </a>
+                    </li> 
+
                     {{-- Accounting --}}
                     @if(env("ACCOUNTING") && auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager', 'Accountant']))
                         <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*']) menu-item-active menu-item-open @endroute"
