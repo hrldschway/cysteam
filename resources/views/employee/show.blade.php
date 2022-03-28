@@ -4,6 +4,9 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
+        <a href="{{ route('employeeDashboards.index') }}" class="text-primary">Employee Dashboard</a>
+    </li>
+    <li class="breadcrumb-item">
         <a href="{{ route('employees.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
