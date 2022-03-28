@@ -144,7 +144,15 @@ class Checkout extends Component
             $inputAmount = $this->validate()['cash'] ? $this->validate()['cash'] : 0;
             $cash = $inputAmount + $this->walletAmount;
             
-            $booking = Booking::find($this->bookingId);            // dump($booking);
+            $booking = Booking::find($this->bookingId);
+
+            if ($this->walletAmount > $booking->sales_discount_price) {
+                $cash = $booking->sales_discount_price + $inputAmount;
+            }
+            
+            if ($cash >= $booking->sales_discount_price) {
+                $cash = $booking->sales_discount_price;
+            }
 
             if (count($this->selectedWalletTransactions) > 0) {
                 $this->selectedWallet = true;
