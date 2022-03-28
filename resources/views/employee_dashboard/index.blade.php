@@ -1,0 +1,80 @@
+@extends('layouts.admin')
+
+@section('title', 'Employee Dashboard')
+
+@section('breadcrumb-items')
+<li class="breadcrumb-item">
+  <a class="text-muted">Employee Dashboard</a>
+</li>
+@endsection
+
+@section('content')
+<div class="row mt-30 m-auto container-1">
+    <div class="feature">
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('employees.index') }}">
+            <img src="{{ asset('images/svg/employee-icon.svg') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Employee
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('employeeRates.index') }}">
+            <img src="{{ asset('images/svg/rate.png') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Employee Rate
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('employeeBenefitTypes.index') }}">
+            <img src="{{ asset('images/svg/benefit.svg') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Employee Benefit Type
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('departments.index') }}">
+            <img src="{{ asset('images/svg/department.svg') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Department
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('payrolls.index') }}">
+            <img src="{{ asset('images/svg/payroll.png') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Payroll
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('employeeShifts.index') }}">
+            <img src="{{ asset('images/svg/calendar.svg') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Employee Shift
+            </span>
+        </a>
+    
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('employeeShiftHolidays.index') }}">
+            <img src="{{ asset('images/svg/holiday.svg') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Holidays
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('overtimes.index') }}">
+            <img src="{{ asset('images/svg/overtime.svg') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Overtime
+            </span>
+        </a>
+
+        <a class="nav-link py-10 rounded  feature-card" href="{{ route('teams.index') }}">
+            <img src="{{ asset('images/svg/team.svg') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center feature-card__text">
+                Team
+            </span>
+        </a>
+        
+    </div>
+
+</div>
+@endsection
