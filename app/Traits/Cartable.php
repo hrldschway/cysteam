@@ -33,7 +33,7 @@ trait Cartable
         return date('Y-m-d') . '-' . $cartId;
     }
 
-    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null, $selectedWallet = false, $useWalletAmount = 0, $walletTransactions = [])
+    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null, $inputAmount = 0, $walletTransactions = [])
     {
         $cash = round($cash, 2);
 
@@ -99,15 +99,10 @@ trait Cartable
         $booking->is_done = true;
         $booking->save();
 
-        $usedInputAmount = $cart->cash - $useWalletAmount;
-            
-        if ($useWalletAmount > $cart->cash) {
-            $usedInputAmount = $useWalletAmount - $cart->cash;
-        }
-
         if (count($walletTransactions) > 0) {
             $walletTransactions = WalletTransaction::whereIn('id', $walletTransactions)->orderBy('amount')->get();
 
+            $usedInputAmount = $inputAmount;
             $remainingBalance = $cart->total_sales;
 
             foreach ($walletTransactions as $walletTransaction) {
@@ -143,7 +138,7 @@ trait Cartable
             $paymentAmountDetail = new PaymentAmountDetail();
             $paymentAmountDetail->source_id = $cart->id;
             $paymentAmountDetail->source_type = get_class($cart);
-            $paymentAmountDetail->input_amount = $usedInputAmount;
+            $paymentAmountDetail->input_amount = $inputAmount;
             $paymentAmountDetail->save();
         }
 

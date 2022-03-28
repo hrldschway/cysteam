@@ -29,8 +29,6 @@ class Checkout extends Component
 
     public $sessionMessage = null;
 
-    public $selectedWallet = false;
-
     public $isCreditLimitReached = false;
 
     public $remainingAmount;
@@ -154,12 +152,7 @@ class Checkout extends Component
                 $cash = $booking->sales_discount_price;
             }
 
-            if (count($this->selectedWalletTransactions) > 0) {
-                $this->selectedWallet = true;
-            }
-
-            $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $this->selectedWallet, $this->walletAmount, $this->selectedWalletTransactions);
-
+            $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $this->cash, $this->selectedWalletTransactions);
             $this->assignCartItemsInventories($cart);
 
             $this->generateReceipt($cart, true);
