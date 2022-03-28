@@ -6,13 +6,12 @@ use App\Enums\CartPaymentType;
 use App\Models\Booking;
 use App\Models\Collection;
 use App\Traits\Cartable;
-use App\Traits\PaymentAmountDetailTrait;
 use App\Traits\Receiptable;
 use Livewire\Component;
 
 class Checkout extends Component
 {
-    use Cartable, Receiptable, PaymentAmountDetailTrait;
+    use Cartable, Receiptable;
 
     public $bookingId;
 
