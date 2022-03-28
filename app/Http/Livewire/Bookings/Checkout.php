@@ -6,13 +6,13 @@ use App\Enums\CartPaymentType;
 use App\Models\Booking;
 use App\Models\Collection;
 use App\Traits\Cartable;
+use App\Traits\PaymentAmountDetailTrait;
 use App\Traits\Receiptable;
-use Illuminate\Support\Facades\Validator;
 use Livewire\Component;
 
 class Checkout extends Component
 {
-    use Cartable, Receiptable;
+    use Cartable, Receiptable, PaymentAmountDetailTrait;
 
     public $bookingId;
 
@@ -22,7 +22,7 @@ class Checkout extends Component
 
     public $cheque = null;
 
-    public $cash = null;
+    public $cash = 0;
 
     public $change = null;
 
@@ -34,26 +34,27 @@ class Checkout extends Component
 
     public $isCreditLimitReached = false;
 
-    public $walletAmount = null;
-
     public $remainingAmount;
 
-    public $walletBalance;
-
     public $isButtonEnabled = true;
+    
+    public $walletAmount = 0;
+    public $selectedWalletTransactions = [];
+    public $isUseWallet = false;
+    
+    protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
 
     protected function rules()
     {
         if($this->transactionType == CartPaymentType::CHEQUE) {
             return [
-                'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
+                'cash' => ['nullable', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
                 'bank' => ['required'],
                 'cheque' => ['required', 'numeric'],
             ];
         } else {
             return [
-                'cash' => ['required', 'numeric', 'min:0', 'gte:' . $this->remainingAmount],
-                'walletAmount' => ['nullable', 'numeric', 'min:0', 'lte:' . $this->walletBalance, 'lte:' . $this->totalPriceWithSalesDiscount],
+                'cash' => ['nullable', 'numeric', 'min:0', 'gte:' . $this->remainingAmount],
             ];
         }
     }
@@ -74,15 +75,28 @@ class Checkout extends Component
         ];
     }
 
-    public function updatedWalletAmount($value)
+    public function getWalletAmount($amount, $walletTransactionIds = [])
     {
-        $this->walletAmount = 0;
-        $this->remainingAmount = $this->totalPriceWithSalesDiscount;
-        $this->cash = 0;
+        $this->walletAmount = $amount;
+        $this->selectedWalletTransactions = $walletTransactionIds;
+        
+        $booking = Booking::find($this->bookingId);
 
-        if ($value > 0) {
-            $this->walletAmount = $value;
-            $this->remainingAmount = $this->remainingAmount - $this->walletAmount;
+        if ($booking->sales_discount_price > $this->walletAmount) {
+            $this->remainingAmount = $booking->sales_discount_price - $this->walletAmount;
+        } elseif ($booking->sales_discount_price < $this->walletAmount) {
+            $this->remainingAmount = 0;
+        }
+
+        if ($this->walletAmount == 0) {
+            $this->isUseWallet = false;
+        }
+    }
+
+    public function toggleWalletOff()
+    {
+        if ($this->walletAmount == 0) {
+            $this->isUseWallet = false;
         }
     }
 
@@ -122,22 +136,22 @@ class Checkout extends Component
             || $this->transactionType == CartPaymentType::CHEQUE())
             && $this->validate();
 
+        if ($this->walletAmount == 0 && !$this->cash) {
+            $this->addError('cash', "The cash field is required.");
+            return;
+        }
+
         if ($this->isButtonEnabled && $this->isCreditLimitReached === false) {
-            $booking = Booking::find($this->bookingId);
-            $customerWalletBalance = $booking->customer->wallet->balance;
+            $inputAmount = $this->validate()['cash'] ? $this->validate()['cash'] : 0;
+            $cash = $inputAmount + $this->walletAmount;
+            
+            $booking = Booking::find($this->bookingId);            // dump($booking);
 
-            $cash = $this->cash;
-
-            if ($this->walletAmount != null && $this->validate()['walletAmount'] && $customerWalletBalance >= $this->validate()['walletAmount']) {
-                Validator::make($this->validate(), [
-                'walletAmount' => ['nullable', 'numeric', 'min:0', 'lte:' . $this->walletBalance],
-            ])->validate();
-
-                $cash = $this->validate()['cash'] + $this->validate()['walletAmount'];
+            if (count($this->selectedWalletTransactions) > 0) {
                 $this->selectedWallet = true;
             }
 
-            $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $this->selectedWallet, $this->walletAmount);
+            $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $this->selectedWallet, $this->walletAmount, $this->selectedWalletTransactions);
 
             $this->assignCartItemsInventories($cart);
 
@@ -162,7 +176,6 @@ class Checkout extends Component
         if($booking) {
             $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
             $this->remainingAmount = $this->totalPriceWithSalesDiscount;
-            $this->walletBalance = $booking->customer->wallet->balance;
         }
     }
 
