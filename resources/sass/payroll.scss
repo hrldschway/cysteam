@@ -1,0 +1,152 @@
+// RESPONSIVE BREAKPOINTS
+
+$bp-desktop: 86em;   //1400
+$bp-ipad-pro: 85.4em;   //1366px
+$bp-largest: 75em;   // 1200px
+$bp-ipad: 71em;   // 1136px
+$bp-mobile: 450px;
+
+.announce::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+}
+
+.container-2 {
+    height: 78vh;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    @media only screen and (max-width: $bp-ipad-pro) {
+        display: flex;
+        flex-direction: column;
+    }
+
+
+    @media only screen and (max-width: $bp-largest) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    @media only screen and (max-width: $bp-ipad) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    @media only screen and (max-width: $bp-mobile) {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        height: 90vh;
+        justify-content: flex-start;
+    }
+
+    .payroll {
+        margin-top: 20px;
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+
+        @media only screen and (max-width: $bp-ipad-pro) {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        @media only screen and (max-width: $bp-ipad) {
+            margin-top: 10px;
+            width: 100%;
+
+            display: flex;
+            flex-direction: row;
+          
+        }
+
+        @media only screen and (max-width: $bp-mobile) {
+            margin-top: 10px;
+            width: 100%;
+
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+          
+        }
+
+        &__items-5 {
+            width: auto !important;
+        }
+        
+        &-card {
+            animation: moveInBottom 1s ease-out .75s;
+            margin: 15px;
+            height: 150px;
+            width: 150px;
+            background-color: #fff;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            @media only screen and (max-width: $bp-ipad-pro) {
+                width: 200px;
+                height: 200px;
+                margin: 20px;
+            }
+
+            @media only screen and (max-width: $bp-ipad) {
+                height: 150px;
+                width: 150px;
+                margin: 15px;
+            }
+
+            @media only screen and (max-width: $bp-mobile) {
+                width: 48.8%;
+                height: 120px;
+                margin: unset;
+            }
+
+            &:hover {
+                background-image: linear-gradient(to bottom, #7edff5, #2193b0);
+                color: #ffffff;
+                transition: 0.2s all ease-in-out; 
+                transform: scale(1.2);
+                box-shadow: 0 10px 13px -7px #585858;
+                // box-shadow: 0px 0px 20px 10px rgba(0,0,0,0.3);
+            }
+
+            &:active {
+                box-shadow: none;
+            }
+
+            &__icon {
+                font-size: 35px;
+                color: #686868;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 55px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    font-size: 40px;
+                }
+            }
+
+            &__text {
+                font-size: 15px;
+
+                @media only screen and (max-width: $bp-ipad-pro) {
+                    font-size: 25px;
+                }
+
+                @media only screen and (max-width: $bp-ipad) {
+                    font-size: 17px;
+                }
+            }
+        }
+    }
+}
