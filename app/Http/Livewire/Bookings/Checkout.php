@@ -147,10 +147,6 @@ class Checkout extends Component
             if ($this->walletAmount > $booking->sales_discount_price) {
                 $cash = $booking->sales_discount_price + $inputAmount;
             }
-            
-            if ($cash >= $booking->sales_discount_price) {
-                $cash = $booking->sales_discount_price;
-            }
 
             $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $this->cash, $this->selectedWalletTransactions);
             $this->assignCartItemsInventories($cart);
