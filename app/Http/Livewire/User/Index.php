@@ -62,6 +62,7 @@ class Index extends Component
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
@@ -79,7 +80,6 @@ class Index extends Component
 
         $this->name = $user->name;
         $this->email = $user->email;
-        $this->password = $user->password;
 
         $this->isModal = true;
     }
