@@ -99,6 +99,8 @@ class Checkout extends Component
 
     public function updatedCash($value)
     {
+        if (!$value) $value = 0;
+        
         $this->change = $value - $this->remainingAmount;
 
         if($this->transactionType == CartPaymentType::CHEQUE) {
