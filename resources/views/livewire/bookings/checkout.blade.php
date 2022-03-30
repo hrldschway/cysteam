@@ -301,35 +301,45 @@
                                                 <div class="col-4"></div>
                                                 <div class="col-7 flex align-items-center">
                                                     <div class="flex-column justify-content-center ml-3">
-                                                        <div class="font-weight-bolder">
-                                                            Wallet Balance: @money($booking->customer->wallet->balance ?? 0, 'PHP')
+                                                        <div class="font-weight-bolder d-flex align-items-center">
+                                                            Use Wallet
+                                                            <div class="relative inline-block w-10 ml-2 align-middle select-none transition duration-200 ease-in mt-2">
+                                                                <input wire:key="booking-checkout-{{ $booking->id }}-wallet-toggle"
+                                                                    @if (!$isUseWallet) 
+                                                                        wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode(["customerId" => $booking->customer->id]) }})'
+                                                                    @endif 
+                                                                    type="checkbox" name="toggle" id="toggle" 
+                                                                    @if ($isUseWallet) checked @endif
+                                                                class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer">
+                
+                                                                <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                                                            </div>
+                
+                                                            @if ($isUseWallet)
+                                                                <div wire:key="booking-checkout-{{ $booking->id }}-wallet" class="ml-2 cursor-pointer"
+                                                                    wire:click='$emit("openModal", "modal.wallet.use-wallet", {{ json_encode([ "customerId" => $booking->customer->id, "walletTransactionIds" => $selectedWalletTransactions, "walletAmount" => $walletAmount]) }})'>
+                                                                    <i class="las la-plus text-success icon-lg"></i>
+                                                                </div>
+                                                            @endif
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-
+                                            
                                             <div class="form-group row">
-                                                <label class="font-weight-bolder col-4 mt-2 text-right">Wallet Amount:</label>
-                                                <div class="col-7">
-                                                    <input 
-                                                        wire:model.debounce.800ms="walletAmount" 
-                                                        name="wallet-amount" type="text" 
-                                                        class="form-control text-right @error('walletAmount') is-invalid  @enderror" 
-                                                        placeholder="Enter amount from wallet.">
-                                                    @error('walletAmount')
-                                                        <span class="invalid-feedback d-block" role="alert">
-                                                            <strong>{{ $message }}</strong>
-                                                        </span>
-                                                    @enderror
-                                                </div>
+                                                <label for="wallet_amount" class="col-md-4 col-form-label text-md-right">Wallet Amount:</label>
+                
+                                                <span class="col-md-6 col-form-label">
+                                                    @money($walletAmount, 'PHP')
+                                                </span>
                                             </div>
-
+                
                                             <div class="form-group row">
                                                 <div class="col-4"></div>
                                                 <div class="col-7 flex align-items-center">
                                                     <div class="flex-column justify-content-center ml-3">
                                                         <div class="font-weight-bolder">
-                                                            Remaining Amount: @money($remainingAmount ?? 0, 'PHP')
+                                                            Remaing Amount: @money($remainingAmount ?? 0, 'PHP')
                                                         </div>
                                                     </div>
                                                 </div>
@@ -383,3 +393,34 @@
         </div>
     </div>
 </div>
+
+<style>
+    /* CHECKBOX TOGGLE SWITCH */
+    /* @apply rules for documentation, these do not work as inline style */
+    .toggle-checkbox:checked {
+      @apply: right-0 border-green-400;
+      right: 0;
+      border-color: #68D391;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      @apply: bg-green-400;
+      background-color: #68D391;
+    }
+</style>
+
+@push('scripts')
+  <script>
+    $(document).ready(function () {
+        $("#toggle").change(function () {
+            if (this.checked) {
+                @this.set('isUseWallet', true);
+            } else {
+                @this.set('isUseWallet', false);
+                @this.set('walletAmount', 0);
+                @this.set('remainingAmount', '{{ $booking->sales_discount_price }}');
+                @this.set('selectedWalletTransactions', []);
+            }
+        });
+    });
+  </script>
+@endpush
