@@ -191,6 +191,11 @@
                                                     @break
                                                 @case("App\Models\Payment")
                                                     -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    
+                                                    <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
+                                                        wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details">
+                                                        <i class="la la-eye text-primary"></i>
+                                                    </button>
                                                     @break
                                                 @case("App\Models\CancelTransaction")
                                                     -@money($collectionTransaction->amount ?? 0, 'PHP')
