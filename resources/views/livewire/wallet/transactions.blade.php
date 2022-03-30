@@ -134,10 +134,6 @@
                                             @money($walletTransaction->amount ?? 0, 'PHP')
                                         @else
                                             -@money($walletTransaction->amount ?? 0, 'PHP')
-                                            <button onclick="Livewire.emit('openModal', 'modal.wallet-transaction.payment-amount-details', {{ json_encode(['walletTransactionId' => $walletTransaction->id]) }})"
-                                                wire:key="wallet-transaction-{{ $walletTransaction->id }}-payment-amount-details">
-                                                <i class="la la-eye text-primary"></i>
-                                            </button>
                                         @endif
                                     </td>
 
@@ -152,6 +148,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        
                         @if(method_exists($walletTransactions, 'links'))
                             <div class="d-flex justify-content-center">
                                 {{ $walletTransactions->links() }}
