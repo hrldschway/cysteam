@@ -61,7 +61,7 @@
                                             @switch($walletTransaction->source_type)
                                                 @case(App\Models\BadOrder::class)
                                                     <a href="{{ route('badOrders.show', $walletTransaction->source->id) }}">
-                                                        <span> Bad Order </span>
+                                                        <span> Bad Order (ID: {{ $walletTransaction->source->id }})</span>
                                                     </a>
                                                     @break
                                                 @case(App\Models\Claim::class)
