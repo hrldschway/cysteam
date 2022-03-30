@@ -135,8 +135,15 @@ class Checkout extends Component
             || $this->transactionType == CartPaymentType::CHEQUE())
             && $this->validate();
 
-        if ($this->walletAmount == 0 && !$this->cash) {
+        $booking = Booking::find($this->bookingId);
+
+        if (($this->walletAmount == 0 && !$this->cash)) {
             $this->addError('cash', "The cash field is required.");
+            return;
+        }
+
+        if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
+            $this->addError('cash', "The cash field is required for the remaining amount.");
             return;
         }
 
@@ -144,13 +151,11 @@ class Checkout extends Component
             $inputAmount = $this->validate()['cash'] ? $this->validate()['cash'] : 0;
             $cash = $inputAmount + $this->walletAmount;
             
-            $booking = Booking::find($this->bookingId);
-
             if ($this->walletAmount > $booking->sales_discount_price) {
                 $cash = $booking->sales_discount_price + $inputAmount;
             }
 
-            $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $this->cash, $this->selectedWalletTransactions);
+            $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $inputAmount, $this->selectedWalletTransactions);
             $this->assignCartItemsInventories($cart);
 
             $this->generateReceipt($cart, true);
