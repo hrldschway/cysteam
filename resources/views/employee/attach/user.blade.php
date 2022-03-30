@@ -52,8 +52,7 @@
                                      @enderror
                                 </div>
 
-                                <a href="{{ route('users.create', ['from' => url()->current(),
-                                 'employeeId' => isset($employee) && $employee->user_id ? $employee->user_id : request()->userId]) }}" class="btn-sm btn-light">
+                                <a href="{{ route('users.index') }}" class="btn-sm btn-light" target="_blank">
                                     <i class="icon-xl la la-plus"></i>
                                 </a>
                             </div>

@@ -12,7 +12,6 @@
 @endsection
 
 @section('content')
-    <!--begin::Card-->
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">
@@ -21,11 +20,6 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
-                <a href="{{ route('users.edit', $user->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                    <i class="icon-xl la la-pencil" text-success mr-5></i>
-                </a>
-
                 @can('users_delete')
                     <form class="d-inline" action="{{ route('users.destroy', $user->id) }}" method="post">
                         @csrf
@@ -35,7 +29,6 @@
                         </button>
                     </form>
                 @endcan
-                <!--end::Button-->
             </div>
         </div>
         <div class="card-body">
@@ -63,7 +56,6 @@
                             </div>
                         @endif
 
-                        <!--begin: Datatable-->
                         <table
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                             <tbody>
@@ -86,26 +78,21 @@
                                     </td>
                                 </tr>
                             </tbody>
-
                         </table>
-                        <!--end: Datatable-->
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!--end::Card-->
 
     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
         <div class="row">
             <div class="col-sm-12">
-                {{-- Items Table --}}
                 <x-items-table :items="$roles" :modelName="'Role'" :columns="['name']" :listMode="'single'"
                     :actionLinks="['destroy']" :header="[
                                 'routeName' => 'users.attachRoleForm', 
                                 'routeParameters' => $user->id, 
                                 'routeText' => 'Attach Role']" :detachParameters="[$user->id]" />
-                {{-- Items Table --}}
             </div>
 
             <div class="col-md-12">
@@ -117,12 +104,10 @@
                             </h3>
                         </div>
                         <div class="card-toolbar">
-                            <!--begin::Button-->
                             <a href="{{ route('users.attachReceiveNotificationForm', $user->id) }}"
                                 class="btn btn-primary">
                                 <i class="icon-xl la la-cog" text-success="" mr-5=""></i> Manage
                             </a>
-                            <!--end::Button-->
                         </div>
                     </div>
 
@@ -131,7 +116,6 @@
                         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <!--begin: Datatable-->
                                     <table
                                         class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                         <thead>
@@ -172,7 +156,6 @@
                                             @endforeach
                                         </tbody>
                                     </table>
-                                    <!--end: Datatable-->
                                 </div>
                             </div>
                         </div>
