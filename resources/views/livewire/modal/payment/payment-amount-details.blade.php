@@ -24,7 +24,7 @@
                 </thead>
 
                 <tbody> 
-                    @foreach ($payment->paymentAmountDetails as $paymentAmountDetail)
+                    @foreach ($paymentAmountDetails as $paymentAmountDetail)
                         @if ($paymentAmountDetail->input_amount > 0)
                             <tr>
                                 <td>
