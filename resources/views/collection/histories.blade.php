@@ -126,10 +126,12 @@
                                         @else
                                             -@money($history->amount ?? 0, 'PHP')
                                             
-                                            <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $history->source->id]) }})"
-                                                wire:key="payment-{{ $history->source->id }}-amount-details">
-                                                <i class="la la-eye text-primary"></i>
-                                            </button>
+                                            @if ($history->source->paymentAmountDetails->isNotEmpty())
+                                                <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $history->source->id]) }})"
+                                                    wire:key="payment-{{ $history->source->id }}-amount-details">
+                                                    <i class="la la-eye text-primary"></i>
+                                                </button>
+                                            @endif
                                         @endif
                                     </td>
                                     <td>{{ Carbon\Carbon::parse($history->source->date)->format('F j, Y')  }}</td>

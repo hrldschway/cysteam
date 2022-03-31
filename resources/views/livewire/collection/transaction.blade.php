@@ -192,10 +192,12 @@
                                                 @case("App\Models\Payment")
                                                     -@money($collectionTransaction->amount ?? 0, 'PHP')
                                                     
-                                                    <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
-                                                        wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details">
-                                                        <i class="la la-eye text-primary"></i>
-                                                    </button>
+                                                    @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
+                                                        <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
+                                                            wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details">
+                                                            <i class="la la-eye text-primary"></i>
+                                                        </button>
+                                                    @endif
                                                     @break
                                                 @case("App\Models\CancelTransaction")
                                                     -@money($collectionTransaction->amount ?? 0, 'PHP')
