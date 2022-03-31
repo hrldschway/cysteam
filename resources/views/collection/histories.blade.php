@@ -121,18 +121,21 @@
                             @foreach ($histories as $history)
                                 <tr>
                                     <td>
-                                        @if ($history->type == 'debit_adjustment')
-                                            @money($history->amount ?? 0, 'PHP')
-                                        @else
-                                            -@money($history->amount ?? 0, 'PHP')
-                                            
-                                            @if ($history->source->paymentAmountDetails->isNotEmpty())
-                                                <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $history->source->id]) }})"
-                                                    wire:key="payment-{{ $history->source->id }}-amount-details">
-                                                    <i class="la la-eye text-primary"></i>
-                                                </button>
+                                        <div class="d-flex align-items-center">
+                                            @if ($history->type == 'debit_adjustment')
+                                                @money($history->amount ?? 0, 'PHP')
+                                            @else
+                                                -@money($history->amount ?? 0, 'PHP')
+                                                
+                                                @if ($history->source->paymentAmountDetails->isNotEmpty())
+                                                    <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $history->source->id]) }})"
+                                                        wire:key="payment-{{ $history->source->id }}-amount-details"
+                                                        class="ml-1">
+                                                        <i class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                    </button>
+                                                @endif
                                             @endif
-                                        @endif
+                                        </div>
                                     </td>
                                     <td>{{ Carbon\Carbon::parse($history->source->date)->format('F j, Y')  }}</td>
                                     <td>{{ $history->source->payment_type}}</td>
