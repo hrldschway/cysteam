@@ -3,7 +3,7 @@
         <div class="card-header d-flex">
             <div class="card-title">
                 <h3 class="card-label">
-                    Amount Distribution
+                    Amount Breakdown
                 </h3>
             </div>
 
@@ -19,19 +19,40 @@
                 <thead>
                     <tr>
                         <th>Source</th>
-                        <th>Input Amount</th>
-                        <th>Wallet Amount</th>
+                        <th>Amount</th>
                     </tr>
                 </thead>
 
                 <tbody> 
                     @foreach ($payment->paymentAmountDetails as $paymentAmountDetail)
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center">
+                        @if ($paymentAmountDetail->input_amount > 0)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block">
+                                                Cash
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
                                     <div class="ml-3">
                                         <span class="text-dark-75 line-height-sm d-block">
-                                            @if ($paymentAmountDetail->walletTransaction)
+                                            @money($paymentAmountDetail->input_amount ?? 0, 'PHP')
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
+
+                        @if ($paymentAmountDetail->wallet_amount > 0)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block">
                                                 @switch($paymentAmountDetail->walletTransaction->source_type)
                                                     @case(App\Models\BadOrder::class)
                                                         <a href="{{ route('badOrders.show', $paymentAmountDetail->walletTransaction->source->id) }}" target="_blank">
@@ -51,30 +72,20 @@
                                                         </a>
                                                         @break
                                                 @endswitch
-                                            @else
-                                                Cash
-                                            @endif
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td>
+                                    <div class="ml-3">
+                                        <span class="text-dark-75 line-height-sm d-block">
+                                            @money($paymentAmountDetail->wallet_amount ?? 0, 'PHP')
                                         </span>
                                     </div>
-                                </div>
-                            </td>
-
-                            <td>
-                                <div class="ml-3">
-                                    <span class="text-dark-75 line-height-sm d-block">
-                                        @money($paymentAmountDetail->input_amount ?? 0, 'PHP')
-                                    </span>
-                                </div>
-                            </td>
-                            
-                            <td>
-                                <div class="ml-3">
-                                    <span class="text-dark-75 line-height-sm d-block">
-                                        @money($paymentAmountDetail->wallet_amount ?? 0, 'PHP')
-                                    </span>
-                                </div>
-                            </td>
-                        </tr>
+                                </td>
+                            </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>
