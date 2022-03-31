@@ -41,7 +41,7 @@ class Transaction extends Component
             $walletTransactions->where('type', $this->selectedType);
         }
 
-        return $walletTransactions->paginate();
+        return $walletTransactions->orderByDesc('id')->paginate();
     }
 
     public function mount($walletId)

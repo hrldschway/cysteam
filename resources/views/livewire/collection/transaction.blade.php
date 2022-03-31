@@ -182,28 +182,38 @@
                                             @endswitch
                                         </td>
                                         <td>
-                                            @switch($collectionTransaction->source_type)
-                                                @case("App\Models\Cart")
-                                                    @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                    @break
-                                                @case("App\Models\Debt")
-                                                    @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                    @break
-                                                @case("App\Models\Payment")
-                                                    -@money($collectionTransaction->amount ?? 0, 'PHP')
-                                                    @break
-                                                @case("App\Models\CancelTransaction")
-                                                    -@money($collectionTransaction->amount ?? 0, 'PHP')
-                                                    @break
-                                                @case("App\Models\AdjustmentRequest")
-                                                    @if ($collectionTransaction->type == 'debit_adjustment')
+                                            <div class="d-flex align-items-center">
+                                                @switch($collectionTransaction->source_type)
+                                                    @case("App\Models\Cart")
                                                         @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                    @else
+                                                        @break
+                                                    @case("App\Models\Debt")
+                                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                        @break
+                                                    @case("App\Models\Payment")
                                                         -@money($collectionTransaction->amount ?? 0, 'PHP')
-                                                    @endif
-                                                    @break
-                                                @default
-                                            @endswitch
+                                                        
+                                                        @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
+                                                            <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
+                                                                wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
+                                                                class="ml-1">
+                                                                <i class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                            </button>
+                                                        @endif
+                                                        @break
+                                                    @case("App\Models\CancelTransaction")
+                                                        -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                        @break
+                                                    @case("App\Models\AdjustmentRequest")
+                                                        @if ($collectionTransaction->type == 'debit_adjustment')
+                                                            @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                        @else
+                                                            -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                        @endif
+                                                        @break
+                                                    @default
+                                                @endswitch
+                                            </div>
                                         </td>
                                         <td>
                                             @switch($collectionTransaction->source_type)

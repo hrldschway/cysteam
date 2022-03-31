@@ -85,7 +85,7 @@
                                         @switch($walletTransaction->source_type)
                                             @case(App\Models\BadOrder::class)
                                                 <a href="{{ route('badOrders.show', $walletTransaction->source->id) }}">
-                                                    <span> Bad Order </span>
+                                                    <span> Bad Order (ID: {{ $walletTransaction->source->id }})</span>
                                                 </a>
                                                 @break
                                             @case(App\Models\Claim::class)
@@ -95,12 +95,35 @@
                                                 @break
                                             @case(App\Models\Payment::class)
                                                 <a href="{{ route('payments.receipt', [$walletTransaction->wallet->partner_id, $walletTransaction->source_id]) }}">
-                                                    <span> Payment </span>
+                                                    <span>
+                                                        Payment
+                                                    </span><br>
+                                                    <span class="text-info">
+                                                        {{ $walletTransaction->source->transaction }}
+                                                    </span>
                                                 </a>
                                                 @break
                                             @case(App\Models\Cart::class)
                                                 <a href="{{ route('reports.receiptDetail', [$walletTransaction->wallet->partner_id, $walletTransaction->source_id]) }}">
-                                                    <span> Cart </span>
+                                                    <span>
+                                                        Cart
+                                                    </span><br>
+                                                    <span class="text-info">
+                                                        @if ($walletTransaction->source->si_number)
+                                                            SI No.: {{ $walletTransaction->source->si_number }}
+                                                        @elseif ($walletTransaction->source->dr_number)
+                                                            DI No.: {{ $walletTransaction->source->dr_number }}
+                                                        @else
+                                                            Receipt No.: {{ $walletTransaction->source->reference_number }}
+                                                        @endif
+                                                    </span>
+                                                </a>
+                                                @break
+                                            @case(App\Models\Deduction::class)
+                                                <a href="{{ route('deductions.show', $walletTransaction->wallet->partner->id) }}">
+                                                    <span>
+                                                        Deductions ({{ $walletTransaction->source->deduction_type }})
+                                                    </span>
                                                 </a>
                                                 @break
                                         @endswitch
@@ -108,9 +131,9 @@
 
                                     <td class="text-center">
                                         @if ($walletTransaction->source_type != 'App\Models\Payment')
-                                          @money($walletTransaction->amount ?? 0, 'PHP')
+                                            @money($walletTransaction->amount ?? 0, 'PHP')
                                         @else
-                                          -@money($walletTransaction->amount ?? 0, 'PHP')
+                                            -@money($walletTransaction->amount ?? 0, 'PHP')
                                         @endif
                                     </td>
 
@@ -125,6 +148,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        
                         @if(method_exists($walletTransactions, 'links'))
                             <div class="d-flex justify-content-center">
                                 {{ $walletTransactions->links() }}
