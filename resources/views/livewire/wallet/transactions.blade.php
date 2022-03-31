@@ -74,6 +74,7 @@
                                 <tr>
                                     <th>Transaction</th>
                                     <th class="text-center">Amount</th>
+                                    <th class="text-center">Remaining Amount</th>
                                     <th class="text-center">Type</th>
                                     <th class="text-center">Transaction Date</th>
                                 </tr>
@@ -134,6 +135,12 @@
                                             @money($walletTransaction->amount ?? 0, 'PHP')
                                         @else
                                             -@money($walletTransaction->amount ?? 0, 'PHP')
+                                        @endif
+                                    </td>
+                                    
+                                    <td class="text-center">
+                                        @if ($walletTransaction->type == App\Enums\WalletTransactionType::FUND)
+                                            @money($walletTransaction->remaining_amount ?? 0, 'PHP')
                                         @endif
                                     </td>
 

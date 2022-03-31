@@ -51,6 +51,7 @@
                                 <tr>
                                     <th class="text-left">Source</th>
                                     <th class="text-left">Amount</th>
+                                    <th class="text-left">Remaining Amount</th>
                                 </tr>
                             </thead>
         
@@ -110,6 +111,12 @@
                                                 -
                                             @endif
                                             @money($walletTransaction->amount ?? 0, 'PHP')
+                                        </td>
+
+                                        <td>
+                                            @if ($walletTransaction->type == App\Enums\WalletTransactionType::FUND)
+                                                @money($walletTransaction->remaining_amount ?? 0, 'PHP')
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
