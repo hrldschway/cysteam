@@ -3,12 +3,8 @@
 namespace App\Http\Livewire\EndingInventories;
 
 use App\Models\EndingInventory;
-use App\Models\Inventory;
-use App\Models\ReceiptEntry;
-use App\Models\GeneralInventory;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\DB;
 
 class Index extends Component
 {
@@ -17,8 +13,6 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $isModal = false;
-
-    public $endingInventoryId;
 
     public $user_id, $requested_at, $description;
 
@@ -39,9 +33,23 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->requested_at = '';
-        $this->description = '';
-        $this->endingInventoryId = '';
+        $this->reset([
+            'requested_at',
+            'description',
+            'isButtonEnabled'
+        ]);
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;    
     }
 
     public function store()
@@ -52,32 +60,23 @@ class Index extends Component
             return;
         }
 
-        EndingInventory::updateOrCreate(['id' => $this->endingInventoryId], [
-            'requested_at' => $this->requested_at,
-            'description' => $this->description,
+        EndingInventory::updateOrCreate([
+            'requested_at' => $validated['requested_at'],
+            'description' => $validated['description'],
             'user_id' => auth()->user()->id
         ]);
 
-        session()->flash('message', $this->endingInventoryId ? 'Ending Inventory was updated.' : 'Ending Inventory was created.');
-
-        $this->resetForm();
+        session()->flash('message', 'Ending Inventory was created.');
 
         $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
-
     }
 
-    public function openCreateModal()
+    public function hydrate()
     {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
