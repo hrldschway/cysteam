@@ -225,4 +225,9 @@ class Cart extends Model
     {
         return $this->hasMany(FloatingInventory::class);
     }
+    
+    public function paymentAmountDetails()
+    {
+        return $this->morphMany(PaymentAmountDetail::class, 'source');
+    }
 }
