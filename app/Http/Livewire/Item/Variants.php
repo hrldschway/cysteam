@@ -21,6 +21,7 @@ class Variants extends Component
     public $selectedVariant;
 
     public $displayVariant;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -47,7 +48,8 @@ class Variants extends Component
             'item_id',
             'selectedVariant',
             'variants',
-            'itemVariantId'
+            'itemVariantId',
+            'isButtonEnabled',
         ]);
     }
 
@@ -73,11 +75,20 @@ class Variants extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-        $this->resetForm();
+
+        if ($this->variant_id) {
+            $this->dispatchBrowserEvent('reset-selected-variant');
+        }
+
+        if ($this->selectedVariant) {
+            $this->dispatchBrowserEvent('reset-selected-variant-to-duplicate');
+        }
     }
 
     public function openEditModal($itemVariantId)
     {
+        $this->reset('isButtonEnabled');
+        
         $itemVariant = ItemVariant::find($itemVariantId);
         $this->itemVariantId = $itemVariantId;
         
@@ -94,6 +105,10 @@ class Variants extends Component
     public function store()
     {
         $validated = $this->validate();
+        
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         $itemVariant = ItemVariant::updateOrCreate(['id' => $this->itemVariantId], [
             'item_id' => $this->itemId,
@@ -101,7 +116,7 @@ class Variants extends Component
             'price' => $validated['price'],
         ]);
 
-        if ($this->selectedVariant && $this->itemVariantId) {
+        if ($this->selectedVariant && !$this->itemVariantId) {
             $selectedItemVariant = ItemVariant::find($this->selectedVariant);
 
             foreach ($selectedItemVariant->itemIngredients as $ingredient) {
@@ -112,6 +127,8 @@ class Variants extends Component
         }
 
         session()->flash('message', $this->itemVariantId ? 'Item Variant was updated.' : 'Item Variant was created.');
+        
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }
