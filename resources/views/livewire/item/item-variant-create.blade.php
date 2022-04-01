@@ -26,19 +26,19 @@
                 </div>
 
                 @if(!$itemVariantId && $itemVariants->isNotEmpty())
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-bold mb-2">
-                        Duplicate Ingredients From
-                    </label>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Duplicate Ingredients From
+                        </label>
 
-                    <div wire:ignore>
-                        <select wire:model.lazy="selectedVariant" id="selected_variant"
-                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                        </select>
+                        <div wire:ignore>
+                            <select wire:model.lazy="selectedVariant" id="selected_variant"
+                                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                            </select>
+                        </div>
+        
+                        @error('selectedVariant') <span class="text-red-500">{{ $message }}</span> @enderror
                     </div>
-    
-                    @error('selectedVariant') <span class="text-red-500">{{ $message }}</span> @enderror
-                </div>
                 @endif
             </div>
 
@@ -122,7 +122,6 @@
                             return query;
                         },
                         processResults: function (data) {
-                            console.log(data.results);
                             return {
                                 results: data.results,
                                 pagination: {
@@ -133,16 +132,14 @@
                     },
                 });
             }
+        });
 
-            $('#close_modal').click(function () {
-                $('#selected_variant').val(null).trigger('change');
-                console.log('close');
-            });
-
-            $('#save_variant').click(function () {
-                $('#selected_variant').val(null).trigger('change');
-                console.log('save');
-            })
+        window.addEventListener('reset-selected-variant', event => {
+            $('#variant').val(null).trigger('change');
+        });
+        
+        window.addEventListener('reset-selected-variant-to-duplicate', event => {
+            $('#selected_variant').val(null).trigger('change');
         });
     </script>
 @endpush
