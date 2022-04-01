@@ -1169,6 +1169,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employees.')->group(function () {
         Route::get('employees', [EmployeeController::class, 'index'])->middleware('can:viewAny,' . Employee::class)->name('index');
         Route::get('employees/create', [EmployeeController::class, 'create'])->middleware('can:create,' . Employee::class)->name('create');
+        Route::get('employees/importForm', [EmployeeController::class, 'importForm'])->middleware('can:viewAny,' . Employee::class)->name('importForm');
         Route::get('employees/employee-shifts', [EmployeeController::class, 'employeeShifts'])->name('employeeShifts');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->middleware('can:update,employee')->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->middleware('can:view,employee')->name('show');
@@ -1176,6 +1177,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/{employee}/users/detach', [EmployeeController::class, 'detachUser'])->middleware('can:update,employee')->name('detachUser');
 
         Route::post('employees', [EmployeeController::class, 'store'])->middleware('can:create,' . Employee::class)->name('store');
+        Route::post('employees/import', [EmployeeController::class, 'import'])->middleware('can:create,' . Employee::class)->name('import');
 
         Route::put('employees/{employee}', [EmployeeController::class, 'update'])->middleware('can:update,employee')->name('update');
         Route::put('employees/{employee}/users', [EmployeeController::class, 'attachUserStore'])->middleware('can:update,employee')->name('attachUserStore');
