@@ -20,14 +20,13 @@ class Index extends Component
 
     public $isModal = false;
 
-    public $manufacturerId ;
-
-    public $name;
+    public $manufacturerId, $name;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
         return [
-            'name' => ['bail', 'required'],
+            'name' => ['bail', 'required', 'unique:manufacturers,name,' . $this->manufacturerId],
         ];
     }
 
@@ -35,43 +34,36 @@ class Index extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->manufacturerId = '';
-    }
-
-    public function store()
-    {
-        $this->validate();
-
-        Manufacturer::updateOrCreate(['id' => $this->manufacturerId], [
-            'name' => $this->name,
+        $this->reset([
+            'name',
+            'manufacturerId',
+            'isButtonEnabled',
         ]);
-
-        session()->flash('message', $this->manufacturerId ? 'Manufacturer was updated.' : 'Manufacturer was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
         $this->isModal = false;    
     }
 
     public function openEditModal($manufacturerId)
     {
+        $this->reset('isButtonEnabled');
+
         $manufacturer = Manufacturer::find($manufacturerId);
         $this->manufacturerId = $manufacturerId;
 
@@ -80,17 +72,11 @@ class Index extends Component
         $this->isModal = true;
     }
 
-    public function updatedSearch()
+    public function confirm($manufacturerId)
     {
-        $this->resetPage();
+        $this->dispatchBrowserEvent('swal:confirm', ['manufacturerId' => $manufacturerId]);
     }
-
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
-    }
-
+    
     public function confirmDelete($manufacturerId)
     {
         session()->flash('message', 'Manufacturer was deleted!');
@@ -98,9 +84,29 @@ class Index extends Component
         Manufacturer::find($manufacturerId)->delete();
     }
 
-    public function confirm($manufacturerId)
+    public function store()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['manufacturerId' => $manufacturerId]);
+        $validated = $this->validate();
+        
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        Manufacturer::updateOrCreate(['id' => $this->manufacturerId], [
+            'name' => $validated['name'],
+        ]);
+
+        session()->flash('message', $this->manufacturerId ? 'Manufacturer was updated.' : 'Manufacturer was created.');
+        
+        $this->isButtonEnabled = false;
+        
+        $this->closeCreateModal();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
