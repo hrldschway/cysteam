@@ -97,7 +97,7 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a wire:click="openEditModal({{ $modifierItem->id }})" class="navi-link">
+                                                            <a wire:click="openEditModal({{ $modifierItem->id }})" class="navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit </span>
                                                             </a>
