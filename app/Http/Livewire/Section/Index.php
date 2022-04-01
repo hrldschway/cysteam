@@ -16,9 +16,8 @@ class Index extends Component
 
     public $isModal = false;
 
-    public $sectionId;
-
-    public $name;
+    public $sectionId, $name;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -31,43 +30,36 @@ class Index extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->sectionId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Section::updateOrCreate(['id' => $this->sectionId], [
-            'name' => $this->name,
+        $this->reset([
+            'name',
+            'sectionId',
+            'isButtonEnabled',
         ]);
-
-        session()->flash('message', $this->sectionId ? 'Section was updated.' : 'Section was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
         $this->isModal = false;    
     }
 
     public function openEditModal($sectionId)
     {
+        $this->reset('isButtonEnabled');
+
         $section = Section::find($sectionId);
         $this->sectionId = $sectionId;
 
@@ -75,10 +67,10 @@ class Index extends Component
 
         $this->isModal = true;
     }
-
-    public function updatedSearch()
+    
+    public function confirm($sectionId)
     {
-        $this->resetPage();
+        $this->dispatchBrowserEvent('swal:confirm', ['sectionId' => $sectionId]);
     }
 
     public function confirmDelete($sectionId)
@@ -87,10 +79,24 @@ class Index extends Component
 
         Section::find($sectionId)->delete();
     }
-
-    public function confirm($sectionId)
+    
+    public function store()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['sectionId' => $sectionId]);
+        $validated = $this->validate();
+        
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        Section::updateOrCreate(['id' => $this->sectionId], [
+            'name' => $validated['name'],
+        ]);
+
+        session()->flash('message', $this->sectionId ? 'Section was updated.' : 'Section was created.');
+        
+        $this->isButtonEnabled = false;
+        
+        $this->closeCreateModal();
     }
 
     public function hydrate()
