@@ -17,6 +17,9 @@
             </div>
             <x-date-filter-no-time :filter="request()->filter"/>
             <div class="card-toolbar">
+                <a class="btn btn-primary m-2 float-right" href="{{ route('employees.importForm') }}">
+                    <i class="icon-xl la la-upload"></i> Import
+                </a>
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create DTR
                 </x-jet-button>
