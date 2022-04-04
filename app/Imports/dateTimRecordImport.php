@@ -33,8 +33,8 @@ class dateTimRecordImport implements ToModel, WithHeadingRow, WithValidation
     {
         return [
             '*.id' => ['nullable', 'exists:date_time_records,id'],
-            '*.start_at' => ['bail', 'date', 'required'],
-            '*.end_at' => ['bail', 'date', 'required', 'after_or_equal:start_at'],
+            '*.start_at' => ['date_format:Y-m-d H:i', 'required'],
+            '*.end_at' => ['date_format:Y-m-d H:i', 'required', 'after_or_equal:start_at'],
             '*.date_at' => ['nullable'],
             '*.remarks' => ['nullable'],
         ];
