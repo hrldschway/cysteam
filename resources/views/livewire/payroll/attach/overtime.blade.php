@@ -20,10 +20,10 @@
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Approved Overtime Hours</label>
 
-                        <input wire:model.lazy="allowedOvertimeHours" type="text" placeholder="Allowed Overtime Hours"
+                        <input wire:model.debounce.400ms="approvedOvertimeHours" type="text" placeholder="Approved Overtime Hours"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
-                        @error('allowedOvertimeHours') <span class="text-red-500">{{ $message }}</span>@enderror
+                        @error('approvedOvertimeHours') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
                 </div>
     
