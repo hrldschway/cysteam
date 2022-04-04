@@ -4,7 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        {{-- <a href="{{ route('suppliers.index') }}" class="text-primary">Overview</a> --}}
+        <a href="{{ route('employees.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Import DTR</a>
@@ -29,7 +29,6 @@
                             </div>
                         @endforeach
 
-                        {{-- Excel file --}}
                         <div class="form-group row">
                             <label for="file" class="col-md-4 col-form-label text-md-right">Upload File:</label>
 
@@ -43,7 +42,6 @@
                                 @enderror
                             </div>
                         </div>
-                        {{-- Excel file --}}
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
@@ -52,7 +50,6 @@
                                 </button>
                             </div>
                         </div>
-
                     </form>
                 </div>
             </div>
