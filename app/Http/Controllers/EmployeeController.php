@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Gender;
 use App\Http\Requests\EmployeeRequest;
-use App\Imports\dateTimRecordImport;
+use App\Imports\DateTimeRecordImport;
 use App\Models\DateTimeRecord;
 use App\Models\Employee;
 use App\Models\EmployeeShift;
@@ -198,7 +198,7 @@ class EmployeeController extends Controller
             ['file.mimes' => 'Please upload an excel file.']
         )->validate();
 
-        (new dateTimRecordImport)->import($request->file('file'));
+        (new DateTimeRecordImport($employee->id))->import($request->file('file'));
 
         return redirect()->route('employees.show', $employee->id)->withStatus('Employee DTR was imported!');
     }
