@@ -271,7 +271,7 @@ trait PayslipItemTrait
 
         $overtime = $payslipItem->overtime;
         $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
-        $salaryRate = $employeeRate->salary_rate;
+        $salaryRate = $payslipItem->amount;
         
         $endTime = $payslipItem->employeeSchedule->employeeShift->time_end;
 

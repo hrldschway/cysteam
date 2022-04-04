@@ -629,7 +629,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'update'])->middleware('can:update,purchaseRequestItem')->name('update');
 
-        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->middleware('can:forceDelete,purchaseRequestItem')->name('destroy');
+        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->middleware('can:delete,purchaseRequestItem')->name('destroy');
     });
 
     /**
@@ -1022,7 +1022,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
-        Route::get('inventory-count-discrepancies/export', [InventoryCountDiscrepancyController::class, 'export'])->middleware('can:viewAny')->name('export');
+        Route::get('inventory-count-discrepancies/export', [InventoryCountDiscrepancyController::class, 'export'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('export');
         Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
         Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('items');
         Route::get(
