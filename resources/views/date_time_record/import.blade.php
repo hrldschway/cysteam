@@ -18,7 +18,7 @@
                 <div class="card-header">Import DTR</div>
 
                 <div class="card-body">
-                    <form method="POST" action="{{ route('employees.import') }}" enctype="multipart/form-data">
+                    <form method="POST" action="{{ route('employees.import', [$employee->id]) }}" enctype="multipart/form-data">
                         @csrf
 
                         @foreach($errors->all() as $error)
