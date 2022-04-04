@@ -52,10 +52,10 @@ class DateTimeRecordImport implements ToModel, WithHeadingRow, WithValidation
         ];
     }
 
-    public function messages()
+    public function customValidationMessages()
     {
         return [
-            'end_at.after_or_equal' => 'The end date must be a date after or equal to start date.'
+            "after_or_equal" => 'The expiration date is invalid.',
         ];
     }
 }
