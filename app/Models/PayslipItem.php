@@ -18,7 +18,11 @@ class PayslipItem extends Model
         'date_at',
         'start_at',
         'end_at',
-        'dtr_state'
+        'hours',
+        'amount',
+        'dtr_state',
+        'is_approved',
+        'approved_overtime_hours',
     ];
     
     protected $appends = [
