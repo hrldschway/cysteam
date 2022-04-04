@@ -283,7 +283,7 @@ trait PayslipItemTrait
             $time = explode(":", $diff);
             $totalOvertimeHours = $time[0] + ($time[1]/60);
 
-            if ($payslipItem->approved_overtime_hours && $totalOvertimeHours > $payslipItem->approved_overtime_hours) {
+            if ($payslipItem->approved_overtime_hours) {
                 $totalOvertimeHours = $payslipItem->approved_overtime_hours;
             }
             
