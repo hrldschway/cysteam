@@ -629,7 +629,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'update'])->middleware('can:update,purchaseRequestItem')->name('update');
 
-        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->middleware('can:forceDelete,purchaseRequestItem')->name('destroy');
+        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->middleware('can:delete,purchaseRequestItem')->name('destroy');
     });
 
     /**
