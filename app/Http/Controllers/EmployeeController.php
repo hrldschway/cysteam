@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Gender;
 use App\Http\Requests\EmployeeRequest;
 use App\Imports\dateTimRecordImport;
+use App\Models\DateTimeRecord;
 use App\Models\Employee;
 use App\Models\EmployeeShift;
 use App\Models\User;
@@ -180,8 +181,8 @@ class EmployeeController extends Controller
      *
      * @return void
      */
-    public function importForm() {
-        return view('date_time_record.import');
+    public function importForm(Employee $employee, DateTimeRecord $dateTimeRecord) {
+        return view('date_time_record.import', compact('employee','dateTimeRecord'));
     }
 
     /**
@@ -190,7 +191,7 @@ class EmployeeController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
-    public function import(Request $request) {
+    public function import(Request $request, Employee $employee) {
         Validator::make(
             $request->all(),
             ['file' => ['bail', 'required', 'mimes:xlsx']],
@@ -199,6 +200,6 @@ class EmployeeController extends Controller
 
         (new dateTimRecordImport)->import($request->file('file'));
 
-        return redirect()->route('employees.show')->withStatus('Suppliers was imported!');
+        return redirect()->route('employees.show', $employee->id)->withStatus('Employee DTR was imported!');
     }
 }
