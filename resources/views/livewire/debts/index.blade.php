@@ -7,6 +7,7 @@
             </div>
         </div>
     @endif
+
     <div class="card card-custom mb-10 mt-5">
         <div class="card-header flex-wrap bg-light">
             <div class="card-title">
@@ -45,7 +46,7 @@
             </div>
             <div class="card-toolbar">
                 <div wire:ignore>
-                    <div class="input-group">
+                    <div class="input-group d-flex flex-nowrap">
                         <select wire:model="selectedCustomer" name="customer" id="customer" class="form-control">
                             <option value="All">All</option>
                             @foreach($customers as $customer)
@@ -151,18 +152,17 @@
         function renderCustomerFilter() {
             $('#customer').select2({
                 placeholder: 'Select customer.',
-                width: '100%',
+                width: '330px',
                 dropdownAutoWidth: false,
             });
-        }
+        };
 
         Livewire.on('reset-customer-filter', event => {
-            console.log('reset customer');
             $('#customer').select2({
                 placeholder: 'Select customer.',
-                width: '100%',
+                width: '330px',
                 dropdownAutoWidth: false,
             });
-        })
+        });
     </script>
 @endpush
