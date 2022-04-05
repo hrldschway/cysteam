@@ -16,6 +16,8 @@ class Transaction extends Component
     use WithPagination;
 
     protected $paginationTheme  = 'bootstrap';
+    
+    protected $listeners = ['updateRemarks' => '$refresh'];
 
     public $payableId;
 
