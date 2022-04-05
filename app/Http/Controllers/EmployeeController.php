@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\Gender;
 use App\Http\Requests\EmployeeRequest;
+use App\Imports\DateTimeRecordImport;
+use App\Models\DateTimeRecord;
 use App\Models\Employee;
 use App\Models\EmployeeShift;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class EmployeeController extends Controller
 {
@@ -170,5 +173,33 @@ class EmployeeController extends Controller
             'results' => $employeeShifts->items(),
             'hasMorePages' => $employeeShifts->hasMorePages()
         ]);
+    }
+
+    
+    /**
+     * Show the form for importing dtr.
+     *
+     * @return void
+     */
+    public function importForm(Employee $employee, DateTimeRecord $dateTimeRecord) {
+        return view('date_time_record.import', compact('employee','dateTimeRecord'));
+    }
+
+    /**
+     * Import the value of excel file to the database.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    public function import(Request $request, Employee $employee) {
+        Validator::make(
+            $request->all(),
+            ['file' => ['bail', 'required', 'mimes:xlsx']],
+            ['file.mimes' => 'Please upload an excel file.']
+        )->validate();
+
+        (new DateTimeRecordImport($employee->id))->import($request->file('file'));
+
+        return redirect()->route('employees.show', $employee->id)->withStatus('Employee DTR was imported!');
     }
 }
