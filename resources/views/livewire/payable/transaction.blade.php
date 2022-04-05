@@ -288,7 +288,8 @@
                                                     @endif
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                        <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                            wire:key="payable-transaction-{{ $payableTransaction->id }}-remarks" class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i class="la la-pen"></i></span>
                                                             <span class="navi-text">Remarks</span>
                                                         </a>
