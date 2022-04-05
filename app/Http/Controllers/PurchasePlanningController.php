@@ -63,12 +63,18 @@ class PurchasePlanningController extends Controller
     {
         $this->attach($request, $purchasePlanning, 'purchaseRequest', 'multiple');
 
+        $purchasePlanning->total_amount = $purchasePlanning->purchaseRequests->sum('total_amount');
+        $purchasePlanning->save();
+
         return redirect()->route(($request->submit === 'Add' ? 'purchasePlannings.show' : 'purchasePlannings.attachPurchaseRequestForm'), compact('purchasePlanning'))->withStatus('Purchase Request was attached to the Purchase Planning!');
     }
 
     public function detachPurchaseRequest(PurchasePlanning $purchasePlanning, PurchaseRequest $purchaseRequest)
     {
         $purchasePlanning->purchaseRequests()->detach($purchaseRequest->id);
+
+        $purchasePlanning->total_amount = $purchasePlanning->purchaseRequests->sum('total_amount');
+        $purchasePlanning->save();
 
         return redirect()->route('purchasePlannings.show', compact('purchasePlanning'))
             ->withStatus('Purchase Request was detached to the Purchase Planning!');
