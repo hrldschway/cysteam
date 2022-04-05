@@ -61,7 +61,7 @@ class PurchasePlanningController extends Controller
 
     public function attachPurchaseRequestStore(Request $request, PurchasePlanning $purchasePlanning)
     {
-        $this->attach($request, $purchasePlanning, 'purchaseRequest', 'multiple');
+        $purchasePlanning->purchaseRequests()->attach($request['purchase_request']);
 
         $purchasePlanning->total_amount = $purchasePlanning->purchaseRequests->sum('total_amount');
         $purchasePlanning->save();
