@@ -83,11 +83,6 @@ class Index extends Component
 
     public function openCreateModal()
     {
-        if ($this->customer_id) {
-            $this->dispatchBrowserEvent('reset-selected-customer');
-            $this->resetValidation();
-        }
-
         $this->resetForm();
         $this->getCustomers();
         $this->isModal = true;
@@ -96,13 +91,9 @@ class Index extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-
-        // if ($this->customer_id) {
-        //     $this->dispatchBrowserEvent('reset-selected-customer');
-        // }
         
         $this->getCustomerFilter();
-        // $this->dispatchBrowserEvent('reset-customer-filter');
+        
         $this->emit('reset-customer-filter');
         $this->emit('reset-selected-customer');
     }
