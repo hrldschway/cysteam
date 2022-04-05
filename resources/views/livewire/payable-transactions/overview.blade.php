@@ -38,7 +38,7 @@
         <div class="card-body">
             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                 <thead>
-                    <tr>
+                    <tr class="text-nowrap">
                         <th class="text-left">Partner</th>
                         <th class="text-left">Transaction</th>
                         <th class="text-left">Particulars</th>
@@ -46,6 +46,7 @@
                         <th class="text-left">Balance</th>
                         <th class="text-left">Due Date</th>
                         <th class="text-left">Remarks</th>
+                        <th class="text-left">Date Created</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -172,13 +173,17 @@
 
                             <td>
                                 @if($payableTransaction->due_date_at)
-                                    {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
+                                    {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('M j, Y') }}
                                 @endif
                             </td>
 
                             <td>
                                 {{ $payableTransaction->remarks }}
-                            </td> 
+                            </td>
+
+                            <td>
+                                {{ Carbon\Carbon::parse($payableTransaction->created_at)->format('M j, Y') }}
+                            </td>
 
                             <td class="text-right">
                                 @if ($payableTransaction->source_type != App\Models\Disbursement::class)
@@ -198,7 +203,8 @@
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('payables.addRemarks', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link" target="_blank">
+                                                        <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                            wire:key="payable-transaction-{{ $payableTransaction->id }}-overview-remarks" class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i class="la la-pen"></i></span>
                                                             <span class="navi-text">Remarks</span>
                                                         </a>

@@ -29,6 +29,7 @@ class PayslipItem extends Component
 
     public $isAttachOvertimeModal = false;
     public $selectedOvertime;
+    public $approvedOvertimeHours;
 
     protected function rules()
     {
@@ -132,7 +133,7 @@ class PayslipItem extends Component
      */
     public function openAttachOvertimeModal(ModelsPayslipItem $payslipItem)
     {
-        $this->reset(['payslipItemId', 'isAttachOvertimeModal', 'selectedOvertime']);
+        $this->reset(['payslipItemId', 'isAttachOvertimeModal', 'selectedOvertime', 'approvedOvertimeHours']);
         $this->payslipItemId = $payslipItem->id;
         $this->isAttachOvertimeModal = true;
     }
@@ -148,7 +149,7 @@ class PayslipItem extends Component
             $this->dispatchBrowserEvent('reset-selected-overtime');
         }
 
-        $this->reset(['payslipItemId', 'selectedOvertime']);
+        $this->reset(['payslipItemId', 'selectedOvertime', 'approvedOvertimeHours']);
         $this->isAttachOvertimeModal = false;
     }
 
@@ -160,15 +161,21 @@ class PayslipItem extends Component
     public function attachOvertime()
     {
         $validatedData = $this->validate(
-            ['selectedOvertime' => 'required|exists:overtimes,id'],
             [
+                'selectedOvertime' => 'required|exists:overtimes,id',
+                'approvedOvertimeHours' => 'nullable|numeric',
+            ], [
                 'selectedOvertime.required' => 'The :attribute cannot be empty.',
-                'selectedOvertime.exists' => 'The :attribute does not exist.'
-            ],
-            ['selectedOvertime' => 'overtime']
+                'selectedOvertime.exists' => 'The :attribute does not exist.',
+                'approvedOvertimeHours.numeric' => 'The :attribute must be a number.',
+            ], [
+                'selectedOvertime' => 'overtime',
+                'approvedOvertimeHours' => 'approved overtime hours',
+            ]
         );
 
         $this->updatePayslipItem('overtime_id', $validatedData['selectedOvertime']);
+        if ($validatedData['approvedOvertimeHours']) $this->updatePayslipItem('approved_overtime_hours', $validatedData['approvedOvertimeHours']);
 
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
         $this->generatePayslipItemAmount($payslipItem);
@@ -188,7 +195,8 @@ class PayslipItem extends Component
     public function detachOvertime(ModelsPayslipItem $payslipItem)
     {
         $payslipItem->update([
-            'overtime_id' => null
+            'overtime_id' => null,
+            'approved_overtime_hours' => null,
         ]);
 
         $this->generatePayslipItemAmount($payslipItem);

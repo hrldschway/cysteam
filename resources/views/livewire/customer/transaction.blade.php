@@ -49,7 +49,21 @@
                                     </td>
                                     <td>{{ Carbon\Carbon::parse($cart->created_at)->format('F j, Y') }}</td>
                                     <td><a href="{{ route('users.show', $cart->user->id) }}">{{ $cart->user->name }}</a></td>
-                                    <td>@money($cart->total_sales ?? 0, 'PHP')</td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @money($cart->total_sales ?? 0, 'PHP')
+
+                                            @if ($cart->paymentAmountDetails->isNotEmpty())
+                                                <button onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['cartId' => $cart->id]) }})"
+                                                    wire:key="cart-{{ $cart->id }}-amount-details"
+                                                    class="ml-1">
+                                                    <i class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    
                                     <td>{{ $cart->payment_type }}</td>
                                     <td>
                                         <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="Edit details">

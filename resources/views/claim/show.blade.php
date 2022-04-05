@@ -14,7 +14,7 @@
 @section('content')
   <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
     @if (!$claim->is_submitted && $claim->amount > 0)
-        <a href="{{ route('claims.submit', $claim->id) }}" class="btn btn-primary btn-submit-bad-order">
+        <a href="{{ route('claims.submit', $claim->id) }}" class="btn btn-primary btn-submit-claim">
             <i class="icon-xl la la-send" text-success mr-5></i> Submit
         </a>
     @elseif ($claim->is_submitted && $claim->amount > 0)
@@ -133,4 +133,25 @@
             });
         });
     </script>
+
+<script>
+    $(document).ready(function(e) {
+        $('.btn-submit-claim').on('click', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to edit and delete this after it's submitted.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes",
+                cancelButtonText: "Cancel",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    location.href = $('.btn-submit-claim').attr('href');
+                }
+            });
+        });
+    });
+</script>
 @endpush

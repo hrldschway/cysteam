@@ -629,7 +629,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::put('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'update'])->middleware('can:update,purchaseRequestItem')->name('update');
 
-        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->middleware('can:forceDelete,purchaseRequestItem')->name('destroy');
+        Route::delete('purchase-requests/{purchaseRequest}/purchase-request-items/{purchaseRequestItem}', [PurchaseRequestItemController::class, 'destroy'])->middleware('can:delete,purchaseRequestItem')->name('destroy');
     });
 
     /**
@@ -835,18 +835,13 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('users.')->group(function () {
         Route::get('users', [UserController::class, 'index'])->middleware('can:viewAny,' . User::class)->name('index');
-        Route::get('users/create', [UserController::class, 'create'])->middleware('can:create,' . User::class)->name('create');
-        Route::get('users/edit/{user}', [UserController::class, 'edit'])->middleware('can:edit,user')->name('edit');
         Route::get('users/{user}', [UserController::class, 'show'])->middleware('can:view,user')->name('show');
         Route::get('users/{user}/role/attach', [UserController::class, 'attachRoleForm'])->middleware('can:attachRole,user')->name('attachRoleForm');
         Route::get('users/{user}/notification/attach', [UserController::class, 'attachReceiveNotificationForm'])->middleware('can:edit,user')->name('attachReceiveNotificationForm');
 
-        Route::post('users', [UserController::class, 'store'])->middleware('can:create,' . User::class)->name('store');
         Route::post('users/{user}/role', [UserController::class, 'attachRoleStore'])->middleware('can:attachRole,user')->name('attachRoleStore');
         Route::post('users/{user}/notification', [UserController::class, 'attachReceiveNotificationStore'])->middleware('can:edit,user')->name('attachReceiveNotificationStore');
         Route::post('users/{user}/user-device/{userDevice}/logout', [UserController::class, 'logoutUserDevice'])->middleware('can:logoutUserDevice,user')->name('logoutUserDevice');
-
-        Route::put('users/{user}', [UserController::class, 'update'])->middleware('can:update,user')->name('update');
 
         Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware('can:delete,user')->name('destroy');
         Route::delete('users/{user}/roles/{role}/detach', [UserController::class, 'detachRole'])->middleware('can:edit,user')->name('detachRole');
@@ -1027,7 +1022,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
         Route::get('inventory-count-discrepancies', [InventoryCountDiscrepancyController::class, 'index'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('index');
-        Route::get('inventory-count-discrepancies/export', [InventoryCountDiscrepancyController::class, 'export'])->middleware('can:viewAny')->name('export');
+        Route::get('inventory-count-discrepancies/export', [InventoryCountDiscrepancyController::class, 'export'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('export');
         Route::get('inventory-count-discrepancies/create', [InventoryCountDiscrepancyController::class, 'create'])->middleware('can:create,' . InventoryCountDiscrepancy::class)->name('create');
         Route::get('inventory-count-discrepancies/items', [InventoryCountDiscrepancyController::class, 'items'])->middleware('can:viewAny,' . InventoryCountDiscrepancy::class)->name('items');
         Route::get(
@@ -1174,6 +1169,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employees.')->group(function () {
         Route::get('employees', [EmployeeController::class, 'index'])->middleware('can:viewAny,' . Employee::class)->name('index');
         Route::get('employees/create', [EmployeeController::class, 'create'])->middleware('can:create,' . Employee::class)->name('create');
+        Route::get('employees/{employee}/date-time-records/import-form', [EmployeeController::class, 'importForm'])->middleware('can:viewAny,' . Employee::class)->name('importForm');
         Route::get('employees/employee-shifts', [EmployeeController::class, 'employeeShifts'])->name('employeeShifts');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->middleware('can:update,employee')->name('edit');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->middleware('can:view,employee')->name('show');
@@ -1181,6 +1177,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/{employee}/users/detach', [EmployeeController::class, 'detachUser'])->middleware('can:update,employee')->name('detachUser');
 
         Route::post('employees', [EmployeeController::class, 'store'])->middleware('can:create,' . Employee::class)->name('store');
+        Route::post('employees/{employee}/import', [EmployeeController::class, 'import'])->middleware('can:create,' . Employee::class)->name('import');
 
         Route::put('employees/{employee}', [EmployeeController::class, 'update'])->middleware('can:update,employee')->name('update');
         Route::put('employees/{employee}/users', [EmployeeController::class, 'attachUserStore'])->middleware('can:update,employee')->name('attachUserStore');

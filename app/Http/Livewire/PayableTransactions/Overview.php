@@ -20,6 +20,8 @@ class Overview extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    
+    protected $listeners = ['updateRemarks' => '$refresh'];
 
     public $search;
 

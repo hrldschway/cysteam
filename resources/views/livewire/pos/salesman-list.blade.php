@@ -26,8 +26,8 @@
                     @endforeach
                 </select>
 
-                <a href="{{ route('users.create', ['from' => url()->full()]) }}" class="ml-4 btn-sm btn-light">
-                    <i class="icon-xl la la-plus float-right"></i>
+                <a href="{{ route('users.index') }}" class="btn-sm btn-light" target="_blank">
+                    <i class="icon-xl la la-plus"></i>
                 </a>
             </div>
         </div>

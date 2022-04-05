@@ -120,7 +120,7 @@
                         <!--begin: Datatable-->
                         <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
-                                <tr>
+                                <tr class="text-nowrap">
                                     <th>Transaction</th>
                                     <th>Particulars</th>
                                     <th>Amount</th>
@@ -128,6 +128,7 @@
                                     <th>Bank Details</th>
                                     <th>Due Date At</th>
                                     <th>Remarks</th>
+                                    <th>Created At</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -246,7 +247,7 @@
 
                                     <td>
                                         @if ($payableTransaction->due_date_at)
-                                            {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
+                                            {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('M j, Y') }}
                                         @endif
                                     </td>
 
@@ -254,6 +255,10 @@
                                         @if ($payableTransaction->created_at)
                                             {{ $payableTransaction->remarks }}
                                         @endif
+                                    </td>
+
+                                    <td>
+                                        {{ Carbon\Carbon::parse($payableTransaction->created_at)->format('M j, Y') }}
                                     </td>
 
                                     <td class="text-right">
@@ -283,7 +288,8 @@
                                                     @endif
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('payables.addRemarks', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
+                                                        <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                            wire:key="payable-transaction-{{ $payableTransaction->id }}-remarks" class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i class="la la-pen"></i></span>
                                                             <span class="navi-text">Remarks</span>
                                                         </a>

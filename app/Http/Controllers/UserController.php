@@ -26,44 +26,7 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $users = User::searchUsers($request->get('searchUser'))->paginate(15);
-
-        $users->appends(['searchUser' => $request->get('searchUser')]);
-
-        return view('user.index', compact('users'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        return view('user.create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(UserRequest $request)
-    {
-        $user = new User($request->validated());
-
-        $user->password = Hash::make($request->password);
-
-        $user->save();
-
-        if ($request->employeeId) {
-            return redirect($request->from . '?userId=' . $user->id)->with(['status' => 'User account was added!']);
-        } elseif ($request->from) {
-            return redirect(request()->from)->withStatus('Salesman was added.');
-        }
-
-        return redirect()->route('users.index')->withStatus('User was created!');
+        return view('user.index');
     }
 
     /**
@@ -77,35 +40,6 @@ class UserController extends Controller
         $roles = $user->roles;
 
         return view('user.show', compact('user', 'roles'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(User $user)
-    {
-        return view('user.edit', compact('user'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UserRequest $request, User $user)
-    {
-        $user->fill($request->validated());
-
-        $user->password = Hash::make($request->password);
-
-        $user->save();
-
-        return redirect()->route('users.show', $user->id)->withStatus('User was updated!');
     }
 
     /**
