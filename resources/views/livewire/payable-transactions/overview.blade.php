@@ -36,7 +36,7 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+            <table class="table table-responsive table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                 <thead>
                     <tr class="text-nowrap">
                         <th class="text-left">Partner</th>
@@ -53,7 +53,7 @@
 
                 <tbody>
                     @foreach ($payableTransactions as $payableTransaction)
-                        <tr>
+                        <tr class="text-nowrap">
                             <td class="text-left">
                                 @if ($payableTransaction->payable)
                                     @switch($payableTransaction->payable->partner_type)
