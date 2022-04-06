@@ -27,7 +27,7 @@ class EmployeeImport implements ToModel, WithHeadingRow, WithValidation
             '*.middle_name' => ['nullable'],
             '*.last_name' => ['required'],
             '*.gender' => ['nullable'],
-            '*.birthday' => ['nullable', 'date'],
+            '*.birthday' => ['nullable', 'date_format:Y-m-d'],
             '*.contact_number' => ['nullable', 'numeric'],
             '*.address' => ['nullable'],
         ];
