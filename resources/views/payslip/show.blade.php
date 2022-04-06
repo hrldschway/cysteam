@@ -121,6 +121,7 @@
 
     @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-items'))
     @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-deduction'))
+    @livewire('payroll.payslip.payslip-adjustment', ['payslipId' => $payslip->id], key('payslip-adjustments-{{ $payslip->id }}'))
 @endsection
 
 @push('scripts')
