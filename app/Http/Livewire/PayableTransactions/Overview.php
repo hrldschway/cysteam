@@ -20,8 +20,6 @@ class Overview extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-    
-    protected $listeners = ['updateRemarks' => '$refresh'];
 
     public $search;
 
@@ -30,6 +28,14 @@ class Overview extends Component
     public $queryString = [
         'dueDateType' => ['except' => 'All']
     ];
+
+    protected function getListeners()
+    {
+        return [
+            'updateRemarks' => '$refresh',
+            'updateDueDate' => '$refresh',
+        ];
+    }
 
     private function getDueDateTypes()
     {

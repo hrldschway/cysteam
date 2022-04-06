@@ -36,7 +36,7 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+            <table class="table table-responsive table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                 <thead>
                     <tr class="text-nowrap">
                         <th class="text-left">Partner</th>
@@ -53,7 +53,7 @@
 
                 <tbody>
                     @foreach ($payableTransactions as $payableTransaction)
-                        <tr>
+                        <tr class="text-nowrap">
                             <td class="text-left">
                                 @if ($payableTransaction->payable)
                                     @switch($payableTransaction->payable->partner_type)
@@ -196,7 +196,8 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
-                                                        <a href="{{ route('payables.setDueDate', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link" target="_blank">
+                                                        <a wire:click="$emit('openModal', 'modal.due-date', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                            wire:key="payable-transaction-{{ $payableTransaction->id }}-overview-due-date" class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                             <span class="navi-text">Set Due Date</span>
                                                         </a>
