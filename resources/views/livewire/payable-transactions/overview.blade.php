@@ -196,7 +196,8 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
-                                                        <a href="{{ route('payables.setDueDate', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link" target="_blank">
+                                                        <a wire:click="$emit('openModal', 'modal.due-date', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                            wire:key="payable-transaction-{{ $payableTransaction->id }}-overview-due-date" class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                             <span class="navi-text">Set Due Date</span>
                                                         </a>

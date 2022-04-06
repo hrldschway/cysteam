@@ -278,12 +278,13 @@
                                                         </li>
 
                                                         @if ($payableTransaction->balance > 0)
-                                                          <li class="navi-item">
-                                                              <a href="{{ route('payables.setDueDate', [$payable->id, $payableTransaction->id]) }}" class="navi-link">
-                                                                  <span class="navi-icon"><i class="la la-calendar"></i></span>
-                                                                  <span class="navi-text">Set Due Date</span>
-                                                              </a>
-                                                          </li>
+                                                            <li class="navi-item">
+                                                                <a wire:click="$emit('openModal', 'modal.due-date', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                                    wire:key="payable-transaction-{{ $payableTransaction->id }}-due-date" class="navi-link cursor-pointer">
+                                                                    <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                                                    <span class="navi-text">Set Due Date</span>
+                                                                </a>
+                                                            </li>
                                                         @endif
                                                     @endif
 
