@@ -18,20 +18,18 @@ class PayslipAdjustment extends Component
 
     public $isCreateModal = false;
     public $isEditModal = false;
+    public $adjustmentType, $savedAmount;
     public ModelsPayslipAdjustment $payslipAdjustment;
 
     protected function rules()
     {
         return [
+            'payslipAdjustment.reference_payslip_id' => ['required', 'exists:payslips,id'],
             'payslipAdjustment.amount' => ['required', 'numeric', 'gt:0'],
             'payslipAdjustment.payslip_adjustment_type' => ['required', new EnumValue(PayslipAdjustmentType::class)],
             'payslipAdjustment.remarks' => ['nullable'],
         ];
     }
-
-    protected $validationAttributes = [
-        'payslipAdjustment.payslip_adjustment_type' => 'payslip adjustment type',
-    ];
 
     public function openCreateModal()
     {
@@ -52,6 +50,10 @@ class PayslipAdjustment extends Component
     {
         $this->payslipAdjustment = ModelsPayslipAdjustment::find($payslipAdjustmentId);
         $this->emit('reset-selected-adjustment-type');
+        $this->emit('reset-selected-reference-payslip');
+
+        $this->adjustmentType = $this->payslipAdjustment->payslip_adjustment_type;
+        $this->savedAmount = $this->payslipAdjustment->amount;
 
         $this->isEditModal = true;
     }
@@ -75,6 +77,19 @@ class PayslipAdjustment extends Component
         $this->validate();
 
         $this->payslipAdjustment->payslip_id = $this->payslipId;
+
+        if ($this->adjustmentType != $this->payslipAdjustment->payslip_adjustment_type) {
+            $payslip = Payslip::find($this->payslipId);
+
+            if ($this->adjustmentType == PayslipAdjustmentType::CREDIT) {
+                $payslip->amount = $payslip->amount + $this->savedAmount;
+            } elseif ($this->adjustmentType == PayslipAdjustmentType::DEBIT) {
+                $payslip->amount = $payslip->amount - $this->savedAmount;
+            }
+
+            $payslip->save();
+        }
+        
         $this->payslipAdjustment->save();
 
         $this->adjustPayslip($this->payslipAdjustment);
@@ -97,8 +112,13 @@ class PayslipAdjustment extends Component
     {
         $payslip = Payslip::find($this->payslipId);
         $payslipAdjustments = $payslip->payslipAdjustments()->paginate();
+        
         $payslipAdjustmentTypes = PayslipAdjustmentType::getValues();
+        $referencePayslips = Payslip::whereHas('payroll', function ($query) {
+                $query->where('is_submitted', true);
+            })->where('employee_id', $payslip->employee->id)
+            ->get();
 
-        return view('livewire.payroll.payslip.payslip-adjustment', compact('payslip', 'payslipAdjustments', 'payslipAdjustmentTypes'));
+        return view('livewire.payroll.payslip.payslip-adjustment', compact('payslip', 'payslipAdjustments', 'payslipAdjustmentTypes', 'referencePayslips'));
     }
 }
