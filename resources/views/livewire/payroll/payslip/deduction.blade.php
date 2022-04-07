@@ -8,33 +8,35 @@
             </div>
 
             <div class="card-toolbar">
-                <div>
-                    <x-jet-button wire:click="openCreateDeductionModal" class="btn-primary d-flex mr-2">
-                        <i class="icon-lg la la-plus text-white mr-2"></i> Add Deduction
-                    </x-jet-button>
-        
-                    @if ($isDeductionModal)
-                        <x-jet-dialog-modal wire:model="isDeductionModal">
-                            <x-slot name="title">
-                                Deduction
-                            </x-slot>
-            
-                            <x-slot name="content">
-                                @include('livewire.payroll.payslip.employee_deduction_form')
-                            </x-slot>
-                        </x-jet-dialog-modal>
-                    @elseif ($isEditDeductionModal)
-                        <x-jet-dialog-modal wire:model="isEditDeductionModal">
-                            <x-slot name="title">
-                                Edit Deduction
-                            </x-slot>
-            
-                            <x-slot name="content">
-                                @include('livewire.payroll.payslip.employee_deduction_form')
-                            </x-slot>
-                        </x-jet-dialog-modal>
+                    @if  (!$payslip->payroll->is_submitted)
+                        <div>
+                            <x-jet-button wire:click="openCreateDeductionModal" class="btn-primary d-flex mr-2">
+                                <i class="icon-lg la la-plus text-white mr-2"></i> Add Deduction
+                            </x-jet-button>
+                
+                            @if ($isDeductionModal)
+                                <x-jet-dialog-modal wire:model="isDeductionModal">
+                                    <x-slot name="title">
+                                        Deduction
+                                    </x-slot>
+                    
+                                    <x-slot name="content">
+                                        @include('livewire.payroll.payslip.employee_deduction_form')
+                                    </x-slot>
+                                </x-jet-dialog-modal>
+                            @elseif ($isEditDeductionModal)
+                                <x-jet-dialog-modal wire:model="isEditDeductionModal">
+                                    <x-slot name="title">
+                                        Edit Deduction
+                                    </x-slot>
+                    
+                                    <x-slot name="content">
+                                        @include('livewire.payroll.payslip.employee_deduction_form')
+                                    </x-slot>
+                                </x-jet-dialog-modal>
+                            @endif
+                        </div>
                     @endif
-                </div>
 
                 @if (!$isDeducted)
                     <div wire:loading.remove wire:target="saveDeductions({{ $payslip->id }})">

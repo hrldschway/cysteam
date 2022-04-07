@@ -331,6 +331,12 @@ class PayslipItem extends Component
             $this->deductPayslip($payslip);
         }
 
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
+                $this->adjustPayslip($payslipAdjustment);
+            }
+        }
+
         $payroll = $payslip->payroll;
         $payroll->amount = $payroll->payslips->sum('amount');
         $payroll->save();

@@ -15,7 +15,7 @@ use Carbon\CarbonPeriod;
 
 trait PayslipItemTrait
 {
-    use PayslipDeductionTrait;
+    use PayslipDeductionTrait, PayslipAdjustmentTrait;
 
     /**
      * Generate Payslip Items for Payslip.
@@ -152,6 +152,9 @@ trait PayslipItemTrait
     {
         $payslip = $payslipItem->payslip;
         $employee = $payslip->employee;
+
+        if (!$employee->employeeJob) return;
+        
         $employeeRate = $employee->employeeJob->employeeRate;
         
         if ($employeeRate->pay_type == PayType::DAILY) {
@@ -170,6 +173,12 @@ trait PayslipItemTrait
 
         if ($payslipItem->overtime) {
             $this->calculateOvertime($payslipItem);
+        }
+
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
+                $this->adjustPayslip($payslipAdjustment);
+            }
         }
     }
 
