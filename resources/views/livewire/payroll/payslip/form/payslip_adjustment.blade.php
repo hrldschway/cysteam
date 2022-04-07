@@ -7,6 +7,27 @@
                 <div class="bg-white mb-5">
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Payslip
+                        </label>
+    
+                        <div wire:ignore>
+                            <select class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                                id="reference_payslip">
+
+                                <option value=""></option>
+                                @foreach ($referencePayslips as $referencePayslip)
+                                    <option value="{{ $referencePayslip->id }}">
+                                        {{ $referencePayslip->payroll->name }} (Amount: @money($referencePayslip->amount ?? 0, 'PHP'))
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+        
+                        @error('payslipAdjustment.reference_payslip_id') <span class="text-red-500">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
                             Adjustment Type
                         </label>
     
@@ -66,12 +87,25 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
+            renderReferencePayslip();
             renderAdjustmentType();
             
             $('#adjustment_type').on('change', function (e) {
                 @this.set('payslipAdjustment.payslip_adjustment_type', e.target.value);
             });
+
+            $('#reference_payslip').on('change', function (e) {
+                @this.set('payslipAdjustment.reference_payslip_id', e.target.value);
+            });
         });
+
+        function renderReferencePayslip() {
+            $('#reference_payslip').select2({
+                placeholder: 'Select payslip.',
+                width: '100%',
+                dropdownAutoWidth: false,
+            });
+        };
 
         function renderAdjustmentType() {
             $('#adjustment_type').select2({
@@ -83,6 +117,13 @@
 
         Livewire.on('reset-selected-adjustment-type', event => {
             $('#adjustment_type').val(@this.payslipAdjustment.payslip_adjustment_type).trigger('change');
+            renderReferencePayslip();
+            renderAdjustmentType();
+        });
+
+        Livewire.on('reset-selected-reference-payslip', event => {
+            $('#reference_payslip').val(@this.payslipAdjustment.reference_payslip_id).trigger('change');
+            renderReferencePayslip();
             renderAdjustmentType();
         });
     </script>
