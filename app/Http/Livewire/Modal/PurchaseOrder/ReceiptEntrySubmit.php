@@ -30,9 +30,9 @@ class ReceiptEntrySubmit extends ModalComponent
             return;
         }
 
-        return redirect()->route('receiptEntries.completePurchaseOrder', $purchaseOrder->id);
-
         $this->isButtonEnabled = false;
+        
+        return redirect()->route('receiptEntries.completePurchaseOrder', $purchaseOrder->id);
     }
 
     public function update()
