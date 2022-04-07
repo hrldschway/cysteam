@@ -49,9 +49,13 @@ class Checkout extends Component
                 'bank' => ['required'],
                 'cheque' => ['required', 'numeric'],
             ];
-        } else {
+        } elseif($this->transactionType == CartPaymentType::CASH) {
             return [
                 'cash' => ['nullable', 'numeric', 'min:0', 'gte:' . $this->remainingAmount],
+            ];
+        } else {
+            return [
+                'cash' => ['nullable'],
             ];
         }
     }
@@ -137,14 +141,16 @@ class Checkout extends Component
 
         $booking = Booking::find($this->bookingId);
 
-        if (($this->walletAmount == 0 && !$this->cash)) {
-            $this->addError('cash', "The cash field is required.");
-            return;
-        }
-
-        if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
-            $this->addError('cash', "The cash field is required for the remaining amount.");
-            return;
+        if ($this->transactionType == CartPaymentType::CASH()) {
+            if (($this->walletAmount == 0 && !$this->cash)) {
+                $this->addError('cash', "The cash field is required.");
+                return;
+            }
+    
+            if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
+                $this->addError('cash', "The cash field is required for the remaining amount.");
+                return;
+            }
         }
 
         if ($this->isButtonEnabled && $this->isCreditLimitReached === false) {
