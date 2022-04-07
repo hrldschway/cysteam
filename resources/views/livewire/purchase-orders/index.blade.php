@@ -180,7 +180,7 @@
                                                 </a>
                                               </li>
 
-                                              @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0 && $purchaseOrder->terms == App\Enums\PaymentTerms::COD)
+                                              @if ($purchaseOrder->state == 'In Progress' && $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0)
                                                 <li class="navi-item">
                                                     <a href="{{ route('purchaseOrders.setDueDate', $purchaseOrder->id) }}" class="navi-link">
                                                         <span class="navi-icon"><i class="la la-calendar"></i></span>
