@@ -48,6 +48,7 @@
                             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
+                                        <th>Payslip</th>
                                         <th>Amount</th>
                                         <th>Adjustment Type</th>
                                         <th>Remarks</th>
@@ -58,6 +59,17 @@
                                 <tbody>
                                     @foreach ($payslipAdjustments as $payslipAdjustment)
                                         <tr>
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a href="{{ route('payslips.show', [$payslipAdjustment->referencePayslip->payroll->id, $payslipAdjustment->referencePayslip->id]) }}">
+                                                            {{ $payslipAdjustment->referencePayslip->payroll->name }}
+                                                            (Amount: @money($payslipAdjustment->referencePayslip->amount ?? 0, 'PHP'))
+                                                        </a>
+                                                    </span>
+                                                </div>
+                                            </td>
+
                                             <td>
                                                 <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
