@@ -10,6 +10,7 @@ class ReceiptEntrySubmit extends ModalComponent
     public $purchaseOrder;
 
     public $totalAmount;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -21,6 +22,17 @@ class ReceiptEntrySubmit extends ModalComponent
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
+    }
+
+    public function submit(PurchaseOrder $purchaseOrder)
+    {
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        return redirect()->route('receiptEntries.completePurchaseOrder', $purchaseOrder->id);
+
+        $this->isButtonEnabled = false;
     }
 
     public function update()
