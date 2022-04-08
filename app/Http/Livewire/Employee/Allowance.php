@@ -29,6 +29,11 @@ class Allowance extends Component
         'employeeAllowance.amount' => ['required', 'numeric', 'gt:0'],
     ];
 
+    protected $validationAttributes = [
+        'employeeAllowance.name' => 'name',
+        'employeeAllowance.amount' => 'amount'
+    ];
+
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
