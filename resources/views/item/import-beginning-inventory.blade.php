@@ -18,7 +18,7 @@
             <div class="card-header">Import Beginning Inventory</div>
 
             <div class="card-body">
-                <form method="POST" action="{{ route('items.importBeginningInventory') }}" enctype="multipart/form-data">
+                <form class="form-app-create" method="POST" action="{{ route('items.importBeginningInventory') }}" enctype="multipart/form-data">
                     @csrf
 
                     @foreach($errors->all() as $error)
@@ -41,7 +41,7 @@
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary btn-app-create"">
                                 Import
                             </button>
                         </div>
