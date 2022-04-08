@@ -74,6 +74,15 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted">Total Allowance</span>
+                                        </td>
+                                        <td>    
+                                            @money($payslip->employee->total_allowance ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted">Total Amount</span>
                                         </td>
                                         <td>    
