@@ -188,6 +188,7 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
+use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PurchaseDashboardController;
@@ -1624,6 +1625,16 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('overtimes.')->group(function () {
         Route::get('overtimes', [OvertimeController::class, 'index'])->name('index');
         Route::get('payslip-items/overtimes', [OvertimeController::class, 'getPayslipItemOvertimes'])->name('getPayslipItemOvertimes');
+    });
+
+    /**
+     * Routes for employee benefit
+     *
+     * @return route
+     */
+    Route::name('employeeAllowances.')->group(function () {
+        Route::get('employee-allowance', [EmployeeAllowanceController::class, 'index'])->middleware('can:viewAny,' . EmployeeBenefit::class)->name('index');
+        Route::get('employee-allowance/employees', [EmployeeAllowanceController::class, 'employees'])->name('employees');
     });
 
     /**

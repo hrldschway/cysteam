@@ -177,6 +177,7 @@
     @livewire('employee.employee-schedule', ['employeeId' => $employee->id])
     @livewire('employee.date-time-record', ['employeeId' => $employee->id])
     @livewire('employee.benefit', ['employeeId' => $employee->id], key('employee-benefit-{{ $employee->id }}'))
+    @livewire('employee.allowance', ['employeeId' => $employee->id], key('employee-allowances-{{ $employee->id }}'))
 
 @endsection
 

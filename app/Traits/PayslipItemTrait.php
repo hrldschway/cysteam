@@ -15,7 +15,7 @@ use Carbon\CarbonPeriod;
 
 trait PayslipItemTrait
 {
-    use PayslipDeductionTrait, PayslipAdjustmentTrait;
+    use PayslipDeductionTrait, PayslipAdjustmentTrait, EmployeeAllowanceTrait;
 
     /**
      * Generate Payslip Items for Payslip.
@@ -163,6 +163,9 @@ trait PayslipItemTrait
             $this->calculatePayment($employeeRate, $payslipItem, true);
         }
 
+        $payslip->amount = $payslip->payslipItems->sum('amount');
+        $payslip->save();
+
         if ($payslipItem->employee_shift_holiday_id) {
             $this->calculateHolidayRate($payslipItem);
         }
@@ -178,6 +181,12 @@ trait PayslipItemTrait
         if ($payslip->payslipAdjustments->isNotEmpty()) {
             foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
                 $this->adjustPayslip($payslipAdjustment);
+            }
+        }
+
+        if ($employee->employeeAllowances->isNotEmpty()) {
+            foreach ($employee->employeeAllowances as $employeeAllowance) {
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
             }
         }
     }

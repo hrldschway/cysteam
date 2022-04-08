@@ -74,6 +74,15 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted">Total Allowance</span>
+                                        </td>
+                                        <td>    
+                                            @money($payslip->employee->total_allowance ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted">Total Amount</span>
                                         </td>
                                         <td>    
@@ -122,6 +131,7 @@
     @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-items'))
     @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-deduction'))
     @livewire('payroll.payslip.payslip-adjustment', ['payslipId' => $payslip->id], key('payslip-adjustments-{{ $payslip->id }}'))
+    @livewire('employee.allowance', ['employeeId' => $payslip->employee->id], key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
 @endsection
 
 @push('scripts')

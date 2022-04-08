@@ -23,11 +23,23 @@ class Employee extends Model
 
     protected $appends = [
         'fullname',
+        'total_allowance',
     ];
     
     public function getFullNameAttribute()
     {
         return $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name;
+    }
+
+    public function getTotalAllowanceAttribute()
+    {
+        $totalAllowance = 0;
+
+        if ($this->employeeAllowances->isNotEmpty()) {
+            $totalAllowance = $this->employeeAllowances()->sum('amount');
+        }
+
+        return $totalAllowance;
     }
 
     public function scopeSearchEmployees($query, $search = '')
@@ -102,5 +114,10 @@ class Employee extends Model
     public function employeeDeductions()
     {
         return $this->hasMany(EmployeeDeduction::class);
+    }
+
+    public function employeeAllowances()
+    {
+        return $this->hasMany(EmployeeAllowance::class);
     }
 }

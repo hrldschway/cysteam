@@ -337,6 +337,12 @@ class PayslipItem extends Component
             }
         }
 
+        if ($payslip->employee->employeeAllowances->isNotEmpty()) {
+            foreach ($payslip->employee->employeeAllowances as $employeeAllowance) {
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+            }
+        }
+
         $payroll = $payslip->payroll;
         $payroll->amount = $payroll->payslips->sum('amount');
         $payroll->save();
