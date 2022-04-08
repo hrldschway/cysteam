@@ -4,12 +4,14 @@ namespace App\Http\Livewire\Employee;
 
 use App\Models\Employee;
 use App\Models\EmployeeAllowance;
+use App\Traits\EmployeeAllowanceTrait;
+use App\Traits\PayslipItemTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Allowance extends Component
 {
-    use WithPagination;
+    use WithPagination, PayslipItemTrait, EmployeeAllowanceTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -18,6 +20,7 @@ class Allowance extends Component
     public $employeeId;
     public $isCreateAllowanceModal = false;
     public $isEditAllowanceModal = false;
+    public $isButtonEnabled = true;
 
     public EmployeeAllowance $employeeAllowance;
 
@@ -38,6 +41,8 @@ class Allowance extends Component
 
     public function openCreateAllowanceModal()
     {
+        $this->reset('isButtonEnabled');
+
         $this->employeeAllowance = new EmployeeAllowance();
         
         $this->isCreateAllowanceModal = true;
@@ -45,6 +50,8 @@ class Allowance extends Component
 
     public function openEditAllowanceModal(EmployeeAllowance $employeeAllowance)
     {
+        $this->reset('isButtonEnabled');
+
         $this->employeeAllowance = $employeeAllowance;
         
         $this->isEditAllowanceModal = true;
@@ -59,12 +66,43 @@ class Allowance extends Component
     public function store()
     {
         $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+        
+        $this->isButtonEnabled = false;
         
         $employeeAllowance = $this->employeeAllowance;
         $employeeAllowance->employee_id = $this->employeeId;
         $employeeAllowance->save();
 
+        $this->checkForEmployeePayslips($employeeAllowance);
+
         $this->closeModal();
+    }
+
+    public function checkForEmployeePayslips(EmployeeAllowance $employeeAllowance, $isDeduct = false)
+    {
+        $employee = $employeeAllowance->employee;
+
+        if ($employee->payslips->isEmpty()) {
+            return;
+        }
+
+        $payslips = $employee->payslips()->whereHas('payroll', function ($query) {
+            $query->where('is_submitted', false);
+        })->get();
+
+        if ($payslips) {
+            foreach ($payslips as $payslip) {
+                if ($isDeduct) {
+                    $this->deductAllowanceFromPayslip($payslip, $employeeAllowance);
+                } else {
+                    $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+                }
+            }
+        }
     }
 
     public function confirmDeleteAllowance($employeeAllowanceId)
@@ -74,6 +112,8 @@ class Allowance extends Component
 
     public function confirmDelete(EmployeeAllowance $employeeAllowance)
     {
+        $this->checkForEmployeePayslips($employeeAllowance, true);
+
         $employeeAllowance->delete();
     }
 
