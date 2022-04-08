@@ -15,6 +15,14 @@ class EmployeeAllowance extends Model
         'amount',
     ];
 
+    public function scopeSearchEmployeeAllowances($query, $search = '')
+    {
+        return $query->whereHas('employee', function($query) use($search) {
+            $query->where('first_name', 'LIKE', '%' . $search . '%')
+                ->orWhere('last_name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
     public function employee()
     {
         return $this->belongsTo(Employee::class);
