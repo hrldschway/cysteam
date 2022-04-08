@@ -73,6 +73,13 @@
                 Team
             </span>
         </a>
+
+        <a class="nav-link py-10 rounded mb-3 payroll-card" href="{{ route('teams.index') }}">
+            <img src="{{ asset('images/svg/allowance.png') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center payroll-card__text">
+                Allowance
+            </span>
+        </a>
         
     </div>
 
