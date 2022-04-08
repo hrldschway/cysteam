@@ -4,12 +4,14 @@ namespace App\Http\Livewire\EmployeeAllowance;
 
 use App\Models\Employee;
 use App\Models\EmployeeAllowance;
+use App\Traits\EmployeeAllowanceTrait;
+use App\Traits\PayslipItemTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, EmployeeAllowanceTrait, PayslipItemTrait;
 
     public $search;
 
@@ -94,27 +96,61 @@ class Index extends Component
     {
         $validated = $this->validate();
 
-        EmployeeAllowance::updateOrCreate(['id' => $this->employeeAllowanceId], [
+        $employeeAllowance = EmployeeAllowance::updateOrCreate(['id' => $this->employeeAllowanceId], [
             'employee_id' => $validated['employee_id'],
             'name' => $validated['name'],
             'amount' => $validated['amount'],
         ]);
+
+        if ($employeeAllowance->employee->payslips->isNotEmpty()) {
+            $this->checkForEmployeePayslips($employeeAllowance);
+        }
 
         session()->flash('message', $this->employeeAllowanceId ? 'Employee Allowance was updated.' : 'Employee Allowance was created.');
 
         $this->closeCreateModal();
     }
 
-    public function confirmDelete($employeeAllowanceId)
+    public function checkForEmployeePayslips(EmployeeAllowance $employeeAllowance, $isDeduct = false)
     {
-        session()->flash('message', 'Employee Allowance was deleted!');
+        $employee = $employeeAllowance->employee;
 
-        EmployeeAllowance::find($employeeAllowanceId)->delete();
+        if ($employee->payslips->isEmpty()) {
+            $employeeAllowance->delete();
+            return;
+        }
+
+        $payslips = $employee->payslips()->whereHas('payroll', function ($query) {
+            $query->where('is_submitted', false);
+        })->get();
+
+        if (!$payslips) {
+            $employeeAllowance->delete();
+            return;
+        }
+
+        foreach ($payslips as $payslip) {
+            if ($isDeduct) {
+                $this->deductAllowanceFromPayslip($payslip, $employeeAllowance);
+                $employeeAllowance->delete();
+            }
+
+            foreach ($payslip->payslipItems as $payslipItem) {
+                $this->generatePayslipItemAmount($payslipItem);
+            }
+        }
     }
 
     public function confirmDeleteEmployeeAllowance($employeeAllowanceId)
     {
         $this->dispatchBrowserEvent('swal:confirmDeleteEmployeeAllowance', ['employeeAllowanceId' => $employeeAllowanceId]);
+    }
+
+    public function confirmDelete(EmployeeAllowance $employeeAllowance)
+    {
+        session()->flash('message', 'Employee Allowance was deleted!');
+
+        $this->checkForEmployeePayslips($employeeAllowance, true);
     }
 
     public function hydrate()
