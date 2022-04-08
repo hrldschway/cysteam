@@ -43,7 +43,7 @@
                         <div class="form-group">
                             <div class="input-group">
                                 <input wire:model="search" ="text" class="form-control" name="search"
-                                    value="{{ request()->get('search') }}" placeholder="Search for..."
+                                    value="{{ request()->get('search') }}" placeholder="Search for..." autocomplete="off"
                                  />
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" ="submit">Search</button>
