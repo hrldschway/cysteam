@@ -23,6 +23,7 @@ class PayslipItem extends Model
         'dtr_state',
         'is_approved',
         'approved_overtime_hours',
+        'is_night_differential',
     ];
     
     protected $appends = [

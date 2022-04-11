@@ -318,4 +318,15 @@ trait PayslipItemTrait
             $payslipItem->save();
         }
     }
+
+    public function computeNightDifferential(PayslipItem $payslipItem)
+    {
+        // dump($payslipItem);
+        if ($payslipItem->is_night_differential) {
+            $start = Carbon::createFromTimeString('22:00');
+            $end = Carbon::createFromTimeString('06:00')->addDay();
+            dump($start);
+            dd($end);
+        }
+    }
 }

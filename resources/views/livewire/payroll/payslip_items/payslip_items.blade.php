@@ -157,12 +157,23 @@
                                     @endif
                                 </td>
 
-                                <td>
-                                    <div>
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center">
+                                        <span class="text-dark-75 line-height-sm d-block mr-2">
                                             @money($payslipItem->amount ?? 0, 'PHP')
                                         </span>
+
+                                        @if ($payslipItem->is_night_differential)
+                                            <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
+                                                wire:click="updateNightDifferential({{ $payslipItem->id }}, false)" checked="true"
+                                                value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
+                                        @else
+                                            <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
+                                                wire:click="updateNightDifferential({{ $payslipItem->id }}, true)"
+                                                value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
+                                        @endif
                                     </div>
+                                     
                                 </td>
                                 
                                 <td>
