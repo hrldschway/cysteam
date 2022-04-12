@@ -5,7 +5,7 @@
                 <div class="bg-white mb-5">
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
-                            Holiday
+                            Holiday Rate
                         </label>
     
                         <div wire:ignore class="d-flex">
