@@ -215,8 +215,8 @@ class DateTimeRecord extends Component
                 ->whereDate('date_at', '<=', $this->endDate);
         }
 
-        if ($this->filter == 'today') {
-            $dateTimeRecords->whereDate('date_at', today());
+        if ($this->filter == 'currentMonth') {
+            $dateTimeRecords->whereMonth('date_at', date('m'));
         }
 
         return $dateTimeRecords->orderBy('start_at')->paginate();
