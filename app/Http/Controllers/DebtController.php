@@ -35,7 +35,11 @@ class DebtController extends Controller
         $customers = Customer::query();
 
         $customers->select('id')
-        ->selectRaw("CONCAT(company, ' ', extension_name) as text");
+        ->selectRaw("CONCAT(
+            IFNULL(company, ''),
+            IF(extension_name IS NULL, '',
+            CONCAT(' (', extension_name , ')')))
+            as text");
 
         if ($request->search) {
             $customers->where('company', 'LIKE', '%' . $request->search . '%')
