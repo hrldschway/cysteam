@@ -101,7 +101,7 @@
 
         function renderReferencePayslip() {
             $('#reference_payslip').select2({
-                placeholder: 'Select payslip.',
+                placeholder: 'Select payslip. (Optional)',
                 width: '100%',
                 dropdownAutoWidth: false,
             });
