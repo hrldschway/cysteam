@@ -219,4 +219,9 @@ class EmployeeController extends Controller
 
         return redirect()->route('employees.index')->withStatus('Employees was imported!');
     }
+
+    public function dateTimeRecord(Employee $employee)
+    {   
+        return view('employee.dtr', compact('employee'));
+    }
 }
