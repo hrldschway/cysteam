@@ -1174,6 +1174,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/{employee}/date-time-records/import-form', [EmployeeController::class, 'importForm'])->middleware('can:viewAny,' . Employee::class)->name('importForm');
         Route::get('employees/employee-shifts', [EmployeeController::class, 'employeeShifts'])->name('employeeShifts');
         Route::get('employees/edit/{employee}', [EmployeeController::class, 'edit'])->middleware('can:update,employee')->name('edit');
+        Route::get('employees/{employee}/date-time-records', [EmployeeController::class, 'dateTimeRecord'])->middleware('can:viewAny,' . Employee::class)->name('dateTimeRecord');
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->middleware('can:view,employee')->name('show');
         Route::get('employees/{employee}/users/attach', [EmployeeController::class, 'attachUserForm'])->middleware('can:update,employee')->name('attachUserForm');
         Route::get('employees/{employee}/users/detach', [EmployeeController::class, 'detachUser'])->middleware('can:update,employee')->name('detachUser');
