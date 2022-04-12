@@ -11,7 +11,7 @@
                         <select wire:model="item_id" id="item"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
-                        <a href="{{ route('items.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                        <a href="{{ route('items.create') }}" class="btn-sm btn-light ml-2" target="_blank">
                             <i class="icon-xl la la-plus"></i>
                         </a>
                     </div>
