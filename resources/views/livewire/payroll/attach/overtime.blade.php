@@ -8,10 +8,13 @@
                             Overtime
                         </label>
     
-                        <div wire:ignore>
+                        <div wire:ignore class="d-flex">
                             <select wire:model="selectedOvertime" id="overtime_id"
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                             </select>
+                            <a href="{{ route('overtimes.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
         
                         @error('selectedOvertime') <span class="text-red-500">{{ $message }}</span> @enderror
