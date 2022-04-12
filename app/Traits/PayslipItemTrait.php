@@ -13,6 +13,7 @@ use App\Models\PayslipItem;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
+
 trait PayslipItemTrait
 {
     use PayslipDeductionTrait, PayslipAdjustmentTrait, EmployeeAllowanceTrait;
@@ -319,14 +320,51 @@ trait PayslipItemTrait
         }
     }
 
-    public function computeNightDifferential(PayslipItem $payslipItem)
+    public function computeNightDifferential(PayslipItem $payslipItem, $dtrStart, $dtrEnd)
     {
-        // dump($payslipItem);
-        if ($payslipItem->is_night_differential) {
-            $start = Carbon::createFromTimeString('22:00');
-            $end = Carbon::createFromTimeString('06:00')->addDay();
-            dump($start);
-            dd($end);
+        if (!$payslipItem->is_night_differential) {
+            return;
+        }
+
+        $nightHours = $this->night_difference(strtotime($dtrStart), strtotime($dtrEnd));
+
+        $salaryRate = $payslipItem->amount / 8;
+        $nightDifferential = ($salaryRate * $nightHours) * (10 / 100);
+
+        $payslipItem->amount = $payslipItem->amount + $nightDifferential;
+        $payslipItem->save();
+    }
+
+    function night_difference($start_work,$end_work)
+    {
+        $START_NIGHT_HOUR = 22;
+        $START_NIGHT_MINUTE = 00;
+        $START_NIGHT_SECOND = 00;
+        $END_NIGHT_HOUR = 06;
+        $END_NIGHT_MINUTE = 00;
+        $END_NIGHT_SECOND = 00;
+
+        $start_night = mktime($START_NIGHT_HOUR, $START_NIGHT_MINUTE, $START_NIGHT_SECOND, date('m', $start_work), date('d', $start_work), date('Y', $start_work));
+        $end_night   = mktime($END_NIGHT_HOUR, $END_NIGHT_MINUTE, $END_NIGHT_SECOND, date('m', $start_work), date('d', $start_work) + 1, date('Y', $start_work));
+
+        if ($start_work >= $start_night && $start_work <= $end_night) {
+            if ($end_work >= $end_night) {
+                return ($end_night - $start_work) / 3600;
+            } else {
+                return ($end_work - $start_work) / 3600;
+            }
+        } elseif ($end_work >= $start_night && $end_work <= $end_night) {
+            if ($start_work <= $start_night) {
+                return ($end_work - $start_night) / 3600;
+            } else {
+                return ($end_work - $start_work) / 3600;
+            }
+        }
+        else {
+            if($start_work < $start_night && $end_work > $end_night) {
+                return ($end_night - $start_night) / 3600;
+            }
+            return 0;
         }
     }
 }
