@@ -12,7 +12,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    DTR
+                    <span class="text-info">{{ $employee->full_name}}</span> DTR 
                 </h3>
             </div>
             <x-date-filter-no-time :filter="request()->filter"/>
@@ -86,7 +86,7 @@
                                                 </span>
                                             </div>
                                         </td>
-
+                                        
                                         <td class="text-center">
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
