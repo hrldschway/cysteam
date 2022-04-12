@@ -29,6 +29,7 @@ class PayslipItem extends Model
     protected $appends = [
         'date_time_records',
         'dtr_total_hours',
+        'night_start',
     ];
 
     public function getDateTimeRecordsAttribute()
@@ -67,6 +68,13 @@ class PayslipItem extends Model
         }
         
         return $dtrHours;
+    }
+
+    public function getNightStartAttribute()
+    {
+        $date = explode("-", $this->date_at);
+
+        return Carbon::create($date[0], $date[1], $date[2], 22, 0);
     }
 
     public function payslip()
