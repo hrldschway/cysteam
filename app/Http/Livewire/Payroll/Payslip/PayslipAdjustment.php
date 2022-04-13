@@ -24,10 +24,10 @@ class PayslipAdjustment extends Component
     protected function rules()
     {
         return [
-            'payslipAdjustment.reference_payslip_id' => ['required', 'exists:payslips,id'],
+            'payslipAdjustment.reference_payslip_id' => ['nullable', 'exists:payslips,id'],
             'payslipAdjustment.amount' => ['required', 'numeric', 'gt:0'],
             'payslipAdjustment.payslip_adjustment_type' => ['required', new EnumValue(PayslipAdjustmentType::class)],
-            'payslipAdjustment.remarks' => ['nullable'],
+            'payslipAdjustment.remarks' => ['required'],
         ];
     }
 
