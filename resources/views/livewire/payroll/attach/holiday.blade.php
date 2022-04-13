@@ -5,13 +5,16 @@
                 <div class="bg-white mb-5">
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">
-                            Holiday
+                            Holiday Rate
                         </label>
     
-                        <div wire:ignore>
+                        <div wire:ignore class="d-flex">
                             <select wire:model="selectedHoliday" id="holiday_id"
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                             </select>
+                            <a href="{{ route('employeeShiftHolidays.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
         
                         @error('selectedHoliday') <span class="text-red-500">{{ $message }}</span> @enderror
