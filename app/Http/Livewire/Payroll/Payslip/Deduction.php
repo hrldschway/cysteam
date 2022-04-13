@@ -108,12 +108,12 @@ class Deduction extends Component
         }
     }
 
-    public function confirm($payslipDeductionId)
+    public function deleteDeduction($payslipDeductionId)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['payslipDeductionId' => $payslipDeductionId]);
+        $this->dispatchBrowserEvent('swal:confirmDeleteDeduction', ['payslipDeductionId' => $payslipDeductionId]);
     }
 
-    public function confirmDelete($payslipDeductionId)
+    public function confirmDeleteDeduction($payslipDeductionId)
     {
         $payslipDeduction = PayslipDeduction::find($payslipDeductionId);
 

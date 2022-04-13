@@ -117,7 +117,7 @@
                                                                 </li>
 
                                                                 <li class="navi-item">
-                                                                    <a wire:click="confirm({{ $payslipAdjustment->id }})"
+                                                                    <a wire:click="deleteAdjustment({{ $payslipAdjustment->id }})"
                                                                         wire:key="delete-deduction-{{ $payslipAdjustment->id }}"
                                                                         class="navi-link" style="cursor: pointer">
                                                                         <span class="navi-icon"><i class="la la-trash"></i></span>
@@ -147,7 +147,7 @@
 
 @push('scripts')
     <script>
-        window.addEventListener('swal:confirm', event => {
+        window.addEventListener('swal:confirmDeleteAdjustment', event => {
             Swal.fire({
                 title: "Are you sure?",
                 text: "Delete Adjustment!",
@@ -158,7 +158,7 @@
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    @this.confirmDelete(event.detail.payslipAdjustmentId);
+                    @this.confirmDeleteAdjustment(event.detail.payslipAdjustmentId);
                 }
             });
         });

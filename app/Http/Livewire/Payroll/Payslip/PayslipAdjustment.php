@@ -58,12 +58,12 @@ class PayslipAdjustment extends Component
         $this->isEditModal = true;
     }
 
-    public function confirm($payslipAdjustmentId)
+    public function deleteAdjustment($payslipAdjustmentId)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['payslipAdjustmentId' => $payslipAdjustmentId]);
+        $this->dispatchBrowserEvent('swal:confirmDeleteAdjustment', ['payslipAdjustmentId' => $payslipAdjustmentId]);
     }
 
-    public function confirmDelete($payslipAdjustmentId)
+    public function confirmDeleteAdjustment($payslipAdjustmentId)
     {
         $payslipAdjustment = ModelsPayslipAdjustment::find($payslipAdjustmentId);
 

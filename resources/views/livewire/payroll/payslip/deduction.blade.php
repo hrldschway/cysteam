@@ -76,7 +76,7 @@
                                     <tr>
                                         <th>Source</th>
                                         <th>Employer Share Amount</th>
-                                        <th>Amount</th>
+                                        <th>Employee Share Amount</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -142,7 +142,7 @@
             
                                                                 @if (!$payslipDeduction->payslip->payroll->is_submitted)
                                                                     <li class="navi-item">
-                                                                        <a wire:click="confirm({{ $payslipDeduction->id }})"
+                                                                        <a wire:click="deleteDeduction({{ $payslipDeduction->id }})"
                                                                             wire:key="delete-deduction-{{ $payslipDeduction->id }}"
                                                                             class="navi-link" style="cursor: pointer">
                                                                             <span class="navi-icon"><i class="la la-trash"></i></span>
@@ -173,7 +173,7 @@
 
 @push('scripts')
     <script>
-        window.addEventListener('swal:confirm', event => {
+        window.addEventListener('swal:confirmDeleteDeduction', event => {
             Swal.fire({
                 title: "Are you sure?",
                 text: "Remove Deduction!",
@@ -184,7 +184,7 @@
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    @this.confirmDelete(event.detail.payslipDeductionId);
+                    @this.confirmDeleteDeduction(event.detail.payslipDeductionId);
                 }
             });
         });
