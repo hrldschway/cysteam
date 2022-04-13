@@ -326,7 +326,16 @@ trait PayslipItemTrait
             return;
         }
 
+        $startDate = explode("-", $payslipItem->date_at);
+        $startNight = Carbon::create($startDate[0], $startDate[1], $startDate[2], 22, 0);
+
+        $normalHours = Carbon::parse($dtrStart)->diffInHours($startNight);
         $nightHours = $this->night_difference(strtotime($dtrStart), strtotime($dtrEnd));
+        $totalHours = $normalHours + $nightHours;
+
+        if ($normalHours > 0 && $totalHours > 8) {
+            $nightHours = $totalHours - 8;
+        }
 
         $salaryRate = $payslipItem->amount / 8;
         $nightDifferential = ($salaryRate * $nightHours) * (10 / 100);
