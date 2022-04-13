@@ -67,24 +67,17 @@ trait PayslipItemTrait
             $payslipItem->save();
 
             if ($dateTimeRecords->isNotEmpty()) {
-                $totalHours = 0;
+                $dtrStart = Carbon::parse($dateTimeRecords->first()->start_at);
+                $dtrEnd = Carbon::parse($dateTimeRecords->last()->end_at);
 
-                foreach ($dateTimeRecords as $dateTimeRecord) {
-                    $start = Carbon::parse($dateTimeRecord->start_at);
-                    $end = Carbon::parse($dateTimeRecord->end_at);
-
-                    $hours = $start->diff($end)->format('%H:%I');
-                    $time = explode(":", $hours);
-
-                    $totalHours += $time[0] + ($time[1]/60);
-                }
+                $totalHours = $dtrStart->diffInMinutes($dtrEnd) / 60;
 
                 if (!$payslipItem->hours) {
                     $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
                 }
 
-                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+                $payslipItem->start_at = $dateTimeRecords->first()->start_at;
+                $payslipItem->end_at = $dateTimeRecords->last()->end_at;
                 $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
                 $payslipItem->save();
 
@@ -177,6 +170,10 @@ trait PayslipItemTrait
 
         if ($payslipItem->overtime) {
             $this->calculateOvertime($payslipItem);
+        }
+
+        if ($payslipItem->is_night_differential) {
+            $this->computeNightDifferential($payslipItem);
         }
 
         if ($payslip->payslipAdjustments->isNotEmpty()) {
@@ -292,24 +289,29 @@ trait PayslipItemTrait
         $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
         $salaryRate = $payslipItem->amount;
         
-        $endTime = $payslipItem->employeeSchedule->employeeShift->time_end;
+        $endTime = explode(":", $payslipItem->employeeSchedule->employeeShift->time_end);
 
-        if ($payslipItem->end_at > $endTime) {
-            $scheduleEnd = Carbon::parse($endTime);
+        $scheduleEndDate = explode("-", Carbon::parse($payslipItem->end_at)->format("Y-m-d"));
+        $scheduleEnd = Carbon::create($scheduleEndDate[0], $scheduleEndDate[1], $scheduleEndDate[2], $endTime[0], $endTime[1]);
+
+        if ($payslipItem->end_at > $scheduleEnd || $payslipItem->overtime) {
             $dtrEnd = Carbon::parse($payslipItem->end_at);
-            $diff = $scheduleEnd->diff($dtrEnd)->format('%H:%I');
+            $totalOvertimeHours = $scheduleEnd->diffInMinutes($dtrEnd) / 60;
 
-            $time = explode(":", $diff);
-            $totalOvertimeHours = $time[0] + ($time[1]/60);
+            if ($payslipItem->overtime) {
+                if ($payslipItem->hours > $totalOvertimeHours) {
+                    $totalOvertimeHours = $payslipItem->hours - 8;
+                }
 
-            if ($payslipItem->approved_overtime_hours) {
-                $totalOvertimeHours = $payslipItem->approved_overtime_hours;
+                if ($payslipItem->approved_overtime_hours) {
+                    $totalOvertimeHours = $payslipItem->approved_overtime_hours;
+                }
             }
             
             $perHour = $salaryRate / 8;
 
             if ($employeeRate->pay_type == PayType::HOURLY) {
-                $perHour = $salaryRate;
+                $perHour = $employeeRate->salary_rate;
             }
 
             $overtimeRate = $perHour * ($overtime->rate / 100);
@@ -320,7 +322,7 @@ trait PayslipItemTrait
         }
     }
 
-    public function computeNightDifferential(PayslipItem $payslipItem, $dtrStart, $dtrEnd)
+    public function computeNightDifferential(PayslipItem $payslipItem)
     {
         if (!$payslipItem->is_night_differential) {
             return;
@@ -329,19 +331,72 @@ trait PayslipItemTrait
         $startDate = explode("-", $payslipItem->date_at);
         $startNight = Carbon::create($startDate[0], $startDate[1], $startDate[2], 22, 0);
 
-        $normalHours = Carbon::parse($dtrStart)->diffInHours($startNight);
+        $dtrStart = $payslipItem->start_at;
+        $dtrEnd = $payslipItem->end_at;
+
+        $normalHours = Carbon::parse($dtrStart)->diffInMinutes($startNight) / 60;
         $nightHours = $this->night_difference(strtotime($dtrStart), strtotime($dtrEnd));
         $totalHours = $normalHours + $nightHours;
 
+        // dump("Start: " . $dtrStart);
+        // dump("End: " . $dtrEnd);
+        // dump("Normal Hours: " . $normalHours);
+        // dump("Night Hours: " . $nightHours);
+        // dump("Total Hours: " . $totalHours);
+
         if ($normalHours > 0 && $totalHours > 8) {
+            // dump('lul');
             $nightHours = $totalHours - 8;
+            
+            if ($normalHours < 8) {
+                // dump('wew');
+                $nightHours = 8 - $normalHours;
+            }
         }
 
-        $salaryRate = $payslipItem->amount / 8;
+        // dump("Hours: " . $nightHours);
+
+        $employee = $payslipItem->payslip->employee;
+        $employeeRate = $employee->employeeJob->employeeRate;
+
+        $salaryRate = $employeeRate->salary_rate / 8;
+
+        if ($employeeRate->pay_type == PayType::HOURLY) {
+            $salaryRate = $employeeRate->salary_rate;
+        }
+
         $nightDifferential = ($salaryRate * $nightHours) * (10 / 100);
+
+        // dump("Salary Rate: " . $salaryRate);
+        // dump("Night Differential: " . $nightDifferential);
 
         $payslipItem->amount = $payslipItem->amount + $nightDifferential;
         $payslipItem->save();
+
+        if ($payslipItem->overtime) {
+            // dump('OT');
+            // dump("Salary Rate: " . $salaryRate);
+
+            $nightOverTimeHours = $totalHours - 8;
+
+            if ($payslipItem->hours > 8) {
+                $nightOverTimeHours = $payslipItem->hours - 8;
+            }
+
+            if ($payslipItem->approved_overtime_hours) {
+                $nightOverTimeHours = $payslipItem->approved_overtime_hours;
+            }
+
+            $overtimeRate = $salaryRate * ($payslipItem->overtime->rate / 100);
+            $nightDifferentialOverTime = ($overtimeRate * $nightOverTimeHours) * (10 / 100);
+
+            // dump($nightDifferentialOverTime);
+            // dump('Night Overtime Hours: ' . $nightOverTimeHours);
+            // dump($payslipItem->amount);
+
+            $payslipItem->amount = $payslipItem->amount + $nightDifferentialOverTime;
+            $payslipItem->save();
+        }
     }
 
     function night_difference($start_work,$end_work)
