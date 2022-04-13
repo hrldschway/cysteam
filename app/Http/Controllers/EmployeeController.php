@@ -201,7 +201,7 @@ class EmployeeController extends Controller
 
         (new DateTimeRecordImport($employee->id))->import($request->file('file'));
 
-        return redirect()->route('employees.show', $employee->id)->withStatus('Employee DTR was imported!');
+        return redirect()->route('employees.dateTimeRecord', $employee->id)->withStatus('Employee DTR was imported!');
     }
 
     public function employeeImportForm() {
@@ -218,5 +218,10 @@ class EmployeeController extends Controller
         (new EmployeeImport)->import($request->file('file'));
 
         return redirect()->route('employees.index')->withStatus('Employees was imported!');
+    }
+
+    public function dateTimeRecord(Employee $employee)
+    {   
+        return view('employee.dtr', compact('employee'));
     }
 }

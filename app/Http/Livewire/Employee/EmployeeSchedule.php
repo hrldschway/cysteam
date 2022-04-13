@@ -110,8 +110,8 @@ class EmployeeSchedule extends Component
                 ->whereDate('start_at', '<=', $this->endDate);
         }
 
-        if ($this->filter == 'today') {
-            $employeeSchedules->whereDate('start_at', today());
+         if ($this->filter == 'currentMonth') {
+            $employeeSchedules->whereMonth('start_at', date('m'));
         }
 
         return $employeeSchedules->searchEmployeeSchedules($this->search)->latest()->paginate();
