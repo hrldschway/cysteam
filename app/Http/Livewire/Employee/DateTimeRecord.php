@@ -192,11 +192,13 @@ class DateTimeRecord extends Component
                     ->whereDate('end_at', '>=', $dateAt);
                 })->where('is_done', false)->latest()->first();
 
-            $payslipItem = PayslipItem::where('payslip_id', $payslip->id)
-                ->whereDate('date_at', $dateAt)
-                ->first();
-                
-            $this->updatePayslipItem($employee, $dateAt, $payslipItem, true);
+            if ($payslip) {
+                $payslipItem = PayslipItem::where('payslip_id', $payslip->id)
+                    ->whereDate('date_at', $dateAt)
+                    ->first();
+                    
+                $this->updatePayslipItem($employee, $dateAt, $payslipItem, true);
+            }
         }
     }
 
