@@ -88,12 +88,6 @@
                                                 <br/>
                                             @endif
                                         @endforeach
-                                        
-                                        @php
-                                            if ($dtrStartCount == 1) {
-                                                $dtrStart = $dateTimeRecord->start_at;
-                                            }
-                                        @endphp
                                     </div>
                                 </td>
 
@@ -114,10 +108,6 @@
                                                 @endphp
                                                 <br/>
                                             @endif
-
-                                            @php
-                                                $dtrEnd = $dateTimeRecord->end_at;
-                                            @endphp
                                         @endforeach
                                     </div>
                                 </td>
@@ -172,14 +162,14 @@
                                             @money($payslipItem->amount ?? 0, 'PHP')
                                         </span>
 
-                                        @if ($dtrEnd > $payslipItem->night_start)
+                                        @if ($payslipItem->end_at > $payslipItem->night_start)
                                             @if ($payslipItem->is_night_differential)
                                                 <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
-                                                    wire:click="updateNightDifferential({{ $payslipItem->id }}, '{{ $dtrStart }}', '{{ $dtrEnd }}', false)" checked="true"
+                                                    wire:click="updateNightDifferential({{ $payslipItem->id }}, false)" checked="true"
                                                     value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
                                             @else
                                                 <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
-                                                    wire:click="updateNightDifferential('{{ $payslipItem->id }}', '{{ $dtrStart }}', '{{ $dtrEnd }}', true)"
+                                                    wire:click="updateNightDifferential('{{ $payslipItem->id }}', true)"
                                                     value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
                                             @endif
                                         @endif
@@ -187,7 +177,7 @@
                                 </td>
                                 
                                 <td>
-                                    @if ($payslipItem->start_at && $payslipItem->start_at)
+                                    @if ($payslipItem->start_at && $payslipItem->end_at)
                                         <div class="text-center">
                                             @if ($payslipItem->employeeShiftHoliday)
                                                 <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
