@@ -12,18 +12,18 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Employee Shift Holiday
+                    Holiday Rate
                 </h3>
             </div>
 
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Employee Shift Holiday
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Holiday Rate
                 </x-jet-button>
 
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        Create Employee Shift Holiday
+                        Create Holiday Rate
                     </x-slot>
 
                     <x-slot name="content">
