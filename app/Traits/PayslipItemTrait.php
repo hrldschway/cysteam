@@ -322,6 +322,12 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Compute night differential.
+     *
+     * @param PayslipItem $payslipItem
+     * @return void
+     */
     public function computeNightDifferential(PayslipItem $payslipItem)
     {
         if (!$payslipItem->is_night_differential) {
@@ -329,9 +335,7 @@ trait PayslipItemTrait
         }
 
         $startDate = explode("-", $payslipItem->date_at);
-        // $endDate = explode("-", Carbon::parse($payslipItem->date_at)->addDay()->format("Y-m-d"));
         $startNight = Carbon::create($startDate[0], $startDate[1], $startDate[2], 22, 0);
-        // $endNight = Carbon::create($endDate[0], $endDate[1], $endDate[2], 6, 0);
 
         $dtrStart = $payslipItem->start_at;
         $dtrEnd = $payslipItem->end_at;
@@ -341,23 +345,13 @@ trait PayslipItemTrait
         $nightHours = $nightDifferenceHours;
         $totalHours = $normalHours + $nightHours;
 
-        // dump("Start: " . $dtrStart);
-        // dump("End: " . $dtrEnd);
-        // dump("Normal Hours: " . $normalHours);
-        // dump("Night Hours: " . $nightHours);
-        // dump("Total Hours: " . $totalHours);
-
         if ($normalHours > 0 && $totalHours > 8) {
-            // dump('lul');
             $nightHours = $totalHours - 8;
             
             if ($normalHours < 8) {
-                // dump('wew');
                 $nightHours = 8 - $normalHours;
             }
         }
-
-        // dump("Hours: " . $nightHours);
 
         $employee = $payslipItem->payslip->employee;
         $employeeRate = $employee->employeeJob->employeeRate;
@@ -375,57 +369,21 @@ trait PayslipItemTrait
 
         $nightDifferential = ($salaryRate * $nightHours) * (10 / 100);
 
-        // dump("Salary Rate: " . $salaryRate);
-        // dump("Night Differential: " . $nightDifferential);
-
         $payslipItem->amount = $payslipItem->amount + $nightDifferential;
         $payslipItem->save();
 
         if ($payslipItem->overtime && $nightDifferenceHours <= 8) {
-            // dump('OT');
-            // dump("Salary Rate: " . $salaryRate);
 
             $nightOverTimeHours = $nightDifferenceHours - $nightHours;
-            // dump($nightOverTimeHours);
-
-            // if ($payslipItem->hours > 8) {
-            //     $nightOverTimeHours = $payslipItem->hours - 8;
-            // }
-
-            // if ($payslipItem->approved_overtime_hours) {
-            //     $nightOverTimeHours = $payslipItem->approved_overtime_hours;
-            // }
 
             $overtimeRate = $salaryRate * ($payslipItem->overtime->rate / 100);
             $nightDifferentialOverTime = ($overtimeRate * $nightOverTimeHours) * (10 / 100);
-
-            // dump($overtimeRate * $nightOverTimeHours);
-            // dump($nightDifferentialOverTime);
-            // dump('Night Overtime Hours: ' . $nightOverTimeHours);
-            // dump($payslipItem->amount);
 
             $payslipItem->amount = $payslipItem->amount + $nightDifferentialOverTime;
             $payslipItem->save();
 
             $nightHours = $nightDifferenceHours;
         }
-
-        // if ($payslipItem->employeeShiftHoliday) {
-        //     // dump("Holiday");
-
-        //     $holidayRate = $payslipItem->employeeShiftHoliday->rate / 100;
-        //     // dump("Holiday Rate: " . $holidayRate);
-
-        //     $nightHolidayRate = $salaryRate * $holidayRate;
-        //     $nightDifferentialHoliday = ($nightHolidayRate * $nightHours) * (10 / 100);
-
-        //     // dump($nightHours);
-        //     // dump("Night Holiday Rate: " . $nightHolidayRate);
-        //     // dump("Night Differential Holiday: " . $nightDifferentialHoliday);
-
-        //     $payslipItem->amount = $payslipItem->amount + $nightDifferentialHoliday;
-        //     $payslipItem->save();
-        // }
     }
 
     function night_difference($start_work,$end_work)
