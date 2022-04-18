@@ -368,6 +368,11 @@ trait PayslipItemTrait
             $salaryRate = $employeeRate->salary_rate;
         }
 
+        if ($payslipItem->employeeShiftHoliday) {
+            $holidayRate = $payslipItem->employeeShiftHoliday->rate / 100;
+            $salaryRate = $salaryRate * $holidayRate;
+        }
+
         $nightDifferential = ($salaryRate * $nightHours) * (10 / 100);
 
         // dump("Salary Rate: " . $salaryRate);
@@ -394,18 +399,32 @@ trait PayslipItemTrait
             $overtimeRate = $salaryRate * ($payslipItem->overtime->rate / 100);
             $nightDifferentialOverTime = ($overtimeRate * $nightOverTimeHours) * (10 / 100);
 
+            // dump($overtimeRate * $nightOverTimeHours);
             // dump($nightDifferentialOverTime);
             // dump('Night Overtime Hours: ' . $nightOverTimeHours);
             // dump($payslipItem->amount);
 
             $payslipItem->amount = $payslipItem->amount + $nightDifferentialOverTime;
             $payslipItem->save();
+
+            $nightHours = $nightDifferenceHours;
         }
 
         // if ($payslipItem->employeeShiftHoliday) {
-        //     dump("Holiday");
+        //     // dump("Holiday");
 
-        //     dump($payslipItem->employeeShiftHoliday);
+        //     $holidayRate = $payslipItem->employeeShiftHoliday->rate / 100;
+        //     // dump("Holiday Rate: " . $holidayRate);
+
+        //     $nightHolidayRate = $salaryRate * $holidayRate;
+        //     $nightDifferentialHoliday = ($nightHolidayRate * $nightHours) * (10 / 100);
+
+        //     // dump($nightHours);
+        //     // dump("Night Holiday Rate: " . $nightHolidayRate);
+        //     // dump("Night Differential Holiday: " . $nightDifferentialHoliday);
+
+        //     $payslipItem->amount = $payslipItem->amount + $nightDifferentialHoliday;
+        //     $payslipItem->save();
         // }
     }
 
