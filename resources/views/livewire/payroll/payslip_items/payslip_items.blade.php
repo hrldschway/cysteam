@@ -211,9 +211,10 @@
                     <div class="col-md-12 py-10">
                         <div class="d-flex flex-column align-items-center">
                             <img class="h-40 w-40" src="{{ asset('images/svg/calendar.svg') }}"/>
-                            <h4 class="mt-5 d-flex flex-column justify-content-center">
-                                There is no SCHEDULE or DTR attached.<br> Go to employee profile to add Schedule or DTR.
-                            </h4>
+                            <div class="mt-5 text-center d-flex flex-column">
+                                <h4>There is no SCHEDULE or DTR attached.</h4>
+                                <h4> Go to employee profile to add Schedule or DTR.</h4>
+                            </div>
                         </div>
                     </div>
                 @endif
