@@ -1,7 +1,8 @@
 <div class="card-body">
     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
         <div class="row">
-            <div class="col-md-12"> 
+            <div class="col-md-12">
+                @if ($payslipItems->isNotEmpty()) 
                 <table
                     class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <thead>
@@ -217,6 +218,17 @@
                         @endforeach
                     </tbody>
                 </table>
+                @else
+                    <div class="col-md-12 py-10">
+                        <div class="d-flex flex-column align-items-center">
+                            <img class="h-40 w-40" src="{{ asset('images/svg/calendar.svg') }}"/>
+                            <div class="mt-5 text-center d-flex flex-column">
+                                <h4>There is no SCHEDULE or DTR attached.</h4>
+                                <h4> Go to employee profile to add Schedule or DTR.</h4>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
