@@ -78,19 +78,6 @@
                                             @money($employeeBenefit->employer_share_amount ?? 0, 'PHP')  
                                         </td>
                                     </tr>
-
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Based on salary</span>
-                                        </td>
-                                        <td>
-                                            @if ($employeeBenefit->is_based_on_salary == 1)
-                                            <i class="fa fa-check text-success"></i>
-                                            @else
-                                            <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
-                                            @endif
-                                        </td>
-                                    </tr>
                                 
                                 </tbody>
 
