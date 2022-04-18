@@ -41,7 +41,6 @@ class Benefit extends Component
             ],
             'employeeBenefit.employee_share_amount' => ['required', 'numeric', 'min:0'],
             'employeeBenefit.employer_share_amount' => ['required', 'numeric', 'min:0'],
-            'employeeBenefit.is_based_on_salary' => ['nullable', 'boolean'],
         ];
     }
 
@@ -104,10 +103,6 @@ class Benefit extends Component
         $this->validate();
 
         $this->employeeBenefit->employee_id = $this->employeeId;
-
-        if (!$this->employeeBenefit->is_based_on_salary) {
-            $this->employeeBenefit->is_based_on_salary = false;
-        }
 
         $this->employeeBenefit->save();
 
