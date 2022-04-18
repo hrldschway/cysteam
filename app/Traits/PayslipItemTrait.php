@@ -337,7 +337,8 @@ trait PayslipItemTrait
         $dtrEnd = $payslipItem->end_at;
 
         $normalHours = Carbon::parse($dtrStart)->diffInMinutes($startNight) / 60;
-        $nightHours = $this->night_difference(strtotime($dtrStart), strtotime($dtrEnd));
+        $nightDifferenceHours = $this->night_difference(strtotime($dtrStart), strtotime($dtrEnd));
+        $nightHours = $nightDifferenceHours;
         $totalHours = $normalHours + $nightHours;
 
         // dump("Start: " . $dtrStart);
@@ -375,11 +376,11 @@ trait PayslipItemTrait
         $payslipItem->amount = $payslipItem->amount + $nightDifferential;
         $payslipItem->save();
 
-        if ($payslipItem->overtime && $nightHours <= 8) {
+        if ($payslipItem->overtime && $nightDifferenceHours <= 8) {
             // dump('OT');
             // dump("Salary Rate: " . $salaryRate);
 
-            $nightOverTimeHours = 8 - $nightHours;
+            $nightOverTimeHours = $nightDifferenceHours - $nightHours;
             // dump($nightOverTimeHours);
 
             // if ($payslipItem->hours > 8) {
@@ -400,6 +401,12 @@ trait PayslipItemTrait
             $payslipItem->amount = $payslipItem->amount + $nightDifferentialOverTime;
             $payslipItem->save();
         }
+
+        // if ($payslipItem->employeeShiftHoliday) {
+        //     dump("Holiday");
+
+        //     dump($payslipItem->employeeShiftHoliday);
+        // }
     }
 
     function night_difference($start_work,$end_work)
