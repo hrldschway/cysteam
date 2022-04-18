@@ -78,4 +78,9 @@ class PayslipController extends Controller
             'hasMorePages' => $holidays->hasMorePages()
         ]);
     }
+
+    public function payslipPrint(Payroll $payroll, Payslip $payslip)
+    {
+        return view('payslip.payslip_print', compact('payroll', 'payslip'));
+    }
 }
