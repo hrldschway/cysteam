@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyDetailType;
 use App\Http\Resources\PayslipItemHolidayResource;
+use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
@@ -81,6 +83,12 @@ class PayslipController extends Controller
 
     public function payslipPrint(Payroll $payroll, Payslip $payslip)
     {
-        return view('payslip.payslip_print', compact('payroll', 'payslip'));
+        $companyName = CompanyDetail::where('type', CompanyDetailType::NAME())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+
+        return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress'));
     }
 }
