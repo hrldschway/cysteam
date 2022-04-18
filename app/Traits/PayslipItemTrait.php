@@ -329,7 +329,9 @@ trait PayslipItemTrait
         }
 
         $startDate = explode("-", $payslipItem->date_at);
+        // $endDate = explode("-", Carbon::parse($payslipItem->date_at)->addDay()->format("Y-m-d"));
         $startNight = Carbon::create($startDate[0], $startDate[1], $startDate[2], 22, 0);
+        // $endNight = Carbon::create($endDate[0], $endDate[1], $endDate[2], 6, 0);
 
         $dtrStart = $payslipItem->start_at;
         $dtrEnd = $payslipItem->end_at;
@@ -373,19 +375,20 @@ trait PayslipItemTrait
         $payslipItem->amount = $payslipItem->amount + $nightDifferential;
         $payslipItem->save();
 
-        if ($payslipItem->overtime) {
+        if ($payslipItem->overtime && $nightHours <= 8) {
             // dump('OT');
             // dump("Salary Rate: " . $salaryRate);
 
-            $nightOverTimeHours = $totalHours - 8;
+            $nightOverTimeHours = 8 - $nightHours;
+            // dump($nightOverTimeHours);
 
-            if ($payslipItem->hours > 8) {
-                $nightOverTimeHours = $payslipItem->hours - 8;
-            }
+            // if ($payslipItem->hours > 8) {
+            //     $nightOverTimeHours = $payslipItem->hours - 8;
+            // }
 
-            if ($payslipItem->approved_overtime_hours) {
-                $nightOverTimeHours = $payslipItem->approved_overtime_hours;
-            }
+            // if ($payslipItem->approved_overtime_hours) {
+            //     $nightOverTimeHours = $payslipItem->approved_overtime_hours;
+            // }
 
             $overtimeRate = $salaryRate * ($payslipItem->overtime->rate / 100);
             $nightDifferentialOverTime = ($overtimeRate * $nightOverTimeHours) * (10 / 100);
