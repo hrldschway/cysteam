@@ -31,14 +31,6 @@ class PayslipItem extends Component
     public $selectedOvertime;
     public $approvedOvertimeHours;
 
-    public function updateNightDifferential(ModelsPayslipItem $payslipItem, $value)
-    {
-        $payslipItem->is_night_differential = $value;
-        $payslipItem->save();
-
-        $this->generatePayslipItemAmount($payslipItem);
-    }
-
     protected function rules()
     {
         $validations = [];
@@ -209,6 +201,21 @@ class PayslipItem extends Component
 
         $this->generatePayslipItemAmount($payslipItem);
         $this->payslipItemToSave($payslipItem);
+    }
+
+    /**
+     * Update payslip amount for night differential.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @param [type] $value
+     * @return void
+     */
+    public function updateNightDifferential(ModelsPayslipItem $payslipItem, $value)
+    {
+        $payslipItem->is_night_differential = $value;
+        $payslipItem->save();
+
+        $this->generatePayslipItemAmount($payslipItem);
     }
 
     /**
