@@ -9,6 +9,7 @@ use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
 use App\Models\Payable;
 use App\Models\Payroll;
+use App\Models\Payslip;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -148,5 +149,11 @@ class PayrollController extends Controller
 
             $this->createPayableTransaction($payroll, $payable->id, $amount, 'add', null, null, null);
         }
+    }
+
+    public function payrollPrint(Payroll $payroll, Payslip $payslip)
+    {
+        $totalNetPay = $payslip->where('payroll_id', $payroll->id)->sum('amount');
+        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay'));
     }
 }
