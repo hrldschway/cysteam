@@ -1438,6 +1438,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payrolls.')->group(function () {
         Route::get('payrolls', [PayrollController::class, 'index'])->middleware('can:viewAny,' . Payroll::class)->name('index');
         Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->middleware('can:view,payroll')->name('show');
+        Route::get('payrolls/{payroll}/payroll-print', [PayrollController::class, 'payrollPrint'])->middleware('can:view,trucking')->name('payrollPrint');
         Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->middleware('can:update,payroll')->name('submit');
 
         Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->middleware('can:delete,payroll')->name('destroy');
