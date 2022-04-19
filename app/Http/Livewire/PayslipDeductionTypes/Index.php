@@ -103,7 +103,7 @@ class Index extends Component
 
     public function render()
     {
-        $payslipDeductionTypes = PayslipDeductionType::where('name', 'LIKE', '%' . $this->search . '%')->paginate(1);
+        $payslipDeductionTypes = PayslipDeductionType::where('name', 'LIKE', '%' . $this->search . '%')->paginate();
 
         return view('livewire.payslip-deduction-types.index', compact('payslipDeductionTypes'));
     }
