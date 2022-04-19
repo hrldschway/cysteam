@@ -88,15 +88,25 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($payslipDeduction->source->deduction_source_name, 0, 3)) }}
+                                                            @if ($payslipDeduction->source->payslipDeductionType)
+                                                                {{ strToUpper(substr($payslipDeduction->source->payslipDeductionType->name, 0, 3)) }}
+                                                            @else
+                                                                {{ strToUpper(substr($payslipDeduction->source->deduction_source_name, 0, 3)) }}
+                                                            @endif
                                                         </div>
                                                     </div>
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
+                                                            @if ($payslipDeduction->source_type == App\Models\EmployeeBenefit::class)
+                                                                <a href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
+                                                                    {{ $payslipDeduction->source->deduction_source_name }}
+                                                                </a>
+                                                            @elseif ($payslipDeduction->source->payslipDeductionType)
+                                                                {{ $payslipDeduction->source->payslipDeductionType->name }}
+                                                            @else
                                                                 {{ $payslipDeduction->source->deduction_source_name }}
-                                                            </a>
+                                                            @endif
                                                         </span>
                                                     </div>
                                                 </div>

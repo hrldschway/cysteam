@@ -12,4 +12,9 @@ class PayslipDeductionType extends Model
     protected $fillable = [
         'name',
     ];
+
+    public function employeeDeductions()
+    {
+        return $this->hasMany(EmployeeDeduction::class);
+    }
 }

@@ -21,15 +21,29 @@ class Deduction extends Component
     public $isDeducted = false;
 
     public $isDeductionModal = false;
-    public  $isEditDeductionModal = false;
+    public $isEditDeductionModal = false;
     public EmployeeDeduction $employeeDeduction;
+
+    public $payslipDeductionTypeId;
 
     protected function rules()
     {
-        return [
-            'employeeDeduction.name' => ['required'],
+        $validations = [];
+
+        if (!$this->payslipDeductionTypeId) {
+            $validations = array_merge([
+                'employeeDeduction.name' => ['required']
+            ], $validations);
+        } else {
+            $validations = array_merge([
+                'employeeDeduction.name' => ['nullable']
+            ], $validations);
+        }
+
+        return array_merge([
+            'payslipDeductionTypeId' => ['nullable', 'exists:payslip_deduction_types,id'],
             'employeeDeduction.amount' => ['required', 'numeric', 'gt:0'],
-        ];
+        ], $validations);
     }
 
     public function updated($propertyName)
@@ -52,6 +66,8 @@ class Deduction extends Component
     public function openCreateDeductionModal()
     {
         $this->isDeductionModal = true;
+
+        $this->dispatchBrowserEvent('load-payslip-deduction-types');
         $this->employeeDeduction = new EmployeeDeduction();
     }
 
@@ -67,14 +83,28 @@ class Deduction extends Component
         
         $payslipDeduction = PayslipDeduction::find($payslipDeductionId);
         $this->employeeDeduction = $payslipDeduction->source;
+        
+        $this->dispatchBrowserEvent('reset-selected-payslip-deduction-type');
+
+        if ($this->employeeDeduction->payslipDeductionType) {
+            $this->payslipDeductionTypeId = $this->employeeDeduction->payslipDeductionType->id;
+        }
     }
 
     public function storeDeduction()
     {
         $this->validate();
+        dd($this->validate());
         
         $payslip = $this->getPayslip();
         $this->employeeDeduction->employee_id = $payslip->employee->id;
+
+        if ($this->validate()['payslipDeductionTypeId']) {
+            $this->employeeDeduction->payslip_deduction_type_id = $this->validate()['payslipDeductionTypeId'];
+        }
+
+        // dd($this->employeeDeduction);
+
         $this->employeeDeduction->save();
 
         $this->generatePayslipDeduction();

@@ -1648,6 +1648,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('payslipDeductionTypes.')->group(function () {
         Route::get('payslip-deduction-types', [PayslipDeductionTypeController::class, 'index'])->name('index');
+        Route::get('payslip/deduction-types', [PayslipDeductionTypeController::class, 'getPayslipDeductionTypes'])->name('getPayslipDeductionTypes');
     });
 
     /**
