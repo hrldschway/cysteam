@@ -3,16 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CompanyDetailType;
+use App\Enums\PayslipAdjustmentType;
 use App\Http\Resources\PayslipItemHolidayResource;
 use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
+use App\Models\PayslipAdjustment;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
 use App\Traits\PayslipDeductionTrait;
 use App\Traits\PayslipItemTrait;
+use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Sum;
 
 class PayslipController extends Controller
 {
@@ -89,6 +92,18 @@ class PayslipController extends Controller
         $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
         $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
 
-        return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress'));
+        $incomeAdjustments = PayslipAdjustment::where('payslip_adjustment_type', PayslipAdjustmentType::DEBIT)
+            ->where('payslip_id', $payslip->id)->get();
+        $deductionAdjustments = PayslipAdjustment::where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
+            ->where('payslip_id', $payslip->id)->get();
+        
+        $totalIncomeAdjustments = $incomeAdjustments->sum('amount');
+        $totalPay = $payslip->salary + $payslip->employee->total_allowance + $totalIncomeAdjustments;
+
+        $totalDeductionAdjustments = $deductionAdjustments->sum('amount');
+        $totalDeductions = $totalDeductionAdjustments + $payslip->deductions;
+        $netPay = $totalPay - $totalDeductions;
+
+        return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'incomeAdjustments', 'deductionAdjustments', 'totalPay', 'totalDeductions', 'netPay'));
     }
 }
