@@ -17,4 +17,9 @@ class PayslipDeductionType extends Model
     {
         return $this->hasMany(EmployeeDeduction::class);
     }
+    
+    public function payable()
+    {
+        return $this->morphOne(Payable::class, 'partner');
+    }
 }
