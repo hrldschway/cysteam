@@ -71,11 +71,7 @@
                                     <div class="text-center">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @if ($payslipItem->start_at)
-<<<<<<< HEAD
-                                            {{ Carbon\Carbon::parse($payslipItem->start_at)->format('h:i A') }}
-=======
                                                 {{ Carbon\Carbon::parse($payslipItem->start_at)->format('h:i A') }}
->>>>>>> develop
                                             @endif
                                         </span>
                                     </div>
@@ -85,11 +81,7 @@
                                     <div class="text-center">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @if ($payslipItem->end_at)
-<<<<<<< HEAD
-                                            {{ Carbon\Carbon::parse($payslipItem->end_at)->format('h:i A') }}
-=======
                                                 {{ Carbon\Carbon::parse($payslipItem->end_at)->format('h:i A') }}
->>>>>>> develop
                                             @endif
                                         </span>
                                     </div>
