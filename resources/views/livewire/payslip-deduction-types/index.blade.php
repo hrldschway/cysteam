@@ -21,18 +21,18 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Payslip Deduction Types
+                    Deduction Types
                 </h3>
             </div>
 
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Payslip Deduction Type
+                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Deduction Type
                 </x-jet-button>
         
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        {{ $isEditModal ? 'Edit' : 'Create' }} Payslip Deduction Type
+                        {{ $isEditModal ? 'Edit' : 'Create' }} Deduction Type
                     </x-slot>
         
                     <x-slot name="content">

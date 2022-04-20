@@ -17,6 +17,9 @@
                                     <option value="{{ $payslipDeductionType->id }}">{{ $payslipDeductionType->name }}</option>
                                 @endforeach
                             </select>
+                            <a href="{{ route('payslipDeductionTypes.index') }}" target="_blank" class="btn-sm btn-light ml-2">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
 
                         @error('payslipDeductionTypeId') <span class="text-red-500">{{ $message }}</span> @enderror
