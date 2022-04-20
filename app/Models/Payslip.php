@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PayslipAdjustmentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
@@ -60,12 +61,16 @@ class Payslip extends Model
     public function getTotalDeductionAttribute()
     {
         $totalDeduction = 0;
+        $deductions = $this->deductions;
 
-        foreach($this->employeeBenefits as $employeeBenefit) {
-            $totalDeduction += $employeeBenefit->amount;
+        if ($this->payslipAdjustments->isNotEmpty()) {
+            $adjustmentCredit = $this->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
+                ->sum('amount');
+            
+            $totalDeduction = $adjustmentCredit;
         }
 
-        return $totalDeduction;
+        return $totalDeduction + $deductions;
     }
 
     public function scopeSearchPayslips($query, $search = '')
