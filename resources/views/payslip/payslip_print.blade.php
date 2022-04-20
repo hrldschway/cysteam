@@ -67,7 +67,7 @@
             <div class="d-flex">
                 <div class="col-6">
                     <div class="d-flex justify-content-center mt-4">
-                        <span class="text-xl font-bold">Income</span>
+                        <span class="text-xl font-bold">Earnings</span>
                     </div>
                     <div class="col-12 border border-dark mt-2 rounded pt-2">
                         <table class="table">
