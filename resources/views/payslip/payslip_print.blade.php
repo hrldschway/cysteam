@@ -74,7 +74,7 @@
                             <thead>
                               <tr>
                                 <th class="text-left">Particulars </th>
-                                <th class="text-center">Amount</th>
+                                <th class="text-right">Amount</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -82,7 +82,7 @@
                                     <td class="text-left text-xl p-0">
                                         Basic Salary
                                     </td>
-                                    <td class="text-center text-xl p-0">
+                                    <td class="text-right text-xl p-0">
                                         @money($payslip->salary ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -90,7 +90,7 @@
                                     <td class="text-left text-xl p-0">
                                         Allowance
                                     </td>
-                                    <td class="text-center text-xl p-0">
+                                    <td class="text-right text-xl p-0">
                                         @money($payslip->employee->total_allowance ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -100,7 +100,7 @@
                                             <td class="text-left text-xl p-0">
                                                 {{ $incomeAdjustment->remarks}}
                                             </td>
-                                            <td class="text-center text-xl p-0">
+                                            <td class="text-right text-xl p-0">
                                                 @money($incomeAdjustment->amount ?? 0, 'PHP')
                                             </td>
                                         @endforeach
@@ -114,10 +114,10 @@
                         <tbody>
                             <tr class="bg-light-primary">
                                 <td class="text-left text-xl font-weight-bold p-0">
-                                    GROSS PAY
+                                    <span class="ml-5">GROSS PAY</span>
                                 </td>
-                                <td class="text-center text-xl p-0">
-                                    <span class="font-weight-bold">@money($totalPay ?? 0, 'PHP')</span>
+                                <td class="text-right text-xl p-0">
+                                    <span class="font-weight-bold mr-5">@money($totalPay ?? 0, 'PHP')</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -132,7 +132,7 @@
                             <thead>
                               <tr>
                                 <th class="text-left">Particulars </th>
-                                <th class="text-center">Amount</th>
+                                <th class="text-right">Amount</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -143,7 +143,7 @@
                                             {{ $payslipDeduction->source->deduction_source_name }}
                                         @endIf
                                     </td>
-                                    <td class="text-center text-xl p-0">
+                                    <td class="text-right text-xl p-0">
                                         @money($payslipDeduction->amount ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -155,7 +155,7 @@
                                             <td class="text-left text-xl p-0">
                                                 {{ $deductionAdjustment->remarks}}
                                             </td>
-                                            <td class="text-center text-xl p-0">
+                                            <td class="text-right text-xl p-0">
                                                 @money($deductionAdjustment->amount ?? 0, 'PHP')
                                             </td>
                                         @endforeach
@@ -169,17 +169,17 @@
                         <tbody>
                             <tr class="bg-light-danger">
                                 <td class="text-left text-xl font-weight-bold p-0">
-                                    TOTAL DEDUCTIONS
+                                    <span class="ml-5">TOTAL DEDUCTIONS</span>
                                 </td>
-                                <td class="text-center text-xl p-0">
-                                    <span class="font-weight-bold">@money($totalDeductions ?? 0, 'PHP')</span>
+                                <td class="text-right text-xl p-0">
+                                    <span class="font-weight-bold mr-5">@money($totalDeductions ?? 0, 'PHP')</span>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <div>
+            <div class=" d-flex">
                 <div class="col-6">
                     <div class="col-12 border border-dark mt-2 rounded pt-2">
                         <table class="table">
@@ -188,7 +188,7 @@
                                     <td class="text-left text-xl p-0">
                                         Gross Pay
                                     </td>
-                                    <td class="text-center text-xl p-0">
+                                    <td class="text-right text-xl p-0">
                                         @money($totalPay ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -196,7 +196,7 @@
                                     <td class="text-left text-xl p-0">
                                         Total Deductions
                                     </td>
-                                    <td class="text-center text-xl p-0">
+                                    <td class="text-right text-xl p-0">
                                        - @money($totalDeductions ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -208,14 +208,40 @@
                         <tbody>
                             <tr class="bg-light-success">
                                 <td class="text-left text-xl font-weight-bold p-0">
-                                    NET PAY
+                                    <span class="ml-5">NET PAY</span>
                                 </td>
-                                <td class="text-center text-xl p-0">
-                                    <span class="font-weight-bold">@money($netPay ?? 0, 'PHP')</span>
+                                <td class="text-right text-xl p-0">
+                                    <span class="font-weight-bold mr-5">@money($netPay ?? 0, 'PHP')</span>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+                <div class="col-6">
+                    <div class=" d-flex p-3 ml-2">
+                        <div class="d-flex flex-col justify-content-between">
+                            <span class="text-left font-weight-bolder text-xl">Number of days</span>
+                            <span class="text-left font-weight-bold text-xl">Present: {{ $noOfPresent }}</span>
+                            <span class="text-left font-weight-bold text-xl">Absent: {{ $noOfAbsent }}</span>
+                            <span class="text-left font-weight-bold text-xl">Paid Leave: {{ $noOfPaidLeave }}</span>
+                        </div>
+                        <div class="d-flex flex-col">
+                            <span class="text-left font-weight-bold text-xl"><br></span>
+                            <span class="text-left font-weight-bold text-xl">Off: {{ $noOfOff }}</span>
+                            <span class="text-left font-weight-bold text-xl">Vacation: {{ $noOfVacation }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex mt-7">
+                <div class="col-6">
+                    <div class="text-center font-weight-bolder text-xl">Employer Signature</div>
+                    <div class="border-bottom border-dark mt-15 mx-20"></div>
+                </div>
+                <div class="col-6">
+                    <div class="text-center font-weight-bolder text-xl">Employee Signature</div>
+                    <div class="border-bottom border-dark mt-15 mx-20 mb-20"></div>
                 </div>
             </div>
         </div>
