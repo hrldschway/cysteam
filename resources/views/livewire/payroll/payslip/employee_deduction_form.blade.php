@@ -11,11 +11,12 @@
                         <div wire:ignore class="flex items-center">
                             <select id="payslip_deduction_type" style="width: 90%"
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                            </select>
 
-                            {{-- <a href="{{ route('customers.create') }}" target="_blank" class="btn-sm btn-light ml-2">
-                                <i class="icon-xl la la-plus"></i>
-                            </a> --}}
+                                <option value=""></option>
+                                @foreach ($payslipDeductionTypes as $payslipDeductionType)
+                                    <option value="{{ $payslipDeductionType->id }}">{{ $payslipDeductionType->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
 
                         @error('payslipDeductionTypeId') <span class="text-red-500">{{ $message }}</span> @enderror
@@ -64,71 +65,33 @@
     $(document).ready(function() {
         $('#payslip_deduction_type').on('change', function(e) {
             @this.set('payslipDeductionTypeId', e.target.value);
-
-            if (e.target.value) {
-                $('#name_input').hide();
-            } else {
-                $('#name_input').show();
-            }
+            nameInputToggle(e.target.value);
         });
     });
 
     window.addEventListener('load-payslip-deduction-types', event => {
-        $('#payslip_deduction_type').select2({
-            placeholder: 'Select Deduction Type.',
-            width: "100%",
-            allowClear: true,
-            ajax: {
-                url: "{{ route('payslipDeductionTypes.getPayslipDeductionTypes') }}",
-                data: function (params) {
-                    var query = {
-                        search: params.term,
-                        page: params.page || 1
-                    }
-
-                    return query;
-                },
-                processResults: function (data) {
-                    return {
-                        results: data.results,
-                        pagination: {
-                            more: data.hasMorePages,
-                        },
-                    };
-                }
-            },
-        });
+        renderPayslipDeductionTypeSelect();
     });
 
     window.addEventListener('reset-selected-payslip-deduction-type', event => {
+        renderPayslipDeductionTypeSelect();
+        $('#payslip_deduction_type').val(@this.payslipDeductionTypeId).trigger('change');
+        nameInputToggle(@this.payslipDeductionTypeId);
+    });
+
+    function renderPayslipDeductionTypeSelect() {
         $('#payslip_deduction_type').select2({
             placeholder: 'Select Deduction Type.',
             width: "100%",
             allowClear: true,
-            ajax: {
-                url: "{{ route('payslipDeductionTypes.getPayslipDeductionTypes') }}",
-                data: function (params) {
-                    var query = {
-                        search: params.term,
-                        page: params.page || 1
-                    }
-
-                    return query;
-                },
-                processResults: function (data) {
-                    return {
-                        results: data.results,
-                        pagination: {
-                            more: data.hasMorePages,
-                        },
-                    };
-                }
-            },
         });
-        
-        var $newOption = $("<option selected='selected'></option>")
-            .val("{{ $employeeDeduction->payslip_deduction_type_id }}")
-            .text("{{ object_get($employeeDeduction, 'name', null) }}");
-        $('#payslip_deduction_type').append($newOption).trigger('change');
-    });
+    };
+
+    function nameInputToggle (value) {
+        if (value) {
+            $('#name_input').hide();
+        } else {
+            $('#name_input').show();
+        }
+    }
 </script>
