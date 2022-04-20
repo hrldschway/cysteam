@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Payroll\Payslip;
 use App\Models\EmployeeDeduction;
 use App\Models\Payslip;
 use App\Models\PayslipDeduction;
+use App\Models\PayslipDeductionType;
 use App\Traits\PayslipDeductionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -65,6 +66,7 @@ class Deduction extends Component
 
     public function openCreateDeductionModal()
     {
+        $this->reset('payslipDeductionTypeId');
         $this->isDeductionModal = true;
 
         $this->dispatchBrowserEvent('load-payslip-deduction-types');
@@ -79,6 +81,7 @@ class Deduction extends Component
 
     public function openEditDeductionModal($payslipDeductionId)
     {
+        $this->reset('payslipDeductionTypeId');
         $this->isEditDeductionModal = true;
         
         $payslipDeduction = PayslipDeduction::find($payslipDeductionId);
@@ -94,16 +97,16 @@ class Deduction extends Component
     public function storeDeduction()
     {
         $this->validate();
-        dd($this->validate());
         
         $payslip = $this->getPayslip();
         $this->employeeDeduction->employee_id = $payslip->employee->id;
 
         if ($this->validate()['payslipDeductionTypeId']) {
             $this->employeeDeduction->payslip_deduction_type_id = $this->validate()['payslipDeductionTypeId'];
+            $this->employeeDeduction->name = null;
+        } elseif (!$this->validate()['payslipDeductionTypeId'] && $this->employeeDeduction->payslip_deduction_type_id) {
+            $this->employeeDeduction->payslip_deduction_type_id = null;
         }
-
-        // dd($this->employeeDeduction);
 
         $this->employeeDeduction->save();
 
@@ -177,7 +180,8 @@ class Deduction extends Component
     {
         $payslip = $this->getPayslip();
         $payslipDeductions = $payslip->payslipDeductions()->paginate();
+        $payslipDeductionTypes = PayslipDeductionType::all();
 
-        return view('livewire.payroll.payslip.deduction', compact('payslip', 'payslipDeductions'));
+        return view('livewire.payroll.payslip.deduction', compact('payslip', 'payslipDeductions', 'payslipDeductionTypes'));
     }
 }
