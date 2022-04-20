@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Employee;
 
 use App\Models\Employee;
 use App\Models\EmployeeAllowance;
+use App\Models\Payslip;
 use App\Traits\EmployeeAllowanceTrait;
 use App\Traits\PayslipItemTrait;
 use Livewire\Component;
@@ -21,6 +22,7 @@ class Allowance extends Component
     public $isCreateAllowanceModal = false;
     public $isEditAllowanceModal = false;
     public $isButtonEnabled = true;
+    public $isPayrollSubmitted = false;
 
     public EmployeeAllowance $employeeAllowance;
 
@@ -122,9 +124,16 @@ class Allowance extends Component
         $employeeAllowance->delete();
     }
 
-    public function mount($employeeId)
+    public function mount($payslipId = null, $employeeId)
     {
         $this->employeeId = $employeeId;
+
+        if ($payslipId) {
+            $payslip = Payslip::find($payslipId);
+            $payroll = $payslip->payroll;
+
+            $this->isPayrollSubmitted = $payroll->is_submitted;
+        }
     }
 
     public function render()

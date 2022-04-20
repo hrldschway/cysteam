@@ -137,7 +137,7 @@
     @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-items'))
     @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-deduction'))
     @livewire('payroll.payslip.payslip-adjustment', ['payslipId' => $payslip->id], key('payslip-adjustments-{{ $payslip->id }}'))
-    @livewire('employee.allowance', ['employeeId' => $payslip->employee->id], key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
+    @livewire('employee.allowance', ['payslipId' => $payslip->id, 'employeeId' => $payslip->employee->id], key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
 @endsection
 
 @push('scripts')

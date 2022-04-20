@@ -204,6 +204,21 @@ class PayslipItem extends Component
     }
 
     /**
+     * Update payslip amount for night differential.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @param [type] $value
+     * @return void
+     */
+    public function updateNightDifferential(ModelsPayslipItem $payslipItem, $value)
+    {
+        $payslipItem->is_night_differential = $value;
+        $payslipItem->save();
+
+        $this->generatePayslipItemAmount($payslipItem);
+    }
+
+    /**
      * Open Set State Modal.
      *
      * @param ModelsPayslipItem $payslipItem

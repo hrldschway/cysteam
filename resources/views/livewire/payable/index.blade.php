@@ -16,6 +16,8 @@
                             <option value="{{ $partnerType }}">
                                 @if ($partnerType == App\Models\CompanyDetail::class)
                                     Company
+                                @elseif ($partnerType == App\Models\PayslipDeductionType::class)
+                                    Deduction Type
                                 @else
                                     {{ preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($partnerType)) }}
                                 @endif
