@@ -65,19 +65,17 @@
                 <table class="table mt-1">
                     <tbody>
                         <tr>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td class="text-left text-xl font-weight-bold p-0">
+                            <td class="col-2"></td>
+                            <td class="col-4 text-left text-xl font-weight-bold p-0">
                                 TOTAL
                             </td>
-                            <td class="text-right text-xl p-0">
+                            <td class="col-2 text-left text-xl p-0">
                                 <span class="font-weight-bold">@money($payroll->total_gross_pay ?? 0, 'PHP')</span>
                             </td>
-                            <td class="text-right text-xl p-0">
+                            <td class="col-2 text-center text-xl p-0">
                                 <span class="font-weight-bold">@money($payroll->total_deduction ?? 0, 'PHP')</span>
                             </td>
-                            <td class="text-right text-xl p-0">
+                            <td class="col-2 text-right mr-10 text-xl p-0">
                                 <span class="font-weight-bold">@money($totalNetPay ?? 0, 'PHP')</span>
                             </td>
                         </tr>
