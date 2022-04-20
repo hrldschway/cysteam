@@ -7,11 +7,13 @@
                 </h3>
             </div>
 
-            <div class="card-toolbar">
-                <x-jet-button wire:click="openCreateAllowanceModal">
-                    <i class="icon-xl la la-plus text-white mr-2"></i>Add Allowance
-                </x-jet-button>
-            </div>
+            @if (!$isPayrollSubmitted)
+                <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateAllowanceModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Add Allowance
+                    </x-jet-button>
+                </div>
+            @endif
         </div>
 
         <div>
