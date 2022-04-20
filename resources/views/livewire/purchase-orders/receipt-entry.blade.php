@@ -166,7 +166,7 @@
             </div>
             <!--begin::Body-->
             <div class="card-body p-0">
-                @if ($purchaseOrder->purchaseOrderItems->isNotEmpty())
+                @if ($purchaseOrder->purchaseOrderItems()->exists())
                     <!--begin::Shopping Cart-->
                     <div class="table-responsive">
                         <table class="table">
