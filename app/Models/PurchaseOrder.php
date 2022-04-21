@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PurchaseOrderState;
+use App\Models\Presenters\PurchaseOrderPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -11,6 +12,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class PurchaseOrder extends Model
 {
+    use PurchaseOrderPresenter;
     use HasFactory,HasMedia, SoftDeletes, Loggable;
 
     /**
