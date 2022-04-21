@@ -16,6 +16,8 @@ class PayslipItem extends Component
 
     protected $paginationTheme = 'bootstrap';
 
+    protected $listeners = ['savePayslip'];
+
     public $payslipId;
     public $payslipItemId;
 
@@ -30,6 +32,8 @@ class PayslipItem extends Component
     public $isAttachOvertimeModal = false;
     public $selectedOvertime;
     public $approvedOvertimeHours;
+
+    public $saveButtonEnabled = true;
 
     protected function rules()
     {
@@ -60,6 +64,20 @@ class PayslipItem extends Component
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
+    }
+
+    public function savePayslip()
+    {
+        $this->saveButtonEnabled = true;
+
+        $payslip = Payslip::find($this->payslipId);
+        
+        $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
+        $isDeductionsDeducted = !$payslip->payslipDeductions->contains('is_deducted', false);
+
+        if ($this->isPayslipItemsApproved && $isDeductionsDeducted) {
+            $this->saveButtonEnabled = false;
+        }
     }
 
     /**
@@ -116,13 +134,12 @@ class PayslipItem extends Component
     {
         $payslip = Payslip::find($this->payslipId);
         $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
+        $this->savePayslip();
 
         if (!$this->isPayslipItemsApproved && $payslip->is_done) {
             $payslip->is_done = false;
             $payslip->save();
         }
-
-        $this->emit('checkDeductions');
     }
 
     /**
