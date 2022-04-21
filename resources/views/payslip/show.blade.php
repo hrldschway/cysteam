@@ -17,7 +17,7 @@
     <div class="col-md-12">
         <div class="d-flex justify-content-end">
             <a href="{{ route('payslips.payslipPrint', [$payroll->id, $payslip->id]) }}" class="btn btn-primary m-2">
-                <i class="icon-xl la la-eye"></i> Print
+                <i class="icon-xl la la-eye"></i> Payslip Summary
             </a>
         </div>
         
