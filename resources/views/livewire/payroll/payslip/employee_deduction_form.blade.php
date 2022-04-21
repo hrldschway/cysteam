@@ -28,19 +28,19 @@
                     <div wire:ignore class="mb-4" id="name_input">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Name</label>
 
-                        <input wire:model.lazy="employeeDeduction.name" type="text" autocomplete="off" placeholder="Enter name"
+                        <input wire:model.lazy="name" type="text" autocomplete="off" placeholder="Enter name"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
-                        @error('employeeDeduction.name') <span class="text-red-500">{{ $message }}</span>@enderror
+                        @error('name') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
                     
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
 
-                        <input wire:model.lazy="employeeDeduction.amount" type="text" autocomplete="off" placeholder="Enter amount"
+                        <input wire:model.lazy="amount" type="text" autocomplete="off" placeholder="Enter amount"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
-                        @error('employeeDeduction.amount') <span class="text-red-500">{{ $message }}</span>@enderror
+                        @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
                 </div>
                 
