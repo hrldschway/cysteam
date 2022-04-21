@@ -191,6 +191,7 @@ use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\OvertimeController;
+use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 
 /*
@@ -1452,6 +1453,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payslips.')->group(function () {
         Route::get('payslip-items/holidays', [PayslipController::class, 'getHolidays'])->middleware('can:view,payslip')->name('getHolidays');
         Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->middleware('can:view,payslip')->name('show');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/payslip-print', [PayslipController::class, 'payslipPrint'])->middleware('can:view,trucking')->name('payslipPrint');
 
         Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->middleware('can:update,payslip')->name('attachEmployeeBenefitStore');
 
@@ -1639,6 +1641,16 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employeeAllowances.')->group(function () {
         Route::get('employee-allowance', [EmployeeAllowanceController::class, 'index'])->middleware('can:viewAny,' . EmployeeBenefit::class)->name('index');
         Route::get('employee-allowance/employees', [EmployeeAllowanceController::class, 'employees'])->name('employees');
+    });
+
+    /**
+     * Routes for payslip deduction types.
+     * 
+     * @return route
+     */
+    Route::name('payslipDeductionTypes.')->group(function () {
+        Route::get('payslip-deduction-types', [PayslipDeductionTypeController::class, 'index'])->name('index');
+        Route::get('payslip/deduction-types', [PayslipDeductionTypeController::class, 'getPayslipDeductionTypes'])->name('getPayslipDeductionTypes');
     });
 
     /**

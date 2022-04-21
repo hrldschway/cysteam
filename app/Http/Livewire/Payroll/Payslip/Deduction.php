@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Payroll\Payslip;
 use App\Models\EmployeeDeduction;
 use App\Models\Payslip;
 use App\Models\PayslipDeduction;
+use App\Models\PayslipDeductionType;
 use App\Traits\PayslipDeductionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -21,15 +22,29 @@ class Deduction extends Component
     public $isDeducted = false;
 
     public $isDeductionModal = false;
-    public  $isEditDeductionModal = false;
+    public $isEditDeductionModal = false;
     public EmployeeDeduction $employeeDeduction;
+
+    public $payslipDeductionTypeId;
 
     protected function rules()
     {
-        return [
-            'employeeDeduction.name' => ['required'],
+        $validations = [];
+
+        if (!$this->payslipDeductionTypeId) {
+            $validations = array_merge([
+                'employeeDeduction.name' => ['required']
+            ], $validations);
+        } else {
+            $validations = array_merge([
+                'employeeDeduction.name' => ['nullable']
+            ], $validations);
+        }
+
+        return array_merge([
+            'payslipDeductionTypeId' => ['nullable', 'exists:payslip_deduction_types,id'],
             'employeeDeduction.amount' => ['required', 'numeric', 'gt:0'],
-        ];
+        ], $validations);
     }
 
     public function updated($propertyName)
@@ -51,7 +66,10 @@ class Deduction extends Component
 
     public function openCreateDeductionModal()
     {
+        $this->reset('payslipDeductionTypeId');
         $this->isDeductionModal = true;
+
+        $this->dispatchBrowserEvent('load-payslip-deduction-types');
         $this->employeeDeduction = new EmployeeDeduction();
     }
 
@@ -63,10 +81,17 @@ class Deduction extends Component
 
     public function openEditDeductionModal($payslipDeductionId)
     {
+        $this->reset('payslipDeductionTypeId');
         $this->isEditDeductionModal = true;
         
         $payslipDeduction = PayslipDeduction::find($payslipDeductionId);
         $this->employeeDeduction = $payslipDeduction->source;
+        
+        $this->dispatchBrowserEvent('reset-selected-payslip-deduction-type');
+
+        if ($this->employeeDeduction->payslipDeductionType) {
+            $this->payslipDeductionTypeId = $this->employeeDeduction->payslipDeductionType->id;
+        }
     }
 
     public function storeDeduction()
@@ -75,6 +100,14 @@ class Deduction extends Component
         
         $payslip = $this->getPayslip();
         $this->employeeDeduction->employee_id = $payslip->employee->id;
+
+        if ($this->validate()['payslipDeductionTypeId']) {
+            $this->employeeDeduction->payslip_deduction_type_id = $this->validate()['payslipDeductionTypeId'];
+            $this->employeeDeduction->name = null;
+        } elseif (!$this->validate()['payslipDeductionTypeId'] && $this->employeeDeduction->payslip_deduction_type_id) {
+            $this->employeeDeduction->payslip_deduction_type_id = null;
+        }
+
         $this->employeeDeduction->save();
 
         $this->generatePayslipDeduction();
@@ -147,7 +180,8 @@ class Deduction extends Component
     {
         $payslip = $this->getPayslip();
         $payslipDeductions = $payslip->payslipDeductions()->paginate();
+        $payslipDeductionTypes = PayslipDeductionType::all();
 
-        return view('livewire.payroll.payslip.deduction', compact('payslip', 'payslipDeductions'));
+        return view('livewire.payroll.payslip.deduction', compact('payslip', 'payslipDeductions', 'payslipDeductionTypes'));
     }
 }

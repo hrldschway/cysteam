@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyDetailType;
+use App\Enums\PayslipAdjustmentType;
+use App\Enums\PayslipItemDtrState;
 use App\Http\Resources\PayslipItemHolidayResource;
+use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
+use App\Models\PayslipAdjustment;
+use App\Models\PayslipItem;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
 use App\Traits\PayslipDeductionTrait;
 use App\Traits\PayslipItemTrait;
+use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Sum;
 
 class PayslipController extends Controller
 {
@@ -77,5 +84,43 @@ class PayslipController extends Controller
             'results' => PayslipItemHolidayResource::collection($holidays),
             'hasMorePages' => $holidays->hasMorePages()
         ]);
+    }
+
+    public function payslipPrint(Payroll $payroll, Payslip $payslip)
+    {
+        $companyName = CompanyDetail::where('type', CompanyDetailType::NAME())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+
+        $incomeAdjustments = PayslipAdjustment::where('payslip_adjustment_type', PayslipAdjustmentType::DEBIT)
+            ->where('payslip_id', $payslip->id)->get();
+        $deductionAdjustments = PayslipAdjustment::where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
+            ->where('payslip_id', $payslip->id)->get();
+        
+        $totalIncomeAdjustments = $incomeAdjustments->sum('amount');
+        $totalPay = $payslip->salary + $payslip->employee->total_allowance + $totalIncomeAdjustments;
+
+        $totalDeductionAdjustments = $deductionAdjustments->sum('amount');
+        $totalDeductions = $totalDeductionAdjustments + $payslip->deductions;
+        $netPay = $totalPay - $totalDeductions;
+
+        $noOfPresent = PayslipItem::where('dtr_state', PayslipItemDtrState::PRESENT)
+            ->where('payslip_id', $payslip->id)->count();
+
+        $noOfAbsent = PayslipItem::where('dtr_state', PayslipItemDtrState::ABSENT)
+            ->where('payslip_id', $payslip->id)->count();
+
+        $noOfPaidLeave = PayslipItem::where('dtr_state', PayslipItemDtrState::PAID_LEAVE)
+            ->where('payslip_id', $payslip->id)->count();
+        
+        $noOfOff = PayslipItem::where('dtr_state', PayslipItemDtrState::OFF)
+            ->where('payslip_id', $payslip->id)->count();
+        
+        $noOfVacation = PayslipItem::where('dtr_state', PayslipItemDtrState::VACATION)
+            ->where('payslip_id', $payslip->id)->count();
+
+        return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'incomeAdjustments', 'deductionAdjustments', 'totalPay', 'totalDeductions', 'netPay', 'noOfPresent', 'noOfAbsent', 'noOfPaidLeave', 'noOfOff', 'noOfVacation'));
     }
 }

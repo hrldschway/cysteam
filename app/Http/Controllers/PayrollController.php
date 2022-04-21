@@ -7,9 +7,12 @@ use App\Http\Requests\PayrollRequest;
 use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
+use App\Models\EmployeeDeduction;
 use App\Models\Payable;
 use App\Models\Payroll;
 use App\Models\Payslip;
+use App\Models\PayslipDeduction;
+use App\Models\PayslipDeductionType;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -37,7 +40,11 @@ class PayrollController extends Controller
      */
     public function show(Payroll $payroll)
     {
-        return view('payroll.show', compact('payroll'));
+        $isNotDeductedCount = $payroll->payslips()->whereHas('payslipDeductions', function ($query) {
+            $query->where('is_deducted', false);
+        })->count();
+
+        return view('payroll.show', compact('payroll', 'isNotDeductedCount'));
     }
 
     /**
@@ -72,6 +79,7 @@ class PayrollController extends Controller
 
             $this->generatePayable($companyDetail, $payroll);
             $this->generateEmployeeBenefitTypePayable($payroll);
+            $this->generatePayslipDeductionTypePayable($payroll);
 
             $payroll->is_submitted = true;
             $payroll->save();
@@ -83,6 +91,42 @@ class PayrollController extends Controller
             DB::rollBack();
             
             return redirect()->route('payrolls.show', $payroll->id)->withError('Something went wrong. Failed to submit payroll to payables.');
+        }
+    }
+
+    private function generatePayslipDeductionTypePayable(Payroll $payroll)
+    {
+        $payslipDeductionTypes = PayslipDeductionType::selectRaw('
+                payslip_deduction_types.id,
+                payslip_deduction_types.name,
+                SUM(payslip_deductions.amount) as total_amount
+            ')->join('employee_deductions', 'employee_deductions.payslip_deduction_type_id', '=', 'payslip_deduction_types.id')
+            ->join('payslip_deductions', function ($query) {
+                $query->on('payslip_deductions.source_id', '=', 'employee_deductions.id')
+                    ->where('payslip_deductions.source_type', EmployeeDeduction::class);
+            })->join('payslips', 'payslips.id', '=', 'payslip_deductions.payslip_id')
+            ->join('payrolls', function ($query) use ($payroll) {
+                $query->on('payrolls.id', '=', 'payslips.payroll_id')
+                ->where('payrolls.id', $payroll->id);
+            })->groupBy(
+                'payslip_deduction_types.id',
+                'payslip_deduction_types.name',
+            )->get();
+
+        // dd($payslipDeductionTypes);
+
+        foreach ($payslipDeductionTypes as $payslipDeductionType) {
+            $payable = Payable::firstOrNew([
+                'partner_type' => get_class($payslipDeductionType),
+                'partner_id' => $payslipDeductionType->id,
+            ]);
+
+            $payable->balance = $payable->balance ?? 0;
+            $payable->last_payment = $payable->last_payment ?? 0;
+            $payable->last_payment_at = $payable->last_payment_at ?? null;
+            $payable->save();
+
+            $this->createPayableTransaction($payroll, $payable->id, $payslipDeductionType->total_amount, 'add', null, null, null);
         }
     }
 
@@ -133,6 +177,7 @@ class PayrollController extends Controller
                 'employee_benefit_types.id',
                 'employee_benefit_types.name',
             )->get();
+        
 
         foreach ($employeeBenefitTypes as $employeeBenefitType) {
             $payable = Payable::firstOrNew([
