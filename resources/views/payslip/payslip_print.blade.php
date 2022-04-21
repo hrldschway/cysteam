@@ -139,9 +139,13 @@
                                 @foreach ($payslip->payslipDeductions as $payslipDeduction)
                                 <tr>
                                     <td class="text-left text-xl p-0">
-                                        @if ($payslipDeduction->source)
+                                        @if ($payslipDeduction->source_type == App\Models\EmployeeBenefit::class)
                                             {{ $payslipDeduction->source->deduction_source_name }}
-                                        @endIf
+                                        @elseif ($payslipDeduction->source->payslipDeductionType)
+                                            {{ $payslipDeduction->source->payslipDeductionType->name }}
+                                        @else
+                                            {{ $payslipDeduction->source->deduction_source_name }}
+                                        @endif
                                     </td>
                                     <td class="text-right text-xl p-0">
                                         @money($payslipDeduction->amount ?? 0, 'PHP')
