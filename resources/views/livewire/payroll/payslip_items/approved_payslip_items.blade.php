@@ -26,6 +26,7 @@
                             <th class="text-center">In</th>
                             <th class="text-center">Out</th>
                             <th class="text-center">Hours</th>
+                            <th class="text-center">OT Hours</th>
                             <th class="text-center">Amount</th>
                             <th class="text-center">Holiday</th>
                             <th class="text-center">State</th>
@@ -91,6 +92,16 @@
                                     <div class="text-center">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             {{ round($payslipItem->hours, 2) }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="text-center">
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            <input wire:model.lazy="overtimeHours.{{ $payslipItem->id }}" 
+                                                key="payslip-item-overtime-hours-{{ $payslipItem->id }}"
+                                                type="text" class="text-center bg-white w-20" disabled>
                                         </span>
                                     </div>
                                 </td>

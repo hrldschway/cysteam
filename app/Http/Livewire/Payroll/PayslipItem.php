@@ -30,6 +30,7 @@ class PayslipItem extends Component
     public $isAttachOvertimeModal = false;
     public $selectedOvertime;
     public $approvedOvertimeHours;
+    public $overtimeHours = [];
 
     protected function rules()
     {
@@ -387,6 +388,10 @@ class PayslipItem extends Component
             
             $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
 
+            if ($payslipItem->dtr_total_hours > 8) {
+                $this->overtimeHours[$payslipItem->id] = $payslipItem->dtr_total_hours - 8;
+            }
+
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
 
             if ($payslipItem->hours > 8) {
@@ -403,7 +408,7 @@ class PayslipItem extends Component
         $payslipItems = $payslip->payslipItems()->orderBy('date_at')->get();
         
         $this->dtrStates = PayslipItemDtrState::getValues();
-        
+
         return view('livewire.payroll.payslip-item', compact('payslip', 'payslipItems'));
     }
 }
