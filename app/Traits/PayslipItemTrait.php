@@ -158,6 +158,7 @@ trait PayslipItemTrait
         }
 
         $payslip->amount = $payslip->payslipItems->sum('amount');
+        $payslip->gross_pay = $payslip->amount;
         $payslip->save();
 
         if ($payslipItem->employee_shift_holiday_id) {
