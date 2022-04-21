@@ -56,8 +56,8 @@
                                 <th>Quantity</th>
                                 <th>Item Price</th>
                                 <th>Gross Amount</th>
-                                <th>Cost of Sale</th>
-                                <th>Gross Profit</th>
+                                {{-- <th>Cost of Sale</th> --}}
+                                {{-- <th>Gross Profit</th> --}}
                                 <th>Discount</th>
                                 <th>Total Sales</th>
                             </tr>
@@ -138,27 +138,7 @@
                                 <div class="d-flex align-items-center">
                                     <div class="ml-3">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            @money($receiptItem->cost_of_sales ?? 0, 'PHP')
-                                        </span>
-                                    </div>
-                                </div>
-                            </td>
-
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="ml-3">
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @money($receiptItem->discount ?? 0, 'PHP')
-                                        </span>
-                                    </div>
-                                </div>
-                            </td>
-
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="ml-3">
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                            @money($receiptItem->gross_profit ?? 0, 'PHP')
                                         </span>
                                     </div>
                                 </div>
