@@ -42,9 +42,9 @@
                             <tr>
                                 <th class="text-left">ID Number </th>
                                 <th class="text-left">Name</th>
-                                <th class="text-center">Gross Pay</th>
+                                <th class="text-left">Gross Pay</th>
                                 <th class="text-center">Total Deductions</th>
-                                <th class="text-center">Net Pay</th>
+                                <th class="text-right">Net Pay</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -52,9 +52,9 @@
                                 <tr>
                                     <td class="text-left">{{ $payslip->employee->employeeJob->id_number }}</td>
                                     <td class="text-left">{{ $payslip->employee->full_name }}</td>
-                                    <td class="text-center">@money($payslip->salary ?? 0, 'PHP')</td>
+                                    <td class="text-left">@money($payslip->salary ?? 0, 'PHP')</td>
                                     <td class="text-center">@money($payslip->total_deduction ?? 0, 'PHP')</td>
-                                    <td class="text-center">@money($payslip->amount ?? 0, 'PHP')</td>
+                                    <td class="text-right">@money($payslip->amount ?? 0, 'PHP')</td>
                                 </tr>
                             @endforeach
                         </tbody>
