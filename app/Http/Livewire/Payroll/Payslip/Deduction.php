@@ -179,6 +179,7 @@ class Deduction extends Component
 
         if ($payslipDeduction->is_deducted) {
             $payslip->amount = $payslip->amount + $payslipDeduction->amount;
+            $payslip->total_deductions = $payslip->total_deductions - $payslipDeduction->amount;
             $payslip->save();
         }
 
