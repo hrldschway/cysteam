@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\PayslipAdjustmentType;
 use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
 use App\Models\EmployeeRate;
@@ -178,6 +179,12 @@ trait PayslipItemTrait
         }
 
         if ($payslip->payslipAdjustments->isNotEmpty()) {
+            $deductions = $payslip->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)->sum('amount');
+
+            $payslip->update([
+                'total_deductions' => $payslip->total_deductions - $deductions
+            ]);
+
             foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
                 $this->adjustPayslip($payslipAdjustment);
             }
