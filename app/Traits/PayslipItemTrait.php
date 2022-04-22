@@ -165,7 +165,7 @@ trait PayslipItemTrait
             $this->calculateHolidayRate($payslipItem);
         }
 
-        if ($payslip->payslipDeductions->contains('is_deducted', true)) {
+        if ($payslip->payslipDeductions->isNotEmpty()) {
             $this->deductPayslip($payslip);
         }
 
