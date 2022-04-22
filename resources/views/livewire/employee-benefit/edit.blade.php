@@ -43,19 +43,6 @@
 
                     @error('employer_share_amount') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
-
-                <div class="mb-4">
-                    <label for="is_based_on_salary"
-                        class="block text-gray-700 text-sm font-bold mb-2">Based on Salary</label>
-
-                        <label class="checkbox">
-                            <input type="hidden" name="is_based_on_salary" value="0" wire:model="is_based_on_salary">
-                            <input type="checkbox" id="is_based_on_salary" name="is_based_on_salary" value="1"
-                            wire:model="is_based_on_salary">
-                            <span class="mr-2"></span> Check if Yes
-                        </label>
-                        @error('employer_share_amount') <span class="text-red-500">{{ $message }}</span>@enderror
-                </div>
             </div>
 
             <div wire:ignore class="bg-white-50 flex justify-end">

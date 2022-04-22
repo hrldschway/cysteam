@@ -10,7 +10,7 @@
         <a href="{{ route('employeeShiftHolidays.index') }}" class="text-primary">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Employee Shift Holiday Details</a>
+        <a class="text-muted">Holiday Rate Details</a>
     </li>
 @endsection
 
@@ -22,7 +22,7 @@
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
-                        Employee Shift Holiday Details
+                        Holiday Rate Details
                     </h3>
                 </div>
                 <div class="card-toolbar">

@@ -174,9 +174,14 @@
 </div>
 
     @include('employee.job')
+    <div class="row d-flex justify-content-end">
+        <a class="btn btn-info mr-4 mb-4" href="{{ route('employees.dateTimeRecord', $employee->id) }}">
+            <i class="icon-xl la la-arrow-right"></i> Go to Date Time Record (DTR)
+        </a>
+    </div>
     @livewire('employee.employee-schedule', ['employeeId' => $employee->id])
-    @livewire('employee.date-time-record', ['employeeId' => $employee->id])
     @livewire('employee.benefit', ['employeeId' => $employee->id], key('employee-benefit-{{ $employee->id }}'))
+    @livewire('employee.allowance', ['employeeId' => $employee->id], key('employee-allowances-{{ $employee->id }}'))
 
 @endsection
 

@@ -13,9 +13,10 @@ use App\Models\PayslipItem;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
+
 trait PayslipItemTrait
 {
-    use PayslipDeductionTrait;
+    use PayslipDeductionTrait, PayslipAdjustmentTrait, EmployeeAllowanceTrait;
 
     /**
      * Generate Payslip Items for Payslip.
@@ -66,24 +67,17 @@ trait PayslipItemTrait
             $payslipItem->save();
 
             if ($dateTimeRecords->isNotEmpty()) {
-                $totalHours = 0;
+                $dtrStart = Carbon::parse($dateTimeRecords->first()->start_at);
+                $dtrEnd = Carbon::parse($dateTimeRecords->last()->end_at);
 
-                foreach ($dateTimeRecords as $dateTimeRecord) {
-                    $start = Carbon::parse($dateTimeRecord->start_at);
-                    $end = Carbon::parse($dateTimeRecord->end_at);
-
-                    $hours = $start->diff($end)->format('%H:%I');
-                    $time = explode(":", $hours);
-
-                    $totalHours += $time[0] + ($time[1]/60);
-                }
+                $totalHours = $dtrStart->diffInMinutes($dtrEnd) / 60;
 
                 if (!$payslipItem->hours) {
                     $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
                 }
 
-                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+                $payslipItem->start_at = $dateTimeRecords->first()->start_at;
+                $payslipItem->end_at = $dateTimeRecords->last()->end_at;
                 $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
                 $payslipItem->save();
 
@@ -152,6 +146,9 @@ trait PayslipItemTrait
     {
         $payslip = $payslipItem->payslip;
         $employee = $payslip->employee;
+
+        if (!$employee->employeeJob) return;
+        
         $employeeRate = $employee->employeeJob->employeeRate;
         
         if ($employeeRate->pay_type == PayType::DAILY) {
@@ -159,6 +156,9 @@ trait PayslipItemTrait
         } elseif ($employeeRate->pay_type == PayType::HOURLY) {
             $this->calculatePayment($employeeRate, $payslipItem, true);
         }
+
+        $payslip->amount = $payslip->payslipItems->sum('amount');
+        $payslip->save();
 
         if ($payslipItem->employee_shift_holiday_id) {
             $this->calculateHolidayRate($payslipItem);
@@ -170,6 +170,22 @@ trait PayslipItemTrait
 
         if ($payslipItem->overtime) {
             $this->calculateOvertime($payslipItem);
+        }
+
+        if ($payslipItem->is_night_differential) {
+            $this->computeNightDifferential($payslipItem);
+        }
+
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
+                $this->adjustPayslip($payslipAdjustment);
+            }
+        }
+
+        if ($employee->employeeAllowances->isNotEmpty()) {
+            foreach ($employee->employeeAllowances as $employeeAllowance) {
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+            }
         }
     }
 
@@ -273,24 +289,29 @@ trait PayslipItemTrait
         $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
         $salaryRate = $payslipItem->amount;
         
-        $endTime = $payslipItem->employeeSchedule->employeeShift->time_end;
+        $endTime = explode(":", $payslipItem->employeeSchedule->employeeShift->time_end);
 
-        if ($payslipItem->end_at > $endTime) {
-            $scheduleEnd = Carbon::parse($endTime);
+        $scheduleEndDate = explode("-", Carbon::parse($payslipItem->end_at)->format("Y-m-d"));
+        $scheduleEnd = Carbon::create($scheduleEndDate[0], $scheduleEndDate[1], $scheduleEndDate[2], $endTime[0], $endTime[1]);
+
+        if ($payslipItem->end_at > $scheduleEnd || $payslipItem->overtime) {
             $dtrEnd = Carbon::parse($payslipItem->end_at);
-            $diff = $scheduleEnd->diff($dtrEnd)->format('%H:%I');
+            $totalOvertimeHours = $scheduleEnd->diffInMinutes($dtrEnd) / 60;
 
-            $time = explode(":", $diff);
-            $totalOvertimeHours = $time[0] + ($time[1]/60);
+            if ($payslipItem->overtime) {
+                if ($payslipItem->hours > $totalOvertimeHours) {
+                    $totalOvertimeHours = $payslipItem->hours - 8;
+                }
 
-            if ($payslipItem->approved_overtime_hours) {
-                $totalOvertimeHours = $payslipItem->approved_overtime_hours;
+                if ($payslipItem->approved_overtime_hours) {
+                    $totalOvertimeHours = $payslipItem->approved_overtime_hours;
+                }
             }
             
             $perHour = $salaryRate / 8;
 
             if ($employeeRate->pay_type == PayType::HOURLY) {
-                $perHour = $salaryRate;
+                $perHour = $employeeRate->salary_rate;
             }
 
             $overtimeRate = $perHour * ($overtime->rate / 100);
@@ -298,6 +319,103 @@ trait PayslipItemTrait
 
             $payslipItem->amount = $payslipItem->amount + $overtimePayment;
             $payslipItem->save();
+        }
+    }
+
+    /**
+     * Compute night differential.
+     *
+     * @param PayslipItem $payslipItem
+     * @return void
+     */
+    public function computeNightDifferential(PayslipItem $payslipItem)
+    {
+        if (!$payslipItem->is_night_differential) {
+            return;
+        }
+
+        $startDate = explode("-", $payslipItem->date_at);
+        $startNight = Carbon::create($startDate[0], $startDate[1], $startDate[2], 22, 0);
+
+        $dtrStart = $payslipItem->start_at;
+        $dtrEnd = $payslipItem->end_at;
+
+        $normalHours = Carbon::parse($dtrStart)->diffInMinutes($startNight) / 60;
+        $nightDifferenceHours = $this->night_difference(strtotime($dtrStart), strtotime($dtrEnd));
+        $nightHours = $nightDifferenceHours;
+        $totalHours = $normalHours + $nightHours;
+
+        if ($normalHours > 0 && $totalHours > 8) {
+            $nightHours = $totalHours - 8;
+            
+            if ($normalHours < 8) {
+                $nightHours = 8 - $normalHours;
+            }
+        }
+
+        $employee = $payslipItem->payslip->employee;
+        $employeeRate = $employee->employeeJob->employeeRate;
+
+        $salaryRate = $employeeRate->salary_rate / 8;
+
+        if ($employeeRate->pay_type == PayType::HOURLY) {
+            $salaryRate = $employeeRate->salary_rate;
+        }
+
+        if ($payslipItem->employeeShiftHoliday) {
+            $holidayRate = $payslipItem->employeeShiftHoliday->rate / 100;
+            $salaryRate = $salaryRate * $holidayRate;
+        }
+
+        $nightDifferential = ($salaryRate * $nightHours) * (10 / 100);
+
+        $payslipItem->amount = $payslipItem->amount + $nightDifferential;
+        $payslipItem->save();
+
+        if ($payslipItem->overtime && $nightDifferenceHours <= 8) {
+
+            $nightOverTimeHours = $nightDifferenceHours - $nightHours;
+
+            $overtimeRate = $salaryRate * ($payslipItem->overtime->rate / 100);
+            $nightDifferentialOverTime = ($overtimeRate * $nightOverTimeHours) * (10 / 100);
+
+            $payslipItem->amount = $payslipItem->amount + $nightDifferentialOverTime;
+            $payslipItem->save();
+
+            $nightHours = $nightDifferenceHours;
+        }
+    }
+
+    function night_difference($start_work,$end_work)
+    {
+        $START_NIGHT_HOUR = 22;
+        $START_NIGHT_MINUTE = 00;
+        $START_NIGHT_SECOND = 00;
+        $END_NIGHT_HOUR = 06;
+        $END_NIGHT_MINUTE = 00;
+        $END_NIGHT_SECOND = 00;
+
+        $start_night = mktime($START_NIGHT_HOUR, $START_NIGHT_MINUTE, $START_NIGHT_SECOND, date('m', $start_work), date('d', $start_work), date('Y', $start_work));
+        $end_night   = mktime($END_NIGHT_HOUR, $END_NIGHT_MINUTE, $END_NIGHT_SECOND, date('m', $start_work), date('d', $start_work) + 1, date('Y', $start_work));
+
+        if ($start_work >= $start_night && $start_work <= $end_night) {
+            if ($end_work >= $end_night) {
+                return ($end_night - $start_work) / 3600;
+            } else {
+                return ($end_work - $start_work) / 3600;
+            }
+        } elseif ($end_work >= $start_night && $end_work <= $end_night) {
+            if ($start_work <= $start_night) {
+                return ($end_work - $start_night) / 3600;
+            } else {
+                return ($end_work - $start_work) / 3600;
+            }
+        }
+        else {
+            if($start_work < $start_night && $end_work > $end_night) {
+                return ($end_night - $start_night) / 3600;
+            }
+            return 0;
         }
     }
 }

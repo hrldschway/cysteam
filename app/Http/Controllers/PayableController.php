@@ -12,6 +12,7 @@ use App\Http\Resources\PayableTransactionCollection;
 use App\Models\CompanyDetail;
 use App\Models\Employee;
 use App\Models\EmployeeBenefitType;
+use App\Models\PayslipDeductionType;
 use App\Models\Supplier;
 use Carbon\Carbon;
 
@@ -150,7 +151,7 @@ class PayableController extends Controller
 
         $companyDetail = CompanyDetail::select('id', 'content')
             ->where('type', CompanyDetailType::NAME)
-            ->where('content',  'LIKE', '%' . $request->search . '%')->first();
+            ->where('content', 'LIKE', '%' . $request->search . '%')->first();
 
         if ($companyDetail) {
             $payableTransactions = $companyDetail->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
@@ -164,6 +165,34 @@ class PayableController extends Controller
                 'withholding_tax' => '',
                 'vat_type' => '',
                 'total_payable' => $companyDetail->payable->balance,
+                'payable_transactions' => new PayableTransactionCollection($payableTransactions)
+            ]);
+        }
+
+        $payslipDeductionTypes = PayslipDeductionType::select('id', 'name')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('name')->get();
+
+        foreach ($payslipDeductionTypes as $payslipDeductionType) {
+            if (!$payslipDeductionType->payable) {
+                continue;
+            }
+
+            if ($payslipDeductionType->payable->payableTransactions->isEmpty()) {
+                continue;
+            }
+
+            $payableTransactions = $payslipDeductionType->payable->payableTransactions->where('balance', '>', 0)->where('type', 'add');
+
+            $partners->push([
+                'id' => $payslipDeductionType->id . '-' . get_class($payslipDeductionType),
+                'partner_id' => $payslipDeductionType->id,
+                'partner_type' => get_class($payslipDeductionType),
+                'text' => $payslipDeductionType->name . ' (Deduction Type)',
+                'tin' => '',
+                'withholding_tax' => '',
+                'vat_type' => '',
+                'total_payable' => $payslipDeductionType->payable->balance,
                 'payable_transactions' => new PayableTransactionCollection($payableTransactions)
             ]);
         }

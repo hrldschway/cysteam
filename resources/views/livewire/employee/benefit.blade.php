@@ -77,7 +77,6 @@
                                         <th class="text-center">Employee Benefit Type</th>
                                         <th class="text-center">Employee Share Amount</th>
                                         <th class="text-center">Employer Share Amount</th>
-                                        <th class="text-center">Based on Salary</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -114,18 +113,6 @@
                                                 <div class="text-center">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($employeeBenefit->employer_share_amount ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="text-center">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @if ($employeeBenefit->is_based_on_salary == 1)
-                                                    <i class="fa fa-check text-success"></i>
-                                                    @else
-                                                    <span class="text-danger" style="font-weight: 600; font-size: 1.7rem">x</span>
-                                                    @endif
                                                     </span>
                                                 </div>
                                             </td>

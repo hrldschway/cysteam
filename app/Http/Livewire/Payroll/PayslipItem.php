@@ -30,6 +30,7 @@ class PayslipItem extends Component
     public $isAttachOvertimeModal = false;
     public $selectedOvertime;
     public $approvedOvertimeHours;
+    public $overtimeHours = [];
 
     protected function rules()
     {
@@ -204,6 +205,21 @@ class PayslipItem extends Component
     }
 
     /**
+     * Update payslip amount for night differential.
+     *
+     * @param ModelsPayslipItem $payslipItem
+     * @param [type] $value
+     * @return void
+     */
+    public function updateNightDifferential(ModelsPayslipItem $payslipItem, $value)
+    {
+        $payslipItem->is_night_differential = $value;
+        $payslipItem->save();
+
+        $this->generatePayslipItemAmount($payslipItem);
+    }
+
+    /**
      * Open Set State Modal.
      *
      * @param ModelsPayslipItem $payslipItem
@@ -331,6 +347,18 @@ class PayslipItem extends Component
             $this->deductPayslip($payslip);
         }
 
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
+                $this->adjustPayslip($payslipAdjustment);
+            }
+        }
+
+        if ($payslip->employee->employeeAllowances->isNotEmpty()) {
+            foreach ($payslip->employee->employeeAllowances as $employeeAllowance) {
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+            }
+        }
+
         $payroll = $payslip->payroll;
         $payroll->amount = $payroll->payslips->sum('amount');
         $payroll->save();
@@ -360,6 +388,10 @@ class PayslipItem extends Component
             
             $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
 
+            if ($payslipItem->dtr_total_hours > 8) {
+                $this->overtimeHours[$payslipItem->id] = $payslipItem->dtr_total_hours - 8;
+            }
+
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
 
             if ($payslipItem->hours > 8) {
@@ -376,7 +408,7 @@ class PayslipItem extends Component
         $payslipItems = $payslip->payslipItems()->orderBy('date_at')->get();
         
         $this->dtrStates = PayslipItemDtrState::getValues();
-        
+
         return view('livewire.payroll.payslip-item', compact('payslip', 'payslipItems'));
     }
 }

@@ -23,36 +23,6 @@
             </div>
             {{-- Total Sales --}}
 
-            {{-- Cost of Sales --}}
-            <div class="col-xl-3">
-                <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-                    <div class="card-body">
-                        <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            @money($totalCartItems->cost_of_sales ?? 0, 'PHP')  
-                        </span>
-                        <span class="font-weight-bold text-muted  font-size-sm">
-                            Cost of Sales
-                        </span>
-                    </div>
-                </div>
-            </div>
-            {{-- Cost of Sales --}}
-
-            {{-- Gross Profit --}}
-            <div class="col-xl-3">
-                <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-                    <div class="card-body">
-                        <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                            @money($totalCartItems->gross_profit ?? 0, 'PHP') 
-                        </span>
-                        <span class="font-weight-bold text-muted  font-size-sm">
-                            Gross Profit
-                        </span>
-                    </div>
-                </div>
-            </div>
-            {{-- Gross Profit --}}
-
             {{-- Discount --}}
             <div class="col-xl-3">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
@@ -161,8 +131,6 @@
                                         <th>Quantity</th>
                                         <th>Item Price</th>
                                         <th>Gross Amount</th>
-                                        <th>Cost of Sales</th>
-                                        <th>Gross Profit</th>
                                         <th>Discount</th>
                                         <th>Total Sales</th>
                                         <th></th>
@@ -219,26 +187,6 @@
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             @money(applyTax($cartItem->price, true) 
                                                                 * $cartItem->quantity ?? 0, 'PHP') 
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money($cartItem->cost_of_sales ?? 0, 'PHP')
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money($cartItem->gross_profit ?? 0, 'PHP')
                                                         </span>
                                                     </div>
                                                 </div>

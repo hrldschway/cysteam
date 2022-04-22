@@ -10,18 +10,25 @@ use App\Models\Payroll;
 use App\Models\PurchaseOrder;
 use Livewire\Component;
 use Livewire\WithPagination;
+use PhpParser\Node\Expr\FuncCall;
 
 class Transaction extends Component
 {
     use WithPagination;
 
     protected $paginationTheme  = 'bootstrap';
-    
-    protected $listeners = ['updateRemarks' => '$refresh'];
 
     public $payableId;
 
     public $selectedPayableTransaction;
+
+    protected function getListeners()
+    {
+        return [
+            'updateRemarks' => '$refresh',
+            'updateDueDate' => '$refresh',
+        ];
+    }
 
     public function confirmCancel($payableId, $payableTransactionId)
     {

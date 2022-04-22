@@ -89,20 +89,14 @@ class DateTimeRecord extends Component
     public function updatePayslipItem(Employee $employee, $dateAt, PayslipItem $payslipItem, $isDelete = false)
     {
         $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $dateAt)->get();
-        $totalHours = 0;
-
-        foreach ($dateTimeRecords as $dateTimeRecord) {
-            $start = Carbon::parse($dateTimeRecord->start_at);
-            $end = Carbon::parse($dateTimeRecord->end_at);
-
-            $hours = $start->diff($end)->format('%H:%I');
-            $time = explode(":", $hours);
-
-            $totalHours += $time[0] + ($time[1]/60);
-        }
         
-        $payslipItem->start_at = $dateTimeRecords->isNotEmpty() ? date("H:i:s",strtotime($dateTimeRecords->first()->start_at)) : null;
-        $payslipItem->end_at = $dateTimeRecords->isNotEmpty() ? date("H:i:s",strtotime($dateTimeRecords->last()->end_at)) : null;
+        $dtrStart = Carbon::parse($dateTimeRecords->first()->start_at);
+        $dtrEnd = Carbon::parse($dateTimeRecords->last()->end_at);
+
+        $totalHours = $dtrStart->diffInMinutes($dtrEnd) / 60;
+        
+        $payslipItem->start_at = $dateTimeRecords->isNotEmpty() ? $dateTimeRecords->first()->start_at : null;
+        $payslipItem->end_at = $dateTimeRecords->isNotEmpty() ? $dateTimeRecords->last()->end_at : null;
         $payslipItem->hours = $dateTimeRecords->isNotEmpty() ? $totalHours : null;
 
         if ($payslipItem->hours > 8) $payslipItem->hours = 8;
@@ -192,11 +186,13 @@ class DateTimeRecord extends Component
                     ->whereDate('end_at', '>=', $dateAt);
                 })->where('is_done', false)->latest()->first();
 
-            $payslipItem = PayslipItem::where('payslip_id', $payslip->id)
-                ->whereDate('date_at', $dateAt)
-                ->first();
-                
-            $this->updatePayslipItem($employee, $dateAt, $payslipItem, true);
+            if ($payslip) {
+                $payslipItem = PayslipItem::where('payslip_id', $payslip->id)
+                    ->whereDate('date_at', $dateAt)
+                    ->first();
+                    
+                $this->updatePayslipItem($employee, $dateAt, $payslipItem, true);
+            }
         }
     }
 
@@ -215,8 +211,8 @@ class DateTimeRecord extends Component
                 ->whereDate('date_at', '<=', $this->endDate);
         }
 
-        if ($this->filter == 'today') {
-            $dateTimeRecords->whereDate('date_at', today());
+        if ($this->filter == 'currentMonth') {
+            $dateTimeRecords->whereMonth('date_at', date('m'));
         }
 
         return $dateTimeRecords->orderBy('start_at')->paginate();

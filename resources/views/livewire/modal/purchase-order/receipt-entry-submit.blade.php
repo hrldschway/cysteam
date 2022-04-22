@@ -52,10 +52,16 @@
         <div class="card-footer d-flex justify-content-end">
             <button wire:click="$emit('closeModal')" type="button" class="btn btn-secondary mr-2">Cancel</button>
 
-            <a href="{{ route('receiptEntries.completePurchaseOrder', $purchaseOrder->id) }}"
-                class="btn btn-primary">
+            <button wire:click.prevent="submit({{ $purchaseOrder->id }})" wire:loading.remove wire:target="submit"
+                    type="button" class="btn btn-primary">
                 Continue
-            </a>
+            </button>
+
+            <div wire:loading wire:target="submit">
+                <button class="btn btn-primary" style="cursor: not-allowed" disabled>
+                    <i class="las la-spinner text-white"></i>
+                </button>
+            </div>
         </div>
     </div>
 </div>

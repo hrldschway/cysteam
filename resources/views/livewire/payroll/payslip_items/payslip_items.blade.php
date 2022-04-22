@@ -1,7 +1,8 @@
 <div class="card-body">
     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
         <div class="row">
-            <div class="col-md-12"> 
+            <div class="col-md-12">
+                @if ($payslipItems->isNotEmpty()) 
                 <table
                     class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                     <thead>
@@ -27,6 +28,7 @@
                             <th class="text-center">In</th>
                             <th class="text-center">Out</th>
                             <th class="text-center">Hours</th>
+                            <th class="text-center">OT Hours</th>
                             <th class="text-center">Overtime</th>
                             <th class="text-center">Amount</th>
                             <th class="text-center">Holiday</th>
@@ -88,7 +90,6 @@
                                                 <br/>
                                             @endif
                                         @endforeach
-
                                     </div>
                                 </td>
 
@@ -130,6 +131,16 @@
                                 </td>
 
                                 <td>
+                                    <div>
+                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                            <input wire:model.lazy="overtimeHours.{{ $payslipItem->id }}" 
+                                                key="payslip-item-overtime-hours-{{ $payslipItem->id }}"
+                                                type="text" class="text-center bg-white w-20" disabled>
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
                                     @if ($payslipItem->dtr_total_hours)
                                         <div class="text-center">
                                             @if (!$payslipItem->overtime)
@@ -157,16 +168,28 @@
                                     @endif
                                 </td>
 
-                                <td>
-                                    <div>
-                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center">
+                                        <span class="text-dark-75 line-height-sm d-block mr-2">
                                             @money($payslipItem->amount ?? 0, 'PHP')
                                         </span>
+
+                                        @if ($payslipItem->end_at > $payslipItem->night_start)
+                                            @if ($payslipItem->is_night_differential)
+                                                <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
+                                                    wire:click="updateNightDifferential({{ $payslipItem->id }}, false)" checked="true"
+                                                    value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
+                                            @else
+                                                <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
+                                                    wire:click="updateNightDifferential('{{ $payslipItem->id }}', true)"
+                                                    value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
+                                            @endif
+                                        @endif
                                     </div>
                                 </td>
                                 
                                 <td>
-                                    @if ($payslipItem->start_at && $payslipItem->start_at)
+                                    @if ($payslipItem->start_at && $payslipItem->end_at)
                                         <div class="text-center">
                                             @if ($payslipItem->employeeShiftHoliday)
                                                 <span class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
@@ -206,6 +229,17 @@
                         @endforeach
                     </tbody>
                 </table>
+                @else
+                    <div class="col-md-12 py-10">
+                        <div class="d-flex flex-column align-items-center">
+                            <img class="h-40 w-40" src="{{ asset('images/svg/calendar.svg') }}"/>
+                            <div class="mt-5 text-center d-flex flex-column">
+                                <h4>There is no SCHEDULE or DTR attached.</h4>
+                                <h4> Go to employee profile to add Schedule or DTR.</h4>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

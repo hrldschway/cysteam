@@ -105,4 +105,9 @@ class Payslip extends Model
     {
         return $this->hasMany(PayslipDeduction::class);
     }
+
+    public function payslipAdjustments()
+    {
+        return $this->hasMany(PayslipAdjustment::class);
+    }
 }
