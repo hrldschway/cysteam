@@ -73,8 +73,8 @@
                                         <td style="width: 25%;">
                                             <span class="text-muted">Deductions</span>
                                         </td>
-                                        <td>    
-                                            @money($payslip->deductions ?? 0, 'PHP')
+                                        <td>
+                                            @money($payslip->total_deductions ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
