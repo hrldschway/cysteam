@@ -8,19 +8,19 @@
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Name</label>
     
-                        <input wire:model.lazy="employeeAllowance.name" type="text" placeholder="Enter Allowance Name"
+                        <input wire:model.lazy="name" type="text" placeholder="Enter Allowance Name"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
     
-                        @error('employeeAllowance.name') <span class="text-red-500">{{ $message }}</span>@enderror
+                        @error('name') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
     
-                        <input wire:model.lazy="employeeAllowance.amount" type="text" placeholder="Enter Allowance Amount"
+                        <input wire:model.lazy="amount" type="text" placeholder="Enter Allowance Amount"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
     
-                        @error('employeeAllowance.amount') <span class="text-red-500">{{ $message }}</span>@enderror
+                        @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
                 </div>
     
