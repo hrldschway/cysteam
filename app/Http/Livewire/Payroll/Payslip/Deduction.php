@@ -143,10 +143,14 @@ class Deduction extends Component
 
         $employeeDeduction->save();
 
+        $payslip->update([
+            'is_done' => false
+        ]);
+
         $this->generatePayslipDeduction($employeeDeduction);
         $this->closeDeductionModal();
 
-        $this->emit('savePayslip');
+        $this->emit('savePayslip', $payslip->id);
     }
 
     public function generatePayslipDeduction(EmployeeDeduction $employeeDeduction)
@@ -161,17 +165,6 @@ class Deduction extends Component
         
         $payslipDeduction->amount = $employeeDeduction->amount;
         $payslipDeduction->save();
-    }
-
-    public function saveDeductions(Payslip $payslip)
-    {
-        $this->deductPayslip($payslip);
-
-        if (!$payslip->payslipItems()->where('is_approved', false)->count()
-            && !$payslip->payslipDeductions()->where('is_deducted', false)->count()) {
-            $payslip->is_done = true;
-            $payslip->save();
-        }
     }
 
     public function deleteDeduction($payslipDeductionId)
@@ -196,7 +189,7 @@ class Deduction extends Component
 
         $payslipDeduction->delete();
 
-        $this->emit('savePayslip');
+        $this->emit('savePayslip', $payslip->id);
     }
     
     public function hydrate()
