@@ -178,6 +178,13 @@ trait PayslipItemTrait
             $this->computeNightDifferential($payslipItem);
         }
 
+
+        if ($employee->employeeAllowances->isNotEmpty()) {
+            foreach ($employee->employeeAllowances as $employeeAllowance) {
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+            }
+        }
+
         if ($payslip->payslipAdjustments->isNotEmpty()) {
             $deductions = $payslip->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)->sum('amount');
 
@@ -187,12 +194,6 @@ trait PayslipItemTrait
 
             foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
                 $this->adjustPayslip($payslipAdjustment);
-            }
-        }
-
-        if ($employee->employeeAllowances->isNotEmpty()) {
-            foreach ($employee->employeeAllowances as $employeeAllowance) {
-                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
             }
         }
     }
