@@ -22,8 +22,6 @@ class Payroll extends Model
 
     protected $appends = [
         'particulars',
-        'total_gross_pay',
-        'total_deduction'
     ];
 
     public function getParticularsAttribute()
@@ -37,46 +35,6 @@ class Payroll extends Model
             $query->where('name', 'LIKE', '%' . $search . '%');
         });
     }
-
-    public function getTotalDeductionAttribute()
-    {
-        $totalDeduction = 0;
-
-        if ($this->payslips) {
-            foreach($this->payslips as $payslip) {
-                if ($payslip->payslipDeductions->isNotEmpty()) {
-                    $totalDeduction += $payslip->payslipDeductions()->sum('amount');
-                }
-
-                if ($payslip->payslipAdjustments->isNotEmpty()) {
-                    $adjustmentCredit = $payslip->payslipAdjustments()
-                        ->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
-                        ->sum('amount');
-                    
-                    $totalDeduction += $adjustmentCredit;
-                }
-            }
-        }
-
-        return $totalDeduction;
-    }
-
-    public function getTotalGrossPayAttribute()
-    {
-        $totalGrossPay = 0;
-
-        if ($this->payslips) {
-            foreach ($this->payslips as $payslip) {
-                if ($payslip->payslipItems->isEmpty()) {
-                    continue;
-                }
-                $totalGrossPay += $payslip->payslipItems()->sum('amount');
-            }
-        }
-
-        return $totalGrossPay;
-    }
-    
 
     public function payslips()
     {
