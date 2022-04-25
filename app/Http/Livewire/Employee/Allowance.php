@@ -133,6 +133,7 @@ class Allowance extends Component
             if ($this->amount != $this->allowance) {
                 if ($this->employeeAllowanceId) {
                     $payslip->amount = $payslip->amount - $this->allowance;
+                    $payslip->gross_pay = $payslip->gross_pay - $this->allowance;
                     $payslip->save();
                 }
 
