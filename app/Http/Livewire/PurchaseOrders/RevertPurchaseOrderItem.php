@@ -88,6 +88,7 @@ class RevertPurchaseOrderItem extends Component
                 }
 
                 $purchaseOrder = $purchaseOrderItem->purchaseOrder;
+                $purchaseOrder->payable_amount = 0;
                 $purchaseOrder->is_finalized = false;
                 $purchaseOrder->save();
                 $refresh;
