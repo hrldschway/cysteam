@@ -11,7 +11,7 @@ use Jantinnerezo\LivewireAlert\LivewireAlert;
 class SingleReceiptEntry extends Component
 {
     use LivewireAlert;
-    
+
     public $receiptEntryId;
 
     public $sizes;
@@ -196,8 +196,8 @@ class SingleReceiptEntry extends Component
         }
 
         $receiptEntry->is_saved = true;
-
         $receiptEntry->save();
+        $this->refreshReceiptEntry();
     }
 
     public function mount($receiptEntry)
