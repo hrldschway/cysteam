@@ -117,7 +117,7 @@
                                     <span class="ml-5">GROSS PAY</span>
                                 </td>
                                 <td class="text-right text-xl p-0">
-                                    <span class="font-weight-bold mr-5">@money($totalPay ?? 0, 'PHP')</span>
+                                    <span class="font-weight-bold mr-5">@money($payslip->gross_pay ?? 0, 'PHP')</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -193,7 +193,7 @@
                                         Gross Pay
                                     </td>
                                     <td class="text-right text-xl p-0">
-                                        @money($totalPay ?? 0, 'PHP')
+                                        @money($payslip->gross_pay ?? 0, 'PHP')
                                     </td>
                                 </tr>
                                 <tr>
@@ -201,7 +201,7 @@
                                         Total Deductions
                                     </td>
                                     <td class="text-right text-xl p-0">
-                                       - @money($totalDeductions ?? 0, 'PHP')
+                                       - @money($payslip->total_deductions ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             </tbody>
@@ -215,7 +215,7 @@
                                     <span class="ml-5">NET PAY</span>
                                 </td>
                                 <td class="text-right text-xl p-0">
-                                    <span class="font-weight-bold mr-5">@money($netPay ?? 0, 'PHP')</span>
+                                    <span class="font-weight-bold mr-5">@money($payslip->amount ?? 0, 'PHP')</span>
                                 </td>
                             </tr>
                         </tbody>
