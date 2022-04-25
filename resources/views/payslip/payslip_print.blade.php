@@ -176,7 +176,7 @@
                                     <span class="ml-5">TOTAL DEDUCTIONS</span>
                                 </td>
                                 <td class="text-right text-xl p-0">
-                                    <span class="font-weight-bold mr-5">@money($totalDeductions ?? 0, 'PHP')</span>
+                                    <span class="font-weight-bold mr-5">@money($payslip->total_deductions ?? 0, 'PHP')</span>
                                 </td>
                             </tr>
                         </tbody>
