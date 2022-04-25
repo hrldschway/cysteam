@@ -45,23 +45,6 @@ class PurchaseOrder extends Model
         'total_ordered_amount',
     ];
 
-    public function getTotalOrderedAmountAttribute()
-    {
-        $totalOrderedAmount = 0;
-
-        foreach($this->purchaseOrderItems as $purchaseOrderItem) {
-            foreach($purchaseOrderItem->sizes as $size) {
-                $totalOrderedAmount += ($purchaseOrderItem->discounted_unit_price * $size->total_quantity);
-            }
-
-            if($purchaseOrderItem->piece_quantity) {
-                $totalOrderedAmount += $purchaseOrderItem->discounted_unit_price * $purchaseOrderItem->piece_quantity;
-            }
-        }
-        
-        return $totalOrderedAmount;
-    }
-
     /**
      * Get all purchase orders.
      *
