@@ -151,6 +151,7 @@ class Deduction extends Component
         $this->closeDeductionModal();
 
         $this->emit('savePayslip', $payslip->id);
+        $this->emit('updatePayslipDetails');
     }
 
     public function generatePayslipDeduction(EmployeeDeduction $employeeDeduction)
@@ -191,6 +192,7 @@ class Deduction extends Component
         $payslipDeduction->delete();
 
         $this->emit('savePayslip', $payslip->id);
+        $this->emit('updatePayslipDetails');
     }
     
     public function hydrate()

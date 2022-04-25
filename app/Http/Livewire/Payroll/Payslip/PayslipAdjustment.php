@@ -92,6 +92,7 @@ class PayslipAdjustment extends Component
         $this->adjustPayslip($payslipAdjustment, true);
 
         $payslipAdjustment->delete();
+        $this->emit('updatePayslipDetails');
     }
 
     public function updatePayslip(Payslip $payslip, ModelsPayslipAdjustment $payslipAdjustment)
@@ -101,6 +102,7 @@ class PayslipAdjustment extends Component
             $payslip->total_deductions = $payslip->total_deductions - $payslipAdjustment->amount;
         } elseif ($payslipAdjustment->payslip_adjustment_type == PayslipAdjustmentType::DEBIT) {
             $payslip->amount = $payslip->amount - $payslipAdjustment->amount;
+            $payslip->gross_pay = $payslip->gross_pay - $payslipAdjustment->amount;
         }
 
         $payslip->save();
@@ -149,11 +151,12 @@ class PayslipAdjustment extends Component
         
         $payslipAdjustment->save();
 
-        if ($this->validate()['amount'] != $adjustmentAmount) {
+        if ($this->validate()['amount'] != $adjustmentAmount || $this->validate()['payslip_adjustment_type'] != $adjustment->payslip_adjustment_type) {
             $this->adjustPayslip($payslipAdjustment);
         }
 
         $this->closePayslipAdjustmentModal();
+        $this->emit('updatePayslipDetails');
     }
 
     public function hydrate()

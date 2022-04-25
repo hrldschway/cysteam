@@ -142,6 +142,8 @@ class PayslipItem extends Component
         $payslip = Payslip::find($this->payslipId);
         $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
         $this->enableSavePayslipButton();
+        
+        $this->emit('updatePayslipDetails');
     }
 
     /**
@@ -249,6 +251,7 @@ class PayslipItem extends Component
         $payslipItem->save();
 
         $this->generatePayslipItemAmount($payslipItem);
+        $this->payslipItemToSave($payslipItem);
     }
 
     /**
