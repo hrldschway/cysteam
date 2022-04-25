@@ -12,6 +12,7 @@ use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\PayslipAdjustment;
+use App\Models\PayslipDeduction;
 use App\Models\PayslipItem;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
@@ -46,6 +47,18 @@ class PayslipController extends Controller
      */
     public function destroy(Payroll $payroll, Payslip $payslip)
     {
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            $payslip->payslipAdjustments()->delete();
+        }
+
+        if ($payslip->payslipDeductions->isNotEmpty()) {
+            $payslip->payslipDeductions()->delete();
+        }
+
+        if ($payslip->payslipItems->isNotEmpty()) {
+            $payslip->payslipItems()->delete();
+        }
+
         $payslip->delete();
 
         return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was deleted!');
