@@ -4,14 +4,15 @@ namespace App\Http\Livewire\PurchaseOrders;
 
 use App\Enums\PurchaseOrderItemState;
 use App\Models\PurchaseOrder;
-use App\Models\ReceiptEntry as ReceiptEntryModel;
 use App\Traits\GeneralInventorable;
 use App\Traits\DiscountTrait;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class ReceiptEntry extends Component
 {
+    use LivewireAlert;
     use DiscountTrait, GeneralInventorable, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -27,6 +28,14 @@ class ReceiptEntry extends Component
     public $invoiceNumberStatusMessage;
 
     public $isFinalizable;
+
+    protected function getListeners()
+    {
+        return [
+            'finalizeReceiptEntries',
+            'refreshReceiptEntries'
+        ];
+    }
 
     protected function rules()
     {
@@ -87,6 +96,12 @@ class ReceiptEntry extends Component
         }
     }
 
+    public function refreshReceiptEntries()
+    {
+        $this->mount($this->purchaseOrderId);
+        $this->render();
+    }
+
     public function setInvoiceNumber($value)
     {
         $purchaseOrder = $this->getPurchaseOrder();
@@ -101,13 +116,8 @@ class ReceiptEntry extends Component
     {
         $purchaseOrder = $this->getPurchaseOrder();
 
-        $this->isFinalizable = $purchaseOrder->purchaseOrderItems()
-            ->whereHas(
-                'receiptEntry',
-                function ($query) {
-                    $query->where('is_saved', '!=', true);
-                }
-            )->doesntExist() && !$purchaseOrder->is_finalized;
+        $this->isFinalizable = $purchaseOrder->receiptEntries()->where('is_saved', false)
+            ->doesntExist() && !$purchaseOrder->is_finalized;
     }
 
     public function finalizeReceiptEntries()
@@ -116,43 +126,43 @@ class ReceiptEntry extends Component
 
         if ($this->isFinalizable) {
             $this->calculatePurchaseDiscounts($purchaseOrder);
+
             $purchaseOrder->is_finalized = true;
             $purchaseOrder->save();
 
-            foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
-                if (intval($purchaseOrderItem->receiptEntry->received_quantity) === 0) {
-                    $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
-                    $purchaseOrderItem->save();
-                }
-            }
-
-            session()->flash('status', 'Receipt Entries were finalized!');
-
-            return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
+            return $this->alert('success', "Finalized successfully", [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The receipt entries were finalized.',
+            ]);
         } else {
-            session()->flash('error', 'Unable to finalize receipt entries. Please check if the items are properly saved.');
-
-            return redirect()->route('receiptEntries.receiptEntry', $purchaseOrder->id);
+            return $this->alert('error', "Failed to finalize", [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Unable to finalize receipt entries. Please check if the items are properly saved.',
+            ]);
         }
     }
 
     public function confirm()
     {
-        $this->dispatchBrowserEvent('swal:confirm');
-    }
-
-    public function saveReceiptEntry(ReceiptEntryModel $receiptEntry)
-    {
-        $receiptEntry->is_saved = true;
-        $receiptEntry->save();
-
-        if ($receiptEntry->received_quantity == 0) {
-            $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
-            $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
-            $purchaseOrderItem->save();
-        }
-
-        $this->messageStatus = 'The receipt entry was saved.';
+        return $this->alert('warning', 'Are you sure?', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'showConfirmButton' => true,
+            'onConfirmed' => 'finalizeReceiptEntries',
+            'showDenyButton' => false,
+            'onDenied' => '',
+            'text' => 'Do you really want to finalize the receipt entries?',
+            'denyButtonText' => 'No',
+            'confirmButtonText' => 'Yes',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'cancelButtonText' => 'No',
+        ]);
     }
 
     public function mount($purchaseOrderId)

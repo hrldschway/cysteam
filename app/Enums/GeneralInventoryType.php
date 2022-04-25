@@ -2,14 +2,11 @@
 
 namespace App\Enums;
 
-use App\Models\CartItem;
-use App\Models\Inventory;
 use BenSampo\Enum\Enum;
 
 /**
- * @method static static OptionOne()
- * @method static static OptionTwo()
- * @method static static OptionThree()
+ * @method static static DEBIT()
+ * @method static static CREDIT()
  */
 final class GeneralInventoryType extends Enum
 {

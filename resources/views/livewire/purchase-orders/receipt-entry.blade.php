@@ -8,19 +8,19 @@
                     </h3>
                 </div>
 
-                @if($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
-                    <div class="card-toolbar">
-                        <button class="btn btn-primary" wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(["purchaseOrder" => $purchaseOrder->id]) }})'>
-                            <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                <div class="card-toolbar">
+                    @if ($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
+                        <button class="btn btn-primary"
+                            wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(['purchaseOrder' => $purchaseOrder->id]) }})'>
+                            <i class="icon-xl la la-send"></i> Submit
                         </button>
-                    </div>
-                @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
-                    <div class="card-toolbar">
+                    @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
                         <button class="btn btn-secondary" disabled style="cursor: not-allowed">
-                          <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                            <i class="icon-xl la la-send"></i> Submit
                         </button>
-                    </div>
-                @endif
+                    @endif
+                </div>
+
             </div>
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -66,9 +66,9 @@
                                             <span class="text-muted"> Supplier</span>
                                         </td>
 
-                                         <td>
+                                        <td>
                                             <a href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">
-                                            {{ $purchaseOrder->supplier->name }}
+                                                {{ $purchaseOrder->supplier->name }}
                                             </a>
                                         </td>
                                     </tr>
@@ -78,7 +78,7 @@
                                             <span class="text-muted"> Total Ordered Amount</span>
                                         </td>
 
-                                         <td>
+                                        <td>
                                             @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
                                         </td>
                                     </tr>
@@ -88,8 +88,8 @@
                                             <span class="text-muted"> Total Cost Amount</span>
                                         </td>
 
-                                         <td>
-                                            @money($purchaseOrder->receiptEntries->sum('total_cost') ?? 0, 'PHP')
+                                        <td>
+                                            @money($purchaseOrder->total_cost ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
@@ -98,12 +98,18 @@
                                             <span class="text-muted"> Actual Payable Amount</span>
                                         </td>
 
-                                         <td>
-                                            @money($purchaseOrder->payable_amount ?? 0, 'PHP')
+                                        <td>
+                                            @if (empty((float) $purchaseOrder->payable_amount) && $purchaseOrder->total_cost)
+                                                <span class="badge badge-warning">
+                                                    Finalize the receipt entries to see the payable amount.
+                                                </span>
+                                            @else
+                                                @money($purchaseOrder->payable_amount ?? 0, 'PHP')
+                                            @endif
                                         </td>
                                     </tr>
 
-                                    @if($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
+                                    @if ($purchaseOrder->purchaseOrderItems->first()->receiptEntry->is_saved)
                                         <tr>
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Invoice No</span>
@@ -111,10 +117,11 @@
                                             <td>
                                                 <input wire:change="setInvoiceNumber($event.target.value)"
                                                     name="invoiceNumber" value="{{ $purchaseOrder->invoice_number }}"
-                                                    type="text" class="form-control
-                                                    @if($invoiceNumberStatusMessage) border-success @endif">
+                                                    type="text"
+                                                    class="form-control
+                                                    @if ($invoiceNumberStatusMessage) border-success @endif">
 
-                                                @if($invoiceNumberStatusMessage)
+                                                @if ($invoiceNumberStatusMessage)
                                                     <span class="valid-feedback mr-2 d-block" role="alert">
                                                         <strong>{{ $invoiceNumberStatusMessage }}</strong>
                                                     </span>
@@ -130,7 +137,7 @@
             </div>
         </div>
 
-        @if($messageStatus)
+        @if ($messageStatus)
             <div class="alert alert-success alert-styled-left alert-dismissible">
                 <button type="button" class="close" data-dismiss="alert">
                     <span>&times;</span>
@@ -147,26 +154,27 @@
                     </h3>
                 </div>
                 @if (!$purchaseOrder->is_finalized)
-                  <div class="card-toolbar">
-                      <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}" class="btn btn-primary">
-                          <i class="icon-md la la-plus" text-success mr-5></i> Add Item
-                      </a>
+                    <div class="card-toolbar">
+                        <a href="{{ route('receiptEntries.receiptEntryAddItem', $purchaseOrder->id) }}"
+                            class="btn btn-primary">
+                            <i class="icon-md la la-plus" text-success mr-5></i> Add Item
+                        </a>
 
-                      <a wire:click="confirm" class="btn btn-primary ml-2">
-                          Finalize Receipt Entries
-                      </a>
-                  </div>
+                        <a wire:click="confirm" class="btn btn-primary ml-2">
+                            Finalize Receipt Entries
+                        </a>
+                    </div>
                 @else
-                  <div class="card-toolbar">
-                    <button class="btn btn-secondary ml-2" disabled  style="cursor: not-allowed">
-                      Finalize Receipt Entries
-                    </button>
-                  </div>
+                    <div class="card-toolbar">
+                        <button class="btn btn-secondary ml-2" disabled style="cursor: not-allowed">
+                            Finalize Receipt Entries
+                        </button>
+                    </div>
                 @endif
             </div>
             <!--begin::Body-->
             <div class="card-body p-0">
-                @if ($purchaseOrder->purchaseOrderItems->isNotEmpty())
+                @if ($purchaseOrder->purchaseOrderItems()->exists())
                     <!--begin::Shopping Cart-->
                     <div class="table-responsive">
                         <table class="table">
@@ -184,17 +192,17 @@
                             </thead>
                             <!--end::Cart Header-->
                             <tbody>
-                                @foreach($receiptEntries as $receiptEntry)
+                                @foreach ($receiptEntries as $receiptEntry)
                                     @livewire('receipt-entries.single-receipt-entry',
-                                        ['receiptEntry' => $receiptEntry->id],
-                                        key(now() . '-receipt-entry-' . $receiptEntry->id))
+                                    ['receiptEntry' => $receiptEntry->id],
+                                    key(now() . '-single-receipt-entry-' . $receiptEntry->id))
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                     <!--end::Shopping Cart-->
 
-                    @if(method_exists($purchaseOrderItems, 'links'))
+                    @if (method_exists($purchaseOrderItems, 'links'))
                         <div class="d-flex justify-content-center">
                             {{ $purchaseOrderItems->links() }}
                         </div>
@@ -207,31 +215,14 @@
 </div>
 
 @push('scripts')
-<script>
-    window.addEventListener('swal:confirm', event => {
-        console.log(event);
-        Swal.fire({
-            title: "Finalize Receipt Entries?",
-            text: "You won't be able to revert this!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Yes!",
-            cancelButtonText: "No!",
-            reverseButtons: true
-        }).then(function (result) {
-            if (result.value) {
-                @this.finalizeReceiptEntries();
-            }
-        });
-    });
+    <script>
+        window.addEventListener('scroll', function() {
+            localStorage.setItem('scrollPosition', window.scrollY);
+        }, false);
 
-    window.addEventListener('scroll',function() {
-            localStorage.setItem('scrollPosition',window.scrollY);
-        },false);
-
-    window.addEventListener('load',function() {
-        if(localStorage.getItem('scrollPosition') !== null)
-        window.scrollTo(0, localStorage.getItem('scrollPosition'));
-    },false);
-</script>
+        window.addEventListener('load', function() {
+            if (localStorage.getItem('scrollPosition') !== null)
+                window.scrollTo(0, localStorage.getItem('scrollPosition'));
+        }, false);
+    </script>
 @endpush

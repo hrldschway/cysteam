@@ -9,79 +9,96 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+  use WithPagination;
 
-    protected $paginationTheme = 'bootstrap';
+  protected $paginationTheme = 'bootstrap';
 
-    public $searchQuery;
+  protected $queryString = [
+    'page' => ['except' => 1],
+    'selectedState' => ['except' => ''],
+    'selectedTerm' => ['except' => '']
+  ];
 
-    public $selectedState = PurchaseOrderState::IN_PROGRESS;
+  public $searchQuery;
 
-    public $purchaseOrderStates;
+  public $selectedState;
 
-    public $startDateRange;
+  public $purchaseOrderStates;
 
-    public $endDateRange;
+  public $startDateRange;
 
-    public $selectedTerm;
+  public $endDateRange;
 
-    public function updatingSearchQuery()
-    {
-      $this->resetPage();
+  public $selectedTerm;
+
+  protected function getPurchaseOrderQuery()
+  {
+    $purchaseOrders = PurchaseOrder::query();
+    if (in_array($this->selectedState, PurchaseOrderState::getValues())) {
+      $purchaseOrders = $purchaseOrders->where('state', $this->selectedState);
     }
-
-    public function close()
-    {
-      $this->startDateRange = null;
-      $this->endDateRange = null;
+    if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
+      $purchaseOrders = $purchaseOrders->whereDate('due_date_at', '>=', $this->startDateRange)
+        ->whereDate('due_date_at', '<=', $this->endDateRange);
     }
-
-    public function confirmCancel($purchaseOrderId)
-    {
-      return redirect()->route('purchaseOrders.cancel', $purchaseOrderId);
+    if (PurchaseOrder::where('terms', $this->selectedTerm)->exists()) {
+      $purchaseOrders = $purchaseOrders->where('terms', $this->selectedTerm);
     }
+    return $purchaseOrders->orderByDesc('created_at')->orderBy('state');
+  }
 
-    public function confirm($purchaseOrderId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['purchaseOrderId' => $purchaseOrderId]);
-    }
+  protected function getPaginatedPurchaseOrders()
+  {
+    $purchaseOrders = $this->getPurchaseOrderQuery();
+    return $purchaseOrders->paginate();
+  }
 
-    public function updatedSelectedState()
-    {
-        $this->resetPage();
-    }
-    
-    public function updatedSelectedTerm()
-    {
-      $this->resetPage();
-    }
+  public function updatingSearchQuery()
+  {
+    $this->resetPage();
+  }
 
-    public function mount()
-    {
-      $this->purchaseOrderStates = PurchaseOrderState::getValues();
+  public function close()
+  {
+    $this->startDateRange = null;
+    $this->endDateRange = null;
+  }
 
-      $this->startDateRange = request()->start;
-      $this->endDateRange = request()->end;
-    }
+  public function confirmCancel($purchaseOrderId)
+  {
+    return redirect()->route('purchaseOrders.cancel', $purchaseOrderId);
+  }
 
-    public function render()
-    {
-        $purchaseOrders = PurchaseOrder::when($this->selectedState != 'All', function ($query) {
-                $query->where('state', $this->selectedState);
-            })->when($this->startDateRange && $this->endDateRange, function ($query) {
-                $query->whereDate('due_date_at', '>=', $this->startDateRange)
-                ->whereDate('due_date_at', '<=', $this->endDateRange);
-            })->when($this->selectedTerm && $this->selectedTerm != 'All', function ($query) {
-                $query->where('terms', $this->selectedTerm);
-            })->orderByDesc('created_at')->orderBy('state')->paginate();
+  public function confirm($purchaseOrderId)
+  {
+    $this->dispatchBrowserEvent('swal:confirm', ['purchaseOrderId' => $purchaseOrderId]);
+  }
 
-        $purchaseOrderTerms = PurchaseOrder::select('terms')->groupBy('terms')->get();
+  public function updatedSelectedState()
+  {
+    $this->resetPage();
+  }
 
-        $terms = [];
-        foreach ($purchaseOrderTerms as $purchaseOrderTerm) {
-            $terms[] = $purchaseOrderTerm->terms;
-        }
+  public function updatedSelectedTerm()
+  {
+    $this->resetPage();
+  }
 
-        return view('livewire.purchase-orders.index', compact('purchaseOrders', 'terms'));
-    }
+  public function mount()
+  {
+    $this->purchaseOrderStates = PurchaseOrderState::getValues();
+    $this->selectedState = in_array(request()->selectedState, PurchaseOrderState::getValues())
+      ? request()->selectedState : 'All';
+    $this->startDateRange = request()->start;
+    $this->endDateRange = request()->end;
+  }
+
+  public function render()
+  {
+    $purchaseOrders = $this->getPaginatedPurchaseOrders();
+
+    $terms = PurchaseOrder::select('terms')->orderBy('terms')->distinct()->pluck('terms')->toArray();
+
+    return view('livewire.purchase-orders.index', compact('purchaseOrders', 'terms'));
+  }
 }
