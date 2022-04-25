@@ -92,6 +92,7 @@ class PayslipAdjustment extends Component
         $this->adjustPayslip($payslipAdjustment, true);
 
         $payslipAdjustment->delete();
+        $this->emit('updatePayslipDetails');
     }
 
     public function updatePayslip(Payslip $payslip, ModelsPayslipAdjustment $payslipAdjustment)
@@ -155,6 +156,7 @@ class PayslipAdjustment extends Component
         }
 
         $this->closePayslipAdjustmentModal();
+        $this->emit('updatePayslipDetails');
     }
 
     public function hydrate()
