@@ -106,6 +106,7 @@ class Allowance extends Component
         $this->checkForEmployeePayslips($employeeAllowance);
 
         $this->closeModal();
+        $this->emit('updatePayslipDetails');
     }
 
     public function checkForEmployeePayslips(EmployeeAllowance $employeeAllowance, $isDeduct = false)
@@ -133,6 +134,7 @@ class Allowance extends Component
             if ($this->amount != $this->allowance) {
                 if ($this->employeeAllowanceId) {
                     $payslip->amount = $payslip->amount - $this->allowance;
+                    $payslip->gross_pay = $payslip->gross_pay - $this->allowance;
                     $payslip->save();
                 }
 
@@ -151,6 +153,7 @@ class Allowance extends Component
         $this->checkForEmployeePayslips($employeeAllowance, true);
 
         $employeeAllowance->delete();
+        $this->emit('updatePayslipDetails');
     }
 
     public function mount($payslipId = null, $employeeId)
