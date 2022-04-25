@@ -52,7 +52,7 @@
                                 <tr>
                                     <td class="text-left">{{ $payslip->employee->employeeJob->id_number }}</td>
                                     <td class="text-left">{{ $payslip->employee->full_name }}</td>
-                                    <td class="text-left">@money($payslip->salary ?? 0, 'PHP')</td>
+                                    <td class="text-left">@money($payslip->gross_pay ?? 0, 'PHP')</td>
                                     <td class="text-center">@money($payslip->total_deductions ?? 0, 'PHP')</td>
                                     <td class="text-right">@money($payslip->amount ?? 0, 'PHP')</td>
                                 </tr>
