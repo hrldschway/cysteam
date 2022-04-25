@@ -217,7 +217,7 @@
                     @endif
                 @else
                     <button wire:click="confirmSaveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3"
-                        @if ($receiptEntry->is_saved == 1) style="cursor: not-allowed! important;" @endif
+                        @if ($receiptEntry->is_saved == 1) style="cursor: not-allowed! important;" disabled @endif
                         data-toggle="tooltip" title="Save Receipt Entry">
                         @if ($receiptEntry->is_saved == 1)
                             <i class="text-muted icon-xl la la-check"></i>
