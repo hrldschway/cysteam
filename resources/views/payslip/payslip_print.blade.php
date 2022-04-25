@@ -150,16 +150,16 @@
                                 @endforeach
 
                                 @if ($deductionAdjustments)
-                                    <tr>
-                                        @foreach ($deductionAdjustments as $deductionAdjustment)
+                                    @foreach ($deductionAdjustments as $deductionAdjustment)
+                                        <tr>
                                             <td class="text-left text-xl p-0">
                                                 {{ $deductionAdjustment->remarks}}
                                             </td>
                                             <td class="text-right text-xl p-0">
                                                 @money($deductionAdjustment->amount ?? 0, 'PHP')
                                             </td>
-                                        @endforeach
-                                    </tr>
+                                        </tr>
+                                    @endforeach
                                 @endIf
                             </tbody>
                         </table>
