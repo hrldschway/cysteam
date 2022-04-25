@@ -15,6 +15,8 @@ class Payslip extends Model
         'payroll_id',
         'employee_id',
         'amount',
+        'gross_pay',
+        'total_deductions',
         'remarks',
         'is_done'
     ];
