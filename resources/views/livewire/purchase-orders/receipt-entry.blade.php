@@ -89,7 +89,7 @@
                                         </td>
 
                                         <td>
-                                            @money($purchaseOrder->receiptEntries->sum('total_cost') ?? 0, 'PHP')
+                                            @money($purchaseOrder->total_cost ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
@@ -99,7 +99,13 @@
                                         </td>
 
                                         <td>
-                                            @money($purchaseOrder->payable_amount ?? 0, 'PHP')
+                                            @if (empty((float) $purchaseOrder->payable_amount) && $purchaseOrder->total_cost)
+                                                <span class="badge badge-warning">
+                                                    Finalize the receipt entries to see the payable amount.
+                                                </span>
+                                            @else
+                                                @money($purchaseOrder->payable_amount ?? 0, 'PHP')
+                                            @endif
                                         </td>
                                     </tr>
 
