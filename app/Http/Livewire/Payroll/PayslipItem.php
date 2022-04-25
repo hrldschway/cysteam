@@ -136,6 +136,11 @@ class PayslipItem extends Component
     {
         $this->reset(['payslipItemId', 'isAttachOvertimeModal', 'selectedOvertime', 'approvedOvertimeHours']);
         $this->payslipItemId = $payslipItem->id;
+
+        if ($payslipItem->dtr_total_hours > 8) {
+            $this->approvedOvertimeHours = $payslipItem->dtr_total_hours - 8;
+        }
+
         $this->isAttachOvertimeModal = true;
     }
 
