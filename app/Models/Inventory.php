@@ -64,6 +64,11 @@ class Inventory extends Model
         return $this->belongsTo(Item::class);
     }
 
+    public function itemHistory()
+    {
+        return $this->hasOne(ItemHistory::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -91,7 +96,7 @@ class Inventory extends Model
                 $query->whereQuantity($searchQuery)
                     ->orWhereHas('item', function ($query) use ($searchQuery) {
                         $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('item_code', 'LIKE', '%' . $searchQuery . '%');
+                            ->orWhere('item_code', 'LIKE', '%' . $searchQuery . '%');
                     });
             })->groupBy('item_id');
     }
@@ -106,9 +111,9 @@ class Inventory extends Model
                 })->orWhereHas('item', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 });
-        })->when($sortBy == 'desc' || $sortBy == 'asc', function($query) use($sortBy) {
+        })->when($sortBy == 'desc' || $sortBy == 'asc', function ($query) use ($sortBy) {
             $query->orderBy('quantity', $sortBy);
-        })->when($sortBy == 'none', function($query) {
+        })->when($sortBy == 'none', function ($query) {
             $query->orderBy('purchase_date', 'desc');
         });
     }
@@ -117,11 +122,11 @@ class Inventory extends Model
     {
         return $query->whereHas('item', function ($query) use ($search) {
             $query->where('name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
-                        ->orWhere('item_code', 'LIKE', '%' . $search . '%')
-                        ->orWhereHas('brand', function ($query) use ($search) {
-                            $query->where('name', 'LIKE', '%' . $search . '%');
-                        });
+                ->orWhere('generic_name', 'LIKE', '%' . $search . '%')
+                ->orWhere('item_code', 'LIKE', '%' . $search . '%')
+                ->orWhereHas('brand', function ($query) use ($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%');
+                });
         });
     }
 
@@ -181,7 +186,7 @@ class Inventory extends Model
     {
         return $this->morphTo();
     }
-    
+
     public function cartItemInventories()
     {
         return $this->hasMany(CartItemInventory::class);

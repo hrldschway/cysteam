@@ -20,6 +20,7 @@ trait EmployeeAllowanceTrait
         $salary = $payslip->amount;
 
         $payslip->amount = $salary + $allowance;
+        $payslip->gross_pay = $payslip->gross_pay + $allowance;
         $payslip->save();
     }
 
@@ -36,6 +37,7 @@ trait EmployeeAllowanceTrait
         $salary = $payslip->amount;
 
         $payslip->amount = $salary - $allowance;
+        $payslip->gross_pay = $payslip->gross_pay - $allowance;
         $payslip->save();
     }
 }

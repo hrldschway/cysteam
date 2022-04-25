@@ -23,7 +23,8 @@ class Index extends Component
 
     public $employees;
 
-    public $employee_id, $name, $amount;
+    public $employee_id, $name, $amount, $allowance;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {       
@@ -45,7 +46,9 @@ class Index extends Component
             'name',
             'amount',
             'employeeAllowanceId',
-            'employees'
+            'employees',
+            'allowance',
+            'isButtonEnabled'
         ]);
     }
 
@@ -74,11 +77,14 @@ class Index extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-        $this->resetForm();
+        
+        $this->emit('reset-selected-employee');
     }
 
     public function openEditModal($employeeAllowanceId)
     {
+        $this->resetForm();
+
         $employeeAllowance = EmployeeAllowance::find($employeeAllowanceId);
         $this->employeeAllowanceId = $employeeAllowanceId;
 
@@ -95,6 +101,18 @@ class Index extends Component
     public function store()
     {
         $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+        
+        $this->isButtonEnabled = false;
+
+        $allowance = EmployeeAllowance::find($this->employeeAllowanceId);
+
+        if ($allowance) {
+            $this->allowance = $allowance->amount;
+        }
 
         $employeeAllowance = EmployeeAllowance::updateOrCreate(['id' => $this->employeeAllowanceId], [
             'employee_id' => $validated['employee_id'],
@@ -133,10 +151,17 @@ class Index extends Component
             if ($isDeduct) {
                 $this->deductAllowanceFromPayslip($payslip, $employeeAllowance);
                 $employeeAllowance->delete();
+                continue;
             }
 
-            foreach ($payslip->payslipItems as $payslipItem) {
-                $this->generatePayslipItemAmount($payslipItem);
+            if ($this->amount != $this->allowance) {
+                if ($this->employeeAllowanceId) {
+                    $payslip->amount = $payslip->amount - $this->allowance;
+                    $payslip->gross_pay = $payslip->gross_pay - $this->allowance;
+                    $payslip->save();
+                }
+
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
             }
         }
     }

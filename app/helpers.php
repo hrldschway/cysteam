@@ -6,6 +6,7 @@ use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 if (!function_exists('getTax')) {
@@ -149,5 +150,27 @@ if (!function_exists('trimTrailingZeroes')) {
     function trimTrailingZeroes($nbr)
     {
         return strpos($nbr, '.') !== false ? rtrim(rtrim($nbr, '0'), '.') : $nbr;
+    }
+}
+
+if (!function_exists('checkIfValidDate')) {
+    function checkIfValidDate($date)
+    {
+        $tempDate = explode('-', $date);
+        return checkdate(
+            intval(Arr::get($tempDate, 1, 0)),
+            intval(Arr::get($tempDate, 2, 0)),
+            intval(Arr::get($tempDate, 0, 0))
+        );
+    }
+}
+
+if (!function_exists('getEloquentSqlWithBindings')) {
+    function getEloquentSqlWithBindings($query)
+    {
+        return vsprintf(str_replace('?', '%s', $query->toSql()), collect($query->getBindings())->map(function ($binding) {
+            $binding = addslashes($binding);
+            return is_numeric($binding) ? $binding : "'{$binding}'";
+        })->toArray());
     }
 }

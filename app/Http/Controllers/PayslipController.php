@@ -32,11 +32,7 @@ class PayslipController extends Controller
      */
     public function show(Payroll $payroll, Payslip $payslip)
     {
-        $employeeBenefitOptions = EmployeeBenefit::where('employee_id', $payslip->employee->id)->get();
-        
-        $employeeBenefits = $payslip->employeeBenefits()->paginate(15, ['*'], 'employee_benefits_page');
-
-        return view('payslip.show', compact('payslip', 'payroll', 'employeeBenefitOptions', 'employeeBenefits'));
+        return view('payslip.show', compact('payslip', 'payroll'));
     }
 
     /**

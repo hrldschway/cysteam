@@ -25,6 +25,10 @@ trait PayslipAdjustmentTrait
             $payslip->amount = $isDelete 
                 ? $payslipAmount - $adjustmentAmount
                 : $payslipAmount + $adjustmentAmount;
+
+                $payslip->gross_pay = $isDelete
+                    ? $payslip->gross_pay - $adjustmentAmount
+                    : $payslip->gross_pay + $adjustmentAmount;
         } elseif ($payslipAdjustment->payslip_adjustment_type == PayslipAdjustmentType::CREDIT) {
             $payslip->amount = $isDelete 
                 ? $payslipAmount + $adjustmentAmount
