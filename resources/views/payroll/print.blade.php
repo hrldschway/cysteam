@@ -61,21 +61,21 @@
                     </table>
                 </div>
             </div>
-            <div class="col-12">
+            <div>
                 <table class="table mt-1">
                     <tbody>
                         <tr>
-                            <td class="col-2"></td>
-                            <td class="col-4 text-left text-xl font-weight-bold p-0">
+                            <td class="" style="width: 15%"></td>
+                            <td class="text-left text-xl font-weight-bold p-0" style="width: 33%">
                                 TOTAL
                             </td>
-                            <td class="col-2 text-left text-xl p-0">
+                            <td class="text-left text-xl p-0"  style="width: 18%">
                                 <span class="font-weight-bold">@money($totalGrossPay ?? 0, 'PHP')</span>
                             </td>
-                            <td class="col-2 text-center text-xl p-0">
+                            <td class="text-center text-xl p-0"  style="width: 18%">
                                 <span class="font-weight-bold">@money($totalDeductions ?? 0, 'PHP')</span>
                             </td>
-                            <td class="col-2 text-right mr-10 text-xl p-0">
+                            <td class="text-right mr-10 text-xl p-0"  style="width: 18%">
                                 <span class="font-weight-bold">@money($totalNetPay ?? 0, 'PHP')</span>
                             </td>
                         </tr>
