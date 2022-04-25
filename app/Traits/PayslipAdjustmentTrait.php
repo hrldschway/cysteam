@@ -29,6 +29,10 @@ trait PayslipAdjustmentTrait
             $payslip->amount = $isDelete 
                 ? $payslipAmount + $adjustmentAmount
                 : $payslipAmount - $adjustmentAmount;
+
+            $payslip->total_deductions = $isDelete
+                ? $payslip->total_deductions - $adjustmentAmount
+                : $payslip->total_deductions + $adjustmentAmount;
         }
 
         $payslip->save();

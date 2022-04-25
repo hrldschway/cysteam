@@ -32,6 +32,15 @@ class PayslipItem extends Component
     public $approvedOvertimeHours;
     public $overtimeHours = [];
 
+    public $saveButtonEnabled = true;
+
+    protected function getListeners()
+    {
+        return [
+            'savePayslip'
+        ];
+    }
+
     protected function rules()
     {
         $validations = [];
@@ -92,6 +101,21 @@ class PayslipItem extends Component
         return ModelsPayslipItem::find($payslipItemId);
     }
 
+    
+    public function enableSavePayslipButton()
+    {
+        $this->saveButtonEnabled = true;
+
+        $payslip = Payslip::find($this->payslipId);
+        
+        $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
+        $isDeductionsDeducted = !$payslip->payslipDeductions->contains('is_deducted', false);
+
+        if ($this->isPayslipItemsApproved && $isDeductionsDeducted && $payslip->is_done) {
+            $this->saveButtonEnabled = false;
+        }
+    }
+
     /**
      * Update Payslip Item is_approve to false.
      *
@@ -117,13 +141,7 @@ class PayslipItem extends Component
     {
         $payslip = Payslip::find($this->payslipId);
         $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
-
-        if (!$this->isPayslipItemsApproved && $payslip->is_done) {
-            $payslip->is_done = false;
-            $payslip->save();
-        }
-
-        $this->emit('checkDeductions');
+        $this->enableSavePayslipButton();
     }
 
     /**
@@ -321,7 +339,7 @@ class PayslipItem extends Component
      * @param Payslip $payslip
      * @return void
      */
-    public function savePaylistItems(Payslip $payslip)
+    public function savePayslip(Payslip $payslip, $markAsDone = false)
     {
         foreach ($payslip->payslipItems as $payslipItem) {
             $check = $payslipItem->overtime;
@@ -333,43 +351,26 @@ class PayslipItem extends Component
 
             if ($check && $payslipItem->hours != $this->hours[$payslipItem->id]) {
                 $payslipItem->hours = $this->hours[$payslipItem->id];
-                $this->generatePayslipItemAmount($payslipItem);
             }
 
             $payslipItem->is_approved = $payslipItem->dtr_state ? true : false;
             $payslipItem->save();
-        }
 
-        $payslip->amount = $payslip->payslipItems->sum('amount');
-        $payslip->save();
-
-        if ($payslip->payslipDeductions->isNotEmpty()) {
-            $this->deductPayslip($payslip);
-        }
-
-        if ($payslip->payslipAdjustments->isNotEmpty()) {
-            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
-                $this->adjustPayslip($payslipAdjustment);
-            }
-        }
-
-        if ($payslip->employee->employeeAllowances->isNotEmpty()) {
-            foreach ($payslip->employee->employeeAllowances as $employeeAllowance) {
-                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
-            }
+            $this->generatePayslipItemAmount($payslipItem);
         }
 
         $payroll = $payslip->payroll;
         $payroll->amount = $payroll->payslips->sum('amount');
         $payroll->save();
 
-        $this->checkPayslipItemsForApproval();
-
         if (!$payslip->payslipItems()->where('is_approved', false)->count()
-            && !$payslip->payslipDeductions()->where('is_deducted', false)->count()) {
+            && !$payslip->payslipDeductions()->where('is_deducted', false)->count()
+            && $markAsDone) {
             $payslip->is_done = true;
             $payslip->save();
         }
+
+        $this->checkPayslipItemsForApproval();
     }
 
     public function hydrate()

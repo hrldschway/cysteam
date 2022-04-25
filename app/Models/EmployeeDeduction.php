@@ -34,4 +34,9 @@ class EmployeeDeduction extends Model
     {
         return $this->belongsTo(PayslipDeductionType::class);
     }
+
+    public function payslipDeduction()
+    {
+        return $this->morphOne(PayslipDeduction::class, 'source');
+    }
 }

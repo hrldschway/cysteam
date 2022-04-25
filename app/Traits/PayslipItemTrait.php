@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\PayslipAdjustmentType;
 use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
 use App\Models\EmployeeRate;
@@ -158,13 +159,14 @@ trait PayslipItemTrait
         }
 
         $payslip->amount = $payslip->payslipItems->sum('amount');
+        $payslip->gross_pay = $payslip->amount;
         $payslip->save();
 
         if ($payslipItem->employee_shift_holiday_id) {
             $this->calculateHolidayRate($payslipItem);
         }
 
-        if ($payslip->payslipDeductions->contains('is_deducted', true)) {
+        if ($payslip->payslipDeductions->isNotEmpty()) {
             $this->deductPayslip($payslip);
         }
 
@@ -176,15 +178,22 @@ trait PayslipItemTrait
             $this->computeNightDifferential($payslipItem);
         }
 
-        if ($payslip->payslipAdjustments->isNotEmpty()) {
-            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
-                $this->adjustPayslip($payslipAdjustment);
-            }
-        }
 
         if ($employee->employeeAllowances->isNotEmpty()) {
             foreach ($employee->employeeAllowances as $employeeAllowance) {
                 $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+            }
+        }
+
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            $deductions = $payslip->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)->sum('amount');
+
+            $payslip->update([
+                'total_deductions' => $payslip->total_deductions - $deductions
+            ]);
+
+            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
+                $this->adjustPayslip($payslipAdjustment);
             }
         }
     }
