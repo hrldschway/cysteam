@@ -37,7 +37,7 @@
                                 </button>
                             </form>
                         @else
-                            @if (!$payroll->payslips()->where('is_done', false)->count() && !$payroll->is_submitted)
+                            @if (!$payroll->payslips()->where('is_done', false)->count() && !$isNotDeductedCount && !$payroll->is_submitted)
                                 <div class="card-toolbar">
                                     <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary btn-submit-payroll">
                                         <i class="icon-xl la la-send" text-success mr-5></i> Submit

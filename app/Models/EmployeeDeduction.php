@@ -11,6 +11,7 @@ class EmployeeDeduction extends Model
 
     protected $fillable = [
         'employee_id',
+        'payslip_deduction_type_id',
         'name',
         'amount',
     ];
@@ -27,5 +28,15 @@ class EmployeeDeduction extends Model
     public function employee()
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function payslipDeductionType()
+    {
+        return $this->belongsTo(PayslipDeductionType::class);
+    }
+
+    public function payslipDeduction()
+    {
+        return $this->morphOne(PayslipDeduction::class, 'source');
     }
 }

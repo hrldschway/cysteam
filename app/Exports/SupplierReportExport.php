@@ -82,8 +82,6 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
             'Quantity',
             'Item Price',
             'Gross Amount',
-            'Cost of Sales',
-            'Gross Profit',
             'Discount',
             'Total Sales'
         ];
@@ -101,8 +99,6 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
             $item->quantity,
             $item->item->vatable_price,
             $item->item->vatable_price * $item->quantity,
-            $item->cost_of_sales,
-            $item->gross_profit,
             $item->item_discount,
             $item->total_amount
         ];

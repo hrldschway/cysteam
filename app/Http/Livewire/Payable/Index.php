@@ -29,6 +29,11 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatedSelectedPayable()
+    {
+        $this->resetPage();
+    }
+
     public function mount()
     {
         $this->partnerTypes = PayablePartnerType::getValues();

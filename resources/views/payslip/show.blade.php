@@ -15,6 +15,12 @@
 
 <div class="row">
     <div class="col-md-12">
+        <div class="d-flex justify-content-end">
+            <a href="{{ route('payslips.payslipPrint', [$payroll->id, $payslip->id]) }}" class="btn btn-primary m-2">
+                <i class="icon-xl la la-eye"></i> Print
+            </a>
+        </div>
+        
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -67,8 +73,8 @@
                                         <td style="width: 25%;">
                                             <span class="text-muted">Deductions</span>
                                         </td>
-                                        <td>    
-                                            @money($payslip->deductions ?? 0, 'PHP')
+                                        <td>
+                                            @money($payslip->total_deductions ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
@@ -131,7 +137,7 @@
     @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-items'))
     @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-deduction'))
     @livewire('payroll.payslip.payslip-adjustment', ['payslipId' => $payslip->id], key('payslip-adjustments-{{ $payslip->id }}'))
-    @livewire('employee.allowance', ['employeeId' => $payslip->employee->id], key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
+    @livewire('employee.allowance', ['payslipId' => $payslip->id, 'employeeId' => $payslip->employee->id], key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
 @endsection
 
 @push('scripts')

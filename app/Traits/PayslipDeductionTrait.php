@@ -43,10 +43,11 @@ trait PayslipDeductionTrait
         }
 
         $deductions = $payslip->deductions;
-        $salary = $payslip->salary;
+        $salary = $payslip->amount;
 
         $payslip->update([
             'amount' => $salary - $deductions,
+            'total_deductions' => $payslip->total_deduction,
         ]);
         
         $payroll = $payslip->payroll;

@@ -8,59 +8,33 @@
             </div>
 
             <div class="card-toolbar">
-                    @if  (!$payslip->payroll->is_submitted)
-                        <div>
-                            <x-jet-button wire:click="openCreateDeductionModal" class="btn-primary d-flex mr-2">
-                                <i class="icon-lg la la-plus text-white mr-2"></i> Add Deduction
-                            </x-jet-button>
-                
-                            @if ($isDeductionModal)
-                                <x-jet-dialog-modal wire:model="isDeductionModal">
-                                    <x-slot name="title">
-                                        Deduction
-                                    </x-slot>
-                    
-                                    <x-slot name="content">
-                                        @include('livewire.payroll.payslip.employee_deduction_form')
-                                    </x-slot>
-                                </x-jet-dialog-modal>
-                            @elseif ($isEditDeductionModal)
-                                <x-jet-dialog-modal wire:model="isEditDeductionModal">
-                                    <x-slot name="title">
-                                        Edit Deduction
-                                    </x-slot>
-                    
-                                    <x-slot name="content">
-                                        @include('livewire.payroll.payslip.employee_deduction_form')
-                                    </x-slot>
-                                </x-jet-dialog-modal>
-                            @endif
-                        </div>
-                    @endif
-
-                @if (!$isDeducted)
-                    <div wire:loading.remove wire:target="saveDeductions({{ $payslip->id }})">
-                        <a wire:click="saveDeductions({{ $payslip->id }})" class="btn btn-primary d-flex">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-                            </svg>
-                            SAVE
-                        </a>
-                    </div>
-
-                    <div wire:loading.block wire:target="saveDeductions({{ $payslip->id }})">
-                        <a class="btn btn-primary d-flex" type="button" style="cursor: not-allowed" disable>
-                            Saving...
-                        </a>
-                    </div>
-                @else
+                @if  (!$payslip->payroll->is_submitted)
                     <div>
-                        <a class="btn btn-light d-flex" type="button" style="cursor: not-allowed" disable>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-                            </svg>
-                            SAVE
-                        </a>
+                        <x-jet-button wire:click="openCreateDeductionModal" class="btn-primary d-flex mr-2">
+                            <i class="icon-lg la la-plus text-white mr-2"></i> Add Deduction
+                        </x-jet-button>
+            
+                        @if ($isDeductionModal)
+                            <x-jet-dialog-modal wire:model="isDeductionModal">
+                                <x-slot name="title">
+                                    Deduction
+                                </x-slot>
+                
+                                <x-slot name="content">
+                                    @include('livewire.payroll.payslip.employee_deduction_form')
+                                </x-slot>
+                            </x-jet-dialog-modal>
+                        @elseif ($isEditDeductionModal)
+                            <x-jet-dialog-modal wire:model="isEditDeductionModal">
+                                <x-slot name="title">
+                                    Edit Deduction
+                                </x-slot>
+                
+                                <x-slot name="content">
+                                    @include('livewire.payroll.payslip.employee_deduction_form')
+                                </x-slot>
+                            </x-jet-dialog-modal>
+                        @endif
                     </div>
                 @endif
             </div>
@@ -88,15 +62,25 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($payslipDeduction->source->deduction_source_name, 0, 3)) }}
+                                                            @if ($payslipDeduction->source->payslipDeductionType)
+                                                                {{ strToUpper(substr($payslipDeduction->source->payslipDeductionType->name, 0, 3)) }}
+                                                            @else
+                                                                {{ strToUpper(substr($payslipDeduction->source->deduction_source_name, 0, 3)) }}
+                                                            @endif
                                                         </div>
                                                     </div>
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
+                                                            @if ($payslipDeduction->source_type == App\Models\EmployeeBenefit::class)
+                                                                <a href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
+                                                                    {{ $payslipDeduction->source->deduction_source_name }}
+                                                                </a>
+                                                            @elseif ($payslipDeduction->source->payslipDeductionType)
+                                                                {{ $payslipDeduction->source->payslipDeductionType->name }}
+                                                            @else
                                                                 {{ $payslipDeduction->source->deduction_source_name }}
-                                                            </a>
+                                                            @endif
                                                         </span>
                                                     </div>
                                                 </div>

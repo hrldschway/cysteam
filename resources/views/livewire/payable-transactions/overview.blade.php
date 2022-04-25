@@ -86,6 +86,9 @@
                                                 {{ $payableTransaction->payable->partner->name }}
                                             </a>
                                             @break
+
+                                        @default
+                                            {{ $payableTransaction->payable->partner->name }}
                                     @endswitch
                                 @elseif (!$payableTransaction->payable)
                                     @php
