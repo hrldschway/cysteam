@@ -199,6 +199,8 @@ class PayrollController extends Controller
     public function payrollPrint(Payroll $payroll, Payslip $payslip)
     {
         $totalNetPay = $payslip->where('payroll_id', $payroll->id)->sum('amount');
-        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay'));
+        $totalDeductions = $payslip->where('payroll_id', $payroll->id)->sum('total_deductions');
+        $totalGrossPay = $payslip->where('payroll_id', $payroll->id)->sum('gross_pay');
+        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay'));
     }
 }
