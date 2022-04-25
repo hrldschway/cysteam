@@ -154,6 +154,11 @@ class PayslipItem extends Component
     {
         $this->reset(['payslipItemId', 'isAttachOvertimeModal', 'selectedOvertime', 'approvedOvertimeHours']);
         $this->payslipItemId = $payslipItem->id;
+
+        if ($payslipItem->dtr_total_hours > 8) {
+            $this->approvedOvertimeHours = $payslipItem->dtr_total_hours - 8;
+        }
+
         $this->isAttachOvertimeModal = true;
     }
 
@@ -193,10 +198,15 @@ class PayslipItem extends Component
             ]
         );
 
-        $this->updatePayslipItem('overtime_id', $validatedData['selectedOvertime']);
-        if ($validatedData['approvedOvertimeHours']) $this->updatePayslipItem('approved_overtime_hours', $validatedData['approvedOvertimeHours']);
-
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
+
+        $this->updatePayslipItem('overtime_id', $validatedData['selectedOvertime']);
+        if ($validatedData['approvedOvertimeHours']) {
+            $this->updatePayslipItem('approved_overtime_hours', $validatedData['approvedOvertimeHours']);
+            
+            $this->overtimeHours[$payslipItem->id] = $validatedData['approvedOvertimeHours'];
+        }
+
         $this->generatePayslipItemAmount($payslipItem);
 
         $this->updatePayslipItem('is_approved', false);
@@ -217,6 +227,10 @@ class PayslipItem extends Component
             'overtime_id' => null,
             'approved_overtime_hours' => null,
         ]);
+
+        if ($payslipItem->dtr_total_hours > 8) {
+            $this->overtimeHours[$payslipItem->id] = $payslipItem->dtr_total_hours - 8;
+        }
 
         $this->generatePayslipItemAmount($payslipItem);
         $this->payslipItemToSave($payslipItem);
@@ -391,6 +405,10 @@ class PayslipItem extends Component
 
             if ($payslipItem->dtr_total_hours > 8) {
                 $this->overtimeHours[$payslipItem->id] = $payslipItem->dtr_total_hours - 8;
+            }
+
+            if ($payslipItem->approved_overtime_hours) {
+                $this->overtimeHours[$payslipItem->id] = round($payslipItem->approved_overtime_hours, 2);
             }
 
             $this->hours[$payslipItem->id] = $hours > 8 ? 8 : round($hours, 2);
