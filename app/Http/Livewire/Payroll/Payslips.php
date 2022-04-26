@@ -119,11 +119,28 @@ class Payslips extends Component
         $this->dispatchBrowserEvent('swal:confirmDeletePayslip', ['payslipId' => $payslipId]);
     }
 
-    public function confirmDelete($payslipId)
+    public function confirmDelete(Payslip $payslip)
     {
         session()->flash('message', 'Payslip was deleted!');
 
-        Payslip::find($payslipId)->delete();
+        $payroll = $payslip->payroll;
+
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            $payslip->payslipAdjustments()->delete();
+        }
+
+        if ($payslip->payslipDeductions->isNotEmpty()) {
+            $payslip->payslipDeductions()->delete();
+        }
+
+        if ($payslip->payslipItems->isNotEmpty()) {
+            $payslip->payslipItems()->delete();
+        }
+
+        $payslip->delete();
+
+        $payroll->amount = $payroll->payslips()->sum('amount');
+        $payroll->save();
     }
 
     public function updatingSearch()
