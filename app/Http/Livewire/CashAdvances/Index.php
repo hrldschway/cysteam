@@ -19,6 +19,7 @@ class Index extends Component
 
     public $employee_id, $payslip_id, $transaction_type, $amount, $date;
     public $isCreateModal = false;
+    public $hasCashAdvance = false;
 
     protected function rules()
     {
