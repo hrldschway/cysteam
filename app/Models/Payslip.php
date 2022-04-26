@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PayslipAdjustmentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
@@ -14,13 +15,13 @@ class Payslip extends Model
         'payroll_id',
         'employee_id',
         'amount',
+        'gross_pay',
+        'total_deductions',
         'remarks',
         'is_done'
     ];
 
     protected $appends = [
-        // 'total_hours',
-        'total_deduction',
         'salary',
         'deductions',
         'particulars',
@@ -56,17 +57,6 @@ class Payslip extends Model
 
     //     return round($totalHours/60, 2);
     // }
-
-    public function getTotalDeductionAttribute()
-    {
-        $totalDeduction = 0;
-
-        foreach($this->employeeBenefits as $employeeBenefit) {
-            $totalDeduction += $employeeBenefit->amount;
-        }
-
-        return $totalDeduction;
-    }
 
     public function scopeSearchPayslips($query, $search = '')
     {

@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Traits;
+
+use App\Models\Customer;
+use App\Models\ReceiptItem;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+trait SupplierReportTrait
+{
+    public function totalCartItems(Request $request, $supplierId)
+    {
+        $totalCartItems = ReceiptItem::selectRaw(
+            "sum(total_amount) as total_amount, 
+                sum(cost_of_sales) as cost_of_sales, 
+                sum(discount) as item_discount,
+                sum(gross_profit) as gross_profit"
+            )->whereHas('item', function ($query) use ($request, $supplierId) {
+                $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%')
+                    ->whereHas('supplierItems', function ($query) use ($supplierId) {
+                        $query->whereHas('supplier', function ($query) use ($supplierId) {
+                            $query->whereHas('user', function ($query) use ($supplierId) {
+                                $query->where('id', $supplierId);
+                            });
+                        });
+                    });
+            })->whereHas('receipt', function ($query) {
+                $query->where('is_first_receipt', true);
+            });
+
+        return filterByDate($totalCartItems)->first();
+    }
+
+    public function cartItems(Request $request, $supplierId)
+    {
+        $cartItems = ReceiptItem::with('item')
+            ->select('item_id')
+            ->selectRaw("sum(size_quantity * quantity) as quantity, 
+                sum(cost_of_sales) as cost_of_sales, 
+                sum(gross_profit) as gross_profit, 
+                sum(discount) as item_discount,
+                sum(total_amount) as total_amount,
+                avg(price) as price")
+            ->whereHas('item', function ($query) use ($request, $supplierId) {
+                $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
+                    ->whereHas('supplierItems', function ($query) use ($supplierId) {
+                        $query->whereHas('supplier', function ($query) use ($supplierId) {
+                            $query->whereHas('user', function ($query) use ($supplierId) {
+                                $query->where('id', $supplierId);
+                            });
+                        });
+                    });
+            })->whereHas('receipt', function ($query) {
+                $query->where('is_first_receipt', true);
+            });
+
+        return filterByDate($cartItems, 'created_at')
+            ->groupBy('item_id')->orderByDesc('quantity')->paginate();
+    }
+
+    public function customers(Request $request, $supplierId)
+    {
+        $start = now();
+        $end = now();
+
+        if (!$request->start && !$request->end) {
+            $startDate = Carbon::parse($start)->format('Y-m-d');
+            $endDate = Carbon::parse($end)->format('Y-m-d');
+        }
+
+        if ($request->start && $request->end) {
+            $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
+            $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
+        }
+
+        $customers = Customer::selectRaw('customers.id, customers.company, 
+                customers.personnel_name, customers.extension_name, 
+                sum(receipt_items.total_amount) as total_sales')
+            ->join('receipts', function ($query) {
+                $query->on('receipts.customer_id', '=', 'customers.id')
+                    ->where('is_first_receipt', true);
+            })->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
+            ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
+            ->join('suppliers', 'suppliers.id' , '=', 'supplier_items.supplier_id')
+            ->join('users', 'users.id', '=', 'suppliers.user_id')
+            ->where('users.id', $supplierId)
+            ->whereDate('receipts.created_at', '>=', $startDate)
+            ->whereDate('receipts.created_at', '<=', $endDate)
+            ->where(function ($query) use ($request) {
+                $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('company', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%');
+            })->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+            ->orderBy('customers.company')
+            ->paginate(15, ['*'], 'customer_page');
+
+        return $customers;
+    }
+}

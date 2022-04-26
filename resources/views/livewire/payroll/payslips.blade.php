@@ -64,7 +64,9 @@
                             <thead>
                                 <tr>
                                     <th>Employee</th>
-                                    <th class="text-center">Amount</th>
+                                    <th class="text-center">Gross Pay</th>
+                                    <th class="text-center">Total Deductions</th>
+                                    <th class="text-center">Net Pay</th>
                                     <th>Remarks</th>
                                     <th></th>
                                 </tr>
@@ -86,6 +88,22 @@
                                                     </a>
                                                 </span>
                                             </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                               @money($payslip->gross_pay ?? 0, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                               @money($payslip->total_deductions ?? 0, 'PHP')
+                                            </span>
                                         </div>
                                     </td>
 
@@ -122,20 +140,21 @@
 
                                                     @if ($payslip->payslipItems->isEmpty())
                                                         <li class="navi-item">
-                                                            <a wire:click="openEditModal({{ $payslip->id }})" class="navi-link">
+                                                            <a wire:click="openEditModal({{ $payslip->id }})"
+                                                                class="navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit </span>
                                                             </a>
                                                         </li>
-
-                                                        <li class="navi-item">
-                                                            <a wire:click="confirmDeletePayslip({{ $payslip->id }})"
-                                                                class="navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </li>
                                                     @endif
+
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirmDeletePayslip({{ $payslip->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>

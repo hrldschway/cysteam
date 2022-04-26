@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Charts;
 
 use App\Enums\CartState;
+use App\Models\User;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -22,6 +23,11 @@ class SalesByAreaOfSupplier extends BaseChart
      */
     public function handler(Request $request): Chartisan
     {
+        $user = Auth::user();
+        if ($request->userId) {
+            $user = User::find($request->userId);
+        }
+
         $start = now();
         $end = now();
 
@@ -45,7 +51,7 @@ class SalesByAreaOfSupplier extends BaseChart
                         ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
                         ->join('suppliers', 'suppliers.id', '=', 'supplier_items.supplier_id')
                         ->join('users', 'users.id', '=', 'suppliers.user_id')
-                        ->where('users.id', Auth::user()->id)
+                        ->where('users.id', $user->id)
                         ->whereDate('receipts.created_at', '>=', $startDate)
                         ->whereDate('receipts.created_at', '<=', $endDate)
                         ->where('receipts.state', CartState::COMPLETED)

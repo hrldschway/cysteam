@@ -10,6 +10,7 @@ use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeDeduction;
 use App\Models\Payable;
 use App\Models\Payroll;
+use App\Models\Payslip;
 use App\Models\PayslipDeduction;
 use App\Models\PayslipDeductionType;
 use App\Traits\PayableTransactionTrait;
@@ -193,5 +194,13 @@ class PayrollController extends Controller
 
             $this->createPayableTransaction($payroll, $payable->id, $amount, 'add', null, null, null);
         }
+    }
+
+    public function payrollPrint(Payroll $payroll, Payslip $payslip)
+    {
+        $totalNetPay = $payslip->where('payroll_id', $payroll->id)->sum('amount');
+        $totalDeductions = $payslip->where('payroll_id', $payroll->id)->sum('total_deductions');
+        $totalGrossPay = $payslip->where('payroll_id', $payroll->id)->sum('gross_pay');
+        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay'));
     }
 }

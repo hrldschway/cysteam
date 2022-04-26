@@ -24,16 +24,12 @@ class Allowance extends Component
     public $isButtonEnabled = true;
     public $isPayrollSubmitted = false;
 
-    public EmployeeAllowance $employeeAllowance;
+    public $employeeAllowanceId, $name, $amount;
+    public $allowance = 0;
 
     protected $rules = [
-        'employeeAllowance.name' => ['required'],
-        'employeeAllowance.amount' => ['required', 'numeric', 'gt:0'],
-    ];
-
-    protected $validationAttributes = [
-        'employeeAllowance.name' => 'name',
-        'employeeAllowance.amount' => 'amount'
+        'name' => ['required'],
+        'amount' => ['required', 'numeric', 'gt:0'],
     ];
 
     public function updated($propertyName)
@@ -46,20 +42,31 @@ class Allowance extends Component
         $this->resetPage();
     }
 
+    private function resetForm()
+    {
+        $this->reset([
+            'employeeAllowanceId',
+            'name',
+            'amount',
+            'allowance',
+            'isButtonEnabled',
+        ]);
+    }
+
     public function openCreateAllowanceModal()
     {
-        $this->reset('isButtonEnabled');
-
-        $this->employeeAllowance = new EmployeeAllowance();
+        $this->resetForm();
         
         $this->isCreateAllowanceModal = true;
     }
 
     public function openEditAllowanceModal(EmployeeAllowance $employeeAllowance)
     {
-        $this->reset('isButtonEnabled');
+        $this->resetForm();
 
-        $this->employeeAllowance = $employeeAllowance;
+        $this->employeeAllowanceId = $employeeAllowance->id;
+        $this->name = $employeeAllowance->name;
+        $this->amount = $employeeAllowance->amount;
         
         $this->isEditAllowanceModal = true;
     }
@@ -79,14 +86,27 @@ class Allowance extends Component
         }
         
         $this->isButtonEnabled = false;
+
+        $allowance = EmployeeAllowance::find($this->employeeAllowanceId);
+
+        if ($allowance) {
+            $this->allowance = $allowance->amount;
+        }
+
+        $employeeAllowance = EmployeeAllowance::updateOrCreate(
+            ['id' => $this->employeeAllowanceId], [
+                'employee_id' => $this->employeeId,
+                'name' => $this->validate()['name'],
+                'amount' => $this->validate()['amount']
+            ]
+        );
         
-        $employeeAllowance = $this->employeeAllowance;
-        $employeeAllowance->employee_id = $this->employeeId;
         $employeeAllowance->save();
 
         $this->checkForEmployeePayslips($employeeAllowance);
 
         $this->closeModal();
+        $this->emit('updatePayslipDetails');
     }
 
     public function checkForEmployeePayslips(EmployeeAllowance $employeeAllowance, $isDeduct = false)
@@ -101,13 +121,24 @@ class Allowance extends Component
             $query->where('is_submitted', false);
         })->get();
 
-        if ($payslips) {
-            foreach ($payslips as $payslip) {
-                if ($isDeduct) {
-                    $this->deductAllowanceFromPayslip($payslip, $employeeAllowance);
-                } else {
-                    $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+        if (!$payslips) {
+            return;
+        }
+
+        foreach ($payslips as $payslip) {
+            if ($isDeduct) {
+                $this->deductAllowanceFromPayslip($payslip, $employeeAllowance);
+                continue;
+            }
+
+            if ($this->amount != $this->allowance) {
+                if ($this->employeeAllowanceId) {
+                    $payslip->amount = $payslip->amount - $this->allowance;
+                    $payslip->gross_pay = $payslip->gross_pay - $this->allowance;
+                    $payslip->save();
                 }
+
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
             }
         }
     }
@@ -122,6 +153,7 @@ class Allowance extends Component
         $this->checkForEmployeePayslips($employeeAllowance, true);
 
         $employeeAllowance->delete();
+        $this->emit('updatePayslipDetails');
     }
 
     public function mount($payslipId = null, $employeeId)

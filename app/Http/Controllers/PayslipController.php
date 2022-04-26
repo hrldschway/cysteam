@@ -12,6 +12,7 @@ use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\PayslipAdjustment;
+use App\Models\PayslipDeduction;
 use App\Models\PayslipItem;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
@@ -31,24 +32,7 @@ class PayslipController extends Controller
      */
     public function show(Payroll $payroll, Payslip $payslip)
     {
-        $employeeBenefitOptions = EmployeeBenefit::where('employee_id', $payslip->employee->id)->get();
-        
-        $employeeBenefits = $payslip->employeeBenefits()->paginate(15, ['*'], 'employee_benefits_page');
-
-        return view('payslip.show', compact('payslip', 'payroll', 'employeeBenefitOptions', 'employeeBenefits'));
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Payslip  $payslip
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Payroll $payroll, Payslip $payslip)
-    {
-        $payslip->delete();
-
-        return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was deleted!');
+        return view('payslip.show', compact('payslip', 'payroll'));
     }
 
     public function attachEmployeeBenefitStore(Request $request, Payroll $payroll, Payslip $payslip)
@@ -98,13 +82,6 @@ class PayslipController extends Controller
             ->where('payslip_id', $payslip->id)->get();
         $deductionAdjustments = PayslipAdjustment::where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
             ->where('payslip_id', $payslip->id)->get();
-        
-        $totalIncomeAdjustments = $incomeAdjustments->sum('amount');
-        $totalPay = $payslip->salary + $payslip->employee->total_allowance + $totalIncomeAdjustments;
-
-        $totalDeductionAdjustments = $deductionAdjustments->sum('amount');
-        $totalDeductions = $totalDeductionAdjustments + $payslip->deductions;
-        $netPay = $totalPay - $totalDeductions;
 
         $noOfPresent = PayslipItem::where('dtr_state', PayslipItemDtrState::PRESENT)
             ->where('payslip_id', $payslip->id)->count();
@@ -121,6 +98,6 @@ class PayslipController extends Controller
         $noOfVacation = PayslipItem::where('dtr_state', PayslipItemDtrState::VACATION)
             ->where('payslip_id', $payslip->id)->count();
 
-        return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'incomeAdjustments', 'deductionAdjustments', 'totalPay', 'totalDeductions', 'netPay', 'noOfPresent', 'noOfAbsent', 'noOfPaidLeave', 'noOfOff', 'noOfVacation'));
+        return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'incomeAdjustments', 'deductionAdjustments', 'noOfPresent', 'noOfAbsent', 'noOfPaidLeave', 'noOfOff', 'noOfVacation'));
     }
 }

@@ -3,66 +3,72 @@
 @section('title', 'Show Purchase Order')
 
 @section('breadcrumb-items')
-<li class="breadcrumb-item">
-    <a href="{{ route('purchaseOrders.index') }}" class="text-primary">Overview</a>
-</li>
-<li class="breadcrumb-item">
-    <a class="text-muted">Purchase Order Details</a>
-</li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseOrders.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Purchase Order Details</a>
+    </li>
 @endsection
 
 @section('content')
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         @if ($purchaseOrder->state != 'Cancelled')
-          <div class="card-toolbar">
-              <div class="dropdown dropdown-inline">
-                  <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
-                  <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
-                      <ul class="navi navi-hover">
-                          <li class="navi-header pb-1">
-                              <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
-                          </li>
+            <div class="card-toolbar">
+                <div class="dropdown dropdown-inline">
+                    <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                        <ul class="navi navi-hover">
+                            <li class="navi-header pb-1">
+                                <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select
+                                    Action:</span>
+                            </li>
 
-                          <li class="navi-item">
-                              <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}" class="navi-link">
-                                  <span class="navi-icon">
-                                      <i class="flaticon-clipboard"></i>
-                                  </span>
-                                  <span class="navi-text">Receipt Entry</span>
-                              </a>
-                          </li>
+                            <li class="navi-item">
+                                <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}"
+                                    class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="flaticon-clipboard"></i>
+                                    </span>
+                                    <span class="navi-text">Receipt Entry</span>
+                                </a>
+                            </li>
 
-                          <li class="navi-item">
-                              <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}" class="navi-link">
-                                  <span class="navi-icon">
-                                      <i class="la la-plus"></i>
-                                  </span>
-                                  <span class="navi-text">Attach Sales Invoice</span>
-                              </a>
-                          </li>
+                            <li class="navi-item">
+                                <a href="{{ route('medias.show', ['purchaseOrders', $purchaseOrder->id]) }}"
+                                    class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="la la-plus"></i>
+                                    </span>
+                                    <span class="navi-text">Attach Sales Invoice</span>
+                                </a>
+                            </li>
 
-                          <li class="navi-item">
-                            <a href="{{ route('purchaseOrders.purchaseOrderPrint', $purchaseOrder) }}" class="navi-link">
+                            <li class="navi-item">
+                                <a href="{{ route('purchaseOrders.purchaseOrderPrint', $purchaseOrder) }}"
+                                    class="navi-link">
                                     <span class="navi-icon">
                                         <i class="la la-print"></i>
                                     </span>
                                     <span class="navi-text">Print P.O</span>
-                              </a>
-                          </li>
-                          @if ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED())
-                              <li class="navi-item">
-                                  <a href="{{ route('purchaseOrders.purchaseOrderReport', $purchaseOrder->id) }}" class="navi-link">
-                                      <span class="navi-icon">
-                                          <i class="la la-print"></i>
-                                      </span>
-                                      <span class="navi-text">Purchase Order Report</span>
-                                  </a>
-                              </li>
-                          @endif
-                      </ul>
-                  </div>
-              </div>
-          </div>
+                                </a>
+                            </li>
+                            @if ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED())
+                                <li class="navi-item">
+                                    <a href="{{ route('purchaseOrders.purchaseOrderReport', $purchaseOrder->id) }}"
+                                        class="navi-link">
+                                        <span class="navi-icon">
+                                            <i class="la la-print"></i>
+                                        </span>
+                                        <span class="navi-text">Purchase Order Report</span>
+                                    </a>
+                                </li>
+                            @endif
+                        </ul>
+                    </div>
+                </div>
+            </div>
         @endif
     </div>
 
@@ -75,27 +81,28 @@
                             Purchase Order Details
                         </h3>
                     </div>
-                    @if ($purchaseOrder->state != 'Cancelled')
-                      <div class="card-toolbar">
-                          <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}"
-                              class="btn btn-primary font-weight-bolder btn-sm m-2">
-                              <i class="icon-xl la la-pencil"></i>
-                          </a>
-
-                          @if ($purchaseOrder->state != "Completed")
-                              <a class="btn btn-primary font-weight-bolder btn-sm m-2" title="Recalculate" href = "{{ route('purchaseOrders.refreshDiscounts', $purchaseOrder->id) }}">
-                                  <i class="icon-xl la la-refresh"></i>
-                              </a>
-                          @endif
-                      </div>
-                    @endif
+                    {{ $purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED }}
+                    <div class="card-toolbar">
+                        @if ($purchaseOrder->state != App\Enums\PurchaseOrderState::CANCELLED)
+                            <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}"
+                                class="btn btn-primary font-weight-bolder btn-sm m-2">
+                                <i class="icon-xl la la-pencil"></i>
+                            </a>
+                        @elseif($purchaseOrder->state != App\Enums\PurchaseOrderState::COMPLETED)
+                            <a class="btn btn-primary font-weight-bolder btn-sm m-2" title="Recalculate"
+                                href="{{ route('purchaseOrders.refreshDiscounts', $purchaseOrder->id) }}">
+                                <i class="icon-xl la la-refresh"></i>
+                            </a>
+                        @endif
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                         <div class="row">
                             <div class="col-sm-12">
 
-                                <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                <table
+                                    class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                                     <tbody>
                                         <tr>
                                             <td style="width: 25%;">
@@ -186,25 +193,24 @@
                                             </td>
                                         </tr>
 
-                                        @if($purchaseOrder->mode_of_payment ==
-                                        App\Enums\PurchaseOrderModeOfPayment::CHECK())
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Bank</span>
-                                            </td>
-                                            <td>
-                                                {{ $purchaseOrder->bank }}
-                                            </td>
-                                        </tr>
+                                        @if ($purchaseOrder->mode_of_payment == App\Enums\PurchaseOrderModeOfPayment::CHECK())
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Bank</span>
+                                                </td>
+                                                <td>
+                                                    {{ $purchaseOrder->bank }}
+                                                </td>
+                                            </tr>
 
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Bank</span>
-                                            </td>
-                                            <td>
-                                                {{ $purchaseOrder->check_number }}
-                                            </td>
-                                        </tr>
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Bank</span>
+                                                </td>
+                                                <td>
+                                                    {{ $purchaseOrder->check_number }}
+                                                </td>
+                                            </tr>
                                         @endif
 
                                         <tr>
@@ -212,58 +218,58 @@
                                                 <span class="text-muted"> Is Paid</i></span>
                                             </td>
                                             <td>
-                                                @if($purchaseOrder->is_paid == 1)
-                                                <i class="la la-check text-success"></i>
+                                                @if ($purchaseOrder->is_paid == 1)
+                                                    <i class="la la-check text-success"></i>
                                                 @else
-                                                <i class="la la-remove text-danger"></i>
+                                                    <i class="la la-remove text-danger"></i>
                                                 @endif
                                             </td>
                                         </tr>
 
-                                        @if($purchaseOrder->due_date_at)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Due Date</span>
-                                            </td>
-                                            <td>
-                                                {{ $purchaseOrder->due_date_at->diffForHumans() }}
-                                            </td>
-                                        </tr>
+                                        @if ($purchaseOrder->due_date_at)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Due Date</span>
+                                                </td>
+                                                <td>
+                                                    {{ $purchaseOrder->due_date_at->diffForHumans() }}
+                                                </td>
+                                            </tr>
                                         @endif
 
-                                        @if($purchaseOrder->expected_delivery_at)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Expected Delivery Date</span>
-                                            </td>
-                                            <td>
-                                                {{ $purchaseOrder->expected_delivery_at->diffForHumans()  }}
-                                            </td>
-                                        </tr>
+                                        @if ($purchaseOrder->expected_delivery_at)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Expected Delivery Date</span>
+                                                </td>
+                                                <td>
+                                                    {{ $purchaseOrder->expected_delivery_at->diffForHumans() }}
+                                                </td>
+                                            </tr>
                                         @endif
 
                                         @isset($purchaseOrder->supplier)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Supplier</span>
-                                            </td>
-                                            <td>
-                                                <a
-                                                    href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
-                                            </td>
-                                        </tr>
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Supplier</span>
+                                                </td>
+                                                <td>
+                                                    <a
+                                                        href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
+                                                </td>
+                                            </tr>
                                         @endisset
 
                                         @isset($purchaseOrder->purchaseRequest)
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Purchase Request</span>
-                                            </td>
-                                            <td>
-                                                <a
-                                                    href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
-                                            </td>
-                                        </tr>
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Purchase Request</span>
+                                                </td>
+                                                <td>
+                                                    <a
+                                                        href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
+                                                </td>
+                                            </tr>
                                         @endisset
 
                                         @isset($purchaseOrder->chartOfAccount)
@@ -272,7 +278,8 @@
                                                     <span class="text-muted"> Chart Of Account </span>
                                                 </td>
                                                 <td>
-                                                    <a href="{{ route('chartOfAccounts.show', $purchaseOrder->chartOfAccount->id) }}">{{ $purchaseOrder->chartOfAccount->name }}</a>
+                                                    <a
+                                                        href="{{ route('chartOfAccounts.show', $purchaseOrder->chartOfAccount->id) }}">{{ $purchaseOrder->chartOfAccount->name }}</a>
                                                 </td>
                                             </tr>
                                         @endisset
@@ -282,7 +289,7 @@
                                                 <span class="text-muted"> Created at</span>
                                             </td>
                                             <td>
-                                                {{ date_format($purchaseOrder->created_at, 'F j, Y H:i:s A')  }}
+                                                {{ date_format($purchaseOrder->created_at, 'F j, Y H:i:s A') }}
                                             </td>
                                         </tr>
 
@@ -291,7 +298,7 @@
                                                 <span class="text-muted"> Updated at</span>
                                             </td>
                                             <td>
-                                                {{ date_format($purchaseOrder->updated_at, 'F j, Y H:i:s A')  }}
+                                                {{ date_format($purchaseOrder->updated_at, 'F j, Y H:i:s A') }}
                                             </td>
                                         </tr>
                                     </tbody>
@@ -334,7 +341,8 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table
+                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Item</th>
@@ -348,11 +356,11 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach($purchaseOrderItems as $purchaseOrderItem)
+                                @foreach ($purchaseOrderItems as $purchaseOrderItem)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if((method_exists($purchaseOrderItem->item, 'thumbnails') && $purchaseOrderItem->item->thumbnails()->isNotEmpty()))
+                                                @if (method_exists($purchaseOrderItem->item, 'thumbnails') && $purchaseOrderItem->item->thumbnails()->isNotEmpty())
                                                     <img src="{{ $purchaseOrderItem->item->thumbnails()->first()->thumbnail_url }}"
                                                         class="img-thumbnail text-center" style="height: 50px">
                                                 @else
@@ -365,8 +373,10 @@
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
-                                                            {{ $purchaseOrderItem->item->name }} {{ $purchaseOrderItem->item->brand ? '(' . $purchaseOrderItem->item->brand->name . ')' : '' }}
+                                                        <a
+                                                            href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
+                                                            {{ $purchaseOrderItem->item->name }}
+                                                            {{ $purchaseOrderItem->item->brand ? '(' . $purchaseOrderItem->item->brand->name . ')' : '' }}
                                                         </a>
                                                     </span>
                                                     <span class="text-muted font-weight-bold">
@@ -377,13 +387,13 @@
                                         </td>
 
                                         <td class="text-center">
-                                            @foreach($purchaseOrderItem->sizes as $size)
+                                            @foreach ($purchaseOrderItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     {{ round($size->pivot->total, 3) }}
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseOrderItem->piece_quantity)
+                                            @if ($purchaseOrderItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     {{ $purchaseOrderItem->piece_quantity }}
                                                 </span>
@@ -391,13 +401,14 @@
                                         </td>
 
                                         <td>
-                                            @foreach($purchaseOrderItem->sizes as $size)
-                                                <a href="{{ route('sizes.show', $size->id) }}" class="line-height-sm d-block font-size-lg pt-3 pb-3">
+                                            @foreach ($purchaseOrderItem->sizes as $size)
+                                                <a href="{{ route('sizes.show', $size->id) }}"
+                                                    class="line-height-sm d-block font-size-lg pt-3 pb-3">
                                                     {{ $size->unit_of_measurement }}
                                                 </a>
                                             @endforeach
 
-                                            @if($purchaseOrderItem->piece_quantity)
+                                            @if ($purchaseOrderItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     {{ App\Enums\UnitOfMeasurement::PIECE() }}
                                                 </span>
@@ -413,28 +424,28 @@
                                                 $discountedPrice = $purchaseOrderItem->price;
                                                 if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
                                                     foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
-																											if ($supplierItemDiscount->discount > 0) {
-                                                        if ($supplierItemDiscount->is_percentage) {
-                                                            $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                                                            echo "Less $supplierItemDiscount->discount% (" . number_format($discountedPrice, 4) .") <br>";
-                                                        }else{
-                                                            $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                                                            echo "Less $supplierItemDiscount->discount (". number_format($discountedPrice, 4) . ")";
+                                                        if ($supplierItemDiscount->discount > 0) {
+                                                            if ($supplierItemDiscount->is_percentage) {
+                                                                $discountedPrice = $discountedPrice - $discountedPrice * ($supplierItemDiscount->discount / 100);
+                                                                echo "Less $supplierItemDiscount->discount% (" . number_format($discountedPrice, 4) . ') <br>';
+                                                            } else {
+                                                                $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                                                                echo "Less $supplierItemDiscount->discount (" . number_format($discountedPrice, 4) . ')';
+                                                            }
                                                         }
-																											}
                                                     }
                                                 }
                                             @endphp
                                         </td>
 
                                         <td class="text-center">
-                                            @foreach($purchaseOrderItem->sizes as $size)
+                                            @foreach ($purchaseOrderItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($discountedPrice * $size->quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseOrderItem->piece_quantity)
+                                            @if ($purchaseOrderItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
                                                 </span>
@@ -442,13 +453,13 @@
                                         </td>
 
                                         <td class="text-center">
-                                            @foreach($purchaseOrderItem->sizes as $size)
+                                            @foreach ($purchaseOrderItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($discountedPrice * $size->total_quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
-                                            @if($purchaseOrderItem->piece_quantity)
+                                            @if ($purchaseOrderItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
                                                 </span>
@@ -457,9 +468,7 @@
 
                                         <td class="text-right">
                                             <div class="d-inline-flex">
-                                                @if($purchaseOrder->state != 'Cancelled' && !$purchaseOrderItem->receiptEntry
-                                                    || ($purchaseOrderItem->receiptEntry
-                                                    && $purchaseOrderItem->receiptEntry->is_saved == false))
+                                                @if (($purchaseOrder->state != 'Cancelled' && !$purchaseOrderItem->receiptEntry) || ($purchaseOrderItem->receiptEntry && $purchaseOrderItem->receiptEntry->is_saved == false))
                                                     <a class="btn btn-sm btn-clean"
                                                         href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                                         <i class="la la-clock"></i>
@@ -472,7 +481,7 @@
                             </tbody>
                         </table>
 
-                        @if(method_exists($purchaseOrderItems, 'links'))
+                        @if (method_exists($purchaseOrderItems, 'links'))
                             <div class="d-flex justify-content-center">
                                 {{ $purchaseOrderItems->links() }}
                             </div>

@@ -9,6 +9,7 @@ use App\Events\Items\ItemHistoryWasGenerated;
 use App\Helpers\AttributeAccessorHelper;
 use App\Models\Inventory;
 use App\Models\Lot;
+use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
 use App\Traits\GeneralInventorable;
@@ -152,8 +153,8 @@ class ReceiptEntryInventory extends ModalComponent
             DB::beginTransaction();
             foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
                 $inventory = new Inventory($receiptEntryInventory->getOriginal());
-                $inventory->source_type = get_class($receiptEntryInventory->purchaseOrderItem);
-                $inventory->source_id = $receiptEntryInventory->purchaseOrderItem->id;
+                $inventory->source_type = PurchaseOrderItem::class;
+                $inventory->source_id = $receiptEntryInventory->purchase_order_item_id;
                 $inventory->save();
 
                 event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));

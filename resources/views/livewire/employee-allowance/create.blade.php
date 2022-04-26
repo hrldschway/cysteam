@@ -95,15 +95,10 @@
                     });
                 }
             })
-            $('#close_modal').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('close');
-            });
 
-            $('#save_schedule').click(function () {
+            Livewire.on('reset-selected-employee', event => {
                 $('#employee').val(null).trigger('change');
-                console.log('save');
-            })
+            });
         });
     </script>
 @endpush

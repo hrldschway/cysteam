@@ -19,24 +19,40 @@ class PayslipAdjustment extends Component
     public $isCreateModal = false;
     public $isEditModal = false;
     public $adjustmentType, $savedAmount;
-    public ModelsPayslipAdjustment $payslipAdjustment;
+    public $isButtonEnabled = true;
+
+    public $payslipAdjustmentId, $reference_payslip_id, $amount, $payslip_adjustment_type, $remarks;
 
     protected function rules()
     {
         return [
-            'payslipAdjustment.reference_payslip_id' => ['nullable', 'exists:payslips,id'],
-            'payslipAdjustment.amount' => ['required', 'numeric', 'gt:0'],
-            'payslipAdjustment.payslip_adjustment_type' => ['required', new EnumValue(PayslipAdjustmentType::class)],
-            'payslipAdjustment.remarks' => ['required'],
+            'reference_payslip_id' => ['nullable', 'exists:payslips,id'],
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'payslip_adjustment_type' => ['required', new EnumValue(PayslipAdjustmentType::class)],
+            'remarks' => ['required'],
         ];
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'payslipAdjustmentId',
+            'reference_payslip_id',
+            'amount',
+            'payslip_adjustment_type',
+            'remarks',
+            'adjustmentType',
+            'savedAmount',
+            'isButtonEnabled'
+        ]);
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->emit('reset-selected-adjustment-type');
-
-        $this->payslipAdjustment = new ModelsPayslipAdjustment();
-        $this->payslipAdjustment->payslip_adjustment_type = PayslipAdjustmentType::CREDIT;
+        
+        $this->payslip_adjustment_type = PayslipAdjustmentType::CREDIT;
         $this->isCreateModal = true;
     }
 
@@ -48,12 +64,18 @@ class PayslipAdjustment extends Component
 
     public function openEditModal($payslipAdjustmentId)
     {
-        $this->payslipAdjustment = ModelsPayslipAdjustment::find($payslipAdjustmentId);
+        $this->resetForm();
+        $payslipAdjustment = ModelsPayslipAdjustment::find($payslipAdjustmentId);
+        
+        $this->payslipAdjustmentId = $payslipAdjustment->id;
+        $this->reference_payslip_id = $payslipAdjustment->reference_payslip_id;
+        $this->amount = $payslipAdjustment->amount;
+        $this->payslip_adjustment_type = $payslipAdjustment->payslip_adjustment_type;
+        $this->remarks = $payslipAdjustment->remarks;
+
+
         $this->emit('reset-selected-adjustment-type');
         $this->emit('reset-selected-reference-payslip');
-
-        $this->adjustmentType = $this->payslipAdjustment->payslip_adjustment_type;
-        $this->savedAmount = $this->payslipAdjustment->amount;
 
         $this->isEditModal = true;
     }
@@ -70,31 +92,71 @@ class PayslipAdjustment extends Component
         $this->adjustPayslip($payslipAdjustment, true);
 
         $payslipAdjustment->delete();
+        $this->emit('updatePayslipDetails');
+    }
+
+    public function updatePayslip(Payslip $payslip, ModelsPayslipAdjustment $payslipAdjustment)
+    {
+        if ($payslipAdjustment->payslip_adjustment_type == PayslipAdjustmentType::CREDIT) {
+            $payslip->amount = $payslip->amount + $payslipAdjustment->amount;
+            $payslip->total_deductions = $payslip->total_deductions - $payslipAdjustment->amount;
+        } elseif ($payslipAdjustment->payslip_adjustment_type == PayslipAdjustmentType::DEBIT) {
+            $payslip->amount = $payslip->amount - $payslipAdjustment->amount;
+            $payslip->gross_pay = $payslip->gross_pay - $payslipAdjustment->amount;
+        }
+
+        $payslip->save();
     }
 
     public function storeAdjustment()
     {
         $this->validate();
 
-        $this->payslipAdjustment->payslip_id = $this->payslipId;
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
-        if ($this->adjustmentType != $this->payslipAdjustment->payslip_adjustment_type) {
-            $payslip = Payslip::find($this->payslipId);
+        $this->isButtonEnabled = false;
 
-            if ($this->adjustmentType == PayslipAdjustmentType::CREDIT) {
-                $payslip->amount = $payslip->amount + $this->savedAmount;
-            } elseif ($this->adjustmentType == PayslipAdjustmentType::DEBIT) {
-                $payslip->amount = $payslip->amount - $this->savedAmount;
-            }
+        $adjustment = ModelsPayslipAdjustment::find($this->payslipAdjustmentId);
+        $payslip = Payslip::find($this->payslipId);
 
-            $payslip->save();
+        $adjustmentAmount = 0;
+
+        if ($adjustment) {
+            $adjustmentAmount = $adjustment->amount;
+        }
+
+        if ($this->payslipAdjustmentId && $this->validate()['amount'] != $adjustment->amount) {
+            $this->updatePayslip($payslip, $adjustment);
+        }
+
+        if ($adjustment && $this->validate()['payslip_adjustment_type'] != $adjustment->payslip_adjustment_type
+            && $this->validate()['amount'] == $adjustment->amount) {
+            $this->updatePayslip($payslip, $adjustment);
+        }
+
+        $payslipAdjustment = ModelsPayslipAdjustment::updateOrCreate(
+            ['id' => $this->payslipAdjustmentId], [
+                'payslip_id' => $this->payslipId,
+                'amount' => $this->validate()['amount'],
+                'payslip_adjustment_type' => $this->validate()['payslip_adjustment_type'],
+                'remarks' => $this->validate()['remarks']
+            ]
+        );
+
+        if ($this->validate()['reference_payslip_id']) {
+            $payslipAdjustment->reference_payslip_id = $this->validate()['reference_payslip_id'];
         }
         
-        $this->payslipAdjustment->save();
+        $payslipAdjustment->save();
 
-        $this->adjustPayslip($this->payslipAdjustment);
+        if ($this->validate()['amount'] != $adjustmentAmount || $this->validate()['payslip_adjustment_type'] != $adjustment->payslip_adjustment_type) {
+            $this->adjustPayslip($payslipAdjustment);
+        }
 
         $this->closePayslipAdjustmentModal();
+        $this->emit('updatePayslipDetails');
     }
 
     public function hydrate()

@@ -17,6 +17,7 @@ class BadOrder extends Model
         'amount',
         'is_returned',
         'customer_id',
+        'reference_number',
     ];
 
     protected $appends = [
