@@ -57,6 +57,9 @@ class PayslipController extends Controller
 
         $payslip->delete();
 
+        $payroll->amount = $payroll->payslips()->sum('amount');
+        $payroll->save();
+
         return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was deleted!');
     }
 
