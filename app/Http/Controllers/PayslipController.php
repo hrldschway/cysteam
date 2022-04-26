@@ -12,6 +12,7 @@ use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\PayslipAdjustment;
+use App\Models\PayslipDeduction;
 use App\Models\PayslipItem;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
@@ -32,19 +33,6 @@ class PayslipController extends Controller
     public function show(Payroll $payroll, Payslip $payslip)
     {
         return view('payslip.show', compact('payslip', 'payroll'));
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Payslip  $payslip
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Payroll $payroll, Payslip $payslip)
-    {
-        $payslip->delete();
-
-        return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was deleted!');
     }
 
     public function attachEmployeeBenefitStore(Request $request, Payroll $payroll, Payslip $payslip)
