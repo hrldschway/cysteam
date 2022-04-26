@@ -22,8 +22,6 @@ class Payslip extends Model
     ];
 
     protected $appends = [
-        // 'total_hours',
-        'total_deduction',
         'salary',
         'deductions',
         'particulars',
@@ -59,21 +57,6 @@ class Payslip extends Model
 
     //     return round($totalHours/60, 2);
     // }
-
-    public function getTotalDeductionAttribute()
-    {
-        $totalDeduction = 0;
-        $deductions = $this->deductions;
-
-        if ($this->payslipAdjustments->isNotEmpty()) {
-            $adjustmentCredit = $this->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
-                ->sum('amount');
-            
-            $totalDeduction = $adjustmentCredit;
-        }
-
-        return $totalDeduction + $deductions;
-    }
 
     public function scopeSearchPayslips($query, $search = '')
     {
