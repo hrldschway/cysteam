@@ -64,7 +64,9 @@
                             <thead>
                                 <tr>
                                     <th>Employee</th>
-                                    <th class="text-center">Amount</th>
+                                    <th class="text-center">Gross Pay</th>
+                                    <th class="text-center">Total Deductions</th>
+                                    <th class="text-center">Net Pay</th>
                                     <th>Remarks</th>
                                     <th></th>
                                 </tr>
@@ -86,6 +88,22 @@
                                                     </a>
                                                 </span>
                                             </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                               @money($payslip->gross_pay ?? 0, 'PHP')
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                               @money($payslip->total_deductions ?? 0, 'PHP')
+                                            </span>
                                         </div>
                                     </td>
 
