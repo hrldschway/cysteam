@@ -82,6 +82,15 @@
 
                                       <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted">Reference Number</span>
+                                        </td>
+                                        <td>
+                                            {{ $badOrder->reference_number }}
+                                        </td>
+                                    </tr>
+
+                                      <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted">Sales Discount Amount</span>
                                         </td>
                                         <td>
