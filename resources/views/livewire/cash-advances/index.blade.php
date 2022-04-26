@@ -94,7 +94,7 @@
                                             </td>
 
                                             <td class="text-right">
-                                                {{-- <div class="dropdown dropdown-inline">
+                                                <div class="dropdown dropdown-inline">
                                                     <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                         <i class="ki ki-bold-more-ver"></i>
                                                     </a>
@@ -102,13 +102,13 @@
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                         <ul class="navi navi-hover">
                                                             <li class="navi-item">
-                                                                <a href="{{ route('claims.show', $claim->id) }}" class="navi-link">
+                                                                <a href="{{ route('cashAdvances.show', $cashAdvance->id) }}" class="navi-link">
                                                                     <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                    <span class="navi-text">View Claim Details</span>
+                                                                    <span class="navi-text">Cash Advance Details</span>
                                                                 </a>
                                                             </li>
 
-                                                            @if (!$claim->is_submitted)
+                                                            {{-- @if (!$claim->is_submitted)
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('claims.edit', $claim->id) }}"
                                                                         class="navi-link cursor-pointer" title="Edit claim">
@@ -124,10 +124,10 @@
                                                                         <span class="navi-text">Delete</span>
                                                                     </a>
                                                                 </li>
-                                                            @endif
+                                                            @endif --}}
                                                         </ul>
                                                     </div>
-                                                </div> --}}
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach
