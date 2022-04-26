@@ -179,12 +179,19 @@
                                 <td>@money(round($supplier->vatable_sales, 2) ?? 0, 'PHP')</td>
                                 <td>@money(round($supplier->vat_amount, 2) ?? 0, 'PHP')</td>
                                 <td>
-                                    <a href="{{ route('reports.salesByPrincipalShow', [
-                                        $supplier->id, 'filter' => request()->filter, 
-                                        'start' => request()->start, 'end' => request()->end]) }}" 
-                                        class="btn btn-sm btn-clean btn-icon" title="View details">
-                                        <i class="la la-eye"></i>
-                                    </a>
+                                    @if ($supplier->user)
+                                        <a href="{{ route('reports.salesByPrincipalShow', [
+                                            $supplier->id, 'filter' => request()->filter, 
+                                            'start' => request()->start, 'end' => request()->end]) }}" 
+                                            class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title="View details">
+                                            <i class="la la-eye"></i>
+                                        </a>
+                                    @else
+                                        <div  
+                                            class="btn btn-sm btn-clean btn-icon disabled" data-toggle="tooltip" title="Attach User to Supplier">
+                                            <i class="la la-eye"></i>
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                             @endforeach
