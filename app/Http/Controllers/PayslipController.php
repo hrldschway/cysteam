@@ -35,34 +35,6 @@ class PayslipController extends Controller
         return view('payslip.show', compact('payslip', 'payroll'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Payslip  $payslip
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Payroll $payroll, Payslip $payslip)
-    {
-        if ($payslip->payslipAdjustments->isNotEmpty()) {
-            $payslip->payslipAdjustments()->delete();
-        }
-
-        if ($payslip->payslipDeductions->isNotEmpty()) {
-            $payslip->payslipDeductions()->delete();
-        }
-
-        if ($payslip->payslipItems->isNotEmpty()) {
-            $payslip->payslipItems()->delete();
-        }
-
-        $payslip->delete();
-
-        $payroll->amount = $payroll->payslips()->sum('amount');
-        $payroll->save();
-
-        return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was deleted!');
-    }
-
     public function attachEmployeeBenefitStore(Request $request, Payroll $payroll, Payslip $payslip)
     {
         if($request->employee_benefit_id && $payslip->employeeBenefits()->where('id', $request->employee_benefit_id)->doesntExist()) {

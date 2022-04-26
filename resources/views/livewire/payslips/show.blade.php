@@ -16,17 +16,6 @@
                             Payslip Details
                         </h3>
                     </div>
-                    
-                    <div wire:ignore class="card-toolbar">
-                        <form class="d-inline" action="{{ route('payslips.destroy', [$payroll->id, $payslip->id])}}" method="post">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger font-weight-bolder m-2 btn-delete-payslip"
-                                type="submit">
-                                <i class="icon-xl la la-trash"></i>
-                            </button>
-                        </form>
-                    </div>
                 </div>
     
                 <div class="card-body">
