@@ -19,6 +19,17 @@ class CashAdvanceController extends Controller
         return view('cash_advance.index');
     }
 
+     /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\CashAdvance  $cashAdvance
+     * @return \Illuminate\Http\Response
+     */
+    public function show(CashAdvance $cashAdvance)
+    {
+        return view('cash_advance.show', compact('cashAdvance'));
+    }
+
     /**
      * Get employees for select options.
      *
