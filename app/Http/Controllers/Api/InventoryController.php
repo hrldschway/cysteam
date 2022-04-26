@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\InventoryState;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\InventoryResource;
 use App\Models\Inventory;
 use App\Traits\InventoryTrait;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
 
@@ -18,7 +20,7 @@ class InventoryController extends Controller
 
     private function inventoryValidator(Request $request)
     {
-        if($request->inventory) {
+        if ($request->inventory) {
             $request->merge([
                 'item_id' => $request->inventory->item_id
             ]);
@@ -82,6 +84,37 @@ class InventoryController extends Controller
             return response()->json(['status' => 'The inventory was updated.']);
         } catch (Throwable $th) {
             return response()->json('Unable to update inventory.', 500);
+        }
+    }
+
+    public function expiryWatcher(Request $request)
+    {
+        try {
+            $inventories = Inventory::query();
+            if ($request->search) {
+                $inventories = $inventories->whereHas('item', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%');
+                });
+            }
+            switch ($request->filter) {
+                case 'upcoming':
+                    $inventories = $inventories->where('expiration_at', '>=', Carbon::today());
+                    break;
+                case 'expired':
+                    $inventories = $inventories->where('expiration_at', '<', Carbon::today());
+                    break;
+                case 'no-date':
+                    $inventories = $inventories->whereNull('expiration_at');
+                    break;
+                default:
+                    $inventories = $inventories->where('expiration_at', '<', Carbon::today());
+                    break;
+            }
+            $inventories = $inventories->where('quantity', '>=', 1)->get();
+
+            return response()->json(['results' => InventoryResource::collection($inventories)]);
+        } catch (\Throwable $th) {
+            return response()->json($th, 500);
         }
     }
 }
