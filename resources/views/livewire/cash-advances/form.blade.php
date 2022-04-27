@@ -94,10 +94,6 @@
             renderPayslipSelect();
         });
 
-        window.addEventListener('load-transaction-types', event => {
-            renderTransactionTypeSelect();
-        });
-
         function renderEmployeeSelect()
         {
             $('#employee').select2({
