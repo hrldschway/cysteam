@@ -50,7 +50,12 @@ trait ItemPresenter
 
     public function getInStockAttribute()
     {
-        return $this->inventories->sum('quantity');
+        return $this->inventories()->select('SUM(quantity) as quantity')->sum('quantity');
+    }
+
+    public function getAverageCostAttribute()
+    {
+        return $this->purchase_price / getBaseValueWithTax();
     }
 
     public function getInventoryValueAttribute()
