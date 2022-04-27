@@ -19,6 +19,7 @@ class Show extends Component
     public $employee_id, $payslip_id, $amount, $date;
     public $isEditModal = false;
     public $isModal = false;
+    public $isButtonEnabled = true;
 
     public $hasCashAdvance = true;
 
@@ -48,7 +49,8 @@ class Show extends Component
         $this->reset([
             'payslip_id',
             'amount',
-            'date'
+            'date',
+            'isButtonEnabled'
         ]);
     }
 
@@ -85,6 +87,12 @@ class Show extends Component
     public function store()
     {
         $validatedData = $this->validate();
+        
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        $this->isButtonEnabled = false;
         
         $cashAdvance = CashAdvance::find($this->cashAdvanceId);
 

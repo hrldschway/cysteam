@@ -19,6 +19,7 @@ class Index extends Component
     public $employee_id, $payslip_id, $amount, $date;
     public $isModal = false;
     public $hasCashAdvance = false;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -49,7 +50,8 @@ class Index extends Component
             'employee_id',
             'payslip_id',
             'amount',
-            'date'
+            'date',
+            'isButtonEnabled'
         ]);
     }
 
@@ -72,6 +74,12 @@ class Index extends Component
     public function store()
     {
         $validatedData = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        $this->isButtonEnabled = false;
 
         $cashAdvance = CashAdvance::firstOrNew([
             'employee_id' => $validatedData['employee_id'],
