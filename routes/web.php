@@ -188,6 +188,7 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
+use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\OvertimeController;
@@ -1651,6 +1652,13 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payslipDeductionTypes.')->group(function () {
         Route::get('payslip-deduction-types', [PayslipDeductionTypeController::class, 'index'])->name('index');
         Route::get('payslip/deduction-types', [PayslipDeductionTypeController::class, 'getPayslipDeductionTypes'])->name('getPayslipDeductionTypes');
+    });
+
+    Route::name('cashAdvances.')->group(function () {
+        Route::get('cash-advances', [CashAdvanceController::class, 'index'])->name('index');
+        Route::get('cash-advances/employees', [CashAdvanceController::class, 'employees'])->name('employees');
+        Route::get('cash-advances/employees/payslips', [CashAdvanceController::class, 'payslips'])->name('payslips');
+        Route::get('cash-advances/{cashAdvance}', [CashAdvanceController::class, 'show'])->name('show');
     });
 
     /**
