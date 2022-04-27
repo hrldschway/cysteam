@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\RefundController;
 
@@ -66,6 +67,14 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->name('index');
         Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
+    });
+
+    Route::name('inventories.')->group(function () {
+        Route::get('inventories/expiry-watcher', [InventoryController::class, 'expiryWatcher'])->name('expiryWatcher');
+
+        Route::post('inventories', [InventoryController::class, 'store'])->name('store');
+        
+        Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->name('update');
     });
 
     /**

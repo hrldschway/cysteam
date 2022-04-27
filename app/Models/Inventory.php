@@ -29,6 +29,7 @@ class Inventory extends Model
 
     protected $dates = [
         'purchase_date',
+        'expiration_at',
         'created_at',
         'updated_at'
     ];
