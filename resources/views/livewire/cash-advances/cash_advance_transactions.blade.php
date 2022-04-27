@@ -21,9 +21,9 @@
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create Cash Advance
                 </x-jet-button>
         
-                <x-jet-dialog-modal wire:model="isCreateModal">
+                <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        Create Cash Advance
+                        {{ $isEditModal ? 'Edit' : 'Create' }} Cash Advance
                     </x-slot>
         
                     <x-slot name="content">
@@ -44,6 +44,7 @@
                                         <th>Payslip</th>
                                         <th>Transaction Type</th>
                                         <th class="text-center">Amount</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 
@@ -84,6 +85,38 @@
                                                     </span>
                                                 </div>
                                             </td>
+
+                                            <td class="text-right">
+                                                @if (!$cashAdvanceTransaction->payslip)
+                                                    <div class="dropdown dropdown-inline">
+                                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                            <i class="ki ki-bold-more-ver"></i>
+                                                        </a>
+            
+                                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                            <ul class="navi navi-hover">
+                                                                <li class="navi-item">
+                                                                    <a wire:click="openEditCashAdvanceModal({{ $cashAdvanceTransaction->id }})"
+                                                                        wire:key="edit-cash-advance-{{ $cashAdvanceTransaction->id }}"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                        <span class="navi-text">Edit</span>
+                                                                    </a>
+                                                                </li>
+            
+                                                                <li class="navi-item">
+                                                                    <a wire:click="deleteCashAdvanceTransaction({{ $cashAdvanceTransaction->id }})"
+                                                                        wire:key="delete-cash-advance-transaction-{{ $cashAdvanceTransaction->id }}"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-text">Delete</span>
+                                                                    </a>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </td> 
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -99,3 +132,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirmDeleteCashAdvanceTransaction', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Delete Cash Advance!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDeleteCashAdvanceTransaction(event.detail.cashAdvanceTransactionId);
+                }
+            });
+        });
+    </script>
+@endpush
