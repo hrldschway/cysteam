@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\InventoryState;
+use App\Enums\ItemType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\InventoryResource;
+use App\Http\Resources\InventoryValuationResource;
 use App\Models\Inventory;
+use App\Models\Item;
 use App\Traits\InventoryTrait;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
@@ -116,5 +119,22 @@ class InventoryController extends Controller
         } catch (\Throwable $th) {
             return response()->json($th, 500);
         }
+    }
+
+    public function valuation(Request $request)
+    {
+        $items = Item::where('item_type', ItemType::GOODS)
+            ->whereHas('inventories', function ($query) {
+                $query->where('quantity', '>', 0);
+            });
+        if ($request->search) {
+            $items = $items->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhereHas('brand', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%');
+                });
+        }
+        $items = $items->get();
+
+        return response()->json(['results' => InventoryValuationResource::collection($items)]);
     }
 }
