@@ -60,12 +60,18 @@
                             Close
                         </button>
                     </span>
-    
+
                     <span class="flex w-full rounded-md ml-3 w-auto">
-                        <button type="submit" id="save_cash_advance"
+                        <button wire:loading.remove wire:target="store" type="submit"
                             class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                             Save
                         </button>
+
+                        <div wire:loading.block wire:target="store">
+                            <button class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5" style="cursor: not-allowed" disabled>
+                                <i class="las la-spinner text-white"></i>
+                            </button>
+                        </div>
                     </span>
                 </div>
             </div>
