@@ -14,10 +14,12 @@ class Show extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $cashAdvanceId;
+    public $cashAdvanceId, $cashAdvanceTransactionId;
     
     public $employee_id, $payslip_id, $amount, $date;
-    public $isCreateModal = false;
+    public $isEditModal = false;
+    public $isModal = false;
+
     public $hasCashAdvance = true;
 
     protected function rules()
@@ -54,16 +56,29 @@ class Show extends Component
     {
         $this->resetForm();
         
-        $this->dispatchBrowserEvent('load-employees');
         $this->dispatchBrowserEvent('load-payslips');
-        $this->dispatchBrowserEvent('load-transaction-types');
 
-        $this->isCreateModal = true;
+        $this->isModal = true;
+    }
+
+    public function openEditCashAdvanceModal(CashAdvanceTransaction $cashAdvanceTransaction)
+    {
+        $this->resetForm();
+
+        $this->cashAdvanceTransactionId = $cashAdvanceTransaction->id;
+        $this->amount = $cashAdvanceTransaction->amount;
+        $this->date = $cashAdvanceTransaction->date;
+        
+        $this->dispatchBrowserEvent('load-payslips');
+
+        $this->isModal = true;
+        $this->isEditModal = true;
     }
 
     public function closeModal()
     {
-        $this->isCreateModal = false;
+        $this->isModal = false;
+        $this->isEditModal = false;
         $this->emit('reset-select-options');
     }
 
@@ -73,16 +88,32 @@ class Show extends Component
         
         $cashAdvance = CashAdvance::find($this->cashAdvanceId);
 
-        $cashAdvanceTransaction = new CashAdvanceTransaction();
-        $cashAdvanceTransaction->cash_advance_id = $cashAdvance->id;
+        if ($this->cashAdvanceTransactionId) {
+            $transaction = CashAdvanceTransaction::find($this->cashAdvanceTransactionId);
+
+            if ($transaction->transaction_type == CashAdvanceTransactionType::ADD) {
+                $cashAdvance->amount = $cashAdvance->amount - $transaction->amount;
+            } elseif ($transaction->transaction_type == CashAdvanceTransactionType::SUBRACT) {
+                $cashAdvance->amount = $cashAdvance->amount + $transaction->amount;
+            }
+
+            $cashAdvance->save();
+        }
+
+        $cashAdvanceTransaction = CashAdvanceTransaction::updateOrCreate(
+            ['id' => $this->cashAdvanceTransactionId],
+            [
+                'cash_advance_id' => $cashAdvance->id,
+                'transaction_type' => CashAdvanceTransactionType::ADD,
+                'amount' => $validatedData['amount'],
+                'date' => $validatedData['date']
+            ]
+        );
         
         if ($validatedData['payslip_id']) {
             $cashAdvanceTransaction->payslip_id = $validatedData['payslip_id'];
         }
 
-        $cashAdvanceTransaction->transaction_type = CashAdvanceTransactionType::ADD;
-        $cashAdvanceTransaction->amount = $validatedData['amount'];
-        $cashAdvanceTransaction->date = $validatedData['date'];
         $cashAdvanceTransaction->save();
         
         $this->updateCashAdvanceAmount($cashAdvance);
@@ -99,6 +130,26 @@ class Show extends Component
 
         $cashAdvance->amount = $cashAdvanceAmount - $subract;
         $cashAdvance->save();
+    }
+
+    public function deleteCashAdvanceTransaction(CashAdvanceTransaction $cashAdvanceTransaction)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteCashAdvanceTransaction', ['cashAdvanceTransactionId' => $cashAdvanceTransaction->id]);
+    }
+
+    public function confirmDeleteCashAdvanceTransaction(CashAdvanceTransaction $cashAdvanceTransaction)
+    {
+        $cashAdvance = $cashAdvanceTransaction->cashAdvance;
+
+        if ($cashAdvanceTransaction->transaction_type == CashAdvanceTransactionType::ADD) {
+            $cashAdvance->amount = $cashAdvance->amount - $cashAdvanceTransaction->amount;
+        } elseif ($cashAdvanceTransaction->transaction_type == CashAdvanceTransactionType::SUBRACT) {
+            $cashAdvance->amount = $cashAdvance->amount + $cashAdvanceTransaction->amount;
+        }
+
+        $cashAdvance->save();
+
+        $cashAdvanceTransaction->delete();
     }
 
     public function hydrate()
