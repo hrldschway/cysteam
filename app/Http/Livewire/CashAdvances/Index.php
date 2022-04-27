@@ -17,7 +17,7 @@ class Index extends Component
     public $search;
 
     public $employee_id, $payslip_id, $amount, $date;
-    public $isCreateModal = false;
+    public $isModal = false;
     public $hasCashAdvance = false;
 
     protected function rules()
@@ -59,14 +59,13 @@ class Index extends Component
         
         $this->dispatchBrowserEvent('load-employees');
         $this->dispatchBrowserEvent('load-payslips');
-        $this->dispatchBrowserEvent('load-transaction-types');
 
-        $this->isCreateModal = true;
+        $this->isModal = true;
     }
 
     public function closeModal()
     {
-        $this->isCreateModal = false;
+        $this->isModal = false;
         $this->emit('reset-select-options');
     }
 
