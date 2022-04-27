@@ -21,7 +21,7 @@
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create Cash Advance
                 </x-jet-button>
         
-                <x-jet-dialog-modal wire:model="isCreateModal">
+                <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
                         Create Cash Advance
                     </x-slot>
@@ -107,24 +107,6 @@
                                                                     <span class="navi-text">Cash Advance Details</span>
                                                                 </a>
                                                             </li>
-
-                                                            {{-- @if (!$claim->is_submitted)
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('claims.edit', $claim->id) }}"
-                                                                        class="navi-link cursor-pointer" title="Edit claim">
-                                                                        <span class="navi-icon mr-1"><i class="la la-pencil"></i></span>
-                                                                        <span class="navi-text">Edit</span>
-                                                                    </a>
-                                                                </li>
-
-                                                                <li class="navi-item">
-                                                                    <a wire:click="confirm({{ $claim->id }})" title="Delete claim" 
-                                                                        class="navi-link cursor-pointer">
-                                                                        <span class="navi-icon mr-1"><i class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete</span>
-                                                                    </a>
-                                                                </li>
-                                                            @endif --}}
                                                         </ul>
                                                     </div>
                                                 </div>
@@ -144,23 +126,3 @@
         </div>
     </div>
 </div>
-
-{{-- @push('scripts')
-    <script>
-        window.addEventListener('swal:confirm', event => {
-        Swal.fire({
-            title: "Are you sure?",
-            text: "You won't be able to revert this!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Yes, delete claim!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true
-        }).then(function(result) {
-            if (result.value) {
-                @this.confirmDelete(event.detail.claimId);
-            }
-        });
-    });
-    </script>
-@endpush --}}
