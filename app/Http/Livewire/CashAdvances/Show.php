@@ -87,6 +87,8 @@ class Show extends Component
         
         $this->updateCashAdvanceAmount($cashAdvance);
 
+        session()->flash('message', 'Cash Advances was added!');
+        
         $this->closeModal();
     }
 

@@ -1,12 +1,12 @@
 <div>    
-    {{-- @if (session()->has('message'))
+    @if (session()->has('message'))
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
                 <span class="text-md">{{ session('message') }}</span>
             </div>
         </div>
-    @endif --}}
+    @endif
 
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">

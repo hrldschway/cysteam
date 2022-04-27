@@ -94,6 +94,8 @@ class Index extends Component
         $cashAdvanceTransaction->save();
 
         $this->updateCashAdvanceAmount($cashAdvance);
+        
+        session()->flash('message', 'Cash Advances was added!');
 
         $this->closeModal();
     }
