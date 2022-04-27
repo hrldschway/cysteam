@@ -34,23 +34,6 @@
                     </div>
     
                     <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2">
-                            Transaction Type
-                        </label>
-    
-                        <div wire:ignore>
-                            <select id="transaction_type" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                                <option value=""></option>
-                                @foreach ($transactionTypes as $transactionType)
-                                    <option value="{{ $transactionType }}">{{ $transactionType }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-        
-                        @error('transaction_type') <span class="text-red-500">{{ $message }}</span> @enderror
-                    </div>
-    
-                    <div class="mb-4">
                         <label for="exampleFormControlInput1"
                             class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
     
@@ -100,10 +83,6 @@
 
             $(document).on('change','#payslip',function (e){
                 @this.set('payslip_id', e.target.value);
-            });
-
-            $(document).on('change','#transaction_type',function (e){
-                @this.set('transaction_type', e.target.value);
             });
         });
 
@@ -176,18 +155,9 @@
             });
         }
 
-        function renderTransactionTypeSelect() {
-            $('#transaction_type').select2({
-                placeholder: 'Select Transaction Type.',
-                width: "100%",
-                allowClear: true,
-            });
-        };
-
         Livewire.on('reset-select-options', event => {
             $('#employee').val(null).trigger('change');
             $('#payslip').val(null).trigger('change');
-            $('#transaction_type').val(null).trigger('change');
         });
     </script>
 @endpush

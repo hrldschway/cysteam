@@ -5,7 +5,6 @@ namespace App\Http\Livewire\CashAdvances;
 use App\Enums\CashAdvanceTransactionType;
 use App\Models\CashAdvance;
 use App\Models\CashAdvanceTransaction;
-use BenSampo\Enum\Rules\EnumValue;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,7 +16,7 @@ class Index extends Component
 
     public $search;
 
-    public $employee_id, $payslip_id, $transaction_type, $amount, $date;
+    public $employee_id, $payslip_id, $amount, $date;
     public $isCreateModal = false;
     public $hasCashAdvance = false;
 
@@ -26,7 +25,6 @@ class Index extends Component
         return [
             'employee_id' => ['required', 'exists:employees,id'],
             'payslip_id' => ['nullable', 'exists:payslips,id'],
-            'transaction_type' => ['required', new EnumValue(CashAdvanceTransactionType::class)],
             'amount' => ['required', 'numeric', 'gt:0'],
             'date' => ['required', 'date'],
         ];
@@ -50,7 +48,6 @@ class Index extends Component
         $this->reset([
             'employee_id',
             'payslip_id',
-            'transaction_type',
             'amount',
             'date'
         ]);
@@ -91,7 +88,7 @@ class Index extends Component
             $cashAdvanceTransaction->payslip_id = $validatedData['payslip_id'];
         }
 
-        $cashAdvanceTransaction->transaction_type = $validatedData['transaction_type'];
+        $cashAdvanceTransaction->transaction_type = CashAdvanceTransactionType::ADD;
         $cashAdvanceTransaction->amount = $validatedData['amount'];
         $cashAdvanceTransaction->date = $validatedData['date'];
         $cashAdvanceTransaction->save();
