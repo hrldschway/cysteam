@@ -140,20 +140,21 @@
 
                                                     @if ($payslip->payslipItems->isEmpty())
                                                         <li class="navi-item">
-                                                            <a wire:click="openEditModal({{ $payslip->id }})" class="navi-link">
+                                                            <a wire:click="openEditModal({{ $payslip->id }})"
+                                                                class="navi-link" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit </span>
                                                             </a>
                                                         </li>
-
-                                                        <li class="navi-item">
-                                                            <a wire:click="confirmDeletePayslip({{ $payslip->id }})"
-                                                                class="navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </li>
                                                     @endif
+
+                                                    <li class="navi-item">
+                                                        <a wire:click="confirmDeletePayslip({{ $payslip->id }})"
+                                                            class="navi-link" style="cursor: pointer">
+                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                            <span class="navi-text">Delete</span>
+                                                        </a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
