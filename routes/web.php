@@ -188,6 +188,7 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
+use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\OvertimeController;
@@ -867,6 +868,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/sales-by-employee', [ReportController::class, 'salesByEmployee'])->middleware('can:viewReports,' . Cart::class)->name('salesByEmployee');
         Route::get('reports/sales-by-customer-category', [ReportController::class, 'salesByCustomerCategory'])->middleware('can:viewReports,' . Cart::class)->name('salesByCustomerCategory');
         Route::get('reports/sales-by-principal', [ReportController::class, 'salesByPrincipal'])->middleware('can:viewReports,' . Cart::class)->name('salesByPrincipal');
+        Route::get('reports/sales-by-principal/{supplier}/show', [ReportController::class, 'salesByPrincipalShow'])->middleware('can:viewReports,' . Cart::class)->name('salesByPrincipalShow');
         Route::get('reports/receivables/payment-type/{paymentType}', [ReportController::class, 'receivables'])->middleware('can:viewReports,' . Cart::class)->name('receivables');
         Route::get('reports/receivables/{cart}/receivable-detail', [ReportController::class, 'receivableDetail'])->middleware('can:viewReports,' . Cart::class)->name('receivableDetail');
         Route::get('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableForm'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableForm');
@@ -1457,7 +1459,6 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->middleware('can:update,payslip')->name('attachEmployeeBenefitStore');
 
-        Route::delete('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'destroy'])->middleware('can:delete,payslip')->name('destroy');
         Route::delete('payrolls/{payroll}/payslip/{payslip}/employee-benefit/{employeeBenefit}', [PayslipController::class, 'detachEmployeeBenefit'])->middleware('can:update,payslip')->name('detachEmployeeBenefit');
     });
 
@@ -1651,6 +1652,13 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payslipDeductionTypes.')->group(function () {
         Route::get('payslip-deduction-types', [PayslipDeductionTypeController::class, 'index'])->name('index');
         Route::get('payslip/deduction-types', [PayslipDeductionTypeController::class, 'getPayslipDeductionTypes'])->name('getPayslipDeductionTypes');
+    });
+
+    Route::name('cashAdvances.')->group(function () {
+        Route::get('cash-advances', [CashAdvanceController::class, 'index'])->name('index');
+        Route::get('cash-advances/employees', [CashAdvanceController::class, 'employees'])->name('employees');
+        Route::get('cash-advances/employees/payslips', [CashAdvanceController::class, 'payslips'])->name('payslips');
+        Route::get('cash-advances/{cashAdvance}', [CashAdvanceController::class, 'show'])->name('show');
     });
 
     /**

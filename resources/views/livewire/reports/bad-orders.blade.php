@@ -79,8 +79,8 @@
                             <thead>
                                 <tr>
                                     <th>Customer</th>
-                                    <th>Total Amount</th>
-                                    <th>Receipt Number</th>
+                                    <th class="text-center">Total Amount</th>
+                                    <th class="text-center">Reference Number</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -116,7 +116,7 @@
                                             @endif
                                         </td>
     
-                                        <td>
+                                        <td class="text-center">
                                             @if ($badOrder->cartItem)
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -133,7 +133,7 @@
                                             
                                         </td>
     
-                                        <td>
+                                        <td class="text-center">
                                             @if ($badOrder->cartItem)
                                                 <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -145,7 +145,7 @@
                                             @else
                                                 <div>
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        Manual Bad Order
+                                                        {{ $badOrder->reference_number }}
                                                     </span>
                                                 </div>
                                             @endif

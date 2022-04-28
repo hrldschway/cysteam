@@ -35,6 +35,7 @@ use App\Models\Refund;
 use App\Models\Supplier;
 use App\Models\Team;
 use App\Models\Trucking;
+use App\Traits\SupplierReportTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -43,6 +44,8 @@ use PDF;
 
 class ReportController extends Controller
 {
+    use SupplierReportTrait;
+
     /**
      * Get the reciept of specified cart.
      *
@@ -615,6 +618,27 @@ class ReportController extends Controller
             'totalGrossProfit',
             'totalVatAmount'
         ));
+    }
+
+    public function salesByPrincipalShow(Request $request, Supplier $supplier)
+    { 
+        $totalCartItems = $this->totalCartItems($request, $supplier->user->id);
+
+        $cartItems = $this->cartItems($request, $supplier->user->id);
+
+        $cartItems->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end, 'searchItem' => $request->searchItem
+        ]);
+
+        $customers = $this->customers($request, $supplier->user->id);
+
+        $customers->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end
+        ]);
+
+        return view('reports.sales_by_supplier_show', compact('supplier', 'totalCartItems', 'cartItems', 'customers'));
     }
 
     public function salesByCustomerCategory()

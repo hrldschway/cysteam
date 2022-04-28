@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Enums\ItemHistoryType;
 use App\Events\Items\ItemHistoryWasGenerated;
 use App\Models\History;
+use App\Models\Inventory;
 
 trait InventoryTrait
 {

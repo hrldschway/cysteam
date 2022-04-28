@@ -25,6 +25,15 @@
                     id="exampleFormControlInput1" placeholder="Select Date" wire:model.lazy="date">
                 @error('date') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
+
+            <div class="mb-4">
+                <label for="exampleFormControlInput1"
+                    class="block text-gray-700 text-sm font-bold mb-2">Reference Number</label>
+                <input type="text"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                    id="exampleFormControlInput1" placeholder="Enter Reference Number(Optional)" wire:model.lazy="reference_number">
+                @error('reference_number') <span class="text-red-500">{{ $message }}</span>@enderror
+            </div>
         </div>
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">

@@ -63,6 +63,7 @@
                                       <th>Customer</th>
                                       <th class="text-center">Estimated Total Amount</th>
                                       <th class="text-center">Date</th>
+                                      <th class="text-center">Reference Number</th>
                                       <th></th>
                                   </tr>
                               </thead>
@@ -111,7 +112,6 @@
                                                       </span>
                                                   </div>
                                               @endif
-                                              
                                           </td>
 
                                           <td>
@@ -120,6 +120,22 @@
                                                     {{ Carbon\Carbon::parse($badOrder->date)->format('F j, Y') }}
                                                 </span>
                                             </div>
+                                        </td>
+
+                                        <td>
+                                            @if ($badOrder->cartItem)
+                                                <div class="text-center">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $badOrder->cartItem->cart->reference_number }}
+                                                    </span>
+                                                </div>
+                                            @else
+                                                <div class="text-center">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $badOrder->reference_number }}
+                                                    </span>
+                                                </div>
+                                            @endif
                                         </td>
   
                                           <td class="text-right">
