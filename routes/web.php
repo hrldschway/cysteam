@@ -1676,6 +1676,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-loans', [EmployeeLoanController::class, 'index'])->name('index');
         Route::get('employee-loans/employees', [EmployeeLoanController::class, 'employees'])->name('employees');
         Route::get('employee-loans/employee-benefit-types', [EmployeeLoanController::class, 'employeeBenefitTypes'])->name('employeeBenefitTypes');
+        Route::get('employee-loans/payments/employees/payslips', [CashAdvanceController::class, 'payslips'])->name('payslips');
+        Route::get('employee-loans/{employeeLoan}', [EmployeeLoanController::class, 'show'])->name('show');
     });
 
     /**
