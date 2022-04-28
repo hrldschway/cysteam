@@ -105,4 +105,9 @@ class Payslip extends Model
     {
         return $this->hasMany(CashAdvanceTransaction::class);
     }
+    
+    public function employeeLoanPayments()
+    {
+        return $this->hasMany(EmployeeLoanPayment::class);
+    }
 }
