@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Employee;
 use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeLoan;
+use App\Models\Payslip;
 use Illuminate\Http\Request;
 
 class EmployeeLoanController extends Controller
@@ -27,7 +28,7 @@ class EmployeeLoanController extends Controller
      */
     public function show(EmployeeLoan $employeeLoan)
     {
-        //
+        return view('employee_loan.show', compact('employeeLoan'));
     }
 
     /**
@@ -80,6 +81,45 @@ class EmployeeLoanController extends Controller
         return response()->json([
             'results' => $employeeBenefitTypes->items(),
             'hasMorePages' => $employeeBenefitTypes->hasMorePages()
+        ]);
+    }
+
+    /**
+     * Get payslips for select options.
+     *
+     * @param Request $request
+     * @return void
+     */
+    public function payslips(Request $request)
+    {
+        $payslips = Payslip::query();
+
+        $payslips->select('payslips.id')
+            ->selectRaw("CONCAT(
+                payrolls.name, ' - ',
+                employees.first_name, ' ', employees.last_name,
+                ' (Amount: ', payslips.amount, ')'
+            ) as text")
+            ->join('payrolls', 'payrolls.id', '=', 'payslips.payroll_id')
+            ->join('employees', 'employees.id', '=', 'payslips.employee_id');
+
+        if ($request->search) {
+            $payslips->where(function ($query) use ($request) {
+                $query->where('payrolls.name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('employees.first_name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('employees.last_name', 'LIKE', '%' . $request->search . '%');
+            });
+        }
+
+        if ($request->employeeId) {
+            $payslips->where('payslips.employee_id', $request->employeeId);
+        }
+
+        $payslips = $payslips->orderBy('payrolls.name')->simplePaginate(5);
+
+        return response()->json([
+            'results' => $payslips->items(),
+            'hasMorePages' => $payslips->hasMorePages()
         ]);
     }
 }
