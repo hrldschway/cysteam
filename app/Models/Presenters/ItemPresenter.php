@@ -45,7 +45,7 @@ trait ItemPresenter
 
     public function getPurchasePriceAttribute()
     {
-        return $this->inventories->avg('purchase_price');
+        return $this->inventory_value / $this->in_stock;
     }
 
     public function getInStockAttribute()
@@ -53,19 +53,15 @@ trait ItemPresenter
         return $this->inventories()->select('SUM(quantity) as quantity')->sum('quantity');
     }
 
-    public function getAverageCostAttribute()
-    {
-        return $this->purchase_price / getBaseValueWithTax();
-    }
-
     public function getInventoryValueAttribute()
     {
-        return $this->in_stock * $this->purchase_price;
+        return $this->inventories()->selectRaw('SUM(quantity * purchase_price) as total')
+            ->pluck('total')->first();
     }
 
     public function getRetailValueAttribute()
     {
-        return $this->in_stock * ($this->price_with_tax);
+        return $this->in_stock * $this->price_with_tax;
     }
 
     public function getPotentialProfitAttribute()
@@ -75,18 +71,7 @@ trait ItemPresenter
 
     public function getMarginAttribute()
     {
-        $retailValue = $this->retail_value;
-        $itemCost = 0;
-        foreach ($this->inventories as $inventory) {
-            $itemCost += $inventory->quantity * ($this->purchase_price / getBaseValueWithTax());
-        }
-        $salesLessCost = $retailValue - $itemCost;
-
-        if ($salesLessCost && $retailValue) {
-            return $margin = ($salesLessCost / $retailValue) * 100;
-        } else {
-            return $margin = 0;
-        }
+        return AttributeAccessor::divnum($this->potential_profit, $this->retail_value) * 100;
     }
 
     public function getItemPriceAttribute($value)
