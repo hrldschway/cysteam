@@ -125,4 +125,9 @@ class Employee extends Model
     {
         return $this->hasOne(CashAdvance::class);
     }
+    
+    public function employeeLoans()
+    {
+        return $this->hasMany(EmployeeLoan::class);
+    }
 }

@@ -191,6 +191,7 @@ use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
+use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
@@ -1659,6 +1660,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cash-advances/employees', [CashAdvanceController::class, 'employees'])->name('employees');
         Route::get('cash-advances/employees/payslips', [CashAdvanceController::class, 'payslips'])->name('payslips');
         Route::get('cash-advances/{cashAdvance}', [CashAdvanceController::class, 'show'])->name('show');
+    });
+
+    /**
+     * Routes for empoloyee loans.
+     * 
+     * @return route
+     */
+    Route::name('employeeLoans.')->group(function () {
+        Route::get('employee-loans', [EmployeeLoanController::class, 'index'])->name('index');
     });
 
     /**
