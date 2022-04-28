@@ -87,6 +87,7 @@ class Item extends Model
         'margin',
         'vatable_price',
         'price_with_tax',
+        'average_cost'
     ];
 
     /**
