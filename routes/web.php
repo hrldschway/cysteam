@@ -1655,6 +1655,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payslip/deduction-types', [PayslipDeductionTypeController::class, 'getPayslipDeductionTypes'])->name('getPayslipDeductionTypes');
     });
 
+    /**
+     * Routes for cash advances.
+     * 
+     * @return route
+     */
     Route::name('cashAdvances.')->group(function () {
         Route::get('cash-advances', [CashAdvanceController::class, 'index'])->name('index');
         Route::get('cash-advances/employees', [CashAdvanceController::class, 'employees'])->name('employees');
@@ -1669,6 +1674,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeLoans.')->group(function () {
         Route::get('employee-loans', [EmployeeLoanController::class, 'index'])->name('index');
+        Route::get('employee-loans/employees', [EmployeeLoanController::class, 'employees'])->name('employees');
+        Route::get('employee-loans/employee-benefit-types', [EmployeeLoanController::class, 'employeeBenefitTypes'])->name('employeeBenefitTypes');
     });
 
     /**
