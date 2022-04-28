@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\InventoryState;
 use App\Enums\ItemType;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\InventoryResource;
 use App\Http\Resources\InventoryValuationResource;
@@ -123,18 +124,21 @@ class InventoryController extends Controller
 
     public function valuation(Request $request)
     {
-        $items = Item::where('item_type', ItemType::GOODS)
+        $items = Item::select('id', 'price', 'item_type')
             ->whereHas('inventories', function ($query) {
                 $query->where('quantity', '>', 0);
-            });
-        if ($request->search) {
-            $items = $items->where('name', 'LIKE', '%' . $request->search . '%')
-                ->orWhereHas('brand', function ($query) use ($request) {
-                    $query->where('name', 'LIKE', '%' . $request->search . '%');
-                });
-        }
-        $items = $items->get();
+            })->get();
 
-        return response()->json(['results' => InventoryValuationResource::collection($items)]);
+        $totalInventoryValue = round($items->sum('inventory_value'), 2);
+        $totalRetailValue = round($items->sum('retail_value'), 2);
+        $totalPotentialProfit = round($items->sum('potential_profit'), 2);
+        $totalMargin = round(AttributeAccessor::divnum($items->sum('potential_profit'), $items->sum('retail_value')) * 100, 2);
+
+        return response()->json(['results' => [
+            'inventory_value' => $totalInventoryValue,
+            'retail_value' => $totalRetailValue,
+            'potential_profit' => $totalPotentialProfit,
+            'margin' => $totalMargin
+        ]]);
     }
 }
