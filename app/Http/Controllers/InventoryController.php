@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InventoryState;
-use App\Enums\ItemHistoryType;
 use App\Enums\TradeType;
-use App\Events\Items\ItemHistoryWasGenerated;
 use App\Exports\InventoriesExport;
 use App\Http\Requests\InventoryRequest;
 use App\Imports\InventoriesImport;
@@ -13,21 +11,20 @@ use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Shelve;
 use App\Models\Waybill;
-use App\Models\History;
 use App\Models\Warehouse;
 use App\Traits\AttachTrait;
-use App\Traits\GeneralInventorable;
 use App\Traits\HistoryTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use App\Traits\InventoryTrait;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 
 class InventoryController extends Controller
 {
-    use AttachTrait, GeneralInventorable, HistoryTrait;
+    use AttachTrait, InventoryTrait, HistoryTrait;
 
     /**
      * Display the list of inventories.
@@ -83,8 +80,11 @@ class InventoryController extends Controller
         $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
         $inventory->user()->associate($request->user())->save();
 
-        $this->generateGeneralInventory($inventory);
-        event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
+        $hasException = $this->storeInventory($inventory);
+
+        if ($hasException) {
+            return redirect()->back()->withError('Unable to generate general inventory and inventory history.');
+        }
 
         return request()->from
             ? redirect()->route(request()->from)->withStatus('Inventory was attached!')
@@ -100,26 +100,19 @@ class InventoryController extends Controller
 
     public function update(InventoryRequest $request, Inventory $inventory)
     {
-        $previousPurchasePrice = $inventory->purchase_price;
         $inventory->fill($request->validated());
-        $inventory->expiration_at = $request->expiration_at ? Carbon::createFromFormat('m/d/Y', $request->expiration_at) : null;
 
         try {
             DB::beginTransaction();
             $previousPrice = Arr::get($inventory->getOriginal(), 'purchase_price', 0);
             $inventory->purchase_price = $request->purchase_price;
             $inventory->save();
-            event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, $previousPurchasePrice, $inventory->purchase_price, auth()->user()->id));
 
-            $history = new History();
-            $history->user_id = auth()->user()->id;
-            $history->source_type = Inventory::class;
-            $history->source_id = $inventory->id;
-            $history->description = object_get($inventory->item, 'name_with_brand', null)
-                . ' with Inventory #' . $inventory->id . ' cost was updated to '
-                . money(object_get($inventory, 'purchase_price', 0), 'PHP') . ' from '
-                . money($previousPrice, 'PHP') . '.';
-            $history->save();
+            $hasException = $this->updateInventory($inventory, $previousPrice);
+
+            if ($hasException) {
+                return redirect()->back()->withError('Unable to generate item and inventory histories.');
+            }
 
             DB::commit();
             return redirect()->route('inventories.show', $inventory->id)
@@ -243,39 +236,18 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
-        $allItems = Item::whereHas('inventories', function ($query) {
-            return $query->where('quantity', '>', 0);
-        })->get();
+        $items = Item::select('id', 'price', 'item_type')
+            ->whereHas('inventories', function ($query) {
+                $query->where('quantity', '>', 0);
+            })->get();
 
-        $items = Item::whereHas('inventories', function ($query) {
-            return $query->where('quantity', '>', 0);
-        })->paginate(15);
+        $totalInventoryValue = $items->sum('inventory_value');
+        $totalRetailValue = $items->sum('retail_value');
+        $totalPotentialProfit = $items->sum('potential_profit');
+        $totalMargin = AttributeAccessor::divnum($items->sum('potential_profit'), $items->sum('retail_value')) * 100;
 
-        $inventories = Inventory::where('quantity', '>', 0)->get();
-
-        $total_inventory_value = 0;
-        $total_retail_value = 0;
-        $potential_profit = 0;
-        $margin = 0;
-
-        if ($allItems->isNotEmpty()) {
-            foreach ($allItems as $item) {
-                $cost = 0;
-                $value = $item->inventories->sum('quantity') * ($item->price);
-
-                foreach ($item->inventories as $inventory) {
-                    $cost += $inventory->quantity * ($inventory->purchase_price / getBaseValueWithTax());
-                }
-
-                $total_inventory_value += $cost;
-                $total_retail_value += $value;
-                $potential_profit += $value - $cost;
-            }
-
-            $margin =  (AttributeAccessor::divnum(($total_retail_value - $total_inventory_value), $total_retail_value)) * 100;
-        }
-
-        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
+        return $items->isEmpty() ? view('inventory.empty_valuation')
+            : view('inventory.valuation', compact('totalInventoryValue', 'totalRetailValue', 'totalPotentialProfit', 'totalMargin'));
     }
 
     /**

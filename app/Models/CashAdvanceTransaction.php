@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class CashAdvanceTransaction extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'cash_advance_id',
+        'payslip_id',
+        'transaction_type',
+        'amount',
+        'date'
+    ];
+
+    public function cashAdvance()
+    {
+        return $this->belongsTo(CashAdvance::class);
+    }
+
+    public function payslip()
+    {
+        return $this->belongsTo(Payslip::class);
+    }
+}

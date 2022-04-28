@@ -41,7 +41,7 @@ class Payslip extends Model
 
     public function getParticularsAttribute()
     {
-        return $this->payroll->name;
+        return object_get($this->payroll, 'name', null);
     }
 
     // public function getTotalHoursAttribute()
@@ -99,5 +99,15 @@ class Payslip extends Model
     public function payslipAdjustments()
     {
         return $this->hasMany(PayslipAdjustment::class);
+    }
+
+    public function cashAdvanceTransactions()
+    {
+        return $this->hasMany(CashAdvanceTransaction::class);
+    }
+    
+    public function employeeLoanPayments()
+    {
+        return $this->hasMany(EmployeeLoanPayment::class);
     }
 }
