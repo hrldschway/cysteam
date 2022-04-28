@@ -27,4 +27,9 @@ class EmployeeLoan extends Model
     {
         return $this->belongsTo(EmployeeBenefitType::class);
     }
+
+    public function employeeLoanPayments()
+    {
+        return $this->hasMany(EmployeeLoanPayment::class);
+    }
 }
