@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Payroll\Payslip;
 
+use App\Models\EmployeeBenefit;
 use App\Models\EmployeeDeduction;
 use App\Models\Payslip;
 use App\Models\PayslipDeduction;
@@ -20,6 +21,9 @@ class Deduction extends Component
 
     public $payslipId;
     public $isDeducted = false;
+
+    public $employeeBenefitId;
+    public $isAddBenefitModal = false;
 
     public $isDeductionModal = false;
     public $isEditDeductionModal = false;
@@ -66,6 +70,41 @@ class Deduction extends Component
     public function getPayslip()
     {
         return Payslip::find($this->payslipId);
+    }
+
+    public function openAddBenefitModal()
+    {
+        $this->reset('employeeBenefitId');
+
+        $this->isAddBenefitModal = true;
+    }
+
+    public function addBenefitToPayslipDeduction()
+    {
+        $validatedBenefit = $this->validate(
+            ['employeeBenefitId' => ['required', 'exists:employee_benefits,id']],
+            [
+                'employeeBenefitId.required' => 'The :attribute field is required.',
+            ],
+            ['employeeBenefitId' => 'employee benefit']
+        );
+
+        $employeeBenefit = EmployeeBenefit::find($validatedBenefit['employeeBenefitId']);
+        $payslip = $this->getPayslip();
+
+        $this->addPayslipDeduction($payslip, $employeeBenefit);
+
+        if ($payslip->is_done) $payslip->update([
+            'is_done' => false
+        ]);
+
+        $this->emit('savePayslip', $payslip->id);
+        $this->closeAddBenefitModal();
+    }
+
+    public function closeAddBenefitModal()
+    {
+        $this->isAddBenefitModal = false;
     }
 
     public function openCreateDeductionModal()
@@ -211,7 +250,12 @@ class Deduction extends Component
         $payslip = $this->getPayslip();
         $payslipDeductions = $payslip->payslipDeductions()->paginate();
         $payslipDeductionTypes = PayslipDeductionType::all();
+        
+        $employeeBenefits = EmployeeBenefit::where('employee_id', $payslip->employee->id)
+            ->whereDoesntHave('payslipDeductions', function ($query) use ($payslip) {
+                $query->where('payslip_id', $payslip->id);
+            })->get();
 
-        return view('livewire.payroll.payslip.deduction', compact('payslip', 'payslipDeductions', 'payslipDeductionTypes'));
+        return view('livewire.payroll.payslip.deduction', compact('payslip', 'payslipDeductions', 'payslipDeductionTypes', 'employeeBenefits'));
     }
 }
