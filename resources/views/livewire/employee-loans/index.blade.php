@@ -146,6 +146,13 @@
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                         <ul class="navi navi-hover">
                                                             <li class="navi-item">
+                                                                <a href="{{ route('employeeLoans.show', $employeeLoan->id) }}" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                    <span class="navi-text">Loan Details</span>
+                                                                </a>
+                                                            </li>
+
+                                                            <li class="navi-item">
                                                                 <a wire:click="openLoanEditModal({{ $employeeLoan->id }})"
                                                                     wire:key="edit-employee-loan-{{ $employeeLoan->id }}"
                                                                     class="navi-link" style="cursor: pointer">
@@ -154,14 +161,16 @@
                                                                 </a>
                                                             </li>
 
-                                                            <li class="navi-item">
-                                                                <a wire:click="deleteEmployeeLoan({{ $employeeLoan->id }})"
-                                                                    wire:key="delete-employee-loan-{{ $employeeLoan->id }}"
-                                                                    class="navi-link" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete</span>
-                                                                </a>
-                                                            </li>
+                                                            @if ($employeeLoan->employeeLoanPayments->isEmpty())
+                                                                <li class="navi-item">
+                                                                    <a wire:click="deleteEmployeeLoan({{ $employeeLoan->id }})"
+                                                                        wire:key="delete-employee-loan-{{ $employeeLoan->id }}"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-text">Delete</span>
+                                                                    </a>
+                                                                </li>
+                                                            @endif
                                                         </ul>
                                                     </div>
                                                 </div>
