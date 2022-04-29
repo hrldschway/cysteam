@@ -107,7 +107,6 @@ class Payslips extends Component
         ]);
 
         $this->generatePayslipItems($payslip);
-        $this->generatePayslipDeductions($payslip);
 
         session()->flash('message', $this->payslipId ? 'Payslip was updated.' : 'Payslip was created.');
 
