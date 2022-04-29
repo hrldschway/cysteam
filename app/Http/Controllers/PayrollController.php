@@ -28,14 +28,36 @@ class PayrollController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Payroll $payroll)
+    public function index()
     {
-        $totalPayrollOfheYear = $payroll->where('is_submitted', '=', 1)->sum('amount');
+        $totalPayrollOfheYear = Payroll::where('is_submitted', true)->sum('amount');
 
-        $lastMonthPayroll = $payroll->where('is_submitted', '=', 1)
+        $lastMonthPayroll = Payroll::where('is_submitted', true)
             ->whereMonth('created_at', Carbon::now()->subMonth())->sum('amount');
 
-        return view('payroll.index', compact('payroll', 'totalPayrollOfheYear', 'lastMonthPayroll'));
+        $employeeBenefitTypes = EmployeeBenefitType::selectRaw("
+                employee_benefit_types.id,
+                employee_benefit_types.name,
+                employee_benefit_types.description,
+                SUM(employee_benefits.employee_share_amount) as total_employee_share_amount,
+                SUM(employee_benefits.employer_share_amount) as total_employer_share_amount
+            ")->join('employee_benefits', 'employee_benefits.employee_benefit_type_id', '=', 'employee_benefit_types.id')
+            ->join('payslip_deductions', function($query) {
+                $query->on('payslip_deductions.source_id', '=', 'employee_benefits.id')
+                    ->where('source_type', EmployeeBenefit::class);
+            })->join('payslips', 'payslips.id' , '=', 'payslip_deductions.payslip_id')
+            ->join('payrolls', function ($query) {
+                $query->on('payrolls.id', '=', 'payslips.payroll_id')
+                    ->where('is_submitted', true);
+            })->groupBy(
+                'employee_benefit_types.id',
+                'employee_benefit_types.name',
+                'employee_benefit_types.description'
+            )->get();
+
+        dd($employeeBenefitTypes);
+
+        return view('payroll.index', compact('totalPayrollOfheYear', 'lastMonthPayroll'));
     }
 
     /**
