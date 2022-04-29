@@ -100,4 +100,32 @@ class PayslipController extends Controller
 
         return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'incomeAdjustments', 'deductionAdjustments', 'noOfPresent', 'noOfAbsent', 'noOfPaidLeave', 'noOfOff', 'noOfVacation'));
     }
+
+    public function employeeBenefits(Request $request)
+    {
+        $payslip = Payslip::find($request->payslipId);
+
+        $employeeBenefits = EmployeeBenefit::where('employee_id', $payslip->employee->id)
+            ->whereDoesntHave('payslipDeductions', function ($query) use ($payslip) {
+                $query->where('payslip_id', $payslip->id);
+            });
+
+        $employeeBenefits->select('employee_benefits.id')
+            ->selectRaw("employee_benefit_types.name as text")
+            ->join('employee_benefit_types', 'employee_benefit_types.id', '=', 'employee_benefits.employee_benefit_type_id')
+            ->join('employees', 'employees.id', '=', 'employee_benefits.employee_id');
+
+        if ($request->search) {
+            $employeeBenefits->where('employee_benefit_types.name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $employeeBenefits = $employeeBenefits->orderBy('employee_benefit_types.name')
+            ->groupBy('employee_benefits.id', 'employee_benefit_types.name')
+            ->simplePaginate(5);
+
+        return response()->json([
+            'results' => $employeeBenefits->items(),
+            'hasMorePages' => $employeeBenefits->hasMorePages()
+        ]);
+    }
 }
