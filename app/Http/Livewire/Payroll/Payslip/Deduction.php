@@ -75,6 +75,7 @@ class Deduction extends Component
     public function openAddBenefitModal()
     {
         $this->reset('employeeBenefitId');
+        $this->dispatchBrowserEvent('load-payslip-add-benefit-select-options');
 
         $this->isAddBenefitModal = true;
     }
@@ -98,13 +99,17 @@ class Deduction extends Component
             'is_done' => false
         ]);
 
-        $this->emit('savePayslip', $payslip->id);
         $this->closeAddBenefitModal();
+        
+        $this->emit('savePayslip', $payslip->id);
+        $this->emit('updatePayslipDetails');
     }
 
     public function closeAddBenefitModal()
     {
         $this->isAddBenefitModal = false;
+
+        $this->dispatchBrowserEvent('reset-payslip-add-benefit-select-options');
     }
 
     public function openCreateDeductionModal()
