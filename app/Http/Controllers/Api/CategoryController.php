@@ -8,10 +8,19 @@ use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class CategoryController extends Controller
 {
+    protected function categoryValidator(Request $request)
+    {
+        return Validator::make($request->all(), [
+            'name' => ['required', 'unique:categories,name,' . object_get($request->category, 'id', null)],
+            'image' => ['required', 'image', 'max:2048'],
+        ]);
+    }
+
     public function index(Request $request)
     {
         $categories = Category::query();
@@ -25,6 +34,31 @@ class CategoryController extends Controller
         ]);
     }
 
+    public function store(Request $request)
+    {
+        try {
+            $validator = $this->categoryValidator($request);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $category = new Category([
+                'name' => $request->name
+            ]);
+            $category->save();
+
+            Storage::put('public/images/categories/', $request->image);
+
+            $category->image = 'storage/images/categories/' .  $request->image->hashName();
+            $category->save();
+
+            return response()->json(['status' => 'The category was created.']);
+        } catch (\Throwable $th) {
+            return response()->json(['error' => 'Unable to create category.']);
+        }
+    }
+
     /**
      * Update Category.
      *
@@ -34,10 +68,7 @@ class CategoryController extends Controller
      */
     public function updateCategory(Request $request, Category $category)
     {
-        $validator = Validator::make($request->all(), [
-            'data.name' => ['required'],
-            'data.image' => ['required', 'image64:jpeg,jpg,png'],
-        ]);
+        $validator = $this->categoryValidator($request);
 
         if ($validator->fails()) {
             throw new HttpResponseException(response()->json($validator->errors(), 422));
