@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 trait PayslipDeductionTrait
 {
+    use PayslipItemTrait;
+    
     /**
      * Store Payslip Deduction to storage.
      *
@@ -47,7 +49,7 @@ trait PayslipDeductionTrait
 
         $payslip->update([
             'amount' => $salary - $deductions,
-            'total_deductions' => $payslip->total_deduction,
+            'total_deductions' => $payslip->deductions_total,
         ]);
         
         $payroll = $payslip->payroll;
@@ -66,10 +68,16 @@ trait PayslipDeductionTrait
     {
         $employee = $payslip->employee;
 
-        if ($employee->employeeBenefits->isNotEmpty()) {
-            foreach ($employee->employeeBenefits as $employeeBenefit) {
-                $this->addPayslipDeduction($payslip, $employeeBenefit);
-            }
+        if ($employee->employeeBenefits->isEmpty()) {
+            return;
+        }
+
+        foreach ($employee->employeeBenefits as $employeeBenefit) {
+            $this->addPayslipDeduction($payslip, $employeeBenefit);
+        }
+
+        foreach ($payslip->payslipItems as $payslipItem) {
+            $this->generatePayslipItemAmount($payslipItem);
         }
     }
 }
