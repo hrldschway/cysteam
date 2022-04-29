@@ -14,6 +14,7 @@ use App\Models\Payslip;
 use App\Models\PayslipDeduction;
 use App\Models\PayslipDeductionType;
 use App\Traits\PayableTransactionTrait;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,9 +28,14 @@ class PayrollController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Payroll $payroll)
     {
-        return view('payroll.index');
+        $totalPayrollOfheYear = $payroll->where('is_submitted', '=', 1)->sum('amount');
+
+        $lastMonthPayroll = $payroll->where('is_submitted', '=', 1)
+            ->whereMonth('created_at', Carbon::now()->subMonth())->sum('amount');
+
+        return view('payroll.index', compact('payroll', 'totalPayrollOfheYear', 'lastMonthPayroll'));
     }
 
     /**
