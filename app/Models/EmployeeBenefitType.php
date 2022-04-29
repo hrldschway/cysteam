@@ -32,4 +32,9 @@ class EmployeeBenefitType extends Model
     {
         return $this->morphOne(Payable::class, 'partner');
     }
+
+    public function employeeLoans()
+    {
+        return $this->hasMany(EmployeeLoan::class);
+    }
 }

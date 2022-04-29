@@ -236,39 +236,18 @@ class InventoryController extends Controller
      */
     public function valuation()
     {
-        $allItems = Item::whereHas('inventories', function ($query) {
-            return $query->where('quantity', '>', 0);
-        })->get();
+        $items = Item::select('id', 'price', 'item_type')
+            ->whereHas('inventories', function ($query) {
+                $query->where('quantity', '>', 0);
+            })->get();
 
-        $items = Item::whereHas('inventories', function ($query) {
-            return $query->where('quantity', '>', 0);
-        })->paginate(15);
+        $totalInventoryValue = $items->sum('inventory_value');
+        $totalRetailValue = $items->sum('retail_value');
+        $totalPotentialProfit = $items->sum('potential_profit');
+        $totalMargin = AttributeAccessor::divnum($items->sum('potential_profit'), $items->sum('retail_value')) * 100;
 
-        $inventories = Inventory::where('quantity', '>', 0)->get();
-
-        $total_inventory_value = 0;
-        $total_retail_value = 0;
-        $potential_profit = 0;
-        $margin = 0;
-
-        if ($allItems->isNotEmpty()) {
-            foreach ($allItems as $item) {
-                $cost = 0;
-                $value = $item->inventories->sum('quantity') * ($item->price);
-
-                foreach ($item->inventories as $inventory) {
-                    $cost += $inventory->quantity * ($inventory->purchase_price / getBaseValueWithTax());
-                }
-
-                $total_inventory_value += $cost;
-                $total_retail_value += $value;
-                $potential_profit += $value - $cost;
-            }
-
-            $margin =  (AttributeAccessor::divnum(($total_retail_value - $total_inventory_value), $total_retail_value)) * 100;
-        }
-
-        return $inventories->isEmpty() ? view('inventory.empty_valuation') : view('inventory.valuation', compact('items', 'inventories', 'total_inventory_value', 'total_retail_value', 'potential_profit', 'margin'));
+        return $items->isEmpty() ? view('inventory.empty_valuation')
+            : view('inventory.valuation', compact('totalInventoryValue', 'totalRetailValue', 'totalPotentialProfit', 'totalMargin'));
     }
 
     /**

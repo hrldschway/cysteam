@@ -87,6 +87,13 @@
                 Cash Advance
             </span>
         </a>
+
+        <a class="nav-link py-10 rounded mb-3 payroll-card" href="{{ route('employeeLoans.index') }}">
+            <img src="{{ asset('images/svg/loan.png') }}" class="h-20 w-20" />
+            <span class="nav-text font-size-lg py-2 font-weight-bolder text-center payroll-card__text">
+                Loan
+            </span>
+        </a>
         
     </div>
 
