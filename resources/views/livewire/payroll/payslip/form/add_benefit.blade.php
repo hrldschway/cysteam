@@ -13,13 +13,6 @@
                         <div wire:ignore>
                             <select class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                                 id="employee_benefit">
-
-                                <option value=""></option>
-                                @foreach ($employeeBenefits as $employeeBenefit)
-                                    <option value="{{ $employeeBenefit->id }}">
-                                        {{ $employeeBenefit->employeeBenefitType->name }}
-                                    </option>
-                                @endforeach
                             </select>
                         </div>
         
@@ -48,18 +41,45 @@
 
 <script>
     $(document).ready(function() {
-        renderBenefit();
-        
         $('#employee_benefit').on('change', function (e) {
             @this.set('employeeBenefitId', e.target.value);
         });
     });
 
+    window.addEventListener('load-payslip-add-benefit-select-options', event => {
+        renderBenefit();
+    })
+
     function renderBenefit() {
         $('#employee_benefit').select2({
-            placeholder: 'Select benefit.',
-            width: '100%',
-            dropdownAutoWidth: false,
+            placeholder: 'Select Benefit.',
+            width: "100%",
+            allowClear: true,
+            ajax: {
+                url: "{{ route('payslips.employeeBenefits') }}",
+                data: function (params) {
+                    var query = {
+                        payslipId: @this.payslipId,
+                        search: params.term,
+                        page: params.page || 1
+                    }
+
+                    return query;
+                },
+                processResults: function (data) {
+                    return {
+                        results: data.results,
+                        pagination: {
+                            more: data.hasMorePages,
+                        },
+                    };
+                }
+            },
         });
     };
+
+    window.addEventListener('reset-payslip-add-benefit-select-options', event => {
+        console.log('wtf');
+        $('#employee_benefit').val(null).trigger('change');
+    });
 </script>
