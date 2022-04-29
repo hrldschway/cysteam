@@ -158,7 +158,7 @@ class PayslipItem extends Component
         $this->payslipItemId = $payslipItem->id;
 
         if ($payslipItem->dtr_total_hours > 8) {
-            $this->approvedOvertimeHours = $payslipItem->dtr_total_hours - 8;
+            $this->approvedOvertimeHours = round($payslipItem->dtr_total_hours - 8, 2);
         }
 
         $this->isAttachOvertimeModal = true;
@@ -206,7 +206,7 @@ class PayslipItem extends Component
         if ($validatedData['approvedOvertimeHours']) {
             $this->updatePayslipItem('approved_overtime_hours', $validatedData['approvedOvertimeHours']);
             
-            $this->overtimeHours[$payslipItem->id] = $validatedData['approvedOvertimeHours'];
+            $this->overtimeHours[$payslipItem->id] = round($validatedData['approvedOvertimeHours'], 2);
         }
 
         $this->generatePayslipItemAmount($payslipItem);
@@ -231,7 +231,7 @@ class PayslipItem extends Component
         ]);
 
         if ($payslipItem->dtr_total_hours > 8) {
-            $this->overtimeHours[$payslipItem->id] = $payslipItem->dtr_total_hours - 8;
+            $this->overtimeHours[$payslipItem->id] = round($payslipItem->dtr_total_hours - 8, 2);
         }
 
         $this->generatePayslipItemAmount($payslipItem);
@@ -407,7 +407,7 @@ class PayslipItem extends Component
             $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
 
             if ($payslipItem->dtr_total_hours > 8) {
-                $this->overtimeHours[$payslipItem->id] = $payslipItem->dtr_total_hours - 8;
+                $this->overtimeHours[$payslipItem->id] = round($payslipItem->dtr_total_hours - 8, 2);
             }
 
             if ($payslipItem->approved_overtime_hours) {
