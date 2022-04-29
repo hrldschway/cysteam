@@ -53,6 +53,7 @@ trait PayslipItemTrait
     {
         $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
 
+        $this->generatePayslipDeductions($payslip);
         foreach ($period as $date) {
             $employee = $employeeSchedule->employee;
             $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $date)->get();
