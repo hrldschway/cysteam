@@ -83,6 +83,12 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->name('update');
     });
 
+    Route::name('categories.')->group(function () {
+        Route::get('categories', [CategoryController::class, 'index'])->name('index');
+        
+        Route::post('categories', [CategoryController::class, 'store'])->name('store');
+    });
+
     /**
      * Routes for Purchase Requests.
      *
