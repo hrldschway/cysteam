@@ -45,7 +45,7 @@ trait ItemPresenter
 
     public function getPurchasePriceAttribute()
     {
-        return $this->inventory_value / $this->in_stock;
+        return AttributeAccessor::divnum($this->inventory_value, $this->in_stock);
     }
 
     public function getInStockAttribute()
