@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CategoryCollection;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -11,6 +12,19 @@ use Illuminate\Support\Facades\Validator;
 
 class CategoryController extends Controller
 {
+    public function index(Request $request)
+    {
+        $categories = Category::query();
+        if ($request->search) {
+            $categories = $categories->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        $categories = $categories->paginate();
+
+        return response()->json([
+            'results' => new CategoryCollection($categories)
+        ]);
+    }
+
     /**
      * Update Category.
      *
