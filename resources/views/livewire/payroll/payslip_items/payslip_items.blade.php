@@ -177,11 +177,11 @@
                                         @if ($payslipItem->end_at > $payslipItem->night_start)
                                             @if ($payslipItem->is_night_differential)
                                                 <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
-                                                    wire:click="updateNightDifferential({{ $payslipItem->id }}, false)" checked="true"
+                                                    wire:click="updateNightDifferential({{ $payslipItem->id }}, false)" checked="true" data-toggle="tooltip" data-title="Remove Night Differential"
                                                     value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
                                             @else
                                                 <input key="payslip-item-{{ $payslipItem->id }}-is-night-differential"
-                                                    wire:click="updateNightDifferential('{{ $payslipItem->id }}', true)"
+                                                    wire:click="updateNightDifferential('{{ $payslipItem->id }}', true)" data-toggle="tooltip" data-title="Apply Night Differential"
                                                     value="{{ $payslipItem->id }}" type="checkbox" class="form-checkbox h-6 w-6 text-green-500 mr-3">
                                             @endif
                                         @endif
