@@ -66,22 +66,26 @@ class CategoryController extends Controller
      * @param Category $category
      * @return void
      */
-    public function updateCategory(Request $request, Category $category)
+    public function update(Request $request, Category $category)
     {
-        $validator = $this->categoryValidator($request);
+        try {
+            $validator = $this->categoryValidator($request);
 
-        if ($validator->fails()) {
-            throw new HttpResponseException(response()->json($validator->errors(), 422));
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $category->name = $validator->validated()['data']['name'];
+            $category->image = $validator->validated()['data']['image'];
+            $category->save();
+
+            return response()->json([
+                "status" => "success",
+                "message" => "Category image was successfully uploaded.",
+                "category" => new CategoryResource($category),
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json(['error' => 'The category was not updated.']);
         }
-
-        $category->name = $validator->validated()['data']['name'];
-        $category->image = $validator->validated()['data']['image'];
-        $category->save();
-
-        return response()->json([
-            "status" => "success",
-            "message" => "Category image was successfully uploaded.",
-            "category" => new CategoryResource($category),
-        ]);
     }
 }
