@@ -81,8 +81,18 @@ class AddDtr extends ModalComponent
 
         $dtrStart = Carbon::parse($this->validate()['start_at'])->format('Y-m-d');
         $dtrEnd = Carbon::parse($this->validate()['end_at'])->format('Y-m-d');
+        $dateAt = null;
 
-        $this->validateDates($dtrStart, $dtrEnd);
+        if ($this->validate()['date_at']) {
+            $dateAt = $this->validate()['date_at'];
+        }
+
+        $this->validateDates($dtrStart, $dtrEnd, $dateAt);
+
+        if ((!$dateAt && $dtrStart != Carbon::parse(today())->format('Y-m-d')) || $dateAt <> $dtrStart) {
+            $this->addError('date_at', 'The date field should be equal to start date.');
+            return;
+        }
 
         if (!$this->isButtonEnabled) {
             return;
@@ -93,7 +103,7 @@ class AddDtr extends ModalComponent
         $dateTimeRecord = new DateTimeRecord($this->validate());
         $dateTimeRecord->employee_id = $this->employeeId;
 
-        if (!$this->validate()['date_at']) {
+        if (!$dateAt) {
             $dateTimeRecord->date_at = Carbon::parse(today())->format('Y-m-d');
         }
 
