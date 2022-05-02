@@ -55,9 +55,7 @@ class PayrollController extends Controller
                 'employee_benefit_types.description'
             )->get();
 
-        dd($employeeBenefitTypes);
-
-        return view('payroll.index', compact('totalPayrollOfheYear', 'lastMonthPayroll'));
+        return view('payroll.index', compact('totalPayrollOfheYear', 'lastMonthPayroll', 'employeeBenefitTypes'));
     }
 
     /**
