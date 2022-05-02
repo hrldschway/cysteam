@@ -2,6 +2,8 @@
 
 @section('title', 'Payroll')
 
+@section('showDateFilterNoTime', true)
+
 @section('breadcrumb-items')
 <li class="breadcrumb-item">
     <a href="{{ route('employeeDashboards.index') }}" class="text-primary">Employee Dashboard</a>
