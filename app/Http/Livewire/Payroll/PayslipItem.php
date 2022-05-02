@@ -63,7 +63,7 @@ class PayslipItem extends Component
                 if ($payroll->start_at) {
                     $payrollStartDate = Carbon::createFromFormat('Y-m-d', $payroll->start_at);
                     if ($startDate->lt($payrollStartDate)) {
-                        $fail('The end date must be greater than or equal to payroll start date.');
+                        $fail('The start date must in the date range of payroll.');
                     }
                 }
 
