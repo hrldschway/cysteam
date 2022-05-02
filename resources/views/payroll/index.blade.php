@@ -15,7 +15,7 @@
 
 @section('content')
 <div class="row mb-5">
-    <div class="col-xl-3">
+    <div class="col-xl-3 mt-5">
         <div class="card card-custom card-stretch">
           <div class="card-body">
               <div class="d-flex justify-content-between">
@@ -29,9 +29,9 @@
               </div>
           </div>
         </div>
-      </div>
+    </div>
 
-  <div class="col-xl-3">
+  <div class="col-xl-3 mt-5">
     <div class="card card-custom card-stretch">
       <div class="card-body">
           <div class="d-flex justify-content-between">
@@ -48,7 +48,7 @@
   </div>
 
   @foreach ($employeeBenefitTypes as $employeeBenefitType)
-    <div class="col-xl-3">
+    <div class="col-xl-3 mt-5">
         <div class="card card-custom card-stretch">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
