@@ -38,6 +38,14 @@
                     Schedules and DTR
                 </h3>
             </div>
+
+            @if (!$payslip->payroll->is_submitted && $payslip->payslipItems->contains('start_at', null))
+                <div class="card-toolbar">
+                    <button class="btn btn-info d-flex" wire:click="$emit('openModal', 'modal.payslip.add-dtr', {{ json_encode(["payslipId" => $payslip->id]) }})">
+                        <i class="icon-xl la la-plus text-white mr-2"></i> Add Date Time Record (DTR)
+                    </button>
+                </div>
+            @endif
         </div>
 
         <div>
