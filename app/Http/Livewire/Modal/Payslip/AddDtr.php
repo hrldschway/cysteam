@@ -14,6 +14,7 @@ class AddDtr extends ModalComponent
     use DateTimeRecordTrait;
 
     public $payslipId, $employeeId;
+    public $startDate, $endDate;
     
     public $start_at, $end_at, $remarks, $date_at;
     public $isButtonEnabled = true;
@@ -51,9 +52,37 @@ class AddDtr extends ModalComponent
         ]);
     }
 
+    public function validateDates($dtrStart, $dtrEnd)
+    {
+        $payslip = Payslip::find($this->payslipId);
+
+        if ($dtrStart < $payslip->payroll->start_at) {
+            $this->validate([
+                'start_at' => 'after_or_equal:' . $this->startDate
+            ]);
+        }
+
+        if ($dtrStart > $payslip->payroll->end_at) {
+            $this->validate([
+                'start_at' => 'before_or_equal:' . $this->endDate
+            ]);
+        }
+
+        if ($dtrEnd > $this->endDate) {
+            $this->validate([
+                'end_at' => 'before_or_equal:' . $this->endDate
+            ]);
+        }
+    }
+
     public function saveDtr()
     {
         $this->validate();
+
+        $dtrStart = Carbon::parse($this->validate()['start_at'])->format('Y-m-d');
+        $dtrEnd = Carbon::parse($this->validate()['end_at'])->format('Y-m-d');
+
+        $this->validateDates($dtrStart, $dtrEnd);
 
         if (!$this->isButtonEnabled) {
             return;
@@ -115,6 +144,9 @@ class AddDtr extends ModalComponent
 
         $this->payslipId = $payslipId;
         $payslip = Payslip::find($this->payslipId);
+
+        $this->startDate = $payslip->payroll->start_at;
+        $this->endDate = $payslip->payroll->end_at;
 
         $this->employeeId = $payslip->employee->id;
     }
