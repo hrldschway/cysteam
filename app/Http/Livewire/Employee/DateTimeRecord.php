@@ -90,6 +90,18 @@ class DateTimeRecord extends Component
     public function store()
     {
         $validated = $this->validate();
+        
+        $dtrStart = Carbon::parse($validated['start_at'])->format('Y-m-d');
+        $dateAt = null;
+
+        if ($this->validate()['date_at']) {
+            $dateAt = $this->validate()['date_at'];
+        }
+        
+        if ((!$dateAt && $dtrStart != Carbon::parse(today())->format('Y-m-d')) || $dateAt <> $dtrStart) {
+            $this->addError('date_at', 'The date field should be equal to start date.');
+            return;
+        }
 
         $dtr = DateTimeRecordModel::firstOrNew(
             ['id' => $this->dateTimeRecordId],
