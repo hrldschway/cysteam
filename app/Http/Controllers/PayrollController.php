@@ -252,7 +252,7 @@ class PayrollController extends Controller
                 'employee_benefit_types.description'
             )->get();
 
-        $deductionTypes = PayslipDeduction::where('source_type', EmployeeDeduction::class)->sum('amount');
+        $deductionTypes = PayslipDeduction::where('source_type', EmployeeDeduction::class)->get();
 
         return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay', 'employeeBenefitTypes', 'deductionTypes'));
     }
