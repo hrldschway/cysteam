@@ -230,6 +230,27 @@ class PayrollController extends Controller
         $totalNetPay = $payslip->where('payroll_id', $payroll->id)->sum('amount');
         $totalDeductions = $payslip->where('payroll_id', $payroll->id)->sum('total_deductions');
         $totalGrossPay = $payslip->where('payroll_id', $payroll->id)->sum('gross_pay');
-        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay'));
+
+        $employeeBenefitTypes = EmployeeBenefitType::selectRaw("
+                employee_benefit_types.id,
+                employee_benefit_types.name,
+                employee_benefit_types.description,
+                SUM(employee_benefits.employee_share_amount) as total_employee_share_amount,
+                SUM(employee_benefits.employer_share_amount) as total_employer_share_amount
+            ")->join('employee_benefits', 'employee_benefits.employee_benefit_type_id', '=', 'employee_benefit_types.id')
+            ->join('payslip_deductions', function($query) {
+                $query->on('payslip_deductions.source_id', '=', 'employee_benefits.id')
+                    ->where('source_type', EmployeeBenefit::class);
+            })->join('payslips', 'payslips.id', '=' ,'payslip_deductions.payslip_id')
+            ->join('payrolls', function ($query) use ($payroll) {
+                $query->on('payrolls.id', '=', 'payslips.payroll_id')
+                    ->where('payrolls.id', $payroll->id);
+            })
+            ->groupBy(
+                'employee_benefit_types.id',
+                'employee_benefit_types.name',
+                'employee_benefit_types.description'
+            )->get();
+        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay', 'employeeBenefitTypes'));
     }
 }
