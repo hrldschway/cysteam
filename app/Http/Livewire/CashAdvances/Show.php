@@ -5,17 +5,21 @@ namespace App\Http\Livewire\CashAdvances;
 use App\Enums\CashAdvanceTransactionType;
 use App\Models\CashAdvance;
 use App\Models\CashAdvanceTransaction;
+use App\Models\Employee;
+use App\Models\Payable;
+use App\Models\PayableTransaction;
+use App\Traits\PayableTransactionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Show extends Component
 {
-    use WithPagination;
+    use PayableTransactionTrait, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
     public $cashAdvanceId, $cashAdvanceTransactionId;
-    
+
     public $employee_id, $payslip_id, $amount, $date;
     public $isEditModal = false;
     public $isModal = false;
@@ -54,10 +58,26 @@ class Show extends Component
         ]);
     }
 
+    protected function getEmployeePayable()
+    {
+        $payable = Payable::where('partner_type', Employee::class)
+            ->where('partner_id', $this->employee_id)->first();
+        if (!$payable) {
+            $payable = new Payable([
+                'partner_type' => Employee::class,
+                'partner_id' => $this->employee_id,
+                'balance' => 0,
+                'last_payment' => 0,
+            ]);
+            $payable->save();
+        }
+        return $payable;
+    }
+
     public function openCreateModal()
     {
         $this->resetForm();
-        
+
         $this->dispatchBrowserEvent('load-payslips');
 
         $this->isModal = true;
@@ -70,7 +90,7 @@ class Show extends Component
         $this->cashAdvanceTransactionId = $cashAdvanceTransaction->id;
         $this->amount = $cashAdvanceTransaction->amount;
         $this->date = $cashAdvanceTransaction->date;
-        
+
         $this->dispatchBrowserEvent('load-payslips');
 
         $this->isModal = true;
@@ -87,17 +107,17 @@ class Show extends Component
     public function store()
     {
         $validatedData = $this->validate();
-        
+
         if (!$this->isButtonEnabled) {
             return;
         }
 
         $this->isButtonEnabled = false;
-        
-        $cashAdvance = CashAdvance::find($this->cashAdvanceId);
 
-        if ($this->cashAdvanceTransactionId) {
-            $transaction = CashAdvanceTransaction::find($this->cashAdvanceTransactionId);
+        $cashAdvance = CashAdvance::find($this->cashAdvanceId);
+        $transaction = CashAdvanceTransaction::find($this->cashAdvanceTransactionId);
+
+        if ($transaction) {
 
             if ($transaction->transaction_type == CashAdvanceTransactionType::ADD) {
                 $cashAdvance->amount = $cashAdvance->amount - $transaction->amount;
@@ -108,6 +128,8 @@ class Show extends Component
             $cashAdvance->save();
         }
 
+        $originalAmount = object_get($transaction, 'amount', 0);
+
         $cashAdvanceTransaction = CashAdvanceTransaction::updateOrCreate(
             ['id' => $this->cashAdvanceTransactionId],
             [
@@ -117,17 +139,34 @@ class Show extends Component
                 'date' => $validatedData['date']
             ]
         );
-        
+
         if ($validatedData['payslip_id']) {
             $cashAdvanceTransaction->payslip_id = $validatedData['payslip_id'];
         }
 
         $cashAdvanceTransaction->save();
-        
+
         $this->updateCashAdvanceAmount($cashAdvance);
 
+        $payable = $this->getEmployeePayable();
+
+        $payableTransaction = PayableTransaction::where('payable_id', $payable->id)
+            ->where('source_type', CashAdvanceTransaction::class)
+            ->where('source_id', $cashAdvanceTransaction->id)->first();
+
+        if ($payableTransaction) {
+            $payableTransaction->amount = $cashAdvanceTransaction->amount;
+            $payableTransaction->balance = $cashAdvanceTransaction->amount;
+            $payableTransaction->save();
+
+            $payable->balance -= abs($payableTransaction->amount - $originalAmount);
+            $payable->save();
+        } else {
+            $this->createPayableTransaction($cashAdvanceTransaction, $payable->id, $cashAdvanceTransaction->amount, 'add', null, $cashAdvanceTransaction->date);
+        }
+
         session()->flash('message', 'Cash Advances was added!');
-        
+
         $this->closeModal();
     }
 
