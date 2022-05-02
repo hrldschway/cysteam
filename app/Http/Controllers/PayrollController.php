@@ -30,7 +30,9 @@ class PayrollController extends Controller
      */
     public function index()
     {
-        $totalPayrollOfheYear = Payroll::where('is_submitted', true)->sum('amount');
+        $totalPayrollOfheYear = Payroll::where('is_submitted', true)
+            ->whereYear('created_at', Carbon::now())
+            ->sum('amount');
 
         $lastMonthPayroll = Payroll::where('is_submitted', true)
             ->whereMonth('created_at', Carbon::now()->subMonth())->sum('amount');
@@ -48,6 +50,7 @@ class PayrollController extends Controller
             })->join('payslips', 'payslips.id' , '=', 'payslip_deductions.payslip_id')
             ->join('payrolls', function ($query) {
                 $query->on('payrolls.id', '=', 'payslips.payroll_id')
+                    ->whereYear('payrolls.created_at', Carbon::now())
                     ->where('is_submitted', true);
             })->groupBy(
                 'employee_benefit_types.id',
