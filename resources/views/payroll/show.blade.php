@@ -16,25 +16,26 @@
 
 @section('content')
 
-<div class="row">
-    <div class="col-md-12">
-        <div class="d-flex justify-content-end">
-            <a href="{{ route('payrolls.payrollPrint', $payroll->id) }}" class="btn btn-primary m-2">
-                <i class="icon-xl la la-eye"></i> Payroll Summary
-            </a>
-        </div>
-        <div class="card card-custom mb-10">
-            <div class="card-header flex-wrap">
-                <div class="card-title">
-                    <h3 class="card-label">
-                        Payroll Details
-                    </h3>
-                </div>
-                
-                
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-end">
+                <a href="{{ route('payrolls.payrollPrint', $payroll->id) }}" class="btn btn-primary m-2">
+                    <i class="icon-xl la la-eye"></i>
+                    Payroll Summary
+                </a>
+            </div>
+            <div class="card card-custom mb-10">
+                <div class="card-header flex-wrap">
+                    <div class="card-title">
+                        <h3 class="card-label">
+                            Payroll Details
+                        </h3>
+                    </div>
+
                     <div class="card-toolbar">
-                        @if ($payroll->payslips->isEmpty())
-                            <form class="d-inline" action="{{ route('payrolls.destroy', $payroll->id)}}" method="post">
+                        @if ($payroll->payslips()->doesntExist())
+                            <form class="d-inline" action="{{ route('payrolls.destroy', $payroll->id) }}"
+                                method="post">
                                 @csrf
                                 @method('DELETE')
                                 <button class="btn btn-danger font-weight-bolder m-2 btn-delete-payroll" type="submit">
@@ -42,9 +43,12 @@
                                 </button>
                             </form>
                         @else
-                            @if (!$payroll->payslips()->where('is_done', false)->count() && !$isNotDeductedCount && !$payroll->is_submitted)
+                            @if (!$payroll->payslips()->where('is_done', false)->count() &&
+    !$isNotDeductedCount &&
+    !$payroll->is_submitted)
                                 <div class="card-toolbar">
-                                    <a href="{{ route('payrolls.submit', $payroll->id) }}" class="btn btn-primary btn-submit-payroll">
+                                    <a href="{{ route('payrolls.submit', $payroll->id) }}"
+                                        class="btn btn-primary btn-submit-payroll">
                                         <i class="icon-xl la la-send" text-success mr-5></i> Submit
                                     </a>
                                 </div>
@@ -57,72 +61,73 @@
                             @endif
                         @endif
                     </div>
-            </div>
+                </div>
 
-            <div class="card-body">
-                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <!--begin: Datatable-->
-                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                                <tbody>
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Name</span>
-                                        </td>
-                                        <td>
-                                            {{ $payroll->name }}
-                                        </td>
-                                    </tr>
+                <div class="card-body">
+                    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <!--begin: Datatable-->
+                                <table
+                                    class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                    <tbody>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Name</span>
+                                            </td>
+                                            <td>
+                                                {{ $payroll->name }}
+                                            </td>
+                                        </tr>
 
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Start Date</span>
-                                        </td>
-                                        <td>
-                                            {{ Carbon\Carbon::parse($payroll->start_at)->format('F j, Y') }}
-                                        </td>
-                                    </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Start Date</span>
+                                            </td>
+                                            <td>
+                                                {{ Carbon\Carbon::parse($payroll->start_at)->format('F j, Y') }}
+                                            </td>
+                                        </tr>
 
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> End Date</span>
-                                        </td>
-                                        <td>
-                                            {{ Carbon\Carbon::parse($payroll->end_at)->format('F j, Y') }}
-                                        </td>
-                                    </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> End Date</span>
+                                            </td>
+                                            <td>
+                                                {{ Carbon\Carbon::parse($payroll->end_at)->format('F j, Y') }}
+                                            </td>
+                                        </tr>
 
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Description</span>
-                                        </td>
-                                        <td>
-                                            {{ $payroll->description}}  
-                                        </td>
-                                    </tr>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Description</span>
+                                            </td>
+                                            <td>
+                                                {{ $payroll->description }}
+                                            </td>
+                                        </tr>
 
-                                    <tr>
-                                        <td style="width: 25%;">
-                                            <span class="text-muted"> Amount</span>
-                                        </td>
-                                        <td>
-                                            @money($payroll->amount ?? 0, 'PHP')
-                                        </td>
-                                    </tr>
-                                
-                                </tbody>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Amount</span>
+                                            </td>
+                                            <td>
+                                                @money($payroll->amount ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
 
-                            </table>
-                            <!--end: Datatable-->
+                                    </tbody>
+
+                                </table>
+                                <!--end: Datatable-->
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<!--end::Card-->
+    <!--end::Card-->
     @livewire('payroll.holidays', ['payrollId' => $payroll->id], key('holidays-{{ $payroll->id }}'))
     @livewire('payroll.payslips', ['payrollId' => $payroll->id], key('payslips-{{ $payroll->id }}'))
 @endsection
@@ -131,7 +136,7 @@
     <script>
         $(document).ready(function(e) {
             $('.btn-delete-payroll').on('click', function(e) {
-                var form =  $(this).closest("form");
+                var form = $(this).closest("form");
                 e.preventDefault();
                 Swal.fire({
                     title: "Are you sure?",
