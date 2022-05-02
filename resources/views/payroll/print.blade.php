@@ -82,6 +82,35 @@
                     </tbody>
                 </table>
             </div>
+            <div class="row">
+                <div class="d-flex justify-content-center mt-4">
+                    <span class="text-xl font-bold">List of Deductions to Payable</span>
+                </div>
+                <div class="col-12 border border-dark mt-2 rounded pt-2">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Particular</th>
+                                <th class="text-center">Employee Share</th>
+                                <th class="text-center">Employer Share</th>
+                                <th class="text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($employeeBenefitTypes as $employeeBenefitType)
+                                <tr>
+                                    <td class="text-left">{{ $employeeBenefitType->name }}</td>
+                                    <td class="text-center">@money($employeeBenefitType->total_employee_share_amount ?? 0, 'PHP')</td>
+                                    <td class="text-center">@money($employeeBenefitType->total_employer_share_amount ?? 0, 'PHP')</td>
+                                    <td class="text-right">
+                                         @money($employeeBenefitType->total_employee_share_amount + $employeeBenefitType->total_employer_share_amount ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
