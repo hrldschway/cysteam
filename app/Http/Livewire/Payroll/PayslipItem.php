@@ -37,7 +37,9 @@ class PayslipItem extends Component
     protected function getListeners()
     {
         return [
-            'savePayslip'
+            'savePayslip',
+            'updatePayslipItem' => 'mount',
+            'reloadPayslipItems' => '$refresh',
         ];
     }
 
