@@ -48,4 +48,9 @@ class EmployeeBenefit extends Model
     {
         return $this->belongsToMany(Payslip::class)->withTimestamps();
     }
+
+    public function payslipDeductions()
+    {
+        return $this->morphMany(PayslipDeduction::class, 'source');
+    }
 }
