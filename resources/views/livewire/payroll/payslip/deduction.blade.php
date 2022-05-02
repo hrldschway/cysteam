@@ -9,7 +9,11 @@
 
             <div class="card-toolbar">
                 @if  (!$payslip->payroll->is_submitted)
-                    <div>
+                    <div class="btn-group">
+                        <x-jet-button wire:click="openAddBenefitModal" class="btn-primary d-flex mr-2">
+                            <i class="icon-lg la la-plus text-white mr-2"></i> Add Benefit
+                        </x-jet-button>
+
                         <x-jet-button wire:click="openCreateDeductionModal" class="btn-primary d-flex mr-2">
                             <i class="icon-lg la la-plus text-white mr-2"></i> Add Deduction
                         </x-jet-button>
@@ -38,6 +42,19 @@
                     </div>
                 @endif
             </div>
+        </div>
+
+        <div class="card-toolbar">
+            <x-jet-dialog-modal wire:model="isAddBenefitModal">
+                <x-slot name="title">
+                    Add Benefit
+                </x-slot>
+    
+                <x-slot name="content">
+                    @include('livewire.payroll.payslip.form.add_benefit')
+                </x-slot>
+    
+            </x-jet-dialog-modal>
         </div>
 
         <div class="card-body">

@@ -4,9 +4,11 @@ namespace App\Http\Livewire\Payroll;
 
 use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
+use App\Models\EmployeeSchedule;
 use App\Models\Payslip;
 use App\Models\PayslipItem as ModelsPayslipItem;
 use App\Traits\PayslipItemTrait;
+use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,6 +20,7 @@ class PayslipItem extends Component
 
     public $payslipId;
     public $payslipItemId;
+    public $hasPayslipItems = false;
 
     public $isSetStateModal = false;
     public $selectedState;
@@ -34,16 +37,63 @@ class PayslipItem extends Component
 
     public $saveButtonEnabled = true;
 
+    public $showModal = false;
+    public $employeeScheduleId;
+    public $selectedShift;
+    public $employeeShifts;
+
+    public $employee_id, $employee_shift_id, $start_at, $end_at;
+
     protected function getListeners()
     {
         return [
-            'savePayslip'
+            'savePayslip',
+            'updatePayslipItem' => 'mount',
+            'reloadPayslipItems' => '$refresh',
         ];
     }
 
     protected function rules()
     {
-        $validations = [];
+        $payroll = object_get($this->getPayslip(), 'payroll', null);
+
+        $validations = [
+            'employee_id' => ['bail', 'required'],
+            'employee_shift_id' => ['bail', 'required'],
+            'start_at' => ['bail', 'required', function ($attribute, $value, $fail) use ($payroll) {
+                $startDate = Carbon::createFromFormat('Y-m-d', $value);
+                if ($payroll->start_at) {
+                    $payrollStartDate = Carbon::createFromFormat('Y-m-d', $payroll->start_at);
+                    if ($startDate->lt($payrollStartDate)) {
+                        $fail('The start date must in the date range of payroll.');
+                    }
+                }
+
+                $hasSchedule = EmployeeSchedule::where('employee_id', $this->employee_id)
+                    ->where('start_at', '<=', $this->start_at)
+                    ->where('end_at', '>=', $this->start_at)->exists();
+
+                if ($hasSchedule) {
+                    $fail('The start date has a schedule assigned.');
+                }
+            }],
+            'end_at' => ['bail', 'required', 'after_or_equal:start_at', function ($attribute, $value, $fail) use ($payroll) {
+                $endDate = Carbon::createFromFormat('Y-m-d', $value);
+                if ($payroll->end_at) {
+                    $payrollEndDate = Carbon::createFromFormat('Y-m-d', $payroll->end_at);
+                    if ($endDate->gt($payrollEndDate)) {
+                        $fail('The end date must be less than or equal to payroll end date.');
+                    }
+                }
+
+                $hasSchedule = EmployeeSchedule::where('employee_id', $this->employee_id)
+                    ->where('start_at', '<=', $this->end_at)
+                    ->where('end_at', '>=', $this->end_at)->exists();
+                if ($hasSchedule) {
+                    $fail('The end date has a schedule assigned.');
+                }
+            }],
+        ];
 
         foreach ($this->payslipItemIds as $payslipItemId) {
             $validations = array_merge([
@@ -56,7 +106,9 @@ class PayslipItem extends Component
 
     protected function validationAttributes()
     {
-        $attributes = [];
+        $attributes = [
+            'employee_shift_id' => 'employee shift'
+        ];
 
         foreach ($this->payslipItemIds as $payslipItemId) {
             $attributes = array_merge([
@@ -65,6 +117,29 @@ class PayslipItem extends Component
         }
 
         return $attributes;
+    }
+
+    public function messages()
+    {
+        return [
+            'end_at.after_or_equal' => 'The end date must be a date the same or after to start date.'
+        ];
+    }
+
+    protected function getPayslip()
+    {
+        return Payslip::find($this->payslipId);
+    }
+
+    protected function getPayslipItemQuery()
+    {
+        $payslip = $this->getPayslip();
+        return $payslip->payslipItems()->orderBy('date_at');
+    }
+
+    protected function getPaginatedPayslipItems()
+    {
+        return $this->getPayslipItemQuery()->paginate();
     }
 
     public function updated($propertyName)
@@ -95,19 +170,83 @@ class PayslipItem extends Component
         }
     }
 
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->getEmployeeShifts();
+        $this->showModal = true;
+    }
+
+    private function resetForm()
+    {
+        $payslip = $this->getPayslip();
+        $payroll = $payslip->payroll;
+        $this->start_at = $payroll->start_at;
+        $this->end_at = $payroll->end_at;
+
+        $this->reset([
+            'employee_shift_id',
+            'selectedShift',
+            'employeeScheduleId',
+            'employeeShifts'
+        ]);
+    }
+
+    public function getEmployeeShifts()
+    {
+        $this->dispatchBrowserEvent('load-shifts');
+    }
+
+    public function closeCreateModal()
+    {
+        $this->showModal = false;
+        $this->resetForm();
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        $employeeSchedule = EmployeeSchedule::updateOrCreate(['id' => $this->employeeScheduleId], [
+            'employee_id' => $validated['employee_id'],
+            'employee_shift_id' => $validated['employee_shift_id'],
+            'start_at' => $validated['start_at'],
+            'end_at' => $validated['end_at'],
+        ]);
+
+        $employee = $employeeSchedule->employee;
+
+        if ($employee->payslips()->exists()) {
+            $payslip = $employee->payslips()->whereHas('payroll', function ($query) use ($employeeSchedule) {
+                $query->whereDate('start_at', '<=', $employeeSchedule->start_at)
+                    ->whereDate('end_at', '>=', $employeeSchedule->end_at)
+                    ->where('is_submitted', false);
+            })->where('is_done', false)
+                ->latest()->first();
+
+            if ($payslip) {
+                $this->checkPayslipItems($payslip, $employeeSchedule);
+                $this->createPayslipItem($payslip, $employeeSchedule);
+            }
+        }
+
+        session()->flash('message', $this->employeeScheduleId ? 'Employee Schedule was updated.' : 'Employee Schedule was created.');
+
+        $this->closeCreateModal();
+    }
+
     // Get Payslip Item
     public function getPayslipItem($payslipItemId)
     {
         return ModelsPayslipItem::find($payslipItemId);
     }
 
-    
     public function enableSavePayslipButton()
     {
         $this->saveButtonEnabled = true;
 
         $payslip = Payslip::find($this->payslipId);
-        
+
         $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
         $isDeductionsDeducted = !$payslip->payslipDeductions->contains('is_deducted', false);
 
@@ -142,7 +281,7 @@ class PayslipItem extends Component
         $payslip = Payslip::find($this->payslipId);
         $this->isPayslipItemsApproved = !$payslip->payslipItems->contains('is_approved', false);
         $this->enableSavePayslipButton();
-        
+
         $this->emit('updatePayslipDetails');
     }
 
@@ -190,11 +329,13 @@ class PayslipItem extends Component
             [
                 'selectedOvertime' => 'required|exists:overtimes,id',
                 'approvedOvertimeHours' => 'nullable|numeric',
-            ], [
+            ],
+            [
                 'selectedOvertime.required' => 'The :attribute cannot be empty.',
                 'selectedOvertime.exists' => 'The :attribute does not exist.',
                 'approvedOvertimeHours.numeric' => 'The :attribute must be a number.',
-            ], [
+            ],
+            [
                 'selectedOvertime' => 'overtime',
                 'approvedOvertimeHours' => 'approved overtime hours',
             ]
@@ -205,7 +346,7 @@ class PayslipItem extends Component
         $this->updatePayslipItem('overtime_id', $validatedData['selectedOvertime']);
         if ($validatedData['approvedOvertimeHours']) {
             $this->updatePayslipItem('approved_overtime_hours', $validatedData['approvedOvertimeHours']);
-            
+
             $this->overtimeHours[$payslipItem->id] = round($validatedData['approvedOvertimeHours'], 2);
         }
 
@@ -299,9 +440,11 @@ class PayslipItem extends Component
         );
 
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
-        if ($payslipItem->dtr_total_hours <= 0
+        if (
+            $payslipItem->dtr_total_hours <= 0
             && ($validatedData['selectedState'] == PayslipItemDtrState::PRESENT
-            || $validatedData['selectedState'] == PayslipItemDtrState::HALF_DAY)) {
+                || $validatedData['selectedState'] == PayslipItemDtrState::HALF_DAY)
+        ) {
             $this->addError('selectedState', "Unable to set state. Employee doesn't have DTR.");
             return;
         }
@@ -342,7 +485,7 @@ class PayslipItem extends Component
 
         $this->payslipItemToSave($payslipItem);
     }
-    
+
     // Update Payslip Item.
     public function updatePayslipItem($field, $value)
     {
@@ -380,9 +523,11 @@ class PayslipItem extends Component
         $payroll->amount = $payroll->payslips->sum('amount');
         $payroll->save();
 
-        if (!$payslip->payslipItems()->where('is_approved', false)->count()
+        if (
+            !$payslip->payslipItems()->where('is_approved', false)->count()
             && !$payslip->payslipDeductions()->where('is_deducted', false)->count()
-            && $markAsDone) {
+            && $markAsDone
+        ) {
             $payslip->is_done = true;
             $payslip->save();
         }
@@ -399,11 +544,11 @@ class PayslipItem extends Component
     public function mount($payslipId)
     {
         $this->payslipId = $payslipId;
-        $payslip = Payslip::find ($this->payslipId);
+        $this->hasPayslipItems = $this->getPayslipItemQuery()->exists();
 
-        foreach ($payslip->payslipItems as $payslipItem) {
+        foreach ($this->getPayslipItemQuery()->get() as $payslipItem) {
             array_push($this->payslipItemIds, $payslipItem->id);
-            
+
             $hours = $payslipItem->hours == null ? $payslipItem->dtr_total_hours : $payslipItem->hours;
 
             if ($payslipItem->dtr_total_hours > 8) {
@@ -420,17 +565,20 @@ class PayslipItem extends Component
                 $this->hours[$payslipItem->id] = round($payslipItem->hours, 2);
             }
         }
-        
+
+        $this->dtrStates = PayslipItemDtrState::getValues();
+        $payslip = $this->getPayslip();
+        $payroll = $payslip->payroll;
+        $this->employee_id = $payslip->employee_id;
+        $this->start_at = $payroll->start_at;
+        $this->end_at = $payroll->end_at;
         $this->checkPayslipItemsForApproval();
     }
 
     public function render()
     {
-        $payslip = Payslip::find($this->payslipId);
-        $payslipItems = $payslip->payslipItems()->orderBy('date_at')->get();
-        
-        $this->dtrStates = PayslipItemDtrState::getValues();
-
+        $payslip = $this->getPayslip();
+        $payslipItems = $this->getPaginatedPayslipItems();
         return view('livewire.payroll.payslip-item', compact('payslip', 'payslipItems'));
     }
 }
