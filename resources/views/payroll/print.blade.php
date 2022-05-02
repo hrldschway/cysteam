@@ -107,7 +107,7 @@
                                     </td>
                                 </tr>
                             @endforeach
-                            {{-- @foreach ($deductionTypes as $deductionType)
+                            @foreach ($deductionTypes as $deductionType)
                                 <tr>
                                     <td class="text-left">{{ $deductionType->name }}</td>
                                     <td class="text-center">@money($deductionType->amount ?? 0, 'PHP')</td>
@@ -116,7 +116,7 @@
                                          @money($deductionType->amount ?? 0, 'PHP')
                                     </td>
                                 </tr>
-                            @endforeach --}}
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
