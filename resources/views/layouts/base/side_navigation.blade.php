@@ -779,14 +779,14 @@
                     <li class="menu-item menu-item-submenu @route('payrolls.*') menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('payrolls.index') }}" class="menu-link menu-toggle">
-                            <span class="menu-text">Payroll Dashboard</span>
+                            <span class="menu-text">Payroll</span>
                         </a>
                     </li> 
 
                     <li class="menu-item menu-item-submenu @route('employeeDashboards.*') menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('employeeDashboards.index') }}" class="menu-link menu-toggle">
-                            <span class="menu-text">Employee Menu</span>
+                            <span class="menu-text">Employee</span>
                         </a>
                     </li> 
 
