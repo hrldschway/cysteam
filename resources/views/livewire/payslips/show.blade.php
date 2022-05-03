@@ -80,25 +80,37 @@
                                             </td>
                                         </tr>
                                         
-                                        @if ($payslip->employee->employeeJob)
-                                            <tr>
-                                                <td style="width: 25%;">
-                                                    <span class="text-muted">Payment Type</span>
-                                                </td>
-                                                <td>
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Payment Type</span>
+                                            </td>
+                                            <td>
+                                                @if ($payslip->employee->employeeJob)
                                                     {{ $payslip->employee->employeeJob->employeeRate->pay_type }}
-                                                </td>
-                                            </tr>
-                                        
-                                            <tr>
-                                                <td style="width: 25%;">
-                                                    <span class="text-muted">Payment Rate</span>
-                                                </td>
-                                                <td>
+                                                @else
+                                                    <a href="{{ route('employeeJobs.create', $payslip->employee->id) }}" class="btn btn-light-primary mr-1" target="_blank">
+                                                        <div class="d-flex">
+                                                            <span>Click Here to add Employee Job</span>
+                                                        </div>
+                                                    </a>
+                                                    <a href="#" class="btn btn-icon btn-light-primary pulse pulse-primary mr-5">
+                                                        <i class="flaticon2-information"></i>
+                                                        <span class="pulse-ring"></span>
+                                                    </a>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Payment Rate</span>
+                                            </td>
+                                            <td>
+                                                @if ($payslip->employee->employeeJob)
                                                     @money($payslip->employee->employeeJob->employeeRate->salary_rate ?? 0, 'PHP')
-                                                </td>
-                                            </tr>
-                                        @endif
+                                                @endif
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
