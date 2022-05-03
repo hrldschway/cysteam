@@ -4,6 +4,7 @@ namespace App\Http\Livewire\EmployeeLoans;
 
 use App\Models\EmployeeLoan;
 use App\Models\Payable;
+use App\Models\PayableTransaction;
 use App\Traits\PayableTransactionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -113,6 +114,9 @@ class Index extends Component
 
         $this->isButtonEnabled = false;
 
+        $loan = EmployeeLoan::find($this->employeeLoanId);
+        $originalAmount = object_get($loan, 'loan_amount', 0);
+
         $employeeLoan = EmployeeLoan::updateOrCreate(
             ['id' => $this->employeeLoanId],
             [
@@ -132,7 +136,22 @@ class Index extends Component
         $employeeLoan->balance = $validatedData['loan_amount'];
         $employeeLoan->save();
 
-        $this->generatePayable($employeeLoan);
+        $payable = $this->generatePayable($employeeLoan);
+
+        $payableTransaction = PayableTransaction::where('payable_id', $payable->id)
+            ->where('source_type', EmployeeLoan::class)
+            ->where('source_id', $employeeLoan->id)->first();
+
+        if ($payableTransaction) {
+            $payableTransaction->amount = $employeeLoan->loan_amount;
+            $payableTransaction->balance = $employeeLoan->loan_amount;
+            $payableTransaction->save();
+
+            $payable->balance -= abs($payableTransaction->amount - $originalAmount);
+            $payable->save();
+        } else {
+            $this->createPayableTransaction($employeeLoan, $payable->id, $employeeLoan->loan_amount, 'add');
+        }
 
         session()->flash('message', 'Loan was added!');
 
@@ -153,7 +172,7 @@ class Index extends Component
         $payable->last_payment_at = $payable->last_payment_at ?? null;
         $payable->save();
 
-        $this->createPayableTransaction($employeeLoan, $payable->id, $employeeLoan->loan_amount, 'add');
+        return $payable;
     }
 
     public function deleteEmployeeLoan(EmployeeLoan $employeeLoan)
@@ -163,6 +182,22 @@ class Index extends Component
 
     public function confirmDeleteEmployeeLoan(EmployeeLoan $employeeLoan)
     {
+        $employee = $employeeLoan->employee;
+        $payable = $employee->payable;
+
+        if ($payable) {
+            $payableTransaction = PayableTransaction::where('payable_id', $payable->id)
+            ->where('source_type', EmployeeLoan::class)
+            ->where('source_id', $employeeLoan->id)->first();
+
+            if ($payableTransaction && $payableTransaction->disbursements->isEmpty()) {
+                $payable->balance -= $payableTransaction->amount;
+                $payable->save();
+
+                $payableTransaction->delete();
+            }
+        }
+
         $employeeLoan->delete();
     }
 
