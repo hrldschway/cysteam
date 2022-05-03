@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Payable;
 
 use App\Models\Disbursement;
+use App\Models\EmployeeLoan;
 use App\Models\Expense;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
@@ -10,7 +11,6 @@ use App\Models\Payroll;
 use App\Models\PurchaseOrder;
 use Livewire\Component;
 use Livewire\WithPagination;
-use PhpParser\Node\Expr\FuncCall;
 
 class Transaction extends Component
 {
@@ -53,6 +53,8 @@ class Transaction extends Component
                 $query->where('source_type', Disbursement::class);
             })->when($this->selectedPayableTransaction == 'isPayroll', function ($query) {
                 $query->where('source_type', Payroll::class);
+            })->when($this->selectedPayableTransaction == 'isLoan', function ($query) {
+                $query->where('source_type', EmployeeLoan::class);
             });
         }
         
