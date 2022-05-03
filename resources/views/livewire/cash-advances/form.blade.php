@@ -21,19 +21,6 @@
                     @endif
     
                     <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2">
-                            Payslip
-                        </label>
-    
-                        <div wire:ignore>
-                            <select id="payslip" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                            </select>
-                        </div>
-        
-                        @error('payslip_id') <span class="text-red-500">{{ $message }}</span> @enderror
-                    </div>
-    
-                    <div class="mb-4">
                         <label for="exampleFormControlInput1"
                             class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
     
@@ -86,19 +73,11 @@
                 @this.set('employee_id', e.target.value);
                 $('#payslip').val(null).trigger('change');
             });
-
-            $(document).on('change','#payslip',function (e){
-                @this.set('payslip_id', e.target.value);
-            });
         });
 
         window.addEventListener('load-employees', event => {
             renderEmployeeSelect();
         })
-
-        window.addEventListener('load-payslips', event => {
-            renderPayslipSelect();
-        });
 
         function renderEmployeeSelect()
         {
@@ -128,38 +107,8 @@
             });
         }
 
-        function renderPayslipSelect()
-        {
-            $('#payslip').select2({
-                placeholder: 'Select Payslip.',
-                width: "100%",
-                allowClear: true,
-                ajax: {
-                    url: "{{ route('cashAdvances.payslips') }}",
-                    data: function (params) {
-                        var query = {
-                            employeeId: @this.employee_id,
-                            search: params.term,
-                            page: params.page || 1
-                        }
-
-                        return query;
-                    },
-                    processResults: function (data) {
-                        return {
-                            results: data.results,
-                            pagination: {
-                                more: data.hasMorePages,
-                            },
-                        };
-                    }
-                },
-            });
-        }
-
         Livewire.on('reset-select-options', event => {
             $('#employee').val(null).trigger('change');
-            $('#payslip').val(null).trigger('change');
         });
     </script>
 @endpush
