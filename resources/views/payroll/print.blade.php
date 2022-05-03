@@ -109,7 +109,7 @@
                             @endforeach
                             @foreach ($deductionTypes as $deductionType)
                                 <tr>
-                                    <td class="text-left">{{ $deductionType->name }}</td>
+                                    <td class="text-left">{{ $deductionType->source->payslipDeductionType->name }}</td>
                                     <td class="text-center">@money($deductionType->amount ?? 0, 'PHP')</td>
                                     <td class="text-center">@money($deductionType->total_employer_share_amount ?? 0, 'PHP')</td>
                                     <td class="text-right">
