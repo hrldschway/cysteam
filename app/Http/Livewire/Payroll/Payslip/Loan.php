@@ -18,6 +18,7 @@ class Loan extends Component
 
     public $employee_loan_id, $amount;
     public $isLoanModal = false;
+    public $isButtonEnabled = true;
 
     protected $rules = [
         'employee_loan_id' => ['required', 'exists:employee_loans,id']
@@ -34,6 +35,8 @@ class Loan extends Component
 
     public function openAddLoanModal()
     {
+        $this->reset('isButtonEnabled');
+
         $this->isLoanModal = true;
     }
 
@@ -48,12 +51,23 @@ class Loan extends Component
     {
         $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        $this->isButtonEnabled = false;
+
         $employeeLoan = EmployeeLoan::find($this->validate()['employee_loan_id']);
 
         $payslipEmployeeLoan = new PayslipEmployeeLoan($this->validate());
         $payslipEmployeeLoan->payslip_id = $this->payslipId;
         $payslipEmployeeLoan->amount = $employeeLoan->contribution_amount;
         $payslipEmployeeLoan->save();
+
+        $payslip = Payslip::find($this->payslipId);
+
+        $this->emit('savePayslip', $payslip->id);
+        $this->emit('updatePayslipDetails');
 
         $this->closeLoanModal();
     }
