@@ -13,14 +13,16 @@
                         <i class="icon-xl la la-plus text-white mr-2"></i>
                         Create Cash Advance
                     </x-jet-button>
-                    
+
                     <x-jet-dialog-modal wire:model="showAttachCashAdvanceTransaction">
                         <x-slot name="title">
                             Create Cash Advance
                         </x-slot>
-    
+
                         <x-slot name="content">
-                            @include('payroll.payslip.cash_advance_transaction_form')
+                            @include(
+                                'payroll.payslip.cash_advance_transaction_form'
+                            )
                         </x-slot>
                     </x-jet-dialog-modal>
                 </div>
@@ -32,71 +34,38 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
-                    {{-- @if ($payslipDeductions->isNotEmpty())
+                    @if ($cashAdvanceTransactions)
                         <table
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Source</th>
-                                    <th>Employer Share Amount</th>
-                                    <th>Employee Share Amount</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                @foreach ($payslipDeductions as $payslipDeduction)
+                                @foreach ($cashAdvanceTransactions as $cashAdvanceTransaction)
                                     <tr>
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">
-                                                        @if ($payslipDeduction->source->payslipDeductionType)
-                                                            {{ strToUpper(substr($payslipDeduction->source->payslipDeductionType->name, 0, 3)) }}
-                                                        @else
-                                                            {{ strToUpper(substr($payslipDeduction->source->deduction_source_name, 0, 3)) }}
-                                                        @endif
-                                                    </div>
-                                                </div>
-
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @if ($payslipDeduction->source_type == App\Models\EmployeeBenefit::class)
-                                                            <a
-                                                                href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
-                                                                {{ $payslipDeduction->source->deduction_source_name }}
-                                                            </a>
-                                                        @elseif ($payslipDeduction->source->payslipDeductionType)
-                                                            {{ $payslipDeduction->source->payslipDeductionType->name }}
-                                                        @else
-                                                            {{ $payslipDeduction->source->deduction_source_name }}
-                                                        @endif
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div>
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @if ($payslipDeduction->source_type == App\Models\EmployeeBenefit::class)
-                                                        @money($payslipDeduction->source->employer_share_amount ?? 0,
-                                                        'PHP')
-                                                    @endif
+                                            <div class="text-dark-75 line-height-sm d-block pb-2">
+                                                <span>
+                                                    {{ $cashAdvanceTransaction->date->format('F j, Y') }}
                                                 </span>
                                             </div>
                                         </td>
 
                                         <td>
-                                            <div>
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    @money($payslipDeduction->amount ?? 0, 'PHP')
+                                            <div class="text-dark-75 line-height-sm d-block pb-2">
+                                                <span>
+                                                    @money($cashAdvanceTransaction->pivot->amount ?? 0, 'PHP')
                                                 </span>
                                             </div>
                                         </td>
 
                                         <td class="text-right">
-                                            @if (!$payslipDeduction->payslip->payroll->is_submitted)
+                                            {{-- @if (!$payslipDeduction->payslip->payroll->is_submitted)
                                                 <div class="dropdown dropdown-inline">
                                                     <a href="#"
                                                         class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
@@ -134,7 +103,7 @@
                                                         </ul>
                                                     </div>
                                                 </div>
-                                            @endif
+                                            @endif --}}
                                         </td>
                                     </tr>
                                 @endforeach
@@ -142,9 +111,11 @@
                         </table>
 
                         <div class="d-flex justify-content-center">
-                            {{ $payslipDeductions->links() }}
+                            {{ $cashAdvanceTransactions->links() }}
                         </div>
-                    @endif --}}
+                    @else
+                        <h2 class="text-center">No Cash Advance Transactions</h2>
+                    @endif
                 </div>
             </div>
         </div>
