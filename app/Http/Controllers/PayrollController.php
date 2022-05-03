@@ -252,7 +252,26 @@ class PayrollController extends Controller
                 'employee_benefit_types.description'
             )->get();
 
-        $deductionTypes = PayslipDeduction::where('source_type', EmployeeDeduction::class)->get();
+        // $deductionTypes = PayslipDeduction::where('source_type', EmployeeDeduction::class)->get();
+
+        $payslipDeductionTypes = PayslipDeductionType::selectRaw('SUM(employee_deductions.amount) as amount')
+            ->selectRaw("
+                payslip_deduction_types.id,
+                payslip_deduction_types.name
+            ")->join('employee_deductions', 'employee_deductions.payslip_deduction_type_id', '=', 'payslip_deduction_types.id')
+            ->join('payslip_deductions', function($query) {
+                $query->on('payslip_deductions.source_id', '=', 'employee_deductions.id')
+                    ->where('source_type', EmployeeDeduction::class);
+            })->join('payslips', 'payslips.id', '=' ,'payslip_deductions.payslip_id')
+            ->join('payrolls', function ($query) use ($payroll) {
+                $query->on('payrolls.id', '=', 'payslips.payroll_id')
+                    ->where('payrolls.id', $payroll->id);
+            })->groupBy(
+                'payslip_deduction_types.id',
+                'payslip_deduction_types.name'
+            )->get();
+
+            dd($payslipDeductionTypes);
 
         return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay', 'employeeBenefitTypes', 'deductionTypes'));
     }
