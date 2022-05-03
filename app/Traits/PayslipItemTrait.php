@@ -219,7 +219,13 @@ trait PayslipItemTrait
             if ($payslipItem->start_at > $startTime && !$isHourly) {
                 $scheduleStart = Carbon::parse($payslipItem->employeeSchedule->employeeShift->time_start);
                 $dtrStart = Carbon::parse($payslipItem->start_at);
-                $diff = $scheduleStart->diff($dtrStart)->format('%H:%I');
+
+                $scheduleStartTime = explode(":", $scheduleStart->toTimeString());
+                $dtrStartDate = explode("-", $payslipItem->date_at);
+
+                $schedule = Carbon::create($dtrStartDate[0], $dtrStartDate[1], $dtrStartDate[2], $scheduleStartTime[0], $scheduleStartTime[1]);
+
+                $diff = $schedule->diff($dtrStart)->format('%H:%I');
 
                 $time = explode(":", $diff);
                 $totalLateHours = $time[0] + ($time[1]/60);

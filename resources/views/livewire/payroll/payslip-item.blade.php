@@ -42,12 +42,25 @@
                     Schedules and DTR
                 </h3>
             </div>
-            <div class="card-toolbar">
-                <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-xl la la-plus text-white mr-2"></i>
-                    Create Employee Schedule
-                </x-jet-button>
 
+            <div class="card-toolbar">
+                @if (!$payslip->payroll->is_submitted && $payslip->payslipItems->contains('start_at', null))
+                    <button class="btn btn-info d-flex mr-2" wire:click="$emit('openModal', 'modal.payslip.add-dtr', {{ json_encode(["payslipId" => $payslip->id]) }})">
+                        <i class="icon-xl la la-plus text-white mr-2"></i> Add Date Time Record (DTR)
+                    </button>
+                @endif
+
+                @if ($payslip->payslipItems->isEmpty())
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>
+                        Create Employee Schedule
+                    </x-jet-button>
+                @endif
+            </div>
+        </div>
+
+        <div>
+            <div class="card-toolbar">
                 <x-jet-dialog-modal wire:model="showModal">
                     <x-slot name="title">
                         Create Employee Schedule
