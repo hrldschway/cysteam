@@ -100,6 +100,7 @@
                             <option value="All">All</option>
                             <option value="isDisbursement">Disbursement</option>
                             <option value="isExpense">Expenses</option>
+                            <option value="isLoan">Loans</option>
                             <option value="isPayroll">Payrolls</option>
                             <option value="isPurchaseOrder">Purchase Order</option>
                         </select>
@@ -195,7 +196,12 @@
                                                 <a href="{{ route('payrolls.show', $payableTransaction->source->id) }}">
                                                     <span> Payroll </span>
                                                 </a>
-                                            @break
+                                                @break
+                                            @case(App\Models\EmployeeLoan::class)
+                                                <a href="{{ route('employeeLoans.show', $payableTransaction->source->id) }}">
+                                                    <span> Loan </span>
+                                                </a>
+                                                @break
                                         @endswitch
                                     </td>
 
@@ -218,6 +224,9 @@
                                                 @break
                                             @case(App\Models\Liquidation::class)
                                                 {{ $payableTransaction->source->pettyCash->purpose }} ({{ $payableTransaction->source->series_id }})
+                                                @break
+                                            @case(App\Models\EmployeeLoan::class)
+                                                {{ $payableTransaction->source->title }}
                                                 @break
                                             @default
                                                 {{ $payableTransaction->source->particulars }}

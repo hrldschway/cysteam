@@ -141,6 +141,11 @@
                                             Payroll
                                         </a>
                                         @break
+                                    @case(App\Models\EmployeeLoan::class)
+                                        <a href="{{ route('employeeLoans.show', $payableTransaction->source->id) }}">
+                                            <span> Loan </span>
+                                        </a>
+                                        @break
                                 @endswitch
                             </td>
 
@@ -160,6 +165,9 @@
                                         @break
                                     @case(App\Models\PurchaseOrder::class)
                                         {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
+                                        @break
+                                    @case(App\Models\EmployeeLoan::class)
+                                        {{ $payableTransaction->source->title }}
                                         @break
                                     @default
                                         {{ $payableTransaction->source->particulars }}
