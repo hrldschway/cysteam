@@ -20,12 +20,12 @@
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create Cash Advance
                 </x-jet-button>
-        
+
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
                         {{ $isEditModal ? 'Edit' : 'Create' }} Cash Advance
                     </x-slot>
-        
+
                     <x-slot name="content">
                         @include('livewire.cash-advances.form')
                     </x-slot>
@@ -38,7 +38,8 @@
                 <div class="row">
                     <div class="col-md-12">
                         @if ($cashAdvanceTransactions->isNotEmpty())
-                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <table
+                                class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
                                         <th>Payslip</th>
@@ -47,7 +48,7 @@
                                         <th></th>
                                     </tr>
                                 </thead>
-                                
+
                                 <tbody>
                                     @foreach ($cashAdvanceTransactions as $cashAdvanceTransaction)
                                         <tr>
@@ -56,9 +57,10 @@
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                                             @if ($cashAdvanceTransaction->payslip)
-                                                                <a href="{{ route('payslips.show', [
+                                                                <a
+                                                                    href="{{ route('payslips.show', [
                                                                         $cashAdvanceTransaction->payslip->payroll->id,
-                                                                        $cashAdvanceTransaction->payslip->id
+                                                                        $cashAdvanceTransaction->payslip->id,
                                                                     ]) }}">
                                                                     {{ $cashAdvanceTransaction->payslip->payroll->name }}
                                                                 </a>
@@ -89,26 +91,32 @@
                                             <td class="text-right">
                                                 @if (!$cashAdvanceTransaction->payslip)
                                                     <div class="dropdown dropdown-inline">
-                                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                        <a href="#"
+                                                            class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                            data-toggle="dropdown" aria-haspopup="true"
+                                                            aria-expanded="true">
                                                             <i class="ki ki-bold-more-ver"></i>
                                                         </a>
-            
-                                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+
+                                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                            style="">
                                                             <ul class="navi navi-hover">
                                                                 <li class="navi-item">
                                                                     <a wire:click="openEditCashAdvanceModal({{ $cashAdvanceTransaction->id }})"
                                                                         wire:key="edit-cash-advance-{{ $cashAdvanceTransaction->id }}"
                                                                         class="navi-link" style="cursor: pointer">
-                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-pencil"></i></span>
                                                                         <span class="navi-text">Edit</span>
                                                                     </a>
                                                                 </li>
-            
+
                                                                 <li class="navi-item">
-                                                                    <a wire:click="deleteCashAdvanceTransaction({{ $cashAdvanceTransaction->id }})"
+                                                                    <a wire:click="confirmDeleteCashAdvanceTransaction({{ $cashAdvanceTransaction->id }})"
                                                                         wire:key="delete-cash-advance-transaction-{{ $cashAdvanceTransaction->id }}"
                                                                         class="navi-link" style="cursor: pointer">
-                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-trash"></i></span>
                                                                         <span class="navi-text">Delete</span>
                                                                     </a>
                                                                 </li>
@@ -116,12 +124,12 @@
                                                         </div>
                                                     </div>
                                                 @endif
-                                            </td> 
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
-                            
+
                             <div class="d-flex justify-content-center">
                                 {{ $cashAdvanceTransactions->links() }}
                             </div>
@@ -132,23 +140,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        window.addEventListener('swal:confirmDeleteCashAdvanceTransaction', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "Delete Cash Advance!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes!",
-                cancelButtonText: "Cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDeleteCashAdvanceTransaction(event.detail.cashAdvanceTransactionId);
-                }
-            });
-        });
-    </script>
-@endpush
