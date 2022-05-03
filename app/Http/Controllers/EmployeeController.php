@@ -27,7 +27,7 @@ class EmployeeController extends Controller
 
         $employees->appends(['search' => $request->get('search')]);
 
-        return $employees->isEmpty() ? view('employee.empty') : view('employee.index', compact('employees')); 
+        return $employees->isEmpty() ? view('employee.empty') : view('employee.index', compact('employees'));
     }
 
     /**
@@ -58,12 +58,12 @@ class EmployeeController extends Controller
 
         $employee->save();
 
-        if($request->from) {
+        if ($request->from) {
             $appendedRequest = '';
             if ($request->supplierId) {
                 $appendedRequest .=  '&supplierId=' . $request->supplierId;
             }
-            return redirect($request->from . '?employeeId='. $employee->id . $appendedRequest)->with(['status' => 'Employee was created!']);
+            return redirect($request->from . '?employeeId=' . $employee->id . $appendedRequest)->with(['status' => 'Employee was created!']);
         };
 
         return redirect()->route('employees.index')->withStatus('Employee was created!');
@@ -84,7 +84,7 @@ class EmployeeController extends Controller
         $employeeSchedules = $employee->employeeSchedules($request->get('searchEmployeeSchedules'))->paginate(15, ['*'], 'employee_schedule_page');
 
         $employeeSchedules->appends(['searchEmployeeSchedules' => $request->get('searchEmployeeSchedules')]);
-        
+
         return view('employee.show', compact('employee', 'employeeJob', 'employeeSchedules'));
     }
 
@@ -153,7 +153,7 @@ class EmployeeController extends Controller
     {
         $employee->user_id = null;
         $employee->save();
-        
+
         return redirect()->route('employees.show', $employee->id)->withStatus('User was detached!');
     }
 
@@ -167,7 +167,7 @@ class EmployeeController extends Controller
         if ($request->search) {
             $employeeShifts->where('title', 'LIKE', '%' . $request->search . '%');
         }
-        
+
         $employeeShifts = $employeeShifts->paginate(5);
 
         return response()->json([
@@ -176,14 +176,15 @@ class EmployeeController extends Controller
         ]);
     }
 
-    
+
     /**
      * Show the form for importing dtr.
      *
      * @return void
      */
-    public function importForm(Employee $employee, DateTimeRecord $dateTimeRecord) {
-        return view('date_time_record.import', compact('employee','dateTimeRecord'));
+    public function importForm(Employee $employee, DateTimeRecord $dateTimeRecord)
+    {
+        return view('date_time_record.import', compact('employee', 'dateTimeRecord'));
     }
 
     /**
@@ -192,7 +193,8 @@ class EmployeeController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
-    public function import(Request $request, Employee $employee) {
+    public function import(Request $request, Employee $employee)
+    {
         Validator::make(
             $request->all(),
             ['file' => ['bail', 'required', 'mimes:xlsx']],
@@ -204,11 +206,13 @@ class EmployeeController extends Controller
         return redirect()->route('employees.dateTimeRecord', $employee->id)->withStatus('Employee DTR was imported!');
     }
 
-    public function employeeImportForm() {
+    public function employeeImportForm()
+    {
         return view('employee.import');
     }
 
-    public function employeeImport(Request $request) {
+    public function employeeImport(Request $request)
+    {
         Validator::make(
             $request->all(),
             ['file' => ['bail', 'required', 'mimes:xlsx']],
@@ -221,7 +225,24 @@ class EmployeeController extends Controller
     }
 
     public function dateTimeRecord(Employee $employee)
-    {   
+    {
         return view('employee.dtr', compact('employee'));
+    }
+
+    public function getCashAdvanceTransactions(Request $request, Employee $employee)
+    {
+
+        $cashAdvanceTransactions = $employee->cashAdvance->cashAdvanceTransactions()
+            ->select('id')
+            ->selectRaw("CONCAT(IFNULL(date, ''), IF(amount IS NULL, '',CONCAT(' (', amount , ')'))) as text");
+        if ($request->search) {
+            $cashAdvanceTransactions = $cashAdvanceTransactions->where('amount', 'LIKE', '%' . $request->search . '%');
+        }
+        $cashAdvanceTransactions = $cashAdvanceTransactions->simplePaginate(5);
+
+        return response()->json([
+            'results' => $cashAdvanceTransactions->items(),
+            'hasMorePages' => $cashAdvanceTransactions->hasMorePages()
+        ]);
     }
 }
