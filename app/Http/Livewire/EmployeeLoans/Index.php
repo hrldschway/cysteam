@@ -147,7 +147,8 @@ class Index extends Component
             $payableTransaction->balance = $employeeLoan->loan_amount;
             $payableTransaction->save();
 
-            $payable->balance -= abs($payableTransaction->amount - $originalAmount);
+            $payable->balance -= $originalAmount;
+            $payable->balance += $payableTransaction->amount;
             $payable->save();
         } else {
             $this->createPayableTransaction($employeeLoan, $payable->id, $employeeLoan->loan_amount, 'add');
