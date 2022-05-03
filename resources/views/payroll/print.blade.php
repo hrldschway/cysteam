@@ -107,13 +107,13 @@
                                     </td>
                                 </tr>
                             @endforeach
-                            @foreach ($deductionTypes as $deductionType)
+                            @foreach ($payslipDeductionTypes as $payslipDeductionType)
                                 <tr>
-                                    <td class="text-left">{{ $deductionType->source->payslipDeductionType->name }}</td>
-                                    <td class="text-center">@money($deductionType->amount ?? 0, 'PHP')</td>
-                                    <td class="text-center">@money($deductionType->total_employer_share_amount ?? 0, 'PHP')</td>
+                                    <td class="text-left">{{ $payslipDeductionType->name }}</td>
+                                    <td class="text-center">@money($payslipDeductionType->amount ?? 0, 'PHP')</td>
+                                    <td class="text-center">@money($payslipDeductionType->total_employer_share_amount ?? 0, 'PHP')</td>
                                     <td class="text-right">
-                                         @money($deductionType->amount ?? 0, 'PHP')
+                                         @money($payslipDeductionType->amount ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             @endforeach
