@@ -17,6 +17,10 @@ class CashAdvanceTransaction extends Model
         'date'
     ];
 
+    protected $dates = [
+        'date'
+    ];
+
     public function cashAdvance()
     {
         return $this->belongsTo(CashAdvance::class);
