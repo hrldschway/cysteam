@@ -6,14 +6,19 @@ use App\Models\CashAdvanceTransaction;
 use App\Models\Payslip;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class CashAdvanceTransactions extends Component
 {
     use LivewireAlert;
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
 
     public $payslipId;
     public $showAttachCashAdvanceTransaction = false;
     public $amount, $cashAdvanceTransactionId;
+    public $search;
 
     protected function rules()
     {
@@ -89,6 +94,18 @@ class CashAdvanceTransactions extends Component
         return 0;
     }
 
+    protected function getCashAdvanceTransactions()
+    {
+        $payslip = $this->getPayslip();
+
+        $cashAdvanceTransactions = $payslip->cashAdvanceTransactions()
+            ->select('cash_advance_transactions.id', 'cash_advance_transactions.date');
+        if ($this->search) {
+            $cashAdvanceTransactions = $cashAdvanceTransactions->where('amount', 'LIKE', '%' . $this->search . '%');
+        }
+        return $cashAdvanceTransactions->paginate();
+    }
+
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
@@ -150,6 +167,7 @@ class CashAdvanceTransactions extends Component
     {
         $remainingAmount = $this->getRemainingCashAdvanceTransactionAmount();
         $payslip = $this->getPayslip();
-        return view('livewire.payroll.payslip.cash-advance-transactions', compact('payslip', 'remainingAmount'));
+        $cashAdvanceTransactions = $this->getCashAdvanceTransactions();
+        return view('livewire.payroll.payslip.cash-advance-transactions', compact('payslip', 'remainingAmount', 'cashAdvanceTransactions'));
     }
 }
