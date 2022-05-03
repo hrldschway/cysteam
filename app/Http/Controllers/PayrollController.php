@@ -252,8 +252,6 @@ class PayrollController extends Controller
                 'employee_benefit_types.description'
             )->get();
 
-        // $deductionTypes = PayslipDeduction::where('source_type', EmployeeDeduction::class)->get();
-
         $payslipDeductionTypes = PayslipDeductionType::selectRaw('SUM(employee_deductions.amount) as amount')
             ->selectRaw("
                 payslip_deduction_types.id,
@@ -271,8 +269,6 @@ class PayrollController extends Controller
                 'payslip_deduction_types.name'
             )->get();
 
-            dd($payslipDeductionTypes);
-
-        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay', 'employeeBenefitTypes', 'deductionTypes'));
+        return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay', 'employeeBenefitTypes', 'payslipDeductionTypes'));
     }
 }
