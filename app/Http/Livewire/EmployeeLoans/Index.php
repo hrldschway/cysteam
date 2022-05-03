@@ -3,12 +3,14 @@
 namespace App\Http\Livewire\EmployeeLoans;
 
 use App\Models\EmployeeLoan;
+use App\Models\Payable;
+use App\Traits\PayableTransactionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, PayableTransactionTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -130,9 +132,28 @@ class Index extends Component
         $employeeLoan->balance = $validatedData['loan_amount'];
         $employeeLoan->save();
 
+        $this->generatePayable($employeeLoan);
+
         session()->flash('message', 'Loan was added!');
 
         $this->closeModal();
+    }
+
+    public function generatePayable(EmployeeLoan $employeeLoan)
+    {
+        $employee = $employeeLoan->employee;
+
+        $payable = Payable::firstOrNew([
+            'partner_type' => get_class($employee),
+            'partner_id' => $employee->id,
+        ]);
+
+        $payable->balance = $payable->balance ?? 0;
+        $payable->last_payment = $payable->last_payment ?? 0;
+        $payable->last_payment_at = $payable->last_payment_at ?? null;
+        $payable->save();
+
+        $this->createPayableTransaction($employeeLoan, $payable->id, $employeeLoan->loan_amount, 'add');
     }
 
     public function deleteEmployeeLoan(EmployeeLoan $employeeLoan)
