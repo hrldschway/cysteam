@@ -22,8 +22,9 @@ class CashAdvanceTransaction extends Model
         return $this->belongsTo(CashAdvance::class);
     }
 
-    public function payslip()
+    public function payslips()
     {
-        return $this->belongsTo(Payslip::class);
+        return $this->belongsToMany(Payslip::class)
+            ->withPivot(['amount'])->withTimestamps();
     }
 }
