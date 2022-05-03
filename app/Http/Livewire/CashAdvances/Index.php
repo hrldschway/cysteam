@@ -5,19 +5,23 @@ namespace App\Http\Livewire\CashAdvances;
 use App\Enums\CashAdvanceTransactionType;
 use App\Models\CashAdvance;
 use App\Models\CashAdvanceTransaction;
+use App\Models\Employee;
+use App\Models\Payable;
+use App\Traits\PayableTransactionTrait;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, PayableTransactionTrait, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
     public $search;
 
     public $employee_id, $payslip_id, $amount, $date;
-    public $isModal = false;
+    public $showModal = false;
     public $hasCashAdvance = false;
     public $isButtonEnabled = true;
 
@@ -55,19 +59,35 @@ class Index extends Component
         ]);
     }
 
+    protected function getEmployeePayable()
+    {
+        $payable = Payable::where('partner_type', Employee::class)
+            ->where('partner_id', $this->employee_id)->first();
+        if (!$payable) {
+            $payable = new Payable([
+                'partner_type' => Employee::class,
+                'partner_id' => $this->employee_id,
+                'balance' => 0,
+                'last_payment' => 0,
+            ]);
+            $payable->save();
+        }
+        return $payable;
+    }
+
     public function openCreateModal()
     {
         $this->resetForm();
-        
+
         $this->dispatchBrowserEvent('load-employees');
         $this->dispatchBrowserEvent('load-payslips');
 
-        $this->isModal = true;
+        $this->showModal = true;
     }
 
     public function closeModal()
     {
-        $this->isModal = false;
+        $this->showModal = false;
         $this->emit('reset-select-options');
     }
 
@@ -90,7 +110,7 @@ class Index extends Component
 
         $cashAdvanceTransaction = new CashAdvanceTransaction();
         $cashAdvanceTransaction->cash_advance_id = $cashAdvance->id;
-        
+
         if ($validatedData['payslip_id']) {
             $cashAdvanceTransaction->payslip_id = $validatedData['payslip_id'];
         }
@@ -101,10 +121,18 @@ class Index extends Component
         $cashAdvanceTransaction->save();
 
         $this->updateCashAdvanceAmount($cashAdvance);
-        
-        session()->flash('message', 'Cash Advances was added!');
+
+        $payable = $this->getEmployeePayable();
+        $this->createPayableTransaction($cashAdvanceTransaction, $payable->id, $cashAdvanceTransaction->amount, 'add', null, $cashAdvanceTransaction->date);
 
         $this->closeModal();
+
+        $this->alert('success', 'Cash Advance', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The cash advance was created.',
+        ]);
     }
 
     public function updateCashAdvanceAmount(CashAdvance $cashAdvance)
