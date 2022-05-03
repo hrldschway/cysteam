@@ -72,6 +72,25 @@ class Loan extends Component
         $this->closeLoanModal();
     }
 
+    public function deleteLoan(PayslipEmployeeLoan $payslipEmployeeLoan)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteLoan', ['payslipLoanId' => $payslipEmployeeLoan->id]);
+    }
+
+    public function confirmDeleteLoan(PayslipEmployeeLoan $payslipEmployeeLoan)
+    {
+        $payslip = $payslipEmployeeLoan->payslip;
+
+        $payslip->amount += $payslipEmployeeLoan->amount;
+        $payslip->total_deductions -= $payslipEmployeeLoan->amount;
+        $payslip->save();
+        
+        $payslipEmployeeLoan->delete();
+
+        $this->emit('savePayslip', $payslip->id);
+        $this->emit('updatePayslipDetails');
+    }
+
     public function hydrate()
     {
         $this->resetErrorBag();

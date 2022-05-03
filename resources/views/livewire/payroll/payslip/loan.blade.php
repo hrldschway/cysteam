@@ -124,7 +124,7 @@
                                             </td>
 
                                             <td class="text-right">
-                                                {{-- @if (!$payslipDeduction->payslip->payroll->is_submitted)
+                                                @if (!$payslipEmployeeLoan->payslip->payroll->is_submitted)
                                                     <div class="dropdown dropdown-inline">
                                                         <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                             <i class="ki ki-bold-more-ver"></i>
@@ -132,7 +132,7 @@
             
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                             <ul class="navi navi-hover">
-                                                                @if ($payslipDeduction->source_type == App\Models\EmployeeDeduction::class)
+                                                                {{-- @if ($payslipDeduction->source_type == App\Models\EmployeeDeduction::class)
                                                                     <li class="navi-item">
                                                                         <a wire:click="openEditDeductionModal({{ $payslipDeduction->id }})"
                                                                             wire:key="edit-deduction-{{ $payslipDeduction->id }}"
@@ -141,22 +141,20 @@
                                                                             <span class="navi-text">Edit</span>
                                                                         </a>
                                                                     </li>
-                                                                @endif
+                                                                @endif --}}
             
-                                                                @if (!$payslipDeduction->payslip->payroll->is_submitted)
-                                                                    <li class="navi-item">
-                                                                        <a wire:click="deleteDeduction({{ $payslipDeduction->id }})"
-                                                                            wire:key="delete-deduction-{{ $payslipDeduction->id }}"
-                                                                            class="navi-link" style="cursor: pointer">
-                                                                            <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                            <span class="navi-text">Delete</span>
-                                                                        </a>
-                                                                    </li>
-                                                                @endif
+                                                                <li class="navi-item">
+                                                                    <a wire:click="deleteLoan({{ $payslipEmployeeLoan->id }})"
+                                                                        wire:key="delete-loan-{{ $payslipEmployeeLoan->id }}"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-text">Delete</span>
+                                                                    </a>
+                                                                </li>
                                                             </ul>
                                                         </div>
                                                     </div>
-                                                @endif --}}
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
@@ -174,12 +172,12 @@
     </div>
 </div>
 
-{{-- @push('scripts')
+@push('scripts')
     <script>
-        window.addEventListener('swal:confirmDeleteDeduction', event => {
+        window.addEventListener('swal:confirmDeleteLoan', event => {
             Swal.fire({
                 title: "Are you sure?",
-                text: "Remove Deduction!",
+                text: "Remove Loan!",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonText: "Yes!",
@@ -187,9 +185,9 @@
                 reverseButtons: true
             }).then(function(result) {
                 if (result.value) {
-                    @this.confirmDeleteDeduction(event.detail.payslipDeductionId);
+                    @this.confirmDeleteLoan(event.detail.payslipLoanId);
                 }
             });
         });
     </script>
-@endpush --}}
+@endpush
