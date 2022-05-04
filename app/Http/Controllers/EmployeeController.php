@@ -9,6 +9,7 @@ use App\Imports\EmployeeImport;
 use App\Models\DateTimeRecord;
 use App\Models\Employee;
 use App\Models\EmployeeShift;
+use App\Models\Payslip;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -229,14 +230,22 @@ class EmployeeController extends Controller
         return view('employee.dtr', compact('employee'));
     }
 
-    public function getCashAdvanceTransactions(Request $request, Employee $employee)
+    public function getCashAdvanceTransactions(Request $request, Employee $employee, $payslipId = null)
     {
-
         $cashAdvanceTransactions = $employee->cashAdvance->cashAdvanceTransactions()
             ->select('id')
             ->selectRaw("CONCAT(IFNULL(date, ''), IF(amount IS NULL, '',CONCAT(' (', amount , ')'))) as text");
-        if ($request->search) {
-            $cashAdvanceTransactions = $cashAdvanceTransactions->where('amount', 'LIKE', '%' . $request->search . '%');
+        if ($request->cash_advance_transaction_id) {
+            $cashAdvanceTransactions = $cashAdvanceTransactions->where('id', $request->cash_advance_transaction_id);
+        } else {
+            $payslip = Payslip::find($payslipId);
+            if ($payslip) {
+                $usedCashAdvanceTransactionIds = $payslip->cashAdvanceTransactions()->pluck('cash_advance_transactions.id');
+                $cashAdvanceTransactions = $cashAdvanceTransactions->whereNotIn('cash_advance_transactions.id', $usedCashAdvanceTransactionIds);
+            }
+            if ($request->search) {
+                $cashAdvanceTransactions = $cashAdvanceTransactions->where('amount', 'LIKE', '%' . $request->search . '%');
+            }
         }
         $cashAdvanceTransactions = $cashAdvanceTransactions->simplePaginate(5);
 
