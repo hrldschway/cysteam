@@ -10,7 +10,7 @@
             @if (!$payslip->payroll->is_submitted)
                 <div class="btn-group">
                     <x-jet-button wire:click="openAttachCashAdvanceTransactionModal">
-                        <i class="icon-xl la la-plus text-white mr-2"></i>
+                        <i class="icon la la-plus text-white mr-2"></i>
                         Create Cash Advance
                     </x-jet-button>
 
@@ -20,9 +20,7 @@
                         </x-slot>
 
                         <x-slot name="content">
-                            @include(
-                                'payroll.payslip.cash_advance_transaction_form'
-                            )
+                            @include('payroll.payslip.cash_advance_transaction_form')
                         </x-slot>
                     </x-jet-dialog-modal>
                 </div>
@@ -34,13 +32,14 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
-                    @if ($cashAdvanceTransactions)
+                    @if ($cashAdvanceTransactions->isNotEmpty())
                         <table
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Date</th>
-                                    <th>Amount</th>
+                                    <th class="text-center">Total Amount</th>
+                                    <th class="text-center">Amount Paid</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -57,7 +56,15 @@
                                         </td>
 
                                         <td>
-                                            <div class="text-dark-75 line-height-sm d-block pb-2">
+                                            <div class="text-dark-75 line-height-sm d-block pb-2 text-center">
+                                                <span>
+                                                    @money($cashAdvanceTransaction->amount ?? 0, 'PHP')
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="text-dark-75 line-height-sm d-block pb-2 text-center">
                                                 <span>
                                                     @money($cashAdvanceTransaction->pivot->amount ?? 0, 'PHP')
                                                 </span>
@@ -65,45 +72,36 @@
                                         </td>
 
                                         <td class="text-right">
-                                            {{-- @if (!$payslipDeduction->payslip->payroll->is_submitted)
-                                                <div class="dropdown dropdown-inline">
-                                                    <a href="#"
-                                                        class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                        data-toggle="dropdown" aria-haspopup="true"
-                                                        aria-expanded="true">
-                                                        <i class="ki ki-bold-more-ver"></i>
-                                                    </a>
+                                            <div class="dropdown dropdown-inline">
+                                                <a href="#"
+                                                    class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="ki ki-bold-more-ver"></i>
+                                                </a>
 
-                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
-                                                        style="">
-                                                        <ul class="navi navi-hover">
-                                                            @if ($payslipDeduction->source_type == App\Models\EmployeeDeduction::class)
-                                                                <li class="navi-item">
-                                                                    <a wire:click="openEditDeductionModal({{ $payslipDeduction->id }})"
-                                                                        wire:key="edit-deduction-{{ $payslipDeduction->id }}"
-                                                                        class="navi-link" style="cursor: pointer">
-                                                                        <span class="navi-icon"><i
-                                                                                class="la la-pencil"></i></span>
-                                                                        <span class="navi-text">Edit</span>
-                                                                    </a>
-                                                                </li>
-                                                            @endif
+                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                    style="">
+                                                    <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a wire:click="openEditCashAdvanceTransactionModal({{ $cashAdvanceTransaction->id }})"
+                                                                class="navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i
+                                                                        class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit</span>
+                                                            </a>
+                                                        </li>
 
-                                                            @if (!$payslipDeduction->payslip->payroll->is_submitted)
-                                                                <li class="navi-item">
-                                                                    <a wire:click="deleteDeduction({{ $payslipDeduction->id }})"
-                                                                        wire:key="delete-deduction-{{ $payslipDeduction->id }}"
-                                                                        class="navi-link" style="cursor: pointer">
-                                                                        <span class="navi-icon"><i
-                                                                                class="la la-trash"></i></span>
-                                                                        <span class="navi-text">Delete</span>
-                                                                    </a>
-                                                                </li>
-                                                            @endif
-                                                        </ul>
-                                                    </div>
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirmDeleteAttachCashAdvanceTransaction({{ $cashAdvanceTransaction->id }})"
+                                                                class="navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i
+                                                                        class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
                                                 </div>
-                                            @endif --}}
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
