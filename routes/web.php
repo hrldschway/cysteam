@@ -1182,7 +1182,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->middleware('can:view,employee')->name('show');
         Route::get('employees/{employee}/users/attach', [EmployeeController::class, 'attachUserForm'])->middleware('can:update,employee')->name('attachUserForm');
         Route::get('employees/{employee}/users/detach', [EmployeeController::class, 'detachUser'])->middleware('can:update,employee')->name('detachUser');
-        Route::get('employees/{employee}/cash-advance-transactions', [EmployeeController::class, 'getCashAdvanceTransactions'])->name('cashAdvanceTransactions');
+        Route::get('employees/{employee}/cash-advance-transactions/{payslip?}', [EmployeeController::class, 'getCashAdvanceTransactions'])->name('cashAdvanceTransactions');
 
         Route::post('employees', [EmployeeController::class, 'store'])->middleware('can:create,' . Employee::class)->name('store');
         Route::post('employees/employee-import', [EmployeeController::class, 'employeeImport'])->middleware('can:create,' . Employee::class)->name('employeeImport');
