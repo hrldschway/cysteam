@@ -10,9 +10,12 @@
                         Cash Advance Transaction
                     </label>
 
-                    <div wire:ignore>
+                    <div wire:ignore class="d-flex">
                         <select name="cashAdvanceTransactionId" id="cash_advance_transaction_id"
                             class="form-control @error('cashAdvanceTransactionId') is-invalid @enderror"></select>
+                            <a href="{{ route('cashAdvances.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                     </div>
 
                     @error('cashAdvanceTransactionId')
