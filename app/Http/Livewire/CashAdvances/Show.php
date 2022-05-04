@@ -21,7 +21,7 @@ class Show extends Component
 
     public $cashAdvanceId, $cashAdvanceTransactionId;
 
-    public $employee_id, $payslip_id, $amount, $date;
+    public $employee_id, $amount, $date;
     public $isEditModal = false;
     public $isModal = false;
     public $isButtonEnabled = true;
@@ -31,16 +31,8 @@ class Show extends Component
     protected function rules()
     {
         return [
-            'payslip_id' => ['nullable', 'exists:payslips,id'],
             'amount' => ['required', 'numeric', 'gt:0'],
             'date' => ['required', 'date'],
-        ];
-    }
-
-    protected function validationAttributes()
-    {
-        return [
-            'payslip_id' => 'payslip',
         ];
     }
 
@@ -59,7 +51,6 @@ class Show extends Component
     private function resetForm()
     {
         $this->reset([
-            'payslip_id',
             'amount',
             'date',
             'isButtonEnabled'
@@ -86,8 +77,6 @@ class Show extends Component
     {
         $this->resetForm();
 
-        $this->dispatchBrowserEvent('load-payslips');
-
         $this->isModal = true;
     }
 
@@ -98,8 +87,6 @@ class Show extends Component
         $this->cashAdvanceTransactionId = $cashAdvanceTransaction->id;
         $this->amount = $cashAdvanceTransaction->amount;
         $this->date = $cashAdvanceTransaction->date;
-
-        $this->dispatchBrowserEvent('load-payslips');
 
         $this->isModal = true;
         $this->isEditModal = true;
@@ -147,10 +134,6 @@ class Show extends Component
                 'date' => $validatedData['date']
             ]
         );
-
-        if ($validatedData['payslip_id']) {
-            $cashAdvanceTransaction->payslip_id = $validatedData['payslip_id'];
-        }
 
         $cashAdvanceTransaction->save();
 

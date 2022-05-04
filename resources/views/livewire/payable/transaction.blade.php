@@ -110,6 +110,7 @@
                             <option value="All">All</option>
                             <option value="isDisbursement">Disbursement</option>
                             <option value="isExpense">Expenses</option>
+                            <option value="isLoan">Loans</option>
                             <option value="isPayroll">Payrolls</option>
                             <option value="isPurchaseOrder">Purchase Order</option>
                         </select>
@@ -230,6 +231,12 @@
                                                         <span> Cash Advance </span>
                                                     </a>
                                                 @break
+
+                                                @case(App\Models\EmployeeLoan::class)
+                                                    <a href="{{ route('employeeLoans.show', $payableTransaction->source->id) }}">
+                                                        <span> Loan </span>
+                                                    </a>
+                                                    @break
                                             @endswitch
                                         </td>
 
@@ -263,6 +270,10 @@
 
                                                 @case(App\Models\CashAdvanceTransaction::class)
                                                     {{ $payableTransaction->remarks }}
+                                                @break
+
+                                                @case(App\Models\EmployeeLoan::class)
+                                                    {{ $payableTransaction->source->title }}
                                                 @break
 
                                                 @default
