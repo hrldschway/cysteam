@@ -116,14 +116,15 @@ class Payslip extends Model
     {
         return $this->hasMany(PayslipAdjustment::class);
     }
-
-    public function cashAdvanceTransactions()
-    {
-        return $this->hasMany(CashAdvanceTransaction::class);
-    }
     
     public function employeeLoanPayments()
     {
         return $this->hasMany(EmployeeLoanPayment::class);
+    }
+
+    public function cashAdvanceTransactions()
+    {
+        return $this->belongsToMany(CashAdvanceTransaction::class)
+            ->withPivot(['amount'])->withTimestamps();
     }
 }
