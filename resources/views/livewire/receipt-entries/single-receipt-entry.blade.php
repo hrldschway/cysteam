@@ -247,7 +247,7 @@
                     @endif
                 @endif
             @else
-                @if ($receiptEntry->received_quantity <= 0 && !$purchaseOrder->is_finalized)
+                @if ($receiptEntry->received_quantity <= 0 && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
                     @livewire('purchase-orders.revert-purchase-order-item',
                     ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id],
                     key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
