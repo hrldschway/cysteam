@@ -27,15 +27,16 @@
                         Amount
                     </label>
 
-                    <input wire:model.lazy="amount" type="text" autocomplete="off" placeholder="Enter amount"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                    <input
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md text-right"
+                        wire:model.lazy="amount" type="text" autocomplete="off" placeholder="Enter amount">
 
-                    @if($cashAdvanceTransactionId)
+                    @if ($cashAdvanceTransactionId)
                         <small id="remainingAmount" class="form-text text-muted">
                             To Pay Amount: @money($remainingAmount ?? 0, 'PHP')
                         </small>
                     @endif
-                    
+
                     @error('amount')
                         <span class="text-red-500">
                             {{ $message }}
@@ -70,12 +71,13 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-            renderCashAdvanceTransactionSelect();
-
             $('#cash_advance_transaction_id').on('change', function(e) {
                 @this.set('cashAdvanceTransactionId', e.target.value);
             });
 
+            window.addEventListener('show-cash-advance-transaction-select', event => {
+                renderCashAdvanceTransactionSelect();
+            })
 
             Livewire.on('reset-select-options', event => {
                 $('#cash_advance_transaction_id').val(null).trigger('change');
@@ -83,13 +85,14 @@
         });
 
         function renderCashAdvanceTransactionSelect() {
-            $('#cash_advance_transaction_id').select2({
+            $('#cash_advance_transaction_id').html('').select2({
                 placeholder: 'Select an cash advance transaction.',
                 width: "100%",
                 ajax: {
-                    url: "{{ route('employees.cashAdvanceTransactions', $payslip->employee_id) }}",
+                    url: "{{ route('employees.cashAdvanceTransactions', [$payslip->employee_id, $payslip->id]) }}",
                     data: function(params) {
                         var query = {
+                            cash_advance_transaction_id: @this.cashAdvanceTransactionId,
                             search: params.term,
                             page: params.page || 1
                         }
@@ -106,6 +109,14 @@
                     }
                 },
             });
+
+            if (@this.selectedCashAdvanceTransactionText) {
+                let $selected = $("<option selected='selected'></option>")
+                    .val(@this.cashAdvanceTransactionId)
+                    .text(@this.selectedCashAdvanceTransactionText);
+
+                $("#cash_advance_transaction_id").append($selected).trigger('change');
+            }
         }
     </script>
 @endpush
