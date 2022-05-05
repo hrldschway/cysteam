@@ -6,25 +6,21 @@
             <div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
                 <div class="bg-white mb-5">
                     <div class="mb-4">
-                        <label class="block text-gray-700 text-sm font-bold mb-2">
-                            Payslip
-                        </label>
-    
-                        <div wire:ignore>
-                            <select id="payslip" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                            </select>
-                        </div>
-        
-                        @error('payslip_id') <span class="text-red-500">{{ $message }}</span> @enderror
-                    </div>
-    
-                    <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
     
                         <input wire:model.lazy="amount" type="text" placeholder="Enter Amount"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
     
                         @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Remarks</label>
+
+                        <input wire:model.lazy="remarks" type="text" autocomplete="off" placeholder="Enter remarks"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+
+                        @error('remarks') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
                 </div>
     
@@ -53,50 +49,3 @@
         </div>
     </form>
 </div>
-
-@push('scripts')
-    <script>
-        $(document).ready(function() {
-            $(document).on('change','#payslip',function (e){
-                @this.set('payslip_id', e.target.value);
-            });
-        });
-
-        window.addEventListener('load-loan-payment-payslips', event => {
-            renderPayslipSelect();
-        });
-
-        function renderPayslipSelect()
-        {
-            $('#payslip').select2({
-                placeholder: 'Select Payslip.',
-                width: "100%",
-                allowClear: true,
-                ajax: {
-                    url: "{{ route('employeeLoans.payslips') }}",
-                    data: function (params) {
-                        var query = {
-                            employeeId: @this.employeeId,
-                            search: params.term,
-                            page: params.page || 1
-                        }
-
-                        return query;
-                    },
-                    processResults: function (data) {
-                        return {
-                            results: data.results,
-                            pagination: {
-                                more: data.hasMorePages,
-                            },
-                        };
-                    }
-                },
-            });
-        }
-
-        Livewire.on('reset-loan-payment-select-options', event => {
-            $('#payslip').val(null).trigger('change');
-        });
-    </script>
-@endpush
