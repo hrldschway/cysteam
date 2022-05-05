@@ -16,56 +16,17 @@
 
                         <x-jet-dialog-modal wire:model="isLoanModal">
                             <x-slot name="title">
-                                Loan
+                                {{ $payslipEmployeeLoanId ? 'Edit' : 'Add' }} Loan
                             </x-slot>
             
                             <x-slot name="content">
                                 @include('livewire.payroll.payslip.form.add_loan')
                             </x-slot>
                         </x-jet-dialog-modal>
-
-                        {{-- <x-jet-button wire:click="openCreateDeductionModal" class="btn-primary d-flex mr-2">
-                            <i class="icon-lg la la-plus text-white mr-2"></i> Add Deduction
-                        </x-jet-button> --}}
-            
-                        {{-- @if ($isDeductionModal)
-                            <x-jet-dialog-modal wire:model="isDeductionModal">
-                                <x-slot name="title">
-                                    Deduction
-                                </x-slot>
-                
-                                <x-slot name="content">
-                                    @include('livewire.payroll.payslip.employee_deduction_form')
-                                </x-slot>
-                            </x-jet-dialog-modal>
-                        @elseif ($isEditDeductionModal)
-                            <x-jet-dialog-modal wire:model="isEditDeductionModal">
-                                <x-slot name="title">
-                                    Edit Deduction
-                                </x-slot>
-                
-                                <x-slot name="content">
-                                    @include('livewire.payroll.payslip.employee_deduction_form')
-                                </x-slot>
-                            </x-jet-dialog-modal>
-                        @endif --}}
                     </div>
                 @endif
             </div>
         </div>
-
-        {{-- <div class="card-toolbar">
-            <x-jet-dialog-modal wire:model="isAddBenefitModal">
-                <x-slot name="title">
-                    Add Benefit
-                </x-slot>
-    
-                <x-slot name="content">
-                    @include('livewire.payroll.payslip.form.add_benefit')
-                </x-slot>
-    
-            </x-jet-dialog-modal>
-        </div> --}}
 
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -88,27 +49,12 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{-- @if ($payslipDeduction->source->payslipDeductionType)
-                                                                {{ strToUpper(substr($payslipDeduction->source->payslipDeductionType->name, 0, 3)) }}
-                                                            @else
-                                                                {{ strToUpper(substr($payslipDeduction->source->deduction_source_name, 0, 3)) }}
-                                                            @endif --}}
                                                             {{ strToUpper(substr($payslipEmployeeLoan->employeeLoan->title, 0, 3)) }}
                                                         </div>
                                                     </div>
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{-- @if ($payslipDeduction->source_type == App\Models\EmployeeBenefit::class)
-                                                                <a href="{{ route('employeeBenefits.show', $payslipDeduction->source->id) }}">
-                                                                    {{ $payslipDeduction->source->deduction_source_name }}
-                                                                </a>
-                                                            @elseif ($payslipDeduction->source->payslipDeductionType)
-                                                                {{ $payslipDeduction->source->payslipDeductionType->name }}
-                                                            @else
-                                                                {{ $payslipDeduction->source->deduction_source_name }}
-                                                            @endif --}}
-
                                                                 {{ $payslipEmployeeLoan->employeeLoan->title }}
                                                         </span>
                                                     </div>
@@ -132,17 +78,15 @@
             
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                             <ul class="navi navi-hover">
-                                                                {{-- @if ($payslipDeduction->source_type == App\Models\EmployeeDeduction::class)
-                                                                    <li class="navi-item">
-                                                                        <a wire:click="openEditDeductionModal({{ $payslipDeduction->id }})"
-                                                                            wire:key="edit-deduction-{{ $payslipDeduction->id }}"
-                                                                            class="navi-link" style="cursor: pointer">
-                                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                            <span class="navi-text">Edit</span>
-                                                                        </a>
-                                                                    </li>
-                                                                @endif --}}
-            
+                                                                <li class="navi-item">
+                                                                    <a wire:click="openEditEditModal({{ $payslipEmployeeLoan->id }})"
+                                                                        wire:key="edit-loan-{{ $payslipEmployeeLoan->id }}"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                        <span class="navi-text">Edit</span>
+                                                                    </a>
+                                                                </li>
+
                                                                 <li class="navi-item">
                                                                     <a wire:click="deleteLoan({{ $payslipEmployeeLoan->id }})"
                                                                         wire:key="delete-loan-{{ $payslipEmployeeLoan->id }}"
