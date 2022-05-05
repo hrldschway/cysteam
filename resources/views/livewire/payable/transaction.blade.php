@@ -177,6 +177,10 @@
                                                                     ({{ $payableTransaction->source->payableTransaction->source->series_id }})
                                                                 @break
 
+                                                                @case(App\Models\EmployeeLoan::class)
+                                                                    {{ $payableTransaction->source->payableTransaction->source->title }}
+                                                                @break
+
                                                                 @default
                                                                     {{ $payableTransaction->source->payableTransaction->source->particulars }}
                                                             @endswitch
