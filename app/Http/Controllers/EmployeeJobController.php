@@ -39,15 +39,9 @@ class EmployeeJobController extends Controller
      */
     public function create(Employee $employee)
     {
-        // $employees = Employee::all('id', 'first_name', 'last_name');
-
-        $departments = Department::all('id', 'name');
-
-        $employeeRates = EmployeeRate::all('id', 'name');
-
         $employeeStatus = EmployeeStatus::getValues();
 
-        return view('employee_job.create', compact('employee', 'departments', 'employeeRates', 'employeeStatus'));
+        return view('employee_job.create', compact('employee', 'employeeStatus'));
     }
 
     /**
@@ -105,7 +99,7 @@ class EmployeeJobController extends Controller
     public function update(EmployeeJobRequest $request, Employee $employee, EmployeeJob $employeeJob)
     {
         $employeeJob->fill($request->validated());
-        
+
         $employeeJob->date_of_joining = Carbon::createFromFormat('m/d/Y', $request->date_of_joining);
 
         $employeeJob->save();
@@ -141,11 +135,11 @@ class EmployeeJobController extends Controller
     private function updatePayslips(Employee $employee, EmployeeJob $employeeJob, $jobIsDeleted = false)
     {
         $payslips = $employee->payslips()->where('is_done', false)->get();
-        
+
         if ($employee->payslips->isNotEmpty()) {
             foreach ($payslips as $payslip) {
                 if ($payslip->payslipItems->isNotEmpty()) {
-                    foreach($payslip->payslipItems as $payslipItem) {
+                    foreach ($payslip->payslipItems as $payslipItem) {
                         if ($employeeJob->employeeRate->pay_type == PayType::HOURLY && $payslipItem->dtr_state == PayslipItemDtrState::HALF_DAY) {
                             $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
                         }
@@ -171,5 +165,33 @@ class EmployeeJobController extends Controller
                 }
             }
         }
+    }
+
+    public function getDepartments(Request $request)
+    {
+        $departments = Department::select('id', 'name as text');
+        if ($request->search) {
+            $departments = $departments->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        $departments = $departments->orderBy('name')->simplePaginate();
+
+        return response()->json([
+            'results' => $departments->items(),
+            'hasMorePages' => $departments->hasMorePages()
+        ]);
+    }
+
+    public function getEmployeeRates(Request $request)
+    {
+        $employeeRates = EmployeeRate::select('id', 'name as text');
+        if ($request->search) {
+            $employeeRates = $employeeRates->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        $employeeRates = $employeeRates->orderBy('name')->simplePaginate();
+
+        return response()->json([
+            'results' => $employeeRates->items(),
+            'hasMorePages' => $employeeRates->hasMorePages()
+        ]);
     }
 }
