@@ -74,6 +74,9 @@
 						case "App\\Models\\Liquidation":
 							particular = "Petty Cash ("+ value.source.series_id +")";
 						break;
+						case "App\\Models\\EmployeeLoan":
+							particular = "Loan";
+						break;
 						default:
 							particular = value.source.particulars;
 						break;
