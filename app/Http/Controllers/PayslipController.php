@@ -137,12 +137,12 @@ class PayslipController extends Controller
         $employeeLoans = EmployeeLoan::query();
         
         $employeeLoans->select('id')
-            ->selectRaw("CONCAT(title, ' (Amount: ' , contribution_amount, ')') as text")
+            ->selectRaw("CONCAT(title, ' (Amount: ' , loan_amount, ')') as text")
             ->where('employee_id', $payslip->employee->id)
             ->whereDoesntHave('payslipEmployeeLoans', function ($query) use ($payslip) {
                 $query->where('payslip_id', $payslip->id);
             })->where('title', 'LIKE', '%' . $request->search . '%');
-            
+
         $employeeLoans = $employeeLoans->orderBy('title')->simplePaginate(5);
 
         return response()->json([
