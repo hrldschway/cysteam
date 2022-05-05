@@ -10,7 +10,18 @@ class Show extends Component
 {
     public $payrollId, $payslipId;
 
-    protected $listeners = ['updatePayslipDetails' => '$refresh'];
+    protected function getListeners()
+    {
+        return [
+            'updatePayslipDetails' => '$refresh',
+            'refreshPayslip'
+        ];
+    }
+
+    public function refreshPayslip()
+    {
+        $refresh;
+    }
 
     public function mount($payrollId, $payslipId)
     {

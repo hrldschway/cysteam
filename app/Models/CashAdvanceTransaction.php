@@ -17,13 +17,18 @@ class CashAdvanceTransaction extends Model
         'date'
     ];
 
+    protected $dates = [
+        'date'
+    ];
+
     public function cashAdvance()
     {
         return $this->belongsTo(CashAdvance::class);
     }
 
-    public function payslip()
+    public function payslips()
     {
-        return $this->belongsTo(Payslip::class);
+        return $this->belongsToMany(Payslip::class)
+            ->withPivot(['amount'])->withTimestamps();
     }
 }

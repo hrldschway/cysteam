@@ -20,7 +20,7 @@ class Index extends Component
 
     public $search;
 
-    public $employee_id, $payslip_id, $amount, $date;
+    public $employee_id, $amount, $date;
     public $showModal = false;
     public $hasCashAdvance = false;
     public $isButtonEnabled = true;
@@ -29,7 +29,6 @@ class Index extends Component
     {
         return [
             'employee_id' => ['required', 'exists:employees,id'],
-            'payslip_id' => ['nullable', 'exists:payslips,id'],
             'amount' => ['required', 'numeric', 'gt:0'],
             'date' => ['required', 'date'],
         ];
@@ -39,7 +38,6 @@ class Index extends Component
     {
         return [
             'employee_id' => 'employee',
-            'payslip_id' => 'payslip',
         ];
     }
 
@@ -52,7 +50,6 @@ class Index extends Component
     {
         $this->reset([
             'employee_id',
-            'payslip_id',
             'amount',
             'date',
             'isButtonEnabled'
@@ -80,7 +77,6 @@ class Index extends Component
         $this->resetForm();
 
         $this->dispatchBrowserEvent('load-employees');
-        $this->dispatchBrowserEvent('load-payslips');
 
         $this->showModal = true;
     }
@@ -110,10 +106,6 @@ class Index extends Component
 
         $cashAdvanceTransaction = new CashAdvanceTransaction();
         $cashAdvanceTransaction->cash_advance_id = $cashAdvance->id;
-
-        if ($validatedData['payslip_id']) {
-            $cashAdvanceTransaction->payslip_id = $validatedData['payslip_id'];
-        }
 
         $cashAdvanceTransaction->transaction_type = CashAdvanceTransactionType::ADD;
         $cashAdvanceTransaction->amount = $validatedData['amount'];
