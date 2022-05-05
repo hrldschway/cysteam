@@ -13,6 +13,7 @@ class PayslipEmployeeLoan extends Model
         'payslip_id',
         'employee_loan_id',
         'amount',
+        'is_deducted'
     ];
 
     public function payslip()
