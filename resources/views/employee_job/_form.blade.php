@@ -153,10 +153,12 @@
                 }
             });
 
-            let selected = $("<option selected='selected'></option>")
-                .val("{{ object_get($employeeJob->department, 'id', null) }}")
-                .text("{{ object_get($employeeJob->department, 'name', null) }}");
-            $("#department_id").append(selected).trigger('change');
+            if ("{{ $employeeJob }}") {
+                let selected = $("<option selected='selected'></option>")
+                    .val("{{ object_get($employeeJob->department, 'id', null) }}")
+                    .text("{{ object_get($employeeJob->department, 'name', null) }}");
+                $("#department_id").append(selected).trigger('change');
+            }
         }
 
         function renderEmployeeRateSelect() {
@@ -181,11 +183,13 @@
                     };
                 }
             });
-            
-            let selected = $("<option selected='selected'></option>")
-                .val("{{ object_get($employeeJob->employeeRate, 'id', null) }}")
-                .text("{{ object_get($employeeJob->employeeRate, 'name', null) }}");
-            $("#employee_rate_id").append(selected).trigger('change');
+
+            if ("{{ $employeeJob }}") {
+                let selected = $("<option selected='selected'></option>")
+                    .val("{{ object_get($employeeJob->employeeRate, 'id', null) }}")
+                    .text("{{ object_get($employeeJob->employeeRate, 'name', null) }}");
+                $("#employee_rate_id").append(selected).trigger('change');
+            }
         }
     </script>
 @endpush
