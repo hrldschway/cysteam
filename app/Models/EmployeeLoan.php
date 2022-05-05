@@ -37,4 +37,9 @@ class EmployeeLoan extends Model
     {
         return $this->hasMany(PayslipEmployeeLoan::class);
     }
+
+    public function payableTransaction()
+    {
+        return $this->belongsTo(PayableTransaction::class);
+    }
 }
