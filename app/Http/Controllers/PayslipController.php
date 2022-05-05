@@ -141,7 +141,8 @@ class PayslipController extends Controller
             ->where('employee_id', $payslip->employee->id)
             ->whereDoesntHave('payslipEmployeeLoans', function ($query) use ($payslip) {
                 $query->where('payslip_id', $payslip->id);
-            })->where('title', 'LIKE', '%' . $request->search . '%');
+            })->where('balance', '>', 0)
+            ->where('title', 'LIKE', '%' . $request->search . '%');
 
         $employeeLoans = $employeeLoans->orderBy('title')->simplePaginate(5);
 
