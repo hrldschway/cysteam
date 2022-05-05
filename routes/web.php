@@ -1455,6 +1455,7 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('payslips.')->group(function () {
+        Route::get('payslips/employee-loans', [PayslipController::class, 'employeeLoans'])->middleware('can:view,payslip')->name('employeeLoans');
         Route::get('payslip-items/holidays', [PayslipController::class, 'getHolidays'])->middleware('can:view,payslip')->name('getHolidays');
         Route::get('payslip-items/employee-benefits', [PayslipController::class, 'employeeBenefits'])->middleware('can:view,payslip')->name('employeeBenefits');
         Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->middleware('can:view,payslip')->name('show');

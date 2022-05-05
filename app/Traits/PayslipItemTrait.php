@@ -10,6 +10,7 @@ use App\Models\EmployeeSchedule;
 use App\Models\Payroll;
 use App\Models\PayrollHoliday;
 use App\Models\Payslip;
+use App\Models\PayslipEmployeeLoan;
 use App\Models\PayslipItem;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -196,6 +197,10 @@ trait PayslipItemTrait
             foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
                 $this->adjustPayslip($payslipAdjustment);
             }
+        }
+
+        if ($payslip->payslipEmployeeLoans->isNotEmpty()) {
+            $this->deductLoans($payslip);
         }
     }
 
@@ -433,5 +438,14 @@ trait PayslipItemTrait
             }
             return 0;
         }
+    }
+
+    public function deductLoans(Payslip $payslip)
+    {
+        $totalPayslipEmployeeLoans = $payslip->payslipEmployeeLoans()->sum('amount');
+
+        $payslip->total_deductions += $totalPayslipEmployeeLoans;
+        $payslip->amount -= $totalPayslipEmployeeLoans;
+        $payslip->save();
     }
 }

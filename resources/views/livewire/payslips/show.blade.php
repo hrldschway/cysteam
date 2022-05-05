@@ -132,6 +132,7 @@
     key('payslip-{{ $payslip->id }}-cash-advance-transactions'))
 
     @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-{{ $payslip->id }}-deduction'))
+    @livewire('payroll.payslip.loan', ['payslipId' => $payslip->id], key('payslip-{{ $payslip->id }}->employee-loan'))
 
     @livewire('payroll.payslip.payslip-adjustment', ['payslipId' => $payslip->id],
     key('payslip-adjustments-{{ $payslip->id }}'))
