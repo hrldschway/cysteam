@@ -38,6 +38,16 @@
                                                 @money($cashAdvance->amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Balance </span>
+                                            </td>
+
+                                            <td>
+                                                @money($cashAdvance->balance_amount ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>

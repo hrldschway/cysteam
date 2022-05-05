@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\CashAdvancePresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CashAdvance extends Model
 {
+    use CashAdvancePresenter;
     use HasFactory;
 
     protected $fillable = [
