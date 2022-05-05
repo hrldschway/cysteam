@@ -80,13 +80,11 @@ class EmployeeJobController extends Controller
      */
     public function edit(Employee $employee, EmployeeJob $employeeJob)
     {
-        $departments = Department::all('id', 'name');
-
-        $employeeRates = EmployeeRate::all('id', 'name');
-
+        $employeeJob->department;
+        $employeeJob->employeeRate;
         $employeeStatus = EmployeeStatus::getValues();
 
-        return view('employee_job.edit', compact('employeeJob', 'employee', 'departments', 'employeeRates', 'employeeStatus'));
+        return view('employee_job.edit', compact('employeeJob', 'employee', 'employeeStatus'));
     }
 
     /**
