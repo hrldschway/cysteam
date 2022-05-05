@@ -440,12 +440,29 @@ trait PayslipItemTrait
         }
     }
 
+    /**
+     * Deduct loans from payslip.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
     public function deductLoans(Payslip $payslip)
     {
-        $totalPayslipEmployeeLoans = $payslip->payslipEmployeeLoans()->sum('amount');
+        foreach ($payslip->payslipEmployeeLoans as $payslipEmployeeLoan) {
+            $payslipEmployeeLoan->is_deducted = true;
+            $payslipEmployeeLoan->save();
+        }
 
-        $payslip->total_deductions += $totalPayslipEmployeeLoans;
-        $payslip->amount -= $totalPayslipEmployeeLoans;
-        $payslip->save();
+        $totalPayslipEmployeeLoans = $payslip->payslipEmployeeLoans()->where('is_deducted', true)->sum('amount');
+
+        $payslip->update([
+            'amount' => $payslip->amount - $totalPayslipEmployeeLoans,
+            'total_deductions' => $payslip->deductions_total + $totalPayslipEmployeeLoans
+        ]);
+        
+        $payroll = $payslip->payroll;
+        $payroll->update([
+            'amount' => $payroll->payslips->sum('amount'),
+        ]);
     }
 }
