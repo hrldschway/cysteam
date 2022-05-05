@@ -8,6 +8,7 @@ use App\Enums\PayslipItemDtrState;
 use App\Http\Resources\PayslipItemHolidayResource;
 use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
+use App\Models\EmployeeLoan;
 use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
@@ -126,6 +127,27 @@ class PayslipController extends Controller
         return response()->json([
             'results' => $employeeBenefits->items(),
             'hasMorePages' => $employeeBenefits->hasMorePages()
+        ]);
+    }
+
+    public function employeeLoans(Request $request)
+    {
+        $payslip = Payslip::find($request->payslipId);
+
+        $employeeLoans = EmployeeLoan::query();
+        
+        $employeeLoans->select('id')
+            ->selectRaw("CONCAT(title, ' (Amount: ' , loan_amount, ')') as text")
+            ->where('employee_id', $payslip->employee->id)
+            ->whereDoesntHave('payslipEmployeeLoans', function ($query) use ($payslip) {
+                $query->where('payslip_id', $payslip->id);
+            })->where('title', 'LIKE', '%' . $request->search . '%');
+
+        $employeeLoans = $employeeLoans->orderBy('title')->simplePaginate(5);
+
+        return response()->json([
+            'results' => $employeeLoans->items(),
+            'hasMorePages' => $employeeLoans->hasMorePages()
         ]);
     }
 }
