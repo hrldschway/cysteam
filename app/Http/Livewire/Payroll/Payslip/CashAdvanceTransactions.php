@@ -175,10 +175,12 @@ class CashAdvanceTransactions extends Component
             } else {
                 $payslip->total_deductions -= $originalAmount - $this->amount;
             }
+            $payslip->amount = $payslip->salary - $payslip->total_deductions;
             $payslip->save();
         } else {
             $payslip->cashAdvanceTransactions()->attach($this->cashAdvanceTransactionId, ['amount' => $this->amount]);
             $payslip->total_deductions += $this->amount;
+            $payslip->amount = $payslip->salary - $payslip->total_deductions;
             $payslip->save();
         }
 
@@ -225,6 +227,7 @@ class CashAdvanceTransactions extends Component
 
                 $payslip->cashAdvanceTransactions()->detach($data['data']['cashAdvanceTransaction']);
                 $payslip->total_deductions -= object_get($cashAdvanceTransaction, 'amount', 0);
+                $payslip->amount = $payslip->salary - $payslip->total_deductions;
                 $payslip->save();
 
                 $this->emitUp('refreshPayslip');
