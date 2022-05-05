@@ -13,27 +13,26 @@
                         <div wire:ignore>
                             <select class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                                 id="employee_loan">
-
-                                {{-- <option value=""></option>
-                                @foreach ($referencePayslips as $referencePayslip)
-                                    <option value="{{ $referencePayslip->id }}">
-                                        {{ $referencePayslip->payroll->name }} (Amount: @money($referencePayslip->amount ?? 0, 'PHP'))
-                                    </option>
-                                @endforeach --}}
                             </select>
                         </div>
         
                         @error('employee_loan_id') <span class="text-red-500">{{ $message }}</span> @enderror
                     </div>
 
-                    {{-- <div class="mb-4">
+                    <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
 
                         <input wire:model.lazy="amount" type="text" autocomplete="off" placeholder="Enter amount"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
+                        @if ($employee_loan_id)
+                            <small id="loanBalance" class="form-text text-muted">
+                                Loan Balance: @money($loanBalance ?? 0, 'PHP')
+                            </small>
+                        @endif
+
                         @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
-                    </div> --}}
+                    </div>
                 </div>
                 
                 <div wire:ignore class="bg-white-50 flex justify-end">
@@ -43,7 +42,7 @@
                             Close
                         </button>
                     </span>
-                    
+
                     <span class="flex w-full rounded-md ml-3 w-auto">
                         <button wire:loading.remove wire:target="addLoanToPayslip" type="submit"
                             class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
@@ -65,18 +64,19 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-            renderLoanSelect();
-            
             $('#employee_loan').on('change', function (e) {
                 @this.set('employee_loan_id', e.target.value);
             });
+
+            window.addEventListener('load-employee-loan-select', event => {
+                renderLoanSelect();
+            })
         });
 
         function renderLoanSelect() {
             $('#employee_loan').select2({
                 placeholder: 'Select loan.',
                 width: "100%",
-                allowClear: true,
                 ajax: {
                     url: "{{ route('payslips.employeeLoans') }}",
                     data: function (params) {
@@ -98,22 +98,18 @@
                     }
                 },
             });
-        };
 
-        // Livewire.on('reset-selected-adjustment-type', event => {
-        //     $('#adjustment_type').val(@this.payslip_adjustment_type).trigger('change');
-        //     renderReferencePayslip();
-        //     renderAdjustmentType();
-        // });
+            if (@this.payslipEmployeeLoanId) {
+                let $selected = $("<option selected='selected'></option>")
+                    .val(@this.employee_loan_id)
+                    .text(@this.selectedEmployeeLoanText);
+
+                $("#employee_loan").append($selected).trigger('change');
+            }
+        };
 
         window.addEventListener('reset-selected-loan', event => {
             $('#employee_loan').val(null).trigger('change');
-        })
-
-        // Livewire.on('reset-selected-reference-payslip', event => {
-        //     $('#reference_payslip').val(@this.reference_payslip_id).trigger('change');
-        //     renderReferencePayslip();
-        //     renderAdjustmentType();
-        // });
+        });
     </script>
 @endpush
