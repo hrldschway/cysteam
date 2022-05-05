@@ -105,6 +105,20 @@ class Loan extends Component
 
         $this->isButtonEnabled = false;
 
+        $payslip = Payslip::find($this->payslipId);
+
+        if ($this->payslipEmployeeLoanId) {
+            $loan = PayslipEmployeeLoan::find($this->payslipEmployeeLoanId);
+
+            if ($this->validate()['amount'] != $loan->amount) {
+                $payslip->amount += $loan->amount;
+                $payslip->save();
+
+                $loan->is_deducted = false;
+                $loan->save();
+            }
+        }
+
         $payslipEmployeeLoan = PayslipEmployeeLoan::updateOrCreate(
             ['id' => $this->payslipEmployeeLoanId], [
                 'payslip_id' => $this->payslipId,
@@ -115,7 +129,9 @@ class Loan extends Component
         
         $payslipEmployeeLoan->save();
 
-        $payslip = Payslip::find($this->payslipId);
+        $payslip->update([
+            'is_done' => false
+        ]);
 
         $this->emit('savePayslip', $payslip->id);
         $this->emit('updatePayslipDetails');
@@ -132,9 +148,11 @@ class Loan extends Component
     {
         $payslip = $payslipEmployeeLoan->payslip;
 
-        $payslip->amount += $payslipEmployeeLoan->amount;
-        $payslip->total_deductions -= $payslipEmployeeLoan->amount;
-        $payslip->save();
+        if ($payslipEmployeeLoan->is_deducted) {
+            $payslip->amount += $payslipEmployeeLoan->amount;
+            $payslip->total_deductions -= $payslipEmployeeLoan->amount;
+            $payslip->save();
+        }
         
         $payslipEmployeeLoan->delete();
 
