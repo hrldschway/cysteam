@@ -77,6 +77,9 @@
 						case "App\\Models\\EmployeeLoan":
 							particular = "Loan";
 						break;
+						case "App\\Models\\CashAdvanceTransaction":
+							particular = "Cash Advance (" + moment(value.source.date ?? now()).format('MMMM DD, YYYY') + ")";
+						break;
 						default:
 							particular = value.source.particulars;
 						break;

@@ -43,8 +43,10 @@
                                 <thead>
                                     <tr>
                                         <th>Payslip</th>
-                                        <th>Transaction Type</th>
+                                        <th class="text-center">Date</th>
+                                        <th class="text-center">Transaction Type</th>
                                         <th class="text-center">Amount</th>
+                                        <th class="text-center">Balance</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -53,43 +55,37 @@
                                     @foreach ($cashAdvanceTransactions as $cashAdvanceTransaction)
                                         <tr>
                                             <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @if ($cashAdvanceTransaction->payslip)
-                                                                <a
-                                                                    href="{{ route('payslips.show', [
-                                                                        $cashAdvanceTransaction->payslip->payroll->id,
-                                                                        $cashAdvanceTransaction->payslip->id,
-                                                                    ]) }}">
-                                                                    {{ $cashAdvanceTransaction->payslip->payroll->name }}
-                                                                </a>
-                                                            @endif
-                                                        </span>
-                                                    </div>
-                                                </div>
+                                                <span class="line-height-sm d-block pt-3 pb-3">
+                                                    &nbsp;
+                                                </span>
                                             </td>
 
                                             <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $cashAdvanceTransaction->transaction_type }}
-                                                        </span>
-                                                    </div>
-                                                </div>
+                                                <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                    {{ $cashAdvanceTransaction->date->format('F j, Y') }}
+                                                </span>
                                             </td>
 
                                             <td>
-                                                <div class="text-center">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($cashAdvanceTransaction->amount ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
+                                                <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                    {{ $cashAdvanceTransaction->transaction_type }}
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                    @money($cashAdvanceTransaction->amount ?? 0, 'PHP')
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                    @money($cashAdvanceTransaction->balance_amount ?? 0, 'PHP')
+                                                </span>
                                             </td>
 
                                             <td class="text-right">
-                                                @if (!$cashAdvanceTransaction->payslip)
+                                                @if ($cashAdvanceTransaction->payslips()->doesntExist())
                                                     <div class="dropdown dropdown-inline">
                                                         <a href="#"
                                                             class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
@@ -126,6 +122,57 @@
                                                 @endif
                                             </td>
                                         </tr>
+
+                                        @php $paidAmount = 0; @endphp
+                                        @foreach ($cashAdvanceTransaction->payslips as $payslip)
+                                            <tr>
+                                                <td>
+                                                    <span class="line-height-sm d-block pt-3 pb-3">
+                                                        <a href="{{ route('payslips.show', [$payslip->payroll_id, $payslip->id]) }}"
+                                                            target="_blank">
+                                                            Payslip #{{ $payslip->id }}
+                                                        </a>
+                                                        paid to Cash Advance
+                                                        #{{ $cashAdvanceTransaction->id }}
+                                                        ({{ $cashAdvanceTransaction->date->format('F j, Y') }})
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                        {{ $payslip->pivot->created_at->format('F j, Y') }}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                        Sub
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                        @money($payslip->pivot->amount ?? 0, 'PHP')
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                        @php $paidAmount += $payslip->pivot->amount @endphp
+                                                        @if ($cashAdvanceTransaction->amount - $paidAmount == 0)
+                                                            <span class="badge badge-success">Fully Paid</span>
+                                                        @else
+                                                            @money($cashAdvanceTransaction->amount - $paidAmount ?? 0,
+                                                            'PHP')
+                                                        @endif
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    &nbsp;
+                                                </td>
+                                            </tr>
+                                        @endforeach
                                     @endforeach
                                 </tbody>
                             </table>
