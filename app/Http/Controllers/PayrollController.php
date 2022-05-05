@@ -3,17 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CompanyDetailType;
-use App\Enums\ModeOfPayment;
 use App\Http\Requests\PayrollRequest;
 use App\Models\CompanyDetail;
-use App\Models\Disbursement;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeDeduction;
-use App\Models\EmployeeLoan;
 use App\Models\EmployeeLoanPayment;
 use App\Models\Payable;
-use App\Models\PayableTransaction;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\PayslipDeductionType;
@@ -21,7 +17,6 @@ use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PayrollController extends Controller
@@ -246,30 +241,11 @@ class PayrollController extends Controller
             
             foreach ($payslip->payslipEmployeeLoans as $payslipEmployeeLoan) {
                 $employeeLoan = $payslipEmployeeLoan->employeeLoan;
-                $employee = $employeeLoan->employee;
-
-                $payableTransaction = PayableTransaction::where('source_type', EmployeeLoan::class)
-                    ->where('source_id', $employeeLoan->id)
-                    ->first();
-
-                $disbursement = new Disbursement();
-                $disbursement->partner_type = get_class($employee);
-                $disbursement->partner_id = $employee->id;
-                $disbursement->user_id = Auth::user()->id;
-                $disbursement->payable_transaction_id = $payableTransaction->id;
-                $disbursement->mode_of_payment = ModeOfPayment::CASH;
-                $disbursement->amount = $payslipEmployeeLoan->amount;
-                $disbursement->save();
-
-                $payableTransaction->balance -= $payslipEmployeeLoan->amount;
-                $payableTransaction->save();
-
-                $this->createPayableTransaction($disbursement, $payableTransaction->payable->id, $disbursement->amount, 'payment', null, null, $payableTransaction->id);
                 
                 $employeeLoanPayment = new EmployeeLoanPayment();
                 $employeeLoanPayment->employee_loan_id = $employeeLoan->id;
                 $employeeLoanPayment->payslip_id = $payslip->id;
-                $employeeLoanPayment->amount = $disbursement->amount;
+                $employeeLoanPayment->amount = $payslipEmployeeLoan->amount;
                 $employeeLoanPayment->save();
 
                 $employeeLoan->balance -= $employeeLoanPayment->amount;
