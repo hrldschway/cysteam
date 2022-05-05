@@ -16,12 +16,20 @@ class Loan extends Component
 
     public $payslipId;
 
-    public $employee_loan_id, $amount;
+    public $employee_loan_id, $amount, $loanBalance, $payslipEmployeeLoanId, $selectedEmployeeLoanText, $payslipEmployeeLoanAmount;
     public $isLoanModal = false;
     public $isButtonEnabled = true;
 
-    protected $rules = [
-        'employee_loan_id' => ['required', 'exists:employee_loans,id']
+    protected function rules()
+    {
+        return [
+            'employee_loan_id' => ['required', 'exists:employee_loans,id'],
+            'amount' => ['required', 'numeric', 'gt:0', 'lte:' . $this->loanBalance]
+        ];
+    }
+
+    protected $messages = [
+        'amount.lte' => 'The entered amount exceeded the remaining amount to be paid for loan.'
     ];
 
     protected $validationAttributes = [
@@ -33,9 +41,49 @@ class Loan extends Component
         $this->validateOnly($propertyName);
     }
 
+    public function updatedEmployeeLoanId()
+    {
+        $employeeLoan = EmployeeLoan::find($this->employee_loan_id);
+        $this->amount = $employeeLoan->contribution_amount;
+
+        if ($this->payslipEmployeeLoanAmount) $this->amount = $this->payslipEmployeeLoanAmount;
+
+        $this->loanBalance = $employeeLoan->balance;
+    }
+
+    protected function resetForm()
+    {
+        $this->reset([
+            'employee_loan_id',
+            'amount',
+            'loanBalance',
+            'payslipEmployeeLoanId',
+            'selectedEmployeeLoanText',
+            'payslipEmployeeLoanAmount',
+            'isButtonEnabled'
+        ]);
+    }
+
     public function openAddLoanModal()
     {
-        $this->reset('isButtonEnabled');
+        $this->resetForm();
+        $this->dispatchBrowserEvent('load-employee-loan-select');
+        $this->isLoanModal = true;
+    }
+
+    public function openEditEditModal(PayslipEmployeeLoan $payslipEmployeeLoan)
+    {
+        $this->resetForm();
+
+        $this->payslipEmployeeLoanId = $payslipEmployeeLoan->id;
+        $this->selectedEmployeeLoanText = $payslipEmployeeLoan->employeeLoan->title . ' (Amount: ' . $payslipEmployeeLoan->employeeLoan->contribution_amount . ')';
+        $this->payslipEmployeeLoanAmount = $payslipEmployeeLoan->amount;
+
+        $this->employee_loan_id = $payslipEmployeeLoan->employeeLoan->id;
+        $this->amount = $payslipEmployeeLoan->amount;
+        $this->loanBalance = $payslipEmployeeLoan->employeeLoan->balance;
+
+        $this->dispatchBrowserEvent('load-employee-loan-select');
 
         $this->isLoanModal = true;
     }
@@ -57,11 +105,14 @@ class Loan extends Component
 
         $this->isButtonEnabled = false;
 
-        $employeeLoan = EmployeeLoan::find($this->validate()['employee_loan_id']);
-
-        $payslipEmployeeLoan = new PayslipEmployeeLoan($this->validate());
-        $payslipEmployeeLoan->payslip_id = $this->payslipId;
-        $payslipEmployeeLoan->amount = $employeeLoan->contribution_amount;
+        $payslipEmployeeLoan = PayslipEmployeeLoan::updateOrCreate(
+            ['id' => $this->payslipEmployeeLoanId], [
+                'payslip_id' => $this->payslipId,
+                'employee_loan_id' => $this->validate()['employee_loan_id'],
+                'amount' => $this->validate()['amount']
+            ]
+        );
+        
         $payslipEmployeeLoan->save();
 
         $payslip = Payslip::find($this->payslipId);
