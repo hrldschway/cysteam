@@ -10,13 +10,20 @@
                             Loan
                         </label>
     
-                        <div wire:ignore>
+                        <div wire:ignore class="d-flex">
                             <select class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                                id="employee_loan">
-                            </select>
+                                id="employee_loan"></select>
+
+                            <a href="{{ route('employeeLoans.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
-        
-                        @error('employee_loan_id') <span class="text-red-500">{{ $message }}</span> @enderror
+    
+                        @error('cashAdvanceTransactionId')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
                     </div>
 
                     <div class="mb-4">
