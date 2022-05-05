@@ -45,7 +45,7 @@ class Loan extends Component
     {
         $employeeLoan = EmployeeLoan::find($this->employee_loan_id);
         $this->amount = $employeeLoan->contribution_amount;
-
+        
         if ($this->payslipEmployeeLoanAmount) $this->amount = $this->payslipEmployeeLoanAmount;
 
         $this->loanBalance = $employeeLoan->balance;
@@ -76,7 +76,7 @@ class Loan extends Component
         $this->resetForm();
 
         $this->payslipEmployeeLoanId = $payslipEmployeeLoan->id;
-        $this->selectedEmployeeLoanText = $payslipEmployeeLoan->employeeLoan->title . ' (Amount: ' . $payslipEmployeeLoan->employeeLoan->contribution_amount . ')';
+        $this->selectedEmployeeLoanText = $payslipEmployeeLoan->employeeLoan->title . ' (Amount: ' . $payslipEmployeeLoan->employeeLoan->loan_amount . ')';
         $this->payslipEmployeeLoanAmount = $payslipEmployeeLoan->amount;
 
         $this->employee_loan_id = $payslipEmployeeLoan->employeeLoan->id;
