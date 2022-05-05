@@ -57,6 +57,21 @@ class Show extends Component
         ]);
     }
 
+    protected function getCashAdvance()
+    {
+        return CashAdvance::find($this->cashAdvanceId);
+    }
+
+    protected function getCashAdvanceTransactions()
+    {
+        $cashAdvance = $this->getCashAdvance();
+        return $cashAdvance->cashAdvanceTransactions()->with(['payslips' => function ($query) {
+            $query->select('payslips.id', 'payroll_id')->whereHas('payroll', function ($query) {
+                $query->where('is_submitted', true);
+            });
+        }])->paginate();
+    }
+
     protected function getEmployeePayable()
     {
         $payable = Payable::where('partner_type', Employee::class)
@@ -109,7 +124,7 @@ class Show extends Component
 
         $this->isButtonEnabled = false;
 
-        $cashAdvance = CashAdvance::find($this->cashAdvanceId);
+        $cashAdvance = $this->getCashAdvance();
         $transaction = CashAdvanceTransaction::find($this->cashAdvanceTransactionId);
 
         if ($transaction) {
@@ -259,14 +274,14 @@ class Show extends Component
     {
         $this->cashAdvanceId = $cashAdvanceId;
 
-        $cashAdvance = CashAdvance::find($this->cashAdvanceId);
+        $cashAdvance = $this->getCashAdvance();
         $this->employee_id = $cashAdvance->employee->id;
     }
 
     public function render()
     {
-        $cashAdvance = CashAdvance::find($this->cashAdvanceId);
-        $cashAdvanceTransactions = $cashAdvance->cashAdvanceTransactions()->paginate();
+        $cashAdvance = $this->getCashAdvance();
+        $cashAdvanceTransactions = $this->getCashAdvanceTransactions();
         $transactionTypes = CashAdvanceTransactionType::getValues();
 
         return view('livewire.cash-advances.show', compact('cashAdvance', 'cashAdvanceTransactions', 'transactionTypes'));
