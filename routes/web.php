@@ -1347,6 +1347,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeJobs.')->group(function () {
         Route::get('employee-job', [EmployeeJobController::class, 'index'])->middleware('can:viewAny,' . EmployeeJob::class)->name('index');
+        Route::get('employee-jobs/departments', [EmployeeJobController::class, 'getDepartments'])->middleware('can:viewAny,' . EmployeeJob::class)->name('departments');
+        Route::get('employee-jobs/employee-rates', [EmployeeJobController::class, 'getEmployeeRates'])->middleware('can:viewAny,' . EmployeeJob::class)->name('employeeRates');
         Route::get('employees/{employee}/employee-job/create', [EmployeeJobController::class, 'create'])->middleware('can:create,' . EmployeeJob::class)->name('create');
         Route::get('employees/{employee}/employee-job/edit/{employeeJob}', [EmployeeJobController::class, 'edit'])->middleware('can:update,employeeJob')->name('edit');
         Route::get('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'show'])->middleware('can:view,employeeJob')->name('show');
