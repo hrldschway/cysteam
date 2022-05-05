@@ -165,6 +165,32 @@
                                         </tr>
                                     @endforeach
                                 @endIf
+
+                                @if ($payslip->payslipEmployeeLoans)
+                                    @foreach ($payslip->payslipEmployeeLoans as $payslipEmployeeLoan)
+                                        <tr>
+                                            <td class="text-left text-xl p-0">
+                                                {{ $payslipEmployeeLoan->employeeLoan->title}}
+                                            </td>
+                                            <td class="text-right text-xl p-0">
+                                                @money($payslipEmployeeLoan->amount ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                @endIf
+
+                                @if ($payslip->cashAdvanceTransactions)
+                                    @foreach ($payslip->cashAdvanceTransactions as $cashAdvanceTransaction)
+                                        <tr>
+                                            <td class="text-left text-xl p-0">
+                                                Cash Advance ({{ $cashAdvanceTransaction->date->format('F j, Y') }})
+                                            </td>
+                                            <td class="text-right text-xl p-0">
+                                                @money($cashAdvanceTransaction->amount ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                @endIf
                             </tbody>
                         </table>
                     </div>
