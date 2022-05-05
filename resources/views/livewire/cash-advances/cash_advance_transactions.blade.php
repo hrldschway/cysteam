@@ -80,7 +80,7 @@
 
                                             <td>
                                                 <span class="line-height-sm d-block pt-3 pb-3 text-center">
-                                                    @money($cashAdvanceTransaction->amount ?? 0, 'PHP')
+                                                    @money($cashAdvanceTransaction->balance_amount ?? 0, 'PHP')
                                                 </span>
                                             </td>
 
