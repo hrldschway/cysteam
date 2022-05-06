@@ -18,20 +18,13 @@ class Show extends Component
     public $isModal = false;
     public $isButtonEnabled = true;
 
-    public $payslip_id, $amount;
+    public $amount, $remarks;
 
     protected function rules()
     {
         return [
-            'payslip_id' => ['nullable', 'exists:payslips,id'],
-            'amount' => ['required', 'numeric', 'gt:0']
-        ];
-    }
-
-    protected function validationAttributes()
-    {
-        return [
-            'payslip_id' => 'payslip'  
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'remarks' => ['nullable'],
         ];
     }
 
@@ -43,8 +36,8 @@ class Show extends Component
     private function resetForm()
     {
         $this->reset([
-            'payslip_id',
             'amount',
+            'remarks',
             'isButtonEnabled'
         ]);
     }
@@ -52,9 +45,6 @@ class Show extends Component
     public function openCreateModal()
     {
         $this->resetForm();
-
-        $this->dispatchBrowserEvent('load-loan-payment-payslips');
-
         $this->isModal = true;
     }
 
@@ -84,7 +74,6 @@ class Show extends Component
     public function closeModal()
     {
         $this->isModal = false;
-        $this->emit('reset-loan-payment-select-options');
     }
 
     public function hydrate()

@@ -8,10 +8,10 @@ use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
 use App\Models\EmployeeBenefitType;
 use App\Models\EmployeeDeduction;
+use App\Models\EmployeeLoanPayment;
 use App\Models\Payable;
 use App\Models\Payroll;
 use App\Models\Payslip;
-use App\Models\PayslipDeduction;
 use App\Models\PayslipDeductionType;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
@@ -109,6 +109,7 @@ class PayrollController extends Controller
             $this->generatePayable($companyDetail, $payroll);
             $this->generateEmployeeBenefitTypePayable($payroll);
             $this->generatePayslipDeductionTypePayable($payroll);
+            $this->loanPayment($payroll);
 
             $payroll->is_submitted = true;
             $payroll->save();
@@ -222,6 +223,34 @@ class PayrollController extends Controller
             $amount = $employeeBenefitType->total_employee_share_amount + $employeeBenefitType->total_employer_share_amount;
 
             $this->createPayableTransaction($payroll, $payable->id, $amount, 'add', null, null, null);
+        }
+    }
+
+    /**
+     * Generate disbursement and employee loan payment.
+     *
+     * @param Payroll $payroll
+     * @return void
+     */
+    private function loanPayment(Payroll $payroll)
+    {
+        foreach ($payroll->payslips as $payslip) {
+            if ($payslip->payslipEmployeeLoans->isEmpty()) {
+                continue;
+            }
+            
+            foreach ($payslip->payslipEmployeeLoans as $payslipEmployeeLoan) {
+                $employeeLoan = $payslipEmployeeLoan->employeeLoan;
+                
+                $employeeLoanPayment = new EmployeeLoanPayment();
+                $employeeLoanPayment->employee_loan_id = $employeeLoan->id;
+                $employeeLoanPayment->payslip_id = $payslip->id;
+                $employeeLoanPayment->amount = $payslipEmployeeLoan->amount;
+                $employeeLoanPayment->save();
+
+                $employeeLoan->balance -= $employeeLoanPayment->amount;
+                $employeeLoan->save();
+            }
         }
     }
 
