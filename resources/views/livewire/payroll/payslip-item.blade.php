@@ -44,13 +44,15 @@
             </div>
 
             <div class="card-toolbar">
-                @if (!$payslip->payroll->is_submitted && $payslip->payslipItems->contains('start_at', null))
-                    <button class="btn btn-info d-flex mr-2" wire:click="$emit('openModal', 'modal.payslip.add-dtr', {{ json_encode(["payslipId" => $payslip->id]) }})">
+                @if (!$payslip->payroll()->select('is_submitted')->pluck('is_submitted')->first() &&
+                    $payslip->payslipItems()->whereNull('start_at')->exists())
+                    <button class="btn btn-info d-flex mr-2"
+                        wire:click="$emit('openModal', 'modal.payslip.add-dtr', {{ json_encode(['payslipId' => $payslip->id]) }})">
                         <i class="icon-xl la la-plus text-white mr-2"></i> Add Date Time Record (DTR)
                     </button>
                 @endif
 
-                @if ($payslip->payslipItems->isEmpty())
+                @if ($payslip->payslipItems()->doesntExist())
                     <x-jet-button wire:click="openCreateModal">
                         <i class="icon-xl la la-plus text-white mr-2"></i>
                         Create Employee Schedule
@@ -84,7 +86,7 @@
                         @include('livewire.payroll.attach.overtime')
                     </x-slot>
                 </x-jet-dialog-modal>
-                
+
                 <x-jet-dialog-modal wire:model="isSetStateModal">
                     <x-slot name="title">
                         Set State
