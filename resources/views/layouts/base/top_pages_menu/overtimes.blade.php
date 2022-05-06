@@ -100,6 +100,20 @@
                                         <span class="menu-text">Deduction Types</span>
                                     </a>
                                 </li> 
+
+                                <li class="menu-item" aria-haspopup="true">
+                                    <a href="{{ route('cashAdvances.index') }}" class="menu-link">
+                                        <i class="menu-bullet menu-bullet-line"></i>
+                                        <span class="menu-text">Cash Advance</span>
+                                    </a>
+                                </li>
+
+                                <li class="menu-item" aria-haspopup="true">
+                                    <a href="{{ route('employeeLoans.index') }}" class="menu-link">
+                                        <i class="menu-bullet menu-bullet-line"></i>
+                                        <span class="menu-text">Employee Loan</span>
+                                    </a>
+                                </li>
                             </ul>
                         </li>
                     </ul>

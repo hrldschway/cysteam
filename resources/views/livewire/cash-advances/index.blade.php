@@ -1,4 +1,4 @@
-<div>    
+<div>
     @if (session()->has('message'))
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
@@ -18,14 +18,15 @@
 
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Cash Advance
+                    <i class="icon-xl la la-plus text-white mr-2"></i>
+                    Create Cash Advance
                 </x-jet-button>
-        
-                <x-jet-dialog-modal wire:model="isModal">
+
+                <x-jet-dialog-modal wire:model="showModal">
                     <x-slot name="title">
                         Create Cash Advance
                     </x-slot>
-        
+
                     <x-slot name="content">
                         @include('livewire.cash-advances.form')
                     </x-slot>
@@ -40,8 +41,7 @@
                         <div class="form-group">
                             <div class="input-group">
                                 <input wire:model="search" type="text" class="form-control" name="search"
-                                    value="{{ request()->get('search') }}" placeholder="Search for..."
-                                 />
+                                    placeholder="Search for..." />
                                 <div class="input-group-append">
                                     <button class="btn btn-secondary" type="submit">Search</button>
                                 </div>
@@ -72,12 +72,14 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($cashAdvance->employee->full_name, 0, 3)) }}</div>
+                                                            {{ strToUpper(substr($cashAdvance->employee->full_name, 0, 3)) }}
+                                                        </div>
                                                     </div>
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            <a href="{{ route('employees.show', $cashAdvance->employee->id) }}">
+                                                            <a
+                                                                href="{{ route('employees.show', $cashAdvance->employee->id) }}">
                                                                 {{ $cashAdvance->employee->full_name }}
                                                             </a>
                                                         </span>
@@ -95,16 +97,25 @@
 
                                             <td class="text-right">
                                                 <div class="dropdown dropdown-inline">
-                                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <a href="#"
+                                                        class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                        data-toggle="dropdown" aria-haspopup="true"
+                                                        aria-expanded="true">
                                                         <i class="ki ki-bold-more-ver"></i>
                                                     </a>
 
-                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                        style="">
                                                         <ul class="navi navi-hover">
                                                             <li class="navi-item">
-                                                                <a href="{{ route('cashAdvances.show', $cashAdvance->id) }}" class="navi-link">
-                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                    <span class="navi-text">Cash Advance Details</span>
+                                                                <a href="{{ route('cashAdvances.show', $cashAdvance->id) }}"
+                                                                    class="navi-link">
+                                                                    <span class="navi-icon">
+                                                                        <i class="la la-eye"></i>
+                                                                    </span>
+                                                                    <span class="navi-text">
+                                                                        Cash Advance Details
+                                                                    </span>
                                                                 </a>
                                                             </li>
                                                         </ul>

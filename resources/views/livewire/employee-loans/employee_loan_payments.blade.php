@@ -43,6 +43,7 @@
                                     <tr>
                                         <th>Payslip</th>
                                         <th class="text-center">Amount</th>
+                                        <th>Remarks</th>
                                     </tr>
                                 </thead>
                                 
@@ -70,6 +71,14 @@
                                                 <div class="text-center">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($employeeLoanPayment->amount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $employeeLoanPayment->remarks }}
                                                     </span>
                                                 </div>
                                             </td>

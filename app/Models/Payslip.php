@@ -25,6 +25,7 @@ class Payslip extends Model
         'salary',
         'deductions',
         'particulars',
+        'deductions_total'
     ];
 
     public function getSalaryAttribute()
@@ -42,6 +43,21 @@ class Payslip extends Model
     public function getParticularsAttribute()
     {
         return object_get($this->payroll, 'name', null);
+    }
+
+    public function getdeductionsTotalAttribute()
+    {
+        $totalDeduction = 0;
+        $deductions = $this->deductions;
+
+        if ($this->payslipAdjustments->isNotEmpty()) {
+            $adjustmentCredit = $this->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
+                ->sum('amount');
+            
+            $totalDeduction = $adjustmentCredit;
+        }
+
+        return $totalDeduction + $deductions;
     }
 
     // public function getTotalHoursAttribute()
@@ -100,14 +116,20 @@ class Payslip extends Model
     {
         return $this->hasMany(PayslipAdjustment::class);
     }
-
-    public function cashAdvanceTransactions()
-    {
-        return $this->hasMany(CashAdvanceTransaction::class);
-    }
     
     public function employeeLoanPayments()
     {
         return $this->hasMany(EmployeeLoanPayment::class);
+    }
+
+    public function payslipEmployeeLoans()
+    {
+        return $this->hasMany(PayslipEmployeeLoan::class);
+    }
+    
+    public function cashAdvanceTransactions()
+    {
+        return $this->belongsToMany(CashAdvanceTransaction::class)
+            ->withPivot(['amount'])->withTimestamps();
     }
 }

@@ -10,6 +10,7 @@ use App\Models\EmployeeSchedule;
 use App\Models\Payroll;
 use App\Models\PayrollHoliday;
 use App\Models\Payslip;
+use App\Models\PayslipEmployeeLoan;
 use App\Models\PayslipItem;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -53,6 +54,7 @@ trait PayslipItemTrait
     {
         $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
 
+        $this->generatePayslipDeductions($payslip);
         foreach ($period as $date) {
             $employee = $employeeSchedule->employee;
             $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $date)->get();
@@ -196,6 +198,10 @@ trait PayslipItemTrait
                 $this->adjustPayslip($payslipAdjustment);
             }
         }
+
+        if ($payslip->payslipEmployeeLoans->isNotEmpty()) {
+            $this->deductLoans($payslip);
+        }
     }
 
     /**
@@ -218,7 +224,13 @@ trait PayslipItemTrait
             if ($payslipItem->start_at > $startTime && !$isHourly) {
                 $scheduleStart = Carbon::parse($payslipItem->employeeSchedule->employeeShift->time_start);
                 $dtrStart = Carbon::parse($payslipItem->start_at);
-                $diff = $scheduleStart->diff($dtrStart)->format('%H:%I');
+
+                $scheduleStartTime = explode(":", $scheduleStart->toTimeString());
+                $dtrStartDate = explode("-", $payslipItem->date_at);
+
+                $schedule = Carbon::create($dtrStartDate[0], $dtrStartDate[1], $dtrStartDate[2], $scheduleStartTime[0], $scheduleStartTime[1]);
+
+                $diff = $schedule->diff($dtrStart)->format('%H:%I');
 
                 $time = explode(":", $diff);
                 $totalLateHours = $time[0] + ($time[1]/60);
@@ -426,5 +438,31 @@ trait PayslipItemTrait
             }
             return 0;
         }
+    }
+
+    /**
+     * Deduct loans from payslip.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
+    public function deductLoans(Payslip $payslip)
+    {
+        foreach ($payslip->payslipEmployeeLoans as $payslipEmployeeLoan) {
+            $payslipEmployeeLoan->is_deducted = true;
+            $payslipEmployeeLoan->save();
+        }
+
+        $totalPayslipEmployeeLoans = $payslip->payslipEmployeeLoans()->where('is_deducted', true)->sum('amount');
+
+        $payslip->update([
+            'amount' => $payslip->amount - $totalPayslipEmployeeLoans,
+            'total_deductions' => $payslip->deductions_total + $totalPayslipEmployeeLoans
+        ]);
+        
+        $payroll = $payslip->payroll;
+        $payroll->update([
+            'amount' => $payroll->payslips->sum('amount'),
+        ]);
     }
 }

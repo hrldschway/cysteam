@@ -3,6 +3,10 @@
 namespace App\Traits;
 
 use App\Enums\PaymentTerms;
+use App\Models\CancelTransaction;
+use App\Models\CashAdvance;
+use App\Models\Disbursement;
+use App\Models\Expense;
 use App\Models\PayableTransaction;
 use App\Models\Payable;
 use App\Models\Supplier;
@@ -16,7 +20,6 @@ trait PayableTransactionTrait
         try {
             DB::beginTransaction();
             $payable = Payable::find($payableId);
-
             $payableTransaction = new PayableTransaction();
             $payableTransaction->payable_id = $payable->id;
             $payableTransaction->source_type = get_class($sourceModel);
@@ -30,9 +33,11 @@ trait PayableTransactionTrait
             $payableTransaction->amount = $amount;
             $payableTransaction->balance = $payableTransaction->amount; // Todo: update payable transaction balance
 
-            if ($payableTransaction->source_type == 'App\Models\Disbursement'
-                || $payableTransaction->source_type == 'App\Models\CancelTransaction'
-                || ($payableTransaction->source_type == 'App\Models\Expense' && $sourceModel->is_paid == true)) {
+            if (
+                $payableTransaction->source_type == Disbursement::class
+                || $payableTransaction->source_type == CancelTransaction::class
+                || ($payableTransaction->source_type == Expense::class && $sourceModel->is_paid == true)
+            ) {
                 $payableTransaction->balance = 0;
             }
 
@@ -48,18 +53,22 @@ trait PayableTransactionTrait
 
             $payable->balance = $payableBalance;
 
-            if ($payableTransaction->source_type == 'App\Models\Expense') {
-                $payable->balance = $payable->payableTransactions->sum('balance');
-            }
-
-            if ($payableTransaction->source_type == 'App\Models\Disbursement') {
-                $payable->last_payment = $amount;
-                $payable->last_payment_at = now();
+            switch ($payableTransaction->source_type) {
+                case CashAdvance::class:
+                    $payable->balance = $payable->payableTransactions()->select('SUM(balance) as balance')->sum('balance');
+                    break;
+                case Disbursement::class:
+                    $payable->last_payment = $amount;
+                    $payable->last_payment_at = now();
+                    break;
+                case Expense::class:
+                    $payable->balance = $payable->payableTransactions()->select('SUM(balance) as balance')->sum('balance');
+                    break;
             }
 
             $payable->save();
             DB::commit();
-        } catch(\Throwable $th) {
+        } catch (\Throwable $th) {
             DB::rollBack();
         }
     }

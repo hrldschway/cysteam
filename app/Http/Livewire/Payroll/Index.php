@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Payroll;
 
 use App\Models\Payroll;
+use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -19,6 +20,7 @@ class Index extends Component
     public $payrollId;
 
     public $name, $start_at, $end_at, $description;
+    public $startDate, $endDate, $filter;
 
     protected function rules()
     {
@@ -105,9 +107,28 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['payrollId' => $payrollId]);
     }
 
+    public function mount()
+    {
+        $this->startDate = request()->start ?? null;
+        $this->endDate = request()->end ?? null;
+        $this->filter = request()->filter ?? null;
+    }
+
     public function render()
     {
-        $payrolls = Payroll::searchPayrolls($this->search)->latest()->paginate();
+        $payroll = Payroll::searchPayrolls($this->search);
+
+            if ($this->startDate && $this->endDate) {
+                $payroll->whereDate('created_at', '>=', $this->startDate)
+                    ->whereDate('created_at', '<=', $this->endDate);
+            }
+    
+            if ($this->filter == 'currentMonth') {
+                $payroll->whereMonth('created_at', date('m'));
+            }
+
+        $payrolls = $payroll->whereYear('created_at', Carbon::now())
+        ->latest()->paginate();
 
         return view('livewire.payroll.index', compact('payrolls'));
     }
