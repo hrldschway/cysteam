@@ -1182,6 +1182,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employees/{employee}', [EmployeeController::class, 'show'])->middleware('can:view,employee')->name('show');
         Route::get('employees/{employee}/users/attach', [EmployeeController::class, 'attachUserForm'])->middleware('can:update,employee')->name('attachUserForm');
         Route::get('employees/{employee}/users/detach', [EmployeeController::class, 'detachUser'])->middleware('can:update,employee')->name('detachUser');
+        Route::get('employees/{employee}/cash-advance-transactions/{payslip?}', [EmployeeController::class, 'getCashAdvanceTransactions'])->name('cashAdvanceTransactions');
 
         Route::post('employees', [EmployeeController::class, 'store'])->middleware('can:create,' . Employee::class)->name('store');
         Route::post('employees/employee-import', [EmployeeController::class, 'employeeImport'])->middleware('can:create,' . Employee::class)->name('employeeImport');
@@ -1346,6 +1347,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('employeeJobs.')->group(function () {
         Route::get('employee-job', [EmployeeJobController::class, 'index'])->middleware('can:viewAny,' . EmployeeJob::class)->name('index');
+        Route::get('employee-jobs/departments', [EmployeeJobController::class, 'getDepartments'])->middleware('can:viewAny,' . EmployeeJob::class)->name('departments');
+        Route::get('employee-jobs/employee-rates', [EmployeeJobController::class, 'getEmployeeRates'])->middleware('can:viewAny,' . EmployeeJob::class)->name('employeeRates');
         Route::get('employees/{employee}/employee-job/create', [EmployeeJobController::class, 'create'])->middleware('can:create,' . EmployeeJob::class)->name('create');
         Route::get('employees/{employee}/employee-job/edit/{employeeJob}', [EmployeeJobController::class, 'edit'])->middleware('can:update,employeeJob')->name('edit');
         Route::get('employees/{employee}/employee-job/{employeeJob}', [EmployeeJobController::class, 'show'])->middleware('can:view,employeeJob')->name('show');
@@ -1454,7 +1457,9 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('payslips.')->group(function () {
+        Route::get('payslips/employee-loans', [PayslipController::class, 'employeeLoans'])->middleware('can:view,payslip')->name('employeeLoans');
         Route::get('payslip-items/holidays', [PayslipController::class, 'getHolidays'])->middleware('can:view,payslip')->name('getHolidays');
+        Route::get('payslip-items/employee-benefits', [PayslipController::class, 'employeeBenefits'])->middleware('can:view,payslip')->name('employeeBenefits');
         Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->middleware('can:view,payslip')->name('show');
         Route::get('payrolls/{payroll}/payslip/{payslip}/payslip-print', [PayslipController::class, 'payslipPrint'])->middleware('can:view,trucking')->name('payslipPrint');
 

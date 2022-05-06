@@ -1,7 +1,7 @@
 <div class="form-group">
     <label for="employee_id" class="col-sm-4 col-form-label text-md-right">Employee:</label>
     <label for="employee_id" class="col-sm-6 col-form-label pr-7">
-        {{ ucwords($employee->first_name) }} {{ ucwords($employee->last_name)}}
+        {{ ucwords($employee->first_name) }} {{ ucwords($employee->last_name) }}
     </label>
     <input type="hidden" name="employee_id" value="{{ $employee->id }}">
 </div>
@@ -10,7 +10,9 @@
     <label for="id_number" class="col-md-4 col-form-label text-md-right">ID Number:</label>
 
     <div class="col-md-6">
-        <input id="id_number" type="text" class="form-control @error('id_number') is-invalid @enderror" name="id_number" value="{{ old('id_number', $employeeJob->id_number ?? null) }}"  placeholder=" Enter Id Number" required autofocus>
+        <input id="id_number" type="text" class="form-control @error('id_number') is-invalid @enderror" name="id_number"
+            value="{{ old('id_number', $employeeJob->id_number ?? null) }}" placeholder=" Enter Id Number" required
+            autofocus>
 
         @error('id_number')
             <span class="invalid-feedback" role="alert">
@@ -25,13 +27,16 @@
 
     <div class="col-md-6">
         <div class="input-group date">
-            <input type="text" class="form-control datepicker @error('date_of_joining') is-invalid @enderror" name="date_of_joining" value="{{ old('date_of_joining', isset($employeeJob) ? date('m/d/Y', strtotime($employeeJob->date_of_joining)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <input type="text" class="form-control datepicker @error('date_of_joining') is-invalid @enderror"
+                name="date_of_joining"
+                value="{{ old('date_of_joining', isset($employeeJob) ? date('m/d/Y', strtotime($employeeJob->date_of_joining)) : date('m/d/Y')) }}"
+                readonly placeholder="Select date" />
             <div class="input-group-append">
                 <span class="input-group-text">
                     <i class="la la-calendar-check-o"></i>
                 </span>
             </div>
-            
+
             @error('date_of_joining')
                 <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
@@ -45,17 +50,8 @@
     <label for="department_id" class="col-md-4 col-form-label text-md-right">Department:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="department_id" class="form-control searchable-select @error('department_id') is-invalid @enderror" id="department_id" data-placeholder="Select Department">
-            <option val=""></option>
-            @foreach ($departments as $department)
-                <option value="{{ $department->id }}" 
-                    @if((isset($employeeJob) && $employeeJob->department_id == $department->id)
-                    || (request()->departmentId && request()->departmentId == $department->id))
-                    selected="selected"
-                    @endif>
-                    {{ ucwords($department->name) }}
-                </option>
-            @endforeach
+        <select name="department_id" id="department_id"
+            class="form-control @error('department_id') is-invalid @enderror">
         </select>
 
         @error('department_id')
@@ -74,9 +70,12 @@
     <label for="employee_status" class="col-md-4 col-form-label text-md-right">Employee Status:</label>
 
     <div class="col-md-6">
-        <select name="employee_status" class="form-control searchable-select" id="employee_status" data-placeholder="Select a employee status.">
+        <select name="employee_status" class="form-control searchable-select" id="employee_status"
+            data-placeholder="Select a employee status.">
             @foreach ($employeeStatus as $employeeState)
-                <option value="{{ $employeeState }}" {{ (isset($employeeJob) && $employeeJob->employee_status == $employeeState ? 'selected' : null) }}>{{ ucwords($employeeState) }}</option>
+                <option value="{{ $employeeState }}"
+                    {{ isset($employeeJob) && $employeeJob->employee_status == $employeeState ? 'selected' : null }}>
+                    {{ ucwords($employeeState) }}</option>
             @endforeach
         </select>
 
@@ -84,7 +83,7 @@
             <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
             </span>
-         @enderror
+        @enderror
     </div>
 </div>
 
@@ -92,17 +91,8 @@
     <label for="employee_rate_id" class="col-md-4 col-form-label text-md-right">Employee Rate:</label>
 
     <div class="col-md-6 d-inline">
-        <select name="employee_rate_id" class="form-control searchable-select @error('employee_rate_id') is-invalid @enderror" id="employee_rate_id" data-placeholder="Select Employee Rate">
-            <option val=""></option>
-            @foreach ($employeeRates as $employeeRate)
-                <option value="{{ $employeeRate->id }}" 
-                    @if((isset($employeeJob) && $employeeJob->employee_rate_id == $employeeRate->id)
-                    || (request()->employeeRateId && request()->employeeRateId == $employeeRate->id))
-                    selected="selected"
-                    @endif>
-                    {{ ucwords($employeeRate->name) }}
-                </option>
-            @endforeach
+        <select name="employee_rate_id" id="employee_rate_id"
+            class="form-control @error('employee_rate_id') is-invalid @enderror">
         </select>
 
         @error('employee_rate_id')
@@ -115,13 +105,15 @@
     <a href="{{ route('employeeRates.index') }}" class="btn-sm btn-light" target="_blank">
         <i class="icon-xl la la-plus"></i>
     </a>
-</div> 
+</div>
 
 <div class="form-group row">
     <label for="designation" class="col-md-4 col-form-label text-md-right">Designation:</label>
 
     <div class="col-md-6">
-        <input id="designation" type="text" class="form-control @error('designation') is-invalid @enderror" name="designation" value="{{ old('designation', $employeeJob->designation ?? null) }}"  placeholder="Enter Designation" required>
+        <input id="designation" type="text" class="form-control @error('designation') is-invalid @enderror"
+            name="designation" value="{{ old('designation', $employeeJob->designation ?? null) }}"
+            placeholder="Enter Designation" required>
 
         @error('designation')
             <span class="invalid-feedback" role="alert">
@@ -130,3 +122,70 @@
         @enderror
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            renderDepartmentSelect();
+            renderEmployeeRateSelect();
+        });
+
+        function renderDepartmentSelect() {
+            $('#department_id').select2({
+                placeholder: 'Select a department',
+                width: '100%',
+                ajax: {
+                    url: "{{ route('employeeJobs.departments') }}",
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page || 1,
+                        }
+                    },
+                    processResults: function(data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages
+                            }
+                        };
+                    }
+                }
+            });
+
+            let selected = $("<option selected='selected'></option>")
+                .val("{{ isset($employeeJob) ? object_get($employeeJob->department, 'id', null) : null }}")
+                .text("{{ isset($employeeJob) ? object_get($employeeJob->department, 'name', null) : null }}");
+            $("#department_id").append(selected).trigger('change');
+        }
+
+        function renderEmployeeRateSelect() {
+            $('#employee_rate_id').select2({
+                placeholder: 'Select an employee rate',
+                width: '100%',
+                ajax: {
+                    url: "{{ route('employeeJobs.employeeRates') }}",
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page || 1
+                        };
+                    }
+                },
+                processResults: function(data) {
+                    return {
+                        results: data.results,
+                        pagination: {
+                            more: data.hasMorePages,
+                        }
+                    };
+                }
+            });
+
+            let selected = $("<option selected='selected'></option>")
+                .val("{{ isset($employeeJob) ? object_get($employeeJob->employeeRate, 'id', null) : null }}")
+                .text("{{ isset($employeeJob) ? object_get($employeeJob->employeeRate, 'name', null) : null }}");
+            $("#employee_rate_id").append(selected).trigger('change');
+        }
+    </script>
+@endpush

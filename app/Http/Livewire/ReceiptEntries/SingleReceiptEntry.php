@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\ReceiptEntries;
 
+use App\Enums\PurchaseOrderItemState;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use Livewire\Component;
@@ -193,6 +194,12 @@ class SingleReceiptEntry extends Component
                 $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;
                 $receiptEntry->purchaseOrderItem->save();
             }
+        }
+
+        if (!$this->receivedQuantity) {
+            $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+            $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+            $purchaseOrderItem->save();
         }
 
         $receiptEntry->is_saved = true;

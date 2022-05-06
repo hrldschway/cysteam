@@ -12,7 +12,8 @@ class EmployeeLoanPayment extends Model
     protected $fillable = [
         'employee_loan_id',
         'payslip_id',
-        'amount'
+        'amount',
+        'remarks'
     ];
 
     public function employeeLoan()
