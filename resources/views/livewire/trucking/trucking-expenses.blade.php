@@ -6,22 +6,37 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('expenses.create', ['truckingId' => $trucking->id]) }}" class="btn btn-primary">
+            <a href="{{ route('expenses.create', ['truckingId' => $trucking->id]) }}" class="btn btn-primary"
+                target="_blank">
                 <i class="icon-xl la la-plus" text-success mr-5></i>Attach Expense
             </a>
         </div>
     </div>
+
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
+                    <div class="w-100">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input wire:model="searchExpenses" type="text" class="form-control" name="search"
+                                    placeholder="Search for...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     @if ($expenses->isNotEmpty())
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table
+                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th>Supplier</th>
                                     <th>Particulars</th>
                                     <th>Reference</th>
-                                    <th>Supplier</th>
                                     <th>Amount</th>
                                     <th></th>
                                 </tr>
@@ -29,6 +44,24 @@
                             <tbody>
                                 @foreach ($expenses as $expense)
                                     <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @if ($expense->supplier)
+                                                            <a
+                                                                href="{{ route('suppliers.show', $expense->supplier->id) }}">
+                                                                {{ $expense->supplier->name }}
+                                                            </a>
+                                                        @elseif ($expense->payee)
+                                                            {{ $expense->payee }}
+                                                        @else
+                                                            No supplier attached!
+                                                        @endif
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
@@ -51,23 +84,6 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @if ($expense->supplier)
-                                                            <a href="{{ route('suppliers.show', $expense->supplier->id) }}">
-                                                                {{ $expense->supplier->name }}
-                                                            </a>
-                                                        @elseif ($expense->payee)
-                                                            {{ $expense->payee }}
-                                                        @else
-                                                            No supplier attached!
-                                                        @endif
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($expense->amount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
@@ -79,7 +95,8 @@
                                                     class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
                                                 </a>
-                                                <button wire:click="confirmDeleteExpense({{ $expense->id }})" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                <button wire:click="confirmDeleteExpense({{ $expense->id }})"
+                                                    class="btn btn-sm btn-clean btn-icon" type="submit">
                                                     <i class="la la-trash"></i>
                                                 </button>
                                             </div>
@@ -91,29 +108,17 @@
                         <div class="d-flex justify-content-center">
                             {{ $expenses->links() }}
                         </div>
+                    @else
+                        <div class="h2 text-center">
+                            @if ($searchExpenses)
+                                No expense found.
+                            @else
+                                No expense attached.
+                            @endif
+                        </div>
                     @endif
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        window.addEventListener('swal:confirmDeleteExpense', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, delete expense!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.deleteExpense(event.detail.expenseId);
-                }
-            });
-        });
-    </script>
-@endpush
