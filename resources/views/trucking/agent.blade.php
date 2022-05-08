@@ -15,12 +15,14 @@
             <!--end::Button-->
         </div>
     </div>
+
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
                     @if ($agents->isNotEmpty())
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table
+                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Name</th>
@@ -55,7 +57,9 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <button wire:click="confirmDeleteAgent('{{ $trucking->id }}', '{{ $agent->id }}')" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                            <button
+                                                wire:click="confirmDeleteAgent('{{ $trucking->id }}', '{{ $agent->id }}')"
+                                                class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
                                         </td>
