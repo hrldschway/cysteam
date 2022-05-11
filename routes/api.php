@@ -89,6 +89,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('categories', [CategoryController::class, 'store'])->name('store');
 
         Route::put('categories/{category}', [CategoryController::class, 'update'])->name('update');
+
+        Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('destroy');
     });
 
     /**
