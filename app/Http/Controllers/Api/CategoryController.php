@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryCollection;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
@@ -17,7 +18,14 @@ class CategoryController extends Controller
     {
         return Validator::make($request->all(), [
             'name' => ['required', 'unique:categories,name,' . object_get($request->category, 'id', null)],
-            'image' => ['required', 'image', 'max:2048'],
+            'image' => [Rule::requiredIf(function () use ($request) {
+                $imagePath = Str::replaceFirst('storage/', '', object_get($request->category, 'image', null));
+                return !Storage::disk('public')->exists($imagePath);
+            }), 'image', 'max:2048'],
+        ], [
+            'image.required_if' => 'Please upload the image for category.',
+            'image.image' => 'The uploaded file is not an image.',
+            'image.max' => 'Please select a smaller image.'
         ]);
     }
 
@@ -48,9 +56,9 @@ class CategoryController extends Controller
             ]);
             $category->save();
 
-            Storage::put('public/images/categories/', $request->image);
-
-            $category->image = 'storage/images/categories/' .  $request->image->hashName();
+            $fileName = 'category_' . $category->id . '.' . $request->image->extension();
+            Storage::putFileAs('public/images/categories/', $request->image, $fileName);
+            $category->image = 'storage/images/categories/' .  $fileName;
             $category->save();
 
             return response()->json(['status' => 'The category was created.']);
@@ -75,9 +83,15 @@ class CategoryController extends Controller
                 return response()->json($validator->errors(), 422);
             }
 
-            $category->name = $validator->validated()['data']['name'];
-            $category->image = $validator->validated()['data']['image'];
+            $category->name = $request->name;
             $category->save();
+
+            if ($request->image) {
+                $fileName = 'category_' . $category->id . '.' . $request->image->extension();
+                Storage::putFileAs('public/images/categories/', $request->image, $fileName);
+                $category->image = 'storage/images/categories/' .  $fileName;
+                $category->save();
+            }
 
             return response()->json([
                 "status" => "success",
