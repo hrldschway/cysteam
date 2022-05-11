@@ -7,18 +7,33 @@
         </div>
         <div class="card-toolbar">
             @if ($trucking->is_closed != 1)
-                <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary">
+                <a href="{{ route('truckings.attachBatchDeliveryForm', $trucking->id) }}" class="btn btn-primary"
+                    target="_blank">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Attach Batch Delivery
                 </a>
             @endif
         </div>
     </div>
+
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-md-12">
+                    <div class="w-100">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input wire:model="search" type="text" class="form-control" name="search"
+                                    placeholder="Search for...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     @if ($batchDeliveries->isNotEmpty())
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table
+                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Name</th>
@@ -31,7 +46,8 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">{{ strToUpper(substr($batchDelivery->name, 0, 3)) }}</div>
+                                                    <div class="symbol-label font-size-h5">
+                                                        {{ strToUpper(substr($batchDelivery->name, 0, 3)) }}</div>
                                                 </div>
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
@@ -45,7 +61,9 @@
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
-                                            <button wire:click="confirmDetachBatchDelivery('{{ $trucking->id }}', '{{ $batchDelivery->id }}')" class="btn btn-sm btn-clean btn-icon" type="submit">
+                                            <button
+                                                wire:click="confirmDetachBatchDelivery('{{ $batchDelivery->id }}')"
+                                                class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
                                             </button>
                                         </td>
@@ -56,29 +74,17 @@
                         <div class="d-flex justify-content-center">
                             {{ $batchDeliveries->links() }}
                         </div>
+                    @else
+                        <div class="h2 text-center">
+                            @if ($search)
+                                No batch delivery found.
+                            @else
+                                No batch delivery attached.
+                            @endif
+                        </div>
                     @endif
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        window.addEventListener('swal:confirmDetachBatchDelivery', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, detach batch delivery!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.detachBatchDelivery(event.detail.truckingId, event.detail.batchDeliveryId);
-                }
-            });
-        });
-    </script>
-@endpush

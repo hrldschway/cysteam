@@ -20,7 +20,8 @@
             <div class="row">
                 <div class="col-md-12">
                     @if ($carts->isNotEmpty())
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table
+                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th class="text-center">Reference No.</th>
@@ -29,6 +30,7 @@
                                     <th></th>
                                 </tr>
                             </thead>
+
                             <tbody>
                                 @foreach ($carts as $cart)
                                     <tr>
@@ -45,7 +47,8 @@
                                         </td>
                                         <td class="text-right">
                                             <div class="d-flex-inline">
-                                                <a href="{{ route('truckings.cart', [$trucking->id, $cart->id]) }}" class="btn btn-sm btn-clean btn-icon"> 
+                                                <a href="{{ route('truckings.cart', [$truckingId, $cart->id]) }}"
+                                                    class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-eye"></i>
                                                 </a>
                                             </div>
@@ -54,8 +57,13 @@
                                 @endforeach
                             </tbody>
                         </table>
+
                         <div class="d-flex justify-content-center">
                             {{ $carts->links() }}
+                        </div>
+                    @else
+                        <div class="h2 text-center">
+                            No cart attached.
                         </div>
                     @endif
                 </div>
