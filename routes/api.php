@@ -92,6 +92,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('sections.')->group(function () {
         Route::post('sections', [SectionController::class, 'store'])->name('store');
+
+        Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
     });
 
     /**
