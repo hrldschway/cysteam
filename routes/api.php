@@ -97,6 +97,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('variants', [VariantController::class, 'store'])->name('store');
 
         Route::put('variants/{variant}', [VariantController::class, 'update'])->name('update');
+
+        Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->name('destroy');
     });
 
     /**
