@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\VariantCollection;
 use App\Models\Variant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -18,6 +19,20 @@ class VariantController extends Controller
             'name.required' => 'Provide a name.',
             'name.unique' => 'The name is already in use. Provide another.',
             'acronym.required' => 'Provide an acronym.'
+        ]);
+    }
+
+    public function index(Request $request)
+    {
+        $variants = Variant::query();
+        if ($request->search) {
+            $variants = $variants->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('acronym', 'LIKE', '%' . $request->search . '%');
+        }
+        $variants = $variants->paginate();
+
+        return response()->json([
+            'results' => new VariantCollection($variants)
         ]);
     }
 
