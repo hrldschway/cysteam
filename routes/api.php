@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\RefundController;
 
 /*
@@ -85,8 +86,12 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('categories.')->group(function () {
         Route::get('categories', [CategoryController::class, 'index'])->name('index');
-        
+
         Route::post('categories', [CategoryController::class, 'store'])->name('store');
+    });
+
+    Route::name('variants.')->group(function () {
+        Route::post('variants', [VariantController::class, 'store'])->name('store');
     });
 
     /**
