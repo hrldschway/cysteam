@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Api\AnnouncementController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
 use App\Http\Controllers\Api\CustomerController;
@@ -14,6 +13,7 @@ use App\Http\Controllers\Api\ApiReportController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\ItemIngredientController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\RefundController;
 
@@ -85,7 +85,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('categories.')->group(function () {
         Route::get('categories', [CategoryController::class, 'index'])->name('index');
-        
+
         Route::post('categories', [CategoryController::class, 'store'])->name('store');
     });
 
@@ -130,6 +130,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('categories.')->group(function () {
         Route::put('categories/{category}/update', [CategoryController::class, 'updateCategory'])->name('updateCategory');
+    });
+
+    Route::name('itemIngredients.')->group(function () {
+        Route::post('item-ingredients', [ItemIngredientController::class, 'store'])->name('store');
     });
 });
 
