@@ -88,9 +88,14 @@ class ItemController extends Controller
         }
     }
 
-    public function show(Item $item)
+    public function show(Request $request)
     {
-        return new ItemResource($item);
+        $item = Item::find($request->item);
+        if ($item) {
+            return response()->json(['result' => new ItemResource($item)]);
+        } else {
+            return response()->json(['error' => 'The item doesn\'t exist.']);
+        }
     }
 
     public function uploadMedia(Request $request, Item $item)
