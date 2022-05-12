@@ -12,8 +12,9 @@ class VariantController extends Controller
 {
     protected function variantValidator(Request $request)
     {
+        $variant = Variant::find($request->variant);
         return Validator::make($request->all(), [
-            'name' => ['required', 'unique:variants,name,' . object_get($request->variant, 'id', null)],
+            'name' => ['required', 'unique:variants,name,' . object_get($variant, 'id', null)],
             'acronym' => ['required'],
         ], [
             'name.required' => 'Provide a name.',
@@ -51,5 +52,29 @@ class VariantController extends Controller
         $variant->save();
 
         return response()->json(['status' => 'The variant has been created.']);
+    }
+
+    public function update(Request $request)
+    {
+        $variant = Variant::find($request->variant);
+        if ($variant) {
+            $validator = $this->variantValidator($request);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $variant->name = $request->name;
+            $variant->acronym = $request->acronym;
+            $variant->save();
+
+            return response()->json([
+                'status' => 'The variant has been updated.',
+            ]);
+        } else {
+            return response()->json([
+                'error' => 'The variant does not exist or has already been deleted.'
+            ]);
+        }
     }
 }
