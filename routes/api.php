@@ -68,6 +68,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->name('index');
         Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
+
+        Route::post('items', [ItemController::class, 'store'])->name('store');
     });
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
@@ -85,7 +87,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('categories.')->group(function () {
         Route::get('categories', [CategoryController::class, 'index'])->name('index');
-        
+
         Route::post('categories', [CategoryController::class, 'store'])->name('store');
     });
 
