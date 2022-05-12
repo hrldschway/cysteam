@@ -90,4 +90,23 @@ class VariantController extends Controller
             return response()->json(['error' => 'The variant does not exist.']);
         }
     }
+
+    public function destroy(Request $request)
+    {
+        $variant = Variant::find($request->variant);
+        if ($variant) {
+            foreach ($variant->itemVariants as $itemVariant) {
+                $itemVariant->delete();
+            }
+            $variant->delete();
+
+            return response()->json([
+                'status' => 'The variant has been deleted.'
+            ]);
+        } else {
+            return response()->json([
+                'error' => 'The variant does not exist or has already been deleted.'
+            ]);
+        }
+    }
 }
