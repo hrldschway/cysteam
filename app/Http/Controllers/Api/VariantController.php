@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\VariantCollection;
+use App\Http\Resources\VariantResource;
 use App\Models\Variant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -75,6 +76,18 @@ class VariantController extends Controller
             return response()->json([
                 'error' => 'The variant does not exist or has already been deleted.'
             ]);
+        }
+    }
+
+    public function show(Request $request)
+    {
+        $variant = Variant::find($request->variant);
+        if ($variant) {
+            return response()->json([
+                'result' => new VariantResource($variant)
+            ]);
+        } else {
+            return response()->json(['error' => 'The variant does not exist.']);
         }
     }
 }
