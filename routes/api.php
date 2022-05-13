@@ -133,6 +133,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 
     Route::name('modifiers.')->group(function () {
+        Route::get('modifiers', [ModifierController::class, 'index'])->name('index');
+
         Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
 
         Route::put('modifiers/{modifier}', [ModifierController::class, 'update'])->name('update');
