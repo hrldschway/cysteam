@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\SectionCollection;
 use App\Models\Section;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -16,6 +17,19 @@ class SectionController extends Controller
         ], [
             'name.required' => 'Please provide a name.',
             'name.unique' => 'The name is already in use. Provide another.'
+        ]);
+    }
+
+    public function index(Request $request)
+    {
+        $sections = Section::query();
+        if ($request->search) {
+            $sections = $sections->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        $sections = $sections->paginate();
+
+        return response()->json([
+            'results' => new SectionCollection($sections)
         ]);
     }
 
