@@ -109,6 +109,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('variants', [VariantController::class, 'index'])->name('index');
 
         Route::post('variants', [VariantController::class, 'store'])->name('store');
+
+        Route::put('variants/{variant}', [VariantController::class, 'update'])->name('update');
     });
 
     /**
