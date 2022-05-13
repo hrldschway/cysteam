@@ -98,6 +98,20 @@ class ItemController extends Controller
         }
     }
 
+    public function destroy(Request $request)
+    {
+        $item = Item::find($request->item);
+        if ($item) {
+            if ($item->inventories()->exists()) {
+                return response()->json(['error' => 'Cannot delete item because it has inventories.']);
+            }
+            $item->delete();
+            return response()->json(['status' => 'The item has been deleted.']);
+        } else {
+            return response()->json(['error' => 'The item doesn\'t exist.']);
+        }
+    }
+
     public function uploadMedia(Request $request, Item $item)
     {
         $mediaData = json_decode($request->data, true);

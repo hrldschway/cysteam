@@ -74,6 +74,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('items', [ItemController::class, 'store'])->name('store');
 
         Route::put('items/{item}', [ItemController::class, 'update'])->name('update');
+
+        Route::delete('items/{item}', [ItemController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
