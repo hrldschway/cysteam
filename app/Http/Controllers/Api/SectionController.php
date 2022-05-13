@@ -52,4 +52,16 @@ class SectionController extends Controller
             return response()->json(['error' => 'The section does not exist or has already been deleted.']);
         }
     }
+
+    public function destroy(Request $request)
+    {
+        $section = Section::find($request->section);
+
+        if ($section) {
+            $section->delete();
+            return response()->json(['status' => 'The section has been deleted.']);
+        } else {
+            return response()->json(['error' => 'The section does not exist or has already been deleted.']);
+        }
+    }
 }
