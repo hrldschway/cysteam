@@ -1,8 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\AnnouncementController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\ItemController;
@@ -135,6 +134,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('modifiers.')->group(function () {
         Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
+
+        Route::put('modifiers/{modifier}', [ModifierController::class, 'update'])->name('update');
     });
 });
 
