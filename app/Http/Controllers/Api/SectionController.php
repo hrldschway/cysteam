@@ -33,4 +33,23 @@ class SectionController extends Controller
 
         return response()->json(['status' => 'The section has been created.']);
     }
+
+    public function update(Request $request)
+    {
+        $section = Section::find($request->section);
+        if ($section) {
+            $validator = $this->sectionValidator($request);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $section->name = $request->name;
+            $section->save();
+
+            return response()->json(['status' => 'The section has been updated.']);
+        } else {
+            return response()->json(['error' => 'The section does not exist or has already been deleted.']);
+        }
+    }
 }
