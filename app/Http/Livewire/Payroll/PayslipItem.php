@@ -4,17 +4,20 @@ namespace App\Http\Livewire\Payroll;
 
 use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use App\Models\DateTimeRecord;
 use App\Models\EmployeeSchedule;
 use App\Models\Payslip;
 use App\Models\PayslipItem as ModelsPayslipItem;
 use App\Traits\PayslipItemTrait;
 use Illuminate\Support\Carbon;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class PayslipItem extends Component
 {
-    use WithPagination, PayslipItemTrait;
+    use LivewireAlert, WithPagination, PayslipItemTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -50,6 +53,8 @@ class PayslipItem extends Component
             'savePayslip',
             'updatePayslipItem' => 'mount',
             'reloadPayslipItems' => '$refresh',
+            'removeDTR',
+            'refreshPayslipItem'
         ];
     }
 
@@ -145,6 +150,11 @@ class PayslipItem extends Component
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
+    }
+
+    public function refreshPayslipItem()
+    {
+        $refresh;
     }
 
     /**
@@ -491,6 +501,70 @@ class PayslipItem extends Component
     {
         $payslipItem = $this->getPayslipItem($this->payslipItemId);
         $payslipItem->setAttribute($field, $value)->save();
+    }
+
+    public function confirmRemoveDTR(ModelsPayslipItem $payslipItem, DateTimeRecord $dateTimeRecord)
+    {
+        if ($dateTimeRecord) {
+            $this->alert('info', 'Are you sure?', [
+                'position' => 'center',
+                'timer' => null,
+                'toast' => false,
+                'text' => 'Do you really want to remove DTR?',
+                'showConfirmButton' => true,
+                'onConfirmed' => 'removeDTR',
+                'showCancelButton' => true,
+                'onDismissed' => '',
+                'confirmButtonText' => 'Yes',
+                'data' => ['payslipItem' => $payslipItem->id, 'dateTimeRecord' => $dateTimeRecord->id,]
+            ]);
+        } else {
+            $this->alert('error', 'Cannot Remove DTR', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The selected DTR is not attached to employee.',
+            ]);
+        }
+    }
+
+    public function removeDTR($data)
+    {
+        try {
+            $payslipItem = ModelsPayslipItem::find($data['data']['payslipItem']);
+            $dateTimeRecord = DateTimeRecord::find($data['data']['dateTimeRecord']);
+            $dtrHours = AttributeAccessor::divnum(Carbon::parse($dateTimeRecord->end_at)
+                ->diffInMinutes(Carbon::parse($dateTimeRecord->start_at)), 60);
+            $dateTimeRecord->delete();
+
+            $payslipItem->hours -= $dtrHours ? $dtrHours : null;
+            $payslipItem->start_at = object_get($payslipItem->date_time_records->sortBy('start_at')->first(), 'start_at', null);
+            $payslipItem->end_at = object_get($payslipItem->date_time_records->sortByDesc('start_at')->first(), 'end_at', null);
+            if (!$payslipItem->hours) {
+                $payslipItem->dtr_state = PayslipItemDtrState::ABSENT;
+                $payslipItem->amount = null;
+            }
+            $payslipItem->save();
+
+            $this->emit('updatePayslipItem', $this->payslipId);
+            $this->generatePayslipItemAmount($payslipItem);
+            $this->emit('reloadPayslipItems');
+            $this->emitUp('refreshPayslip');
+
+            $this->alert('success', 'DTR Removed', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The DTR has been removed.',
+            ]);
+        } catch (\Throwable $th) {
+            $this->alert('error', 'Failed Removing DTR.', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The DTR was already removed or does not exists.',
+            ]);
+        }
     }
 
     /**
