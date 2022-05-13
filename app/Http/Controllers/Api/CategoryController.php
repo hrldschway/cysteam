@@ -94,12 +94,30 @@ class CategoryController extends Controller
             }
 
             return response()->json([
-                "status" => "success",
-                "message" => "Category image was successfully uploaded.",
-                "category" => new CategoryResource($category),
+                'status' => 'success',
+                'message' => 'The category has been updated.',
+                'category' => new CategoryResource($category)
             ]);
         } catch (\Throwable $th) {
             return response()->json(['error' => 'The category was not updated.']);
+        }
+    }
+
+    public function destroy(Request $request)
+    {
+        $category = Category::find($request->category);
+        if ($category) {
+            $category->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'The category has been deleted.'
+            ]);
+        } else {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'The category does not exist or has already been deleted.'
+            ]);
         }
     }
 }
