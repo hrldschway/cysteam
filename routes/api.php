@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\RefundController;
 
 /*
@@ -102,6 +103,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
 
         Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('variants.')->group(function () {
+        Route::post('variants', [VariantController::class, 'store'])->name('store');
     });
 
     /**
