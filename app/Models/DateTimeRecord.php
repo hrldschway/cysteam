@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
@@ -10,7 +11,7 @@ use Illuminate\Support\Carbon;
 class DateTimeRecord extends Model
 {
     use HasFactory, Loggable;
-    
+
     protected $fillable = [
         'employee_id',
         'start_at',
@@ -25,17 +26,15 @@ class DateTimeRecord extends Model
 
     public function scopeSearchDateTimeRecords($query, $search = '')
     {
-        return $query->where(function($query) use($search) {
+        return $query->where(function ($query) use ($search) {
             $query->where('remarks', 'LIKE', '%' . $search . '%');
         });
     }
 
     public function getNumberOfHoursAttribute()
     {
-        $NumberOfHours = Carbon::parse($this->end_at)->diffInMinutes(Carbon::parse($this->start_at));
-        $NumberOfHours = $NumberOfHours / 60;
-
-        return $NumberOfHours;
+        return  AttributeAccessor::divnum(Carbon::parse($this->end_at)
+            ->diffInMinutes(Carbon::parse($this->start_at)), 60);
     }
 
     public function employee()
