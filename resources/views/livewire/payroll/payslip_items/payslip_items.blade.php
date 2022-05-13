@@ -81,7 +81,8 @@
                                             @endphp
 
                                             @foreach ($payslipItem->date_time_records as $dateTimeRecord)
-                                                <span class="text-dark-75 line-height-sm d-block">
+                                                <span
+                                                    class="text-dark-75 line-height-sm d-block @if ($payslipItem->date_time_records->count() == 1) pb-2 @else pb-1 @endif">
                                                     {{ Carbon\Carbon::parse($dateTimeRecord->start_at)->format('h:i A') }}
                                                 </span>
 
@@ -96,14 +97,20 @@
                                     </td>
 
                                     <td>
-                                        <div class="text-center">
+                                        <div class="text-right">
                                             @php
                                                 $dtrEndCount = 1;
                                             @endphp
 
                                             @foreach ($payslipItem->date_time_records as $dateTimeRecord)
-                                                <span class="text-dark-75 line-height-sm d-block">
+                                                <span
+                                                    class="text-dark-75 line-height-sm d-block @if ($payslipItem->date_time_records->count() == 1) pb-2 @endif @if (!$loop->first) pb-1 @endif">
                                                     {{ Carbon\Carbon::parse($dateTimeRecord->end_at)->format('h:i A') }}
+                                                    <button data-toggle="tooltip" title="Remove DTR"
+                                                        wire:click="confirmRemoveDTR({{ $payslipItem->id }}, {{ $dateTimeRecord->id }})"
+                                                        class="ml-2">
+                                                        <i class="la la-trash text-danger"  data-toggle="tooltip" title="Remove DTR"></i>
+                                                    </button>
                                                 </span>
 
                                                 @if ($payslipItem->date_time_records->count() > 1 && $dtrEndCount < $payslipItem->date_time_records->count())
