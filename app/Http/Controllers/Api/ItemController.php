@@ -6,9 +6,11 @@ use App\Enums\CostingMethod;
 use App\Enums\ItemType;
 use App\Models\Item;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
+use App\Http\Resources\ItemResourceCollection;
 use App\Models\ItemMedia;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -52,7 +54,18 @@ class ItemController extends Controller
 
     public function index(Request $request)
     {
-        // return response()->json(new ItemResourceCollection(Item::searchItems($request->searchItem)->orderByDesc('created_at')->get()));
+        $items = Item::query();
+        if ($request->search) {
+            $items = $items->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhereHas('brand', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%');
+                });
+        }
+        $items = $items->orderBy('name')->paginate();
+
+        return response()->json([
+            'results' => new ItemCollection($items)
+        ]);
     }
 
     public function store(Request $request)
