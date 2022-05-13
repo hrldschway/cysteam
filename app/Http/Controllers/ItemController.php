@@ -460,7 +460,7 @@ class ItemController extends Controller
         $modifiers = Modifier::all('id', 'name');
 
         if ($modifiers->isEmpty()) {
-            return redirect()->route('modifiers.create')->withStatus('Create a Modifier first!');
+            return redirect()->route('modifiers.index')->withStatus('Create a Modifier first!');
         }
 
         return view('item.attach.modifier', compact('item', 'modifiers'));
