@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\ItemIngredientController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\RefundController;
+use App\Models\ItemIngredient;
 
 /*
 |--------------------------------------------------------------------------
@@ -136,6 +137,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('item-ingredients', [ItemIngredientController::class, 'store'])->name('store');
 
         Route::put('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
+
+        Route::delete('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
     });
 });
 
