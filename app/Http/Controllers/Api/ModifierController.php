@@ -36,4 +36,28 @@ class ModifierController extends Controller
             'status' => 'The modifier has been created.'
         ], 201);
     }
+
+    public function update(Request $request)
+    {
+        $modifier = Modifier::find($request->modifier);
+        if ($modifier) {
+            $validator = $this->modifierValidator($request);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $modifier->fill($validator->validated());
+            $modifier->save();
+
+            return response()->json([
+                'data' => new ModifierResource($modifier),
+                'status' => 'The modifier has been updated.'
+            ]);
+        } else {
+            return response()->json([
+                'error' => 'The modifier doesn\'t exist.',
+            ], 404);
+        }
+    }
 }
