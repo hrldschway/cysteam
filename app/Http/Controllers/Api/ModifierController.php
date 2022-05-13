@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\ModifierResource;
+use App\Models\Modifier;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class ModifierController extends Controller
+{
+    protected function modifierValidator(Request $request)
+    {
+        $modifier = Modifier::find($request->modifier);
+        return Validator::make($request->all(), [
+            'name' => ['required', 'unique:modifiers,name,' . object_get($modifier, 'id', null)],
+        ], [
+            'name.required' => 'Provide a name.'
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validator = $this->modifierValidator($request);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        $modifier = new Modifier($validator->validated());
+        $modifier->save();
+
+        return response()->json([
+            'data' => new ModifierResource($modifier),
+            'status' => 'The modifier has been created.'
+        ], 201);
+    }
+}
