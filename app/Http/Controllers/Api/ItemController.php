@@ -69,6 +69,25 @@ class ItemController extends Controller
         return response()->json(['status' => 'The item has been created.']);
     }
 
+    public function update(Request $request)
+    {
+        $item = Item::find($request->item);
+        if ($item) {
+            $validator = $this->itemValidator($request);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $item->fill($validator->validated());
+            $item->save();
+
+            return response()->json(['status' => 'The item has been updated.']);
+        } else {
+            return response()->json(['error' => 'The item doesn\'t exist or has already been deleted.']);
+        }
+    }
+
     public function show(Item $item)
     {
         return new ItemResource($item);
