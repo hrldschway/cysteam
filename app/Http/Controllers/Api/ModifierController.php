@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ModifierCollection;
 use App\Http\Resources\ModifierResource;
 use App\Models\Modifier;
 use Illuminate\Http\Request;
@@ -18,6 +19,18 @@ class ModifierController extends Controller
         ], [
             'name.required' => 'Provide a name.'
         ]);
+    }
+
+    public function index(Request $request)
+    {
+        $modifiers = Modifier::query();
+        if ($request->search) {
+            $modifiers = $modifiers->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $modifiers = $modifiers->orderBy('name')->paginate();
+
+        return response()->json(['results' => new ModifierCollection($modifiers)]);
     }
 
     public function store(Request $request)
