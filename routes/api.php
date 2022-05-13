@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ApiReportController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
@@ -164,6 +165,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('categories.')->group(function () {
         Route::put('categories/{category}/update', [CategoryController::class, 'updateCategory'])->name('updateCategory');
+    });
+
+    Route::name('modifiers.')->group(function () {
+        Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
     });
 
     Route::name('itemIngredients.')->group(function () {
