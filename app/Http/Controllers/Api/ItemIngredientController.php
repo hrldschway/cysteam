@@ -16,20 +16,19 @@ class ItemIngredientController extends Controller
 {
     protected function itemIngredientValidator(Request $request)
     {
-        $itemVariant = ItemVariant::find($request->itemVariant);
-        $itemIngredient = ItemIngredient::find($request->itemIngredient);
+        $itemVariant = ItemVariant::find($request->item_variant_id);
 
         return Validator::make($request->all(), [
-            'item_variant_id' => ['required', 'exists:item_variants,id,' . object_get($itemVariant, 'item_variant_id', null)],
+            'item_variant_id' => ['required', 'exists:item_variants,id'],
             'ingredient_id' => [
-                'required', 'exists:items,id' . object_get($itemIngredient, 'ingredient_id', null),
+                'bail', 'required', 'exists:items,id',
                 function ($attribute, $value, $fail) use ($itemVariant) {
                     $isGoodsItem = Item::where('id', $value)->where('item_type', ItemType::GOODS)->exists();
                     if (!$isGoodsItem) {
                         $fail('Only goods item can be used as an ingredient.');
                     }
 
-                    if ($itemVariant->itemIngredients()->where('ingredient_id', $value)->exists() && $value == object_get($itemIngredient, 'id', null)) {
+                    if ($itemVariant && $itemVariant->itemIngredients()->where('ingredient_id', $value)->exists()) {
                         $fail('The ingredient is already selected.');
                     }
                 }
@@ -58,6 +57,6 @@ class ItemIngredientController extends Controller
         $itemIngredient = new ItemIngredient($validator->validated());
         $itemIngredient->save();
 
-        return response()->json(['status' => 'The item ingredient has been created.']);
+        return response()->json(['status' => 'The item ingredient has been created.'], 201);
     }
 }
