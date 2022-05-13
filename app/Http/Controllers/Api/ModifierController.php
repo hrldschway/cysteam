@@ -73,4 +73,21 @@ class ModifierController extends Controller
             ], 404);
         }
     }
+
+    public function destroy(Request $request)
+    {
+        $modifier = Modifier::find($request->modifier);
+
+        if ($modifier) {
+            $modifier->items()->detach();
+            $modifier->delete();
+            foreach ($modifier->modifierItems as $modifierItem) {
+                $modifierItem->delete();
+            }
+
+            return response()->json(['status' => 'The modifier has been deleted.']);
+        } else {
+            return response()->json(['error' => 'The modifier doesn\'t exist.'], 404);
+        }
+    }
 }
