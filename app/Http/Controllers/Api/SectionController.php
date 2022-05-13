@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Section;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class SectionController extends Controller
+{
+    protected function sectionValidator(Request $request)
+    {
+        return Validator::make($request->all(), [
+            'name' => ['required', 'unique:sections,name,' . object_get($request->section, 'id', null)]
+        ], [
+            'name.required' => 'Please provide a name.',
+            'name.unique' => 'The name is already in use. Provide another.'
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validator = $this->sectionValidator($request);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        $section = new Section();
+        $section->name = $request->name;
+        $section->save();
+
+        return response()->json(['status' => 'The section has been created.']);
+    }
+}
