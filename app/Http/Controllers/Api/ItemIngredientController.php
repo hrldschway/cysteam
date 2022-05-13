@@ -83,4 +83,21 @@ class ItemIngredientController extends Controller
             return response()->json(['error' => 'The item ingredient doesn\'t exist.'], 404);
         }
     }
+
+    public function destroy(Request $request)
+    {
+        $itemIngredient = ItemIngredient::find($request->itemIngredient);
+
+        if ($itemIngredient) {
+            $itemIngredient->delete();
+
+            return response()->json([
+                'status' => 'The item ingredient has been deleted.'
+            ]);
+        } else {
+            return response()->json([
+                'error' => 'The item ingredient does not exist.'
+            ], 404);
+        }
+    }
 }
