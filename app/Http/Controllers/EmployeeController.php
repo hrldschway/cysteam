@@ -232,6 +232,9 @@ class EmployeeController extends Controller
 
     public function getCashAdvanceTransactions(Request $request, Employee $employee, $payslipId = null)
     {
+        if($employee->cashAdvance()->doesntExist()) {
+            return response()->json(['results' => [], 'hasMorePages' => false]);
+        }
         $cashAdvanceTransactions = $employee->cashAdvance->cashAdvanceTransactions()
             ->select('id')
             ->selectRaw("CONCAT(IFNULL(date, ''), IF(amount IS NULL, '',CONCAT(' (', amount , ')'))) as text");
