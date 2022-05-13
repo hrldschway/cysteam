@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\ModifierController;
+use App\Http\Controllers\Api\ItemIngredientController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
@@ -169,6 +170,14 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
 
         Route::put('modifiers/{modifier}', [ModifierController::class, 'update'])->name('update');
+    });
+
+    Route::name('itemIngredients.')->group(function () {
+        Route::post('item-ingredients', [ItemIngredientController::class, 'store'])->name('store');
+
+        Route::put('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
+
+        Route::delete('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
     });
 });
 
