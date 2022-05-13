@@ -19,7 +19,6 @@ use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\RefundController;
-use App\Models\ItemIngredient;
 
 /*
 |--------------------------------------------------------------------------
@@ -169,6 +168,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('modifiers.')->group(function () {
         Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
+
+        Route::put('modifiers/{modifier}', [ModifierController::class, 'update'])->name('update');
     });
 
     Route::name('itemIngredients.')->group(function () {
