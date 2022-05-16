@@ -94,6 +94,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('categories.')->group(function () {
         Route::get('categories', [CategoryController::class, 'index'])->name('index');
+        Route::get('categories/{category}', [CategoryController::class, 'show'])->name('show');
 
         Route::post('categories', [CategoryController::class, 'store'])->name('store');
 
