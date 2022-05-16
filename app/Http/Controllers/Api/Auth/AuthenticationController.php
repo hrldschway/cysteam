@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 
+/**
+ * @group Authentication
+ * 
+ * APIs to manage the authentication of user.
+ */
 class AuthenticationController extends Controller
 {
     /**
