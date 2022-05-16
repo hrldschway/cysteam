@@ -168,7 +168,7 @@ endpoints:
         name: id
         description: 'The ID of the category.'
         required: true
-        example: 19
+        example: 7
         type: integer
         custom: []
     queryParameters: []
@@ -215,7 +215,7 @@ endpoints:
         name: id
         description: 'The ID of the category.'
         required: true
-        example: 12
+        example: 10
         type: integer
         custom: []
     queryParameters: []
