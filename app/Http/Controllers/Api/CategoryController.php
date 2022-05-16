@@ -67,13 +67,6 @@ class CategoryController extends Controller
         }
     }
 
-    /**
-     * Update Category.
-     *
-     * @param Request $request
-     * @param Category $category
-     * @return void
-     */
     public function update(Request $request, Category $category)
     {
         try {
@@ -100,6 +93,17 @@ class CategoryController extends Controller
             ]);
         } catch (\Throwable $th) {
             return response()->json(['error' => 'The category was not updated.']);
+        }
+    }
+
+    public function show(Request $request)
+    {
+        $category = Category::find($request->category);
+
+        if ($category) {
+            return response()->json(['result' => new CategoryResource($category)]);
+        } else {
+            return response()->json(['error' => 'The category doesn\'t exist.'], 404);
         }
     }
 
