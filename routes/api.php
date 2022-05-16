@@ -163,10 +163,6 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
     });
 
-    Route::name('categories.')->group(function () {
-        Route::put('categories/{category}/update', [CategoryController::class, 'updateCategory'])->name('updateCategory');
-    });
-
     Route::name('modifiers.')->group(function () {
         Route::get('modifiers', [ModifierController::class, 'index'])->name('index');
         Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
