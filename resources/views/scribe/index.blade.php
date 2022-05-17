@@ -27,7 +27,7 @@
 
     <script>
         var baseUrl = "http://127.0.0.1:8000";
-        var useCsrf = Boolean();
+        var useCsrf = Boolean(1);
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
     <script src="{{ asset("/vendor/scribe/js/tryitout-3.28.0.js") }}"></script>
@@ -110,6 +110,28 @@
                     </li>
                                                     </ul>
                             </ul>
+                    <ul id="tocify-header-4" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="sections">
+                    <a href="#sections">Sections</a>
+                </li>
+                                    <ul id="tocify-subheader-sections" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="sections-GETapi-sections">
+                        <a href="#sections-GETapi-sections">Section List</a>
+                    </li>
+                                    <li class="tocify-item level-2" data-unique="sections-POSTapi-sections">
+                        <a href="#sections-POSTapi-sections">Create Section</a>
+                    </li>
+                                    <li class="tocify-item level-2" data-unique="sections-PUTapi-sections--id-">
+                        <a href="#sections-PUTapi-sections--id-">Update Section</a>
+                    </li>
+                                    <li class="tocify-item level-2" data-unique="sections-GETapi-sections--id-">
+                        <a href="#sections-GETapi-sections--id-">Show Section</a>
+                    </li>
+                                    <li class="tocify-item level-2" data-unique="sections-DELETEapi-sections--id-">
+                        <a href="#sections-DELETEapi-sections--id-">Delete Section</a>
+                    </li>
+                                                    </ul>
+                            </ul>
         
                         
             </div>
@@ -120,7 +142,7 @@
                             <li><a href="http://github.com/knuckleswtf/scribe">Documentation powered by Scribe ✍</a></li>
                     </ul>
         <ul class="toc-footer" id="last-updated">
-        <li>Last updated: May 16 2022</li>
+        <li>Last updated: May 17 2022</li>
     </ul>
 </div>
 
@@ -137,7 +159,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 <pre><code class="language-yaml">http://127.0.0.1:8000</code></pre>
 
         <h1 id="authenticating-requests">Authenticating requests</h1>
-<p>Authenticate requests to this API's endpoints by sending an <strong><code>Authorization</code></strong> header with the value <strong><code>"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"</code></strong>.</p>
+<p>Authenticate requests to this API's endpoints by sending an <strong><code>Authorization</code></strong> header with the value <strong><code>"Bearer {YOUR_TOKEN}"</code></strong>.</p>
 <p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
 <p>You can retrieve your token by visiting your dashboard and clicking <b>Generate API token</b>.</p>
 
@@ -161,12 +183,11 @@ You can switch the language used with the tabs at the top right (or from the nav
     "http://127.0.0.1:8000/api/auth/login" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA" \
     --data "{
-    \"email\": \"legros.bulah@example.org\",
-    \"password\": \"eveniet\",
-    \"business_code\": \"skhfbz\",
-    \"device_id\": \"totam\"
+    \"email\": \"mallory50@example.org\",
+    \"password\": \"eligendi\",
+    \"business_code\": \"gifyby\",
+    \"device_id\": \"occaecati\"
 }"
 </code></pre></div>
 
@@ -179,14 +200,13 @@ You can switch the language used with the tabs at the top right (or from the nav
 const headers = {
     "Content-Type": "application/json",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 let body = {
-    "email": "legros.bulah@example.org",
-    "password": "eveniet",
-    "business_code": "skhfbz",
-    "device_id": "totam"
+    "email": "mallory50@example.org",
+    "password": "eligendi",
+    "business_code": "gifyby",
+    "device_id": "occaecati"
 };
 
 fetch(url, {
@@ -214,7 +234,7 @@ fetch(url, {
       data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"application\/json","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Content-Type":"application\/json","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-auth-login', this);">
     <h3>
@@ -244,7 +264,7 @@ fetch(url, {
                 <input type="text"
                name="email"
                data-endpoint="POSTapi-auth-login"
-               value="legros.bulah@example.org"
+               value="mallory50@example.org"
                data-component="body" hidden>
     <br>
 <p>Must be a valid email address.</p>
@@ -254,7 +274,7 @@ fetch(url, {
                 <input type="text"
                name="password"
                data-endpoint="POSTapi-auth-login"
-               value="eveniet"
+               value="eligendi"
                data-component="body" hidden>
     <br>
 
@@ -264,7 +284,7 @@ fetch(url, {
                 <input type="text"
                name="business_code"
                data-endpoint="POSTapi-auth-login"
-               value="skhfbz"
+               value="gifyby"
                data-component="body" hidden>
     <br>
 <p>Must be 6 characters.</p>
@@ -274,7 +294,7 @@ fetch(url, {
                 <input type="text"
                name="device_id"
                data-endpoint="POSTapi-auth-login"
-               value="totam"
+               value="occaecati"
                data-component="body" hidden>
     <br>
 
@@ -307,11 +327,10 @@ fetch(url, {
     "http://127.0.0.1:8000/api/auth/register" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA" \
     --data "{
-    \"name\": \"facere\",
-    \"email\": \"treutel.kristofer@example.com\",
-    \"password\": \"kbptd\"
+    \"name\": \"consequatur\",
+    \"email\": \"sschuppe@example.com\",
+    \"password\": \"qrsed\"
 }"
 </code></pre></div>
 
@@ -324,13 +343,12 @@ fetch(url, {
 const headers = {
     "Content-Type": "application/json",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 let body = {
-    "name": "facere",
-    "email": "treutel.kristofer@example.com",
-    "password": "kbptd"
+    "name": "consequatur",
+    "email": "sschuppe@example.com",
+    "password": "qrsed"
 };
 
 fetch(url, {
@@ -358,7 +376,7 @@ fetch(url, {
       data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"application\/json","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Content-Type":"application\/json","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-auth-register', this);">
     <h3>
@@ -388,7 +406,7 @@ fetch(url, {
                 <input type="text"
                name="name"
                data-endpoint="POSTapi-auth-register"
-               value="facere"
+               value="consequatur"
                data-component="body" hidden>
     <br>
 
@@ -398,7 +416,7 @@ fetch(url, {
                 <input type="text"
                name="email"
                data-endpoint="POSTapi-auth-register"
-               value="treutel.kristofer@example.com"
+               value="sschuppe@example.com"
                data-component="body" hidden>
     <br>
 <p>Must be a valid email address.</p>
@@ -408,7 +426,7 @@ fetch(url, {
                 <input type="text"
                name="password"
                data-endpoint="POSTapi-auth-register"
-               value="kbptd"
+               value="qrsed"
                data-component="body" hidden>
     <br>
 <p>Must be at least 6 characters.</p>
@@ -418,6 +436,7 @@ fetch(url, {
             <h2 id="authentication-GETapi-auth-logout">Log out the currently logged in user.</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 
@@ -429,9 +448,9 @@ fetch(url, {
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/auth/logout" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"</code></pre></div>
+    --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
@@ -440,9 +459,9 @@ fetch(url, {
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
     "Content-Type": "application/json",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 fetch(url, {
@@ -485,10 +504,10 @@ access-control-allow-origin: *
 </span>
 <form id="form-GETapi-auth-logout" data-method="GET"
       data-path="api/auth/logout"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"application\/json","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('GETapi-auth-logout', this);">
     <h3>
@@ -512,11 +531,20 @@ access-control-allow-origin: *
             <small class="badge badge-green">GET</small>
             <b><code>api/auth/logout</code></b>
         </p>
-                    </form>
+                <p>
+            <label id="auth-GETapi-auth-logout" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="GETapi-auth-logout"
+                                                                data-component="header"></label>
+        </p>
+                </form>
 
             <h2 id="authentication-GETapi-auth-user">Get the authenticated User</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 
@@ -528,9 +556,9 @@ access-control-allow-origin: *
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/auth/user" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"</code></pre></div>
+    --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
@@ -539,9 +567,9 @@ access-control-allow-origin: *
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
     "Content-Type": "application/json",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 fetch(url, {
@@ -591,12 +619,12 @@ access-control-allow-origin: *
     &quot;active_user_device&quot;: {
         &quot;id&quot;: 1,
         &quot;user_id&quot;: 19,
-        &quot;access_token_id&quot;: &quot;d563dc4afd11831fe2a24d66029aa1274f9a0c6e0faff2ebff41b714f036749af07565366dba42b4&quot;,
-        &quot;device_id&quot;: &quot;12345&quot;,
+        &quot;access_token_id&quot;: &quot;ea35c90415c6011505717b000e0b844fb8bdb1809649069d076e5ff26ce4bce189b9363759f6a870&quot;,
+        &quot;device_id&quot;: &quot;tenetur&quot;,
         &quot;model&quot;: null,
         &quot;state&quot;: &quot;Active&quot;,
-        &quot;created_at&quot;: &quot;2022-05-11T01:27:43.000000Z&quot;,
-        &quot;updated_at&quot;: &quot;2022-05-11T01:27:43.000000Z&quot;
+        &quot;created_at&quot;: &quot;2022-05-17T01:05:29.000000Z&quot;,
+        &quot;updated_at&quot;: &quot;2022-05-17T01:05:29.000000Z&quot;
     }
 }</code>
  </pre>
@@ -613,10 +641,10 @@ access-control-allow-origin: *
 </span>
 <form id="form-GETapi-auth-user" data-method="GET"
       data-path="api/auth/user"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"application\/json","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('GETapi-auth-user', this);">
     <h3>
@@ -640,19 +668,28 @@ access-control-allow-origin: *
             <small class="badge badge-green">GET</small>
             <b><code>api/auth/user</code></b>
         </p>
-                    </form>
+                <p>
+            <label id="auth-GETapi-auth-user" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="GETapi-auth-user"
+                                                                data-component="header"></label>
+        </p>
+                </form>
 
         <h1 id="categories">Categories</h1>
 
-    <p>APIs to manage the categories.</p>
+    <p>The API routes for creating, updating, retrieving and removing a Category.</p>
 
             <h2 id="categories-GETapi-categories">Category List</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Check if can get the list of category along with the additional information about the list and return a 200 OK response.</p>
-<p>Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.</p>
+<p>Get the list of categories from the records.
+If unauthenticated, returns a 401 Unauthenticated response.</p>
 
 <span id="example-requests-GETapi-categories">
 <blockquote>Example request:</blockquote>
@@ -661,9 +698,9 @@ access-control-allow-origin: *
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/categories" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"</code></pre></div>
+    --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
@@ -672,9 +709,9 @@ access-control-allow-origin: *
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
     "Content-Type": "application/json",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 fetch(url, {
@@ -695,109 +732,29 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (200):</p>
+            <p>Example response (200, OK):</p>
         </blockquote>
-                <details class="annotation">
-            <summary>
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 57
-access-control-allow-origin: *
- </code></pre>
-        </details>         <pre>
+                <pre>
 
 <code class="language-json">{
     &quot;results&quot;: {
         &quot;data&quot;: [
             {
-                &quot;id&quot;: 3,
-                &quot;name&quot;: &quot;SYMPLY G PERFUMED KERATIN&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 4,
-                &quot;name&quot;: &quot;SYMPLY WHITE PAPAYA WHITENING SOAP&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 5,
-                &quot;name&quot;: &quot;SYMPLY G WHITENING SOAP&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 6,
-                &quot;name&quot;: &quot;SYMPLY G MOISTURIZING SOAP&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 7,
-                &quot;name&quot;: &quot;SYMPLY G WHITENING LOTION&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 8,
-                &quot;name&quot;: &quot;SYMPLY G MOISTURIZING LOTION&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 9,
-                &quot;name&quot;: &quot;PROMO PACK Keratin 12+2&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 10,
-                &quot;name&quot;: &quot;PROMO PACK Keratin 6+1&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 11,
-                &quot;name&quot;: &quot;Keratin TWIN PACK&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 12,
-                &quot;name&quot;: &quot;HEALTH &amp; HYGIENE&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 13,
-                &quot;name&quot;: &quot;BEAUTY PRODUCTS&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 14,
-                &quot;name&quot;: &quot;HOUSEHOLD PRODUCTS&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 15,
-                &quot;name&quot;: &quot;Fresh-O Juice&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 16,
-                &quot;name&quot;: &quot;KEIKO JAMMIN&quot;,
-                &quot;image&quot;: null
-            },
-            {
-                &quot;id&quot;: 17,
-                &quot;name&quot;: &quot;KEIKO TWIGS&quot;,
-                &quot;image&quot;: null
+                &quot;id&quot;: 1,
+                &quot;name&quot;: &quot;Confection&quot;,
+                &quot;image&quot;: &quot;storage/images/categories/category_1.jpg&quot;
             }
         ],
         &quot;current_page&quot;: 1,
-        &quot;total&quot;: 33,
+        &quot;total&quot;: 1,
         &quot;from&quot;: 1,
         &quot;to&quot;: 15,
         &quot;per_page&quot;: 15,
-        &quot;last_page&quot;: 3,
+        &quot;last_page&quot;: 1,
         &quot;path&quot;: &quot;http://127.0.0.1:8000/api/categories&quot;,
         &quot;first_page_url&quot;: &quot;http://127.0.0.1:8000/api/categories?page=1&quot;,
-        &quot;last_page_url&quot;: &quot;http://127.0.0.1:8000/api/categories?page=3&quot;,
-        &quot;next_page_url&quot;: &quot;http://127.0.0.1:8000/api/categories?page=2&quot;,
+        &quot;last_page_url&quot;: &quot;http://127.0.0.1:8000/api/categories?page=1&quot;,
+        &quot;next_page_url&quot;: &quot;http://127.0.0.1:8000/api/categories?page=1&quot;,
         &quot;prev_page_url&quot;: null
     }
 }</code>
@@ -815,10 +772,10 @@ access-control-allow-origin: *
 </span>
 <form id="form-GETapi-categories" data-method="GET"
       data-path="api/categories"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"application\/json","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('GETapi-categories', this);">
     <h3>
@@ -842,11 +799,41 @@ access-control-allow-origin: *
             <small class="badge badge-green">GET</small>
             <b><code>api/categories</code></b>
         </p>
-                    </form>
+                <p>
+            <label id="auth-GETapi-categories" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="GETapi-categories"
+                                                                data-component="header"></label>
+        </p>
+                    <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                    <p>
+                <b><code>search</code></b>&nbsp;&nbsp;<small>string</small>     <i>optional</i> &nbsp;
+                <input type="text"
+               name="search"
+               data-endpoint="GETapi-categories"
+               value=""
+               data-component="query" hidden>
+    <br>
+<p>Filter the categories by name.</p>
+            </p>
+                    <p>
+                <b><code>page</code></b>&nbsp;&nbsp;<small>integer</small>     <i>optional</i> &nbsp;
+                <input type="number"
+               name="page"
+               data-endpoint="GETapi-categories"
+               value=""
+               data-component="query" hidden>
+    <br>
+<p>Go to specific page.</p>
+            </p>
+                </form>
 
             <h2 id="categories-POSTapi-categories">Create Category</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Attempt to validate and create a category based on the value from the request.</p>
@@ -860,11 +847,11 @@ Otherwise, the request will fail and return a 422 Unprocessable Content response
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "http://127.0.0.1:8000/api/categories" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA" \
-    --form "name=Tablet" \
-    --form "image=@C:\Users\rauli\AppData\Local\Temp\phpABBA.tmp" </code></pre></div>
+    --form "name=" \
+    --form "image=@C:\Users\rauli\AppData\Local\Temp\php68B7.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -873,13 +860,13 @@ Otherwise, the request will fail and return a 422 Unprocessable Content response
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
     "Content-Type": "multipart/form-data",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 const body = new FormData();
-body.append('name', 'Tablet');
+body.append('name', '');
 body.append('image', document.querySelector('input[name="image"]').files[0]);
 
 fetch(url, {
@@ -914,6 +901,15 @@ fetch(url, {
     ]
 }</code>
  </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;status&quot;: &quot;The category was created.&quot;
+}</code>
+ </pre>
     </span>
 <span id="execution-results-POSTapi-categories" hidden>
     <blockquote>Received response<span
@@ -927,10 +923,10 @@ fetch(url, {
 </span>
 <form id="form-POSTapi-categories" data-method="POST"
       data-path="api/categories"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="1"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"multipart\/form-data","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"multipart\/form-data","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-categories', this);">
     <h3>
@@ -954,13 +950,21 @@ fetch(url, {
             <small class="badge badge-black">POST</small>
             <b><code>api/categories</code></b>
         </p>
-                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+                <p>
+            <label id="auth-POSTapi-categories" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="POSTapi-categories"
+                                                                data-component="header"></label>
+        </p>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <p>
             <b><code>name</code></b>&nbsp;&nbsp;<small>string</small>  &nbsp;
                 <input type="text"
                name="name"
                data-endpoint="POSTapi-categories"
-               value="Tablet"
+               value=""
                data-component="body" hidden>
     <br>
 <p>The name of category.</p>
@@ -977,16 +981,10 @@ fetch(url, {
         </p>
         </form>
 
-    <h3>Response</h3>
-    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
-            <p>
-            <b><code>status</code></b>&nbsp;&nbsp;  &nbsp;
-<br>
-<p>The category was created.</p>
-        </p>
-                <h2 id="categories-PUTapi-categories--id-">Update Category</h2>
+            <h2 id="categories-PUTapi-categories--id-">Update Category</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Attempt to validate and update an existing Category based on the value of request.
@@ -999,27 +997,27 @@ Otherwise will return the validation message along with 422 Unprocessable Conten
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/categories/3" \
+    "http://127.0.0.1:8000/api/categories/6" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA" \
-    --form "name=Tablet" \
-    --form "image=@C:\Users\rauli\AppData\Local\Temp\phpABBC.tmp" </code></pre></div>
+    --form "name=" \
+    --form "image=@C:\Users\rauli\AppData\Local\Temp\php68C8.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/categories/3"
+    "http://127.0.0.1:8000/api/categories/6"
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
     "Content-Type": "multipart/form-data",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 const body = new FormData();
-body.append('name', 'Tablet');
+body.append('name', '');
 body.append('image', document.querySelector('input[name="image"]').files[0]);
 
 fetch(url, {
@@ -1054,6 +1052,15 @@ fetch(url, {
     ]
 }</code>
  </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;status&quot;: &quot;The category was updated.&quot;
+}</code>
+ </pre>
     </span>
 <span id="execution-results-PUTapi-categories--id-" hidden>
     <blockquote>Received response<span
@@ -1067,10 +1074,10 @@ fetch(url, {
 </span>
 <form id="form-PUTapi-categories--id-" data-method="PUT"
       data-path="api/categories/{id}"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="1"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"multipart\/form-data","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"multipart\/form-data","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('PUTapi-categories--id-', this);">
     <h3>
@@ -1094,13 +1101,21 @@ fetch(url, {
             <small class="badge badge-darkblue">PUT</small>
             <b><code>api/categories/{id}</code></b>
         </p>
-                    <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                <p>
+            <label id="auth-PUTapi-categories--id-" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="PUTapi-categories--id-"
+                                                                data-component="header"></label>
+        </p>
+                <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <p>
                 <b><code>id</code></b>&nbsp;&nbsp;<small>integer</small>  &nbsp;
                 <input type="number"
                name="id"
                data-endpoint="PUTapi-categories--id-"
-               value="3"
+               value="6"
                data-component="url" hidden>
     <br>
 <p>The ID of the category.</p>
@@ -1111,7 +1126,7 @@ fetch(url, {
                 <input type="text"
                name="name"
                data-endpoint="PUTapi-categories--id-"
-               value="Tablet"
+               value=""
                data-component="body" hidden>
     <br>
 <p>The name of category.</p>
@@ -1128,16 +1143,10 @@ fetch(url, {
         </p>
         </form>
 
-    <h3>Response</h3>
-    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
-            <p>
-            <b><code>status</code></b>&nbsp;&nbsp;  &nbsp;
-<br>
-<p>The category was updated.</p>
-        </p>
-                <h2 id="categories-GETapi-categories--id-">Show Category</h2>
+            <h2 id="categories-GETapi-categories--id-">Show Category</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Attempt to fetch a Category by ID.
@@ -1150,21 +1159,21 @@ Otherwise will return a 404 Not Found response.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/categories/7" \
+    --get "http://127.0.0.1:8000/api/categories/" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"</code></pre></div>
+    --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/categories/7"
+    "http://127.0.0.1:8000/api/categories/"
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
     "Content-Type": "application/json",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 fetch(url, {
@@ -1185,22 +1194,16 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (404):</p>
+            <p>Example response (200, OK):</p>
         </blockquote>
-                <details class="annotation">
-            <summary>
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 56
-access-control-allow-origin: *
- </code></pre>
-        </details>         <pre>
+                <pre>
 
 <code class="language-json">{
-    &quot;error&quot;: &quot;The category doesn't exist.&quot;
+    &quot;result&quot;: {
+        &quot;id&quot;: 2,
+        &quot;name&quot;: &quot;SYMPLY G KERATIN WITH CAMELLIA OIL &amp; ALOE VERA&quot;,
+        &quot;image&quot;: null
+    }
 }</code>
  </pre>
     </span>
@@ -1216,10 +1219,10 @@ access-control-allow-origin: *
 </span>
 <form id="form-GETapi-categories--id-" data-method="GET"
       data-path="api/categories/{id}"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"application\/json","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('GETapi-categories--id-', this);">
     <h3>
@@ -1243,29 +1246,31 @@ access-control-allow-origin: *
             <small class="badge badge-green">GET</small>
             <b><code>api/categories/{id}</code></b>
         </p>
-                    <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                <p>
+            <label id="auth-GETapi-categories--id-" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="GETapi-categories--id-"
+                                                                data-component="header"></label>
+        </p>
+                <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <p>
                 <b><code>id</code></b>&nbsp;&nbsp;<small>integer</small>  &nbsp;
                 <input type="number"
                name="id"
                data-endpoint="GETapi-categories--id-"
-               value="7"
+               value=""
                data-component="url" hidden>
     <br>
 <p>The ID of the category.</p>
             </p>
                     </form>
 
-    <h3>Response</h3>
-    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
-            <p>
-            <b><code>result</code></b>&nbsp;&nbsp;  &nbsp;
-<br>
-<p>{&quot;result&quot;:{&quot;id&quot;:2,&quot;name&quot;:&quot;SYMPLY G KERATIN WITH CAMELLIA OIL &amp; ALOE VERA&quot;,&quot;image&quot;:null}}</p>
-        </p>
-                <h2 id="categories-DELETEapi-categories--id-">Delete Category</h2>
+            <h2 id="categories-DELETEapi-categories--id-">Delete Category</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Attempt to delete a category based on ID.
@@ -1278,21 +1283,21 @@ Otherwise will return a 404 Not Found response.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/categories/10" \
+    "http://127.0.0.1:8000/api/categories/" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --header "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"</code></pre></div>
+    --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/categories/10"
+    "http://127.0.0.1:8000/api/categories/"
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
     "Content-Type": "application/json",
     "Accept": "application/json",
-    "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA",
 };
 
 fetch(url, {
@@ -1313,6 +1318,13 @@ fetch(url, {
     &quot;message&quot;: &quot;The category does not exist or has already been deleted.&quot;
 }</code>
  </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">status {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;The category has been deleted.&quot;}</code>
+ </pre>
     </span>
 <span id="execution-results-DELETEapi-categories--id-" hidden>
     <blockquote>Received response<span
@@ -1326,10 +1338,10 @@ fetch(url, {
 </span>
 <form id="form-DELETEapi-categories--id-" data-method="DELETE"
       data-path="api/categories/{id}"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
-      data-headers='{"Content-Type":"application\/json","Accept":"application\/json","Authorization":"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA"}'
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('DELETEapi-categories--id-', this);">
     <h3>
@@ -1353,27 +1365,770 @@ fetch(url, {
             <small class="badge badge-red">DELETE</small>
             <b><code>api/categories/{id}</code></b>
         </p>
-                    <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                <p>
+            <label id="auth-DELETEapi-categories--id-" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="DELETEapi-categories--id-"
+                                                                data-component="header"></label>
+        </p>
+                <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <p>
                 <b><code>id</code></b>&nbsp;&nbsp;<small>integer</small>  &nbsp;
                 <input type="number"
                name="id"
                data-endpoint="DELETEapi-categories--id-"
-               value="10"
+               value=""
                data-component="url" hidden>
     <br>
 <p>The ID of the category.</p>
             </p>
                     </form>
 
-    <h3>Response</h3>
-    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+        <h1 id="sections">Sections</h1>
+
+    <p>The API routes for creating, updating, retrieving and removing a Section.</p>
+
+            <h2 id="sections-GETapi-sections">Section List</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Check if can get the list of section along with the additional information about the list and return a 200 OK response.</p>
+<p>Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.</p>
+
+<span id="example-requests-GETapi-sections">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/sections" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/sections"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-sections">
+            <blockquote>
+            <p>Example response (401, Unathenticated):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;message&quot;: &quot;Unathenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;results&quot;: {
+        &quot;data&quot;: [
+            {
+                &quot;id&quot;: 1,
+                &quot;name&quot;: &quot;Food&quot;
+            }
+        ],
+        &quot;current_page&quot;: 1,
+        &quot;total&quot;: 1,
+        &quot;from&quot;: 1,
+        &quot;to&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;last_page&quot;: 1,
+        &quot;path&quot;: &quot;http://127.0.0.1:8000/api/sections&quot;,
+        &quot;first_page_url&quot;: &quot;http://127.0.0.1:8000/api/sections?page=1&quot;,
+        &quot;last_page_url&quot;: &quot;http://127.0.0.1:8000/api/sections?page=1&quot;,
+        &quot;next_page_url&quot;: null,
+        &quot;prev_page_url&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-sections" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-sections"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-sections"></code></pre>
+</span>
+<span id="execution-error-GETapi-sections" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-sections"></code></pre>
+</span>
+<form id="form-GETapi-sections" data-method="GET"
+      data-path="api/sections"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-sections', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-sections"
+                    onclick="tryItOut('GETapi-sections');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-sections"
+                    onclick="cancelTryOut('GETapi-sections');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-sections" hidden>Send Request 💥
+            </button>
+            </h3>
             <p>
-            <b><code>status</code></b>&nbsp;&nbsp;  &nbsp;
-<br>
-<p>{&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;The category has been deleted.&quot;}</p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/sections</code></b>
         </p>
-        
+                <p>
+            <label id="auth-GETapi-sections" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="GETapi-sections"
+                                                                data-component="header"></label>
+        </p>
+                    <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                    <p>
+                <b><code>search</code></b>&nbsp;&nbsp;<small>string</small>     <i>optional</i> &nbsp;
+                <input type="text"
+               name="search"
+               data-endpoint="GETapi-sections"
+               value=""
+               data-component="query" hidden>
+    <br>
+<p>Filter the sections by name.</p>
+            </p>
+                    <p>
+                <b><code>page</code></b>&nbsp;&nbsp;<small>integer</small>     <i>optional</i> &nbsp;
+                <input type="number"
+               name="page"
+               data-endpoint="GETapi-sections"
+               value=""
+               data-component="query" hidden>
+    <br>
+<p>Go to specific page.</p>
+            </p>
+                </form>
+
+            <h2 id="sections-POSTapi-sections">Create Section</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Attempt to validate and create a section based on the value from the request.</p>
+<p>If the value are valid the section will be created and returns a 200 OK response.
+Otherwise, the request will fail and return a 422 Unprocessable Content response.</p>
+
+<span id="example-requests-POSTapi-sections">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/sections" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --form "name=Tablet" \
+    --form "image=@C:\Users\rauli\AppData\Local\Temp\php68EA.tmp" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/sections"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+};
+
+const body = new FormData();
+body.append('name', 'Tablet');
+body.append('image', document.querySelector('input[name="image"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-sections">
+            <blockquote>
+            <p>Example response (401, Unathenticated):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;message&quot;: &quot;Unathenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Unprocessable Content):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;name&quot;: [
+        &quot;The name field is required.&quot;
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;results&quot;: {
+        &quot;data&quot;: [
+            {
+                &quot;id&quot;: 1,
+                &quot;name&quot;: &quot;PERFUMED SHAMPOO&quot;
+            }
+        ],
+        &quot;current_page&quot;: 1,
+        &quot;total&quot;: 1,
+        &quot;from&quot;: 1,
+        &quot;to&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;last_page&quot;: 1,
+        &quot;path&quot;: &quot;http://127.0.0.1:8000/api/sections&quot;,
+        &quot;first_page_url&quot;: &quot;http://127.0.0.1:8000/api/sections?page=1&quot;,
+        &quot;last_page_url&quot;: &quot;http://127.0.0.1:8000/api/sections?page=1&quot;,
+        &quot;next_page_url&quot;: null,
+        &quot;prev_page_url&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-sections" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-sections"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-sections"></code></pre>
+</span>
+<span id="execution-error-POSTapi-sections" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-sections"></code></pre>
+</span>
+<form id="form-POSTapi-sections" data-method="POST"
+      data-path="api/sections"
+      data-authed="1"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"multipart\/form-data","Accept":"application\/json"}'
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-sections', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-sections"
+                    onclick="tryItOut('POSTapi-sections');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-sections"
+                    onclick="cancelTryOut('POSTapi-sections');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-sections" hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/sections</code></b>
+        </p>
+                <p>
+            <label id="auth-POSTapi-sections" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="POSTapi-sections"
+                                                                data-component="header"></label>
+        </p>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <p>
+            <b><code>name</code></b>&nbsp;&nbsp;<small>string</small>  &nbsp;
+                <input type="text"
+               name="name"
+               data-endpoint="POSTapi-sections"
+               value="Tablet"
+               data-component="body" hidden>
+    <br>
+<p>The name of section.</p>
+        </p>
+                <p>
+            <b><code>image</code></b>&nbsp;&nbsp;<small>file</small>  &nbsp;
+                <input type="file"
+               name="image"
+               data-endpoint="POSTapi-sections"
+               value=""
+               data-component="body" hidden>
+    <br>
+<p>The image to be used as display photo.</p>
+        </p>
+        </form>
+
+            <h2 id="sections-PUTapi-sections--id-">Update Section</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Attempt to validate and update an existing Section based on the value of request.
+If the validation is successful, the section will be updated and return a 200 OK response.
+Otherwise will return the validation message along with 422 Unprocessable Content response.</p>
+
+<span id="example-requests-PUTapi-sections--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/sections/18" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --form "name=Section" \
+    --form "image=@C:\Users\rauli\AppData\Local\Temp\php68EC.tmp" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/sections/18"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+};
+
+const body = new FormData();
+body.append('name', 'Section');
+body.append('image', document.querySelector('input[name="image"]').files[0]);
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-sections--id-">
+            <blockquote>
+            <p>Example response (401, Unathenticated):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;message&quot;: &quot;Unathenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Unprocessable Content):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;name&quot;: [
+        &quot;The name field is required.&quot;
+    ],
+    &quot;image&quot;: [
+        &quot;The image field is required.&quot;
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;status&quot;: &quot;The section has been updated.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-sections--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-sections--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-sections--id-"></code></pre>
+</span>
+<span id="execution-error-PUTapi-sections--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-sections--id-"></code></pre>
+</span>
+<form id="form-PUTapi-sections--id-" data-method="PUT"
+      data-path="api/sections/{id}"
+      data-authed="1"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"multipart\/form-data","Accept":"application\/json"}'
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-sections--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-sections--id-"
+                    onclick="tryItOut('PUTapi-sections--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-sections--id-"
+                    onclick="cancelTryOut('PUTapi-sections--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-sections--id-" hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/sections/{id}</code></b>
+        </p>
+                <p>
+            <label id="auth-PUTapi-sections--id-" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="PUTapi-sections--id-"
+                                                                data-component="header"></label>
+        </p>
+                <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <p>
+                <b><code>id</code></b>&nbsp;&nbsp;<small>integer</small>  &nbsp;
+                <input type="number"
+               name="id"
+               data-endpoint="PUTapi-sections--id-"
+               value="18"
+               data-component="url" hidden>
+    <br>
+<p>The ID of the section.</p>
+            </p>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <p>
+            <b><code>name</code></b>&nbsp;&nbsp;<small>string</small>  &nbsp;
+                <input type="text"
+               name="name"
+               data-endpoint="PUTapi-sections--id-"
+               value="Section"
+               data-component="body" hidden>
+    <br>
+<p>The name of section.</p>
+        </p>
+                <p>
+            <b><code>image</code></b>&nbsp;&nbsp;<small>file</small>  &nbsp;
+                <input type="file"
+               name="image"
+               data-endpoint="PUTapi-sections--id-"
+               value=""
+               data-component="body" hidden>
+    <br>
+<p>The image to be used as display photo.</p>
+        </p>
+        </form>
+
+            <h2 id="sections-GETapi-sections--id-">Show Section</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Attempt to fetch a Section by ID.
+If the section exists, the response will return the fetched section with 200 OK response.
+Otherwise will return a 404 Not Found response.</p>
+
+<span id="example-requests-GETapi-sections--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/sections/10" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/sections/10"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-sections--id-">
+            <blockquote>
+            <p>Example response (401, Unathenticated):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;message&quot;: &quot;Unathenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Not Found):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;error&quot;: &quot;The section doesn't exist.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;result&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;Food&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-sections--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-sections--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-sections--id-"></code></pre>
+</span>
+<span id="execution-error-GETapi-sections--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-sections--id-"></code></pre>
+</span>
+<form id="form-GETapi-sections--id-" data-method="GET"
+      data-path="api/sections/{id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-sections--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-sections--id-"
+                    onclick="tryItOut('GETapi-sections--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-sections--id-"
+                    onclick="cancelTryOut('GETapi-sections--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-sections--id-" hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/sections/{id}</code></b>
+        </p>
+                <p>
+            <label id="auth-GETapi-sections--id-" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="GETapi-sections--id-"
+                                                                data-component="header"></label>
+        </p>
+                <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <p>
+                <b><code>id</code></b>&nbsp;&nbsp;<small>integer</small>  &nbsp;
+                <input type="number"
+               name="id"
+               data-endpoint="GETapi-sections--id-"
+               value="10"
+               data-component="url" hidden>
+    <br>
+<p>The ID of the section.</p>
+            </p>
+                    </form>
+
+            <h2 id="sections-DELETEapi-sections--id-">Delete Section</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Attempt to delete a section based on ID.
+If the section exists, it will delete the section and return 200 OK response.
+Otherwise will return a 404 Not Found response.</p>
+
+<span id="example-requests-DELETEapi-sections--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/sections/8" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/sections/8"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-sections--id-">
+            <blockquote>
+            <p>Example response (401, Unathenticated):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;message&quot;: &quot;Unathenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Not Found):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;status&quot;: &quot;error&quot;,
+    &quot;message&quot;: &quot;The section does not exist or has already been deleted.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, OK):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json">{
+    &quot;status&quot;: &quot;success&quot;,
+    &quot;message&quot;: &quot;The section has been deleted.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-sections--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-sections--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-sections--id-"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-sections--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-sections--id-"></code></pre>
+</span>
+<form id="form-DELETEapi-sections--id-" data-method="DELETE"
+      data-path="api/sections/{id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      data-headers='{"Authorization":"Bearer {YOUR_TOKEN}","Content-Type":"application\/json","Accept":"application\/json"}'
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-sections--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-sections--id-"
+                    onclick="tryItOut('DELETEapi-sections--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-sections--id-"
+                    onclick="cancelTryOut('DELETEapi-sections--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-sections--id-" hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/sections/{id}</code></b>
+        </p>
+                <p>
+            <label id="auth-DELETEapi-sections--id-" hidden>Authorization header:
+                <b><code>Bearer </code></b><input type="text"
+                                                                name="Authorization"
+                                                                data-prefix="Bearer "
+                                                                data-endpoint="DELETEapi-sections--id-"
+                                                                data-component="header"></label>
+        </p>
+                <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <p>
+                <b><code>id</code></b>&nbsp;&nbsp;<small>integer</small>  &nbsp;
+                <input type="number"
+               name="id"
+               data-endpoint="DELETEapi-sections--id-"
+               value="8"
+               data-component="url" hidden>
+    <br>
+<p>The ID of the section.</p>
+            </p>
+                    </form>
+
+    
 
         
     </div>
