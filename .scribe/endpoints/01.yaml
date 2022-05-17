@@ -1,0 +1,231 @@
+name: Categories
+description: |-
+
+  APIs to manage the categories.
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/categories
+    metadata:
+      title: 'Category List'
+      description: |-
+        Check if can get the list of category along with the additional information about the list and return a 200 OK response.
+
+        Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Authorization: 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA'
+    urlParameters: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unathenticated'
+      -
+        status: 200
+        content: '{"results":{"data":[{"id":3,"name":"SYMPLY G PERFUMED KERATIN","image":null},{"id":4,"name":"SYMPLY WHITE PAPAYA WHITENING SOAP","image":null},{"id":5,"name":"SYMPLY G WHITENING SOAP","image":null},{"id":6,"name":"SYMPLY G MOISTURIZING SOAP","image":null},{"id":7,"name":"SYMPLY G WHITENING LOTION","image":null},{"id":8,"name":"SYMPLY G MOISTURIZING LOTION","image":null},{"id":9,"name":"PROMO PACK Keratin 12+2","image":null},{"id":10,"name":"PROMO PACK Keratin 6+1","image":null},{"id":11,"name":"Keratin TWIN PACK","image":null},{"id":12,"name":"HEALTH & HYGIENE","image":null},{"id":13,"name":"BEAUTY PRODUCTS","image":null},{"id":14,"name":"HOUSEHOLD PRODUCTS","image":null},{"id":15,"name":"Fresh-O Juice","image":null},{"id":16,"name":"KEIKO JAMMIN","image":null},{"id":17,"name":"KEIKO TWIGS","image":null}],"current_page":1,"total":33,"from":1,"to":15,"per_page":15,"last_page":3,"path":"http:\/\/127.0.0.1:8000\/api\/categories","first_page_url":"http:\/\/127.0.0.1:8000\/api\/categories?page=1","last_page_url":"http:\/\/127.0.0.1:8000\/api\/categories?page=3","next_page_url":"http:\/\/127.0.0.1:8000\/api\/categories?page=2","prev_page_url":null}}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '57'
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+  -
+    httpMethods:
+      - POST
+    uri: api/categories
+    metadata:
+      title: 'Create Category'
+      description: |-
+        Attempt to validate and create a category based on the value from the request.
+
+        If the value are valid the category will be created and returns a 200 OK response.
+        Otherwise, the request will fail and return a 422 Unprocessable Content response.
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+      Authorization: 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA'
+    urlParameters: []
+    queryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'The name of category.'
+        required: true
+        example: Tablet
+        type: string
+        custom: []
+      image:
+        name: image
+        description: 'The image to be used as display photo.'
+        required: true
+        example: null
+        type: file
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unathenticated'
+      -
+        status: 422
+        content: '{"name":["The name field is required."],"image":["The image field is required."]}'
+        headers: []
+        description: '422, Unprocessable Content'
+    responseFields:
+      status:
+        name: status
+        description: 'The category was created.'
+        type: ''
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/categories/{id}'
+    metadata:
+      title: 'Update Category'
+      description: |-
+        Attempt to validate and update an existing Category based on the value of request.
+        If the validation is successful, the category will be updated and return a 200 OK response.
+        Otherwise will return the validation message along with 422 Unprocessable Content response.
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+      Authorization: 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA'
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the category.'
+        required: true
+        example: 3
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'The name of category.'
+        required: true
+        example: Tablet
+        type: string
+        custom: []
+      image:
+        name: image
+        description: 'The image to be used as display photo.'
+        required: true
+        example: null
+        type: file
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unathenticated'
+      -
+        status: 422
+        content: '{"name":["The name field is required."],"image":["The image field is required."]}'
+        headers: []
+        description: '422, Unprocessable Content'
+    responseFields:
+      status:
+        name: status
+        description: 'The category was updated.'
+        type: ''
+  -
+    httpMethods:
+      - GET
+    uri: 'api/categories/{id}'
+    metadata:
+      title: 'Show Category'
+      description: |-
+        Attempt to fetch a Category by ID.
+        If the category exists, the response will return the fetched category with 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Authorization: 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA'
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the category.'
+        required: true
+        example: 7
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 400
+        content: '{"error":"The category doesn''t exist."}'
+        headers: []
+        description: '400, Not Found'
+      -
+        status: 404
+        content: '{"error":"The category doesn''t exist."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '56'
+          access-control-allow-origin: '*'
+        description: null
+    responseFields:
+      result:
+        name: result
+        description: '{"result":{"id":2,"name":"SYMPLY G KERATIN WITH CAMELLIA OIL & ALOE VERA","image":null}}'
+        type: ''
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/categories/{id}'
+    metadata:
+      title: 'Delete Category'
+      description: |-
+        Attempt to delete a category based on ID.
+        If the category exists, it will delete the category and return 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Authorization: 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzA1MWE2ZTMyMGIyY2E3MjdhODNhZjM3MjgzM2I4MzJkZTVlMjMzMDRjYjc3ZWI4NDM1MDAzY2MwYjRkOTYzN2Q3OGI5ZDllYWE0YjQwOWYiLCJpYXQiOjE2NTIzMTY3ODEuNzQ4NjA3LCJuYmYiOjE2NTIzMTY3ODEuNzQ4NjEyLCJleHAiOjE2ODM4NTI3ODEuNzMzMjQsInN1YiI6IjE5Iiwic2NvcGVzIjpbXX0.g6oUX6h9rifIfKFxkNDPDZJb8iZCaJ6HZ29mfcsyd4vb3YGRoQ_ggHS5nzR4CEn6VlpcZcvbp31t2mgptcpqBe1Bp_eWUNnLlti-kJmV88GNFSYS2BlrDXmhqhWwLQdoqK_ApV8KdzDt9Pmvz53oyVR08Y4S5fZZJPBivKlzgWV58OtII7m_-rMOfGo6nK5MRb2wQzPjxntJmkODMtBnPMWBk8wqZqRqVsWi8ZWwTTVIB0uEytDOfBWXX_gUTMDbj2TuVRgwWwzE1RktiuONi9xivhiEgWgablHWRcN7uNBi4QE6TmLl8GV7Jjl1sQDYfzS70_NE0eScJF2mytwIavk4bth0HFbuIn_W9Y56T90U04XbOSiZxmHu8w9uu3ygE-qfiFpxXYe4O4Cj-C77L740li_zSm1aPw6GcQnKQzP4to40Hodab63RNBsuIIcz80x1ggX7Wy-bEhtq6yXFgejbt8jmWtlrPY0BzhYOVKSjKtvkMLovf2bULh7hdxFDStGQ_P3HhCbZwXVKWIjvch_CWRRoSFjtpvangBFofKrGABEDpW_o-bZfPTNsxhXLOQpT2-B3Lgpd1o5QZl36OpDH4FdcBUZrsZX9QxX5yqgqncOODapqOz14TkgjjhNPEeEcVKKoa4IM_2TQbKy0zTFfHIJLuMnwn9qR3VFsdwA'
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the category.'
+        required: true
+        example: 10
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 404
+        content: '{"status":"error","message":"The category does not exist or has already been deleted."}'
+        headers: []
+        description: '404, Not Found'
+    responseFields:
+      status:
+        name: status
+        description: '{"status":"success","message":"The category has been deleted."}'
+        type: ''

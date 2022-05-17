@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
+/**
+ * @group Categories
+ * 
+ * APIs to manage the categories.
+ */
 class CategoryController extends Controller
 {
     protected function categoryValidator(Request $request)
@@ -29,6 +34,16 @@ class CategoryController extends Controller
         ]);
     }
 
+    /**
+     * Category List
+     * 
+     * Check if can get the list of category along with the additional information about the list and return a 200 OK response.
+     * 
+     * Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @apiResourceModel App\Models\Category paginate=15,paginate
+     */
     public function index(Request $request)
     {
         $categories = Category::query();
@@ -42,6 +57,22 @@ class CategoryController extends Controller
         ]);
     }
 
+    /**
+     * Create Category
+     * 
+     * Attempt to validate and create a category based on the value from the request.
+     * 
+     * If the value are valid the category will be created and returns a 200 OK response.
+     * Otherwise, the request will fail and return a 422 Unprocessable Content response.
+     * 
+     * @bodyParam name string required The name of category. Example: Tablet
+     * @bodyParam image file required The image to be used as display photo. No-example
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
+     * @responseField status The category was created.
+     * 
+     */
     public function store(Request $request)
     {
         try {
@@ -68,11 +99,18 @@ class CategoryController extends Controller
     }
 
     /**
-     * Update Category.
-     *
-     * @param Request $request
-     * @param Category $category
-     * @return void
+     * Update Category
+     * 
+     * Attempt to validate and update an existing Category based on the value of request.
+     * If the validation is successful, the category will be updated and return a 200 OK response.
+     * Otherwise will return the validation message along with 422 Unprocessable Content response.
+     * 
+     * @bodyParam name string required The name of category. Example: Tablet
+     * @bodyParam image file required The image to be used as display photo. No-example
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
+     * @responseField status The category was updated.
      */
     public function update(Request $request, Category $category)
     {
@@ -103,6 +141,37 @@ class CategoryController extends Controller
         }
     }
 
+    /**
+     * Show Category
+     * 
+     * Attempt to fetch a Category by ID.
+     * If the category exists, the response will return the fetched category with 200 OK response.
+     * Otherwise will return a 404 Not Found response.
+     * 
+     * @response 400 scenario="Not Found" {"error":"The category doesn't exist."}
+     * @responseField result {"result":{"id":2,"name":"SYMPLY G KERATIN WITH CAMELLIA OIL & ALOE VERA","image":null}}
+     */
+    public function show(Request $request)
+    {
+        $category = Category::find($request->category);
+
+        if ($category) {
+            return response()->json(['result' => new CategoryResource($category)]);
+        } else {
+            return response()->json(['error' => 'The category doesn\'t exist.'], 404);
+        }
+    }
+
+    /**
+     * Delete Category
+     * 
+     * Attempt to delete a category based on ID.
+     * If the category exists, it will delete the category and return 200 OK response.
+     * Otherwise will return a 404 Not Found response.
+     * 
+     * @response 404 scenario="Not Found" {"status":"error","message":"The category does not exist or has already been deleted."}
+     * @responseField status {"status":"success","message":"The category has been deleted."}
+     */
     public function destroy(Request $request)
     {
         $category = Category::find($request->category);
@@ -117,7 +186,7 @@ class CategoryController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'The category does not exist or has already been deleted.'
-            ]);
+            ], 404);
         }
     }
 }
