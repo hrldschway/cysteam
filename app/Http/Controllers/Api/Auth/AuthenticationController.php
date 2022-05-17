@@ -23,6 +23,7 @@ class AuthenticationController extends Controller
     /**
      * Log in a user with the provided credentials.
      *
+     * @unauthenticated
      * @param  Request $request
      * @return void
      */
@@ -72,6 +73,7 @@ class AuthenticationController extends Controller
     /**
      * Register a new user.
      *
+     * @unauthenticated
      * @param  Request $request
      * @return void
      */
