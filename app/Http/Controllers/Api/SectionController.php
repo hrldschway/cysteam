@@ -4,10 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SectionCollection;
+use App\Http\Resources\SectionResource;
 use App\Models\Section;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * @group Sections
+ * 
+ * The API routes for creating, updating, retrieving and removing a Section.
+ */
 class SectionController extends Controller
 {
     protected function sectionValidator(Request $request)
@@ -20,6 +26,21 @@ class SectionController extends Controller
         ]);
     }
 
+    /**
+     * Section List
+     * 
+     * Check if can get the list of section along with the additional information about the list and return a 200 OK response.
+     * 
+     * Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.
+     * 
+     * @queryParam search string Filter the sections by name. No-example
+     * @queryParam page int Go to specific page. No-example
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"Food"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,
+     * "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/sections","first_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1",
+     * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1","next_page_url":null,"prev_page_url":null}}
+     */
     public function index(Request $request)
     {
         $sections = Section::query();
@@ -33,6 +54,24 @@ class SectionController extends Controller
         ]);
     }
 
+    /**
+     * Create Section
+     * 
+     * Attempt to validate and create a section based on the value from the request.
+     * 
+     * If the value are valid the section will be created and returns a 200 OK response.
+     * Otherwise, the request will fail and return a 422 Unprocessable Content response.
+     * 
+     * @bodyParam name string required The name of section. Example: Tablet
+     * @bodyParam image file required The image to be used as display photo. No-example
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."]}
+     * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"PERFUMED SHAMPOO"}],"current_page":1,
+     * "total":1,"from":1,"to":1,"per_page":15,"last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/sections",
+     * "first_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1","last_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1",
+     * "next_page_url":null,"prev_page_url":null}}
+     */
     public function store(Request $request)
     {
         $validator = $this->sectionValidator($request);
@@ -48,6 +87,20 @@ class SectionController extends Controller
         return response()->json(['status' => 'The section has been created.']);
     }
 
+    /**
+     * Update Section
+     * 
+     * Attempt to validate and update an existing Section based on the value of request.
+     * If the validation is successful, the section will be updated and return a 200 OK response.
+     * Otherwise will return the validation message along with 422 Unprocessable Content response.
+     * 
+     * @bodyParam name string required The name of section. Example: Section
+     * @bodyParam image file required The image to be used as display photo. No-example
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
+     * @response 200 scenario="OK" {"status":"The section has been updated."}
+     */
     public function update(Request $request)
     {
         $section = Section::find($request->section);
@@ -67,6 +120,38 @@ class SectionController extends Controller
         }
     }
 
+    /**
+     * Show Section
+     * 
+     * Attempt to fetch a Section by ID.
+     * If the section exists, the response will return the fetched section with 200 OK response.
+     * Otherwise will return a 404 Not Found response.
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"error":"The section doesn't exist."}
+     * @response 200 scenario="OK" {"result":{"id":1,"name":"Food"}}
+     */
+    public function show(Request $request)
+    {
+        $section = Section::find($request->section);
+        if ($section) {
+            return response()->json(['result' => new SectionResource($section)]);
+        } else {
+            return response()->json(['error' => 'The section doesn\'t exist.'], 404);
+        }
+    }
+
+    /**
+     * Delete Section
+     * 
+     * Attempt to delete a section based on ID.
+     * If the section exists, it will delete the section and return 200 OK response.
+     * Otherwise will return a 404 Not Found response.
+     * 
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"status":"error","message":"The section does not exist or has already been deleted."}
+     * @response 200 scenario="OK" {"status":"success","message":"The section has been deleted."}
+     */
     public function destroy(Request $request)
     {
         $section = Section::find($request->section);
