@@ -102,6 +102,8 @@ class SectionController extends Controller
      * If the validation is successful, the section will be updated and return a 200 OK response.
      * Otherwise will return the validation message along with 422 Unprocessable Content response.
      * 
+     * @urlParam id int required Section ID No-example
+     * 
      * @bodyParam name string required The name of section. Example: Section
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
@@ -141,6 +143,8 @@ class SectionController extends Controller
      * If the section exists, the response will return the fetched section with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
+     * @urlParam id int required Section ID No-example
+     * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The section doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
@@ -166,6 +170,8 @@ class SectionController extends Controller
      * Attempt to delete a section based on ID.
      * If the section exists, it will delete the section and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
+     * 
+     * @urlParam id int required Section ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message": "The section doesn't exist."}
