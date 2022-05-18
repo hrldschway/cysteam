@@ -22,28 +22,28 @@ endpoints:
         name: email
         description: 'Must be a valid email address.'
         required: true
-        example: mallory50@example.org
+        example: tremaine.marvin@example.org
         type: string
         custom: []
       password:
         name: password
         description: ''
         required: true
-        example: eligendi
+        example: aut
         type: string
         custom: []
       business_code:
         name: business_code
         description: 'Must be 6 characters.'
         required: true
-        example: gifyby
+        example: woofxi
         type: string
         custom: []
       device_id:
         name: device_id
         description: ''
         required: true
-        example: occaecati
+        example: rerum
         type: string
         custom: []
       device_model:
@@ -74,21 +74,21 @@ endpoints:
         name: name
         description: ''
         required: true
-        example: consequatur
+        example: qui
         type: string
         custom: []
       email:
         name: email
         description: 'Must be a valid email address.'
         required: true
-        example: sschuppe@example.com
+        example: jada.king@example.net
         type: string
         custom: []
       password:
         name: password
         description: 'Must be at least 6 characters.'
         required: true
-        example: qrsed
+        example: fvjc
         type: string
         custom: []
     responses: []

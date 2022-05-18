@@ -43,6 +43,11 @@ endpoints:
         headers: []
         description: '401, Unathenticated'
       -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
         status: 200
         content: |-
           {"results":{"data":[{"id":1,"name":"Food"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,
@@ -97,6 +102,11 @@ endpoints:
         headers: []
         description: '422, Unprocessable Content'
       -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
         status: 200
         content: |-
           {"results":{"data":[{"id":1,"name":"PERFUMED SHAMPOO"}],"current_page":1,
@@ -127,7 +137,7 @@ endpoints:
         name: id
         description: 'The ID of the section.'
         required: true
-        example: 18
+        example: 2
         type: integer
         custom: []
     queryParameters: []
@@ -153,10 +163,20 @@ endpoints:
         headers: []
         description: '401, Unathenticated'
       -
+        status: 404
+        content: '{"message": "The section doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
         status: 422
         content: '{"name":["The name field is required."],"image":["The image field is required."]}'
         headers: []
         description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
       -
         status: 200
         content: '{"status":"The section has been updated."}'
@@ -184,7 +204,7 @@ endpoints:
         name: id
         description: 'The ID of the section.'
         required: true
-        example: 10
+        example: 4
         type: integer
         custom: []
     queryParameters: []
@@ -197,9 +217,14 @@ endpoints:
         description: '401, Unathenticated'
       -
         status: 404
-        content: '{"error":"The section doesn''t exist."}'
+        content: '{"message":"The section doesn''t exist."}'
         headers: []
         description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
       -
         status: 200
         content: '{"result":{"id":1,"name":"Food"}}'
@@ -227,7 +252,7 @@ endpoints:
         name: id
         description: 'The ID of the section.'
         required: true
-        example: 8
+        example: 3
         type: integer
         custom: []
     queryParameters: []
@@ -240,9 +265,14 @@ endpoints:
         description: '401, Unathenticated'
       -
         status: 404
-        content: '{"status":"error","message":"The section does not exist or has already been deleted."}'
+        content: '{"message": "The section doesn''t exist."}'
         headers: []
         description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
       -
         status: 200
         content: '{"status":"success","message":"The section has been deleted."}'
