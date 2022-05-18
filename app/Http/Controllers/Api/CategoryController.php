@@ -43,7 +43,7 @@ class CategoryController extends Controller
      * @queryParam search string Filter the categories by name. No-example
      * @queryParam page int Go to specific page. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"Confection","image":"storage\/images\/categories\/category_1.jpg"}],"current_page":1,"total":1,"from":1,
      * "to":15,"per_page":15,"last_page":1,"path":"http://127.0.0.1:8000/api/categories","first_page_url":"http://127.0.0.1:8000/api/categories?page=1",
@@ -75,7 +75,7 @@ class CategoryController extends Controller
      * @bodyParam name string required The name of category. No-example
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."], "image":["The image field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status": "The category was created."}
@@ -115,7 +115,7 @@ class CategoryController extends Controller
      * @bodyParam name string required The name of category. No-example
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message": "The category doesn't exist."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
@@ -158,7 +158,7 @@ class CategoryController extends Controller
      * If the category exists, the response will return the fetched category with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The category doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"result":{"id":1,"name":"Food","image":null}}
@@ -185,7 +185,7 @@ class CategoryController extends Controller
      * If the category exists, it will delete the category and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The category doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" status {"status":"success","message":"The category has been deleted."}
