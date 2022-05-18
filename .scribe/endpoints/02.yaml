@@ -43,11 +43,64 @@ endpoints:
         headers: []
         description: '401, Unathenticated'
       -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
         status: 200
         content: |-
           {"results":{"data":[{"id":1,"name":"Food"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,
           "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/sections","first_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1",
           "last_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1","next_page_url":null,"prev_page_url":null}}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/sections/{id}'
+    metadata:
+      title: 'Show Section'
+      description: |-
+        Attempt to fetch a Section by ID.
+        If the section exists, the response will return the fetched section with 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the section.'
+        required: true
+        example: 3
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unathenticated'
+      -
+        status: 404
+        content: '{"message":"The section doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"result":{"id":1,"name":"Food"}}'
         headers: []
         description: '200, OK'
     responseFields: []
@@ -97,6 +150,11 @@ endpoints:
         headers: []
         description: '422, Unprocessable Content'
       -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
         status: 200
         content: |-
           {"results":{"data":[{"id":1,"name":"PERFUMED SHAMPOO"}],"current_page":1,
@@ -127,7 +185,7 @@ endpoints:
         name: id
         description: 'The ID of the section.'
         required: true
-        example: 18
+        example: 5
         type: integer
         custom: []
     queryParameters: []
@@ -153,10 +211,20 @@ endpoints:
         headers: []
         description: '401, Unathenticated'
       -
+        status: 404
+        content: '{"message": "The section doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
         status: 422
         content: '{"name":["The name field is required."],"image":["The image field is required."]}'
         headers: []
         description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
       -
         status: 200
         content: '{"status":"The section has been updated."}'
@@ -165,13 +233,13 @@ endpoints:
     responseFields: []
   -
     httpMethods:
-      - GET
+      - DELETE
     uri: 'api/sections/{id}'
     metadata:
-      title: 'Show Section'
+      title: 'Delete Section'
       description: |-
-        Attempt to fetch a Section by ID.
-        If the section exists, the response will return the fetched section with 200 OK response.
+        Attempt to delete a section based on ID.
+        If the section exists, it will delete the section and return 200 OK response.
         Otherwise will return a 404 Not Found response.
       authenticated: true
       custom: []
@@ -197,52 +265,14 @@ endpoints:
         description: '401, Unathenticated'
       -
         status: 404
-        content: '{"error":"The section doesn''t exist."}'
+        content: '{"message": "The section doesn''t exist."}'
         headers: []
         description: '404, Not Found'
       -
-        status: 200
-        content: '{"result":{"id":1,"name":"Food"}}'
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
         headers: []
-        description: '200, OK'
-    responseFields: []
-  -
-    httpMethods:
-      - DELETE
-    uri: 'api/sections/{id}'
-    metadata:
-      title: 'Delete Section'
-      description: |-
-        Attempt to delete a section based on ID.
-        If the section exists, it will delete the section and return 200 OK response.
-        Otherwise will return a 404 Not Found response.
-      authenticated: true
-      custom: []
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      id:
-        name: id
-        description: 'The ID of the section.'
-        required: true
-        example: 8
-        type: integer
-        custom: []
-    queryParameters: []
-    bodyParameters: []
-    responses:
-      -
-        status: 401
-        content: '{"message": "Unathenticated."}'
-        headers: []
-        description: '401, Unathenticated'
-      -
-        status: 404
-        content: '{"status":"error","message":"The section does not exist or has already been deleted."}'
-        headers: []
-        description: '404, Not Found'
+        description: '500, Internal Server Error'
       -
         status: 200
         content: '{"status":"success","message":"The section has been deleted."}'
