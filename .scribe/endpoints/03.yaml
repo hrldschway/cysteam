@@ -40,7 +40,7 @@ endpoints:
         status: 401
         content: '{"message": "Unathenticated."}'
         headers: []
-        description: '401, Unathenticated'
+        description: '401, Unauthorized'
       -
         status: 500
         content: '{"message": "Something went wrong. Try again."}'
@@ -53,54 +53,6 @@ endpoints:
           "acronym":"M"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,"last_page":1,
           "path":"http:\/\/127.0.0.1:8000\/api\/variants","first_page_url":"http:\/\/127.0.0.1:8000\/api\/variants?page=1",
           "last_page_url":"http:\/\/127.0.0.1:8000\/api\/variants?page=1","next_page_url":null,"prev_page_url":null}}
-        headers: []
-        description: '200, OK'
-    responseFields: []
-  -
-    httpMethods:
-      - GET
-    uri: 'api/variants/{id}'
-    metadata:
-      title: 'Show Variant'
-      description: |-
-        Attempt to fetch a Variant by ID.
-        If the variant exists, the response will return the fetched variant with 200 OK response.
-        Otherwise will return a 404 Not Found response.
-      authenticated: true
-      custom: []
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      id:
-        name: id
-        description: 'The ID of the variant.'
-        required: true
-        example: 13
-        type: integer
-        custom: []
-    queryParameters: []
-    bodyParameters: []
-    responses:
-      -
-        status: 401
-        content: '{"message": "Unathenticated."}'
-        headers: []
-        description: '401, Unathenticated'
-      -
-        status: 404
-        content: '{"message":"The variant doesn''t exist."}'
-        headers: []
-        description: '404, Not Found'
-      -
-        status: 500
-        content: '{"message": "Something went wrong. Try again."}'
-        headers: []
-        description: '500, Internal Server Error'
-      -
-        status: 200
-        content: '{"result":{"id":1,"name":"Medium","acronym":"M"}}'
         headers: []
         description: '200, OK'
     responseFields: []
@@ -143,7 +95,7 @@ endpoints:
         status: 401
         content: '{"message": "Unathenticated."}'
         headers: []
-        description: '401, Unathenticated'
+        description: '401, Unauthorized'
       -
         status: 422
         content: '{"name":["The name field is required."],"acronym":["The acronym field is required."]}'
@@ -179,9 +131,9 @@ endpoints:
     urlParameters:
       id:
         name: id
-        description: 'The ID of the variant.'
+        description: 'Variant ID'
         required: true
-        example: 17
+        example: null
         type: integer
         custom: []
     queryParameters: []
@@ -205,7 +157,7 @@ endpoints:
         status: 401
         content: '{"message": "Unathenticated."}'
         headers: []
-        description: '401, Unathenticated'
+        description: '401, Unauthorized'
       -
         status: 404
         content: '{"error" => "The variant doesn''t exist."}'
@@ -229,6 +181,54 @@ endpoints:
     responseFields: []
   -
     httpMethods:
+      - GET
+    uri: 'api/variants/{id}'
+    metadata:
+      title: 'Show Variant'
+      description: |-
+        Attempt to fetch a Variant by ID.
+        If the variant exists, the response will return the fetched variant with 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'Variant ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message":"The variant doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"result":{"id":1,"name":"Medium","acronym":"M"}}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
       - DELETE
     uri: 'api/variants/{id}'
     metadata:
@@ -246,9 +246,9 @@ endpoints:
     urlParameters:
       id:
         name: id
-        description: 'The ID of the variant.'
+        description: 'Variant ID'
         required: true
-        example: 7
+        example: null
         type: integer
         custom: []
     queryParameters: []
@@ -258,7 +258,7 @@ endpoints:
         status: 401
         content: '{"message": "Unathenticated."}'
         headers: []
-        description: '401, Unathenticated'
+        description: '401, Unauthorized'
       -
         status: 404
         content: '{"status":"message","message":"The variant doesn''t exist.."}'
