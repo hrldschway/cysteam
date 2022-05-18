@@ -44,21 +44,24 @@ class CategoryController extends Controller
      * @queryParam page int Go to specific page. No-example
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"Confection","image":"storage\/images\/categories\/category_1.jpg"}],"current_page":1,"total":1,"from":1,
      * "to":15,"per_page":15,"last_page":1,"path":"http://127.0.0.1:8000/api/categories","first_page_url":"http://127.0.0.1:8000/api/categories?page=1",
      * "last_page_url":"http://127.0.0.1:8000/api/categories?page=1","next_page_url":"http://127.0.0.1:8000/api/categories?page=1","prev_page_url":null}}
      */
     public function index(Request $request)
     {
-        $categories = Category::query();
-        if ($request->search) {
-            $categories = $categories->where('name', 'LIKE', '%' . $request->search . '%');
-        }
-        $categories = $categories->paginate();
+        try {
+            $categories = Category::query();
+            if ($request->search) {
+                $categories = $categories->where('name', 'LIKE', '%' . $request->search . '%');
+            }
+            $categories = $categories->paginate();
 
-        return response()->json([
-            'results' => new CategoryCollection($categories)
-        ]);
+            return response()->json(['results' => new CategoryCollection($categories)]);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
     }
 
     /**
@@ -73,7 +76,8 @@ class CategoryController extends Controller
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
-     * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
+     * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."], "image":["The image field is required."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status": "The category was created."}
      */
     public function store(Request $request)
@@ -97,7 +101,7 @@ class CategoryController extends Controller
 
             return response()->json(['status' => 'The category was created.']);
         } catch (\Throwable $th) {
-            return response()->json(['error' => 'Unable to create category.']);
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 
@@ -112,36 +116,38 @@ class CategoryController extends Controller
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The category doesn't exist."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status": "The category was updated."}
      */
     public function update(Request $request)
     {
-        $category = Category::find($request->category);
-        if ($category) {
-            $validator = $this->categoryValidator($request);
+        try {
+            $category = Category::find($request->category);
+            if ($category) {
+                $validator = $this->categoryValidator($request);
 
-            if ($validator->fails()) {
-                return response()->json($validator->errors(), 422);
-            }
+                if ($validator->fails()) {
+                    return response()->json($validator->errors(), 422);
+                }
 
-            $category->name = $request->name;
-            $category->save();
-
-            if ($request->image) {
-                $fileName = 'category_' . $category->id . '.' . $request->image->extension();
-                Storage::putFileAs('public/images/categories/', $request->image, $fileName);
-                $category->image = 'storage/images/categories/' .  $fileName;
+                $category->name = $request->name;
                 $category->save();
-            }
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'The category has been updated.',
-                'category' => new CategoryResource($category)
-            ]);
-        } else {
-            return response()->json(['message' => 'The category doesn\'t exist.'], 404);
+                if ($request->image) {
+                    $fileName = 'category_' . $category->id . '.' . $request->image->extension();
+                    Storage::putFileAs('public/images/categories/', $request->image, $fileName);
+                    $category->image = 'storage/images/categories/' .  $fileName;
+                    $category->save();
+                }
+
+                return response()->json(['message' => 'The category has been updated.']);
+            } else {
+                return response()->json(['message' => 'The category doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 
@@ -152,17 +158,23 @@ class CategoryController extends Controller
      * If the category exists, the response will return the fetched category with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 400 scenario="Not Found" {"error":"The category doesn't exist."}
-     * @response 200 scenario="OK" {"result":{"id":2,"name":"SYMPLY G KERATIN WITH CAMELLIA OIL & ALOE VERA","image":null}}
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message":"The category doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"result":{"id":1,"name":"Food","image":null}}
      */
     public function show(Request $request)
     {
-        $category = Category::find($request->category);
+        try {
+            $category = Category::find($request->category);
 
-        if ($category) {
-            return response()->json(['result' => new CategoryResource($category)]);
-        } else {
-            return response()->json(['error' => 'The category doesn\'t exist.'], 404);
+            if ($category) {
+                return response()->json(['result' => new CategoryResource($category)]);
+            } else {
+                return response()->json(['message' => 'The category doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 
@@ -173,24 +185,24 @@ class CategoryController extends Controller
      * If the category exists, it will delete the category and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 404 scenario="Not Found" {"status":"error","message":"The category does not exist or has already been deleted."}
+     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message":"The category doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" status {"status":"success","message":"The category has been deleted."}
      */
     public function destroy(Request $request)
     {
-        $category = Category::find($request->category);
-        if ($category) {
-            $category->delete();
+        try {
+            $category = Category::find($request->category);
+            if ($category) {
+                $category->delete();
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'The category has been deleted.'
-            ]);
-        } else {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'The category does not exist or has already been deleted.'
-            ], 404);
+                return response()->json(['message' => 'The category has been deleted.']);
+            } else {
+                return response()->json(['message' => 'The category doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 }
