@@ -37,21 +37,24 @@ class SectionController extends Controller
      * @queryParam page int Go to specific page. No-example
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"Food"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,
      * "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/sections","first_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1",
      * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1","next_page_url":null,"prev_page_url":null}}
      */
     public function index(Request $request)
     {
-        $sections = Section::query();
-        if ($request->search) {
-            $sections = $sections->where('name', 'LIKE', '%' . $request->search . '%');
-        }
-        $sections = $sections->paginate();
+        try {
+            $sections = Section::query();
+            if ($request->search) {
+                $sections = $sections->where('name', 'LIKE', '%' . $request->search . '%');
+            }
+            $sections = $sections->paginate();
 
-        return response()->json([
-            'results' => new SectionCollection($sections)
-        ]);
+            return response()->json(['results' => new SectionCollection($sections)]);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
     }
 
     /**
@@ -67,6 +70,7 @@ class SectionController extends Controller
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"PERFUMED SHAMPOO"}],"current_page":1,
      * "total":1,"from":1,"to":1,"per_page":15,"last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/sections",
      * "first_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1","last_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1",
@@ -74,17 +78,21 @@ class SectionController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = $this->sectionValidator($request);
+        try {
+            $validator = $this->sectionValidator($request);
 
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $section = new Section();
+            $section->name = $request->name;
+            $section->save();
+
+            return response()->json(['status' => 'The section has been created.']);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
-
-        $section = new Section();
-        $section->name = $request->name;
-        $section->save();
-
-        return response()->json(['status' => 'The section has been created.']);
     }
 
     /**
@@ -98,25 +106,31 @@ class SectionController extends Controller
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The section doesn't exist."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status":"The section has been updated."}
      */
     public function update(Request $request)
     {
-        $section = Section::find($request->section);
-        if ($section) {
-            $validator = $this->sectionValidator($request);
+        try {
+            $section = Section::find($request->section);
+            if ($section) {
+                $validator = $this->sectionValidator($request);
 
-            if ($validator->fails()) {
-                return response()->json($validator->errors(), 422);
+                if ($validator->fails()) {
+                    return response()->json($validator->errors(), 422);
+                }
+
+                $section->name = $request->name;
+                $section->save();
+
+                return response()->json(['status' => 'The section has been updated.']);
+            } else {
+                return response()->json(['message' => 'The section doesn\'t exist.'], 404);
             }
-
-            $section->name = $request->name;
-            $section->save();
-
-            return response()->json(['status' => 'The section has been updated.']);
-        } else {
-            return response()->json(['error' => 'The section does not exist or has already been deleted.']);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 
@@ -128,16 +142,21 @@ class SectionController extends Controller
      * Otherwise will return a 404 Not Found response.
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
-     * @response 404 scenario="Not Found" {"error":"The section doesn't exist."}
+     * @response 404 scenario="Not Found" {"message":"The section doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"result":{"id":1,"name":"Food"}}
      */
     public function show(Request $request)
     {
-        $section = Section::find($request->section);
-        if ($section) {
-            return response()->json(['result' => new SectionResource($section)]);
-        } else {
-            return response()->json(['error' => 'The section doesn\'t exist.'], 404);
+        try {
+            $section = Section::find($request->section);
+            if ($section) {
+                return response()->json(['result' => new SectionResource($section)]);
+            } else {
+                return response()->json(['message' => 'The section doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 
@@ -149,18 +168,23 @@ class SectionController extends Controller
      * Otherwise will return a 404 Not Found response.
      * 
      * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
-     * @response 404 scenario="Not Found" {"status":"error","message":"The section does not exist or has already been deleted."}
+     * @response 404 scenario="Not Found" {"message": "The section doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status":"success","message":"The section has been deleted."}
      */
     public function destroy(Request $request)
     {
-        $section = Section::find($request->section);
+        try {
+            $section = Section::find($request->section);
 
-        if ($section) {
-            $section->delete();
-            return response()->json(['status' => 'The section has been deleted.']);
-        } else {
-            return response()->json(['error' => 'The section does not exist or has already been deleted.']);
+            if ($section) {
+                $section->delete();
+                return response()->json(['status' => 'The section has been deleted.']);
+            } else {
+                return response()->json(['message' => 'The section doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 }
