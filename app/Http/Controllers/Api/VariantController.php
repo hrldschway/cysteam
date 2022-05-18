@@ -105,6 +105,8 @@ class VariantController extends Controller
      * If the validation is successful, the variant will be updated and return a 200 OK response.
      * Otherwise will return the validation message along with 422 Unprocessable Content response.
      *
+     * @urlParam id int required Variant ID No-example
+     * 
      * @bodyParam name string required The name of variant. No-example
      * @bodyParam acronym string required The acronym of variant. No-example
      * 
@@ -145,6 +147,8 @@ class VariantController extends Controller
      * If the variant exists, the response will return the fetched variant with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
+     * @urlParam id int required Variant ID No-example
+     * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The variant doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
@@ -170,6 +174,8 @@ class VariantController extends Controller
      * Attempt to delete a variant based on ID.
      * If the variant exists, it will delete the variant and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
+     * 
+     * @urlParam id int required Variant ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"status":"message","message":"The variant doesn't exist.."}
