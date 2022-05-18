@@ -36,7 +36,7 @@ class SectionController extends Controller
      * @queryParam search string Filter the sections by name. No-example
      * @queryParam page int Go to specific page. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"Food"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,
      * "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/sections","first_page_url":"http:\/\/127.0.0.1:8000\/api\/sections?page=1",
@@ -68,7 +68,7 @@ class SectionController extends Controller
      * @bodyParam name string required The name of section. Example: Tablet
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"PERFUMED SHAMPOO"}],"current_page":1,
@@ -102,10 +102,12 @@ class SectionController extends Controller
      * If the validation is successful, the section will be updated and return a 200 OK response.
      * Otherwise will return the validation message along with 422 Unprocessable Content response.
      * 
+     * @urlParam id int required Section ID No-example
+     * 
      * @bodyParam name string required The name of section. Example: Section
      * @bodyParam image file required The image to be used as display photo. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message": "The section doesn't exist."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
@@ -141,7 +143,9 @@ class SectionController extends Controller
      * If the section exists, the response will return the fetched section with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @urlParam id int required Section ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The section doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"result":{"id":1,"name":"Food"}}
@@ -167,7 +171,9 @@ class SectionController extends Controller
      * If the section exists, it will delete the section and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @urlParam id int required Section ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message": "The section doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status":"success","message":"The section has been deleted."}

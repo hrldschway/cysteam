@@ -40,7 +40,8 @@ return [
                     'api/auth*',
                     'api/categories*',
                     'api/sections*',
-                    'api/variants*'
+                    'api/variants*',
+                    'api/items*'
                 ],
 
                 /*

@@ -38,7 +38,7 @@ class VariantController extends Controller
      * @queryParam search string Filter the variants by name. No-example
      * @queryParam page int Go to specific page. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"results":{"data":[{"id":1,"name":"Medium Sized",
      * "acronym":"M"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,"last_page":1,
@@ -72,7 +72,7 @@ class VariantController extends Controller
      * @bodyParam name string required The name of variant. No-example
      * @bodyParam acronym string required The acronym of variant. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"acronym":["The acronym field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status": "The variant was created."}
@@ -105,10 +105,12 @@ class VariantController extends Controller
      * If the validation is successful, the variant will be updated and return a 200 OK response.
      * Otherwise will return the validation message along with 422 Unprocessable Content response.
      *
+     * @urlParam id int required Variant ID No-example
+     * 
      * @bodyParam name string required The name of variant. No-example
      * @bodyParam acronym string required The acronym of variant. No-example
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"error" => "The variant doesn't exist."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"acronym":["The acronym field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
@@ -145,7 +147,9 @@ class VariantController extends Controller
      * If the variant exists, the response will return the fetched variant with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @urlParam id int required Variant ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The variant doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"result":{"id":1,"name":"Medium","acronym":"M"}}
@@ -171,7 +175,9 @@ class VariantController extends Controller
      * If the variant exists, it will delete the variant and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @response 401 scenario="Unathenticated" {"message": "Unathenticated."}
+     * @urlParam id int required Variant ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"status":"message","message":"The variant doesn't exist.."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"status":"success","message":"The variant has been deleted."}
