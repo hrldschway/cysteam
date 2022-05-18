@@ -111,6 +111,8 @@ class CategoryController extends Controller
      * Attempt to validate and update an existing Category based on the value of request.
      * If the validation is successful, the category will be updated and return a 200 OK response.
      * Otherwise will return the validation message along with 422 Unprocessable Content response.
+     * 
+     * @urlParam id int required Category ID No-example
      *
      * @bodyParam name string required The name of category. No-example
      * @bodyParam image file required The image to be used as display photo. No-example
@@ -158,6 +160,8 @@ class CategoryController extends Controller
      * If the category exists, the response will return the fetched category with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
+     * @urlParam id int required Category ID No-example
+     * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The category doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
@@ -184,6 +188,8 @@ class CategoryController extends Controller
      * Attempt to delete a category based on ID.
      * If the category exists, it will delete the category and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
+     * 
+     * @urlParam id int required Category ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The category doesn't exist."}
