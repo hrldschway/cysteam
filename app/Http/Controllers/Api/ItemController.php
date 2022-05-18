@@ -7,13 +7,10 @@ use App\Enums\ItemType;
 use App\Models\Item;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ItemCollection;
-use App\Http\Resources\ItemMediaCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
-use App\Http\Resources\ItemResourceCollection;
 use App\Models\ItemMedia;
 use BenSampo\Enum\Rules\EnumValue;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
@@ -150,6 +147,8 @@ class ItemController extends Controller
      * If the value are valid the item will be created and returns a 200 OK response.
      * Otherwise, the request will fail and return a 422 Unprocessable Content response.
      * 
+     * @urlParam id int required Item ID No-example
+     * 
      * @bodyParam brand_id int optional The brand ID you want to set as the brand of the item. No-example
      * @bodyParam category_id int optional The category ID you want to set as the category of the item. No-example
      * @bodyParam section_id int optional The section ID you want to set as the section of the item. No-example
@@ -205,6 +204,8 @@ class ItemController extends Controller
      * If the item exists, the response will return the fetched item with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
+     * @urlParam id int required Item ID No-example
+     * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The item doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
@@ -232,6 +233,8 @@ class ItemController extends Controller
      * Attempt to delete a item based on ID.
      * If the item exists, it will delete the item and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
+     * 
+     * @urlParam id int required Item ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The item doesn't exist."}
@@ -263,6 +266,8 @@ class ItemController extends Controller
      * @bodyParam data.document_id string required The document ID from firestore. No-example
      * @bodyParam data.media_thumbnail string required The thumbnail version of image in base64 format. No-example
      * @bodyParam data.isCover bool required Check if item media is used as a cover or not. No-example
+     * 
+     * @urlParam id int required Item ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
