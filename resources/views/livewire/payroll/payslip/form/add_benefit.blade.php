@@ -10,10 +10,13 @@
                             Benefit
                         </label>
     
-                        <div wire:ignore>
-                            <select class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                        <div wire:ignore  class="flex items-center">
+                            <select  style="width: 90%" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                                 id="employee_benefit">
                             </select>
+                            <a href="{{ route('employeeBenefits.index') }}" target="_blank" class="btn-sm btn-light ml-2">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
         
                         @error('employeeBenefitId') <span class="text-red-500">{{ $message }}</span> @enderror
