@@ -8,8 +8,8 @@ endpoints:
       - POST
     uri: api/auth/login
     metadata:
-      title: 'Log in a user with the provided credentials.'
-      description: ''
+      title: Login
+      description: 'Log in a user with the provided credentials.'
       authenticated: false
       custom: []
     headers:
@@ -22,35 +22,35 @@ endpoints:
         name: email
         description: 'Must be a valid email address.'
         required: true
-        example: tremaine.marvin@example.org
+        example: superadmin@sprintydigital.com
         type: string
         custom: []
       password:
         name: password
         description: ''
         required: true
-        example: aut
+        example: null
         type: string
         custom: []
       business_code:
         name: business_code
-        description: 'Must be 6 characters.'
-        required: true
-        example: woofxi
+        description: 'The business code in the environment and must be 6 characters.'
+        required: false
+        example: CYSTSD
         type: string
         custom: []
       device_id:
         name: device_id
-        description: ''
-        required: true
-        example: rerum
+        description: 'The device id of the current device.'
+        required: false
+        example: 00000000-00000000-01234567-89ABCDEF
         type: string
         custom: []
       device_model:
         name: device_model
-        description: ''
+        description: 'The device type.'
         required: false
-        example: null
+        example: iPhone
         type: string
         custom: []
     responses: []
@@ -60,8 +60,8 @@ endpoints:
       - POST
     uri: api/auth/register
     metadata:
-      title: 'Register a new user.'
-      description: ''
+      title: Register
+      description: 'Register a new user.'
       authenticated: false
       custom: []
     headers:
@@ -72,23 +72,23 @@ endpoints:
     bodyParameters:
       name:
         name: name
-        description: ''
-        required: true
-        example: qui
+        description: 'The name of the user.'
+        required: false
+        example: Admin
         type: string
         custom: []
       email:
         name: email
-        description: 'Must be a valid email address.'
-        required: true
-        example: jada.king@example.net
+        description: 'Must be unique from the records and a valid email address.'
+        required: false
+        example: superadmin@sprintydigital.com
         type: string
         custom: []
       password:
         name: password
         description: 'Must be at least 6 characters.'
-        required: true
-        example: fvjc
+        required: false
+        example: null
         type: string
         custom: []
     responses: []

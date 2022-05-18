@@ -58,6 +58,54 @@ endpoints:
     responseFields: []
   -
     httpMethods:
+      - GET
+    uri: 'api/variants/{id}'
+    metadata:
+      title: 'Show Variant'
+      description: |-
+        Attempt to fetch a Variant by ID.
+        If the variant exists, the response will return the fetched variant with 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the variant.'
+        required: true
+        example: 13
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unathenticated'
+      -
+        status: 404
+        content: '{"message":"The variant doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"result":{"id":1,"name":"Medium","acronym":"M"}}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
       - POST
     uri: api/variants
     metadata:
@@ -133,7 +181,7 @@ endpoints:
         name: id
         description: 'The ID of the variant.'
         required: true
-        example: 11
+        example: 17
         type: integer
         custom: []
     queryParameters: []
@@ -181,54 +229,6 @@ endpoints:
     responseFields: []
   -
     httpMethods:
-      - GET
-    uri: 'api/variants/{id}'
-    metadata:
-      title: 'Show Variant'
-      description: |-
-        Attempt to fetch a Variant by ID.
-        If the variant exists, the response will return the fetched variant with 200 OK response.
-        Otherwise will return a 404 Not Found response.
-      authenticated: true
-      custom: []
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      id:
-        name: id
-        description: 'The ID of the variant.'
-        required: true
-        example: 17
-        type: integer
-        custom: []
-    queryParameters: []
-    bodyParameters: []
-    responses:
-      -
-        status: 401
-        content: '{"message": "Unathenticated."}'
-        headers: []
-        description: '401, Unathenticated'
-      -
-        status: 404
-        content: '{"message":"The variant doesn''t exist."}'
-        headers: []
-        description: '404, Not Found'
-      -
-        status: 500
-        content: '{"message": "Something went wrong. Try again."}'
-        headers: []
-        description: '500, Internal Server Error'
-      -
-        status: 200
-        content: '{"result":{"id":1,"name":"Medium","acronym":"M"}}'
-        headers: []
-        description: '200, OK'
-    responseFields: []
-  -
-    httpMethods:
       - DELETE
     uri: 'api/variants/{id}'
     metadata:
@@ -248,7 +248,7 @@ endpoints:
         name: id
         description: 'The ID of the variant.'
         required: true
-        example: 14
+        example: 7
         type: integer
         custom: []
     queryParameters: []
