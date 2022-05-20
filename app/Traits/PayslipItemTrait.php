@@ -262,10 +262,15 @@ trait PayslipItemTrait
         $holidayRate = $payslipItem->employeeShiftHoliday->rate;
         $rate = $holidayRate / 100;
 
-        $amount = $payslipItem->amount * $rate;
+        $payslipItemAmount = $payslipItem->amount;
+        $amount = $payslipItemAmount * $rate;
 
         $payslipItem->amount = $amount;
         $payslipItem->save();
+
+        $payslip = $payslipItem->payslip;
+        $payslip->gross_pay += ($amount - $payslipItemAmount);
+        $payslip->save();
     }
 
     /**
