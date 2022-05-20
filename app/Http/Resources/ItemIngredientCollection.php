@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Support\Str;
+use Illuminate\Http\Resources\Json\ResourceCollection;
+
+class ItemIngredientCollection extends ResourceCollection
+{
+    /**
+     * Transform the resource collection into an array.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     */
+    public function toArray($request)
+    {
+        $fromRecord = ($this->currentPage() * $this->perPage() - $this->perPage()) + 1;
+        $pathUrl = Str::replaceLast('?page=1', '', $this->url(1));
+
+        return [
+            'data' => ItemIngredientResource::collection($this->collection),
+            'current_page' => $this->currentPage(),
+            'total' => $this->total(),
+            'from' => $fromRecord,
+            'to' => $this->count(),
+            'per_page' => $this->perPage(),
+            'last_page' => $this->lastPage(),
+            'path' => $pathUrl,
+            'first_page_url' => $this->url(1),
+            'last_page_url' => $this->url($this->lastPage()),
+            'next_page_url' => $this->nextPageUrl(),
+            'prev_page_url' => $this->previousPageUrl(),
+        ];
+    }
+}
