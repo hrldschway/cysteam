@@ -106,10 +106,10 @@ endpoints:
         headers: []
         description: '500, Internal Server Error'
       -
-        status: 200
-        content: '{"status": "The category was created."}'
+        status: 201
+        content: '{"message": "The category was created."}'
         headers: []
-        description: '200, OK'
+        description: '201, Created'
     responseFields: []
   -
     httpMethods:
