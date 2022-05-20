@@ -78,7 +78,7 @@ class CategoryController extends Controller
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."], "image":["The image field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
-     * @response 200 scenario="OK" {"status": "The category was created."}
+     * @response 201 scenario="Created" {"message": "The category was created."}
      */
     public function store(Request $request)
     {
@@ -99,7 +99,7 @@ class CategoryController extends Controller
             $category->image = 'storage/images/categories/' .  $fileName;
             $category->save();
 
-            return response()->json(['status' => 'The category was created.']);
+            return response()->json(['message' => 'The category was created.'], 201);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
