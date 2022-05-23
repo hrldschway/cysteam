@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
@@ -19,7 +20,6 @@ use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\RefundController;
-use App\Models\ItemIngredient;
 
 /*
 |--------------------------------------------------------------------------
@@ -91,6 +91,17 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('inventories', [InventoryController::class, 'store'])->name('store');
 
         Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->name('update');
+    });
+
+    Route::name('brands.')->group(function () {
+        Route::get('brands', [BrandController::class, 'index'])->name('index');
+        Route::get('brands/{brand}', [BrandController::class, 'show'])->name('show');
+
+        Route::post('brands', [BrandController::class, 'store'])->name('store');
+
+        Route::put('brands/{brand}', [BrandController::class, 'update'])->name('update');
+
+        Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('categories.')->group(function () {
