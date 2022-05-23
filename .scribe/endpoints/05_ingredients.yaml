@@ -244,13 +244,6 @@ endpoints:
     urlParameters:
       itemIngredient:
         name: itemIngredient
-        description: ''
-        required: true
-        example: reiciendis
-        type: string
-        custom: []
-      id:
-        name: id
         description: 'Item Ingredient ID'
         required: true
         example: null
@@ -302,13 +295,6 @@ endpoints:
     urlParameters:
       itemIngredient:
         name: itemIngredient
-        description: ''
-        required: true
-        example: facilis
-        type: string
-        custom: []
-      id:
-        name: id
         description: 'Item Ingredient ID'
         required: true
         example: null
