@@ -167,6 +167,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('modifiers.')->group(function () {
         Route::get('modifiers', [ModifierController::class, 'index'])->name('index');
+        Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->name('show');
         Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
         Route::put('modifiers/{modifier}', [ModifierController::class, 'update'])->name('update');
         Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->name('destroy');
