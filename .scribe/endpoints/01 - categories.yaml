@@ -174,7 +174,7 @@ endpoints:
         description: '500, Internal Server Error'
       -
         status: 200
-        content: '{"status": "The category was updated."}'
+        content: '{"message": "The category was updated."}'
         headers: []
         description: '200, OK'
     responseFields: []
@@ -270,7 +270,7 @@ endpoints:
         description: '500, Internal Server Error'
       -
         status: 200
-        content: 'status {"status":"success","message":"The category has been deleted."}'
+        content: '{"message":"The category has been deleted."}'
         headers: []
         description: '200, OK'
     responseFields: []

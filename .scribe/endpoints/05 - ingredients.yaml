@@ -246,7 +246,7 @@ endpoints:
         name: itemIngredient
         description: ''
         required: true
-        example: vero
+        example: reiciendis
         type: string
         custom: []
       id:
@@ -304,7 +304,7 @@ endpoints:
         name: itemIngredient
         description: ''
         required: true
-        example: inventore
+        example: facilis
         type: string
         custom: []
       id:
@@ -334,7 +334,7 @@ endpoints:
         description: '500, Internal Server Error'
       -
         status: 200
-        content: 'status {"status":"success","message":"The item ingredient has been deleted."}'
+        content: '{"message":"The item ingredient has been deleted."}'
         headers: []
         description: '200, OK'
     responseFields: []

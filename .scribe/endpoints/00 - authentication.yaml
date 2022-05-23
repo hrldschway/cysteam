@@ -111,13 +111,11 @@ endpoints:
     bodyParameters: []
     responses:
       -
-        status: 200
-        content: '{"message":"Successfully logged out."}'
+        status: 401
+        content: '{"message":"Unauthenticated."}'
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
-          x-ratelimit-limit: '60'
-          x-ratelimit-remaining: '57'
           access-control-allow-origin: '*'
         description: null
     responseFields: []
@@ -139,13 +137,11 @@ endpoints:
     bodyParameters: []
     responses:
       -
-        status: 200
-        content: '{"id":19,"name":"Raulito Borreros","email":"raulitocborreros@gmail.com","email_verified_at":null,"current_team_id":null,"profile_photo_path":null,"created_at":"2022-05-06T06:14:17.000000Z","updated_at":"2022-05-06T06:14:17.000000Z","deleted_at":null,"profile_photo_url":"https:\/\/ui-avatars.com\/api\/?name=Raulito+Borreros&color=7F9CF5&background=EBF4FF","total_sales":0,"vatable_sales":0,"vat_amount":0,"gross_profit":0,"cost_of_sales":0,"salesperson_total_sales":0,"salesperson_vatable_sales":0,"salesperson_vat_amount":0,"salesperson_gross_profit":0,"salesperson_cost_of_sales":0,"active_user_device":{"id":1,"user_id":19,"access_token_id":"ea35c90415c6011505717b000e0b844fb8bdb1809649069d076e5ff26ce4bce189b9363759f6a870","device_id":"tenetur","model":null,"state":"Active","created_at":"2022-05-17T01:05:29.000000Z","updated_at":"2022-05-17T01:05:29.000000Z"}}'
+        status: 401
+        content: '{"message":"Unauthenticated."}'
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
-          x-ratelimit-limit: '60'
-          x-ratelimit-remaining: '56'
           access-control-allow-origin: '*'
         description: null
     responseFields: []
