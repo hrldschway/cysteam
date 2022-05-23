@@ -78,7 +78,7 @@ class CategoryController extends Controller
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."], "image":["The image field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
-     * @response 200 scenario="OK" {"status": "The category was created."}
+     * @response 201 scenario="Created" {"message": "The category was created."}
      */
     public function store(Request $request)
     {
@@ -99,7 +99,7 @@ class CategoryController extends Controller
             $category->image = 'storage/images/categories/' .  $fileName;
             $category->save();
 
-            return response()->json(['status' => 'The category was created.']);
+            return response()->json(['message' => 'The category was created.'], 201);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
@@ -121,7 +121,7 @@ class CategoryController extends Controller
      * @response 404 scenario="Not Found" {"message": "The category doesn't exist."}
      * @response 422 scenario="Unprocessable Content" {"name":["The name field is required."],"image":["The image field is required."]}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
-     * @response 200 scenario="OK" {"status": "The category was updated."}
+     * @response 200 scenario="OK" {"message": "The category was updated."}
      */
     public function update(Request $request)
     {
@@ -194,7 +194,7 @@ class CategoryController extends Controller
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The category doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
-     * @response 200 scenario="OK" status {"status":"success","message":"The category has been deleted."}
+     * @response 200 scenario="OK" {"message":"The category has been deleted."}
      */
     public function destroy(Request $request)
     {

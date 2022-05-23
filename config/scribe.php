@@ -41,7 +41,9 @@ return [
                     'api/categories*',
                     'api/sections*',
                     'api/variants*',
-                    'api/items*'
+                    'api/items*',
+                    'api/item-ingredients*',
+                    'api/item-variants*'
                 ],
 
                 /*
