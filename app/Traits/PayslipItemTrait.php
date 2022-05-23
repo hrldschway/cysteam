@@ -345,6 +345,10 @@ trait PayslipItemTrait
 
             $payslipItem->amount = $payslipItem->amount + $overtimePayment;
             $payslipItem->save();
+
+            $payslip = $payslipItem->payslip;
+            $payslip->amount += $overtimePayment;
+            $payslip->save();
         }
     }
 
