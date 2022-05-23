@@ -186,7 +186,7 @@ class ItemIngredientController extends Controller
      * If the item ingredient exists, the response will return the fetched item ingredient with 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @urlParam id int required Item Ingredient ID No-example
+     * @urlParam itemIngredient int required Item Ingredient ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The item ingredient doesn't exist."}
@@ -217,7 +217,7 @@ class ItemIngredientController extends Controller
      * If the item ingredient exists, it will delete the item ingredient and return 200 OK response.
      * Otherwise will return a 404 Not Found response.
      * 
-     * @urlParam id int required Item Ingredient ID No-example
+     * @urlParam itemIngredient int required Item Ingredient ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message":"The item ingredient doesn't exist."}
