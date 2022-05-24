@@ -21,14 +21,11 @@ class CategoryController extends Controller
 {
     protected function categoryValidator(Request $request)
     {
+        $category = Category::find($request->category);
         return Validator::make($request->all(), [
-            'name' => ['required', 'unique:categories,name,' . object_get($request->category, 'id', null)],
-            'image' => [Rule::requiredIf(function () use ($request) {
-                $imagePath = Str::replaceFirst('storage/', '', object_get($request->category, 'image', null));
-                return !Storage::disk('public')->exists($imagePath);
-            }), 'image', 'max:2048'],
+            'name' => ['required', 'unique:categories,name,' . object_get($category, 'id', null)],
+            'image' => ['nullable', 'image', 'max:2048'],
         ], [
-            'image.required_if' => 'Please upload the image for category.',
             'image.image' => 'The uploaded file is not an image.',
             'image.max' => 'Please select a smaller image.'
         ]);
@@ -94,10 +91,12 @@ class CategoryController extends Controller
             ]);
             $category->save();
 
-            $fileName = 'category_' . $category->id . '.' . $request->image->extension();
-            Storage::putFileAs('public/images/categories/', $request->image, $fileName);
-            $category->image = 'storage/images/categories/' .  $fileName;
-            $category->save();
+            if ($request->image) {
+                $fileName = 'category_' . $category->id . '.' . $request->image->extension();
+                Storage::putFileAs('public/images/categories/', $request->image, $fileName);
+                $category->image = 'storage/images/categories/' .  $fileName;
+                $category->save();
+            }
 
             return response()->json(['message' => 'The category was created.'], 201);
         } catch (\Throwable $th) {
@@ -201,6 +200,7 @@ class CategoryController extends Controller
         try {
             $category = Category::find($request->category);
             if ($category) {
+                $category->items()->update(['category_id' => null]);
                 $category->delete();
 
                 return response()->json(['message' => 'The category has been deleted.']);
