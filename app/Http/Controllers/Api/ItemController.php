@@ -545,7 +545,7 @@ class ItemController extends Controller
                 });
                 return response()->json([
                     'message' => 'The section has been attached.',
-                    'data' => new SectionResource($item)
+                    'data' => new SectionResource($item->section)
                 ]);
             } else {
                 return response()->json(['message' => 'The item doesnt\' exist.'], 500);
