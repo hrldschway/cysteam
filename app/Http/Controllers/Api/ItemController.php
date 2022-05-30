@@ -645,4 +645,80 @@ class ItemController extends Controller
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
+
+    /**
+     * Attach Modifier
+     * 
+     * Attempt to attach a modifier to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @bodyParam modifier_id int required Modifier ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 422 scenario="Unprocessable Content" {"modifier_id": "The modifier doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The modifier has been attached."}
+     */
+    public function attachModifier(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+
+            if ($item) {
+                $validator = Validator::make($request->all(), [
+                    'modifier_id' => ['required', 'exists:modifiers,id', function ($attribute, $value, $fail) use ($item) {
+                        if ($item->modifiers()->where('id', $value)->exists()) {
+                            $fail('The modifier is already attached to item. Select another.');
+                        }
+                    }],
+                ]);
+
+                if ($validator->fails()) {
+                    return response()->json($validator->errors(), 422);
+                }
+
+                DB::transaction(function () use ($item, $request) {
+                    $item->modifiers()->attach($request->modifier_id);
+                });
+
+                return response()->json(['message' => 'The modifier has been attached.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Detach Modifier
+     * 
+     * @urlParam item int required Item ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 422 scenario="Unprocessable Content" {"message": "The modifier is not attached to item."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The brand has been detached."}
+     */
+    public function detachModifier(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+
+            if ($item) {
+                DB::transaction(function () use ($item, $request) {
+                    $item->modifiers()->detach($request->modifier);
+                });
+                return response()->json(['message' => 'The modifier has been detached.']);
+            } elseif ($item->modifiers()->where('id', $request->modifier)) {
+                return response()->json(['message' => 'The modifier is not attached to item.'], 422);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
 }
