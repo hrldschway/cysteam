@@ -11,6 +11,7 @@ use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemVariantCollection;
+use App\Http\Resources\SectionResource;
 use App\Models\ItemMedia;
 use App\Models\ItemVariant;
 use BenSampo\Enum\Rules\EnumValue;
@@ -542,7 +543,10 @@ class ItemController extends Controller
                     $item->section_id = $request->section_id;
                     $item->save();
                 });
-                return response()->json(['message' => 'The section has been attached.']);
+                return response()->json([
+                    'message' => 'The section has been attached.',
+                    'data' => new SectionResource($item)
+                ]);
             } else {
                 return response()->json(['message' => 'The item doesnt\' exist.'], 500);
             }
