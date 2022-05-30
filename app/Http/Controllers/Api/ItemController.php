@@ -319,8 +319,8 @@ class ItemController extends Controller
      * 
      * Attempt to attach a category to item.
      * 
+     * @urlParam item int required Item ID No-example
      * @bodyParam category_id int required Category ID No-example
-     * @bodyParam item_id int required Item ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message": "The item doesnt exist."}
