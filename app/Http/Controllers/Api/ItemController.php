@@ -2,77 +2,315 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\CostingMethod;
+use App\Enums\ItemType;
 use App\Models\Item;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\ItemMediaCollection;
+use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
 use App\Models\ItemMedia;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * @group Items
+ * 
+ * API routes to manage items.
+ */
 class ItemController extends Controller
 {
+    protected function itemValidator(Request $request)
+    {
+        $item = Item::find($request->item);
+        return Validator::make($request->all(), [
+            'brand_id' => ['nullable', 'exists:brands,id'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'section_id' => ['nullable', 'exists:sections,id'],
+            'name' => ['required', 'unique:items,name,' . object_get($item, 'id', null)],
+            'item_code' => ['nullable'],
+            'box_code' => ['nullable'],
+            'package_code' => ['nullable'],
+            'generic_name' => ['nullable'],
+            'effects' => ['nullable'],
+            'price' => ['bail', 'required', 'numeric', 'gt:0'],
+            'costing_method' => ['required', new EnumValue(CostingMethod::class)],
+            'is_prescribed' => ['nullable'],
+            'reorder_point' => ['nullable'],
+            'unit_of_measurement' => ['nullable'],
+            'duration_before_expiration' => ['nullable'],
+            'description' => ['nullable'],
+            'is_available' => ['nullable'],
+            'item_type' => ['nullable', new EnumValue(ItemType::class)]
+        ], [
+            'name.required' => 'Provide a name.',
+            'name.unique' => 'The name is already in use. Provide another.',
+            'price.required' => 'Provide a price.',
+            'price.gt' => 'Provide a valid price amount.',
+            'costing_method.required' => 'Provide a costing method.',
+        ]);
+    }
+
     /**
-     * Display a listing of the items.
-     *
-     * @param  Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Response
+     * Item List
+     * 
+     * Get the list of items from the database.
+     * 
+     * @queryParam search string Filter the items by name. No-example
+     * @queryParam page int Go to specific page. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"results":{"data":[{"id":332,"brand":"CHOCOVRON GLOBAL CORP.","section":"",
+     * "category":"Chocovron","name":"BITESIZE CLASSIC 60G 1 x 24 x 20","item_code":"","box_code":"1480650169127-2",
+     * "package_code":"480650169127-5","price":44,"costing_method":"FIFO","reorder_point":0,"item_type":"Goods","description":""}],
+     * "current_page":1,"total":1,"from":1,"to":15,"per_page":15,"last_page":1,"path":"http://127.0.0.1:8000/api/items",
+     * "first_page_url":"http://127.0.0.1:8000/api/items?page=1","last_page_url":"http://127.0.0.1:8000/api/items?page=1",
+     * "next_page_url":"http://127.0.0.1:8000/api/items?page=1","prev_page_url":null}}
      */
     public function index(Request $request)
     {
-        // return response()->json(new ItemResourceCollection(Item::searchItems($request->searchItem)->orderByDesc('created_at')->get()));
-    }
+        try {
+            $items = Item::query();
+            if ($request->search) {
+                $items = $items->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhereHas('brand', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->search . '%');
+                    });
+            }
+            $items = $items->orderBy('name')->paginate();
 
-    public function show(Item $item)
-    {
-        return new ItemResource($item);
+            return response()->json(['results' => new ItemCollection($items)]);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
     }
 
     /**
-     * Upload item image.
-     *
-     * @param Request $request
-     * @param Item $item
-     * @return void
+     * Create Item
+     * 
+     * Attempt to validate and create an item based on the value from the request.
+     * 
+     * If the values are valid, the item will be created and returns a 200 OK response.
+     * Otherwise, the request will fail and return a 422 Unprocessable Content response.
+     * 
+     * @bodyParam brand_id int optional The brand ID you want to set as the brand of the item. No-example
+     * @bodyParam category_id int optional The category ID you want to set as the category of the item. No-example
+     * @bodyParam section_id int optional The section ID you want to set as the section of the item. No-example
+     * @bodyParam name string required Must be unique in the database. Example: M&M's Milk Chocolate Candies
+     * @bodyParam item_code string optional The identifier of the item. (Used for bar codes.) No-example
+     * @bodyParam box_code string optional The identifier of the container of the item. No-example
+     * @bodyParam package_code string optional The identifier of package of the item. No-example
+     * @bodyParam generic_name string optional Alternative name of the item. (Used for medicine items.) No-example
+     * @bodyParam effects string optional The effect of the item. (Mostly used for medicine items.) No-example
+     * @bodyParam price numeric required The price of the item. (Excluding tax) No-example
+     * @bodyParam costing_method string The costing method of the item. (FIFO, LIFO) Example: FIFO
+     * @bodyParam is_prescribed boolean If the item is prescribed or not. (Used for medicinal items.) Example: false
+     * @bodyParam reorder_point int The inventory quantity left before notifying to order the item. Example: 0
+     * @bodyParam unit_of_measurement string The unit of measurement of the item. Example: PC
+     * @bodyParam duration_before_expiration string The duration of the item before expiration. No-example
+     * @bodyParam description string The description of the item. No-example
+     * @bodyParam is_available boolean The availability of the item. Example: true
+     * @bodyParam item_type string required The type of the item. (Goods, Rental, Services) Example: Goods
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"name":["Provide a name."], "price":["Provide a price.", "costing_method": "Provide a costing method."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"status": "The item was created."}
+     */
+    public function store(Request $request)
+    {
+        try {
+            $validator = $this->itemValidator($request);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $item = new Item($validator->validated());
+            $item->save();
+
+            return response()->json(['status' => 'The item has been created.']);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Update Item
+     * 
+     * Attempt to fetch an Item by ID.
+     * If the item exists, it will validate and update an item based on the value from the request.
+     * If the value are valid the item will be created and returns a 200 OK response.
+     * Otherwise, the request will fail and return a 422 Unprocessable Content response.
+     * 
+     * @urlParam id int required Item ID No-example
+     * 
+     * @bodyParam brand_id int optional The brand ID you want to set as the brand of the item. No-example
+     * @bodyParam category_id int optional The category ID you want to set as the category of the item. No-example
+     * @bodyParam section_id int optional The section ID you want to set as the section of the item. No-example
+     * @bodyParam name string required Must be unique in the database. Example: M&M's Milk Chocolate Candies
+     * @bodyParam item_code string optional The identifier of the item. (Used for bar codes.) No-example
+     * @bodyParam box_code string optional The identifier of the container of the item. No-example
+     * @bodyParam package_code string optional The identifier of package of the item. No-example
+     * @bodyParam generic_name string optional Alternative name of the item. (Used for medicine items.) No-example
+     * @bodyParam effects string optional The effect of the item. (Mostly used for medicine items.) No-example
+     * @bodyParam price numeric required The price of the item. (Excluding tax) No-example
+     * @bodyParam costing_method string The costing method of the item. (FIFO, LIFO) Example: FIFO
+     * @bodyParam is_prescribed boolean If the item is prescribed or not. (Used for medicinal items.) Example: false
+     * @bodyParam reorder_point int The inventory quantity left before notifying to order the item. Example: 0
+     * @bodyParam unit_of_measurement string The unit of measurement of the item. Example: PC
+     * @bodyParam duration_before_expiration string The duration of the item before expiration. No-example
+     * @bodyParam description string The description of the item. No-example
+     * @bodyParam is_available boolean The availability of the item. Example: true
+     * @bodyParam item_type string required The type of the item. (Goods, Rental, Services) Example: Goods
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 422 scenario="Unprocessable Content" {"name":["Provide a name."], "price":["Provide a price.", "costing_method": "Provide a costing method."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"status": "The item was updated."}
+     */
+    public function update(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if ($item) {
+                $validator = $this->itemValidator($request);
+
+                if ($validator->fails()) {
+                    return response()->json($validator->errors(), 422);
+                }
+
+                $item->fill($validator->validated());
+                $item->save();
+
+                return response()->json(['status' => 'The item has been updated.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Show Item
+     * 
+     * Attempt to fetch a Item by ID.
+     * If the item exists, the response will return the fetched item with 200 OK response.
+     * Otherwise will return a 404 Not Found response.
+     * 
+     * @urlParam id int required Item ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message":"The item doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"result":{"id":1,"brand":"Symply G Marketing","section":"","category":"",
+     * "name":"Keratin Shampoo with Argan Oil x 22ml x 432's","item_code":"","box_code":"148 090157 5900 1",
+     * "package_code":"4 809015 759004","price":6,"costing_method":"FIFO","reorder_point":0,"item_type":"Goods","description":""}}
+     */
+    public function show(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if ($item) {
+                return response()->json(['result' => new ItemResource($item)]);
+            } else {
+                return response()->json(['error' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Delete Item
+     * 
+     * Attempt to delete a item based on ID.
+     * If the item exists, it will delete the item and return 200 OK response.
+     * Otherwise will return a 404 Not Found response.
+     * 
+     * @urlParam id int required Item ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message":"The item doesn't exist."}
+     * @response 422 scenario="Unprocessable Content" {"message": "Cannot delete item because it has inventories."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message":"The item has been deleted."}
+     */
+    public function destroy(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if ($item) {
+                if ($item->inventories()->exists()) {
+                    return response()->json(['message' => 'Cannot delete item because it has inventories.'], 422);
+                }
+                $item->delete();
+                return response()->json(['message' => 'The item has been deleted.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Item Upload Media
+     * 
+     * @bodyParam data.document_id string required The document ID from firestore. No-example
+     * @bodyParam data.media_thumbnail string required The thumbnail version of image in base64 format. No-example
+     * @bodyParam data.isCover bool required Check if item media is used as a cover or not. No-example
+     * 
+     * @urlParam id int required Item ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" status {"status":"success","message":"Image was successfully uploaded."}
      */
     public function uploadMedia(Request $request, Item $item)
     {
-        $mediaData = json_decode($request->data, true);
+        try {
+            $mediaData = json_decode($request->data, true);
 
-        $request->merge(['data' => [
-            'document_id' => Arr::get($mediaData, '0.document_id', Arr::get($mediaData, 'document_id', null)),
-            'media' => Arr::get($mediaData, '0.media', Arr::get($mediaData, 'media', null)),
-            'media_thumbnail' => Arr::get($mediaData, '0.media_thumbnail', Arr::get($mediaData, 'media_thumbnail', null)),
-            'isCover' => Arr::get($mediaData, '0.isCover', Arr::get($mediaData, 'isCover', null)),
-        ]]);
+            $request->merge(['data' => [
+                'document_id' => Arr::get($mediaData, '0.document_id', Arr::get($mediaData, 'document_id', null)),
+                'media' => Arr::get($mediaData, '0.media', Arr::get($mediaData, 'media', null)),
+                'media_thumbnail' => Arr::get($mediaData, '0.media_thumbnail', Arr::get($mediaData, 'media_thumbnail', null)),
+                'isCover' => Arr::get($mediaData, '0.isCover', Arr::get($mediaData, 'isCover', null)),
+            ]]);
 
-        $validator = Validator::make($request->all(), [
-            'data.media' => ['required', 'image64:jpeg,jpg,png'],
-            'data.media_thumbnail' => ['required', 'image64:jpeg,jpg,png'],
-            'data.isCover' => ['required', 'boolean'],
-        ]);
-
-        if ($validator->fails()) {
-            throw new HttpResponseException(response()->json($validator->errors(), 422));
-        }
-
-        $itemMedia = new ItemMedia($request->data);
-        $itemMedia->item_id = $item->id;
-        $itemMedia->is_cover = Arr::get($mediaData, '0.isCover', Arr::get($mediaData, 'isCover', null));
-        $itemMedia->save();
-
-        if ($itemMedia) {
-            return response()->json([
-                "status" => "success",
-                "message" => "Image was successfully uploaded.",
-                "media" => new ItemMediaResource($itemMedia),
+            $validator = Validator::make($request->all(), [
+                'data.media' => ['required', 'image64:jpeg,jpg,png'],
+                'data.media_thumbnail' => ['required', 'image64:jpeg,jpg,png'],
+                'data.isCover' => ['required', 'boolean'],
             ]);
-        }
 
-        return response()->json(["status" => "error", "message" => "Image was not uploaded."]);
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            $itemMedia = new ItemMedia($request->data);
+            $itemMedia->item_id = $item->id;
+            $itemMedia->is_cover = Arr::get($mediaData, '0.isCover', Arr::get($mediaData, 'isCover', null));
+            $itemMedia->save();
+
+            if ($itemMedia) {
+                return response()->json([
+                    "status" => "success",
+                    "message" => "Image was successfully uploaded.",
+                    "media" => new ItemMediaResource($itemMedia),
+                ]);
+            }
+
+            return response()->json(["status" => "error", "message" => "Image was not uploaded."], 500);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
     }
 }

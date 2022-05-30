@@ -37,7 +37,33 @@
 
                                     <div class="ml-3">
                                         <span class="text-dark-75 line-height-sm d-block">
-                                            {{ preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($walletTransaction->source)) }}
+                                            @switch($walletTransaction->source_type)
+                                                @case("App\Models\Claim")
+                                                    <span> Claim </span>
+                                                    @if ($walletTransaction->source->claimType->title)
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }} ( {{ $walletTransaction->source->claimType->title }} ) </span>
+                                                    @else
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
+                                                    @endif
+                                                    @break
+                                                @case("App\Models\BadOrder")
+                                                    <span>Bad Order</span>
+                                                    @if ($walletTransaction->source->reference_number)
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }} ( Reference No.: {{ $walletTransaction->source->reference_number }} )</span>
+                                                    @else
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
+                                                    @endif
+                                                    @break
+                                                @case("App\Models\Deduction")
+                                                    <span> Deduction </span>
+                                                    @if ($walletTransaction->source->deduction_type)
+                                                        <span class="text-info">ID: {{ $walletTransaction->source->id }} ( {{ $walletTransaction->source->deduction_type }} )</span>
+                                                    @else
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
+                                                    @endif
+                                                    @break
+                                                @default
+                                            @endswitch
                                         </span>
                                     </div>
                                 </div>

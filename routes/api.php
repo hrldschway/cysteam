@@ -1,8 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\AnnouncementController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\Auth\AuthenticationController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\ItemController;
@@ -11,10 +10,15 @@ use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\ModifierController;
+use App\Http\Controllers\Api\ItemIngredientController;
+use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\RefundController;
 
 /*
@@ -68,6 +72,12 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->name('index');
         Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
+
+        Route::post('items', [ItemController::class, 'store'])->name('store');
+
+        Route::put('items/{item}', [ItemController::class, 'update'])->name('update');
+
+        Route::delete('items/{item}', [ItemController::class, 'destroy'])->name('destroy');
     });
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
@@ -83,10 +93,48 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('inventories/{inventory}', [InventoryController::class, 'update'])->name('update');
     });
 
+    Route::name('brands.')->group(function () {
+        Route::get('brands', [BrandController::class, 'index'])->name('index');
+        Route::get('brands/{brand}', [BrandController::class, 'show'])->name('show');
+
+        Route::post('brands', [BrandController::class, 'store'])->name('store');
+
+        Route::put('brands/{brand}', [BrandController::class, 'update'])->name('update');
+
+        Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->name('destroy');
+    });
+
     Route::name('categories.')->group(function () {
         Route::get('categories', [CategoryController::class, 'index'])->name('index');
-        
+        Route::get('categories/{category}', [CategoryController::class, 'show'])->name('show');
+
         Route::post('categories', [CategoryController::class, 'store'])->name('store');
+
+        Route::put('categories/{category}', [CategoryController::class, 'update'])->name('update');
+
+        Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('sections.')->group(function () {
+        Route::get('sections', [SectionController::class, 'index'])->name('index');
+        Route::get('sections/{section}', [SectionController::class, 'show'])->name('show');
+
+        Route::post('sections', [SectionController::class, 'store'])->name('store');
+
+        Route::put('sections/{section}', [SectionController::class, 'update'])->name('update');
+
+        Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('variants.')->group(function () {
+        Route::get('variants', [VariantController::class, 'index'])->name('index');
+        Route::get('variants/{variant}', [VariantController::class, 'show'])->name('show');
+
+        Route::post('variants', [VariantController::class, 'store'])->name('store');
+
+        Route::put('variants/{variant}', [VariantController::class, 'update'])->name('update');
+
+        Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->name('destroy');
     });
 
     /**
@@ -128,8 +176,23 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('announcements', [AnnouncementController::class, 'index'])->name('index');
     });
 
-    Route::name('categories.')->group(function () {
-        Route::put('categories/{category}/update', [CategoryController::class, 'updateCategory'])->name('updateCategory');
+    Route::name('modifiers.')->group(function () {
+        Route::get('modifiers', [ModifierController::class, 'index'])->name('index');
+        Route::get('modifiers/{modifier}', [ModifierController::class, 'show'])->name('show');
+        Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
+        Route::put('modifiers/{modifier}', [ModifierController::class, 'update'])->name('update');
+        Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('itemIngredients.')->group(function () {
+        Route::get('item-variants/{itemVariant}/item-ingredients', [ItemIngredientController::class, 'itemVariantIngredients'])->name('itemVariantIngredients');
+        Route::get('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'show'])->name('show');
+
+        Route::post('item-ingredients', [ItemIngredientController::class, 'store'])->name('store');
+
+        Route::put('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
+
+        Route::delete('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
     });
 });
 

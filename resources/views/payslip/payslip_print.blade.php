@@ -186,7 +186,7 @@
                                                 Cash Advance ({{ $cashAdvanceTransaction->date->format('F j, Y') }})
                                             </td>
                                             <td class="text-right text-xl p-0">
-                                                @money($cashAdvanceTransaction->amount ?? 0, 'PHP')
+                                                @money($cashAdvanceTransaction->pivot->amount ?? 0, 'PHP')
                                             </td>
                                         </tr>
                                     @endforeach
