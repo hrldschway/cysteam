@@ -9,13 +9,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
-use App\Models\Category;
+use App\Http\Resources\ItemVariantCollection;
 use App\Models\ItemMedia;
+use App\Models\ItemVariant;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -325,7 +325,7 @@ class ItemController extends Controller
      * @bodyParam category_id int required Category ID No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
-     * @response 404 scenario="Not Found" {"message": "The item doesnt exist."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
      * @response 422 scenario="Unprocessable Content" {"category_id": "The category doesn't exist."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
      * @response 200 scenario="OK" {"message": "The category was attached to item."}
@@ -386,6 +386,125 @@ class ItemController extends Controller
             }
         } catch (\Throwable $th) {
             return response()->json(['messsage' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Attach Variant
+     * 
+     * Attempt to attach a variant to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @bodyParam variant_id int required Variant ID No-example
+     * @bodyParam price number Price of item variant. No-example
+     * @bodyParam cost number Cost of item variant. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 422 scenario="Unprocessable Content" {"variant_id": "The variant doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The variant was attached to item."} 
+     */
+    public function attachVariant(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+
+            if ($item) {
+                $validator = Validator::make($request->all(), [
+                    'variant_id' => ['required', 'exists:variants,id', function ($attribute, $value, $fail) use ($item) {
+                        if ($item->itemVariants()->where('variant_id', $value)->exists()) {
+                            $fail('The variant is already attached to the item.');
+                        }
+                    }],
+                    'price' => ['nullable', 'numeric', 'gt:0'],
+                    'cost' => ['nullable', 'numerice', 'gt:0']
+                ]);
+
+                if ($validator->fails()) {
+                    return response()->json([$validator->errors()], 422);
+                }
+
+                DB::transaction(function () use ($item, $validator) {
+                    $itemVariant = new ItemVariant($validator->validated());
+                    $itemVariant->item_id = $item->id;
+                    $itemVariant->save();
+                });
+                return response()->json(['message' => 'The variant was attached to the item.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Detach Variant
+     * 
+     * Attempt to detach variant to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @urlParam itemVariant int required Item Variant ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 404 scenario="Not Found" {"message": "The item variant doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The variant was detached."}
+     */
+    public function detachVariant(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if (!$item) {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            } elseif (!$item->itemVariants()->where('id', $request->itemVariant)->exists()) {
+                return response()->json(['message' => 'The item variant doesn\'t exist.'], 404);
+            } else {
+                DB::transaction(function () use ($request) {
+                    $itemVariant = ItemVariant::find($request->itemVariant);
+                    foreach ($itemVariant->itemIngredients as $itemIngredient) {
+                        $itemIngredient->delete();
+                    }
+                    $itemVariant->delete();
+                });
+                return response()->json(['message' => 'The item variant was detached.']);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Item Variant List
+     * 
+     * @urlParam item int required Item ID No-example
+     * @queryParam search string Filter the variant by name. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"data":[{"id":1,"variant":"Large","item":"Desktop Full Set","price":null,
+     * "cost":null}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,"last_page":1,"path":
+     * "http:\/\/127.0.0.1:8000\/api\/items\/359\/variants","first_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/variants?page=1",
+     * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/variants?page=1","next_page_url":null,"prev_page_url":null}
+     */
+    public function itemVariants(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+
+            $itemVariants = $item->itemVariants();
+            if ($request->search) {
+                $itemVariants = $itemVariants->whereHas('variant', function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%');
+                });
+            }
+            $itemVariants = $itemVariants->paginate();
+
+            return response()->json(new ItemVariantCollection($itemVariants));
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 }
