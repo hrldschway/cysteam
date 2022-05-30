@@ -81,12 +81,14 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('items/{item}/variants', [ItemController::class, 'attachVariant'])->name('attachVariant');
         Route::put('items/{item}/section', [ItemController::class, 'attachSection'])->name('attachSection');
         Route::put('items/{item}/brand', [ItemController::class, 'attachBrand'])->name('attachBrand');
+        Route::put('items/{item}/modifiers', [ItemController::class, 'attachModifier'])->name('attachModifier');
 
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->name('destroy');
         Route::delete('items/{item}/category', [ItemController::class, 'detachCategory'])->name('detachCategory');
         Route::delete('items/{item}/variants/{itemVariant}', [ItemController::class, 'detachVariant'])->name('detachVariant');
         Route::delete('items/{item}/section', [ItemController::class, 'detachSection'])->name('detachSection');
         Route::delete('items/{item}/brand', [ItemController::class, 'detachBrand'])->name('detachBrand');
+        Route::delete('items/{item}/modifiers', [ItemController::class, 'detachModifier'])->name('detachModifier');
     });
 
     Route::name('inventoryCountDiscrepancies.')->group(function () {
