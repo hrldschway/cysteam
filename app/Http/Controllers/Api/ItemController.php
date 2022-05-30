@@ -6,6 +6,7 @@ use App\Enums\CostingMethod;
 use App\Enums\ItemType;
 use App\Models\Item;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\BrandResource;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
@@ -615,7 +616,10 @@ class ItemController extends Controller
                     $item->brand_id = $request->brand_id;
                     $item->save();
                 });
-                return response()->json(['message' => 'The brand has been attached.']);
+                return response()->json([
+                    'message' => 'The brand has been attached.',
+                    'data' => new BrandResource($item->brand)
+                ]);
             } else {
                 return response()->json(['message' => 'The item doesn\'t exist.'], 404);
             }
