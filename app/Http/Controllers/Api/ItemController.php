@@ -313,4 +313,46 @@ class ItemController extends Controller
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
+
+    /**
+     * Attach Category
+     * 
+     * Attempt to attach a category to item.
+     * 
+     * @bodyParam category_id int required Category ID No-example
+     * @bodyParam item_id int required Item ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesnt exist."}
+     * @response 422 scenario="Unprocessable Content" {"category_id": "The category doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The category was attached to item."}
+     */
+    public function attachCategory(Request $request)
+    {
+        $item = Item::find($request->item);
+
+        try {
+            if ($item) {
+                $validator = Validator::make($request->all(), [
+                    'category_id' => ['required', 'exists:categories,id'],
+                ]);
+
+                if ($validator->fails()) {
+                    return response()->json([$validator->errors()], 422);
+                }
+
+                $item = Item::find($request->item);
+                $item->category_id = $request->category_id;
+                $item->save();
+
+                return response()->json(['message' => 'The category was attached to item.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            dump($th);
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
 }
