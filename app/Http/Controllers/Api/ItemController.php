@@ -358,6 +358,38 @@ class ItemController extends Controller
     }
 
     /**
+     * Detach Category
+     * 
+     * Attempt to detach the category to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @urlParam category int required Category ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 404 scenario="Not Found" {"message": "The category doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The category has been detached."}
+     */
+    public function detachCategory(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if ($item) {
+                DB::transaction(function () use ($item) {
+                    $item->category_id = null;
+                    $item->save();
+                });
+                return response()->json(['message' => 'The category has been detached.']);
+            } else {
+                return response()->json(['The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['messsage' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
      * Attach Variant
      * 
      * Attempt to attach a variant to item.

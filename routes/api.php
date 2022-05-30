@@ -81,6 +81,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('items/{item}/variants', [ItemController::class, 'attachVariant'])->name('attachVariant');
 
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->name('destroy');
+        Route::delete('items/{item}/category', [ItemController::class, 'detachCategory'])->name('detachCategory');
         Route::delete('items/{item}/variants/{itemVariant}', [ItemController::class, 'detachVariant']);
     });
 
