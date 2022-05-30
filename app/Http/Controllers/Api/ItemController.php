@@ -9,10 +9,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
+use App\Models\Category;
 use App\Models\ItemMedia;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -311,6 +313,79 @@ class ItemController extends Controller
             return response()->json(["status" => "error", "message" => "Image was not uploaded."], 500);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Attach Category
+     * 
+     * Attempt to attach a category to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @bodyParam category_id int required Category ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesnt exist."}
+     * @response 422 scenario="Unprocessable Content" {"category_id": "The category doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The category was attached to item."}
+     */
+    public function attachCategory(Request $request)
+    {
+        $item = Item::find($request->item);
+
+        try {
+            if ($item) {
+                $validator = Validator::make($request->all(), [
+                    'category_id' => ['required', 'exists:categories,id'],
+                ]);
+
+                if ($validator->fails()) {
+                    return response()->json([$validator->errors()], 422);
+                }
+
+                $item = Item::find($request->item);
+                $item->category_id = $request->category_id;
+                $item->save();
+
+                return response()->json(['message' => 'The category was attached to item.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Detach Category
+     * 
+     * Attempt to detach the category to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @urlParam category int required Category ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 404 scenario="Not Found" {"message": "The category doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The category has been detached."}
+     */
+    public function detachCategory(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if ($item) {
+                DB::transaction(function () use ($item) {
+                    $item->category_id = null;
+                    $item->save();
+                });
+                return response()->json(['message' => 'The category has been detached.']);
+            } else {
+                return response()->json(['The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['messsage' => 'Something went wrong. Try again.'], 500);
         }
     }
 }
