@@ -6,6 +6,7 @@ use App\Enums\CostingMethod;
 use App\Enums\ItemType;
 use App\Models\Item;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
@@ -348,7 +349,10 @@ class ItemController extends Controller
                 $item->category_id = $request->category_id;
                 $item->save();
 
-                return response()->json(['message' => 'The category was attached to item.']);
+                return response()->json([
+                    'message' => 'The category was attached to item.',
+                    'data' => new CategoryResource($item->category)
+                ]);
             } else {
                 return response()->json(['message' => 'The item doesn\'t exist.'], 404);
             }
