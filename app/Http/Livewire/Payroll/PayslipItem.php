@@ -538,11 +538,20 @@ class PayslipItem extends Component
             $dateTimeRecord->delete();
 
             $payslipItem->hours -= $dtrHours ? $dtrHours : null;
+            if ($payslipItem->hours < 0) {
+                $payslipItem->hours = null;
+            }
             $payslipItem->start_at = object_get($payslipItem->date_time_records->sortBy('start_at')->first(), 'start_at', null);
             $payslipItem->end_at = object_get($payslipItem->date_time_records->sortByDesc('start_at')->first(), 'end_at', null);
             if (!$payslipItem->hours) {
                 $payslipItem->dtr_state = PayslipItemDtrState::ABSENT;
                 $payslipItem->amount = null;
+                $payslipItem->employee_shift_holiday_id = null;
+                $payslipItem->overtime_id = null;
+                $payslipItem->approved_overtime_hours = null;
+                $payslipItem->is_night_differential = false;
+                $payslipItem->is_approved = false;
+                unset($this->overtimeHours[$payslipItem->id]);
             }
             $payslipItem->save();
 
@@ -557,6 +566,7 @@ class PayslipItem extends Component
                 'toast' => false,
                 'text' => 'The DTR has been removed.',
             ]);
+
         } catch (\Throwable $th) {
             $this->alert('error', 'Failed Removing DTR.', [
                 'position' => 'center',

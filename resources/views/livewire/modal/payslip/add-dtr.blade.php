@@ -44,8 +44,6 @@
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
         
                             @error('date_at') <span class="text-red-500">{{ $message }}</span> @enderror
-                            <br>
-                            <small>The date is optional if you don't select a date the date will be today.</small>
                         </div>
                         
                     </div>

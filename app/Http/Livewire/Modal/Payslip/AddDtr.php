@@ -108,7 +108,7 @@ class AddDtr extends ModalComponent
         }
 
         $dateTimeRecord->save();
-
+        
         $employee = Employee::find($this->employeeId);
 
         if ($employee->payslips->isNotEmpty()) {
@@ -123,7 +123,7 @@ class AddDtr extends ModalComponent
 
             if ($employeeSchedule) {
                 $payslipItem = $employeeSchedule->payslipItems()->whereDate('date_at', $dateAt)->first();
-                
+
                 $this->updatePayslipItem($employee, $dateAt, $payslipItem);
             }
         }
@@ -154,6 +154,8 @@ class AddDtr extends ModalComponent
 
         $this->payslipId = $payslipId;
         $payslip = Payslip::find($this->payslipId);
+        $payslip->is_done = false;
+        $payslip->save();
 
         $this->startDate = $payslip->payroll->start_at;
         $this->endDate = $payslip->payroll->end_at;

@@ -127,9 +127,7 @@ class DateTimeRecord extends Component
 
             $employeeSchedule = $employee->employeeSchedules()
                 ->whereHas('payslipItems', function ($query) use ($dateAt) {
-                    $query->whereHas('payslip', function ($query) {
-                        $query->where('is_done', false);
-                    })->whereDate('date_at', $dateAt);
+                    $query->whereDate('date_at', $dateAt);
                 })->first();
 
             if ($employeeSchedule) {
@@ -159,8 +157,10 @@ class DateTimeRecord extends Component
             $payslip = $employee->payslips()
                 ->whereHas('payroll', function ($query) use ($dateAt) {
                     $query->whereDate('start_at', '<=', $dateAt)
-                    ->whereDate('end_at', '>=', $dateAt);
-                })->where('is_done', false)->latest()->first();
+                    ->whereDate('end_at', '>=', $dateAt)
+                    ->where('is_submitted', false);
+                })->latest()
+                ->first();
 
             if ($payslip) {
                 $payslipItem = PayslipItem::where('payslip_id', $payslip->id)
