@@ -8,6 +8,7 @@ use App\Models\Item;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BrandResource;
 use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemBasicCollection;
 use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
@@ -89,6 +90,46 @@ class ItemController extends Controller
             $items = $items->orderBy('name')->paginate();
 
             return response()->json(['results' => new ItemCollection($items)]);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Item Basic List
+     * 
+     * Get the list of items with their id and name from the database.
+     * 
+     * @queryParam search string Filter the items by name. No-example
+     * @queryParam item_type string Filter the item by type. Example: Goods
+     * @queryParam page int Go to specific page. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"data":[{"id":24,"name":"Car Rental"},{"id":15,"name":"Crema de Fruta"},
+     * {"id":14,"name":"Driver"},{"id":13,"name":"Dump Truck"},{"id":20,"name":"Glassy Room"},{"id":12,"name":"Lasagna"},
+     * {"id":8,"name":"Latte"},{"id":31,"name":"M&M's Milk Chocolate Candies"},{"id":28,"name":"Name"},{"id":21,"name":
+     * "Outdoor Hotel Bed"},{"id":11,"name":"Pizza"},{"id":30,"name":"qwer123"},{"id":17,"name":"Romantic Room"},{"id":22,
+     * "name":"Spa"},{"id":32,"name":"Test 101"}],"current_page":1,"total":28,"from":1,"to":15,"per_page":15,"last_page":2,
+     * "path":"http:\/\/127.0.0.1:8000\/api\/items-basic","first_page_url":"http:\/\/127.0.0.1:8000\/api\/items-basic?page=1",
+     * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/items-basic?page=2","next_page_url":"http:\/\/127.0.0.1:8000\/api\/items-basic?page=2","prev_page_url":null}
+     */
+    public function getItems(Request $request)
+    {
+        try {
+            $items = Item::select('id', 'name');
+            if (in_array($request->item_type, ItemType::getValues())) {
+                $items = $items->where('item_type', $request->item_type);
+            }
+            if ($request->search) {
+                $items = $items->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhereHas('brand', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->search . '%');
+                    });
+            }
+            $items = $items->orderBy('name')->paginate();
+
+            return response()->json(new ItemBasicCollection($items));
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
@@ -344,7 +385,7 @@ class ItemController extends Controller
                 ]);
 
                 if ($validator->fails()) {
-                    return response()->json([$validator->errors()], 422);
+                    return response()->json($validator->errors(), 422);
                 }
 
                 $item = Item::find($request->item);
@@ -427,7 +468,7 @@ class ItemController extends Controller
                 ]);
 
                 if ($validator->fails()) {
-                    return response()->json([$validator->errors()], 422);
+                    return response()->json($validator->errors(), 422);
                 }
 
                 DB::transaction(function () use ($item, $validator) {
