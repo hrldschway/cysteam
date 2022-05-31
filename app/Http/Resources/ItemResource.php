@@ -36,7 +36,7 @@ class ItemResource extends JsonResource
             'cartItems' => new CartItemCollection($cartItems),
             'itemInsights' => (new CartItemInventoryService())->itemInsights($this->id),
             'suppliers' => new SupplierItemCollection($this->supplierItems),
-            'itemMedias' => new ItemMediaCollection($this->itemMedias),
+            'itemMedias' => $this->itemMedias,
         ];
     }
 }
