@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Item;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -13,6 +14,13 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
+
+    private Request $request;
+
+    public function __construct(Request $request)
+    {
+        $this->request = $request;
+    }
 
     /**
      * The name of file to be exported.
@@ -28,7 +36,32 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
      */
     public function query()
     {
-        return Item::orderBy('name');
+        $brand = $this->request->brand;
+        $category = $this->request->category;
+        $section = $this->request->section;
+        $selectedState = $this->request->selectedState;
+        
+        return Item::
+        when($category != 'All', function($query) use($category) {
+            $query->where('category_id', $category);
+        })->when($brand != 'All', function($query) use($brand) {
+            $query->where('brand_id', $brand);
+        })->when($section != 'All', function($query) use($section) {
+            $query->where('section_id', $section);
+        })->when($selectedState != 'All', function ($query) use($selectedState) {
+            $query->where('item_type', $selectedState);
+        })
+        // when($this->request->category != 'All', function($query) {
+        //     $query->where('category_id', $this->request->category);
+        // })->when($this->request->brand != 'All', function($query) {
+        //     $query->where('brand_id', $this->request->brand);
+        // })->when($this->request->section != 'All', function($query) {
+        //     $query->where('section_id', $this->request->section);
+        // })->when($this->request->selectedState != 'All', function ($query) {
+        //     $query->where('item_type', $this->request->selectedState);
+        // })
+        
+        ->orderBy('name');
     }
 
     /**
