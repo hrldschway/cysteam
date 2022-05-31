@@ -10,7 +10,6 @@ use App\Models\EmployeeSchedule;
 use App\Models\Payroll;
 use App\Models\PayrollHoliday;
 use App\Models\Payslip;
-use App\Models\PayslipEmployeeLoan;
 use App\Models\PayslipItem;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -367,6 +366,8 @@ trait PayslipItemTrait
             return;
         }
 
+        $payslip = $payslipItem->payslip;
+
         $startDate = explode("-", $payslipItem->date_at);
         $startNight = Carbon::create($startDate[0], $startDate[1], $startDate[2], 22, 0);
 
@@ -415,8 +416,15 @@ trait PayslipItemTrait
             $payslipItem->amount = $payslipItem->amount + $nightDifferentialOverTime;
             $payslipItem->save();
 
+            $payslip->amount += $nightDifferentialOverTime;
+            $payslip->gross_pay += $nightDifferentialOverTime;
+
             $nightHours = $nightDifferenceHours;
         }
+
+        $payslip->amount += $nightDifferential;
+        $payslip->gross_pay += $nightDifferential;
+        $payslip->save();
     }
 
     function night_difference($start_work,$end_work)
