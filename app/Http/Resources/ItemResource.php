@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
-use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
 
 class ItemResource extends JsonResource
