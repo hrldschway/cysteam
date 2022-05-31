@@ -264,12 +264,14 @@ trait PayslipItemTrait
 
         $payslipItemAmount = $payslipItem->amount;
         $amount = $payslipItemAmount * $rate;
+        $holidayPayment = $amount - $payslipItemAmount;
 
         $payslipItem->amount = $amount;
         $payslipItem->save();
 
         $payslip = $payslipItem->payslip;
-        $payslip->gross_pay += ($amount - $payslipItemAmount);
+        $payslip->amount += $holidayPayment;
+        $payslip->gross_pay += $holidayPayment;
         $payslip->save();
     }
 
