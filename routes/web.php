@@ -1445,7 +1445,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payrolls.')->group(function () {
         Route::get('payrolls', [PayrollController::class, 'index'])->middleware('can:viewAny,' . Payroll::class)->name('index');
         Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->middleware('can:view,payroll')->name('show');
-        Route::get('payrolls/{payroll}/payroll-print', [PayrollController::class, 'payrollPrint'])->middleware('can:view,trucking')->name('payrollPrint');
+        Route::get('payrolls/{payroll}/payroll-print', [PayrollController::class, 'payrollPrint'])->middleware('can:view,payroll')->name('payrollPrint');
         Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->middleware('can:update,payroll')->name('submit');
 
         Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->middleware('can:delete,payroll')->name('destroy');
@@ -1457,11 +1457,11 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('payslips.')->group(function () {
-        Route::get('payslips/employee-loans', [PayslipController::class, 'employeeLoans'])->middleware('can:view,payslip')->name('employeeLoans');
-        Route::get('payslip-items/holidays', [PayslipController::class, 'getHolidays'])->middleware('can:view,payslip')->name('getHolidays');
-        Route::get('payslip-items/employee-benefits', [PayslipController::class, 'employeeBenefits'])->middleware('can:view,payslip')->name('employeeBenefits');
+        Route::get('payslips/employee-loans', [PayslipController::class, 'employeeLoans'])->middleware('can:viewAny,' . Payslip::class)->name('employeeLoans');
+        Route::get('payslip-items/holidays', [PayslipController::class, 'getHolidays'])->middleware('can:viewAny,' . Payslip::class)->name('getHolidays');
+        Route::get('payslip-items/employee-benefits', [PayslipController::class, 'employeeBenefits'])->middleware('can:viewAny,' . Payslip::class)->name('employeeBenefits');
         Route::get('payrolls/{payroll}/payslip/{payslip}', [PayslipController::class, 'show'])->middleware('can:view,payslip')->name('show');
-        Route::get('payrolls/{payroll}/payslip/{payslip}/payslip-print', [PayslipController::class, 'payslipPrint'])->middleware('can:view,trucking')->name('payslipPrint');
+        Route::get('payrolls/{payroll}/payslip/{payslip}/payslip-print', [PayslipController::class, 'payslipPrint'])->middleware('can:view,payslip')->name('payslipPrint');
 
         Route::post('payrolls/{payroll}/payslip/{payslip}/employee-benefit', [PayslipController::class, 'attachEmployeeBenefitStore'])->middleware('can:update,payslip')->name('attachEmployeeBenefitStore');
 
