@@ -225,7 +225,7 @@
                                                 @if ($payslipItem->employeeShiftHoliday)
                                                     <span
                                                         class="text-dark-75 line-height-sm d-block pb-2 d-flex align-items-center justify-content-end">
-                                                        {{ $payslipItem->employeeShiftHoliday->title }}
+                                                        {{ $payslipItem->employeeShiftHoliday->title }} ({{ $payslipItem->employeeShiftHoliday->rate }})
                                                     </span>
                                                 @endif
                                             </div>
