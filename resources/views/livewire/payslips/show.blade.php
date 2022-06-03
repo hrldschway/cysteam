@@ -126,13 +126,17 @@
         </div>
     </div>
 
+    <div class="card mb-4 bg-dark">
+        <h3 class="p-1 text-center text-white">Earnings</h3>
+    </div>
+
     @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-{{ $payslip->id }}-items'))
 
     @livewire('employee.allowance', ['payslipId' => $payslip->id, 'employeeId' => $payslip->employee->id],
     key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
 
-    <div class="card mb-2">
-        <h2 class="p-2 text-center text-info">Deductions</h2>
+    <div class="card mb-2 bg-dark">
+        <h3 class="p-1 text-center text-white">Deductions</h3>
     </div>
     @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-{{ $payslip->id }}-deduction'))
 
@@ -140,6 +144,10 @@
     key('payslip-{{ $payslip->id }}-cash-advance-transactions'))
     
     @livewire('payroll.payslip.loan', ['payslipId' => $payslip->id], key('payslip-{{ $payslip->id }}->employee-loan'))
+
+    <div class="card mb-2 bg-dark">
+        <h3 class="p-1 text-center text-white">Others</h3>
+    </div>
 
     @livewire('payroll.payslip.payslip-adjustment', ['payslipId' => $payslip->id],
     key('payslip-adjustments-{{ $payslip->id }}'))
