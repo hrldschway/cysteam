@@ -12,9 +12,16 @@
                                         <span class="text-muted"> Partner</span>
                                     </td>
                                     <td>
-                                        <a href="{{ route('customers.show', $wallet->partner->id) }}">
-                                            <span>{{ $wallet->partner->company }} ({{ $wallet->partner->personnel_name }})</span>
-                                        </a>
+                                        @switch($wallet->partner_type)
+                                            @case(App\Models\Customer::class)
+                                                <a href="{{ route('customers.show', $wallet->partner->id) }}" target="_blank">
+                                                    <span>{{ $wallet->partner->company }} ({{ $wallet->partner->personnel_name }})</span>
+                                                @break
+                                            @case(App\Models\Supplier::class)
+                                                <a href="{{ route('suppliers.show', $wallet->partner->id) }}" target="_blank">
+                                                    <span>{{ $wallet->partner->name }}</span>
+                                                @break
+                                        @endswitch
                                     </td>
                                 </tr>
 
