@@ -1,14 +1,6 @@
 <div>
     <div class="row">
         <div class="col-md-12">
-            @if ($payslip->payslipItems->isNotEmpty())
-                <div class="d-flex justify-content-end">
-                    <a href="{{ route('payslips.payslipPrint', [$payroll->id, $payslip->id]) }}"
-                        class="btn btn-primary m-2">
-                        <i class="icon-xl la la-eye"></i> Payslip Summary
-                    </a>
-                </div>
-            @endif
 
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
@@ -17,6 +9,14 @@
                             Payslip Details
                         </h3>
                     </div>
+
+                    @if ($payslip->payslipItems->isNotEmpty())
+                        <div class="d-flex justify-content-end">
+                            <a href="{{ route('payslips.payslipPrint', [$payroll->id, $payslip->id]) }}"
+                                class="text-info underline text-xl m-auto" target="_blank"> View Payslip Summary
+                            </a>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="card-body">
@@ -128,17 +128,22 @@
 
     @livewire('payroll.payslip-item', ["payslipId" => $payslip->id], key('payslip-{{ $payslip->id }}-items'))
 
+    @livewire('employee.allowance', ['payslipId' => $payslip->id, 'employeeId' => $payslip->employee->id],
+    key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
+
+    <div class="card mb-2">
+        <h2 class="p-2 text-center text-info">Deductions</h2>
+    </div>
+    @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-{{ $payslip->id }}-deduction'))
+
     @livewire('payroll.payslip.cash-advance-transactions', ['payslipId' => $payslip->id],
     key('payslip-{{ $payslip->id }}-cash-advance-transactions'))
-
-    @livewire('payroll.payslip.deduction', ['payslipId' => $payslip->id], key('payslip-{{ $payslip->id }}-deduction'))
+    
     @livewire('payroll.payslip.loan', ['payslipId' => $payslip->id], key('payslip-{{ $payslip->id }}->employee-loan'))
 
     @livewire('payroll.payslip.payslip-adjustment', ['payslipId' => $payslip->id],
     key('payslip-adjustments-{{ $payslip->id }}'))
 
-    @livewire('employee.allowance', ['payslipId' => $payslip->id, 'employeeId' => $payslip->employee->id],
-    key('payslip-employee-allowances-{{ $payslip->employee->id }}'))
 </div>
 
 @push('scripts')
