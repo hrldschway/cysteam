@@ -164,6 +164,8 @@
                             <div class="d-flex justify-content-center">
                                 {{ $payslipDeductions->links() }}
                             </div>
+                        @else
+                            <h3 class="text-center">No Deductions Attached</h3>
                         @endif
                     </div>
                 </div>
