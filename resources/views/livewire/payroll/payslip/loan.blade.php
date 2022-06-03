@@ -108,6 +108,8 @@
                             <div class="d-flex justify-content-center">
                                 {{ $payslipEmployeeLoans->links() }}
                             </div>
+                        @else
+                            <h3 class="text-center">No Loans Attached</h3>
                         @endif
                     </div>
                 </div>
