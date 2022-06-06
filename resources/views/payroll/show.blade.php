@@ -18,11 +18,22 @@
 
     <div class="row">
         <div class="col-md-12">
-            <div class="d-flex justify-content-end">
-                <a href="{{ route('payrolls.payrollPrint', $payroll->id) }}" class="btn btn-primary m-2">
-                    <i class="icon-xl la la-eye"></i>
-                    Payroll Summary
-                </a>
+            <div class="d-flex justify-content-end m-2">
+                @if (!$payroll->payslips()->where('is_done', false)->count() &&
+                    !$isNotDeductedCount && !$payroll->is_submitted)
+                    <div class="card-toolbar">
+                        <a href="{{ route('payrolls.submit', $payroll->id) }}"
+                            class="btn btn-primary btn-submit-payroll">
+                            <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                        </a>
+                    </div>
+                    @elseif ($payroll->is_submitted)
+                    <div class="card-toolbar">
+                        <button class="btn btn-secondary" disabled style="cursor: not-allowed">
+                            <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
+                        </button>
+                    </div>
+                @endif
             </div>
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
@@ -43,22 +54,9 @@
                                 </button>
                             </form>
                         @else
-                            @if (!$payroll->payslips()->where('is_done', false)->count() &&
-    !$isNotDeductedCount &&
-    !$payroll->is_submitted)
-                                <div class="card-toolbar">
-                                    <a href="{{ route('payrolls.submit', $payroll->id) }}"
-                                        class="btn btn-primary btn-submit-payroll">
-                                        <i class="icon-xl la la-send" text-success mr-5></i> Submit
-                                    </a>
-                                </div>
-                            @elseif ($payroll->is_submitted)
-                                <div class="card-toolbar">
-                                    <button class="btn btn-secondary" disabled style="cursor: not-allowed">
-                                        <i class="icon-xl la la-send" text-secondary mr-5></i> Submit
-                                    </button>
-                                </div>
-                            @endif
+                            <a href="{{ route('payrolls.payrollPrint', $payroll->id) }}" target="_blank" class="text-info underline m-2 text-xl">
+                                View Payroll Summary
+                            </a>
                         @endif
                     </div>
                 </div>

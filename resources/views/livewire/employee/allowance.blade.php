@@ -133,6 +133,8 @@
                             <div class="d-flex justify-content-center">
                                 {{ $employeeAllowances->links() }}
                             </div>
+                        @else
+                            <h3 class="text-center">No Allowance</h3>
                         @endif
                     </div>
                 </div>

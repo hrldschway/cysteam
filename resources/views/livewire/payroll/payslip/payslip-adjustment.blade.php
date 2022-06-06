@@ -137,6 +137,8 @@
                             <div class="d-flex justify-content-center">
                                 {{ $payslipAdjustments->links() }}
                             </div>
+                        @else
+                        <h3 class="text-center">No Adjustments Attached</h3>
                         @endif
                     </div>
                 </div>
