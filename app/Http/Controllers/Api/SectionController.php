@@ -50,7 +50,7 @@ class SectionController extends Controller
             if ($request->search) {
                 $sections = $sections->where('name', 'LIKE', '%' . $request->search . '%');
             }
-            $sections = $sections->paginate();
+            $sections = $sections->orderBy('name')->paginate();
 
             return response()->json(['results' => new SectionCollection($sections)]);
         } catch (\Throwable $th) {
