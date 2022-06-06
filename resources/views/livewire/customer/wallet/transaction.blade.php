@@ -103,6 +103,11 @@
                                                         </span>
                                                     </a>
                                                     @break
+                                                @case(App\Models\Refund::class)
+                                                    <a href="{{ route('reports.refundShow', $walletTransaction->source_id) }}">
+                                                        <span> Refund (ID: {{ $walletTransaction->source->id }})</span>
+                                                    </a>
+                                                    @break
                                             @endswitch
                                         </td>
 
