@@ -18,8 +18,9 @@ class SectionController extends Controller
 {
     protected function sectionValidator(Request $request)
     {
+        $section = Section::find($request->section);
         return Validator::make($request->all(), [
-            'name' => ['required', 'unique:sections,name,' . object_get($request->section, 'id', null)]
+            'name' => ['required', 'unique:sections,name,' . object_get($section, 'id', null)]
         ], [
             'name.required' => 'Please provide a name.',
             'name.unique' => 'The name is already in use. Provide another.'
@@ -89,7 +90,7 @@ class SectionController extends Controller
             $section->name = $request->name;
             $section->save();
 
-            return response()->json(['status' => 'The section has been created.']);
+            return response()->json(['message' => 'The section has been created.']);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
@@ -127,7 +128,7 @@ class SectionController extends Controller
                 $section->name = $request->name;
                 $section->save();
 
-                return response()->json(['status' => 'The section has been updated.']);
+                return response()->json(['message' => 'The section has been updated.']);
             } else {
                 return response()->json(['message' => 'The section doesn\'t exist.'], 404);
             }
@@ -185,7 +186,7 @@ class SectionController extends Controller
 
             if ($section) {
                 $section->delete();
-                return response()->json(['status' => 'The section has been deleted.']);
+                return response()->json(['message' => 'The section has been deleted.']);
             } else {
                 return response()->json(['message' => 'The section doesn\'t exist.'], 404);
             }
