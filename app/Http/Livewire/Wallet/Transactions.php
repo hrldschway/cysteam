@@ -39,6 +39,12 @@ class Transactions extends Component
             ->when($this->selectedWalletTransaction == 'isCart', function($query){
                 $query->where('source_type', '=', 'App\Models\Cart');
             })
+            ->when($this->selectedWalletTransaction == 'isRefund', function($query){
+                $query->where('source_type', '=', 'App\Models\Refund');
+            })
+            ->when($this->selectedWalletTransaction == 'isDeduction', function($query){
+                $query->where('source_type', '=', 'App\Models\Deduction');
+            })
             ->orderByDesc('id')->paginate();
 
         return view('livewire.wallet.transactions', compact('walletTransactions', 'wallet'));
