@@ -75,5 +75,5 @@
           </div>
       </div>
   </div>
-
+  @livewire('sales-returns.sales-return-item.sales-return-items', ['salesReturnId' => $salesReturn->id])
 @endsection
