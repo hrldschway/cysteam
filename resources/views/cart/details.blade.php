@@ -303,11 +303,11 @@
                                                 </span>
                                             @endif
                                         </td>
-                                        @if ($cartItem->quantity > 0)
-                                            <td class="text-right">
+                                        <td class="text-right">
+                                            @if ($cartItem->quantity > 0)
                                                 <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
-                                            </td>
-                                        @endif
+                                            @endif
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
