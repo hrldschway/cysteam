@@ -11,14 +11,13 @@ use App\Models\BadOrder;
 use App\Models\CartItem;
 use App\Models\Refund;
 use App\Traits\GeneralInventorable;
-use App\Traits\PayableTransactionTrait;
 use App\Traits\WalletTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class ApplyItemAdjustment
 {
-    use GeneralInventorable, PayableTransactionTrait, WalletTrait;
+    use GeneralInventorable, WalletTrait;
 
     private function generateCartItemGeneralInventories(Model $sourceModel, CartItem $cartItem, $returnQuantity = null)
     {
