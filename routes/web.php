@@ -195,6 +195,7 @@ use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
+use App\Http\Controllers\SalesReturnController;
 
 /*
 |--------------------------------------------------------------------------
@@ -1683,6 +1684,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-loans/employee-benefit-types', [EmployeeLoanController::class, 'employeeBenefitTypes'])->name('employeeBenefitTypes');
         Route::get('employee-loans/payments/employees/payslips', [CashAdvanceController::class, 'payslips'])->name('payslips');
         Route::get('employee-loans/{employeeLoan}', [EmployeeLoanController::class, 'show'])->name('show');
+    });
+
+     /**
+     * Route for salesReturns
+     * 
+     * @return route
+     */
+    Route::name('salesReturns.')->group(function () {
+        Route::get('sales-returns', [SalesReturnController::class, 'index'])->name('index');
+        Route::get('sales-returns/{salesReturn}', [SalesReturnController::class, 'show'])->name('show');
     });
 
     /**
