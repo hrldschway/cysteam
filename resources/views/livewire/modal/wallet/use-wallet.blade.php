@@ -62,6 +62,10 @@
                                                         <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
                                                     @endif
                                                     @break
+                                                @case("App\Models\Refund")
+                                                    <span> Refund </span>
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
+                                                    @break
                                                 @default
                                             @endswitch
                                         </span>
