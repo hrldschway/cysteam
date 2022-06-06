@@ -41,27 +41,15 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
         $section = $this->request->section;
         $selectedState = $this->request->selectedState;
         
-        return Item::
-        when($category != 'All', function($query) use($category) {
-            $query->where('category_id', $category);
-        })->when($brand != 'All', function($query) use($brand) {
-            $query->where('brand_id', $brand);
-        })->when($section != 'All', function($query) use($section) {
-            $query->where('section_id', $section);
-        })->when($selectedState != 'All', function ($query) use($selectedState) {
-            $query->where('item_type', $selectedState);
-        })
-        // when($this->request->category != 'All', function($query) {
-        //     $query->where('category_id', $this->request->category);
-        // })->when($this->request->brand != 'All', function($query) {
-        //     $query->where('brand_id', $this->request->brand);
-        // })->when($this->request->section != 'All', function($query) {
-        //     $query->where('section_id', $this->request->section);
-        // })->when($this->request->selectedState != 'All', function ($query) {
-        //     $query->where('item_type', $this->request->selectedState);
-        // })
-        
-        ->orderBy('name');
+        return Item::when($category != 'All', function($query) use($category) {
+                $query->where('category_id', $category);
+            })->when($brand != 'All', function($query) use($brand) {
+                $query->where('brand_id', $brand);
+            })->when($section != 'All', function($query) use($section) {
+                $query->where('section_id', $section);
+            })->when($selectedState != 'All', function ($query) use($selectedState) {
+                $query->where('item_type', $selectedState);
+            })->orderBy('name');
     }
 
     /**
