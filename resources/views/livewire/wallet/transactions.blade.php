@@ -60,6 +60,8 @@
                             <option value="isClaim">Claim</option>
                             <option value="isPayment">Payment</option>
                             <option value="isCart">Cart</option>
+                            <option value="isRefund">Refund</option>
+                            <option value="isDeduction">Deduction</option>
                         </select>
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Wallet Transaction
@@ -132,6 +134,11 @@
                                                     <span>
                                                         Deductions ({{ $walletTransaction->source->deduction_type }})
                                                     </span>
+                                                </a>
+                                                @break
+                                            @case(App\Models\Refund::class)
+                                                <a href="{{ route('reports.refundShow', $walletTransaction->source_id) }}">
+                                                    <span> Refund (ID: {{ $walletTransaction->source->id }})</span>
                                                 </a>
                                                 @break
                                         @endswitch
