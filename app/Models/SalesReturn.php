@@ -13,7 +13,8 @@ class SalesReturn extends Model
         'amount',
         'customer_id',
         'reference_number',
-        'date_at'
+        'date_at',
+        'is_submitted'
     ];
 
     protected $appends = [
