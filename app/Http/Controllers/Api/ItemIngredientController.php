@@ -24,10 +24,9 @@ class ItemIngredientController extends Controller
     protected function itemIngredientValidator(Request $request)
     {
         $itemIngredient = ItemIngredient::find($request->itemIngredient);
-        $itemVariant = ItemVariant::find($request->item_variant_id);
+        $itemVariant = ItemVariant::find($request->itemVariant);
 
         return Validator::make($request->all(), [
-            'item_variant_id' => ['required', 'exists:item_variants,id'],
             'ingredient_id' => [
                 'bail', 'required', 'exists:items,id',
                 function ($attribute, $value, $fail) use ($itemVariant, $itemIngredient) {
@@ -48,7 +47,6 @@ class ItemIngredientController extends Controller
             'cost' => ['bail', 'required', 'numeric', 'gt:0'],
             'unit_of_measurement' => ['nullable', new EnumValue(UnitOfMeasurement::class)]
         ], [
-            'item_variant_id.required' => 'Select an item variant.',
             'item_variant_id.exists' => 'Select a valid item variant.',
             'ingredient_id.required' => 'Select an ingredient.',
             'ingredient_id.exists' => 'Select a valid ingredient.',
@@ -127,6 +125,7 @@ class ItemIngredientController extends Controller
             }
 
             $itemIngredient = new ItemIngredient($validator->validated());
+            $itemIngredient->item_variant_id = $request->itemVariant;
             $itemIngredient->save();
 
             return response()->json(['message' => 'The item ingredient has been created.'], 201);
@@ -168,6 +167,7 @@ class ItemIngredientController extends Controller
                 }
 
                 $itemIngredient->fill($validator->validated());
+                $itemIngredient->item_variant_id = $request->itemVariant;
                 $itemIngredient->save();
 
                 return response()->json(['message' => 'The item ingredient has been updated.']);
