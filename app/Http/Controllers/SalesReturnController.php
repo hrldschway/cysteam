@@ -2,7 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\WalletTransactionType;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\ItemResourceCollection;
+use App\Http\Resources\SupplierResource;
+use App\Models\Category;
+use App\Models\Item;
 use App\Models\SalesReturn;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 
 class SalesReturnController extends Controller
@@ -25,6 +32,88 @@ class SalesReturnController extends Controller
      */
     public function show(SalesReturn $salesReturn)
     {
-        return view('sales_return.show', compact('salesReturn'));
+        $totalSalesreturnItems = $salesReturn->badOrderItems()->count();
+         
+        return view('sales_return.show', compact('salesReturn', 'totalSalesreturnItems'));
     }
+
+    public function suppliers(Request $request, SalesReturn $salesReturn)
+    {
+        $salesReturnItems = $salesReturn->salesReturnItems->pluck('item_id');
+
+        $suppliers = Supplier::query();
+
+        $suppliers->where('is_principal', true);
+
+        $suppliers->select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        $suppliers = $suppliers->orderBy('name')->simplePaginate(5);
+
+        return response()->json(['results' => SupplierResource::collection($suppliers),
+            'hasMorePages' => $suppliers->hasMorePages()]);
+    }
+
+    public function categories(Request $request, SalesReturn $salesReturn)
+    {
+        $supplier = Supplier::find($request->selectedSupplier);
+
+        $categories = Category::query();
+
+        $categories->select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        if($supplier) {
+          $categoryIds = collect();
+
+          foreach($supplier->supplierItems as $supplierItem) {
+              $categoryIds->push($supplierItem->item->category_id);
+          }
+
+          $categories->whereIn('id', $categoryIds->unique());
+        }
+
+        $categories = $categories->orderBy('name')->simplePaginate(5);
+
+        return response()->json(['results' => CategoryResource::collection($categories),
+            'hasMorePages' => $categories->hasMorePages()]);
+    }
+
+    public function items(Request $request, SalesReturn $salesReturn)
+    {
+        $salesReturnItems = $salesReturn->salesReturnItems->pluck('item_id')->toArray();
+        $supplier = Supplier::find($request->selectedSupplier);
+        $category = Category::find($request->selectedCategory);
+
+        $items = Item::select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%');
+
+        $items->whereNotIn('id', $salesReturnItems)
+            ->when($supplier && !$category, function($query) use($supplier, $salesReturnItems) {
+                $supplierItems = $supplier->supplierItems()
+                    ->pluck('item_id')->diff($salesReturnItems);
+                $query->whereIn('id', $supplierItems);
+            })->when($category && !$supplier, function($query) use($category) {
+                $query->where('category_id', $category->id);
+            })->when($category && $supplier, function($query) use($category, $supplier) {
+                $supplierItemIds = $supplier->supplierItems->pluck('item_id');
+                $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
+            });
+
+        $items = $items->orderBy('name')->simplePaginate(5);
+        return response()->json([
+            'results' => ItemResourceCollection::collection($items),
+            'hasMorePages' => $items->hasMorePages()
+        ]);
+    }
+
+    // public function submit(SalesReturn $salesReturn)
+    // {
+    //     $this->transaction($salesReturn, $salesReturn->customer, WalletTransactionType::FUND(), $salesReturn->total_amount);
+
+    //     $salesReturn->is_submitted = true;
+    //     $salesReturn->save();
+
+    //     return redirect()->route('badOrders.show', $salesReturn->id)->withStatus('Bad Order was submitted!');
+    // }
 }
