@@ -236,6 +236,24 @@
                         </div>
                         {{-- Total Quantity --}}
                     </div>
+
+                    <div class="form-group row">
+                        <label for="cost" class="col-md-4 col-form-label text-md-right">
+                            Cost:
+                        </label>
+
+                        <div class="col-md-6">
+                            <input wire:model.debounce.500ms="cost" type="text"
+                                class="form-control text-right @error('cost') is-invalid @enderror"
+                                id="cost" placeholder="Actual inventory count.">
+
+                            @error('cost')
+                                <span class="invalid-feedback d-block" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
   
                     {{-- Error Message --}}
                     @if($errorMessage)
