@@ -32,7 +32,7 @@ class SalesReturnController extends Controller
      */
     public function show(SalesReturn $salesReturn)
     {
-        $totalSalesreturnItems = $salesReturn->badOrderItems()->count();
+        $totalSalesreturnItems = $salesReturn->salesReturnItems()->count();
          
         return view('sales_return.show', compact('salesReturn', 'totalSalesreturnItems'));
     }
