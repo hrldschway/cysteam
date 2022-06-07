@@ -19,6 +19,7 @@ class CreateSalesReturnsTable extends Migration
             $table->string('reference_number')->nullable();
             $table->decimal('amount', 16,2)->default(0);
             $table->date('date_at')->nullable();
+            $table->boolean('is_submitted')->default(0);
             $table->timestamps();
 
             $table->foreign('customer_id')->references('id')->on('customers')->onDelete('cascade');
