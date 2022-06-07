@@ -15,6 +15,7 @@ class SalesReturnItem extends Model
         'item_id',
         'quantity',
         'amount',
+        'cost'
       ];
   
       protected $appends = [
