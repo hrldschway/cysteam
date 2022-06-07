@@ -13,7 +13,7 @@ class SalesReturnItemController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(SalesReturn $salesReturn)
     {
         return view('sales_return_item.create', compact('salesReturn'));
     }
