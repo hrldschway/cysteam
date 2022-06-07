@@ -196,6 +196,7 @@ use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\SalesReturnController;
+use App\Http\Controllers\SalesReturnItemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -1699,6 +1700,18 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('sales-returns/{salesReturn}/items', [SalesReturnController::class, 'items'])->name('items');
         Route::get('sales-returns/{salesReturn}/suppliers', [SalesReturnController::class, 'suppliers'])->name('suppliers');
         Route::get('sales-returns/{salesReturn}/submit', [SalesReturnController::class, 'submit'])->name('submit');
+    });
+
+     /**
+     * Routes for sales return items
+     *
+     * @return route
+     */
+    Route::name('salesReturnItems.')->group(function () {
+        Route::get('sales-returns/{salesReturn}/sales-return-items/create', [SalesReturnItemController::class, 'create'])->name('create');
+        Route::get('sales-returns/{salesReturn}/sales-return-items/edit/{salesReturnItem}', [SalesReturnItemController::class, 'edit'])->name('edit');
+
+        Route::delete('sales-returns/{salesReturn}/sales-return-items/{salesReturnItem}', [SalesReturnItemController::class, 'destroy'])->name('destroy');
     });
 
     /**
