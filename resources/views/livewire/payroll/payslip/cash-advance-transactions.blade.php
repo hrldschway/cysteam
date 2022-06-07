@@ -115,7 +115,7 @@
                             {{ $cashAdvanceTransactions->links() }}
                         </div>
                     @else
-                        <h2 class="text-center">No Cash Advance Transactions</h2>
+                        <h3 class="text-center">No Cash Advance Transactions</h3>
                     @endif
                 </div>
             </div>

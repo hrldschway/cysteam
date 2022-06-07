@@ -355,9 +355,9 @@ class ItemController extends Controller
      *
      * @return void
      */
-    public function export()
+    public function export(Request $request)
     {
-        return new ItemsExport();
+        return new ItemsExport($request);
     }
 
     public function exportCustomerPurchases(Item $item)

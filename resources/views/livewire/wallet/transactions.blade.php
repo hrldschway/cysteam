@@ -12,9 +12,16 @@
                                         <span class="text-muted"> Partner</span>
                                     </td>
                                     <td>
-                                        <a href="{{ route('customers.show', $wallet->partner->id) }}">
-                                            <span>{{ $wallet->partner->company }} ({{ $wallet->partner->personnel_name }})</span>
-                                        </a>
+                                        @switch($wallet->partner_type)
+                                            @case(App\Models\Customer::class)
+                                                <a href="{{ route('customers.show', $wallet->partner->id) }}" target="_blank">
+                                                    <span>{{ $wallet->partner->company }} ({{ $wallet->partner->personnel_name }})</span>
+                                                @break
+                                            @case(App\Models\Supplier::class)
+                                                <a href="{{ route('suppliers.show', $wallet->partner->id) }}" target="_blank">
+                                                    <span>{{ $wallet->partner->name }}</span>
+                                                @break
+                                        @endswitch
                                     </td>
                                 </tr>
 
@@ -53,6 +60,8 @@
                             <option value="isClaim">Claim</option>
                             <option value="isPayment">Payment</option>
                             <option value="isCart">Cart</option>
+                            <option value="isRefund">Refund</option>
+                            <option value="isDeduction">Deduction</option>
                         </select>
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Wallet Transaction
@@ -125,6 +134,11 @@
                                                     <span>
                                                         Deductions ({{ $walletTransaction->source->deduction_type }})
                                                     </span>
+                                                </a>
+                                                @break
+                                            @case(App\Models\Refund::class)
+                                                <a href="{{ route('reports.refundShow', $walletTransaction->source_id) }}">
+                                                    <span> Refund (ID: {{ $walletTransaction->source->id }})</span>
                                                 </a>
                                                 @break
                                         @endswitch

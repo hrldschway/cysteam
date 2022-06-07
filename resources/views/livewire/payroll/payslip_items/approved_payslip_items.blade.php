@@ -119,7 +119,7 @@
                                     <div class="text-center">
                                         <span class="text-dark-75 line-height-sm d-block pb-2">
                                             @if ($payslipItem->employeeShiftHoliday)
-                                                {{ $payslipItem->employeeShiftHoliday->title }}
+                                                {{ $payslipItem->employeeShiftHoliday->title }} ({{ $payslipItem->employeeShiftHoliday->rate }})
                                             @endif
                                         </span>
                                     </div>
