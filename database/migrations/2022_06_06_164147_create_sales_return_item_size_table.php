@@ -17,7 +17,7 @@ class CreateSalesReturnItemSizeTable extends Migration
             $table->id();
             $table->foreignId('sales_return_item_id')->constrained();
             $table->foreignId('size_id')->constrained();
-            $table->unsignedInteger('total', 16,3)->default(1);
+            $table->decimal('total', 16,3);
             $table->timestamps();
         });
     }
