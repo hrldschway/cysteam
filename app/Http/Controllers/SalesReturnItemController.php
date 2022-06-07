@@ -24,7 +24,7 @@ class SalesReturnItemController extends Controller
      * @param  \App\Models\SalesRetunItem  $salesRetunItem
      * @return \Illuminate\Http\Response
      */
-    public function edit(SalesReturn $salesReturn, SalesReturnItem $salesRetunItem)
+    public function edit(SalesReturn $salesReturn, SalesReturnItem $salesReturnItem)
     {
         return view('sales_return_item.edit', compact('salesReturn', 'salesReturnItem'));
     }
