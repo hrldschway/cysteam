@@ -7,6 +7,7 @@ use App\Models\SalesReturn;
 use App\Models\SalesReturnItem;
 use App\Models\Size;
 use Livewire\Component;
+use AttributeAccessor;
 
 class Form extends Component
 {
