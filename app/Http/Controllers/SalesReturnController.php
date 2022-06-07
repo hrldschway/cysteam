@@ -10,10 +10,13 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\SalesReturn;
 use App\Models\Supplier;
+use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
 
 class SalesReturnController extends Controller
 {
+    use WalletTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -107,13 +110,13 @@ class SalesReturnController extends Controller
         ]);
     }
 
-    // public function submit(SalesReturn $salesReturn)
-    // {
-    //     $this->transaction($salesReturn, $salesReturn->customer, WalletTransactionType::FUND(), $salesReturn->total_amount);
+    public function submit(SalesReturn $salesReturn)
+    {
+        $this->transaction($salesReturn, $salesReturn->customer, WalletTransactionType::FUND(), $salesReturn->total_amount);
 
-    //     $salesReturn->is_submitted = true;
-    //     $salesReturn->save();
+        $salesReturn->is_submitted = true;
+        $salesReturn->save();
 
-    //     return redirect()->route('badOrders.show', $salesReturn->id)->withStatus('Bad Order was submitted!');
-    // }
+        return redirect()->route('salesReturns.show', $salesReturn->id)->withStatus('Sales Return was submitted!');
+    }
 }
