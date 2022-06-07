@@ -245,7 +245,7 @@ class Form extends Component
         $salesReturn = SalesReturn::find($this->salesReturnId);
 
         if($this->salesReturnItemId) {
-            $salesReturnItem = SalesReturn::find($this->salesReturnItemId);
+            $salesReturnItem = SalesReturnItem::find($this->salesReturnItemId);
             $this->selectedItem = $salesReturnItem->item_id;
             $this->price = $salesReturnItem->price;
             $this->priceWithTax = $salesReturnItem->price_with_tax;
