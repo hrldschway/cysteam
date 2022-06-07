@@ -10,7 +10,7 @@ class SalesReturnItem extends Model
     use HasFactory;
 
     protected $fillable = [
-        'bad_order_id',
+        'sales_return_id',
         'item_id',
         'quantity',
         'amount',
