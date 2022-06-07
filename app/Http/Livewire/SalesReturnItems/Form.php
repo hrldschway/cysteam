@@ -23,6 +23,8 @@ class Form extends Component
 
     public $price = 0;
 
+    public $cost = 0;
+
     public $priceWithTax = 0;
 
     public $discount = 0;
@@ -45,6 +47,7 @@ class Form extends Component
     {
         return [
             'price' => ['required'],
+            'cost' => ['numeric', 'required']
         ];
     }
 
@@ -206,6 +209,7 @@ class Form extends Component
         $salesReturnItem->quantity = $this->totalQuantity;
         $salesReturnItem->price = $this->price;
         $salesReturnItem->amount = $this->price * $this->totalQuantity;
+        $salesReturnItem->cost = $this->cost;
         $salesReturnItem->save();
 
         $salesReturn = $salesReturnItem->salesReturn;
@@ -252,6 +256,7 @@ class Form extends Component
             $this->getDiscount($salesReturnItem->id);
             $this->quantityByPiece = $salesReturnItem->quantity_by_piece;
             $this->totalQuantity = $salesReturnItem->quantity;
+            $this->cost = $salesReturnItem->cost;
 
             foreach($salesReturnItem->item->sizes as $size) {
                 $currentSize = $salesReturnItem->sizes()->where('sizes.id', $size->id)->first();
