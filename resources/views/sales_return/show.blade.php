@@ -54,7 +54,7 @@
                                             <span class="text-muted">Amount</span>
                                         </td>
                                         <td>
-                                            @money($salesReturn->amount ?? 0, 'PHP')
+                                            @money($salesReturn->total_amount ?? 0, 'PHP')
                                         </td>
                                     </tr>
 
