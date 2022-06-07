@@ -89,7 +89,7 @@
                                           <td>
                                                 <div class="text-center">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        @money($salesReturn->amount ?? 0, 'PHP')
+                                                        @money($salesReturn->total_amount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                           </td>
