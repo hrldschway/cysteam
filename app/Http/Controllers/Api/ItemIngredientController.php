@@ -12,6 +12,7 @@ use App\Models\ItemIngredient;
 use App\Models\ItemVariant;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -239,5 +240,17 @@ class ItemIngredientController extends Controller
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
+    }
+
+    public function unitOfMeasurements()
+    {
+        $unitOfMeasurements = UnitOfMeasurement::getValues();
+
+        $items = collect();
+        foreach ($unitOfMeasurements as $unitOfMeasurement) {
+            $items->push(['id' => $unitOfMeasurement, 'name' => Str::replace('_', ' ', UnitOfMeasurement::getKey($unitOfMeasurement))]);
+        }
+
+        return response()->json($items->all());
     }
 }
