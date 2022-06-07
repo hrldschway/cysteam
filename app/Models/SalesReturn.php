@@ -16,6 +16,15 @@ class SalesReturn extends Model
         'date_at'
     ];
 
+    protected $appends = [
+        'total_amount',
+    ];
+
+    public function getTotalAmountAttribute()
+    {
+        return round(($this->salesReturnItems->sum('total_price') - $this->sales_discount_amount), 2);
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);
