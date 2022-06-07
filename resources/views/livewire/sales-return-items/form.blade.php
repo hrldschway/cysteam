@@ -18,27 +18,27 @@
   
                     <div class="form-group row">
                         {{-- Sales Return Customer --}}
-                        <label for="bad_order_id" class="col-md-4 col-form-label text-md-right">Sales Return:</label>
+                        <label for="sales_return_id" class="col-md-4 col-form-label text-md-right">Sales Return:</label>
                         <div for="customer" class="col-md-6 form-control border-0">
-                            <a class="col-form-label" href="{{ route('customers.show', $badOrder->customer->id) }}">
-                                {{ object_get($badOrder->customer, 'name', null) }}
+                            <a class="col-form-label" href="{{ route('customers.show', $salesReturn->customer->id) }}">
+                                {{ object_get($salesReturn->customer, 'name', null) }}
                             </a>
                         </div>
                         {{-- Sales Return Customer --}}
   
                         {{-- Sales Return Item Item --}}
-                        @if($badOrderItemId)
+                        @if($salesReturnItemId)
                             <label for="item_id" class="col-md-4 col-form-label text-md-right">Item:</label>
                             <div class="col-md-6 form-control border-0">
-                                <a href="{{ route('items.show', $badOrderItem->item_id) }}">
-                                    {{ object_get(App\Models\Item::find($badOrderItem->item_id), 'name', null) }}
+                                <a href="{{ route('items.show', $salesReturnItem->item_id) }}">
+                                    {{ object_get(App\Models\Item::find($salesReturnItem->item_id), 'name', null) }}
                                 </a>
                             </div>
                         @endif
                         {{-- Sales Return Item Item --}}
                     </div>
   
-                    @if(!$badOrderItemId)
+                    @if(!$salesReturnItemId)
                         {{-- Selected Supplier --}}
                         <div class="form-group row">
                             <label class="col-md-4 col-form-label text-md-right">Supplier:</label>
@@ -250,7 +250,7 @@
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary" @if($totalQuantity <= 0 || $this->errorMessage) disabled @endif>
-                                @if($badOrderItemId) Update @else Create @endif
+                                @if($salesReturnItemId) Update @else Create @endif
                             </button>
                         </div>
                     </div>
@@ -298,7 +298,7 @@
                 width: "100%",
                 allowClear: true,
                 ajax: {
-                    url: "{{ route('badOrders.suppliers', $badOrder->id) }}",
+                    url: "{{ route('salesReturns.suppliers', $salesReturn->id) }}",
                     data: function (params) {
                         var query = {
                             search: params.term,
@@ -326,7 +326,7 @@
                 width: "100%",
                 allowClear: true,
                 ajax: {
-                    url: "{{ route('badOrders.categories', [$badOrder->id]) }}",
+                    url: "{{ route('salesReturns.categories', [$salesReturn->id]) }}",
                     data: function (params) {
                         var query = {
                             selectedSupplier: supplierId,
@@ -354,7 +354,7 @@
                 placeholder: 'Select an item.',
                 width: "100%",
                 ajax: {
-                    url: "{{ route('badOrders.items', [$badOrder->id]) }}",
+                    url: "{{ route('salesReturns.items', [$salesReturn->id]) }}",
                     data: function (params) {
                         var query = {
                             selectedSupplier: supplierId,
