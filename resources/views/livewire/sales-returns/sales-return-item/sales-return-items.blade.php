@@ -5,7 +5,7 @@
                 Item
             </h3>
         </div>
-        {{-- @if (!$salesReturn->is_submitted) --}}
+        @if (!$salesReturn->is_submitted)
             <div class="card-toolbar">
                 <a href="{{ route('salesReturnItems.create', $salesReturn->id) }}"
                     class="btn btn-primary d-flex">
@@ -17,7 +17,7 @@
                     Add Item
                 </a>
             </div>
-        {{-- @endif --}}
+        @endif
     </div>
     <div class="card-body">
       <div class="row justify-content-end">
@@ -190,7 +190,7 @@
                                 </td>
   
                                 <td class="text-right">
-                                  {{-- @if (!$salesReturn->is_submitted) --}}
+                                  @if (!$salesReturn->is_submitted)
                                       <div class="dropdown dropdown-inline">
                                           <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                               <i class="ki ki-bold-more-ver"></i>
@@ -217,7 +217,7 @@
                                               </ul>
                                           </div>
                                       </div>
-                                    {{-- @endif --}}
+                                    @endif
                                 </td>
                             </tr>
                             @endforeach
