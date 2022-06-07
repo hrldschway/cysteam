@@ -198,13 +198,13 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('itemIngredients.')->group(function () {
         Route::get('item-variants/{itemVariant}/item-ingredients', [ItemIngredientController::class, 'itemVariantIngredients'])->name('itemVariantIngredients');
-        Route::get('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'show'])->name('show');
+        Route::get('item-variants/{itemVariant}/item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'show'])->name('show');
 
-        Route::post('item-ingredients', [ItemIngredientController::class, 'store'])->name('store');
+        Route::post('item-variants/{itemVariant}/item-ingredients', [ItemIngredientController::class, 'store'])->name('store');
 
-        Route::put('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
+        Route::put('item-variants/{itemVariant}/item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
 
-        Route::delete('item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
+        Route::delete('item-variants/{itemVariant}/item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
     });
 });
 
