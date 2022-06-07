@@ -19,6 +19,7 @@ class CreateSalesReturnItemsTable extends Migration
             $table->unsignedBigInteger('item_id');
             $table->decimal('quantity', 16,3);
             $table->decimal('price', 16,2);
+            $table->decimal('cost', 16,2);
             $table->decimal('amount', 16,2)->nullable();
             $table->timestamps();
 
