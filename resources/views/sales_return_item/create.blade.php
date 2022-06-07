@@ -16,6 +16,6 @@
 
 @section('content')
 
-    {{-- @livewire('sales-return-items.form', ['salesReturnId' => $salesReturn->id], key($user->id)) --}}
+@livewire('sales-return-items.form', ['salesReturnId' => $salesReturn->id], key($user->id))
 
 @endsection
