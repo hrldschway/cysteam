@@ -20,4 +20,9 @@ class SalesReturn extends Model
     {
         return $this->belongsTo(Customer::class);
     }
+
+    public function salesReturnItems()
+    {
+        return $this->hasMany(SalesReturnItem::class);
+    }
 }
