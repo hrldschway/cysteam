@@ -14,9 +14,16 @@ class BrandResource extends JsonResource
      */
     public function toArray($request)
     {
+        if ($request->search) {
+            $brandItems =  $this->items()->where('name', 'LIKE', '%' . $request->search . '%')->get();
+        }else{
+            $brandItems = $this->items;
+        }
+        
         return [
             'id' => $this->id,
-            'name' => $this->name
+            'name' => $this->name,
+            'items' => $brandItems
         ];
     }
 }
