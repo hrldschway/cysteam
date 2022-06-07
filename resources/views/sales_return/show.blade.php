@@ -14,6 +14,19 @@
 @section('content')
   <div class="row">
       <div class="col-md-12">
+        <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
+            <div>
+                  @if (!$salesReturn->is_submitted && $salesReturn->amount > 0)
+                      <a href="{{ route('salesReturns.submit', $salesReturn->id) }}" class="btn btn-primary btn-submit-sales-return">
+                          <i class="icon-xl la la-send" text-success mr-5></i> Submit
+                      </a>
+                  @elseif ($salesReturn->is_submitted && $salesReturn->amount > 0)
+                      <button class="btn btn-light" disabled>
+                          Submitted
+                      </button>
+                  @endif
+            </div>
+        </div>
           <div class="card card-custom mb-10">
               <div class="card-header flex-wrap">
                   <div class="card-title">
@@ -77,3 +90,26 @@
   </div>
   @livewire('sales-returns.sales-return-item.sales-return-items', ['salesReturnId' => $salesReturn->id])
 @endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-submit-sales-return').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to edit and delete this after it's submitted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-submit-sales-return').attr('href');
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
