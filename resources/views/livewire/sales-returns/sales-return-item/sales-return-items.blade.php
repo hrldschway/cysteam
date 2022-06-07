@@ -234,7 +234,7 @@
                   e.preventDefault();
                   Swal.fire({
                       title: "Are you sure?",
-                      text: "Delete Bad Order Item.",
+                      text: "Delete Sales Return Item.",
                       icon: "warning",
                       showCancelButton: true,
                       confirmButtonText: "Yes",
