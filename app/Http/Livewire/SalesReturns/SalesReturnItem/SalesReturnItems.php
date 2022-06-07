@@ -35,6 +35,6 @@ class SalesReturnItems extends Component
                                 $query->searchItems($this->search);
                             })->paginate();
 
-        return view('livewire.sales-returns.sales-return-item.sales-return-items', compact('salesReturnItems'));
+        return view('livewire.sales-returns.sales-return-item.sales-return-items', compact('salesReturnItems', 'salesReturn'));
     }
 }
