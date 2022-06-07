@@ -52,6 +52,7 @@
                                 <th>Total Price</th>
                                 <th>Discount</th>
                                 <th>Disc Total Price</th>
+                                <th>Cost for Inventory</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -180,6 +181,12 @@
                                         * $salesReturnItem->quantity_by_piece ?? 0, 'PHP')
                                     </span>
                                     @endif
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                        @money($salesReturnItem->cost ?? 0, 'PHP')
+                                    </span>
                                 </td>
   
                                 <td class="text-right">
