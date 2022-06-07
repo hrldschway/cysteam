@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('badOrders.index') }}" class="text-primary">Sales Returns</a>
+        <a href="{{ route('salesReturns.index') }}" class="text-primary">Sales Returns</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('badOrders.show', $badOrder->id) }}" class="text-primary">Sales Return Details</a>
+        <a href="{{ route('salesReturns.show', $salesReturn->id) }}" class="text-primary">Sales Return Details</a>
     </li>
     <li class="breadcrumb-item">
         <a class="text-muted">Edit Sales Return Item</a>
@@ -16,6 +16,6 @@
 
 @section('content')
 
-    {{-- @livewire('sales-return-items.form', ['salesReturnId' => $salesReturn->id], key($user->id)) --}}
+    @livewire('sales-return-items.form', ['salesReturnId' => $salesReturn->id], key($user->id))
 
 @endsection
