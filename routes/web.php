@@ -1695,6 +1695,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('salesReturns.')->group(function () {
         Route::get('sales-returns', [SalesReturnController::class, 'index'])->name('index');
         Route::get('sales-returns/{salesReturn}', [SalesReturnController::class, 'show'])->name('show');
+        Route::get('sales-returnss/{salesReturn}/print', [SalesReturnController::class, 'salesReturnPrint'])->name('salesReturnPrint');
 
         Route::get('sales-returns/{salesReturn}/categories', [SalesReturnController::class, 'categories'])->name('categories');
         Route::get('sales-returns/{salesReturn}/items', [SalesReturnController::class, 'items'])->name('items');
