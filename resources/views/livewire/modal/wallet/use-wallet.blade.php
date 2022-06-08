@@ -66,6 +66,14 @@
                                                     <span> Refund </span>
                                                         <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
                                                     @break
+                                                @case("App\Models\SalesReturn")
+                                                    <span>Sales Return</span>
+                                                    @if ($walletTransaction->source->reference_number)
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }} ( Reference No.: {{ $walletTransaction->source->reference_number }} )</span>
+                                                    @else
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
+                                                    @endif
+                                                    @break
                                                 @default
                                             @endswitch
                                         </span>
