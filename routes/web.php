@@ -195,6 +195,8 @@ use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
+use App\Http\Controllers\SalesReturnController;
+use App\Http\Controllers\SalesReturnItemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -1683,6 +1685,34 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-loans/employee-benefit-types', [EmployeeLoanController::class, 'employeeBenefitTypes'])->name('employeeBenefitTypes');
         Route::get('employee-loans/payments/employees/payslips', [CashAdvanceController::class, 'payslips'])->name('payslips');
         Route::get('employee-loans/{employeeLoan}', [EmployeeLoanController::class, 'show'])->name('show');
+    });
+
+     /**
+     * Route for salesReturns
+     * 
+     * @return route
+     */
+    Route::name('salesReturns.')->group(function () {
+        Route::get('sales-returns', [SalesReturnController::class, 'index'])->name('index');
+        Route::get('sales-returns/{salesReturn}', [SalesReturnController::class, 'show'])->name('show');
+        Route::get('sales-returnss/{salesReturn}/print', [SalesReturnController::class, 'salesReturnPrint'])->name('salesReturnPrint');
+
+        Route::get('sales-returns/{salesReturn}/categories', [SalesReturnController::class, 'categories'])->name('categories');
+        Route::get('sales-returns/{salesReturn}/items', [SalesReturnController::class, 'items'])->name('items');
+        Route::get('sales-returns/{salesReturn}/suppliers', [SalesReturnController::class, 'suppliers'])->name('suppliers');
+        Route::get('sales-returns/{salesReturn}/submit', [SalesReturnController::class, 'submit'])->name('submit');
+    });
+
+     /**
+     * Routes for sales return items
+     *
+     * @return route
+     */
+    Route::name('salesReturnItems.')->group(function () {
+        Route::get('sales-returns/{salesReturn}/sales-return-items/create', [SalesReturnItemController::class, 'create'])->name('create');
+        Route::get('sales-returns/{salesReturn}/sales-return-items/edit/{salesReturnItem}', [SalesReturnItemController::class, 'edit'])->name('edit');
+
+        Route::delete('sales-returns/{salesReturn}/sales-return-items/{salesReturnItem}', [SalesReturnItemController::class, 'destroy'])->name('destroy');
     });
 
     /**
