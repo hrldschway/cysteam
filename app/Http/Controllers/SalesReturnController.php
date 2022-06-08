@@ -2,20 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GeneralInventoryType;
+use App\Enums\ItemHistoryType;
 use App\Enums\WalletTransactionType;
+use App\Events\Items\ItemHistoryWasGenerated;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemResourceCollection;
 use App\Http\Resources\SupplierResource;
 use App\Models\Category;
+use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\SalesReturn;
+use App\Models\SalesReturnItem;
 use App\Models\Supplier;
+use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SalesReturnController extends Controller
 {
-    use WalletTrait;
+    use WalletTrait, GeneralInventorable;
 
     /**
      * Display a listing of the resource.
@@ -110,13 +117,32 @@ class SalesReturnController extends Controller
         ]);
     }
 
-    public function submit(SalesReturn $salesReturn)
+    public function submit(SalesReturn $salesReturn, SalesReturnItem $salesReturnItems)
     {
-        $this->transaction($salesReturn, $salesReturn->customer, WalletTransactionType::FUND(), $salesReturn->total_amount);
+        try {
+            DB::beginTransaction();
+            foreach ($salesReturn->salesReturnItems as $salesReturnItem) {
+                $inventory = new Inventory($salesReturnItem->getOriginal());
+                $inventory->source_type = SalesReturnItem::class;
+                $inventory->source_id = $salesReturnItem->id;
+                $inventory->purchase_price = $salesReturnItem->cost;
+                $inventory->purchase_date = $salesReturnItem->salesReturn->date_at;
+                $inventory->save();
 
-        $salesReturn->is_submitted = true;
-        $salesReturn->save();
+                $this->generateGeneralInventory($inventory);
+            }
+                
+                $this->transaction($salesReturn, $salesReturn->customer, WalletTransactionType::FUND(), $salesReturn->total_amount);
 
-        return redirect()->route('salesReturns.show', $salesReturn->id)->withStatus('Sales Return was submitted!');
+                $salesReturn->is_submitted = true;
+                $salesReturn->save();
+
+                DB::commit();
+                return redirect()->route('salesReturns.show', $salesReturn->id)->withStatus('Sales Return was submitted and Sales Return Item was recorded to Inventory!');
+            
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
     }
 }
