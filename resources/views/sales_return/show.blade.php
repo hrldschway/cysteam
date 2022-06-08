@@ -16,6 +16,14 @@
       <div class="col-md-12">
         <div class="card-toolbar d-flex justify-content-end w-100 mb-3">
             <div>
+                <a href="{{ route('salesReturns.salesReturnPrint', $salesReturn->id) }}" class="btn btn-primary  mr-5">
+                    <span class="navi-icon">
+                        <i class="la la-print"></i>
+                    </span>
+                    <span class="navi-text">Print</span>
+                </a>
+              </div>
+            <div>
                   @if (!$salesReturn->is_submitted && $salesReturn->amount > 0)
                       <a href="{{ route('salesReturns.submit', $salesReturn->id) }}" class="btn btn-primary btn-submit-sales-return">
                           <i class="icon-xl la la-send" text-success mr-5></i> Submit
