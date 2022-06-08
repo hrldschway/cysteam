@@ -145,4 +145,9 @@ class SalesReturnController extends Controller
             throw $th;
         }
     }
+
+    public function salesReturnPrint(SalesReturn $salesReturn, SalesReturnItem $salesReturnItem)
+    {
+        return view('sales_return.print', compact('salesReturn', 'salesReturnItem'));
+    }
 }
