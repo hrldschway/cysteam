@@ -665,7 +665,9 @@ class ItemController extends Controller
                 return response()->json(['message' => 'The item doesn\'t exist.'], 404);
             }
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+            return response()->json([
+				'message' => 'Something went wrong. Try again.',
+			'error' => print_r($th)], 500);
         }
     }
 
