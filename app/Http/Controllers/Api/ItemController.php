@@ -458,13 +458,13 @@ class ItemController extends Controller
 
             if ($item) {
                 $validator = Validator::make($request->all(), [
-                    'variant_id' => ['required', 'exists:variants,id', function ($attribute, $value, $fail) use ($item) {
+                    'variant_id' => ['bail', 'required', 'exists:variants,id', function ($attribute, $value, $fail) use ($item) {
                         if ($item->itemVariants()->where('variant_id', $value)->exists()) {
                             $fail('The variant is already attached to the item.');
                         }
                     }],
                     'price' => ['nullable', 'numeric', 'gt:0'],
-                    'cost' => ['nullable', 'numerice', 'gt:0']
+                    'cost' => ['nullable', 'numeric', 'gt:0']
                 ]);
 
                 if ($validator->fails()) {
