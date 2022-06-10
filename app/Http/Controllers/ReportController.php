@@ -13,6 +13,7 @@ use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
 use App\Exports\InvoiceExport;
 use App\Exports\ReceiptExport;
+use App\Exports\RefundExport;
 use App\Exports\SalesByCustomerCategoryExport;
 use App\Exports\SalesByItemExport;
 use App\Exports\SalesByPrincipalExport;
@@ -773,5 +774,10 @@ class ReportController extends Controller
     public function exportCustomersReportDetails(Request $request, Customer $customer)
     {
         return new CustomerReportDetailsExport($request, $customer);
+    }
+
+    public function exportRefund(Request $request)
+    {
+        return new RefundExport($request);
     }
 }
