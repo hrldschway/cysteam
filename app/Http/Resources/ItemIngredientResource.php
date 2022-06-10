@@ -17,10 +17,14 @@ class ItemIngredientResource extends JsonResource
         return [
             'id' => $this->id,
             'variant' => [
+                'id' => object_get($this->itemVariant->variant, 'id', null),
                 'name' => object_get($this->itemVariant->variant, 'name', null),
                 'acronym' => object_get($this->itemVariant->variant, 'acronym', null)
             ],
-            'ingredient' => object_get($this->ingredient, 'name', null),
+            'ingredient' => [
+                'id' => object_get($this->ingredient, 'id', null),
+                'name' => object_get($this->ingredient, 'name', null)
+            ],
             'quantity' => $this->quantity,
             'cost' => $this->cost,
             'unit_of_measurement' => $this->unit_of_measurement,
