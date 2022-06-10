@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
+use App\Http\Controllers\Api\ItemNotServedController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
@@ -206,6 +207,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('item-variants/{itemVariant}/item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'update'])->name('update');
 
         Route::delete('item-variants/{itemVariant}/item-ingredients/{itemIngredient}', [ItemIngredientController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('notServedItems.')->group(function () {
+        Route::get('not-served-items', [ItemNotServedController::class, 'index'])->name('index');
     });
 });
 
