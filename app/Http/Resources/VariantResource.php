@@ -14,10 +14,19 @@ class VariantResource extends JsonResource
      */
     public function toArray($request)
     {
+        if ($request->search) {
+            $itemVariants = $this->itemVariants()->whereHas('item', function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })->paginate();
+        }else{
+            $itemVariants = $this->itemVariants;
+        }
+
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'acronym' => $this->acronym
+            'acronym' => $this->acronym,
+            'itemVariants' => $itemVariants
         ];
     }
 }
