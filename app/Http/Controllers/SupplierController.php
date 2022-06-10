@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentTerms;
 use App\Enums\VatType;
+use App\Exports\SupplierItemsExport;
 use App\Exports\SuppliersExport;
 use App\Http\Requests\SupplierDiscountRequest;
 use App\Imports\SuppliersImport;
@@ -253,5 +254,10 @@ class SupplierController extends Controller
             'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages()
         ]);
+    }
+
+    public function exportSupplierItem(Supplier $supplier)
+    {
+        return new SupplierItemsExport($supplier);
     }
 }
