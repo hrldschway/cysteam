@@ -525,6 +525,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/items', [SupplierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
+        Route::get('suppliers/{supplier}/supplier-items/export', [SupplierController::class, 'exportSupplierItem'])->middleware('can:viewAny,' . Supplier::class)->name('exportSupplierItem');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
 
         Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
