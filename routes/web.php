@@ -195,6 +195,8 @@ use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
+use App\Http\Controllers\SalesReturnController;
+use App\Http\Controllers\SalesReturnItemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -347,6 +349,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');
         Route::get('inventories/item/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
+        Route::get('inventories/not-served-items/{item}', [InventoryController::class, 'notServedItemDetails'])->middleware('can:viewAny,' . Inventory::class)->name('notServedItemDetails');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
         Route::get('inventories/{inventory}/edit', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
@@ -523,6 +526,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/items', [SupplierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
+        Route::get('suppliers/{supplier}/supplier-items/export', [SupplierController::class, 'exportSupplierItem'])->middleware('can:viewAny,' . Supplier::class)->name('exportSupplierItem');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
 
         Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
@@ -902,6 +906,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/bad-order-item/export', [ReportController::class, 'exportBadOrderItems'])->middleware('can:export,' . Cart::class)->name('exportBadOrderItems');
         Route::get('reports/customers-report/{customer}', [ReportController::class, 'customerReportDetails'])->middleware('can:viewReports,' . Cart::class)->name('customerReportDetails');
         Route::get('reports/customers-report/{customer}/export', [ReportController::class, 'exportCustomersReportDetails'])->middleware('can:export,' . Cart::class)->name('exportCustomersReportDetails');
+        Route::get('reports/refund/export', [ReportController::class, 'exportRefund'])->middleware('can:export,' . Cart::class)->name('exportRefund');
     });
 
     /**
@@ -1624,7 +1629,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('wallets.')->group(function () {
         Route::get('wallets', [WalletController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
-        Route::get('wallets/transactions/{wallet}', [WalletController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
+        Route::get('wallets/transactions/{wallet}', [WalletController::class, 'transactions'])->middleware('can:viewAny,' . Customer::class)->name('transactions');
     });
 
     Route::name('purchaseDashboards.')->group(function () {
@@ -1683,6 +1688,34 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-loans/employee-benefit-types', [EmployeeLoanController::class, 'employeeBenefitTypes'])->name('employeeBenefitTypes');
         Route::get('employee-loans/payments/employees/payslips', [CashAdvanceController::class, 'payslips'])->name('payslips');
         Route::get('employee-loans/{employeeLoan}', [EmployeeLoanController::class, 'show'])->name('show');
+    });
+
+     /**
+     * Route for salesReturns
+     * 
+     * @return route
+     */
+    Route::name('salesReturns.')->group(function () {
+        Route::get('sales-returns', [SalesReturnController::class, 'index'])->name('index');
+        Route::get('sales-returns/{salesReturn}', [SalesReturnController::class, 'show'])->name('show');
+        Route::get('sales-returnss/{salesReturn}/print', [SalesReturnController::class, 'salesReturnPrint'])->name('salesReturnPrint');
+
+        Route::get('sales-returns/{salesReturn}/categories', [SalesReturnController::class, 'categories'])->name('categories');
+        Route::get('sales-returns/{salesReturn}/items', [SalesReturnController::class, 'items'])->name('items');
+        Route::get('sales-returns/{salesReturn}/suppliers', [SalesReturnController::class, 'suppliers'])->name('suppliers');
+        Route::get('sales-returns/{salesReturn}/submit', [SalesReturnController::class, 'submit'])->name('submit');
+    });
+
+     /**
+     * Routes for sales return items
+     *
+     * @return route
+     */
+    Route::name('salesReturnItems.')->group(function () {
+        Route::get('sales-returns/{salesReturn}/sales-return-items/create', [SalesReturnItemController::class, 'create'])->name('create');
+        Route::get('sales-returns/{salesReturn}/sales-return-items/edit/{salesReturnItem}', [SalesReturnItemController::class, 'edit'])->name('edit');
+
+        Route::delete('sales-returns/{salesReturn}/sales-return-items/{salesReturnItem}', [SalesReturnItemController::class, 'destroy'])->name('destroy');
     });
 
     /**

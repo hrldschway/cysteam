@@ -108,6 +108,11 @@
                                                         <span> Refund (ID: {{ $walletTransaction->source->id }})</span>
                                                     </a>
                                                     @break
+                                                @case("App\Models\SalesReturn")
+                                                    <a href="{{ route('reports.refundShow', $walletTransaction->source_id) }}">
+                                                        <span> Sales Return (ID: {{ $walletTransaction->source->id }})</span>
+                                                    </a>
+                                                    @break
                                             @endswitch
                                         </td>
 

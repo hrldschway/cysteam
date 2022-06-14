@@ -64,7 +64,19 @@
                                                     @break
                                                 @case("App\Models\Refund")
                                                     <span> Refund </span>
+                                                    @if ($walletTransaction->source->cartItem->cart)
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }} ( Reference No.: {{ $walletTransaction->source->cartItem->cart->dr_number }} )</span>
+                                                    @else
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }} ( Reference No.: {{ $walletTransaction->source->cartItem->cart->si_number }} )</span>
+                                                    @endif
+                                                    @break
+                                                @case("App\Models\SalesReturn")
+                                                    <span>Sales Return</span>
+                                                    @if ($walletTransaction->source->reference_number)
+                                                        <span class="text-info"> ID: {{ $walletTransaction->source->id }} ( Reference No.: {{ $walletTransaction->source->reference_number }} )</span>
+                                                    @else
                                                         <span class="text-info"> ID: {{ $walletTransaction->source->id }}</span>
+                                                    @endif
                                                     @break
                                                 @default
                                             @endswitch

@@ -14,10 +14,17 @@ class CategoryResource extends JsonResource
      */
     public function toArray($request)
     {
+        if ($request->search) {
+            $categoryItems =  $this->items()->where('name', 'LIKE', '%' . $request->search . '%')->get();
+        }else{
+            $categoryItems = $this->items;
+        }
+
         return [
             "id" => $this->id,
             "name" => $this->name,
             "image" => $this->image ?? null,
+            "items" => $categoryItems
         ];
     }
 }

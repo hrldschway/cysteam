@@ -62,6 +62,7 @@
                             <option value="isCart">Cart</option>
                             <option value="isRefund">Refund</option>
                             <option value="isDeduction">Deduction</option>
+                            <option value="isSalesReturn">Deduction</option>
                         </select>
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Wallet Transaction
@@ -139,6 +140,11 @@
                                             @case(App\Models\Refund::class)
                                                 <a href="{{ route('reports.refundShow', $walletTransaction->source_id) }}">
                                                     <span> Refund (ID: {{ $walletTransaction->source->id }})</span>
+                                                </a>
+                                                @break
+                                            @case(App\Models\SalesReturn::class)
+                                                <a href="{{ route('salesReturns.show', $walletTransaction->source->id) }}">
+                                                    <span> Sales Return (ID: {{ $walletTransaction->source->id }})</span>
                                                 </a>
                                                 @break
                                         @endswitch

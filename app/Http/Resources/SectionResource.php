@@ -14,9 +14,16 @@ class SectionResource extends JsonResource
      */
     public function toArray($request)
     {
+        if ($request->search) {
+            $sectionItems =  $this->items()->where('name', 'LIKE', '%' . $request->search . '%')->get();
+        }else{
+            $sectionItems = $this->items;
+        }
+
         return [
             "id" => $this->id,
             "name" => $this->name,
+            "items" => $sectionItems
         ];
     }
 }

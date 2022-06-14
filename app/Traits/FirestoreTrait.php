@@ -67,7 +67,7 @@ trait FirestoreTrait
         foreach ($item->itemMedias as $itemMedia) {
             array_push($itemMedias, [
                 "id" => $itemMedia->id,
-                "image" => $itemMedia->media,
+                "image" => [], //$itemMedia->media,
                 "isCover" => $itemMedia->is_cover == 0 ? false : true,
             ]);
         }

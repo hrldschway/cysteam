@@ -458,13 +458,13 @@ class ItemController extends Controller
 
             if ($item) {
                 $validator = Validator::make($request->all(), [
-                    'variant_id' => ['required', 'exists:variants,id', function ($attribute, $value, $fail) use ($item) {
+                    'variant_id' => ['bail', 'required', 'exists:variants,id', function ($attribute, $value, $fail) use ($item) {
                         if ($item->itemVariants()->where('variant_id', $value)->exists()) {
                             $fail('The variant is already attached to the item.');
                         }
                     }],
                     'price' => ['nullable', 'numeric', 'gt:0'],
-                    'cost' => ['nullable', 'numerice', 'gt:0']
+                    'cost' => ['nullable', 'numeric', 'gt:0']
                 ]);
 
                 if ($validator->fails()) {
@@ -665,7 +665,9 @@ class ItemController extends Controller
                 return response()->json(['message' => 'The item doesn\'t exist.'], 404);
             }
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+            return response()->json([
+				'message' => 'Something went wrong. Try again.',
+			'error' => print_r($th)], 500);
         }
     }
 

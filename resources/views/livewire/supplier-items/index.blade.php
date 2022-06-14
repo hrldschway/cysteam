@@ -29,6 +29,10 @@
                     </div>
         
                     <div class="card-toolbar">
+                        <a href="{{ route('suppliers.exportSupplierItem', $supplier->id) }}" class="btn btn-primary font-weight-bolder float-right mr-2">
+                            <i class="icon-xl la la-receipt"></i> Export
+                        </a>
+
                         <x-jet-button wire:click="openCreateModal">
                             <i class="icon-xl la la-plus text-white mr-2"></i>Add Supplier Item
                         </x-jet-button>

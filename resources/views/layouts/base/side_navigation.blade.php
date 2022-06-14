@@ -69,7 +69,7 @@
 
                     {{-- Inventory --}}
                     @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Accountant']))
-                        <li class="menu-item menu-item-submenu @route(['inventories.*', 'expiredInventories.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*', 'inventoryWithdrawals.*', 'floatingInventories.*', 'badOrders.*']) menu-item-active menu-item-open @endroute"
+                        <li class="menu-item menu-item-submenu @route(['inventories.*', 'expiredInventories.*', 'truckingItems.*', 'inventoryAdjustments.*', 'generalInventories.*', 'endingInventories.*',  'inventoryCountDiscrepancies.*', 'inventoryWithdrawals.*', 'floatingInventories.*', 'badOrders.*', 'salesReturns.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
                                 <span class="menu-text">Inventory</span>
@@ -217,6 +217,20 @@
                                         </li>
                                     @endcan
                                     {{-- Bad Order --}}
+
+                                    {{-- Sales Return --}}
+                                    @can('bad_orders_access')
+                                        <li class="menu-item menu-item-submenu @route('salesReturns.*') menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('salesReturns.index') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Sales Return</span>
+                                            </a>
+                                        </li>
+                                    @endcan
+                                    {{-- Sales Return --}}
 
                                     {{-- Not Served Items --}}
                                     <li class="menu-item menu-item-submenu @route('inventories.notServedItems') menu-item-active @endroute"
