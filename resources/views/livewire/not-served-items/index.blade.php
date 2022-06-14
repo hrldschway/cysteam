@@ -34,8 +34,8 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    <th>Not Served At</th>
-                                    <th class="text-right">User</th>
+                                    <th class="text-center">Count</th>
+                                    <th></th>
                                 </tr>
                             </thead>
     
@@ -60,15 +60,16 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td>
-                                        <span>{{ date('F j, Y', strtotime($notServedItem->not_served_at)) }}</span>
+                                    <td class="text-center">
+                                        <span>{{ $notServedItem->total }}</span>
                                     </td>
+
                                     <td class="text-right">
-										@if ($notServedItem->user)
-											<a href="{{ route('users.show', $notServedItem->user->id) }}">
-												{{ $notServedItem->user->name }}
-											</a>
-										@endif
+                                            <a href="{{ route('inventories.notServedItemDetails', [$notServedItem->item->id,'filter' => request()->filter,'start' => request()->start,'end' => request()->end]) }}"
+                                                class="btn btn-sm btn-clean btn-icon">
+                                                <i class="la la-eye"></i>
+                                            </a>
+                                        </div>
                                     </td>
                                 </tr>
                                 @endforeach
