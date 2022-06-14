@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use App\Models\NotServedItem;
 use App\Traits\InventoryTrait;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -318,5 +319,11 @@ class InventoryController extends Controller
     public function notServedItems()
     {
         return view('inventory.not_served_items');
+    }
+
+    public function notServedItemDetails(Request $request, Item $item)
+    {
+        $notServedItems = NotServedItem::where('not_served_items.item_id', $item->id)->paginate();
+        return view('inventory.not_served_items_details', compact('item', 'notServedItems'));
     }
 }
