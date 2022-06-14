@@ -349,6 +349,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');
         Route::get('inventories/item/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
+        Route::get('inventories/not-served-items/{item}', [InventoryController::class, 'notServedItemDetails'])->middleware('can:viewAny,' . Inventory::class)->name('notServedItemDetails');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
         Route::get('inventories/{inventory}/edit', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
