@@ -13,6 +13,7 @@ use App\Http\Resources\ItemCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemVariantCollection;
+use App\Http\Resources\ModifierCollection;
 use App\Http\Resources\SectionResource;
 use App\Models\ItemMedia;
 use App\Models\ItemVariant;
@@ -666,8 +667,9 @@ class ItemController extends Controller
             }
         } catch (\Throwable $th) {
             return response()->json([
-				'message' => 'Something went wrong. Try again.',
-			'error' => print_r($th)], 500);
+                'message' => 'Something went wrong. Try again.',
+                'error' => print_r($th)
+            ], 500);
         }
     }
 
@@ -698,6 +700,41 @@ class ItemController extends Controller
             }
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Modifier List
+     * 
+     * @urlParam item int required Item ID No-example
+     * @queryParam search string Filter the modifier/s by name. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"data":[{"id":1,"name":"Burger Add ons"}],"current_page":1,"total":1,
+     * "from":1,"to":1,"per_page":15,"last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/items\/24\/modifiers",
+     * "first_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/24\/modifiers?page=1","last_page_url":
+     * "http:\/\/127.0.0.1:8000\/api\/items\/24\/modifiers?page=1","next_page_url":null,"prev_page_url":null}
+     */
+    public function modifiers(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if ($item) {
+                $modifiers = $item->modifiers();
+                if ($request->search) {
+                    $modifiers = $modifiers->where('name', 'LIKE', '%' . $request->search . '%');
+                }
+                $modifiers =  $modifiers->paginate();
+                return response()->json(new ModifierCollection($modifiers));
+            }
+            return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Something went wrong. Try again.',
+                'error' => $th
+            ], 500);
         }
     }
 
