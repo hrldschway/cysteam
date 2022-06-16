@@ -76,6 +76,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('items-basic', [ItemController::class, 'getItems'])->name('getItems');
         Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
         Route::get('items/{item}/variants', [ItemController::class, 'itemVariants'])->name('itemVariants');
+        Route::get('items/{item}/modifiers', [ItemController::class, 'modifiers'])->name('modifiers');
 
         Route::post('items', [ItemController::class, 'store'])->name('store');
 
