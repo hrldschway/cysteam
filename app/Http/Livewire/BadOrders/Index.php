@@ -51,7 +51,8 @@ class Index extends Component
             'date',
             'reference_number',
             'badOrderId',
-            'customers'
+            'customers',
+            'selectedCustomer'
         ]);
     }
 
@@ -74,6 +75,8 @@ class Index extends Component
         if ($this->customer_id) {
             $this->dispatchBrowserEvent('reset-selected-customer');
         }
+
+        $this->resetForm();
     }
 
     public function store()
