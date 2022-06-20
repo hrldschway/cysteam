@@ -43,6 +43,8 @@ class Form extends Component
 
     public $errorMessage = null;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -194,10 +196,8 @@ class Form extends Component
         $this->calculateTotalQuantity();
     }
 
-    public function save()
+    public function saveSalesReturnItem()
     {
-        $this->validate();
-
         if($this->errorMessage) {
             return;
         }
@@ -229,6 +229,16 @@ class Form extends Component
             } elseif($selectedSize['total'] === 0) {
                 $salesReturnItem->sizes()->detach($currentSize);
             }
+        }
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        if ($this->isButtonEnabled) {
+            $this->saveSalesReturnItem();
+            $this->isButtonEnabled = false;
         }
 
         request()->session()->flash('status','The sales return item was created.');
