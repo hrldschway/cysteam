@@ -394,25 +394,17 @@ class Form extends Component
             $this->quantityByPiece = $bookingItem->quantity_by_piece;
             $this->totalQuantity = $bookingItem->quantity;
 
-            if ($trucking) {
-                $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
-                foreach ($truckingItem->sizes as $size) {
-                    $currentSize = $truckingItem->sizes()->where('sizes.id', $size->id)->first();
-                    $this->selectedSizes[$size->id] = [
-                        'id' => $size->id,
-                        'total' => round($currentSize ? object_get($currentSize->pivot, 'total', 0) : 0, 3),
-                    ];
-                }
-                $this->truckingItemQuantity = $truckingItem->quantity;
-                $this->checkIfHasEndingInventory();
-            } else {
-                foreach ($bookingItem->item->sizes as $size) {
-                    $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
-                    $this->selectedSizes[$size->id] = [
-                        'id' => $size->id,
-                        'total' => round($currentSize ? object_get($currentSize->pivot, 'total', 0) : 0, 3),
-                    ];
-                }
+            $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
+
+            $this->truckingItemQuantity = $truckingItem->quantity;
+            $this->checkIfHasEndingInventory();
+
+            foreach ($bookingItem->item->sizes as $size) {
+                $currentSize = $bookingItem->sizes()->where('sizes.id', $size->id)->first();
+                $this->selectedSizes[$size->id] = [
+                    'id' => $size->id,
+                    'total' => round($currentSize ? object_get($currentSize->pivot, 'total', 0) : 0, 3),
+                ];
             }
 
             $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
