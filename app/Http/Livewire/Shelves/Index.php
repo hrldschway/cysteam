@@ -15,9 +15,7 @@ class Index extends Component
     public $search;
 
     public $isModal = false;
-
     public $shelveId;
-
     public $name;
 
     public $isButtonEnabled = true;
@@ -25,7 +23,7 @@ class Index extends Component
     protected function rules()
     {
         return [
-            'name' => ['bail', 'required', 'unique:shelves,name'],
+            'name' => ['bail', 'required', 'unique:shelves,name,' . $this->shelveId],
         ];
     }
 
@@ -33,11 +31,51 @@ class Index extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->shelveId = '';
+        $this->reset(['name', 'shelveId', 'isButtonEnabled']);
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($shelveId)
+    {
+        $this->reset('isButtonEnabled');
+
+        $shelve = Shelve::find($shelveId);
+        $this->shelveId = $shelveId;
+
+        $this->name = $shelve->name;
+
+        $this->isModal = true;
+    }
+
+    public function confirm($shelveId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['shelveId' => $shelveId]);
+    }
+    
+    public function confirmDelete($shelveId)
+    {
+        session()->flash('message', 'Shelve was deleted!');
+
+        Shelve::find($shelveId)->delete();
+        $this->resetForm();
     }
 
     public function store()
@@ -49,63 +87,21 @@ class Index extends Component
         }
 
         Shelve::updateOrCreate(['id' => $this->shelveId], [
-            'name' => $this->name,
+            'name' => $validated['name'],
         ]);
 
         session()->flash('message', $this->shelveId ? 'Shelves was updated.' : 'Shelves was created.');
 
-        $this->resetForm();
-
         $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
-
     }
-
-    public function openCreateModal()
-    {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($shelveId)
-    {
-        $shelve = Shelve::find($shelveId);
-        $this->shelveId = $shelveId;
-
-        $this->name = $shelve->name;
-
-        $this->isModal = true;
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
+    
     public function hydrate()
     {
         $this->resetErrorBag();
         $this->resetValidation();
     }   
-
-    public function confirmDelete($shelveId)
-    {
-        session()->flash('message', 'Shelve was deleted!');
-
-        Shelve::find($shelveId)->delete();
-    }
-
-    public function confirm($shelveId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['shelveId' => $shelveId]);
-    }
 
     public function render()
     {

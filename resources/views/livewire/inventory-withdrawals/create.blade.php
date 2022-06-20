@@ -53,11 +53,10 @@
         
         $(document).ready(function() {
             window.addEventListener('load-employees', event => {
-                console.log('open');
                 renderEmployeeSelect();
 
                 function renderEmployeeSelect()
-                {
+                {   
                     $('#employee').select2({
                         placeholder: 'Select Employee.',
                         width: "100%",
@@ -82,17 +81,19 @@
                             }
                         },
                     });
+
+                    if(@this.employee_id) {
+                        var $newOption = $("<option selected='selected'></option>")
+                            .val(@this.employee_id)
+                            .text(@this.employeeName);
+                        $("#employee").append($newOption).trigger('change');
+                    }
                 }
             })
-            $('#close_modal').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('close');
-            });
+        });
 
-            $('#save_payslip').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('save');
-            })
+        window.addEventListener('reset-selected-employee', event => {
+            $('#employee').val(null).trigger('change');
         });
     </script>
 @endpush

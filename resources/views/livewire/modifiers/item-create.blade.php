@@ -93,16 +93,10 @@
                     });
                 }
             })
+        });
 
-            $('#close_modal').click(function () {
-                $('#item').val(null).trigger('change');
-                console.log('close');
-            });
-
-            $('#save_modifier_item').click(function () {
-                $('#item').val(null).trigger('change');
-                console.log('save');
-            })
+        window.addEventListener('reset-selected-item', event => {
+            $('#item').val(null).trigger('change');
         });
     </script>
 @endpush

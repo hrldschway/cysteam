@@ -147,7 +147,7 @@
                 text: "You won't be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonText: "Yes, delete section!",
+                confirmButtonText: "Yes, delete shelf!",
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then(function(result) {

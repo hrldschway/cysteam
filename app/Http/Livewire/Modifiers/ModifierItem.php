@@ -61,6 +61,11 @@ class ModifierItem extends Component
         $this->validateOnly($propertyName);
     }
 
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
     private function resetForm()
     {
         $this->reset([
@@ -88,7 +93,10 @@ class ModifierItem extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-        $this->resetForm();
+        
+        if ($this->item_id) {
+            $this->dispatchBrowserEvent('reset-selected-item');
+        }
     }
 
     public function openEditModal($modifierItemId)
@@ -106,7 +114,19 @@ class ModifierItem extends Component
 
         $this->isModal = true;
     }
+    
+    public function confirmDeleteModifierItem($modifierItemId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteModifierItem', ['modifierItemId' => $modifierItemId]);
+    }
 
+    public function confirmDelete($modifierItemId)
+    {
+        session()->flash('message', 'Modifier Item was deleted!');
+
+        ModelsModifierItem::find($modifierItemId)->delete();
+    }
+    
     public function store()
     {
         $validated = $this->validate();
@@ -121,23 +141,6 @@ class ModifierItem extends Component
         session()->flash('message', $this->modifierItemId ? 'Modifier Item was updated.' : 'Modifier Item was created.');
 
         $this->closeCreateModal();
-    }
-
-    public function updatingSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function confirmDelete($modifierItemId)
-    {
-        session()->flash('message', 'Modifier Item was deleted!');
-
-        ModelsModifierItem::find($modifierItemId)->delete();
-    }
-
-    public function confirmDeleteModifierItem($modifierItemId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDeleteModifierItem', ['modifierItemId' => $modifierItemId]);
     }
 
     public function hydrate()

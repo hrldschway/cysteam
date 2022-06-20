@@ -16,9 +16,8 @@ class Index extends Component
 
     public $isModal = false;
 
-    public $modifierId ;
-
-    public $name;
+    public $modifierId, $name;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -31,43 +30,37 @@ class Index extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->modifierId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Modifier::updateOrCreate(['id' => $this->modifierId], [
-            'name' => $this->name,
+        $this->reset([
+            'name',
+            'modifierId',
+            'isButtonEnabled',
         ]);
-
-        session()->flash('message', $this->modifierId ? 'Modifier was updated.' : 'Modifier was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
+
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
         $this->isModal = false;    
     }
 
     public function openEditModal($modifierId)
     {
+        $this->reset('isButtonEnabled');
+
         $modifier = Modifier::find($modifierId);
         $this->modifierId = $modifierId;
 
@@ -76,11 +69,11 @@ class Index extends Component
         $this->isModal = true;
     }
 
-    public function updatedSearch()
+    public function confirm($modifierId)
     {
-        $this->resetPage();
+        $this->dispatchBrowserEvent('swal:confirm', ['modifierId' => $modifierId]);
     }
-
+    
     public function confirmDelete($modifierId)
     {
         session()->flash('message', 'Modifier was deleted!');
@@ -88,9 +81,23 @@ class Index extends Component
         Modifier::find($modifierId)->delete();
     }
 
-    public function confirm($modifierId)
+    public function store()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['modifierId' => $modifierId]);
+        $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        Modifier::updateOrCreate(['id' => $this->modifierId], [
+            'name' => $validated['name'],
+        ]);
+
+        session()->flash('message', $this->modifierId ? 'Modifier was updated.' : 'Modifier was created.');
+        
+        $this->isButtonEnabled = false;
+        
+        $this->closeCreateModal();
     }
 
     public function hydrate()

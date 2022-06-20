@@ -17,8 +17,8 @@ class Index extends Component
     public $isModal = false;
 
     public $categoryId;
-
     public $name;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -32,53 +32,46 @@ class Index extends Component
         $this->validateOnly($propertyName);
     }
 
-    private function resetForm()
+    public function updatedSearch()
     {
-        $this->name = '';
-        $this->categoryId = '';
+        $this->resetPage();
     }
 
-    public function store()
+    private function resetForm()
     {
-        $validated = $this->validate();
-
-        Category::updateOrCreate(['id' => $this->categoryId], [
-            'name' => $this->name,
+        $this->reset([
+            'name',
+            'categoryId',
+            'isButtonEnabled'
         ]);
-
-        session()->flash('message', $this->categoryId ? 'Category was updated.' : 'Category was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
         $this->isModal = false;    
     }
 
     public function openEditModal($categoryId)
     {
-        $categorie = Category::find($categoryId);
+        $this->reset('isButtonEnabled');
+
+        $category = Category::find($categoryId);
         $this->categoryId = $categoryId;
 
-        $this->name = $categorie->name;
+        $this->name = $category->name;
 
         $this->isModal = true;
     }
 
-    public function updatedSearch()
+    public function confirm($categoryId)
     {
-        $this->resetPage();
+        $this->dispatchBrowserEvent('swal:confirm', ['categoryId' => $categoryId]);
     }
 
     public function confirmDelete($categoryId)
@@ -88,9 +81,23 @@ class Index extends Component
         Category::find($categoryId)->delete();
     }
 
-    public function confirm($categoryId)
+    public function store()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['categoryId' => $categoryId]);
+        $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        Category::updateOrCreate(['id' => $this->categoryId], [
+            'name' => $validated['name'],
+        ]);
+
+        session()->flash('message', $this->categoryId ? 'Category was updated.' : 'Category was created.');
+        
+        $this->isButtonEnabled = false;
+
+        $this->closeCreateModal();
     }
 
     public function hydrate()

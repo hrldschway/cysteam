@@ -18,9 +18,7 @@ class Index extends Component
     public $isModal = false;
 
     public $warehouseId;
-
     public $name;
-
     public $isButtonEnabled = true;
 
     protected function rules()
@@ -37,8 +35,43 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->warehouseId = '';
+        $this->reset(['name', 'warehouseId', 'isButtonEnabled']);
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($warehouseId)
+    {
+        $this->reset('isButtonEnabled');
+
+        $warehouse = Warehouse::find($warehouseId);
+        $this->warehouseId = $warehouseId;
+
+        $this->name = $warehouse->name;
+
+        $this->isModal = true;
+    }
+
+    public function confirm($warehouseId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['warehouseId' => $warehouseId]);
+    }
+    
+    public function confirmDelete($warehouseId)
+    {
+        session()->flash('message', 'Warehouse was deleted!');
+
+        Warehouse::find($warehouseId)->delete();
+        $this->resetForm();
     }
 
     public function store()
@@ -50,51 +83,20 @@ class Index extends Component
         }
 
         Warehouse::updateOrCreate(['id' => $this->warehouseId], [
-            'name' => $this->name,
+            'name' =>  $validated['name'],
         ]);
 
         session()->flash('message', $this->warehouseId ? 'Warehouse was updated.' : 'Warehouse was created.');
 
-        $this->resetForm();
-
         $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
-
     }
 
-    public function openCreateModal()
+    public function hydrate()
     {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($warehouseId)
-    {
-        $warehouse = Warehouse::find($warehouseId);
-        $this->warehouseId = $warehouseId;
-
-        $this->name = $warehouse->name;
-
-        $this->isModal = true;
-    }
-
-    public function confirmDelete($warehouseId)
-    {
-        session()->flash('message', 'Warehouse was deleted!');
-
-        Warehouse::find($warehouseId)->delete();
-    }
-
-    public function confirm($warehouseId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['warehouseId' => $warehouseId]);
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
     
     public function render()
