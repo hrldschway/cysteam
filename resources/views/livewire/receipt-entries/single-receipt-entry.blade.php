@@ -75,17 +75,15 @@
 
     {{-- Received Quantity --}}
     <td class="align-middle">
-        @if (!$purchaseOrder->is_finalized)
+        @if ($purchaseOrderItem->state === App\Enums\PurchaseOrderState::IN_PROGRESS &&
+            !$purchaseOrderItem->receiptEntry()->pluck('is_saved')->first())
             @foreach ($purchaseOrderItem->sizes as $size)
                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                     <input wire:model="sizes.{{ $size->id }}.total"
                         wire:change="setSizeTotal($event.target.value, {{ $size->id }})" type="text"
                         class="text-center form-control flex-fill
-                        @if (array_key_exists($size->id, $sizeErrorMessage) && $sizeErrorMessage[$size->id]) is-invalid
-                        @endif
-                        @if (array_key_exists($size->id, $sizeStatusMessage) && $sizeStatusMessage[$size->id]) border-success
-                        @endif" />
-
+                        @if (array_key_exists($size->id, $sizeErrorMessage) && $sizeErrorMessage[$size->id]) is-invalid @endif
+                        @if (array_key_exists($size->id, $sizeStatusMessage) && $sizeStatusMessage[$size->id]) border-success @endif" />
 
                     @if (array_key_exists($size->id, $sizeErrorMessage))
                         <span class="invalid-feedback mr-2 d-block" role="alert">
@@ -106,10 +104,8 @@
                     <input wire:model="sizes.piece.total" wire:change="setSizeTotal($event.target.value, 'piece')"
                         type="text"
                         class="text-center form-control flex-fill
-                        @if (array_key_exists('piece', $sizeErrorMessage) && $sizeErrorMessage['piece']) is-invalid
-                        @endif
-                        @if (array_key_exists('piece', $sizeStatusMessage) && $sizeStatusMessage['piece']) border-success
-                        @endif" />
+                        @if (array_key_exists('piece', $sizeErrorMessage) && $sizeErrorMessage['piece']) is-invalid @endif
+                        @if (array_key_exists('piece', $sizeStatusMessage) && $sizeStatusMessage['piece']) border-success @endif" />
 
                     @if (array_key_exists('piece', $sizeErrorMessage))
                         <span class="invalid-feedback mr-2 d-block" role="alert">
@@ -175,7 +171,7 @@
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill text-right">
                     <div class="d-inline-flex">
-                        @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                        @money($discountedPrice , 'PHP')
                     </div>
                 </span>
             </span>
@@ -187,7 +183,7 @@
     <td class="align-middle">
         @foreach ($receiptEntry->sizes as $size)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                <span class="form-control border-0 flex-fill">
+                <span class="form-control border-0 flex-fill text-right">
                     @money(($receiptEntry->discounted_unit_price
                     * $size->total_quantity) ?? 0, 'PHP')
                 </span>
@@ -196,7 +192,7 @@
 
         @if ($purchaseOrderItem->piece_quantity)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                <span class="form-control border-0 flex-fill">
+                <span class="form-control border-0 flex-fill text-right">
                     @money($receiptEntry->discounted_unit_price
                     * $receiptEntry->piece_quantity ?? 0, 'PHP')
                 </span>
@@ -210,26 +206,23 @@
         <div class="d-inline-flex align-items-center">
             @if ($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
                 @if ($purchaseOrder->is_finalized)
+                    @livewire('purchase-orders.revert-purchase-order-item',
+                    ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id],
+                    key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
                     @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
-                        <button wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})"
-                            class="btn btn-success text-nowrap">
-                            To Inventory
+                        <button data-toggle="tooltip" title="To Inventory"
+                            wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
+                            <i class="text-primary icon-xl la la-inbox"></i>
                         </button>
                     @endif
                 @else
-                    <button wire:click="saveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3">
+                    <button wire:click="confirmSaveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3"
+                        @if ($receiptEntry->is_saved == 1) style="cursor: not-allowed! important;" disabled @endif
+                        data-toggle="tooltip" title="Save Receipt Entry">
                         @if ($receiptEntry->is_saved == 1)
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-muted" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                    d="M5 13l4 4L19 7" />
-                            </svg>
+                            <i class="text-muted icon-xl la la-check"></i>
                         @else
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                    d="M5 13l4 4L19 7" />
-                            </svg>
+                            <i class="text-success icon-xl la la-check"></i>
                         @endif
                     </button>
 
@@ -251,6 +244,18 @@
                                 </ul>
                             </div>
                         </div>
+                    @endif
+                @endif
+            @else
+                @if ($receiptEntry->received_quantity <= 0 && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
+                    @livewire('purchase-orders.revert-purchase-order-item',
+                    ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id],
+                    key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
+                    @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
+                        <button data-toggle="tooltip" title="To Inventory"
+                            wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
+                            <i class="text-primary icon-xl la la-inbox"></i>
+                        </button>
                     @endif
                 @endif
             @endif

@@ -22,7 +22,7 @@
     
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        Add Item Variant
+                        Add Item Variant Ingredient
                     </x-slot>
     
                     <x-slot name="content">

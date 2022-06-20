@@ -15,7 +15,6 @@ class EmployeeBenefit extends Model
         'employee_benefit_type_id',
         'employee_share_amount',
         'employer_share_amount',
-        'is_based_on_salary'
     ];
 
     protected $appends = [
@@ -48,5 +47,10 @@ class EmployeeBenefit extends Model
     public function payslips()
     {
         return $this->belongsToMany(Payslip::class)->withTimestamps();
+    }
+
+    public function payslipDeductions()
+    {
+        return $this->morphMany(PayslipDeduction::class, 'source');
     }
 }

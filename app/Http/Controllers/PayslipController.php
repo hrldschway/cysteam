@@ -2,15 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyDetailType;
+use App\Enums\PayslipAdjustmentType;
+use App\Enums\PayslipItemDtrState;
 use App\Http\Resources\PayslipItemHolidayResource;
+use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
+use App\Models\EmployeeLoan;
 use App\Models\EmployeeShiftHoliday;
 use App\Models\Payroll;
 use App\Models\Payslip;
+use App\Models\PayslipAdjustment;
+use App\Models\PayslipDeduction;
+use App\Models\PayslipItem;
 use Illuminate\Http\Request;
 use App\Traits\AttachTrait;
 use App\Traits\PayslipDeductionTrait;
 use App\Traits\PayslipItemTrait;
+use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Sum;
 
 class PayslipController extends Controller
 {
@@ -24,24 +33,7 @@ class PayslipController extends Controller
      */
     public function show(Payroll $payroll, Payslip $payslip)
     {
-        $employeeBenefitOptions = EmployeeBenefit::where('employee_id', $payslip->employee->id)->get();
-        
-        $employeeBenefits = $payslip->employeeBenefits()->paginate(15, ['*'], 'employee_benefits_page');
-
-        return view('payslip.show', compact('payslip', 'payroll', 'employeeBenefitOptions', 'employeeBenefits'));
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Payslip  $payslip
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Payroll $payroll, Payslip $payslip)
-    {
-        $payslip->delete();
-
-        return redirect()->route('payrolls.show', $payroll->id)->withStatus('Payslip was deleted!');
+        return view('payslip.show', compact('payslip', 'payroll'));
     }
 
     public function attachEmployeeBenefitStore(Request $request, Payroll $payroll, Payslip $payslip)
@@ -76,6 +68,87 @@ class PayslipController extends Controller
         return response()->json([
             'results' => PayslipItemHolidayResource::collection($holidays),
             'hasMorePages' => $holidays->hasMorePages()
+        ]);
+    }
+
+    public function payslipPrint(Payroll $payroll, Payslip $payslip)
+    {
+        $companyName = CompanyDetail::where('type', CompanyDetailType::NAME())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+
+        $incomeAdjustments = PayslipAdjustment::where('payslip_adjustment_type', PayslipAdjustmentType::DEBIT)
+            ->where('payslip_id', $payslip->id)->get();
+        $deductionAdjustments = PayslipAdjustment::where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
+            ->where('payslip_id', $payslip->id)->get();
+
+        $noOfPresent = PayslipItem::where('dtr_state', PayslipItemDtrState::PRESENT)
+            ->where('payslip_id', $payslip->id)->count();
+
+        $noOfAbsent = PayslipItem::where('dtr_state', PayslipItemDtrState::ABSENT)
+            ->where('payslip_id', $payslip->id)->count();
+
+        $noOfPaidLeave = PayslipItem::where('dtr_state', PayslipItemDtrState::PAID_LEAVE)
+            ->where('payslip_id', $payslip->id)->count();
+        
+        $noOfOff = PayslipItem::where('dtr_state', PayslipItemDtrState::OFF)
+            ->where('payslip_id', $payslip->id)->count();
+        
+        $noOfVacation = PayslipItem::where('dtr_state', PayslipItemDtrState::VACATION)
+            ->where('payslip_id', $payslip->id)->count();
+
+        return view('payslip.payslip_print', compact('payroll', 'payslip', 'companyName', 'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'incomeAdjustments', 'deductionAdjustments', 'noOfPresent', 'noOfAbsent', 'noOfPaidLeave', 'noOfOff', 'noOfVacation'));
+    }
+
+    public function employeeBenefits(Request $request)
+    {
+        $payslip = Payslip::find($request->payslipId);
+
+        $employeeBenefits = EmployeeBenefit::where('employee_id', $payslip->employee->id)
+            ->whereDoesntHave('payslipDeductions', function ($query) use ($payslip) {
+                $query->where('payslip_id', $payslip->id);
+            });
+
+        $employeeBenefits->select('employee_benefits.id')
+            ->selectRaw("employee_benefit_types.name as text")
+            ->join('employee_benefit_types', 'employee_benefit_types.id', '=', 'employee_benefits.employee_benefit_type_id')
+            ->join('employees', 'employees.id', '=', 'employee_benefits.employee_id');
+
+        if ($request->search) {
+            $employeeBenefits->where('employee_benefit_types.name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $employeeBenefits = $employeeBenefits->orderBy('employee_benefit_types.name')
+            ->groupBy('employee_benefits.id', 'employee_benefit_types.name')
+            ->simplePaginate(5);
+
+        return response()->json([
+            'results' => $employeeBenefits->items(),
+            'hasMorePages' => $employeeBenefits->hasMorePages()
+        ]);
+    }
+
+    public function employeeLoans(Request $request)
+    {
+        $payslip = Payslip::find($request->payslipId);
+
+        $employeeLoans = EmployeeLoan::query();
+        
+        $employeeLoans->select('id')
+            ->selectRaw("CONCAT(title, ' (Amount: ' , loan_amount, ')') as text")
+            ->where('employee_id', $payslip->employee->id)
+            ->whereDoesntHave('payslipEmployeeLoans', function ($query) use ($payslip) {
+                $query->where('payslip_id', $payslip->id);
+            })->where('balance', '>', 0)
+            ->where('title', 'LIKE', '%' . $request->search . '%');
+
+        $employeeLoans = $employeeLoans->orderBy('title')->simplePaginate(5);
+
+        return response()->json([
+            'results' => $employeeLoans->items(),
+            'hasMorePages' => $employeeLoans->hasMorePages()
         ]);
     }
 }

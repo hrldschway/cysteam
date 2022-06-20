@@ -20,7 +20,7 @@ class Index extends Component
 
     public $badOrderId;
 
-    public $customer_id, $date;
+    public $customer_id, $date, $reference_number;
 
     public $customers;
 
@@ -32,7 +32,8 @@ class Index extends Component
     {
         return [
             'customer_id' => ['required'],
-            'date' => ['date', 'required']
+            'date' => ['date', 'required'],
+            'reference_number' => ['nullable']
         ];
     }
 
@@ -50,8 +51,10 @@ class Index extends Component
         $this->reset([
             'customer_id',
             'date',
+            'reference_number',
             'badOrderId',
-            'customers'
+            'customers',
+            'selectedCustomer'
         ]);
     }
 
@@ -74,6 +77,8 @@ class Index extends Component
         if ($this->customer_id) {
             $this->dispatchBrowserEvent('reset-selected-customer');
         }
+
+        $this->resetForm();
     }
 
     public function store()
@@ -87,6 +92,7 @@ class Index extends Component
         $badOrder = BadOrder::updateOrCreate([
             'id' => $this->badOrderId,
             'customer_id' => $this->customer_id,
+            'reference_number' => $this->reference_number,
         ]);
 
         $badOrder->date = $this->date;
@@ -106,6 +112,7 @@ class Index extends Component
 
         $this->customer_id = $badOrder->customer_id;
         $this->date = Carbon::parse($badOrder->date)->format('Y-m-d');
+        $this->reference_number = $badOrder->reference_number;
 
         $customer = Customer::find($badOrder->customer->id);
         $this->selectedCustomer = $customer->company;

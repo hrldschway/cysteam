@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\PayslipAdjustmentType;
 use App\Enums\PayslipItemDtrState;
 use App\Enums\PayType;
 use App\Models\EmployeeRate;
@@ -13,9 +14,10 @@ use App\Models\PayslipItem;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
+
 trait PayslipItemTrait
 {
-    use PayslipDeductionTrait;
+    use PayslipDeductionTrait, PayslipAdjustmentTrait, EmployeeAllowanceTrait;
 
     /**
      * Generate Payslip Items for Payslip.
@@ -51,6 +53,7 @@ trait PayslipItemTrait
     {
         $period = CarbonPeriod::create($employeeSchedule->start_at, $employeeSchedule->end_at);
 
+        $this->generatePayslipDeductions($payslip);
         foreach ($period as $date) {
             $employee = $employeeSchedule->employee;
             $dateTimeRecords = $employee->dateTimeRecords()->whereDate('date_at', $date)->get();
@@ -66,24 +69,17 @@ trait PayslipItemTrait
             $payslipItem->save();
 
             if ($dateTimeRecords->isNotEmpty()) {
-                $totalHours = 0;
+                $dtrStart = Carbon::parse($dateTimeRecords->first()->start_at);
+                $dtrEnd = Carbon::parse($dateTimeRecords->last()->end_at);
 
-                foreach ($dateTimeRecords as $dateTimeRecord) {
-                    $start = Carbon::parse($dateTimeRecord->start_at);
-                    $end = Carbon::parse($dateTimeRecord->end_at);
-
-                    $hours = $start->diff($end)->format('%H:%I');
-                    $time = explode(":", $hours);
-
-                    $totalHours += $time[0] + ($time[1]/60);
-                }
+                $totalHours = $dtrStart->diffInMinutes($dtrEnd) / 60;
 
                 if (!$payslipItem->hours) {
                     $payslipItem->hours = $totalHours >= 8 ? 8 : $totalHours;
                 }
 
-                $payslipItem->start_at = date("H:i:s",strtotime($dateTimeRecords->first()->start_at));
-                $payslipItem->end_at = date("H:i:s",strtotime($dateTimeRecords->last()->end_at));
+                $payslipItem->start_at = $dateTimeRecords->first()->start_at;
+                $payslipItem->end_at = $dateTimeRecords->last()->end_at;
                 $payslipItem->dtr_state = PayslipItemDtrState::PRESENT;
                 $payslipItem->save();
 
@@ -152,6 +148,9 @@ trait PayslipItemTrait
     {
         $payslip = $payslipItem->payslip;
         $employee = $payslip->employee;
+
+        if (!$employee->employeeJob) return;
+        
         $employeeRate = $employee->employeeJob->employeeRate;
         
         if ($employeeRate->pay_type == PayType::DAILY) {
@@ -160,16 +159,47 @@ trait PayslipItemTrait
             $this->calculatePayment($employeeRate, $payslipItem, true);
         }
 
+        $payslip->amount = $payslip->payslipItems->sum('amount');
+        $payslip->gross_pay = $payslip->amount;
+        $payslip->save();
+
         if ($payslipItem->employee_shift_holiday_id) {
             $this->calculateHolidayRate($payslipItem);
         }
 
-        if ($payslip->payslipDeductions->contains('is_deducted', true)) {
+        if ($payslip->payslipDeductions->isNotEmpty()) {
             $this->deductPayslip($payslip);
         }
 
         if ($payslipItem->overtime) {
             $this->calculateOvertime($payslipItem);
+        }
+
+        if ($payslipItem->is_night_differential) {
+            $this->computeNightDifferential($payslipItem);
+        }
+
+
+        if ($employee->employeeAllowances->isNotEmpty()) {
+            foreach ($employee->employeeAllowances as $employeeAllowance) {
+                $this->addAllowanceToPayslip($payslip, $employeeAllowance);
+            }
+        }
+
+        if ($payslip->payslipAdjustments->isNotEmpty()) {
+            $deductions = $payslip->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)->sum('amount');
+
+            $payslip->update([
+                'total_deductions' => $payslip->total_deductions - $deductions
+            ]);
+
+            foreach ($payslip->payslipAdjustments as $payslipAdjustment) {
+                $this->adjustPayslip($payslipAdjustment);
+            }
+        }
+
+        if ($payslip->payslipEmployeeLoans->isNotEmpty()) {
+            $this->deductLoans($payslip);
         }
     }
 
@@ -193,7 +223,13 @@ trait PayslipItemTrait
             if ($payslipItem->start_at > $startTime && !$isHourly) {
                 $scheduleStart = Carbon::parse($payslipItem->employeeSchedule->employeeShift->time_start);
                 $dtrStart = Carbon::parse($payslipItem->start_at);
-                $diff = $scheduleStart->diff($dtrStart)->format('%H:%I');
+
+                $scheduleStartTime = explode(":", $scheduleStart->toTimeString());
+                $dtrStartDate = explode("-", $payslipItem->date_at);
+
+                $schedule = Carbon::create($dtrStartDate[0], $dtrStartDate[1], $dtrStartDate[2], $scheduleStartTime[0], $scheduleStartTime[1]);
+
+                $diff = $schedule->diff($dtrStart)->format('%H:%I');
 
                 $time = explode(":", $diff);
                 $totalLateHours = $time[0] + ($time[1]/60);
@@ -225,10 +261,17 @@ trait PayslipItemTrait
         $holidayRate = $payslipItem->employeeShiftHoliday->rate;
         $rate = $holidayRate / 100;
 
-        $amount = $payslipItem->amount * $rate;
+        $payslipItemAmount = $payslipItem->amount;
+        $amount = $payslipItemAmount * $rate;
+        $holidayPayment = $amount - $payslipItemAmount;
 
         $payslipItem->amount = $amount;
         $payslipItem->save();
+
+        $payslip = $payslipItem->payslip;
+        $payslip->amount += $holidayPayment;
+        $payslip->gross_pay += $holidayPayment;
+        $payslip->save();
     }
 
     /**
@@ -271,22 +314,31 @@ trait PayslipItemTrait
 
         $overtime = $payslipItem->overtime;
         $employeeRate = $payslipItem->payslip->employee->employeeJob->employeeRate;
-        $salaryRate = $employeeRate->salary_rate;
+        $salaryRate = $payslipItem->amount;
         
-        $endTime = $payslipItem->employeeSchedule->employeeShift->time_end;
+        $endTime = explode(":", $payslipItem->employeeSchedule->employeeShift->time_end);
 
-        if ($payslipItem->end_at > $endTime) {
-            $scheduleEnd = Carbon::parse($endTime);
+        $scheduleEndDate = explode("-", Carbon::parse($payslipItem->end_at)->format("Y-m-d"));
+        $scheduleEnd = Carbon::create($scheduleEndDate[0], $scheduleEndDate[1], $scheduleEndDate[2], $endTime[0], $endTime[1]);
+
+        if ($payslipItem->end_at > $scheduleEnd || $payslipItem->overtime) {
             $dtrEnd = Carbon::parse($payslipItem->end_at);
-            $diff = $scheduleEnd->diff($dtrEnd)->format('%H:%I');
+            $totalOvertimeHours = $scheduleEnd->diffInMinutes($dtrEnd) / 60;
 
-            $time = explode(":", $diff);
-            $totalOvertimeHours = $time[0] + ($time[1]/60);
+            if ($payslipItem->overtime) {
+                if ($payslipItem->hours > $totalOvertimeHours) {
+                    $totalOvertimeHours = $payslipItem->hours - 8;
+                }
+
+                if ($payslipItem->approved_overtime_hours) {
+                    $totalOvertimeHours = $payslipItem->approved_overtime_hours;
+                }
+            }
             
             $perHour = $salaryRate / 8;
 
             if ($employeeRate->pay_type == PayType::HOURLY) {
-                $perHour = $salaryRate;
+                $perHour = $employeeRate->salary_rate;
             }
 
             $overtimeRate = $perHour * ($overtime->rate / 100);
@@ -294,6 +346,143 @@ trait PayslipItemTrait
 
             $payslipItem->amount = $payslipItem->amount + $overtimePayment;
             $payslipItem->save();
+
+            $payslip = $payslipItem->payslip;
+            $payslip->amount += $overtimePayment;
+            $payslip->gross_pay += $overtimePayment;
+            $payslip->save();
         }
+    }
+
+    /**
+     * Compute night differential.
+     *
+     * @param PayslipItem $payslipItem
+     * @return void
+     */
+    public function computeNightDifferential(PayslipItem $payslipItem)
+    {
+        if (!$payslipItem->is_night_differential) {
+            return;
+        }
+
+        $payslip = $payslipItem->payslip;
+
+        $startDate = explode("-", $payslipItem->date_at);
+        $startNight = Carbon::create($startDate[0], $startDate[1], $startDate[2], 22, 0);
+
+        $dtrStart = $payslipItem->start_at;
+        $dtrEnd = $payslipItem->end_at;
+
+        $normalHours = Carbon::parse($dtrStart)->diffInMinutes($startNight) / 60;
+        $nightDifferenceHours = $this->night_difference(strtotime($dtrStart), strtotime($dtrEnd));
+        $nightHours = $nightDifferenceHours;
+        $totalHours = $normalHours + $nightHours;
+
+        if ($normalHours > 0 && $totalHours > 8) {
+            $nightHours = $totalHours - 8;
+            
+            if ($normalHours < 8) {
+                $nightHours = 8 - $normalHours;
+            }
+        }
+
+        $employee = $payslipItem->payslip->employee;
+        $employeeRate = $employee->employeeJob->employeeRate;
+
+        $salaryRate = $employeeRate->salary_rate / 8;
+
+        if ($employeeRate->pay_type == PayType::HOURLY) {
+            $salaryRate = $employeeRate->salary_rate;
+        }
+
+        if ($payslipItem->employeeShiftHoliday) {
+            $holidayRate = $payslipItem->employeeShiftHoliday->rate / 100;
+            $salaryRate = $salaryRate * $holidayRate;
+        }
+
+        $nightDifferential = ($salaryRate * $nightHours) * (10 / 100);
+
+        $payslipItem->amount = $payslipItem->amount + $nightDifferential;
+        $payslipItem->save();
+
+        if ($payslipItem->overtime && $nightDifferenceHours <= 8) {
+
+            $nightOverTimeHours = $nightDifferenceHours - $nightHours;
+
+            $overtimeRate = $salaryRate * ($payslipItem->overtime->rate / 100);
+            $nightDifferentialOverTime = ($overtimeRate * $nightOverTimeHours) * (10 / 100);
+
+            $payslipItem->amount = $payslipItem->amount + $nightDifferentialOverTime;
+            $payslipItem->save();
+
+            $payslip->amount += $nightDifferentialOverTime;
+            $payslip->gross_pay += $nightDifferentialOverTime;
+
+            $nightHours = $nightDifferenceHours;
+        }
+
+        $payslip->amount += $nightDifferential;
+        $payslip->gross_pay += $nightDifferential;
+        $payslip->save();
+    }
+
+    function night_difference($start_work,$end_work)
+    {
+        $START_NIGHT_HOUR = 22;
+        $START_NIGHT_MINUTE = 00;
+        $START_NIGHT_SECOND = 00;
+        $END_NIGHT_HOUR = 06;
+        $END_NIGHT_MINUTE = 00;
+        $END_NIGHT_SECOND = 00;
+
+        $start_night = mktime($START_NIGHT_HOUR, $START_NIGHT_MINUTE, $START_NIGHT_SECOND, date('m', $start_work), date('d', $start_work), date('Y', $start_work));
+        $end_night   = mktime($END_NIGHT_HOUR, $END_NIGHT_MINUTE, $END_NIGHT_SECOND, date('m', $start_work), date('d', $start_work) + 1, date('Y', $start_work));
+
+        if ($start_work >= $start_night && $start_work <= $end_night) {
+            if ($end_work >= $end_night) {
+                return ($end_night - $start_work) / 3600;
+            } else {
+                return ($end_work - $start_work) / 3600;
+            }
+        } elseif ($end_work >= $start_night && $end_work <= $end_night) {
+            if ($start_work <= $start_night) {
+                return ($end_work - $start_night) / 3600;
+            } else {
+                return ($end_work - $start_work) / 3600;
+            }
+        }
+        else {
+            if($start_work < $start_night && $end_work > $end_night) {
+                return ($end_night - $start_night) / 3600;
+            }
+            return 0;
+        }
+    }
+
+    /**
+     * Deduct loans from payslip.
+     *
+     * @param Payslip $payslip
+     * @return void
+     */
+    public function deductLoans(Payslip $payslip)
+    {
+        foreach ($payslip->payslipEmployeeLoans as $payslipEmployeeLoan) {
+            $payslipEmployeeLoan->is_deducted = true;
+            $payslipEmployeeLoan->save();
+        }
+
+        $totalPayslipEmployeeLoans = $payslip->payslipEmployeeLoans()->where('is_deducted', true)->sum('amount');
+
+        $payslip->update([
+            'amount' => $payslip->amount - $totalPayslipEmployeeLoans,
+            'total_deductions' => $payslip->deductions_total + $totalPayslipEmployeeLoans
+        ]);
+        
+        $payroll = $payslip->payroll;
+        $payroll->update([
+            'amount' => $payroll->payslips->sum('amount'),
+        ]);
     }
 }

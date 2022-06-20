@@ -12,11 +12,14 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    DTR
+                    <span class="text-info">{{ $employee->full_name}}</span> DTR 
                 </h3>
             </div>
-            <x-date-filter-no-time :filter="request()->filter"/>
+            
             <div class="card-toolbar">
+                <a class="btn btn-primary m-2 float-right" href="{{ route('employees.importForm', [$employee->id]) }}">
+                    <i class="icon-xl la la-upload"></i> Import
+                </a>
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create DTR
                 </x-jet-button>
@@ -83,7 +86,7 @@
                                                 </span>
                                             </div>
                                         </td>
-
+                                        
                                         <td class="text-center">
                                             <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">

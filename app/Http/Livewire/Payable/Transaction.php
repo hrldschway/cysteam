@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Payable;
 
 use App\Models\Disbursement;
+use App\Models\EmployeeLoan;
 use App\Models\Expense;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
@@ -20,6 +21,14 @@ class Transaction extends Component
     public $payableId;
 
     public $selectedPayableTransaction;
+
+    protected function getListeners()
+    {
+        return [
+            'updateRemarks' => '$refresh',
+            'updateDueDate' => '$refresh',
+        ];
+    }
 
     public function confirmCancel($payableId, $payableTransactionId)
     {
@@ -44,6 +53,8 @@ class Transaction extends Component
                 $query->where('source_type', Disbursement::class);
             })->when($this->selectedPayableTransaction == 'isPayroll', function ($query) {
                 $query->where('source_type', Payroll::class);
+            })->when($this->selectedPayableTransaction == 'isLoan', function ($query) {
+                $query->where('source_type', EmployeeLoan::class);
             });
         }
         

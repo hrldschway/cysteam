@@ -8,7 +8,8 @@
                     </h3>
                 </div>
                 <div class="card-toolbar">
-                    <a href="{{ route('items.attachModifierForm', $item->id) }}" class="btn btn-primary float-right">
+                    <a href="{{ route('items.attachModifierForm', $item->id) }}" target="_blank"
+                        class="btn btn-primary float-right">
                         <i class="icon-xl la la-plus" text-success mr-5></i> Attach Modifier
                     </a>
                 </div>
@@ -24,7 +25,7 @@
                     </div>
                 </div>
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                    @if($modifiers->isNotEmpty())
+                    @if ($modifiers->isNotEmpty())
                         <!--begin: Datatable-->
                         <table
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
@@ -36,51 +37,52 @@
                             </thead>
 
                             <tbody>
-                                @foreach($modifiers as $modifier)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            @if((method_exists($modifier, 'thumbnails') && $modifier->thumbnails()->isNotEmpty()))
-                                                <img src="{{ $modifier->thumbnails()->first()->thumbnail_url }}"
-                                                    class="img-thumbnail text-center" style="height: 50px">
-                                            @else
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">
-                                                        {{ strToUpper(substr($modifier->name, 0, 3)) }}
+                                @foreach ($modifiers as $modifier)
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @if (method_exists($modifier, 'thumbnails') && $modifier->thumbnails()->isNotEmpty())
+                                                    <img src="{{ $modifier->thumbnails()->first()->thumbnail_url }}"
+                                                        class="img-thumbnail text-center" style="height: 50px">
+                                                @else
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
+                                                            {{ strToUpper(substr($modifier->name, 0, 3)) }}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            @endif
-                                            
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    <a href="{{ route('modifiers.show', $modifier->id) }}">
-                                                        {{ $modifier->name }}
-                                                    </a>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
+                                                @endif
 
-                                    <td class="text-right">
-                                        <div class="d-inline-flex">
-                                            <form class="d-inline" action="{{ route('items.detachModifier', [$item->id, $modifier->id]) }}"
-                                                method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                    <i class="la la-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <a href="{{ route('modifiers.show', $modifier->id) }}">
+                                                            {{ $modifier->name }}
+                                                        </a>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="text-right">
+                                            <div class="d-inline-flex">
+                                                <form class="d-inline"
+                                                    action="{{ route('items.detachModifier', [$item->id, $modifier->id]) }}"
+                                                    method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                        <i class="la la-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
                                 @endforeach
                             </tbody>
                         </table>
                         <!--end: Datatable-->
                     @endif
 
-                    @if(method_exists($modifiers, 'links'))
+                    @if (method_exists($modifiers, 'links'))
                         <div class="d-flex justify-content-center">
                             {{ $modifiers->links() }}
                         </div>

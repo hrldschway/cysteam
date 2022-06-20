@@ -5,18 +5,19 @@ namespace App\Listeners\CartItems;
 use App\Enums\CartItemState;
 use App\Enums\GeneralInventoryType;
 use App\Enums\ItemType;
+use App\Enums\WalletTransactionType;
 use App\Events\CartItems\ItemAdjustment;
 use App\Models\BadOrder;
 use App\Models\CartItem;
 use App\Models\Refund;
 use App\Traits\GeneralInventorable;
-use App\Traits\PayableTransactionTrait;
+use App\Traits\WalletTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class ApplyItemAdjustment
 {
-    use GeneralInventorable, PayableTransactionTrait;
+    use GeneralInventorable, WalletTrait;
 
     private function generateCartItemGeneralInventories(Model $sourceModel, CartItem $cartItem, $returnQuantity = null)
     {
@@ -46,9 +47,9 @@ class ApplyItemAdjustment
                         $refund->save();
 
                         $customer = $refund->cartItem->cart->customer;
-    
-                        if($customer && $customer->payable) {
-                            $this->createPayableTransaction($refund, $customer->payable->id, $refund->amount, 'add', null, $refund->remarks);
+
+                        if($customer && $customer->wallet) {
+                            $this->transaction($refund, $customer, WalletTransactionType::FUND() , $refund->amount );
                         }
 
                         $generalInventoryResult = $this->generateCartItemGeneralInventories($refund, $refund->cartItem, $event->quantity);
@@ -64,9 +65,9 @@ class ApplyItemAdjustment
                         $badOrder->save();
 
                         $customer = $badOrder->cartItem->cart->customer;
-                            
-                        if($customer && $customer->payable) {
-                            $this->createPayableTransaction($badOrder, $customer->payable->id, $badOrder->amount, 'add', null, $badOrder->remarks);
+
+                        if($customer && $customer->wallet) {
+                            $this->transaction($badOrder, $customer, WalletTransactionType::FUND() , $badOrder->amount );
                         }
     
                         if($event->isReturned) {

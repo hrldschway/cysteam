@@ -21,4 +21,9 @@ class ItemHistory extends Model
     {
         return $this->belongsTo(Item::class);
     }
+
+    public function inventory()
+    {
+        return $this->belongsTo(inventory::class);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\EmployeePresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -9,7 +10,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Employee extends Model
 {
-    use HasFactory, SoftDeletes, Loggable;
+    use EmployeePresenter, HasFactory, SoftDeletes, Loggable;
 
     protected $fillable = [
         'first_name',
@@ -23,19 +24,15 @@ class Employee extends Model
 
     protected $appends = [
         'fullname',
+        'total_allowance',
     ];
-    
-    public function getFullNameAttribute()
-    {
-        return $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name;
-    }
 
     public function scopeSearchEmployees($query, $search = '')
     {
         $query->where(function ($query) use ($search) {
             $query->where('first_name', 'LIKE', '%' . $search . '%')
-                    ->orWhere('middle_name', 'LIKE', '%' . $search . '%')
-                    ->orWhere('last_name', 'LIKE', '%' . $search . '%');
+                ->orWhere('middle_name', 'LIKE', '%' . $search . '%')
+                ->orWhere('last_name', 'LIKE', '%' . $search . '%');
         });
     }
 
@@ -102,5 +99,20 @@ class Employee extends Model
     public function employeeDeductions()
     {
         return $this->hasMany(EmployeeDeduction::class);
+    }
+
+    public function employeeAllowances()
+    {
+        return $this->hasMany(EmployeeAllowance::class);
+    }
+
+    public function cashAdvance()
+    {
+        return $this->hasOne(CashAdvance::class);
+    }
+
+    public function employeeLoans()
+    {
+        return $this->hasMany(EmployeeLoan::class);
     }
 }

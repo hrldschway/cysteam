@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PayslipAdjustmentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
@@ -14,16 +15,17 @@ class Payslip extends Model
         'payroll_id',
         'employee_id',
         'amount',
+        'gross_pay',
+        'total_deductions',
         'remarks',
         'is_done'
     ];
 
     protected $appends = [
-        // 'total_hours',
-        'total_deduction',
         'salary',
         'deductions',
         'particulars',
+        'deductions_total'
     ];
 
     public function getSalaryAttribute()
@@ -40,7 +42,22 @@ class Payslip extends Model
 
     public function getParticularsAttribute()
     {
-        return $this->payroll->name;
+        return object_get($this->payroll, 'name', null);
+    }
+
+    public function getdeductionsTotalAttribute()
+    {
+        $totalDeduction = 0;
+        $deductions = $this->deductions;
+
+        if ($this->payslipAdjustments->isNotEmpty()) {
+            $adjustmentCredit = $this->payslipAdjustments()->where('payslip_adjustment_type', PayslipAdjustmentType::CREDIT)
+                ->sum('amount');
+            
+            $totalDeduction = $adjustmentCredit;
+        }
+
+        return $totalDeduction + $deductions;
     }
 
     // public function getTotalHoursAttribute()
@@ -56,17 +73,6 @@ class Payslip extends Model
 
     //     return round($totalHours/60, 2);
     // }
-
-    public function getTotalDeductionAttribute()
-    {
-        $totalDeduction = 0;
-
-        foreach($this->employeeBenefits as $employeeBenefit) {
-            $totalDeduction += $employeeBenefit->amount;
-        }
-
-        return $totalDeduction;
-    }
 
     public function scopeSearchPayslips($query, $search = '')
     {
@@ -104,5 +110,26 @@ class Payslip extends Model
     public function payslipDeductions()
     {
         return $this->hasMany(PayslipDeduction::class);
+    }
+
+    public function payslipAdjustments()
+    {
+        return $this->hasMany(PayslipAdjustment::class);
+    }
+    
+    public function employeeLoanPayments()
+    {
+        return $this->hasMany(EmployeeLoanPayment::class);
+    }
+
+    public function payslipEmployeeLoans()
+    {
+        return $this->hasMany(PayslipEmployeeLoan::class);
+    }
+    
+    public function cashAdvanceTransactions()
+    {
+        return $this->belongsToMany(CashAdvanceTransaction::class)
+            ->withPivot(['amount'])->withTimestamps();
     }
 }

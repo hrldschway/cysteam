@@ -1,9 +1,36 @@
+<<<<<<< HEAD
 <div>
     @if (session()->has('message'))
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
                 <span class="text-md">{{ session('message') }}</span>
+=======
+<div class="card card-custom mb-10 mt-5">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Items
+            </h3>
+        </div>
+        <div class="card-toolbar">
+            <div class="btn-group mr-2">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+                    aria-expanded="false">Import / Export</button>
+                <div class="dropdown-menu"
+                    style="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(0px, 36px, 0px);"
+                    x-placement="bottom-start">
+                    <a class="dropdown-item" href="{{ route('items.export', ['brand' => $brand, 'category' => $category, 'section' => $section, 'selectedState' => $selectedState]) }}">
+                        Export
+                    </a>
+                    <a class="dropdown-item" href="{{ route('items.importForm') }}">
+                        Import
+                    </a>
+                    <a class="dropdown-item" href="{{ route('items.importBeginningInventoryForm') }}">
+                        Import Beginning Inventory
+                    </a>
+                </div>
+>>>>>>> develop
             </div>
         </div>
     @endif

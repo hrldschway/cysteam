@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Item;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -13,6 +14,13 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
 {
     use Exportable;
+
+    private Request $request;
+
+    public function __construct(Request $request)
+    {
+        $this->request = $request;
+    }
 
     /**
      * The name of file to be exported.
@@ -28,7 +36,20 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
      */
     public function query()
     {
-        return Item::orderBy('name');
+        $brand = $this->request->brand;
+        $category = $this->request->category;
+        $section = $this->request->section;
+        $selectedState = $this->request->selectedState;
+        
+        return Item::when($category != 'All', function($query) use($category) {
+                $query->where('category_id', $category);
+            })->when($brand != 'All', function($query) use($brand) {
+                $query->where('brand_id', $brand);
+            })->when($section != 'All', function($query) use($section) {
+                $query->where('section_id', $section);
+            })->when($selectedState != 'All', function ($query) use($selectedState) {
+                $query->where('item_type', $selectedState);
+            })->orderBy('name');
     }
 
     /**
@@ -49,6 +70,7 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
             'Package Code',
             'Unit Of Measurement',
             'Price',
+            'Cost',
             'Costing Method',
             'Reorder Point',
         ];
@@ -72,6 +94,7 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
             $item->package_code,
             $item->unit_of_measurement,
             $item->price_with_tax ? $item->price_with_tax : '0',
+            $item->purchase_price ? $item->purchase_price : '0', 
             $item->costing_method,
             $item->reorder_point ? $item->reorder_point : '0',
         ];

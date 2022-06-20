@@ -24,6 +24,7 @@
         "guzzlehttp/guzzle": "^7.2",
         "haruncpi/laravel-user-activity": "^1.0",
         "inertiajs/inertia-laravel": "^0.2.11",
+        "jantinnerezo/livewire-alert": "^2.2",
         "kreait/laravel-firebase": "^3.1",
         "kwn/number-to-words": "^1.12",
         "laravel/framework": "^8.0",
@@ -42,6 +43,7 @@
     "require-dev": {
         "facade/ignition": "^2.3.6",
         "fzaninotto/faker": "^1.9.1",
+        "knuckleswtf/scribe": "^3.28",
         "mockery/mockery": "^1.3.1",
         "nunomaduro/collision": "^5.0",
         "phpunit/phpunit": "^9.3"

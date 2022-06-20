@@ -2,21 +2,16 @@
 
 namespace App\Http\Livewire\Trucking;
 
-use App\Enums\CostingMethod;
-use App\Models\BatchDelivery;
-use App\Models\Item;
 use App\Models\Trucking;
 use App\Traits\AttachTrait;
-use App\Enums\GeneralInventoryType;
-use App\Models\Employee;
-use App\Models\Expense;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Traits\GeneralInventorable;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 
 class Show extends Component
 {
-    use WithPagination, AttachTrait, GeneralInventorable;
+    use LivewireAlert, WithPagination, AttachTrait, GeneralInventorable;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -34,94 +29,101 @@ class Show extends Component
 
     public $truckingCartSales = 0;
 
+    protected function getListeners()
+    {
+        return [
+            'deleteTrucking',
+            'generateEndingInventory'
+        ];
+    }
+
+    protected function getTrucking()
+    {
+        return Trucking::find($this->truckingId);
+    }
+
     public function updateSearch()
     {
         $this->resetPage();
     }
 
-    public function generateEndingInventory($truckingId)
+    public function confirmGenerateEndingInventory()
     {
-        session()->flash('status', 'Generating ending inventory enabled!');
+        $this->alert('info', 'Generate Ending Inventory', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'text' => 'Do you want to generate ending inventory?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'generateEndingInventory',
+            'showCancelButton' => true,
+            'confirmButtonText' => 'Yes',
+        ]);
+    }
 
-        $trucking = Trucking::find($truckingId);
-        $trucking->generated_ending = 1;
+    public function generateEndingInventory()
+    {
+        $trucking = $this->getTrucking();
+        $trucking->generated_ending = true;
         $trucking->save();
 
         return redirect()->route('truckings.endingInventory', $trucking->id);
     }
 
-    public function confirm($truckingId)
+    public function confirmDeleteTrucking()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['truckingId' => $truckingId]);
+        $this->alert('warning', 'Are you sure?', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'text' => 'Please be sure that there are no trucking item/s remaining!',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteTrucking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+        ]);
     }
 
-    public function deleteTrucking($truckingId)
+    public function deleteTrucking()
     {
-        session()->flash('status', 'Trucking was deleted!');
-
-        Trucking::find($truckingId)->delete();
-
-        return redirect()->route('truckings.index');
-    }
-
-    public function confirmDeleteTrucking($truckingId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDeleteTrucking', ['truckingId' => $truckingId]);
-    }
-
-    public function deleteAgent($truckingId, $agentId)
-    {
-        session()->flash('status', 'Agent was deleted!');
-
-        $trucking = Trucking::find($truckingId);
-        $employee = Employee::find($agentId);
-
-        $trucking->employees()->detach($employee);
-    }
-
-    public function confirmDeleteAgent($truckingId, $agentId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDeleteAgent', ['truckingId' => $truckingId, 'agentId' => $agentId]);
-    }
-
-    public function detachBatchDelivery($truckingId, $batchDeliveryId)
-    {
-        session()->flash('status', 'Batch delivery was detached!');
-
-        $trucking = Trucking::find($truckingId);
-        $batchDelivery = BatchDelivery::find($batchDeliveryId);
-
-        $this->detach($trucking, $batchDelivery);
-    }
-
-    public function confirmDetachBatchDelivery($truckingId, $batchDeliveryId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDetachBatchDelivery', ['truckingId' => $truckingId, 'batchDeliveryId' => $batchDeliveryId]);
-    }
-
-    public function deleteExpense($expenseId)
-    {
-        session()->flash('status', 'Expense was deleted!');
-
-        $expense = Expense::find($expenseId);
-        $expense->delete();
-    }
-
-    public function confirmDeleteExpense($expenseId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDeleteExpense', ['expenseId' => $expenseId]);
+        $trucking = $this->getTrucking();
+        if ($trucking) {
+            $trucking->delete();
+            return redirect()->route('truckings.index');
+        } else {
+            $this->alert('error', 'Cannot Delete Trucking', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Cannot delete trucking. The trucking does not exist or has been already deleted.',
+            ]);
+        }
     }
 
     public function finalizeTruckingItems()
     {
-        $trucking = Trucking::findOrFail($this->truckingId);
+        $trucking = Trucking::find($this->truckingId);
+        if ($trucking) {
+            $trucking->is_closed = 1;
+            $trucking->save();
 
-        $trucking->is_closed = 1;
-        $trucking->save();
+            $this->emitTo('trucking.trucking-items', 'refreshTruckingItems');
 
-        $this->statusMessage = 'The trucking items has been finalized.';
-
-        return redirect()->route('truckings.show', $trucking->id);
+            $this->alert('success', 'Successfully finalized', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The trucking items has been finalized.',
+            ]);
+        } else {
+            $this->alert('error', 'Cannot Finalized Trucking Items', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Cannot finalize truckings item because trucking is not valid or does not exist.',
+            ]);
+        }
     }
 
     public function mount($truckingId)
@@ -131,42 +133,35 @@ class Show extends Component
 
     public function render()
     {
-        $trucking = Trucking::find($this->truckingId);
+        $trucking = $this->getTrucking();
 
-        if($trucking->truckingItems->isNotEmpty()) {
-            $count = 0;
-            foreach ($trucking->truckingItems as $truckingItem) {
-                if ($truckingItem->is_ended == 1) {
-                    $count = 1;
-                    $this->closed += $count;
-                }
-            }
+        $this->closed = $trucking->truckingItems()->where('is_ended', true)->count();
+
+        $truckingItems = $trucking->truckingItems()->select('item_id', 'actual_quantity')->get();
+
+        foreach ($truckingItems as $truckingItem) {
+            $this->truckingCartSales += $truckingItem->actual_quantity *
+                object_get($truckingItem->item()->select('price')->first(), 'price_with_tax', 0);
         }
 
-        foreach ($trucking->truckingItems as $truckingItem) {
-            $item = Item::find($truckingItem->item_id);
-
-            $this->truckingCartSales += ($truckingItem->actual_quantity * $item->vatable_price);
-        }
-
-        $agents = $trucking->employees()->paginate(15, ['*'], 'agents_page');
-
-        $truckingItems = $trucking->truckingItems($this->search)->paginate(15, ['*'], 'trucking_items_page');
-
-        $carts = $trucking->carts()->paginate(15, ['*'], 'trucking_carts_page');
-
-        $grossAmount = $trucking->carts->sum('gross_amount');
-        $totalSales = $trucking->carts->sum('total_sales');
-        $costOfSales = $trucking->carts->sum('cost_of_sales');
+        $grossAmount = $trucking->carts()->selectRaw('SUM(gross_amount) as gross_amount')->sum('gross_amount');
+        $totalSales = $trucking->carts()->selectRaw('SUM(total_sales) as total_sales')->sum('total_sales');
+        $costOfSales = $trucking->carts()->selectRaw('SUM(cost_of_sales) as cost_of_sales')->sum('cost_of_sales');
         $grossProfit = $totalSales - $costOfSales; //$cart->sum('gross_profit');
-        $vatableSales = $trucking->carts->sum('vatable_sales');
-        $discount = $trucking->carts->sum('discount') + $trucking->carts->sum('total_item_discount');
-        $vatAmount = $trucking->carts->sum('vat_amount');
+        $vatableSales = $trucking->carts()->selectRaw('SUM(vatable_sales) as vatable_sales')->sum('vatable_sales');
+        $discount = $trucking->carts()->selectRaw('SUM(discount) as discount')->sum('discount')
+            + $trucking->carts()->selectRaw('SUM(total_item_discount) as total_item_discount')->sum('total_item_discount');
+        $vatAmount = $trucking->carts()->selectRaw('SUM(vat_amount) as vat_amount')->sum('vat_amount');
 
-        $batchDeliveries = $trucking->batchDeliveries()->paginate(15, ['*'], 'batch_deliveries_page');
-
-        $expenses = $trucking->expenses()->paginate(15, ['*'], 'expenses_page');
-
-        return view('livewire.trucking.show', compact('trucking', 'agents', 'truckingItems', 'carts', 'batchDeliveries', 'expenses', 'grossAmount', 'totalSales', 'costOfSales', 'grossProfit', 'vatableSales', 'discount', 'vatAmount'));
+        return view('livewire.trucking.show', compact(
+            'trucking',
+            'grossAmount',
+            'totalSales',
+            'costOfSales',
+            'grossProfit',
+            'vatableSales',
+            'discount',
+            'vatAmount'
+        ));
     }
 }

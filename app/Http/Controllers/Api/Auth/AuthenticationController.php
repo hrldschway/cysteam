@@ -13,11 +13,26 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 
+/**
+ * @group Authentication
+ * 
+ * APIs to manage the authentication of user.
+ */
 class AuthenticationController extends Controller
 {
     /**
+     * Login
+     * 
      * Log in a user with the provided credentials.
      *
+     * @unauthenticated
+     * 
+     * @bodyParam email string required Must be a valid email address. Example: superadmin@sprintydigital.com
+     * @bodyParam password string required No-example
+     * @bodyParam business_code string The business code in the environment and must be 6 characters. Example: CYSTSD
+     * @bodyParam device_id string The device id of the current device. Example: 00000000-00000000-01234567-89ABCDEF
+     * @bodyParam device_model string The device type. Example: iPhone
+     * 
      * @param  Request $request
      * @return void
      */
@@ -65,8 +80,16 @@ class AuthenticationController extends Controller
     }
 
     /**
+     * Register
+     * 
      * Register a new user.
      *
+     * @unauthenticated
+     * 
+     * @bodyParam name string The name of the user. Example: Admin
+     * @bodyParam email string Must be unique from the records and a valid email address. Example: superadmin@sprintydigital.com
+     * @bodyParam password string Must be at least 6 characters. No-example
+     * 
      * @param  Request $request
      * @return void
      */

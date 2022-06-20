@@ -1,5 +1,7 @@
 <div>
     <form wire:submit.prevent="attachOvertime">
+        @csrf
+
         <div class="flex justify-center text-center py-5 overflow-y-auto">
             <div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
                 <div class="bg-white mb-5">
@@ -8,13 +10,25 @@
                             Overtime
                         </label>
     
-                        <div wire:ignore>
+                        <div wire:ignore class="d-flex">
                             <select wire:model="selectedOvertime" id="overtime_id"
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                             </select>
+                            <a href="{{ route('overtimes.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                                <i class="icon-xl la la-plus"></i>
+                            </a>
                         </div>
         
                         @error('selectedOvertime') <span class="text-red-500">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Approved Overtime Hours</label>
+
+                        <input wire:model.debounce.400ms="approvedOvertimeHours" type="text" placeholder="Approved Overtime Hours"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+
+                        @error('approvedOvertimeHours') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
                 </div>
     
@@ -27,10 +41,16 @@
                     </span>
     
                     <span class="flex w-full rounded-md ml-3 w-auto">
-                        <button type="submit" id="attach_button"
+                        <button wire:loading.remove wire:target="attachOvertime" type="submit" id="attach_button"
                             class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                             Attach
                         </button>
+
+                        <div wire:loading.block wire:target="attachOvertime">
+                            <button class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5" style="cursor: not-allowed" disabled>
+                                <i class="las la-spinner text-white"></i>
+                            </button>
+                        </div>
                     </span>
                 </div>
             </div>

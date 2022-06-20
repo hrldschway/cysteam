@@ -7,10 +7,18 @@
                         Variant
                     </label>
 
+<<<<<<< HEAD
                     <div wire:ignore>
                         <select wire:model.lazy="variant_id" id="variant"
+=======
+                    <div wire:ignore class="d-flex">
+                        <select wire:model="variant_id" id="variant"
+>>>>>>> develop
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
+                        <a href="{{ route('variants.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                            <i class="icon-xl la la-plus"></i>
+                        </a>
                     </div>
     
                     @error('variant_id') <span class="text-red-500">{{ $message }}</span> @enderror

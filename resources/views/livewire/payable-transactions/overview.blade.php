@@ -36,9 +36,9 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+            <table class="table table-responsive table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                 <thead>
-                    <tr>
+                    <tr class="text-nowrap">
                         <th class="text-left">Partner</th>
                         <th class="text-left">Transaction</th>
                         <th class="text-left">Particulars</th>
@@ -46,13 +46,14 @@
                         <th class="text-left">Balance</th>
                         <th class="text-left">Due Date</th>
                         <th class="text-left">Remarks</th>
+                        <th class="text-left">Date Created</th>
                         <th></th>
                     </tr>
                 </thead>
 
                 <tbody>
                     @foreach ($payableTransactions as $payableTransaction)
-                        <tr>
+                        <tr class="text-nowrap">
                             <td class="text-left">
                                 @if ($payableTransaction->payable)
                                     @switch($payableTransaction->payable->partner_type)
@@ -85,6 +86,9 @@
                                                 {{ $payableTransaction->payable->partner->name }}
                                             </a>
                                             @break
+
+                                        @default
+                                            {{ $payableTransaction->payable->partner->name }}
                                     @endswitch
                                 @elseif (!$payableTransaction->payable)
                                     @php
@@ -137,6 +141,11 @@
                                             Payroll
                                         </a>
                                         @break
+                                    @case(App\Models\EmployeeLoan::class)
+                                        <a href="{{ route('employeeLoans.show', $payableTransaction->source->id) }}">
+                                            <span> Loan </span>
+                                        </a>
+                                        @break
                                 @endswitch
                             </td>
 
@@ -157,6 +166,9 @@
                                     @case(App\Models\PurchaseOrder::class)
                                         {{ $payableTransaction->source->name }} ({{ $payableTransaction->source->purchase_order_no }})
                                         @break
+                                    @case(App\Models\EmployeeLoan::class)
+                                        {{ $payableTransaction->source->title }}
+                                        @break
                                     @default
                                         {{ $payableTransaction->source->particulars }}
                                 @endswitch
@@ -172,13 +184,17 @@
 
                             <td>
                                 @if($payableTransaction->due_date_at)
-                                    {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('F j, Y') }}
+                                    {{ Carbon\Carbon::parse($payableTransaction->due_date_at)->format('M j, Y') }}
                                 @endif
                             </td>
 
                             <td>
                                 {{ $payableTransaction->remarks }}
-                            </td> 
+                            </td>
+
+                            <td>
+                                {{ Carbon\Carbon::parse($payableTransaction->created_at)->format('M j, Y') }}
+                            </td>
 
                             <td class="text-right">
                                 @if ($payableTransaction->source_type != App\Models\Disbursement::class)
@@ -191,14 +207,16 @@
                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
-                                                        <a href="{{ route('payables.setDueDate', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link" target="_blank">
+                                                        <a wire:click="$emit('openModal', 'modal.due-date', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                            wire:key="payable-transaction-{{ $payableTransaction->id }}-overview-due-date" class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                             <span class="navi-text">Set Due Date</span>
                                                         </a>
                                                     </li>
 
                                                     <li class="navi-item">
-                                                        <a href="{{ route('payables.addRemarks', [$payableTransaction->payable_id, $payableTransaction->id]) }}" class="navi-link" target="_blank">
+                                                        <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(["payableTransactionId" => $payableTransaction->id]) }})"
+                                                            wire:key="payable-transaction-{{ $payableTransaction->id }}-overview-remarks" class="navi-link cursor-pointer">
                                                             <span class="navi-icon"><i class="la la-pen"></i></span>
                                                             <span class="navi-text">Remarks</span>
                                                         </a>

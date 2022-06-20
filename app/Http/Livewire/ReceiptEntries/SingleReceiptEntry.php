@@ -2,14 +2,16 @@
 
 namespace App\Http\Livewire\ReceiptEntries;
 
+use App\Enums\PurchaseOrderItemState;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use Livewire\Component;
 use Illuminate\Support\Str;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 
 class SingleReceiptEntry extends Component
 {
-    protected $listeners = ['refreshReceiptEntry'];
+    use LivewireAlert;
 
     public $receiptEntryId;
 
@@ -22,6 +24,19 @@ class SingleReceiptEntry extends Component
     public $receivedQuantity;
 
     public $sizeId;
+
+    protected function getListeners()
+    {
+        return [
+            'refreshReceiptEntry',
+            'saveReceiptEntry'
+        ];
+    }
+
+    protected function getReceiptEntry()
+    {
+        return ReceiptEntry::find($this->receiptEntryId);
+    }
 
     protected function assignSize($sizeId, $total)
     {
@@ -36,8 +51,7 @@ class SingleReceiptEntry extends Component
         $sizeId,
         $receiptEntrySize = null,
         $purchaseOrderItemSize = null
-    )
-    {
+    ) {
         if ($receiptEntry->piece_quantity > $receiptEntry->purchaseOrderItem->piece_quantity) {
             $this->sizeStatusMessage[$sizeId] = 'The received quantity is greater than the ordered quantity.';
         }
@@ -66,7 +80,7 @@ class SingleReceiptEntry extends Component
     {
         empty($total) && $total = 0;
 
-        $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
+        $receiptEntry = $this->getReceiptEntry();
 
         $purchaseOrderItem = $receiptEntry->purchaseOrderItem ?? new PurchaseOrderItem();
 
@@ -78,7 +92,7 @@ class SingleReceiptEntry extends Component
 
         if ($size && $sizeId != 'piece') {
             $sizeName = $maximumQuantity > 1 ? Str::plural(strtolower($size->name))
-            : strtolower($size->name);
+                : strtolower($size->name);
         }
 
         $this->sizeErrorMessage[$sizeId] = null;
@@ -91,13 +105,15 @@ class SingleReceiptEntry extends Component
         }
 
         if (($size && $total > $size->pivot->total)
-            || ($sizeId == 'piece' && $total > $purchaseOrderItem->piece_quantity)) {
+            || ($sizeId == 'piece' && $total > $purchaseOrderItem->piece_quantity)
+        ) {
             $this->sizeStatusMessage[$sizeId] = 'The received quantity is greater than the ordered quantity.';
         }
     }
 
-    public function refreshReceiptEntry($receiptEntry)
+    public function refreshReceiptEntry()
     {
+        $this->emitUp('refreshReceiptEntries');
         $refresh;
     }
 
@@ -110,7 +126,7 @@ class SingleReceiptEntry extends Component
     {
         empty($total) && $total = 0;
 
-        $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
+        $receiptEntry = $this->getReceiptEntry();
 
         $this->validateSizeQuantity($sizeId, $total);
 
@@ -123,41 +139,72 @@ class SingleReceiptEntry extends Component
         $receiptEntry->save();
     }
 
+    public function confirmSaveReceiptEntry()
+    {
+        if ($this->receivedQuantity) {
+            $this->saveReceiptEntry();
+        } else {
+            return $this->alert('warning', 'No Received Quantity', [
+                'position' => 'center',
+                'timer' => '',
+                'toast' => false,
+                'text' => 'The receipt entry don\'t have a received quantity. Continue?',
+                'showConfirmButton' => true,
+                'onConfirmed' => 'saveReceiptEntry',
+                'showCancelButton' => true,
+                'onDismissed' => '',
+                'cancelButtonText' => 'No',
+                'confirmButtonText' => 'Yes',
+            ]);
+        }
+    }
+
     public function saveReceiptEntry()
     {
-        $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
+        $receiptEntry = $this->getReceiptEntry();
 
-        $selectedSize = $receiptEntry->sizes()->where('sizes.id', $this->sizeId)->first();
-
-        $this->validateSizeQuantity($this->sizeId, $this->receivedQuantity);
-
-        if (empty($this->sizeErrorMessage[$this->sizeId])) {
-            if ($selectedSize) {
-                if ($selectedSize->pivot->total > $this->receivedQuantity) {
-                    $receiptEntry->received_quantity -= $selectedSize->quantity
-                        * ($selectedSize->pivot->total - $this->receivedQuantity);
-                } elseif ($selectedSize->pivot->total < $this->receivedQuantity) {
-                    $receiptEntry->received_quantity += $selectedSize->quantity
-                        * ($this->receivedQuantity - $selectedSize->pivot->total);
-                }
-                $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
-                    - $receiptEntry->received_quantity;
-
-                $selectedSize->pivot->total = $this->receivedQuantity;
-                $selectedSize->pivot->save();
-            } elseif ($this->sizeId = 'piece') {
-                $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $this->receivedQuantity;
-                    $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
-                      - $receiptEntry->received_quantity;
+        foreach ($this->sizes as $key => $size) {
+            $selectedSize = $receiptEntry->sizes()->where('sizes.id', $size['id'])->first();
+            if (empty($size['total']) || !is_numeric($size['total'])) {
+                $size['total'] = 0;
+                $this->sizes[$key]['total'] = 0;
             }
+            $this->validateSizeQuantity($size['id'], $size['total']);
 
-            $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;
-            $receiptEntry->purchaseOrderItem->save();
+            if (empty($this->sizeErrorMessage[$size['id']])) {
+                if ($selectedSize) {
+                    if ($selectedSize->pivot->total > $size['total']) {
+                        $receiptEntry->received_quantity -= $selectedSize->quantity
+                            * ($selectedSize->pivot->total - $size['total']);
+                    } elseif ($selectedSize->pivot->total < $size['total']) {
+                        $receiptEntry->received_quantity += $selectedSize->quantity
+                            * ($size['total'] - $selectedSize->pivot->total);
+                    }
+                    $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
+                        - $receiptEntry->received_quantity;
+
+                    $selectedSize->pivot->total = $size['total'];
+                    $selectedSize->pivot->save();
+                } elseif ($this->sizeId = 'piece') {
+                    $receiptEntry->received_quantity = $receiptEntry->total_size_quantity + $size['total'];
+                    $receiptEntry->balance = $receiptEntry->purchaseOrderItem->original_quantity
+                        - $receiptEntry->received_quantity;
+                }
+
+                $receiptEntry->purchaseOrderItem->quantity = $receiptEntry->received_quantity;
+                $receiptEntry->purchaseOrderItem->save();
+            }
+        }
+
+        if (!$this->receivedQuantity) {
+            $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+            $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
+            $purchaseOrderItem->save();
         }
 
         $receiptEntry->is_saved = true;
-
         $receiptEntry->save();
+        $this->refreshReceiptEntry();
     }
 
     public function mount($receiptEntry)
@@ -167,7 +214,7 @@ class SingleReceiptEntry extends Component
         $this->sizeErrorMessage = [];
         $this->sizeStatusMessage = [];
 
-        $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
+        $receiptEntry = $this->getReceiptEntry();
 
         if ($receiptEntry) {
             $this->getReceiptEntrySizes($receiptEntry, $receiptEntry->purchaseOrderItem);
@@ -176,14 +223,13 @@ class SingleReceiptEntry extends Component
 
     public function render()
     {
-        $receiptEntry = ReceiptEntry::find($this->receiptEntryId);
+        $receiptEntry = $this->getReceiptEntry();
 
         $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
 
         $purchaseOrder = $purchaseOrderItem->purchaseOrder;
 
-        return view(
-            'livewire.receipt-entries.single-receipt-entry',
+        return view('livewire.receipt-entries.single-receipt-entry',
             compact('receiptEntry', 'purchaseOrderItem', 'purchaseOrder')
         );
     }

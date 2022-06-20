@@ -1,0 +1,139 @@
+<div>
+    <div class="card card-custom mb-10">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Loans
+                </h3>
+            </div>
+
+            <div class="card-toolbar">
+                @if  (!$payslip->payroll->is_submitted)
+                    <div class="btn-group">
+                        <x-jet-button wire:click="openAddLoanModal" class="btn-primary d-flex mr-2">
+                            <i class="icon-lg la la-plus text-white"></i> Add Loan
+                        </x-jet-button>
+
+                        <x-jet-dialog-modal wire:model="isLoanModal">
+                            <x-slot name="title">
+                                {{ $payslipEmployeeLoanId ? 'Edit' : 'Add' }} Loan
+                            </x-slot>
+            
+                            <x-slot name="content">
+                                @include('livewire.payroll.payslip.form.add_loan')
+                            </x-slot>
+                        </x-jet-dialog-modal>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12">
+                        @if ($payslipEmployeeLoans->isNotEmpty())
+                            <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <thead>
+                                    <tr>
+                                        <th>Loan</th>
+                                        <th>Amount</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody>
+                                    @foreach ($payslipEmployeeLoans as $payslipEmployeeLoan)
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
+                                                            {{ strToUpper(substr($payslipEmployeeLoan->employeeLoan->title, 0, 3)) }}
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                {{ $payslipEmployeeLoan->employeeLoan->title }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($payslipEmployeeLoan->amount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-right">
+                                                @if (!$payslipEmployeeLoan->payslip->payroll->is_submitted)
+                                                    <div class="dropdown dropdown-inline">
+                                                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                            <i class="ki ki-bold-more-ver"></i>
+                                                        </a>
+            
+                                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                            <ul class="navi navi-hover">
+                                                                <li class="navi-item">
+                                                                    <a wire:click="openEditEditModal({{ $payslipEmployeeLoan->id }})"
+                                                                        wire:key="edit-loan-{{ $payslipEmployeeLoan->id }}"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                        <span class="navi-text">Edit</span>
+                                                                    </a>
+                                                                </li>
+
+                                                                <li class="navi-item">
+                                                                    <a wire:click="deleteLoan({{ $payslipEmployeeLoan->id }})"
+                                                                        wire:key="delete-loan-{{ $payslipEmployeeLoan->id }}"
+                                                                        class="navi-link" style="cursor: pointer">
+                                                                        <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                        <span class="navi-text">Delete</span>
+                                                                    </a>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+
+                            <div class="d-flex justify-content-center">
+                                {{ $payslipEmployeeLoans->links() }}
+                            </div>
+                        @else
+                            <h3 class="text-center">No Loans Attached</h3>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('swal:confirmDeleteLoan', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Remove Loan!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDeleteLoan(event.detail.payslipLoanId);
+                }
+            });
+        });
+    </script>
+@endpush

@@ -57,19 +57,19 @@
                                         </td>
                                         <td>
                                             <div class="text-right">
-																							<div class="d-inline-flex">
-																								<a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
-																										class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip">
-																										<i class="la la-eye"></i>
-																								</a>
-																								
-																									<form method="POST" class="d-inline" action="{{ route('purchasePlannings.detachPurchaseRequest', [$purchasePlanning->id, $purchaseRequest->id]) }}">
-																											@csrf
+                                                <div class="d-inline-flex">
+                                                    <a href="{{ route('purchaseRequests.show', $purchaseRequest->id) }}"
+                                                            class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip">
+                                                            <i class="la la-eye"></i>
+                                                    </a>
+                                                    
+                                                        <form method="POST" class="d-inline" action="{{ route('purchasePlannings.detachPurchaseRequest', [$purchasePlanning->id, $purchaseRequest->id]) }}">
+                                                                @csrf
 
-																											<input name="_method" type="hidden" value="DELETE">
-																											<button type="submit" class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Delete'><i class="la la-trash"></i></button>
-																									</form>
-																							</div>
+                                                                <input name="_method" type="hidden" value="DELETE">
+                                                                <button type="submit" class="btn btn-sm btn-clean btn-icon" data-toggle="tooltip" title='Delete'><i class="la la-trash"></i></button>
+                                                        </form>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>

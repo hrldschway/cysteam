@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <base href="">
     <meta charset="utf-8" />
     <title>{{ env('APP_NAME') }}</title>
-    <meta name="description" content="Pharmacy Retail/Whole Seller POS | Medical Store Chemist Billing Software| Inventory | Business Monitoring" />
+    <meta name="description"
+        content="Pharmacy Retail/Whole Seller POS | Medical Store Chemist Billing Software| Inventory | Business Monitoring" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
 
@@ -15,7 +17,8 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     <!--begin::Page Vendors Styles(used by this page)-->
-    <link href="{{ asset('metronic/plugins/custom/fullcalendar/fullcalendar.bundle.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('metronic/plugins/custom/fullcalendar/fullcalendar.bundle.css') }}" rel="stylesheet"
+        type="text/css" />
     <!--end::Page Vendors Styles-->
 
 
@@ -35,16 +38,18 @@
 
     <style>
         @media print {
-            .no-printme  {
+            .no-printme {
                 display: none;
             }
-            .printme  {
+
+            .printme {
                 display: block;
             }
         }
+
     </style>
 
-    <link rel="shortcut icon" href="{{ env("COMPANY_ICON") }}" />
+    <link rel="shortcut icon" href="{{ env('COMPANY_ICON') }}" />
 
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/input_mask/jquery.inputmask.min.js') }}"></script>
@@ -52,14 +57,17 @@
     <script src="{{ asset('js/app.js') }}"></script>
     <script src="{{ asset('js/alpine.min.js') }}" defer></script>
 
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     @livewireStyles
+    <x-livewire-alert::scripts />
 </head>
 <!--end::Head-->
 
 <!--begin::Body-->
 
-<body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
+<body id="kt_body"
+    class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading">
 
     @include('layouts.base.mobile_header')
 
@@ -76,12 +84,14 @@
 
                     <!--begin::Subheader-->
                     <div class="subheader py-2 py-lg-4  subheader-solid " id="kt_subheader">
-                        <div class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+                        <div
+                            class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
                             <!--begin::Info-->
                             <div class="d-flex align-items-center flex-wrap mr-2">
                                 <!--begin::Breadcrumb-->
-                                <ul class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-2 font-size-sm">
-                                    @if(request()->route()->getName() == 'dashboard')
+                                <ul
+                                    class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-2 font-size-sm">
+                                    @if (request()->route()->getName() == 'dashboard')
                                         <li class="breadcrumb-item">
                                             <a class="text-muted">Dashboard</a>
                                         </li>
@@ -92,9 +102,12 @@
                                 <!--end::Breadcrumb-->
                             </div>
                             <!--end::Info-->
-                    
-                            @hasSection ('showDateFilter')
-                                <x-date-filter :filter="request()->filter"/>
+
+                            @hasSection('showDateFilter')
+                                <x-date-filter :filter="request()->filter" />
+                            @endif
+                            @hasSection('showDateFilterNoTime')
+                                <x-date-filter-no-time :filter="request()->filter" />
                             @endif
 
                         </div>
@@ -104,12 +117,14 @@
                     @yield('header')
 
                     <div class="d-flex flex-column-fluid">
-                        <div class="{{ isset($disabledContentWrapper) && $disabledContentWrapper ? '' : 'container' }}">
+                        <div
+                            class="{{ isset($disabledContentWrapper) && $disabledContentWrapper ? '' : 'container' }}">
                             <!-- Display the status session message. -->
-                            @if(session()->has('status'))
+                            @if (session()->has('status'))
                                 <!-- Status alert -->
                                 <div class="alert alert-success alert-styled-left alert-dismissible">
-                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    <button type="button" class="close"
+                                        data-dismiss="alert"><span>&times;</span></button>
                                     {{ session()->get('status') }}
                                 </div>
                                 <!-- Status alert -->
@@ -117,20 +132,22 @@
                             <!-- Display the status session message. -->
 
                             <!-- Display the info status message. -->
-                            @if(session()->has('info'))
+                            @if (session()->has('info'))
                                 <!-- Info alert -->
                                 <div class="alert alert-info alert-styled-left alert-dismissible">
-                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    <button type="button" class="close"
+                                        data-dismiss="alert"><span>&times;</span></button>
                                     {{ session()->get('info') }}
                                 </div>
                                 <!-- Info alert -->
                             @endif
 
                             <!-- Display the info status message. -->
-                            @if(session()->has('error'))
+                            @if (session()->has('error'))
                                 <!-- Info alert -->
                                 <div class="alert alert-danger alert-styled-left alert-dismissible">
-                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    <button type="button" class="close"
+                                        data-dismiss="alert"><span>&times;</span></button>
                                     {{ session()->get('error') }}
                                 </div>
                                 <!-- Info alert -->

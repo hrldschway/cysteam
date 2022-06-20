@@ -4,10 +4,10 @@
         <!--begin::Actions-->
         <a href="{{ route(
             request()->route()->getName(),
-            array_merge(['filter' => 'today'], Route::current()->parameters()),
+            array_merge(['filter' => 'currentMonth'], Route::current()->parameters()),
         ) }}"
-            class="btn btn-clean {{ $filter === null || $filter == 'today' ? 'btn-light' : '' }} btn-sm font-weight-bold font-size-base mr-1">
-            Today
+            class="btn btn-clean {{ $filter === null || $filter == 'currentMonth' ? 'btn-light' : '' }} btn-sm font-weight-bold font-size-base mr-1">
+            Current Month
         </a>
         <!--end::Actions-->
 

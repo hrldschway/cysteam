@@ -18,12 +18,18 @@ class PayslipItem extends Model
         'date_at',
         'start_at',
         'end_at',
-        'dtr_state'
+        'hours',
+        'amount',
+        'dtr_state',
+        'is_approved',
+        'approved_overtime_hours',
+        'is_night_differential',
     ];
     
     protected $appends = [
         'date_time_records',
         'dtr_total_hours',
+        'night_start',
     ];
 
     public function getDateTimeRecordsAttribute()
@@ -62,6 +68,13 @@ class PayslipItem extends Model
         }
         
         return $dtrHours;
+    }
+
+    public function getNightStartAttribute()
+    {
+        $date = explode("-", $this->date_at);
+
+        return Carbon::create($date[0], $date[1], $date[2], 22, 0);
     }
 
     public function payslip()

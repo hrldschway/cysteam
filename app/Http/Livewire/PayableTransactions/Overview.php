@@ -29,6 +29,14 @@ class Overview extends Component
         'dueDateType' => ['except' => 'All']
     ];
 
+    protected function getListeners()
+    {
+        return [
+            'updateRemarks' => '$refresh',
+            'updateDueDate' => '$refresh',
+        ];
+    }
+
     private function getDueDateTypes()
     {
         return [

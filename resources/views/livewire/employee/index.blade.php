@@ -7,11 +7,13 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <!--begin::Button-->
+                <a class="btn btn-primary m-2 float-right" href="{{ route('employees.employeeImportForm') }}">
+                    <i class="icon-xl la la-upload"></i> Import
+                </a>
+
                 <a href="{{ route('employees.create') }}" class="btn btn-primary">
                     <i class="icon-xl la la-plus" text-success mr-5></i>Create Employee
                 </a>
-                <!--end::Button-->
             </div>
         </div>
         <div class="card-body">

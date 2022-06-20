@@ -77,4 +77,9 @@ class Size extends Model
     {
         return $this->belongsToMany(BadOrderItem::class)->withPivot('total')->withTimestamps();
     }
+
+    public function returnItems()
+    {
+        return $this->belongsToMany(ReturnItem::class)->withPivot('total')->withTimestamps();
+    }
 }

@@ -51,40 +51,68 @@
                                 <tr>
                                     <th class="text-left">Source</th>
                                     <th class="text-left">Amount</th>
+                                    <th class="text-left">Remaining Amount</th>
                                 </tr>
                             </thead>
         
                             <tbody>
                                 @foreach ($walletTransactions as $walletTransaction)
                                     <tr>
-                                        <td> 
+                                        <td>
                                             @switch($walletTransaction->source_type)
-                                                @case('App\Models\BadOrder')
-                                                    <a href="{{ route('badOrders.show', $walletTransaction->source_id) }}">
-                                                        Bad Order
+                                                @case(App\Models\BadOrder::class)
+                                                    <a href="{{ route('badOrders.show', $walletTransaction->source->id) }}">
+                                                        <span> Bad Order (ID: {{ $walletTransaction->source->id }})</span>
                                                     </a>
                                                     @break
-                                                    
-                                                @case('App\Models\Cart')
-                                                    <a href="{{ route('reports.receiptDetail', $walletTransaction->source_id) }}">
-                                                        Cart
+                                                @case(App\Models\Claim::class)
+                                                    <a href="{{ route('claims.show', $walletTransaction->source->id) }}">
+                                                        <span> Claim </span>
                                                     </a>
                                                     @break
-                                                    
-                                                @case('App\Models\Claim')
-                                                    <a href="{{ route('claims.show', $walletTransaction->source_id) }}">
-                                                        Claim
-                                                    </a>
-                                                    @break
-                                                    
-                                                @case('App\Models\Payment')
+                                                @case(App\Models\Payment::class)
                                                     <a href="{{ route('payments.receipt', [$walletTransaction->wallet->partner_id, $walletTransaction->source_id]) }}">
-                                                        Payment
+                                                        <span>
+                                                            Payment
+                                                        </span><br>
+                                                        <span class="text-info">
+                                                            {{ $walletTransaction->source->transaction }}
+                                                        </span>
                                                     </a>
                                                     @break
-                                            
-                                                @default
-                                                {{ $walletTransaction->source_type }}
+                                                @case(App\Models\Cart::class)
+                                                    <a href="{{ route('reports.receiptDetail', [$walletTransaction->wallet->partner_id, $walletTransaction->source_id]) }}">
+                                                        <span>
+                                                            Cart
+                                                        </span><br>
+                                                        <span class="text-info">
+                                                            @if ($walletTransaction->source->si_number)
+                                                                SI No.: {{ $walletTransaction->source->si_number }}
+                                                            @elseif ($walletTransaction->source->dr_number)
+                                                                DI No.: {{ $walletTransaction->source->dr_number }}
+                                                            @else
+                                                                Receipt No.: {{ $walletTransaction->source->reference_number }}
+                                                            @endif
+                                                        </span>
+                                                    </a>
+                                                    @break
+                                                @case(App\Models\Deduction::class)
+                                                    <a href="{{ route('deductions.show', $walletTransaction->wallet->partner->id) }}">
+                                                        <span>
+                                                            Deductions ({{ $walletTransaction->source->deduction_type }})
+                                                        </span>
+                                                    </a>
+                                                    @break
+                                                @case(App\Models\Refund::class)
+                                                    <a href="{{ route('reports.refundShow', $walletTransaction->source_id) }}">
+                                                        <span> Refund (ID: {{ $walletTransaction->source->id }})</span>
+                                                    </a>
+                                                    @break
+                                                @case("App\Models\SalesReturn")
+                                                    <a href="{{ route('reports.refundShow', $walletTransaction->source_id) }}">
+                                                        <span> Sales Return (ID: {{ $walletTransaction->source->id }})</span>
+                                                    </a>
+                                                    @break
                                             @endswitch
                                         </td>
 
@@ -93,6 +121,12 @@
                                                 -
                                             @endif
                                             @money($walletTransaction->amount ?? 0, 'PHP')
+                                        </td>
+
+                                        <td>
+                                            @if ($walletTransaction->type == App\Enums\WalletTransactionType::FUND)
+                                                @money($walletTransaction->remaining_amount ?? 0, 'PHP')
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

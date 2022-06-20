@@ -9,7 +9,9 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\PaymentAmountDetail;
 use App\Models\PricingItem;
+use App\Models\WalletTransaction;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
 use Carbon\Carbon;
@@ -31,14 +33,14 @@ trait Cartable
         return date('Y-m-d') . '-' . $cartId;
     }
 
-    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null, $selectedWallet = false, $useWalletAmount = 0)
+    public function convertBookingToCart(Booking $booking, $transactionType = CartPaymentType::CASH, $cash = 0, $bank = null, $cheque = null, $inputAmount = 0, $walletTransactions = [])
     {
         $cash = round($cash, 2);
 
         $isInsufficient = (round($cash, 2) - round($booking->sales_discount_price, 2) < 0)
             ? true : false;
 
-        if($transactionType == CartPaymentType::CASH && $isInsufficient) {
+        if ($transactionType == CartPaymentType::CASH && $isInsufficient) {
             return 'Insufficient cash.';
         }
 
@@ -97,9 +99,47 @@ trait Cartable
         $booking->is_done = true;
         $booking->save();
 
-        if ($selectedWallet) {
-            // There is no amount field but Wallet is expecting it in transaction so we will append amount field to pass
-            $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $useWalletAmount);
+        if (count($walletTransactions) > 0) {
+            $walletTransactions = WalletTransaction::whereIn('id', $walletTransactions)->orderBy('amount')->get();
+
+            $usedInputAmount = $inputAmount;
+            $remainingBalance = $cart->total_sales;
+
+            foreach ($walletTransactions as $walletTransaction) {
+                if ($remainingBalance == 0) {
+                    break;
+                }
+
+                $paymentAmountDetail = new PaymentAmountDetail();
+                $paymentAmountDetail->wallet_transaction_id = $walletTransaction->id;
+                $paymentAmountDetail->source_id = $cart->id;
+                $paymentAmountDetail->source_type = get_class($cart);
+                $paymentAmountDetail->input_amount = $usedInputAmount;
+                $paymentAmountDetail->wallet_amount = $remainingBalance;
+                
+                if ($walletTransaction->remaining_amount < $remainingBalance) {
+                    $paymentAmountDetail->wallet_amount = $walletTransaction->remaining_amount;
+
+                    $walletTransaction->is_used = true;
+                }
+
+                $paymentAmountDetail->save();
+
+                $walletTransaction->remaining_amount = $walletTransaction->remaining_amount - $paymentAmountDetail->wallet_amount;
+                $walletTransaction->save();
+                
+                $remainingBalance -= $paymentAmountDetail->wallet_amount;
+                $usedInputAmount = 0;
+                
+                $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
+            }
+        }
+         else {
+            $paymentAmountDetail = new PaymentAmountDetail();
+            $paymentAmountDetail->source_id = $cart->id;
+            $paymentAmountDetail->source_type = get_class($cart);
+            $paymentAmountDetail->input_amount = $inputAmount;
+            $paymentAmountDetail->save();
         }
 
         return $cart;

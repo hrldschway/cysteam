@@ -176,6 +176,12 @@
                                                     <span> Inventory Count Discrepancy </span>
                                                 </a>
                                                 @break
+
+                                            @case(App\Models\SalesReturnItem::class)
+                                                <a href="{{ route('salesReturns.show', $inventory->source->id) }}">
+                                                    <span> Sales Return </span>
+                                                </a>
+                                                @break
                                             @default
                                         @endswitch
                                     @endif

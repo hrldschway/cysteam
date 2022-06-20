@@ -28,7 +28,6 @@ class EmployeeBenefitRequest extends FormRequest
             'employee_benefit_type_id' => ['bail', 'required'],
             'employee_share_amount' => ['bail', 'required', 'numeric', 'min:0'],
             'employer_share_amount' => ['bail', 'required', 'numeric', 'min:0'],
-            'is_based_on_salary' => ['bail', 'boolean', 'required']
         ];
     }
 }

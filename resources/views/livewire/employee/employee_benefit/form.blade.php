@@ -9,10 +9,13 @@
                                 Employee Benefit Type
                             </label>
         
-                            <div wire:ignore>
+                            <div wire:ignore class="d-flex">
                                 <select wire:model="employeeBenefit.employee_benefit_type_id" id="employee-benefit-type"
                                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                                 </select>
+                                <a href="{{ route('employeeBenefitTypes.index') }}" class="btn-sm btn-light ml-2" target="_blank">
+                                    <i class="icon-xl la la-plus"></i>
+                                </a>
                             </div>
             
                             @error('employeeBenefit.employee_benefit_type_id') <span class="text-red-500">{{ $message }}</span> @enderror
@@ -44,18 +47,6 @@
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
     
                         @error('employeeBenefit.employer_share_amount') <span class="text-red-500">{{ $message }}</span>@enderror
-                    </div>
-    
-                    <div class="mb-4">
-                        <label for="is_based_on_salary" class="block text-gray-700 text-sm font-bold mb-2">Based on Salary</label>
-    
-                            <label class="checkbox">
-                                <input wire:model="employeeBenefit.is_based_on_salary" type="checkbox"
-                                    id="is_based_on_salary" name="is_based_on_salary" value="1">
-                                <span class="mr-2"></span> Check if Yes
-                            </label>
-    
-                            @error('employeeBenefit.is_based_on_salary') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
                 </div>
     

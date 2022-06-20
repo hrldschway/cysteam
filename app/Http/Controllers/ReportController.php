@@ -13,6 +13,7 @@ use App\Exports\DiscountsExport;
 use App\Exports\ExpensesExport;
 use App\Exports\InvoiceExport;
 use App\Exports\ReceiptExport;
+use App\Exports\RefundExport;
 use App\Exports\SalesByCustomerCategoryExport;
 use App\Exports\SalesByItemExport;
 use App\Exports\SalesByPrincipalExport;
@@ -35,6 +36,7 @@ use App\Models\Refund;
 use App\Models\Supplier;
 use App\Models\Team;
 use App\Models\Trucking;
+use App\Traits\SupplierReportTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -43,6 +45,8 @@ use PDF;
 
 class ReportController extends Controller
 {
+    use SupplierReportTrait;
+
     /**
      * Get the reciept of specified cart.
      *
@@ -617,6 +621,27 @@ class ReportController extends Controller
         ));
     }
 
+    public function salesByPrincipalShow(Request $request, Supplier $supplier)
+    { 
+        $totalCartItems = $this->totalCartItems($request, $supplier->user->id);
+
+        $cartItems = $this->cartItems($request, $supplier->user->id);
+
+        $cartItems->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end, 'searchItem' => $request->searchItem
+        ]);
+
+        $customers = $this->customers($request, $supplier->user->id);
+
+        $customers->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end
+        ]);
+
+        return view('reports.sales_by_supplier_show', compact('supplier', 'totalCartItems', 'cartItems', 'customers'));
+    }
+
     public function salesByCustomerCategory()
     {
         return view('reports.sales_by.customer_category');
@@ -749,5 +774,10 @@ class ReportController extends Controller
     public function exportCustomersReportDetails(Request $request, Customer $customer)
     {
         return new CustomerReportDetailsExport($request, $customer);
+    }
+
+    public function exportRefund(Request $request)
+    {
+        return new RefundExport($request);
     }
 }

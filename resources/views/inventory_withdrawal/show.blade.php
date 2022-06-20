@@ -24,7 +24,7 @@
             </div>
 
             @if (!$inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
-                <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-primary btn-submit-expense">
+                <a href="{{ route('inventoryWithdrawals.submit', $inventoryWithdrawal->id) }}" class="btn btn-primary btn-submit-withdrawals">
                     <i class="icon-xl la la-send" text-success mr-5></i> Submit
                 </a>
             @elseif ($inventoryWithdrawal->is_submitted && $inventoryWithdrawal->inventoryWithdrawalItems->isNotEmpty())
@@ -96,3 +96,26 @@
         @include('inventory_withdrawal.inventories')
     @endif
 @endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function(e) {
+            $('.btn-submit-withdrawals').on('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "You won't be able to edit and delete this after it's submitted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        location.href = $('.btn-submit-withdrawals').attr('href');
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
