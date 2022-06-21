@@ -43,10 +43,11 @@
                                 <thead>
                                     <tr>
                                         <th>Payslip</th>
-                                        <th class="text-center">Date</th>
+                                        <th class="text-center">Description</th>
                                         <th class="text-center">Transaction Type</th>
                                         <th class="text-center">Amount</th>
                                         <th class="text-center">Balance</th>
+                                        <th class="text-center">Date</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -62,7 +63,7 @@
 
                                             <td>
                                                 <span class="line-height-sm d-block pt-3 pb-3 text-center">
-                                                    {{ $cashAdvanceTransaction->date->format('F j, Y') }}
+                                                    {{ $cashAdvanceTransaction->description }}
                                                 </span>
                                             </td>
 
@@ -81,6 +82,12 @@
                                             <td>
                                                 <span class="line-height-sm d-block pt-3 pb-3 text-center">
                                                     @money($cashAdvanceTransaction->balance_amount ?? 0, 'PHP')
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                    {{ $cashAdvanceTransaction->date->format('F j, Y') }}
                                                 </span>
                                             </td>
 
@@ -134,13 +141,13 @@
                                                         </a>
                                                         paid to Cash Advance
                                                         #{{ $cashAdvanceTransaction->id }}
-                                                        ({{ $cashAdvanceTransaction->date->format('F j, Y') }})
+                                                        ({{ $cashAdvanceTransaction->description }})
                                                     </span>
                                                 </td>
 
                                                 <td>
                                                     <span class="line-height-sm d-block pt-3 pb-3 text-center">
-                                                        {{ $payslip->pivot->created_at->format('F j, Y') }}
+                                                        Payment
                                                     </span>
                                                 </td>
 
@@ -165,6 +172,12 @@
                                                             @money($cashAdvanceTransaction->amount - $paidAmount ?? 0,
                                                             'PHP')
                                                         @endif
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="line-height-sm d-block pt-3 pb-3 text-center">
+                                                        {{ $payslip->pivot->created_at->format('F j, Y') }}
                                                     </span>
                                                 </td>
 
