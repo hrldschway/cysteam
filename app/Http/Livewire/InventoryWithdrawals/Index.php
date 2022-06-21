@@ -135,7 +135,7 @@ class Index extends Component
             $query->whereHas('employee', function ($query) {
                 $query->searchEmployees($this->search);
             });
-        })->paginate();
+        })->latest()->paginate();
 
         return view('livewire.inventory-withdrawals.index', compact('inventoryWithdrawals'));
     }
