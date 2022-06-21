@@ -61,6 +61,8 @@ class Index extends Component
         ]);
 
         session()->flash('message', $this->appDiscountId ? 'App Discount was updated.' : 'App Discount was created.');
+
+        $this->resetForm();
         
         $this->closeCreateModal();
 
