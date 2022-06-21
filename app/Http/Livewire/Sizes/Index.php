@@ -48,6 +48,7 @@ class Index extends Component
         $this->name = '';
         $this->unit_of_measurement = '';
         $this->quantity = '';
+        $this->sizeId = '';
     }
 
     public function store()
@@ -61,8 +62,6 @@ class Index extends Component
         ]);
 
         session()->flash('message', $this->sizeId ? 'Size was updated.' : 'Size was created.');
-
-        $this->resetForm();
         
         $this->closeCreateModal();
 
@@ -70,6 +69,7 @@ class Index extends Component
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
@@ -108,6 +108,12 @@ class Index extends Component
     {
         $this->dispatchBrowserEvent('swal:confirm', ['sizeId' => $sizeId]);
     }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    } 
 
     public function render()
     {
