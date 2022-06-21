@@ -21,10 +21,12 @@ class Index extends Component
 
     public $title;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
-            'title' => ['bail', 'required', 'unique:reasons,title'],
+            'title' => ['bail', 'required', 'unique:reasons,title,' . $this->reasonId],
         ];
     }
 
@@ -35,8 +37,11 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->title = '';
-        $this->reasonId = '';
+        $this->reset([
+            'title', 
+            'reasonId', 
+            'isButtonEnabled'
+        ]);
     }
 
     public function store()
@@ -44,11 +49,17 @@ class Index extends Component
 
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         Reason::updateOrCreate(['id' => $this->reasonId], [
-            'title' => $this->title
+            'title' => $validated['title'],
         ]);
 
         session()->flash('message', $this->reasonId ? 'Reason was updated.' : 'Reason was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->resetForm();
         
@@ -70,6 +81,8 @@ class Index extends Component
 
     public function openEditModal($reasonId)
     {
+        $this->reset('isButtonEnabled');
+
         $reason = Reason::find($reasonId);
         $this->reasonId = $reasonId;
 
