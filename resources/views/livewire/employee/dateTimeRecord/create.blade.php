@@ -19,30 +19,17 @@
                 </div>
 
                 <div class="mb-4">
-<<<<<<< HEAD
-                    <label for="exampleFormControlInput1"
-                        class="block text-gray-700 text-sm font-bold mb-2">Remarks</label>
-                    <textarea
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Remarks" wire:model.lazy="remarks"></textarea>
-=======
                     <label class="block text-gray-700 text-sm font-bold mb-2">Remarks</label>
 
-                    <textarea wire:model="remarks" placeholder="Enter Remarks"
+                    <textarea wire:model.lazy="remarks" placeholder="Enter Remarks"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"></textarea>
 
->>>>>>> develop
                     @error('remarks') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Date</label>
-<<<<<<< HEAD
                     <input wire:model.lazy="date_at" type="date"
-=======
-
-                    <input wire:model="date_at" type="date"
->>>>>>> develop
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                     @error('date_at') <span class="text-red-500">{{ $message }}</span> @enderror
