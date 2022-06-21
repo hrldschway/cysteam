@@ -25,6 +25,8 @@ class Index extends Component
 
     public $deductionTypes;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -51,7 +53,8 @@ class Index extends Component
             'deduction_type',
             'amount',
             'description',
-            'deductionId'
+            'deductionId',
+            'isButtonEnabled'
         ]);
     }
 
@@ -84,6 +87,10 @@ class Index extends Component
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
        Deduction::updateOrCreate([
             'id' => $this->deductionId,
             'customer_id' => $this->customer_id,
@@ -93,6 +100,8 @@ class Index extends Component
         ]);
 
         session()->flash('message', $this->deductionId ? 'Deduction was updated.' : 'Deduction was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }
