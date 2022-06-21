@@ -27,6 +27,8 @@ class EmployeeSchedule extends Component
 
     public $startDate, $endDate, $filter;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {       
         return [
@@ -71,7 +73,8 @@ class EmployeeSchedule extends Component
             'end_at',
             'selectedShift',
             'employeeScheduleId',
-            'employeeShifts'
+            'employeeShifts',
+            'isButtonEnabled',
         ]);
     }
     
@@ -123,6 +126,8 @@ class EmployeeSchedule extends Component
 
     public function openEditModal($employeeScheduleId)
     {
+        $this->reset('isButtonEnabled');
+
         $employeeSchedule = EmployeeScheduleModel::find($employeeScheduleId);
         $this->employeeScheduleId = $employeeScheduleId;
 
@@ -140,6 +145,10 @@ class EmployeeSchedule extends Component
     public function store()
     {
         $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         $employeeSchedule = EmployeeScheduleModel::updateOrCreate(['id' => $this->employeeScheduleId], [
             'employee_id' => $validated['employee_id'],
@@ -165,6 +174,8 @@ class EmployeeSchedule extends Component
         }
 
         session()->flash('message', $this->employeeScheduleId ? 'Employee Schedule was updated.' : 'Employee Schedule was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }
