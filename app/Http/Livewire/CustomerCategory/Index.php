@@ -20,6 +20,8 @@ class Index extends Component
 
     public $category;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -36,17 +38,24 @@ class Index extends Component
     {
         $this->category = '';
         $this->customerCategoryId = '';
+        $this->isButtonEnabled = '';
     }
 
     public function store()
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         CustomerCategory::updateOrCreate(['id' => $this->customerCategoryId], [
             'category' => $this->category,
         ]);
 
         session()->flash('message', $this->customerCategoryId ? 'Customer Category was updated.' : 'Customer Category was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->resetForm();
         
@@ -68,6 +77,8 @@ class Index extends Component
 
     public function openEditModal($customerCategoryId)
     {
+        $this->reset('isButtonEnabled');
+        
         $customerCategory = CustomerCategory::find($customerCategoryId);
         $this->customerCategoryId = $customerCategoryId;
 
