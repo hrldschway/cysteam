@@ -8,13 +8,8 @@
                         Employee Shift
                     </label>
 
-<<<<<<< HEAD
-                    <div wire:ignore>
-                        <select wire:model.lazy="employee_shift_id" id="employee-shift"
-=======
                     <div wire:ignore class="d-flex">
-                        <select wire:model="employee_shift_id" id="employee-shift"
->>>>>>> develop
+                        <select wire:model.lazy="employee_shift_id" id="employee-shift"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
                         <a href="{{ route('employeeShifts.index') }}" class="btn-sm btn-light ml-2" target="_blank">
