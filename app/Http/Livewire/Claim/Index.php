@@ -20,6 +20,8 @@ class Index extends Component
 
     public $partner, $claim_type_id, $amount;
 
+    public $isButtonEnabled = true;
+
     protected $validationAttributes = [
         'partner' => 'partner',
         'claim_type_id' => 'claim type',
@@ -54,11 +56,17 @@ class Index extends Component
         $this->partner = '';
         $this->claim_type_id = '';
         $this->amount = '';
+        $this->claimId = '';
+        $this->isButtonEnabled = '';
     }
 
     public function store()
     {
         $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
         
         $partner = explode('-', $this->validate()['partner']);
         $partnerId = $partner[0];
@@ -72,6 +80,8 @@ class Index extends Component
         ]);
 
         session()->flash('message', $this->claimId ? 'Claim was updated.' : 'Claim was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->resetForm();
         
@@ -90,6 +100,10 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->claim_type_id) {
+            $this->dispatchBrowserEvent('reset-selected-claim-type');
+        }
+
         $this->resetForm();
 
         $this->isModal = false;    
@@ -97,6 +111,8 @@ class Index extends Component
 
     public function openEditModal($claimId)
     {
+        $this->reset('isButtonEnabled');
+
         $claim = Claim::find($claimId);
         $this->claimId = $claimId;
 
@@ -123,6 +139,13 @@ class Index extends Component
     {
         $this->resetPage();
     }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function render()
     {
         $claims = Claim::searchClaims($this->search)->latest()->paginate();

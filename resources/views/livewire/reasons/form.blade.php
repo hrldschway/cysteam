@@ -8,7 +8,7 @@
                         class="block text-gray-700 text-sm font-bold mb-2">Title</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter reason" wire:model="title"/>
+                        id="exampleFormControlInput1" placeholder="Enter reason" wire:model.lazy="title"/>
                     @error('title') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 

@@ -59,7 +59,7 @@ class Payslips extends Component
             'remarks',
             'payslipId',
             'selectedEmployee',
-            'employees'
+            'employees',
         ]);
     }
 
@@ -77,6 +77,10 @@ class Payslips extends Component
 
     public function closeCreateModal()
     {
+        if ($this->employee_id) {
+            $this->dispatchBrowserEvent('reset-selected-employee');
+        }
+
         $this->isModal = false;
         $this->resetForm();
     }
@@ -150,6 +154,12 @@ class Payslips extends Component
     public function mount($payrollId)
     {
         $this->payrollId = $payrollId;
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()

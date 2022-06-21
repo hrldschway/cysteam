@@ -118,6 +118,13 @@ class Index extends Component
     {
         $this->resetPage();
     }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+    
     public function render()
     {
         $modules = ChartOfAccountModule::getValues();

@@ -2,7 +2,6 @@
 
 namespace App\Http\Livewire\InventoryWithdrawals;
 
-use App\Models\Employee;
 use App\Models\InventoryWithdrawal;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -18,12 +17,8 @@ class Index extends Component
     public $isModal = false;
 
     public $inventoryWithdrawalId;
-
-    public $selectedEmployee;
-
-    public $employees;
-
-    public $description, $employee_id;
+    public $description, $employee_id, $employeeName;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -42,14 +37,19 @@ class Index extends Component
         $this->validateOnly($propertyName);
     }
 
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
     private function resetForm()
     {
         $this->reset([
             'employee_id',
             'description',
             'inventoryWithdrawalId',
-            'selectedEmployee',
-            'employees'
+            'employeeName',
+            'isButtonEnabled',
         ]);
     }
 
@@ -68,20 +68,26 @@ class Index extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-        $this->resetForm();
+
+        if ($this->employee_id) {
+            $this->dispatchBrowserEvent('reset-selected-employee');
+        }
     }
 
     public function openEditModal($inventoryWithdrawalId)
     {
+        $this->reset('isButtonEnabled');
+        
         $inventoryWithdrawal = InventoryWithdrawal::find($inventoryWithdrawalId);
         $this->inventoryWithdrawalId = $inventoryWithdrawalId;
 
         $this->employee_id = $inventoryWithdrawal->employee_id;
         $this->description = $inventoryWithdrawal->description;
 
-        $employee = Employee::find($inventoryWithdrawal->employee->id);
-        $this->selectedEmployee = $employee->full_name;
-
+        $employee = $inventoryWithdrawal->employee;
+        $this->employeeName = $employee->full_name;
+        $this->getEmployees();
+        
         $this->isModal = true;
     }
 
@@ -89,12 +95,18 @@ class Index extends Component
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         InventoryWithdrawal::updateOrCreate(['id' => $this->inventoryWithdrawalId], [
             'employee_id' => $validated['employee_id'],
             'description' => $validated['description'],
         ]);
 
         session()->flash('message', $this->inventoryWithdrawalId ? 'Inventory Withdrawal was updated.' : 'Inventory Withdrawal was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }
@@ -111,9 +123,10 @@ class Index extends Component
         InventoryWithdrawal::find($inventoryWithdrawalId)->delete();
     }
 
-    public function updatingSearch()
+    public function hydrate()
     {
-        $this->resetPage();
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()
@@ -122,7 +135,7 @@ class Index extends Component
             $query->whereHas('employee', function ($query) {
                 $query->searchEmployees($this->search);
             });
-        })->paginate();
+        })->latest()->paginate();
 
         return view('livewire.inventory-withdrawals.index', compact('inventoryWithdrawals'));
     }

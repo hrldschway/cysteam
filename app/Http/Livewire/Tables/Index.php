@@ -20,10 +20,12 @@ class Index extends Component
 
     public $name;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
-            'name' => ['required', 'unique:tables,name'],
+            'name' => ['required', 'unique:tables,name,' . $this->tableId],
         ];
     }
 
@@ -34,20 +36,24 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->name = '';
+        $this->reset(['name', 'tableId', 'isButtonEnabled']);
     }
 
     public function store()
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         Table::updateOrCreate(['id' => $this->tableId], [
-            'name' => $this->name,
+            'name' => $validated['name'],
         ]);
 
         session()->flash('message', $this->tableId ? 'Table was updated.' : 'Table was created.');
 
-        $this->resetForm();
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
 
@@ -67,6 +73,8 @@ class Index extends Component
 
     public function openEditModal($tableId)
     {
+        $this->reset('isButtonEnabled');
+
         $table = Table::find($tableId);
         $this->tableId = $tableId;
 
@@ -90,6 +98,12 @@ class Index extends Component
     public function confirm($tableId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['tableId' => $tableId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function getTables()

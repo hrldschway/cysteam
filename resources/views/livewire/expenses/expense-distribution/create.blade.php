@@ -8,7 +8,7 @@
                         Account Title
                     </label>
                     <div wire:ignore class="flex items-center">
-                        <select wire:model="account_title_id" id="account_title"
+                        <select wire:model.lazy="account_title_id" id="account_title"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                             style="width: 90%">
                         </select>
@@ -24,7 +24,7 @@
                         class="block text-gray-700 text-sm font-bold mb-1">Particulars</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter particulars" wire:model="particulars"/>
+                        id="exampleFormControlInput1" placeholder="Enter particulars" wire:model.lazy="particulars"/>
                     <small class="form-text text-muted d-block font-italic">Input the expenses particulars or description.</small>
                     @error('particulars') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
@@ -34,7 +34,7 @@
                         class="block text-gray-700 text-sm font-bold mb-1">Amount</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter amount" wire:model="amount"/>
+                        id="exampleFormControlInput1" placeholder="Enter amount" wire:model.lazy="amount"/>
                     @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
@@ -99,15 +99,9 @@
                     });
                 }
             })
-            $('#close_modal').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('close');
-            });
-
-            $('#save').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('save');
-            })
         });
+        window.addEventListener('reset-selected-account-title', event => {
+            $('#account_title').val(null).trigger('change');
+        })
     </script>
 @endpush

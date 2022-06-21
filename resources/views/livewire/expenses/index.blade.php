@@ -29,22 +29,23 @@
                     </div>
                 </div>
             </div>
+
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
-            <div class="card-toolbar">
-                <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Expense
-                </x-jet-button>
-        
-                <x-jet-dialog-modal wire:model="isModal">
-                    <x-slot name="title">
-                    {{ $expenseId ? 'Edit' : 'Create' }} Expense
-                    </x-slot>
-        
-                    <x-slot name="content">
-                    @include('livewire.expenses.form')
-                    </x-slot>
-                </x-jet-dialog-modal>
-            </div>
+                <div class="card-toolbar">
+                    <x-jet-button wire:click="openCreateModal">
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Expense
+                    </x-jet-button>
+            
+                    <x-jet-dialog-modal wire:model="isModal">
+                        <x-slot name="title">
+                            Create Expense
+                        </x-slot>
+            
+                        <x-slot name="content">
+                            @include('livewire.expenses.form')
+                        </x-slot>
+                    </x-jet-dialog-modal>
+                </div>
             @endif
         </div>
     
@@ -191,6 +192,7 @@
                                                                 <span class="navi-text">View Expense Details</span>
                                                             </a>
                                                         </li>
+
                                                         @if ($expense->expenseDistributions->isEmpty())
                                                             <li class="navi-item">
                                                                 <a wire:click="confirm({{ $expense->id }})" title="Delete expense" 

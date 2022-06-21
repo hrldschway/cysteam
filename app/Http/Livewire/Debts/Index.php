@@ -73,6 +73,11 @@ class Index extends Component
             'isButtonEnabled',
         ]);
     }
+    
+    public function getCustomerFilter()
+    {
+        $this->customers = Customer::whereHas('debts')->get();
+    }
 
     public function getCustomers()
     {
@@ -89,14 +94,13 @@ class Index extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-
-        if ($this->customer_id) {
-            $this->dispatchBrowserEvent('reset-selected-customer');
-        }
         
         $this->getCustomerFilter();
+        
+        $this->emit('reset-customer-filter');
+        $this->emit('reset-selected-customer');
     }
-
+    
     public function store()
     {
         $validated = $this->validate();
@@ -120,12 +124,7 @@ class Index extends Component
         
         $this->closeCreateModal();
     }
-
-    public function getCustomerFilter()
-    {
-        $this->customers = Customer::whereHas('debts')->get();
-    }
-
+    
     public function hydrate()
     {
         $this->resetErrorBag();

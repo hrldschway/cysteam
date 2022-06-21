@@ -3,7 +3,7 @@
     <div class="alert alert-success alert-styled-left alert-dismissible">
       <div>
         <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-        <p class="text-md">{{ session('message') }}</p>
+        <span class="text-md">{{ session('message') }}</span>
       </div>
     </div>
     @endif

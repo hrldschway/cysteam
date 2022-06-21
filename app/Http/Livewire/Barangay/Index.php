@@ -48,7 +48,8 @@ class Index extends Component
             'name',
             'municipality_id',
             'selectedMunicipality',
-            'municipalities'
+            'municipalities',
+            'barangayId'
         ]);
     }
 
@@ -83,6 +84,10 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->municipality_id) {
+            $this->dispatchBrowserEvent('reset-selected-municipality');
+        }
+ 
         $this->resetForm();
 
         $this->isModal = false;    
@@ -109,7 +114,7 @@ class Index extends Component
 
     public function confirmDelete($barangayId)
     {
-        session()->flash('status', 'Barangay was deleted!');
+        session()->flash('message', 'Barangay was deleted!');
 
         Barangay::find($barangayId)->delete();
     }
@@ -118,9 +123,16 @@ class Index extends Component
     {
         $this->dispatchBrowserEvent('swal:confirm', ['barangayId' => $barangayId]);
     }
+
     public function updateSearch()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()

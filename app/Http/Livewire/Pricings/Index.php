@@ -25,6 +25,7 @@ class Index extends Component
 
     public $name, $description, $sales_discount, $fixed_discount, $discount_rate;
     public $is_percentage = 1;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -45,51 +46,39 @@ class Index extends Component
         $this->validateOnly($propertyName);
     }
 
-    private function resetForm()
+    public function updatedSearchQuery()
     {
-        $this->name = '';
-        $this->description = '';
-        $this->sales_discount = '';
-        $this->fixed_discount = '';
-        $this->is_percentage = '';
-        $this->discount_rate = '';
+        $this->resetPage();
     }
 
-    public function store()
+    private function resetForm()
     {
-        $validated = $this->validate();
-
-        Pricing::updateOrCreate(['id' => $this->pricingId], [
-            'name' => $this->name,
-            'description' => $this->description,
-            'sales_discount' => $this->sales_discount,
-            'fixed_discount' => $this->fixed_discount,
-            'is_percentage' => $this->is_percentage,
-            'discount_rate' => $this->discount_rate
+        $this->reset([
+            'name',
+            'description',
+            'sales_discount',
+            'fixed_discount',
+            'is_percentage',
+            'discount_rate',
+            'isButtonEnabled',
         ]);
-
-        session()->flash('message', $this->pricingId ? 'Pricing was updated.' : 'Pricing was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
         $this->isModal = false;    
     }
 
     public function openEditModal($pricingId)
     {
+        $this->reset('isButtonEnabled');
+        
         $pricing = Pricing::find($pricingId);
         $this->pricingId = $pricingId;
 
@@ -103,16 +92,40 @@ class Index extends Component
         $this->isModal = true;
     }
 
+    public function confirm($pricingId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['pricingId' => $pricingId]);
+    }
+    
     public function confirmDelete($pricingId)
     {
         session()->flash('status', 'Pricing was deleted!');
 
         Pricing::find($pricingId)->delete();
     }
-
-    public function confirm($pricingId)
+    
+    public function store()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['pricingId' => $pricingId]);
+        $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        Pricing::updateOrCreate(['id' => $this->pricingId], [
+            'name' => $validated['name'],
+            'description' => $validated['description'],
+            'sales_discount' => $validated['sales_discount'],
+            'fixed_discount' => $validated['fixed_discount'],
+            'is_percentage' => $validated['is_percentage'],
+            'discount_rate' => $validated['discount_rate']
+        ]);
+
+        session()->flash('message', $this->pricingId ? 'Pricing was updated.' : 'Pricing was created.');
+        
+        $this->isButtonEnabled = false;
+        
+        $this->closeCreateModal();
     }
 
     public function render()

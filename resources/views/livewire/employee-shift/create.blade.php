@@ -6,7 +6,7 @@
                     class="block text-gray-700 text-sm font-bold mb-2">Title</label>
                 <input type="text"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Title" wire:model="title">
+                    id="exampleFormControlInput1" placeholder="Enter Title" wire:model.lazy="title">
                 @error('title') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
             <div class="mb-4">
@@ -14,7 +14,7 @@
                     class="block text-gray-700 text-sm font-bold mb-2">Time Start</label>
                 <input type="time"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Title" wire:model="time_start">
+                    id="exampleFormControlInput1" placeholder="Enter Title" wire:model.lazy="time_start">
                 @error('time_start') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
             <div class="mb-4">
@@ -22,7 +22,7 @@
                     class="block text-gray-700 text-sm font-bold mb-2">Time End</label>
                 <input type="time"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter end" wire:model="time_end">
+                    id="exampleFormControlInput1" placeholder="Enter end" wire:model.lazy="time_end">
                 @error('time_end') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>  
         </div>

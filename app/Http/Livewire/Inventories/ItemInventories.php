@@ -52,17 +52,16 @@ class ItemInventories extends Component
 
     public function openEditModal(Inventory $inventory)
     {
+        $this->resetForm();
+
         $this->inventoryId = $inventory->id;
-
         $this->purchase_price = $inventory->purchase_price;
-
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
         $this->isModal = false;
-        $this->resetForm();
     }
 
     public function store()
@@ -70,17 +69,14 @@ class ItemInventories extends Component
         $validated = $this->validate();
 
         $inventory = Inventory::find($this->inventoryId);
-        $inventory->purchase_price = $this->purchase_price;
+        $inventory->purchase_price = $validated['purchase_price'];
         $inventory->save();
 
         event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
 
         session()->flash('message', 'Cost was updated!');
-
-        $this->resetForm();
         
         $this->closeCreateModal();
-
     }
 
     public function hydrate()

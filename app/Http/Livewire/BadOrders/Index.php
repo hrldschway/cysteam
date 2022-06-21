@@ -26,6 +26,8 @@ class Index extends Component
 
     public $selectedCustomer;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -83,6 +85,10 @@ class Index extends Component
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         $badOrder = BadOrder::updateOrCreate([
             'id' => $this->badOrderId,
             'customer_id' => $this->customer_id,
@@ -93,6 +99,8 @@ class Index extends Component
         $badOrder->save();
 
         session()->flash('message', $this->badOrderId ? 'Bad Order was updated.' : 'Bad Order was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }

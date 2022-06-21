@@ -7,6 +7,7 @@
             </div>
         </div>
     @endif
+
     <div class="card card-custom mb-10 mt-5">
         <div class="card-header flex-wrap bg-light">
             <div class="card-title">
@@ -45,8 +46,8 @@
             </div>
             <div class="card-toolbar">
                 <div wire:ignore>
-                    <div class="input-group">
-                        <select wire:model="selectedCustomer" name="customer" id="customer" class="form-control searchable-select">
+                    <div class="input-group d-flex flex-nowrap">
+                        <select wire:model="selectedCustomer" name="customer" id="customer" class="form-control">
                             <option value="All">All</option>
                             @foreach($customers as $customer)
                                 <option value="{{ $customer->id }}">{{ $customer->company }} - ({{ $customer->personnel_name }})</option>
@@ -82,7 +83,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <a href="{{ route('customers.show', $debt->customer->id) }}">
-                                                {{ $debt->customer->company }} ({{ $debt->customer->personnel_name }})
+                                                    {{ $debt->customer->name }}
                                                 </a>
                                             </div>
                                         </div>
@@ -140,8 +141,28 @@
 
 @push('scripts')
     <script>
-        $('#customer').on('change', function (e) {
-            @this.set('selectedCustomer', e.target.value);
+        $(document).ready(function() {
+            renderCustomerFilter();
+            
+            $('#customer').on('change', function (e) {
+                @this.set('selectedCustomer', e.target.value);
+            });
+        });
+
+        function renderCustomerFilter() {
+            $('#customer').select2({
+                placeholder: 'Select customer.',
+                width: '330px',
+                dropdownAutoWidth: false,
+            });
+        };
+
+        Livewire.on('reset-customer-filter', event => {
+            $('#customer').select2({
+                placeholder: 'Select customer.',
+                width: '330px',
+                dropdownAutoWidth: false,
+            });
         });
     </script>
 @endpush

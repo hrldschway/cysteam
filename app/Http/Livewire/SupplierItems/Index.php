@@ -34,6 +34,8 @@ class Index extends Component
 
     public $price, $remarks, $supplier_id, $item_id;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -71,7 +73,8 @@ class Index extends Component
             'remarks',
             'selectedItem',
             'supplierItemId',
-            'items'
+            'items',
+            'isButtonEnabled'
         ]);
     }
 
@@ -89,12 +92,18 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->item_id) {
+            $this->dispatchBrowserEvent('reset-selected-item');
+        }
+        
         $this->isModal = false;
         $this->resetForm();
     }
 
     public function openEditModal($supplierItemId)
     {
+        $this->reset('isButtonEnabled');
+
         $supplierItem = SupplierItemModel::find($supplierItemId);
         $this->supplierItemId = $supplierItemId;
 
@@ -112,6 +121,11 @@ class Index extends Component
     public function store()
     {
         $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         $previousSupplierPrice = object_get(SupplierItemModel::find($this->supplierItemId), 'price', 0);
         $supplierItem = SupplierItemModel::updateOrCreate(['id' => $this->supplierItemId], [
             'supplier_id' => $validated['supplier_id'],
@@ -124,6 +138,8 @@ class Index extends Component
         $this->generateSupplierItemHistory($supplierItem);
         event(new ItemHistoryWasGenerated(ItemHistoryType::SUPPLIER(), $supplierItem->item_id, $previousSupplierPrice, $supplierItem->price, auth()->user()->id));
         session()->flash('message', $this->supplierItemId ? 'Supplier Item was updated.' : 'Supplier Item was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }

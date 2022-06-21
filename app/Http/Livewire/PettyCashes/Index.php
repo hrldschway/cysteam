@@ -84,6 +84,12 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        if ($this->employee_id) {
+            $this->dispatchBrowserEvent('reset-selected-employee');
+        }
+
+        $this->resetForm();
+
         $this->isModal = false;
     }
 

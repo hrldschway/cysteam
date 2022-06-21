@@ -19,6 +19,7 @@ class Index extends Component
     public $purchasePlanningId;
 
     public $from_at, $to_at, $description;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -33,47 +34,38 @@ class Index extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updateSearchQuery()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
-        $this->from_at = '';
-        $this->to_at = '';
-        $this->description = '';
-    }
-
-    public function store()
-    {
-
-        $validated = $this->validate();
-
-        PurchasePlanning::updateOrCreate(['id' => $this->purchasePlanningId], [
-            'from_at' => $this->from_at,
-            'to_at' => $this->to_at,
-            'description' => $this->description
+        $this->reset([
+            'from_at',
+            'to_at',
+            'description',
+            'purchasePlanningId',
+            'isButtonEnabled',
         ]);
-
-        session()->flash('message', $this->purchasePlanningId ? 'Purchase planning was updated.' : 'Purchase planning was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
         $this->isModal = false;    
     }
 
     public function openEditModal($purchasePlanningId)
     {
+        $this->reset('isButtonEnabled');
+
         $purchasePlanning = PurchasePlanning::find($purchasePlanningId);
         $this->purchasePlanningId = $purchasePlanningId;
 
@@ -84,21 +76,43 @@ class Index extends Component
         $this->isModal = true;
     }
 
+    public function confirm($purchasePlanningId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['purchasePlanningId' => $purchasePlanningId]);
+    }
+    
     public function confirmDelete($purchasePlanningId)
     {
         session()->flash('message', 'Purchase planning was deleted!');
 
         PurchasePlanning::find($purchasePlanningId)->delete();
     }
-
-    public function confirm($purchasePlanningId)
+    
+    public function store()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['purchasePlanningId' => $purchasePlanningId]);
+        $validated = $this->validate();
+        
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        PurchasePlanning::updateOrCreate(['id' => $this->purchasePlanningId], [
+            'from_at' => $validated['from_at'],
+            'to_at' => $validated['to_at'],
+            'description' => $validated['description']
+        ]);
+
+        session()->flash('message', $this->purchasePlanningId ? 'Purchase planning was updated.' : 'Purchase planning was created.');
+        
+        $this->isButtonEnabled = false;
+        
+        $this->closeCreateModal();
     }
 
-    public function updateSearchQuery()
+    public function hydrate()
     {
-        $this->resetPage();
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()

@@ -32,21 +32,7 @@ class Index extends Component
     public $expenseId;
 
     public $employee_id, $supplier_id, $reference, $particulars, $expense_at, $is_paid = 0;
-
-    protected $validationAttributes = [
-        'employee_id' => 'employee',
-        'supplier_id' => 'supplier'
-    ];
-
-    public function getEmployees()
-    {
-        $this->dispatchBrowserEvent('load-employees');
-    }
-
-    public function getSuppliers()
-    {
-        $this->dispatchBrowserEvent('load-suppliers');
-    }
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -59,25 +45,87 @@ class Index extends Component
             'is_paid' => ['bail', 'nullable', 'boolean']
         ];
     }
+    
+    protected $validationAttributes = [
+        'employee_id' => 'employee',
+        'supplier_id' => 'supplier'
+    ];
 
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updateSearch()
+    {
+        $this->resetPage();
+    }
+    
+    public function getEmployees()
+    {
+        $this->dispatchBrowserEvent('load-employees');
+    }
+
+    public function getSuppliers()
+    {
+        $this->dispatchBrowserEvent('load-suppliers');
+    }
 
     private function resetForm()
     {
-        $this->employee_id = '';
-        $this->supplier_id = '';
-        $this->reference = '';
-        $this->particulars = '';
-        $this->expense_at = '';
-        $this->is_paid = '';
+        $this->reset([
+            'employee_id',
+            'supplier_id',
+            'reference',
+            'particulars',
+            'expense_at',
+            'is_paid',
+            'expenseId',
+            'isButtonEnabled',
+        ]);
     }
 
+    public function openCreateModal()
+    {
+        $this->resetForm();
+
+        $this->getEmployees();
+        $this->getSuppliers();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        if ($this->supplier_id) {
+            $this->dispatchBrowserEvent('reset-selected-supplier');
+        }
+
+        if ($this->employee_id) {
+            $this->dispatchBrowserEvent('reset-selected-employee');
+        }
+
+        $this->isModal = false;    
+    }
+
+    public function confirm($expenseId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['expenseId' => $expenseId]);
+    }
+    
+    public function confirmDelete($expenseId)
+    {
+        session()->flash('message', 'Expense was deleted!');
+
+        Expense::find($expenseId)->delete();
+    }
+    
     public function store()
     {
         $this->validate();
+        
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         Expense::updateOrCreate(['id' => $this->expenseId], [
             'employee_id' => $this->employee_id,
@@ -90,63 +138,16 @@ class Index extends Component
         ]);
 
         session()->flash('message', $this->expenseId ? 'Expense was updated.' : 'Expense was created.');
-
-        $this->resetForm();
+        
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
-
     }
-
-    public function openCreateModal()
-    {
-        $this->getEmployees();
-        $this->getSuppliers();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($expenseId)
-    {
-        $expense = Expense::find($expenseId);
-        $this->expenseId = $expenseId;
-
-        $this->employee_id = $expense->employee_id;
-        $this->supplier_id = $expense->supplier_id;
-        $this->reference = $expense->reference;
-        $this->particulars = $expense->particulars;
-        $this->expense_at = $expense->expense_at;
-        $this->is_paid = $expense->is_paid;
-
-        $this->isModal = true;
-    }
-
-    public function confirmDelete($expenseId)
-    {
-        session()->flash('message', 'Expense was deleted!');
-
-        Expense::find($expenseId)->delete();
-    }
-
+    
     public function hydrate()
     {
         $this->resetErrorBag();
         $this->resetValidation();
-    }
-
-    public function updateSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function confirm($expenseId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['expenseId' => $expenseId]);
     }
 
     public function render()

@@ -41,7 +41,7 @@
                         </label>
     
                         <div wire:ignore>
-                            <select wire:model="type" id="type"
+                            <select wire:model.lazy="type" id="type"
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
     
                                 <option value=""></option>
@@ -97,5 +97,8 @@
                 @this.set('type', e.target.value);
             });
         });
+        window.addEventListener('reset-selected-discount-type', event => {
+            $('#type').val(null).trigger('change');
+        })
     </script>
 @endpush
