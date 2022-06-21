@@ -21,6 +21,8 @@ class Index extends Component
 
     public $name, $description;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -41,7 +43,7 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->reset(['name', 'description', 'employeeBenefitTypeId']);
+        $this->reset(['name', 'description', 'employeeBenefitTypeId', 'isButtonEnabled']);
     }
 
     public function openCreateModal()
@@ -57,6 +59,8 @@ class Index extends Component
 
     public function openEditModal($employeeBenefitTypeId)
     {
+        $this->reset('isButtonEnabled');
+
         $employeeBenefitType = EmployeeBenefitType::find($employeeBenefitTypeId);
         $this->employeeBenefitTypeId = $employeeBenefitTypeId;
 
@@ -90,6 +94,10 @@ class Index extends Component
     {
         $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         $employeeBenefitType = EmployeeBenefitType::updateOrCreate(['id' => $this->employeeBenefitTypeId], [
             'name' => $this->name,
             'description' => $this->description,
@@ -108,6 +116,8 @@ class Index extends Component
         }
 
         session()->flash('message', $this->employeeBenefitTypeId ? 'Employee Benefit Type was updated.' : 'Employee Benefit Type was created.');
+        
+        $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
     }
