@@ -16,7 +16,8 @@ class CashAdvanceTransaction extends Model
         'payslip_id',
         'transaction_type',
         'amount',
-        'date'
+        'date',
+        'description'
     ];
 
     protected $dates = [

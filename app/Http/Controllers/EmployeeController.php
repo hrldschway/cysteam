@@ -237,7 +237,7 @@ class EmployeeController extends Controller
         }
         $cashAdvanceTransactions = $employee->cashAdvance->cashAdvanceTransactions()
             ->select('id')
-            ->selectRaw("CONCAT(IFNULL(date, ''), IF(amount IS NULL, '',CONCAT(' (', amount , ')'))) as text");
+            ->selectRaw("CONCAT(IFNULL(description, ''), IF(amount IS NULL, '',CONCAT(' (', amount , ')'))) as text");
         if ($request->cash_advance_transaction_id) {
             $cashAdvanceTransactions = $cashAdvanceTransactions->where('id', $request->cash_advance_transaction_id);
         } else {

@@ -90,7 +90,7 @@ class CashAdvanceTransactions extends Component
 
     protected function getSelectedCashAdvanceTransactionText()
     {
-        $cashAdvanceTransaction = CashAdvanceTransaction::selectRaw("CONCAT(IFNULL(date, ''), IF(amount IS NULL, '',CONCAT(' (', amount , ')'))) as text")
+        $cashAdvanceTransaction = CashAdvanceTransaction::selectRaw("CONCAT(IFNULL(description, ''), IF(amount IS NULL, '',CONCAT(' (', amount , ')'))) as text")
             ->where('id', $this->cashAdvanceTransactionId)->first();
         return object_get($cashAdvanceTransaction, 'text', null);
     }

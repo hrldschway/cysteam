@@ -146,6 +146,11 @@
                                             <span> Loan </span>
                                         </a>
                                         @break
+                                    @case(App\Models\CashAdvanceTransaction::class)
+                                        <a href="{{ route('cashAdvances.show', $payableTransaction->source->id) }}">
+                                            <span> Cash Advance </span>
+                                        </a>
+                                        @break
                                 @endswitch
                             </td>
 
@@ -168,6 +173,9 @@
                                         @break
                                     @case(App\Models\EmployeeLoan::class)
                                         {{ $payableTransaction->source->title }}
+                                        @break
+                                    @case(App\Models\CashAdvanceTransaction::class)
+                                        {{ $payableTransaction->source->description }}
                                         @break
                                     @default
                                         {{ $payableTransaction->source->particulars }}

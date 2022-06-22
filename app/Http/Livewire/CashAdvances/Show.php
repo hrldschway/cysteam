@@ -21,7 +21,7 @@ class Show extends Component
 
     public $cashAdvanceId, $cashAdvanceTransactionId;
 
-    public $employee_id, $amount, $date;
+    public $employee_id, $amount, $date, $description;
     public $isEditModal = false;
     public $isModal = false;
     public $isButtonEnabled = true;
@@ -33,6 +33,7 @@ class Show extends Component
         return [
             'amount' => ['required', 'numeric', 'gt:0'],
             'date' => ['required', 'date'],
+            'description' => ['required']
         ];
     }
 
@@ -53,7 +54,8 @@ class Show extends Component
         $this->reset([
             'amount',
             'date',
-            'isButtonEnabled'
+            'isButtonEnabled',
+            'description'
         ]);
     }
 
@@ -102,6 +104,7 @@ class Show extends Component
         $this->cashAdvanceTransactionId = $cashAdvanceTransaction->id;
         $this->amount = $cashAdvanceTransaction->amount;
         $this->date = $cashAdvanceTransaction->date;
+        $this->description = $cashAdvanceTransaction->description;
 
         $this->isModal = true;
         $this->isEditModal = true;
@@ -122,7 +125,7 @@ class Show extends Component
             return;
         }
 
-        $this->isButtonEnabled = false;
+        
 
         $cashAdvance = $this->getCashAdvance();
         $transaction = CashAdvanceTransaction::find($this->cashAdvanceTransactionId);
@@ -146,7 +149,8 @@ class Show extends Component
                 'cash_advance_id' => $cashAdvance->id,
                 'transaction_type' => CashAdvanceTransactionType::ADD,
                 'amount' => $validatedData['amount'],
-                'date' => $validatedData['date']
+                'date' => $validatedData['date'],
+                'description' => $validatedData['description'],
             ]
         );
 
@@ -173,10 +177,12 @@ class Show extends Component
 
             $payable->save();
         } else {
-            $this->createPayableTransaction($cashAdvanceTransaction, $payable->id, $cashAdvanceTransaction->amount, 'add', null, $cashAdvanceTransaction->date);
+            $this->createPayableTransaction($cashAdvanceTransaction, $payable->id, $cashAdvanceTransaction->amount, 'add', null, $cashAdvanceTransaction->description);
         }
 
         session()->flash('message', 'Cash Advances was added!');
+
+        $this->isButtonEnabled = false;
 
         $this->closeModal();
     }

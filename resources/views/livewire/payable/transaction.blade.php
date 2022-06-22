@@ -273,7 +273,7 @@
                                                 @break
 
                                                 @case(App\Models\CashAdvanceTransaction::class)
-                                                    {{ $payableTransaction->remarks }}
+                                                    {{ $payableTransaction->source->description }}
                                                 @break
 
                                                 @case(App\Models\EmployeeLoan::class)

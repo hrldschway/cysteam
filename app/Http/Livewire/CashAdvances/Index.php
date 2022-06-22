@@ -20,7 +20,7 @@ class Index extends Component
 
     public $search;
 
-    public $employee_id, $amount, $date;
+    public $employee_id, $amount, $date, $description;
     public $showModal = false;
     public $hasCashAdvance = false;
     public $isButtonEnabled = true;
@@ -31,6 +31,7 @@ class Index extends Component
             'employee_id' => ['required', 'exists:employees,id'],
             'amount' => ['required', 'numeric', 'gt:0'],
             'date' => ['required', 'date'],
+            'description' => ['required']
         ];
     }
 
@@ -52,7 +53,8 @@ class Index extends Component
             'employee_id',
             'amount',
             'date',
-            'isButtonEnabled'
+            'isButtonEnabled',
+            'description'
         ]);
     }
 
@@ -110,12 +112,13 @@ class Index extends Component
         $cashAdvanceTransaction->transaction_type = CashAdvanceTransactionType::ADD;
         $cashAdvanceTransaction->amount = $validatedData['amount'];
         $cashAdvanceTransaction->date = $validatedData['date'];
+        $cashAdvanceTransaction->description = $validatedData['description'];
         $cashAdvanceTransaction->save();
 
         $this->updateCashAdvanceAmount($cashAdvance);
 
         $payable = $this->getEmployeePayable();
-        $this->createPayableTransaction($cashAdvanceTransaction, $payable->id, $cashAdvanceTransaction->amount, 'add', null, $cashAdvanceTransaction->date);
+        $this->createPayableTransaction($cashAdvanceTransaction, $payable->id, $cashAdvanceTransaction->amount, 'add', null, $cashAdvanceTransaction->description);
 
         $this->closeModal();
 
