@@ -61,6 +61,7 @@
                                     <tr>
                                         <th>Employee</th>
                                         <th>Amount</th>
+                                        <th>Balance</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -91,6 +92,14 @@
                                                 <div class="">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($cashAdvance->amount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($cashAdvance->balance_amount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </td>
