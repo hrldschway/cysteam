@@ -33,6 +33,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->municipalityId = '';
     }
 
     public function store()
@@ -80,7 +81,7 @@ class Index extends Component
 
     public function confirmDelete($municipalityId)
     {
-        session()->flash('status', 'Municipality was deleted!');
+        session()->flash('message', 'Municipality was deleted!');
 
         Municipality::find($municipalityId)->delete();
     }
@@ -92,6 +93,12 @@ class Index extends Component
     public function updateSearch()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()

@@ -8,7 +8,7 @@
                         class="block text-gray-700 text-sm font-bold mb-2">Name</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter trucking name" wire:model="name"/>
+                        id="exampleFormControlInput1" placeholder="Enter trucking name" wire:model.lazy="name"/>
                     @error('name') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
@@ -17,20 +17,20 @@
                         class="block text-gray-700 text-sm font-bold mb-2">Details</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter trucking details" wire:model="details"/>
+                        id="exampleFormControlInput1" placeholder="Enter trucking details" wire:model.lazy="details"/>
                     @error('details') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Start at</label>
-                    <input wire:model="start_at" type="date"
+                    <input wire:model.lazy="start_at" type="date"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('start_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">End at</label>
-                    <input wire:model="end_at" type="date"
+                    <input wire:model.lazy="end_at" type="date"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('end_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>

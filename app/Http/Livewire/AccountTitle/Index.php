@@ -35,6 +35,7 @@ class Index extends Component
     private function resetForm()
     {
         $this->name = '';
+        $this->accountTitleId = '';
     }
 
     public function store()
@@ -92,7 +93,12 @@ class Index extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['accountTitleId' => $accountTitleId]);
     }
 
-
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+    
     public function render()
     {
         $accountTitles = AccountTitle::searchAccountTitles($this->search)->latest()->paginate();

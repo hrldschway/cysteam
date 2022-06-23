@@ -41,6 +41,8 @@ class Form extends Component
 
     public $errorMessage = null;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -191,10 +193,8 @@ class Form extends Component
         $this->calculateTotalQuantity();
     }
 
-    public function save()
+    public function saveBadOrderItem()
     {
-        $this->validate();
-
         if($this->errorMessage) {
             return;
         }
@@ -225,6 +225,16 @@ class Form extends Component
             } elseif($selectedSize['total'] === 0) {
                 $badOrderItem->sizes()->detach($currentSize);
             }
+        }
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        if ($this->isButtonEnabled) {
+            $this->saveBadOrderItem();
+            $this->isButtonEnabled = false;
         }
 
         request()->session()->flash('status','The bad order item was created.');

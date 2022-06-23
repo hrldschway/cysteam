@@ -43,6 +43,7 @@
                 @error('remarks') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
         </div>
+
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">
                 <button wire:click="closeCreateModal()" type="button"
@@ -50,11 +51,18 @@
                     Close
                 </button>
             </span>
+
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="store()" type="button"
+                <button wire:click.prevent="store" wire:loading.remove wire:target="store" type="button"
                     class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                     Save
                 </button>
+
+                <div wire:loading wire:target="store">
+                    <button class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5" style="cursor: not-allowed" disabled>
+                        <i class="las la-spinner text-white"></i>
+                    </button>
+                </div>
             </span>
         </div>
     </div>
@@ -102,7 +110,7 @@
             });
         });
 
-        window.addEventListener('reset-selected-customer', event => {
+        Livewire.on('reset-selected-customer', event => {
             $('#customer1').val(null).trigger('change');
         });
     </script>

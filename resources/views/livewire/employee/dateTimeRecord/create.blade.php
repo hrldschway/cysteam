@@ -4,7 +4,7 @@
             <div class="bg-white mb-5">
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Start</label>
-                    <input wire:model="start_at" type="datetime-local"
+                    <input wire:model.lazy="start_at" type="datetime-local"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         
                     @error('start_at') <span class="text-red-500">{{ $message }}</span> @enderror
@@ -12,7 +12,7 @@
     
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">End</label>
-                    <input wire:model="end_at" type="datetime-local"
+                    <input wire:model.lazy="end_at" type="datetime-local"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                     @error('end_at') <span class="text-red-500">{{ $message }}</span> @enderror
@@ -21,7 +21,7 @@
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Remarks</label>
 
-                    <textarea wire:model="remarks" placeholder="Enter Remarks"
+                    <textarea wire:model.lazy="remarks" placeholder="Enter Remarks"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"></textarea>
 
                     @error('remarks') <span class="text-red-500">{{ $message }}</span>@enderror
@@ -29,8 +29,7 @@
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Date</label>
-
-                    <input wire:model="date_at" type="date"
+                    <input wire:model.lazy="date_at" type="date"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                     @error('date_at') <span class="text-red-500">{{ $message }}</span> @enderror

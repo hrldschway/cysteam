@@ -34,11 +34,7 @@
                             </x-slot>
         
                             <x-slot name="content">
-                                {{-- @if ($payslipId)
-                                    @include('livewire.payroll.payslip.edit_payslip')
-                                @else --}}
-                                    @include('livewire.inventory-withdrawals.items-create')
-                                {{-- @endifss --}}
+                                @include('livewire.inventory-withdrawals.items-create')
                             </x-slot>
         
                         </x-jet-dialog-modal>

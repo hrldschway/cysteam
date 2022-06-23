@@ -107,5 +107,9 @@
                 console.log('save');
             })
         });
+
+        window.addEventListener('reset-selected-employee', event => {
+            $('#employee').val(null).trigger('change');
+        });
     </script>
 @endpush

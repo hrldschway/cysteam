@@ -16,9 +16,8 @@ class Index extends Component
 
     public $isModal = false;
 
-    public $brandId;
-
-    public $name;
+    public $brandId, $name;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -31,42 +30,36 @@ class Index extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
-        $this->name = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Brand::updateOrCreate(['id' => $this->brandId], [
-            'name' => $this->name,
+        $this->reset([
+            'name',
+            'brandId',
+            'isButtonEnabled',
         ]);
-
-        session()->flash('message', $this->brandId ? 'Brand was updated.' : 'Brand was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
     }
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
     public function closeCreateModal()
     {
-        $this->resetForm();
-
         $this->isModal = false;    
     }
 
     public function openEditModal($brandId)
     {
+        $this->reset('isButtonEnabled');
+
         $brand = Brand::find($brandId);
         $this->brandId = $brandId;
 
@@ -75,21 +68,41 @@ class Index extends Component
         $this->isModal = true;
     }
 
-    public function updatedSearch()
+    public function confirm($brandId)
     {
-        $this->resetPage();
+        $this->dispatchBrowserEvent('swal:confirm', ['brandId' => $brandId]);
     }
 
     public function confirmDelete($brandId)
     {
-        session()->flash('status', 'Brand was deleted!');
+        session()->flash('message', 'Brand was deleted!');
 
         Brand::find($brandId)->delete();
     }
-
-    public function confirm($brandId)
+    
+    public function store()
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['brandId' => $brandId]);
+        $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        Brand::updateOrCreate(['id' => $this->brandId], [
+            'name' => $validated['name'],
+        ]);
+
+        session()->flash('message', $this->brandId ? 'Brand was updated.' : 'Brand was created.');
+        
+        $this->isButtonEnabled = false;
+        
+        $this->closeCreateModal();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()

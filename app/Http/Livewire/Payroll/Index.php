@@ -114,6 +114,12 @@ class Index extends Component
         $this->filter = request()->filter ?? null;
     }
 
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function render()
     {
         $payroll = Payroll::searchPayrolls($this->search);

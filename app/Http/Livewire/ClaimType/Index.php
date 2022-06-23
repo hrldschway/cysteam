@@ -37,6 +37,7 @@ class Index extends Component
     {
         $this->title = '';
         $this->description = '';
+        $this->claimTypeId = '';
     }
 
     public function store()
@@ -58,6 +59,7 @@ class Index extends Component
 
     public function openCreateModal()
     {
+        $this->resetForm();
         $this->isModal = true;
     }
 
@@ -70,6 +72,7 @@ class Index extends Component
 
     public function openEditModal($claimTypeId)
     {
+        
         $claimType = ClaimType::find($claimTypeId);
         $this->claimTypeId = $claimTypeId;
 
@@ -94,6 +97,12 @@ class Index extends Component
     public function confirm($claimTypeId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['claimTypeId' => $claimTypeId]);
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
     
     public function render()

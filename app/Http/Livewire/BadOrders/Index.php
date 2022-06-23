@@ -26,6 +26,8 @@ class Index extends Component
 
     public $selectedCustomer;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -51,7 +53,8 @@ class Index extends Component
             'date',
             'reference_number',
             'badOrderId',
-            'customers'
+            'customers',
+            'selectedCustomer'
         ]);
     }
 
@@ -74,11 +77,17 @@ class Index extends Component
         if ($this->customer_id) {
             $this->dispatchBrowserEvent('reset-selected-customer');
         }
+
+        $this->resetForm();
     }
 
     public function store()
     {
         $validated = $this->validate();
+
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         $badOrder = BadOrder::updateOrCreate([
             'id' => $this->badOrderId,
@@ -90,6 +99,8 @@ class Index extends Component
         $badOrder->save();
 
         session()->flash('message', $this->badOrderId ? 'Bad Order was updated.' : 'Bad Order was created.');
+
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
     }

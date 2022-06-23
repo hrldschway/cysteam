@@ -17,8 +17,8 @@ class Index extends Component
     public $isModal = false;
 
     public $categoryId;
-
     public $name;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {
@@ -32,64 +32,78 @@ class Index extends Component
         $this->validateOnly($propertyName);
     }
 
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
     private function resetForm()
     {
-        $this->name = '';
+        $this->reset([
+            'name',
+            'categoryId',
+            'isButtonEnabled'
+        ]);
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetForm();
+        $this->isModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->isModal = false;    
+    }
+
+    public function openEditModal($categoryId)
+    {
+        $this->reset('isButtonEnabled');
+
+        $category = Category::find($categoryId);
+        $this->categoryId = $categoryId;
+
+        $this->name = $category->name;
+
+        $this->isModal = true;
+    }
+
+    public function confirm($categoryId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['categoryId' => $categoryId]);
+    }
+
+    public function confirmDelete($categoryId)
+    {
+        session()->flash('message', 'Category was deleted!');
+
+        Category::find($categoryId)->delete();
     }
 
     public function store()
     {
         $validated = $this->validate();
 
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
         Category::updateOrCreate(['id' => $this->categoryId], [
-            'name' => $this->name,
+            'name' => $validated['name'],
         ]);
 
         session()->flash('message', $this->categoryId ? 'Category was updated.' : 'Category was created.');
-
-        $this->resetForm();
         
+        $this->isButtonEnabled = false;
+
         $this->closeCreateModal();
-
     }
 
-    public function openCreateModal()
+    public function hydrate()
     {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($categoryId)
-    {
-        $categorie = Category::find($categoryId);
-        $this->categoryId = $categoryId;
-
-        $this->name = $categorie->name;
-
-        $this->isModal = true;
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function confirmDelete($categoryId)
-    {
-        session()->flash('status', 'Category was deleted!');
-
-        Category::find($categoryId)->delete();
-    }
-
-    public function confirm($categoryId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['categoryId' => $categoryId]);
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render()

@@ -26,31 +26,19 @@ class Index extends Component
         ];
     }
 
-    private function resetForm()
-    {
-        $this->reset(['variantId', 'name', 'acronym']);
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Variant::updateOrCreate(['id' => $this->variantId], [
-            'name' => $this->name,
-            'acronym' => $this->acronym
-        ]);
-
-        session()->flash('message', $this->variantId ? 'Variant was updated.' : 'Variant was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
-    }
-
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+    
+    private function resetForm()
+    {
+        $this->reset(['variantId', 'name', 'acronym']);
     }
 
     public function openCreateModal()
@@ -66,7 +54,6 @@ class Index extends Component
 
     public function openEditModal($variantId)
     {
-        $this->resetForm();
         $variant = Variant::find($variantId);
         $this->variantId = $variantId;
 
@@ -74,6 +61,20 @@ class Index extends Component
         $this->acronym = $variant->acronym;
 
         $this->isModal = true;
+    }
+    
+    public function store()
+    {
+        $validated = $this->validate();
+
+        Variant::updateOrCreate(['id' => $this->variantId], [
+            'name' => $validated['name'],
+            'acronym' => $validated['acronym']
+        ]);
+
+        session()->flash('message', $this->variantId ? 'Variant was updated.' : 'Variant was created.');
+        
+        $this->closeCreateModal();
     }
 
     public function hydrate()
@@ -84,7 +85,9 @@ class Index extends Component
 
     public function render()
     {
-        $variants = Variant::where('name', 'LIKE', '%' . $this->search . '%')->paginate();
+        $variants = Variant::where('name', 'LIKE', '%' . $this->search . '%')
+            ->orWhere('acronym', 'LIKE', '%' . $this->search . '%')
+            ->paginate();
 
         return view('livewire.variant.index', compact('variants'));
     }

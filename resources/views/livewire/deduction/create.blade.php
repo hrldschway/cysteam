@@ -6,7 +6,7 @@
                     Customer
                 </label>
                 <div wire:ignore class="flex items-center">
-                    <select wire:model="customer_id" id="customer"
+                    <select wire:model.lazy="customer_id" id="customer"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                         style="width: 90%">
                     </select>
@@ -23,7 +23,7 @@
                 </label>
 
                 <div wire:ignore>
-                    <select wire:model="deduction_type" id="deduction_type"
+                    <select wire:model.lazy="deduction_type" id="deduction_type"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                         <option value=""></option>
@@ -138,5 +138,13 @@
                 console.log('save');
             })
         });
+
+        window.addEventListener('reset-selected-customer', event => {
+            $('#customer').val(null).trigger('change');
+        })
+
+        window.addEventListener('reset-selected-deduction-type', event => {
+            $('#deduction_type').val(null).trigger('change');
+        })
     </script>
 @endpush

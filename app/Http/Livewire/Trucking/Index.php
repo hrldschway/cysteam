@@ -50,6 +50,7 @@ class Index extends Component
         $this->details = '';
         $this->start_at = '';
         $this->end_at = '';
+        $this->truckingId = '';
     }
 
     public function store()
@@ -116,6 +117,12 @@ class Index extends Component
     public function updateSearch()
     {
         $this->resetPage();
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function render(Request $request)

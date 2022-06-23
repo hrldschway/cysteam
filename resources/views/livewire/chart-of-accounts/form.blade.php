@@ -20,14 +20,6 @@
                 </div>
 
                 <div class="mb-3">
-                    <span class="block text-gray-700 text-sm font-bold mb-1">FS Classification</span>
-                    <input wire:model.lazy="financial_statement_classification" type="text" autocomplete="off"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        placeholder="Financial Statement Classification"/>
-                    @error('financial_statement_classification') <span class="text-red-500">{{ $message }}</span>@enderror
-                </div>
-
-                <div class="mb-3">
                     <span class="block text-gray-700 text-sm font-bold mb-1">Notes Classification</span>
                     <input type="text" autocomplete="off"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"

@@ -117,11 +117,14 @@
             $('#pay_type').on('change', function(e) {
                 @this.set('pay_type', e.target.value);
             });
-               
-            // window.addEventListener('reset-select', event => {
-            //     $('#employee_type').val(null).trigger('change');
-            //     $('#pay_type').val(null).trigger('change');
-            // })
         });
+
+        window.addEventListener('reset-selected-employee-type', event => {
+            $('#employee_type').val(null).trigger('change');
+        })
+
+        window.addEventListener('reset-selected-pay-type', event => {
+            $('#pay_type').val(null).trigger('change');
+        })
     </script>
 @endpush

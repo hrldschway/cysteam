@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
+use App\Http\Controllers\Api\ModifierItemController;
 use App\Http\Controllers\Api\NotServedItemController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
@@ -75,6 +76,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('items-basic', [ItemController::class, 'getItems'])->name('getItems');
         Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
         Route::get('items/{item}/variants', [ItemController::class, 'itemVariants'])->name('itemVariants');
+        Route::get('items/{item}/modifiers', [ItemController::class, 'modifiers'])->name('modifiers');
 
         Route::post('items', [ItemController::class, 'store'])->name('store');
 
@@ -195,6 +197,17 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('modifiers', [ModifierController::class, 'store'])->name('store');
         Route::put('modifiers/{modifier}', [ModifierController::class, 'update'])->name('update');
         Route::delete('modifiers/{modifier}', [ModifierController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('modifierItems.')->group(function () {
+        Route::get('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'index']);
+        Route::get('modifiers/{modfiier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'show']);
+
+        Route::post('modifiers/{modifier}/modifier-items', [ModifierItemController::class, 'store']);
+
+        Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update']);
+
+        Route::delete('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'destroy']);
     });
 
     Route::name('itemIngredients.')->group(function () {

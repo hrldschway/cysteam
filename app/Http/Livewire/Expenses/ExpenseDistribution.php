@@ -2,7 +2,6 @@
 
 namespace App\Http\Livewire\Expenses;
 
-use App\Models\AccountTitle;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution as ModelsExpenseDistribution;
 use Livewire\Component;
@@ -32,6 +31,7 @@ class ExpenseDistribution extends Component
     public $accountTitles;
 
     public $expense_id, $account_title_id, $particulars, $amount;
+    public $isButtonEnabled = true;
 
     protected function rules()
     {       
@@ -51,6 +51,11 @@ class ExpenseDistribution extends Component
     {
         $this->validateOnly($propertyName);
     }
+    
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
 
     private function resetForm()
     {
@@ -62,6 +67,7 @@ class ExpenseDistribution extends Component
             'selectedAccountTitle',
             'expenseDistributionId',
             'accountTitles',
+            'isButtonEnabled',
         ]);
     }
 
@@ -79,29 +85,32 @@ class ExpenseDistribution extends Component
 
     public function closeCreateModal()
     {
+        if ($this->account_title_id) {
+            $this->dispatchBrowserEvent('reset-selected-account-title');
+        }
+
         $this->isModal = false;
-        $this->resetForm();
     }
-
-    public function openEditModal($expenseDistributionId)
+    
+    public function confirmDeleteExpenseDistribution($expenseDistributionId)
     {
-        $expenseDistribution = ModelsExpenseDistribution::find($expenseDistributionId);
-        $this->expenseDistributionId = $expenseDistributionId;
-
-        $this->expense_id = $expenseDistribution->expense_id;
-        $this->account_title_id = $expenseDistribution->account_title_id;
-        $this->particulars = $expenseDistribution->particulars;
-        $this->amount = $expenseDistribution->amount;
-
-        $accountTitle = AccountTitle::find($expenseDistribution->accountTitle->id);
-        $this->selectedAccountTitle = $accountTitle->name;
-
-        $this->isModal = true;
+        $this->dispatchBrowserEvent('swal:confirmDeleteExpenseDistribution', ['expenseDistributionId' => $expenseDistributionId]);
     }
 
+    public function confirmDelete($expenseDistributionId)
+    {
+        session()->flash('message', 'Expense Distribution was deleted!');
+
+        ModelsExpenseDistribution::find($expenseDistributionId)->delete();
+    }
+    
     public function store()
     {
         $validated = $this->validate();
+        
+        if (!$this->isButtonEnabled) {
+            return;
+        }
 
         ModelsExpenseDistribution::updateOrCreate(['id' => $this->expenseDistributionId], [
             'expense_id' => $this->expenseId,
@@ -111,31 +120,16 @@ class ExpenseDistribution extends Component
         ]);
 
         session()->flash('message', $this->expenseDistributionId ? 'Expense Distribution was updated.' : 'Expense Distribution was created.');
+        
+        $this->isButtonEnabled = false;
 
         $this->closeCreateModal();
-    }
-
-    public function confirmDelete($expenseDistributionId)
-    {
-        session()->flash('message', 'Expense Distribution was deleted!');
-
-        ModelsExpenseDistribution::find($expenseDistributionId)->delete();
-    }
-
-    public function confirmDeleteExpenseDistribution($expenseDistributionId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDeleteExpenseDistribution', ['expenseDistributionId' => $expenseDistributionId]);
     }
 
     public function hydrate()
     {
         $this->resetErrorBag();
         $this->resetValidation();
-    }
-
-    public function updatingSearch()
-    {
-        $this->resetPage();
     }
 
     public function mount($expenseId)

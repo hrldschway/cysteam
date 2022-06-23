@@ -37,6 +37,7 @@ class Index extends Component
     {
         $this->title = '';
         $this->rate = '';
+        $this->employeeShiftHolidayId = '';
     }
 
     public function store()
@@ -48,7 +49,7 @@ class Index extends Component
             'rate' => $this->rate,
         ]);
 
-        session()->flash('message', $this->employeeShiftHolidayId ? 'Employee Shift Holiday was updated.' : 'Employee Shift Holiday was created.');
+        session()->flash('message', $this->employeeShiftHolidayId ? 'Holiday was updated.' : 'Holiday was created.');
 
         $this->resetForm();
         
@@ -79,10 +80,28 @@ class Index extends Component
         $this->isModal = true;
     }
 
+    public function confirmDelete($employeeShiftHolidayId)
+    {
+        session()->flash('message', 'Holiday was deleted!');
+
+        EmployeeShiftHoliday::find($employeeShiftHolidayId)->delete();
+    }
+
+    public function confirm($employeeShiftHolidayId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['employeeShiftHolidayId' => $employeeShiftHolidayId]);
+    }
+
     public function updateSearch()
     {
         $this->resetPage();
     }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    } 
 
     public function render()
     {

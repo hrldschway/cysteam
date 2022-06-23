@@ -40,6 +40,7 @@ class Index extends Component
         $this->title = '';
         $this->time_start = '';
         $this->time_end = '';
+        $this->employeeShiftId = '';
     }
 
     public function store()
@@ -72,6 +73,12 @@ class Index extends Component
         $this->isModal = false;    
     }
 
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    } 
+
     public function openEditModal($employeeShiftId)
     {
         $employeeShift = EmployeeShift::find($employeeShiftId);
@@ -87,6 +94,18 @@ class Index extends Component
     public function updateSearch()
     {
         $this->resetPage();
+    }
+
+    public function confirmDelete($employeeShiftId)
+    {
+        session()->flash('message', 'Employee Shift was deleted!');
+
+        EmployeeShift::find($employeeShiftId)->delete();
+    }
+
+    public function confirm($employeeShiftId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['employeeShiftId' => $employeeShiftId]);
     }
 
     public function render()

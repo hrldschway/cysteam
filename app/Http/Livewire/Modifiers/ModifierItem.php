@@ -36,7 +36,6 @@ class ModifierItem extends Component
     protected function rules()
     {       
         return [
-            // 'modifier_id' => ['bail', 'required'],
             'item_id' => ['bail',
                  'required',
                  'exists:items,id',
@@ -60,6 +59,11 @@ class ModifierItem extends Component
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
+    }
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
     }
 
     private function resetForm()
@@ -89,7 +93,10 @@ class ModifierItem extends Component
     public function closeCreateModal()
     {
         $this->isModal = false;
-        $this->resetForm();
+        
+        if ($this->item_id) {
+            $this->dispatchBrowserEvent('reset-selected-item');
+        }
     }
 
     public function openEditModal($modifierItemId)
@@ -107,7 +114,19 @@ class ModifierItem extends Component
 
         $this->isModal = true;
     }
+    
+    public function confirmDeleteModifierItem($modifierItemId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDeleteModifierItem', ['modifierItemId' => $modifierItemId]);
+    }
 
+    public function confirmDelete($modifierItemId)
+    {
+        session()->flash('message', 'Modifier Item was deleted!');
+
+        ModelsModifierItem::find($modifierItemId)->delete();
+    }
+    
     public function store()
     {
         $validated = $this->validate();
@@ -124,21 +143,10 @@ class ModifierItem extends Component
         $this->closeCreateModal();
     }
 
-    public function updatingSearch()
+    public function hydrate()
     {
-        $this->resetPage();
-    }
-
-    public function confirmDelete($modifierItemId)
-    {
-        session()->flash('message', 'Modifier Item was deleted!');
-
-        ModelsModifierItem::find($modifierItemId)->delete();
-    }
-
-    public function confirmDeleteModifierItem($modifierItemId)
-    {
-        $this->dispatchBrowserEvent('swal:confirmDeleteModifierItem', ['modifierItemId' => $modifierItemId]);
+        $this->resetErrorBag();
+        $this->resetValidation();
     }
 
     public function mount($modifierId)

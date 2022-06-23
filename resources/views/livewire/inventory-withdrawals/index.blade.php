@@ -107,7 +107,7 @@
     
                                                         @if (!$inventoryWithdrawal->is_submitted)
                                                             <li class="navi-item">
-                                                                <a wire:click="openEditModal({{ $inventoryWithdrawal->id }})" class="navi-link">
+                                                                <a wire:click="openEditModal({{ $inventoryWithdrawal->id }})" class="navi-link" style="cursor: pointer">
                                                                     <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                     <span class="navi-text">Edit </span>
                                                                 </a>

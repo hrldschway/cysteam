@@ -24,7 +24,7 @@
                         class="block text-gray-700 text-sm font-bold mb-2">Price</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Price" wire:model="price">
+                        id="exampleFormControlInput1" placeholder="Enter Price" wire:model.lazy="price">
                     @error('price') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
@@ -33,7 +33,7 @@
                         class="block text-gray-700 text-sm font-bold mb-2">Remarks</label>
                     <textarea
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter Remarks" wire:model="remarks"></textarea>
+                        id="exampleFormControlInput1" placeholder="Enter Remarks" wire:model.lazy="remarks"></textarea>
                     @error('remarks') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
             </div>
@@ -107,5 +107,9 @@
                 console.log('save');
             })
         });
+
+        window.addEventListener('reset-selected-item', event => {
+            $('#item').val(null).trigger('change');
+        })
     </script>
 @endpush

@@ -8,7 +8,7 @@
                         Employee
                     </label>
                     <div wire:ignore class="flex items-center">
-                        <select wire:model="employee_id" id="employee"
+                        <select wire:model.lazy="employee_id" id="employee"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                             style="width: 90%">
                         </select>
@@ -24,7 +24,7 @@
                         Supplier
                     </label>
                     <div wire:ignore class="flex items-center">
-                        <select wire:model="supplier_id" id="supplier"
+                        <select wire:model.lazy="supplier_id" id="supplier"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                             style="width: 90%">
                         </select>
@@ -40,7 +40,7 @@
                         class="block text-gray-700 text-sm font-bold mb-1">Reference</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter reference" wire:model="reference"/>
+                        id="exampleFormControlInput1" placeholder="Enter reference" wire:model.lazy="reference"/>
                     <small class="form-text text-muted d-block font-italic">Input the expenses reference or Receipt Number.</small>
                     @error('reference') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
@@ -50,14 +50,14 @@
                         class="block text-gray-700 text-sm font-bold mb-1">Particulars</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter particulars" wire:model="particulars"/>
+                        id="exampleFormControlInput1" placeholder="Enter particulars" wire:model.lazy="particulars"/>
                     <small class="form-text text-muted d-block font-italic">Input the expenses particulars or description.</small>
                     @error('particulars') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="block text-gray-700 text-sm font-bold mb-1">Expense date</label>
-                    <input wire:model="expense_at" type="date"
+                    <input wire:model.lazy="expense_at" type="date"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     @error('expense_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
@@ -135,15 +135,6 @@
                     });
                 }
             })
-            $('#close_modal').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('close');
-            });
-
-            $('#save_schedule').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('save');
-            })
         });
 
         $(document).on('change','#supplier',function (e){
@@ -183,15 +174,14 @@
                     });
                 }
             })
-            $('#close_modal').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('close');
-            });
-
-            $('#save_schedule').click(function () {
-                $('#employee').val(null).trigger('change');
-                console.log('save');
-            })
         });
+
+        window.addEventListener('reset-selected-supplier', event => {
+            $('#supplier').val(null).trigger('change');
+        })
+
+        window.addEventListener('reset-selected-employee', event => {
+            $('#employee').val(null).trigger('change');
+        })
     </script>
 @endpush

@@ -37,6 +37,7 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th>Description</th>
                                     <th>Date</th>
                                     <th class="text-center">Total Amount</th>
                                     <th class="text-center">Amount Paid</th>
@@ -47,6 +48,14 @@
                             <tbody>
                                 @foreach ($cashAdvanceTransactions as $cashAdvanceTransaction)
                                     <tr>
+                                        <td>
+                                            <div class="text-dark-75 line-height-sm d-block pb-2">
+                                                <span>
+                                                    {{ $cashAdvanceTransaction->description }}
+                                                </span>
+                                            </div>
+                                        </td>
+
                                         <td>
                                             <div class="text-dark-75 line-height-sm d-block pb-2">
                                                 <span>

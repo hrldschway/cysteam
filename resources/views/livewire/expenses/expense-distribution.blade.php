@@ -23,7 +23,7 @@
         
                     <x-jet-dialog-modal wire:model="isModal">
                         <x-slot name="title">
-                            {{ $expenseDistributionId ? 'Edit' : 'Create' }} Expense Distributions
+                            Create Expense Distributions
                         </x-slot>
             
                         <x-slot name="content">

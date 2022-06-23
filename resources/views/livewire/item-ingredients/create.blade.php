@@ -9,7 +9,7 @@
                         </label>
     
                         <div wire:ignore class="d-flex">
-                            <select wire:model="ingredient_id" id="ingredient"
+                            <select wire:model.lazy="ingredient_id" id="ingredient"
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                             </select>
                             <a href="{{ route('items.create') }}" class="btn-sm btn-light ml-2" target="_blank">
@@ -44,7 +44,7 @@
                         </label>
     
                         <div wire:ignore>
-                            <select wire:model="unit_of_measurement" id="unit_of_measurement"
+                            <select wire:model.lazy="unit_of_measurement" id="unit_of_measurement"
                                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
     
                                 <option value=""></option>
