@@ -17,9 +17,21 @@ class ItemsExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
 
     private Request $request;
 
-    public function __construct(Request $request)
+    private $brand;
+
+    private $section;
+
+    private $category;
+
+    private $selectedState;
+
+    public function __construct(Request $request, $brand = 'All', $section = 'All', $category = 'All', $selectedState = 'All')
     {
         $this->request = $request;
+        $this->brand = $brand;
+        $this->section = $section;
+        $this->category = $category;
+        $this->selectedState = $selectedState;
     }
 
     /**
