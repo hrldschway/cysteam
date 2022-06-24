@@ -183,7 +183,7 @@
                                     @foreach ($payslip->cashAdvanceTransactions as $cashAdvanceTransaction)
                                         <tr>
                                             <td class="text-left text-xl p-0">
-                                                Cash Advance ({{ $cashAdvanceTransaction->date->format('F j, Y') }})
+                                                Cash Advance ({{ $cashAdvanceTransaction->description }})
                                             </td>
                                             <td class="text-right text-xl p-0">
                                                 @money($cashAdvanceTransaction->pivot->amount ?? 0, 'PHP')
