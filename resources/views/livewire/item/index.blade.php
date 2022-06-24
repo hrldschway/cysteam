@@ -21,7 +21,7 @@
                     <div class="dropdown-menu"
                         style="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(0px, 36px, 0px);"
                         x-placement="bottom-start">
-                        <a class="dropdown-item" href="{{ route('items.export') }}">
+                        <a class="dropdown-item" href="{{ route('items.export', ['brand' => $brand, 'section' => $section, 'category' => $category, 'selectedState' => $selectedState]) }}">
                             Export
                         </a>
                         <a class="dropdown-item" href="{{ route('items.importForm') }}">
