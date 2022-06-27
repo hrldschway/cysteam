@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\ModifierController;
@@ -224,6 +225,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('notServedItems.')->group(function () {
         Route::get('not-served-items', [NotServedItemController::class, 'index'])->name('index');
+    });
+
+    Route::name('collections.')->group(function () {
+        Route::get('collections', [CollectionController::class, 'index'])->name('index');
     });
 });
 
