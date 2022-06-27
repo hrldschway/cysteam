@@ -6,6 +6,7 @@ use App\Enums\InventoryState;
 use App\Enums\ItemType;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\InventoryCollection;
 use App\Http\Resources\InventoryResource;
 use App\Http\Resources\InventoryValuationResource;
 use App\Models\Inventory;
@@ -18,6 +19,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
 
+/**
+ * @group Inventories
+ * 
+ * API routes to manage inventories.
+ */
 class InventoryController extends Controller
 {
     use InventoryTrait;
@@ -91,6 +97,24 @@ class InventoryController extends Controller
         }
     }
 
+    /**
+     * Expiry Watcher
+     * 
+     * Check if can get the list of inventories along with the additional information about the list and return a 200 OK response.
+     * 
+     * Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.
+     * 
+     * @queryParam search string Filter the inventories by name. No-example
+     * @queryParam page int Go to specific page. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"results":{"data":[{"id":1,"item":"Food", "quantity": "10", "lot_number": "123456", "expiration_date": "2021-05-09"}],
+     * "current_page":1,"total":1,"from":1,"to":1,"per_page":15,
+     * "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/inventories/expiryWatcher","first_page_url":"http:\/\/127.0.0.1:8000\/api\/inventories/expiryWatcher?page=1",
+     * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/inventories/expiryWatcher?page=1","next_page_url":null,"prev_page_url":null}}
+     */
+
     public function expiryWatcher(Request $request)
     {
         try {
@@ -114,9 +138,9 @@ class InventoryController extends Controller
                     $inventories = $inventories->where('expiration_at', '<', Carbon::today());
                     break;
             }
-            $inventories = $inventories->where('quantity', '>=', 1)->get();
+            $inventories = $inventories->where('quantity', '>=', 1)->paginate();
 
-            return response()->json(['results' => InventoryResource::collection($inventories)]);
+            return response()->json(['results' => InventoryCollection::collection($inventories)]);
         } catch (\Throwable $th) {
             return response()->json($th, 500);
         }
