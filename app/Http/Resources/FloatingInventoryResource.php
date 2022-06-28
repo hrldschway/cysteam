@@ -17,11 +17,15 @@ class FloatingInventoryResource extends JsonResource
         return [
             'id' => $this->id,
             'cart' => object_get($this->cart, 'reference_number', null),
-            'cart_item_id' => $this->cart_item_id,
+            'cartItem' => [
+                'id' => object_get($this->cartItem, 'id', null),
+                'cost' => object_get($this->cartItem, 'cost', null)
+            ],
             'item' => object_get($this->item, 'name', null),
             'quantity' => $this->quantity,
             'is_item_ingredient' => $this->is_item_ingredient,
             'is_modifier_item' => $this->is_modifier_item,
+            'created_at' => $this->created_at,
         ];
     }
 }
