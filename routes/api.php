@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ApiReportController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CollectionController;
+use App\Http\Controllers\Api\CollectionTransactionController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\ModifierController;
@@ -242,6 +243,8 @@ Route::name('api.')->group(function () {
     });
 
     Route::name('customers.')->group(function () {
+        Route::get('customers/{customer}/collection-transactions', [CustomerController::class, 'collectionTransactions'])->name('collectionTransactions');
+
         Route::post('customers', [CustomerController::class, 'store']);
     });
 
