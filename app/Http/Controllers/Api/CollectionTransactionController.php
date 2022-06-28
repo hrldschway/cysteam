@@ -13,8 +13,26 @@ use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * @group Collection Transaction
+ * 
+ * API routes to manage the collection transactions.
+ */
 class CollectionTransactionController extends Controller
 {
+    /**
+     * Collection Transaction Payment
+     * 
+     * Attempt to validate and create a collection transaction payment based on request values.
+     * If values are validated, proceed to create the payment and return a 201 Created response.
+     * 
+     * @urlParam collectionTransaction integer required Collection Transaction ID. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated"}
+     * @response 422 scenario="Unprocessable Content" {"amount":["The amount field is required."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="OK" {"message":"The collection transaction payment has been created."}
+     */
     public function payment(Request $request)
     {
         try {
