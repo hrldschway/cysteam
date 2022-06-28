@@ -146,6 +146,12 @@ class InventoryController extends Controller
         }
     }
 
+    /**
+     * Inventory Valuation
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated"}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"result":{"inventory_value":"8000", "retail_value":"6000", "potential_profit":"2000", "margin":"26.5"}}
+     */
     public function valuation(Request $request)
     {
         $items = Item::select('id', 'price', 'item_type')
