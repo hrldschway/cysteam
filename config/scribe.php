@@ -48,7 +48,8 @@ return [
                     'api/brands*',
                     'api/not-served-items',
                     'api/inventories*',
-                    'api/collections'
+                    'api/collections',
+                    'api/floating-inventories'
                 ],
 
                 /*
