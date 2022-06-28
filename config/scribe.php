@@ -39,6 +39,7 @@ return [
                 'prefixes' => [
                     'api/auth*',
                     'api/categories*',
+                    'api/customers*',
                     'api/sections*',
                     'api/variants*',
                     'api/items*',
@@ -48,7 +49,8 @@ return [
                     'api/brands*',
                     'api/not-served-items',
                     'api/inventories*',
-                    'api/collections'
+                    'api/collections',
+                    'api/floating-inventories'
                 ],
 
                 /*

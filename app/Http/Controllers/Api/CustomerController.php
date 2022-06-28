@@ -68,7 +68,7 @@ class CustomerController extends Controller
      * 
      * Get the collection transaction of customer.
      * 
-     * @urlParam customer number required Customer ID
+     * @urlParam customer int required Customer ID No-example
      * 
      * @queryParam sort string
      * 

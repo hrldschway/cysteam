@@ -18,11 +18,14 @@ class InventoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'item' => object_get(Item::select('name')->first(), 'name', null),
+            'item' => [
+                'id' => object_get($this->item, 'id', null),
+                'name' => object_get($this->item, 'name', null),
+                'item_code' => object_get($this->item, 'item_code', null)
+            ],
             'quantity' => $this->quantity,
             'lot_number' => $this->lot_number,
             'expiration_at' => $this->expiration_at ? Carbon::parse($this->expiration_at)->format('F j, Y') : null,
-            'item' => $this->whenLoaded('item'),
         ];
     }
 }

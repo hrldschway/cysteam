@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ApiReportController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CollectionController;
+use App\Http\Controllers\Api\FloatingInventoryController;
 use App\Http\Controllers\Api\CollectionTransactionController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
@@ -234,6 +235,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('collectionTransactions.')->group(function () {
         Route::post('collection-transactions/{collectionTransaction}/payment', [CollectionTransactionController::class, 'payment'])->name('payment');
+    });
+
+    Route::name('floatingInventories.')->group(function () {
+        Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
     });
 });
 
