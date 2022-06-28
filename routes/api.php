@@ -243,7 +243,7 @@ Route::name('api.')->group(function () {
     });
 
     Route::name('customers.')->group(function () {
-        Route::get('customers/{customer}/collection-transactions', [CollectionTransactionController::class, 'index'])->name('index');
+        Route::get('customers/{customer}/collection-transactions', [CustomerController::class, 'collectionTransactions'])->name('collectionTransactions');
 
         Route::post('customers', [CustomerController::class, 'store']);
     });
