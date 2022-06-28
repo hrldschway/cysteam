@@ -135,14 +135,14 @@ class InventoryController extends Controller
                     $inventories = $inventories->whereNull('expiration_at');
                     break;
                 default:
-                    $inventories = $inventories->where('expiration_at', '<', Carbon::today());
+                    $inventories = $inventories->where('expiration_at', '>=', Carbon::today());
                     break;
             }
             $inventories = $inventories->where('quantity', '>=', 1)->paginate();
-
-            return response()->json(['results' => InventoryCollection::collection($inventories)]);
+            
+            return response()->json(['results' => new InventoryCollection($inventories)]);
         } catch (\Throwable $th) {
-            return response()->json($th, 500);
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 
