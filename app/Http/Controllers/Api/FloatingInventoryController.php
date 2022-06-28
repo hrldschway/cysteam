@@ -33,10 +33,13 @@ class FloatingInventoryController extends Controller
         try {
             $floatingInventories = FloatingInventory::query();
             if ($request->search) {
-                $floatingInventories = $floatingInventories->whereHas('customer', function ($query) use ($request) {
-                        $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
-                            ->orWhere('company', 'LIKE', '%' . $request->search . '%');
+                $floatingInventories = $floatingInventories->whereHas('cart', function ($query) {
+                    $query->where('reference_number', 'LIKE', '%' . $this->search . '%');
+                })->orWhereHas('cartItem', function ($query) {
+                    $query->whereHas('item', function ($query) {
+                        $query->where('name', 'LIKE', '%' . $this->search . '%');
                     });
+                });
             }
             $floatingInventories = $floatingInventories->paginate();
 
