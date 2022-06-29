@@ -171,4 +171,45 @@ class InventoryController extends Controller
             'margin' => $totalMargin
         ]]);
     }
+
+    /**
+     * Show Item Iventories
+     * 
+     * Get the Item Iventories.
+     * 
+     * @urlParam item int required item ID No-example
+     * 
+     * @queryParam sort string
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated"}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"data":[ {"id": 1383,"item": {"id": 2,"name": "Keratin Conditioning Therapy with Argan Oil x 22ml x 432's","item_code": "148 090157 5901 8"},"quantity": 6840,"lot_number": null,"expiration_at": null,"purchase_price": "4.36","created_at": "March 8, 2022"},
+     * "path":"http:\/\/127.0.0.1:8000\/api\/inventories/item/\2/","first_page_url":
+     * "http:\/\/127.0.0.1:8000\/api\/inventories/item/\2/?page=1","last_page_url":
+     * "http:\/\/127.0.0.1:8000\/api\/inventories/item/\2/?page=1","next_page_url":null,
+     * "prev_page_url":null}
+     */
+    public function itemInventories(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            
+            if ($item) {
+                $itemInventories = $item->inventories()->relatedInventoriesOfItem($request->search, $request->sortBy);
+
+                $itemInventories = $itemInventories->paginate();
+
+                return response()->json(new InventoryCollection($itemInventories));
+            } else {
+                return response()->json(['message' => 'No inventory found.'], 404);
+            }
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Something went wrong. Try again.',
+                'error' => $th,
+            ]);
+        }
+    }
 }
