@@ -49,6 +49,27 @@ class InventoryController extends Controller
         ]);
     }
 
+    /**
+     * Create Inventory
+     * 
+     * Attempt to validate and create a Inventory using the request values.
+     * If the values are valid, the Inventory will be created and returns a 201 Created response.
+     * 
+     * @bodyParam item_id int required Must be an ID of existing item. No-example
+     * @bodyParam quantity numeric required Quantity of item. No-example
+     * @bodyParam purchase_price numeric required Purchase Price of Inventory. No-example
+     * @bodyParam warehouse_id int optional Must be an ID of existing warehouse. No-example
+     * @bodyParam purchase_date date required Purchase Date of item. No-example
+     * @bodyParam lot_number string optional Lot Number of item. No-example
+     * @bodyParam expiration_at date optional Expiration Date of item. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 422 scenario="Unprocessable Content" {"item_id":["Select an item."],
+     * "quantity":["Provide a quantity."],"purchase_price":["Provide a purchase price."], 
+     * "purchase_date":["Provide a purchase date."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="Created" {"message": "The Inventory has been created."}
+     */
     public function store(Request $request)
     {
         try {
@@ -71,6 +92,30 @@ class InventoryController extends Controller
         }
     }
 
+    /**
+     * Update Inventory
+     * 
+     * Attempt to fetch an Inventory by ID.
+     * If the inventory exists, it will validate and update an inventory based on the value from the request.
+     * If the value are valid the inventory will be created and returns a 200 OK response.
+     * Otherwise, the request will fail and return a 422 Unprocessable Content response.
+     * 
+     * @urlParam id int required Inventory ID No-example
+     * 
+     * @bodyParam quantity numeric required Quantity of item. No-example
+     * @bodyParam purchase_price numeric required Purchase Price of Inventory. No-example
+     * @bodyParam warehouse_id int optional Must be an ID of existing warehouse. No-example
+     * @bodyParam purchase_date date required Purchase Date of item. No-example
+     * @bodyParam lot_number string optional Lot Number of item. No-example
+     * @bodyParam expiration_at date optional Expiration Date of item. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 422 scenario="Unprocessable Content" {"item_id":["Select an item."],
+     * "quantity":["Provide a quantity."],"purchase_price":["Provide a purchase price."], 
+     * "purchase_date":["Provide a purchase date."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="Created" {"message": "The Inventory was updated."}
+     */
     public function update(Request $request, Inventory $inventory)
     {
         try {
