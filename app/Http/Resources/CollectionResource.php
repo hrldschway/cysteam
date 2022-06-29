@@ -16,7 +16,10 @@ class CollectionResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'customer' => object_get($this->customer, 'name', null),
+            'customer' => [
+                'id' => $this->customer_id,
+                'name' => object_get($this->customer, 'name', null)
+            ],
             'balance' => $this->balance,
             'last_payment' => $this->last_payment,
             'last_payment_at' => $this->last_payment_at
