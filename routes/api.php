@@ -235,6 +235,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('collectionTransactions.')->group(function () {
         Route::post('collection-transactions/{collectionTransaction}/payment', [CollectionTransactionController::class, 'payment'])->name('payment');
+
+        Route::put('collection-transactions/{collectionTransaction}/cancel', [CollectionTransactionController::class, 'cancel'])->name('cancel');
     });
 
     Route::name('floatingInventories.')->group(function () {

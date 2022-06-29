@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\CollectionTransactionType;
 use App\Enums\PaymentType;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\CollectionTransactionResource;
+use App\Models\CancelTransaction;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\PaymentAmountDetail;
+use App\Traits\CollectionTrait;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -20,6 +23,8 @@ use Illuminate\Support\Facades\Validator;
  */
 class CollectionTransactionController extends Controller
 {
+    use CollectionTrait;
+
     /**
      * Collection Transaction Payment
      * 
@@ -77,6 +82,55 @@ class CollectionTransactionController extends Controller
                 return response()->json(['message' => 'The collection transaction doesn\'t exist.'], 404);
             }
         } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Something went wrong. Try again.',
+                'error' => $th
+            ]);
+        }
+    }
+
+    /**
+     * Cancel Collection Transaction
+     * 
+     * Attempt to cancel a collection transaction.
+     * 
+     * @urlParam collectionTransaction integer required Collection Transaction ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated"}
+     * @response 422 scenario="Unprocessable Content" {"amount":["The amount field is required."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="OK" {"message":"The collection transaction has been cancelled."}
+     */
+    public function cancel(Request $request)
+    {
+        try {
+            $collectionTransaction = CollectionTransaction::find($request->collectionTransaction);
+            if ($collectionTransaction) {
+                $customer = object_get($collectionTransaction->collection, 'customer', null);
+                if (!$customer) {
+                    return response()->json(['message' => 'The collection transaction doesn\'t have a customer.'], 404);
+                }
+                if ($collectionTransaction->balance > 0) {
+                    DB::transaction(function () use ($collectionTransaction, $customer) {
+                        $cancelTransaction = new CancelTransaction();
+                        $cancelTransaction->user_id = auth()->user()->id;
+                        $cancelTransaction->source_id = $collectionTransaction->id;
+                        $cancelTransaction->source_type = get_class($collectionTransaction);
+                        $cancelTransaction->save();
+
+                        $amount = $collectionTransaction->balance ? $collectionTransaction->balance : $collectionTransaction->amount;
+
+                        $this->collectionTransaction($cancelTransaction, $customer, CollectionTransactionType::CANCEL(), $amount);
+                    });
+                    return response()->json(['message' => 'The collection transaction has been cancelled.']);
+                } else {
+                    return response()->json(['message' => 'Cannot cancel a fully paid collection transaction.'], 403);
+                }
+            } else {
+                return response()->json(['message' => 'Collection transaction doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            dd($th);
             return response()->json([
                 'message' => 'Something went wrong. Try again.',
                 'error' => $th
