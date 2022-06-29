@@ -47,9 +47,10 @@ return [
                     'api/item-variants*',
                     'api/modifiers*',
                     'api/brands*',
-                    'api/not-served-items',
+                    'api/not-served-items*',
                     'api/inventories*',
-                    'api/collections',
+                    'api/collections*',
+                    'api/collection-transactions*',
                     'api/floating-inventories'
                 ],
 
