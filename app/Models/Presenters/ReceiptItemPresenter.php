@@ -13,7 +13,7 @@ trait ReceiptItemPresenter
 
     public function getItemWithBrandAttribute()
     {
-        return $this->item->name_with_brand;
+        return object_get($this->item, 'name_with_brand', null);
     }
 
     public function getPriceWithTaxAttribute()
@@ -28,7 +28,7 @@ trait ReceiptItemPresenter
 
     public function getUnitPriceWithDiscountAttribute()
     {
-        if($this->is_item_discount_percentage) {
+        if ($this->is_item_discount_percentage) {
             return $this->price_with_tax * ((100 - $this->item_discount) / 100);
         } else {
             return $this->price_with_tax - $this->item_discount;
@@ -39,7 +39,7 @@ trait ReceiptItemPresenter
     {
         $discount = AttributeAccessor::format_quantity($this->item_discount);
 
-        if($this->is_item_discount_percentage) {
+        if ($this->is_item_discount_percentage) {
             $discount = AttributeAccessor::format_quantity($this->item_discount) . '%';
         }
 
