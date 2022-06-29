@@ -26,6 +26,8 @@ class InventoryResource extends JsonResource
             'quantity' => $this->quantity,
             'lot_number' => $this->lot_number,
             'expiration_at' => $this->expiration_at ? Carbon::parse($this->expiration_at)->format('F j, Y') : null,
+            'purchase_price' => $this->purchase_price,
+            'created_at' => $this->created_at ? Carbon::parse($this->created_at)->format('F j, Y') : null,
         ];
     }
 }
