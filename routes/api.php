@@ -105,6 +105,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('inventories.')->group(function () {
         Route::get('inventories/expiry-watcher', [InventoryController::class, 'expiryWatcher'])->name('expiryWatcher');
         Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->name('valuation');
+        Route::get('inventories/item/{item}', [InventoryController::class, 'itemInventories'])->name('itemInventories');
 
         Route::post('inventories', [InventoryController::class, 'store'])->name('store');
 
