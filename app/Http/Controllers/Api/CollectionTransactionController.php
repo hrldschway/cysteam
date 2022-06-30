@@ -47,8 +47,16 @@ class CollectionTransactionController extends Controller
                     return response()->json(['message' => 'You cannot use a payment collection transaction.'], 403);
                 }
 
+                if ($collectionTransaction->balance == 0) {
+                    return response()->json(['message' => 'The collection transaction has been fully paid.'], 403);
+                }
+
                 $validator = Validator::make($request->all(), [
-                    'amount' => ['required', 'numeric', 'min:0'],
+                    'amount' => ['required', 'numeric', 'min:0', function ($attribute, $value, $fail) use ($collectionTransaction) {
+                        if ($value > $collectionTransaction->balance) {
+                            $fail('The payment amount must not exceed the collection transaction balance.');
+                        }
+                    }],
                     'amount_to_words' => ['required'],
                     'business_style' => ['nullable'],
                     'date' => ['required', 'date'],
