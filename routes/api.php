@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\FloatingInventoryController;
 use App\Http\Controllers\Api\CollectionTransactionController;
+use App\Http\Controllers\Api\InventoryAdjustmentController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\ModifierController;
@@ -242,6 +243,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('floatingInventories.')->group(function () {
         Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
+    });
+
+    Route::name('inventoryAdjustments.')->group(function () {
+        Route::post('inventory-adjustments', [InventoryAdjustmentController::class, 'store'])->name('store');
     });
 });
 
