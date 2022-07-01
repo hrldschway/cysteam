@@ -21,7 +21,8 @@ class CollectionTransactionResource extends JsonResource
             'source' => [
                 'id' => $this->source_id,
                 'type' => class_basename($this->source),
-                'reference_number' => object_get($this->source, 'reference_number', null)
+                'reference_number' => object_get($this->source, 'reference_number', null),
+                'payment_for' => object_get($this->source, 'payment_for', null)
             ],
             'due_date' => $this->due_date_at ? Carbon::parse($this->due_date_at)->format('F j, Y') : null,
             'type' => Str::ucfirst($this->type),
