@@ -35,16 +35,28 @@ class CollectionController extends Controller
             $collections = Collection::query();
             if ($request->search) {
                 $collections = $collections->whereHas('customer', function ($query) use ($request) {
-                        $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
-                            ->orWhere('company', 'LIKE', '%' . $request->search . '%');
-                    });
+                    $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('company', 'LIKE', '%' . $request->search . '%');
+                });
             }
             switch ($request->filter) {
                 case 'unpaid':
                     $collections = $collections->where('balance', '>', 0);
                     break;
                 case 'paid':
-                    $collections = $collections->where('balance', '=', 0);
+                    $collections = $collections->where('balance', 0);
+                    break;
+            }
+            switch ($request->sortBy) {
+                case 'highest':
+                    $collections = $collections->orderByDesc('balance');
+                    break;
+                case 'lowest':
+                    $collections = $collections->orderBy('balance');
+                    break;
+                default:
+                    $collections = $collections->orderByDesc('balance');
+                    break;
             }
             $collections = $collections->paginate();
 
