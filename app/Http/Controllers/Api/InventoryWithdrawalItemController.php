@@ -110,6 +110,21 @@ class InventoryWithdrawalItemController extends Controller
         }
     }
 
+    /**
+     * Create Request Withdrawal Item
+     * 
+     * Attempt to validate and create a inventory withdrawal item.
+     * 
+     * @urlParam inventoryWithdrawal int required Inventory Withdrawal ID No-example
+     * 
+     * @bodyParam item_id int required Item ID No-example
+     * @bodyParam quantity number required Quantity No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"item_id":["Select an item."],"quantity":["Provide a quantity."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="OK" {"status": "The request withdrawal item has been created."}
+     */
     public function store(Request $request)
     {
         try {
@@ -139,6 +154,22 @@ class InventoryWithdrawalItemController extends Controller
         }
     }
 
+    /**
+     * Update Request Withdrawal Item
+     * 
+     * Attempt to validate and update the request withdrawal item.
+     * 
+     * @urlParam inventoryWithdrawal int required No-example
+     * @urlParam inventoryWithdrawalItem int required No-example
+     * 
+     * @bodyParam item_id int required Item ID No-example
+     * @bodyParam quantity number required Quantity No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"item_id":["Select an item."],"quantity":["Provide a quantity."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="OK" {"status": "The request withdrawal item has been updated."}
+     */
     public function update(Request $request)
     {
         try {
@@ -169,6 +200,19 @@ class InventoryWithdrawalItemController extends Controller
         }
     }
 
+    /**
+     * Show Request Withdrawal Item
+     * 
+     * Retrieve the request withdrawal item from the records.
+     * 
+     * @urlParam inventoryWithdrawal int required No-example
+     * @urlParam inventoryWithdrawalItem int required No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"item_id":["Select an item."],"quantity":["Provide a quantity."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="OK" {"id":143,"item":{"id":329,"name":"BITESIZE COOKIES & CREAM 80G 1 x 24 x 20"},"quantity":5,"cost":null}
+     */
     public function show(Request $request)
     {
         try {
@@ -189,6 +233,19 @@ class InventoryWithdrawalItemController extends Controller
         }
     }
 
+    /**
+     * Delete Request Withdrawal Item
+     * 
+     * Delete the request withdrawal item from the records.
+     * 
+     * @urlParam inventoryWithdrawal int required No-example
+     * @urlParam inventoryWithdrawalItem int required No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 422 scenario="Unprocessable Content" {"item_id":["Select an item."],"quantity":["Provide a quantity."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="OK" {"message":"The request withdrawal item has been deleted."}
+     */
     public function destroy(Request $request)
     {
         try {
