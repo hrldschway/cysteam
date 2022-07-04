@@ -135,7 +135,7 @@ class InventoryWithdrawalController extends Controller
      * If the values are valid, the request withdrawal will be updated and returns a 200 OK response.
      * Otherwise, the request will fail and return a 422 Unprocessable Content response.
      * 
-     * @urlParam inventoryWithdrawal int required Inventory Withdrawal ID
+     * @urlParam inventoryWithdrawal int required Inventory Withdrawal ID No-example
      * 
      * @bodyParam employee_id int required The employee id you want to set as the employee for request withdrawal. No-example
      * @bodyParam description string required The description of request withdrawal. No-example

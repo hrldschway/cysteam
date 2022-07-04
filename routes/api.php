@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\InventoryAdjustmentController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\InventoryWithdrawalController;
+use App\Http\Controllers\Api\InventoryWithdrawalItemController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
 use App\Http\Controllers\Api\ModifierItemController;
@@ -260,6 +261,17 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'update'])->name('update');
 
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('inventoryWithdrawalItems.')->group(function () {
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'show'])->name('show');
+
+        Route::post('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'store'])->name('store');
+
+        Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->name('update');
+
+        Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
     });
 });
 

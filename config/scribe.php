@@ -51,10 +51,10 @@ return [
                     'api/inventories*',
                     'api/collections*',
                     'api/collection-transactions*',
-                    'api/floating-inventories',
-                    'api/inventory-count-discrepancies',
-                    'api/inventory-adjustments', 
-                    'api/inventory-withdrawals'
+                    'api/floating-inventories*',
+                    'api/inventory-count-discrepancies*',
+                    'api/inventory-adjustments*',
+                    'api/inventory-withdrawals*'
                 ],
 
                 /*
