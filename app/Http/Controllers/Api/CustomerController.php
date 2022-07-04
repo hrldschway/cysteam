@@ -69,6 +69,7 @@ class CustomerController extends Controller
      * Get the collection transaction of customer.
      * 
      * @urlParam customer int required Customer ID No-example
+     * @queryParam filter string Filter the collection transaction by payment or unpaid. No-example
      * 
      * @queryParam sort string
      * 
@@ -104,6 +105,13 @@ class CustomerController extends Controller
                         $collectionTransactions = $collectionTransactions->orderBy('created_at', 'asc');
                     } else {
                         $collectionTransactions = $collectionTransactions->orderBy('created_at', 'desc');
+                    }
+                    switch ($request->filter) {
+                        case 'payment':
+                            $collectionTransactions = $collectionTransactions->where('source_type', '=', 'App\Models\Payment');
+                            break;
+                        case 'unpaid':
+                            $collectionTransactions = $collectionTransactions->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
                     }
                     $collectionTransactions = $collectionTransactions->paginate();
                     return response()->json(new CollectionTransactionCollection($collectionTransactions));
