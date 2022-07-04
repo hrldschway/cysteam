@@ -150,6 +150,7 @@ class InventoryController extends Controller
      * Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.
      * 
      * @queryParam search string Filter the inventories by name. No-example
+     * @queryParam filter string Filter the inventory by expired, upcoming, and no-date. No-example
      * @queryParam page int Go to specific page. No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
