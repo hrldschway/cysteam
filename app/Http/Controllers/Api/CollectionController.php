@@ -20,6 +20,7 @@ class CollectionController extends Controller
      * Get the list of collections from the database.
      * 
      * @queryParam search string Filter the collections by name. No-example
+     * @queryParam filter string Filter the collection by paid or unpaid. No-example
      * @queryParam page int Go to specific page. No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
@@ -37,6 +38,13 @@ class CollectionController extends Controller
                         $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
                             ->orWhere('company', 'LIKE', '%' . $request->search . '%');
                     });
+            }
+            switch ($request->filter) {
+                case 'unpaid':
+                    $collections = $collections->where('balance', '>', 0);
+                    break;
+                case 'paid':
+                    $collections = $collections->where('balance', '=', 0);
             }
             $collections = $collections->paginate();
 
