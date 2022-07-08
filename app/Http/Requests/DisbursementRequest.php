@@ -22,6 +22,7 @@ class DisbursementRequest extends FormRequest
             'mode_of_payment' => ['bail', 'required'],
             'check_number' => ['bail', 'nullable'],
             'reference' => ['bail', 'nullable'],
+            'disburse_at' => ['bail', 'date', 'nullable'],
 			'payableTransactions' => ['required'],
         ];
     }

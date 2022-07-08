@@ -11,7 +11,7 @@
         {{-- Supplier --}}
 		<div class="supplier-wrapper" style="display: none">
 			{{-- Name --}}
-			<div class="form-group row m-0">
+			<div class="form-group row mb-2">
 				<label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
 
 				<div class="col-md-8">
@@ -77,7 +77,7 @@
             <div class="col-md-8">
                 <div class="form-control border-0">
                     <span class="total-payable-display">0</span>
-                    <input type="hidden" id="total-payable" name="total-payable" value="0">
+                    <input type="hidden" id="total-payable" Date="total-payable" value="0">
 
 					<span class="invalid-feedback error-payableTransactions error-msg-wrapper" role="alert" style="display: none">
 						<strong></strong>
@@ -86,6 +86,24 @@
             </div>
         </div>
         {{-- Total Payable going to pay --}}
+
+        {{-- Disburse at --}}
+        <div class="form-group row">
+            <label class="col-4 mt-2 text-right"> Disburse at:</label>
+            <div class="col-8 input-group date">
+                <input id="disburse_at" name="disburse_at" value="{{ old('disburse_at') }}" type="text" class="form-control datepicker" placeholder="{{ date('m/d/Y') }}">
+                <div class="input-group-append">
+                    <span class="input-group-text">
+                        <i class="la la-calendar-check-o"></i>
+                    </span>
+                </div>
+
+				<span class="invalid-feedback error-disburse_at error-msg-wrapper" role="alert" style="display: none">
+					<strong></strong>
+				</span>
+            </div>
+        </div>
+        {{-- Disburse at --}}
 
         {{-- Amount --}}
         <div class="form-group row">
