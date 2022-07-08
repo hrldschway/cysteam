@@ -14,6 +14,11 @@ use App\Traits\PayableTransactionTrait;
 class DisbursementController extends Controller
 {
 	use PayableTransactionTrait;
+    
+    public function index()
+    {
+        return view('payable.disbursements');
+    }
 
     public function create()
     {
