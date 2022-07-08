@@ -1158,6 +1158,7 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('disbursements.')->group(function () {
+        Route::get('disbursements', [DisbursementController::class, 'index'])->name('index');
         Route::get('disbursements/create', [DisbursementController::class, 'create'])->middleware('can:create,' . Disbursement::class)->name('create');
         Route::post('disbursements/', [DisbursementController::class, 'store'])->middleware('can:create,' . Disbursement::class)->name('store');
     });
