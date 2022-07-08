@@ -22,25 +22,6 @@
 			</div>
 			{{-- Name --}}
 
-			{{-- Disburse date --}}
-			<div class="form-group row mb-2">
-				<label for="name" class="col-md-4 col-form-label text-md-right">Disburse at:</label>
-
-				<div class="col-md-8">
-					<div class="input-group date">
-                        <input id="disburse_at" type="text" class="form-control datepicker 
-                        @error('disburse_at') is-invalid @enderror" placeholder="{{ date('m/d/Y') }}" name="disburse_at" 
-                        value="{{ old('disburse_at', $disbursement->disburse_at ?? null) }}">
-                        <div class="input-group-append">
-                            <span class="input-group-text">
-                                <i class="la la-calendar-check-o"></i>
-                            </span>
-                        </div>
-					</div>
-				</div>
-			</div>
-			{{-- Disburse date --}}
-
 			{{-- TIN --}}
 			<div class="form-group row m-0">
 				<label for="TIN" class="col-md-4 col-form-label text-md-right">TIN:</label>
@@ -105,6 +86,24 @@
             </div>
         </div>
         {{-- Total Payable going to pay --}}
+
+        {{-- Disburse at --}}
+        <div class="form-group row">
+            <label class="col-4 mt-2 text-right"> Disburse at:</label>
+            <div class="col-8 input-group date">
+                <input id="disburse_at" name="disburse_at" value="{{ old('disburse_at') }}" type="text" class="form-control datepicker" placeholder="{{ date('m/d/Y') }}">
+                <div class="input-group-append">
+                    <span class="input-group-text">
+                        <i class="la la-calendar-check-o"></i>
+                    </span>
+                </div>
+
+				<span class="invalid-feedback error-disburse_at error-msg-wrapper" role="alert" style="display: none">
+					<strong></strong>
+				</span>
+            </div>
+        </div>
+        {{-- Disburse at --}}
 
         {{-- Amount --}}
         <div class="form-group row">
