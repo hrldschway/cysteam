@@ -11,7 +11,7 @@
         {{-- Supplier --}}
 		<div class="supplier-wrapper" style="display: none">
 			{{-- Name --}}
-			<div class="form-group row m-0">
+			<div class="form-group row mb-2">
 				<label for="name" class="col-md-4 col-form-label text-md-right">Name:</label>
 
 				<div class="col-md-8">
@@ -21,6 +21,25 @@
 				</div>
 			</div>
 			{{-- Name --}}
+
+			{{-- Disburse date --}}
+			<div class="form-group row mb-2">
+				<label for="name" class="col-md-4 col-form-label text-md-right">Disburse at:</label>
+
+				<div class="col-md-8">
+					<div class="input-group date">
+                        <input id="disburse_at" type="text" class="form-control datepicker 
+                        @error('disburse_at') is-invalid @enderror" placeholder="{{ date('m/d/Y') }}" name="disburse_at" 
+                        value="{{ old('disburse_at', $disbursement->disburse_at ?? null) }}">
+                        <div class="input-group-append">
+                            <span class="input-group-text">
+                                <i class="la la-calendar-check-o"></i>
+                            </span>
+                        </div>
+					</div>
+				</div>
+			</div>
+			{{-- Disburse date --}}
 
 			{{-- TIN --}}
 			<div class="form-group row m-0">
@@ -77,7 +96,7 @@
             <div class="col-md-8">
                 <div class="form-control border-0">
                     <span class="total-payable-display">0</span>
-                    <input type="hidden" id="total-payable" name="total-payable" value="0">
+                    <input type="hidden" id="total-payable" Date="total-payable" value="0">
 
 					<span class="invalid-feedback error-payableTransactions error-msg-wrapper" role="alert" style="display: none">
 						<strong></strong>
