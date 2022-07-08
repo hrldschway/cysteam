@@ -39,6 +39,7 @@ class DisbursementController extends Controller
 			$disbursement->partner_id = $payable->partner_id;
 			$disbursement->partner_type = $payable->partner_type;
 			$disbursement->user_id = auth()->user()->id;
+			$disbursement->disburse_at = date('Y-m-d');
 
 			if ($request->amount > $payableTransaction->balance && $amount == 0) {
 				$disbursement->amount = $payableTransaction->balance;
