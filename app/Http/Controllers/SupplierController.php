@@ -7,17 +7,16 @@ use App\Enums\PaymentTerms;
 use App\Enums\VatType;
 use App\Exports\SupplierItemsExport;
 use App\Exports\SuppliersExport;
-use App\Http\Requests\SupplierDiscountRequest;
-use App\Imports\SuppliersImport;
 use App\Http\Requests\SupplierRequest;
 use App\Http\Resources\ItemResourceCollection;
+use App\Imports\SuppliersImport;
 use App\Models\Item;
-use App\Models\Supplier;
 use App\Models\PurchaseOrder;
-use App\Models\SupplierDiscount;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class SupplierController extends Controller
@@ -36,7 +35,7 @@ class SupplierController extends Controller
 
         $totalSuppliers = $suppliers->count();
 
-        return $suppliers->isEmpty() ? view('supplier.empty') : view('supplier.index', compact ('totalSuppliers')); 
+        return $suppliers->isEmpty() ? view('supplier.empty') : view('supplier.index', compact('totalSuppliers'));
     }
 
     /**
@@ -67,14 +66,14 @@ class SupplierController extends Controller
 
         $supplier->save();
 
-        if($request->from) {
+        if ($request->from) {
             $appendedRequest = '';
             if ($request->truckingId) {
-                $appendedRequest .=  '&truckingId=' . $request->truckingId;
+                $appendedRequest .= '&truckingId=' . $request->truckingId;
             } elseif ($request->employeeId) {
-                $appendedRequest .=  '&employeeId=' . $request->employeeId;
+                $appendedRequest .= '&employeeId=' . $request->employeeId;
             }
-            return redirect($request->from . '?supplierId='. $supplier->id . $appendedRequest)->with(['status' => 'Supplier was added!']);
+            return redirect($request->from . '?supplierId=' . $supplier->id . $appendedRequest)->with(['status' => 'Supplier was added!']);
         };
 
         return redirect()->route('suppliers.index')->withStatus('Supplier was added!');
@@ -189,7 +188,8 @@ class SupplierController extends Controller
      *
      * @return void
      */
-    public function export() {
+    public function export()
+    {
         return new SuppliersExport();
     }
 
@@ -198,7 +198,8 @@ class SupplierController extends Controller
      *
      * @return void
      */
-    public function importForm() {
+    public function importForm()
+    {
         return view('supplier.import');
     }
 
@@ -208,7 +209,8 @@ class SupplierController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
-    public function import(Request $request) {
+    public function import(Request $request)
+    {
         Validator::make(
             $request->all(),
             ['file' => ['bail', 'required', 'mimes:xlsx']],
@@ -239,7 +241,7 @@ class SupplierController extends Controller
     {
         $supplier->user_id = null;
         $supplier->save();
-        
+
         return redirect()->route('suppliers.show', $supplier->id)->withStatus('User was detached!');
     }
 
@@ -252,12 +254,118 @@ class SupplierController extends Controller
         $items = $items->orderBy('name')->simplePaginate(5);
         return response()->json([
             'results' => ItemResourceCollection::collection($items),
-            'hasMorePages' => $items->hasMorePages()
+            'hasMorePages' => $items->hasMorePages(),
         ]);
     }
 
     public function exportSupplierItem(Supplier $supplier)
     {
         return new SupplierItemsExport($supplier);
+    }
+
+    public function itemsInventoryActivities(Request $request, Supplier $supplier)
+    {
+       return view('supplier.items_inventory_activities', compact('supplier', 'request'));
+    }
+
+    public function itemsInventoryActivitiesData(Request $request, Supplier $supplier)
+    {
+        $startAt = $request->from;
+        $endAt = $request->to;
+
+        $results = DB::select("
+        SELECT
+            items.id as item_id,
+            items.name,
+            (
+                SELECT sum(inventories.quantity)
+                FROM inventories
+                WHERE inventories.quantity > 0 AND inventories.item_id = items.id
+                GROUP BY inventories.item_id
+            ) AS stocks,
+            (
+                SELECT sum(cart_items.quantity) 
+                FROM cart_items 
+                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) BETWEEN '$startAt' AND '$endAt'
+                GROUP BY cart_items.item_id
+            ) AS sold,
+            (
+                SELECT count(1) 
+                FROM not_served_items 
+                WHERE not_served_items.item_id = items.id AND date(not_served_items.not_served_at) BETWEEN '$startAt' AND '$endAt'
+                GROUP BY not_served_items.item_id
+            ) AS not_served,
+            (
+                SELECT sum(cart_items.quantity) 
+                FROM cart_items 
+                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) > date('$startAt') - interval 1 week
+                GROUP BY cart_items.item_id
+            ) AS sold_last_1_week,
+            (
+                SELECT sum(cart_items.quantity) 
+                FROM cart_items 
+                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) > date('$startAt') - interval 2 week
+                GROUP BY cart_items.item_id
+            ) AS sold_last_two_weeks,
+            (
+                SELECT sum(cart_items.quantity) 
+                FROM cart_items 
+                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) > date('$startAt') - interval 3 week
+                GROUP BY cart_items.item_id
+            ) AS sold_last_three_weeks,
+            (
+                SELECT sum(cart_items.quantity) 
+                FROM cart_items 
+                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) > date('$startAt') - interval 4 week
+                GROUP BY cart_items.item_id
+            ) AS sold_last_four_weeks,
+            (
+                SELECT sum(bad_order_items.quantity) 
+                FROM bad_order_items 
+                WHERE bad_order_items.item_id = items.id AND date(bad_order_items.created_at) BETWEEN '$startAt' AND '$endAt'
+                GROUP BY bad_order_items.item_id
+            ) AS bad_orders,
+            (
+                SELECT sum(expired_inventories.quantity) 
+                FROM expired_inventories 
+                WHERE expired_inventories.item_id = items.id AND date(expired_inventories.created_at) BETWEEN '$startAt' AND '$endAt'
+                GROUP BY expired_inventories.item_id
+            ) AS expired_stocks,
+            (
+                SELECT sum(inventory_adjustments.quantity) 
+                FROM inventory_adjustments 
+                WHERE inventory_adjustments.item_id = items.id AND date(inventory_adjustments.created_at) BETWEEN '$startAt' AND '$endAt'
+                GROUP BY inventory_adjustments.item_id
+            ) AS inventory_adjustments,
+            (
+                SELECT count(1) 
+                FROM inventory_count_discrepancies 
+                WHERE inventory_count_discrepancies.item_id = items.id AND date(inventory_count_discrepancies.created_at) BETWEEN '$startAt' AND '$endAt'
+                GROUP BY inventory_count_discrepancies.item_id
+            ) AS inventory_count_discrepancies,
+            (
+                SELECT sum(floating_inventories.quantity) 
+                FROM floating_inventories 
+                WHERE floating_inventories.item_id = items.id AND date(floating_inventories.created_at) BETWEEN '$startAt' AND '$endAt'
+                GROUP BY floating_inventories.item_id
+            ) AS floating_inventories,
+            (
+                SELECT CONCAT(purchase_order_items.quantity, '|', purchase_order_items.purchase_order_id, '|', date(purchase_order_items.created_at))
+                FROM purchase_order_items 
+                WHERE purchase_order_items.item_id = items.id ORDER BY purchase_order_items.id DESC LIMIT 1
+            ) AS last_purchase,
+            (
+                SELECT CONCAT(purchase_order_items.quantity, '|', purchase_order_items.purchase_order_id, '|', date(purchase_order_items.created_at))
+                FROM purchase_order_items 
+                WHERE purchase_order_items.item_id = items.id ORDER BY purchase_order_items.id DESC LIMIT 1,1
+            ) AS second_to_last_purchase        
+        FROM supplier_items
+        INNER JOIN items ON items.id = supplier_items.item_id
+        WHERE supplier_items.supplier_id = ?
+        ", [$supplier->id]);
+
+        return response()->json([
+            "data" => $results
+        ]);
     }
 }
