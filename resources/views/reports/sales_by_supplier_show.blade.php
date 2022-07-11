@@ -128,7 +128,8 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 25%;">Item</th>
-                                        <th>Quantity</th>
+                                        <th>Stocks</th>
+                                        <th>Sold Quantity</th>
                                         <th>Item Price</th>
                                         <th>Gross Amount</th>
                                         <th>Discount</th>
@@ -156,6 +157,16 @@
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-md d-block pb-2">
                                                             {{ $cartItem->item->name }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="ml-3">
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $cartItem->item->inventories->sum('quantity') }}
                                                         </span>
                                                     </div>
                                                 </div>
