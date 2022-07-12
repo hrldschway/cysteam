@@ -1,36 +1,41 @@
-@extends('layouts.admin')
+@extends('layouts.admin_no_container')
 
 @section('title', 'Supplier Items Inventory Activities')
 
+@section('showDateFilterNoTime', true)
+
 @section('content')
 
+<div class="card w-100">
+    <div class="card-body w-100">
+        <div class="w-100 dataTables_wrapper dt-bootstrap4 no-footer">
+            <div class="w-100 table-responsive no-scrollbar">
+                <table id="itemInventoryActivities" class="w-100 table table-separate table-head-custom table-checkable dataTable no-footer no-scroll">
+                    <thead>
+                        <tr>
+                            <th class="text-nowrap cursor-pointer">Item</th>
+                            <th class="text-nowrap cursor-pointer">Stocks</th>
+                            <th class="text-nowrap cursor-pointer">Sold</th>
+                            <th class="text-nowrap cursor-pointer">Not Served</th>
+                            <th class="text-nowrap cursor-pointer">Sold last 1 week</th>
+                            <th class="text-nowrap cursor-pointer">Sold last 2 weeks</th>
+                            <th class="text-nowrap cursor-pointer">Sold last 3 weeks</th>
+                            <th class="text-nowrap cursor-pointer">Sold last 4 weeks</th>
+                            <th class="text-nowrap cursor-pointer">Bad Orders</th>
+                            <th class="text-nowrap cursor-pointer">Expired</th>
+                            <th class="text-nowrap cursor-pointer">Adjustments</th>
+                            <th class="text-nowrap cursor-pointer">Discrepancies</th>
+                            <th class="text-nowrap cursor-pointer">Floating</th>
+                            <th class="text-nowrap cursor-pointer">Last Purchase</th>
+                            <th class="text-nowrap cursor-pointer">Last Purchase(2nd)</th>
+                        </tr>
+                    </thead>
+                    <tbody style="min-height: 500px !important">
 
-
-<div class="row mb-10">
-    <div class="col-md-12">
-        
-        <table id="example" class="display compact" style="width:100%">
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Stocks</th>
-                    <th>Sold</th>
-                    <th>Not Served</th>
-                    <th>Sold last 1 week</th>
-                    <th>Sold last 2 weeks</th>
-                    <th>Sold last 3 weeks</th>
-                    <th>Sold last 4 weeks</th>
-                    <th>Bad Orders</th>
-                    <th>Expired</th>
-                    <th>Adjustments</th>
-                    <th>Discrepancies</th>
-                    <th>Floating</th>
-                    <th>Last Purchase</th>
-                    <th>Last Purchase(2nd)</th>
-                </tr>
-            </thead>
-        </table>
-
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -38,8 +43,7 @@
 
 @push('scripts')
 
-<link rel="stylesheet" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css">
+<link rel="stylesheet" href="{{ asset('css/datatable/button.css') }}">
 <script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js"></script>
 
 <script src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
@@ -51,13 +55,22 @@
 
     <script>
         $(document).ready(function () {
-            $('#example').DataTable({
-                "iDisplayLength": 30,
+            getItemInventoryActivities({{ $supplier->id }}, "{{ request()->input('start') }}", "{{ request()->input('end') }}");
+        });
+
+        function getItemInventoryActivities(supplierId, startAt, endAt) {
+            $('#itemInventoryActivities').DataTable({
+                "iDisplayLength": 20,
                 dom: 'Bfrtip',
                 buttons: [
-                    'copy', 'csv', 'excel', 'pdf'
+                    'copy', 'csv', 'excel',{
+                        extend: 'pdfHtml5',
+                        orientation: 'landscape',
+                        pageSize: 'LEGAL'
+                    }
                 ],
-                ajax: '/suppliers/{{ $supplier->id }}/items-inventory-activities-data?from=2022-07-01&to=2022-07-011',
+                scrollX: true,
+                ajax: '/suppliers/'+supplierId+'/items-inventory-activities-data?startAt='+startAt+'&endAt='+endAt,
                 columns: [
                 {
                     data: 'name',
@@ -136,12 +149,21 @@
                 },
                 {
                     data: 'last_purchase',
+                    render: function (data, type) {
+                        let lastPurchase = data;
+
+                        if (data) {
+                            lastPurchase = data.split('|')[0];
+                        }
+
+                        return lastPurchase;
+                    }
                 },
                 {
                     data: 'second_to_last_purchase',
                 }
             ],
             });
-        });
+        }
     </script>
 @endpush
