@@ -4,9 +4,18 @@
 
 @section('showDateFilterNoTime', true)
 
+@section('header')
+    <li class="breadcrumb-item">
+        <a href="{{ route('suppliers.show', $supplier->id) }}" class="text-primary">Supplier Details</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Item Inventory Activities</a>
+    </li>
+@endsection
+
 @section('content')
 
-<div class="card w-100">
+<div class="card w-100 min-h-100">
     <div class="card-body w-100">
         <div class="w-100 dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="w-100 table-responsive no-scrollbar">
@@ -30,9 +39,6 @@
                             <th class="text-nowrap cursor-pointer">Last Purchase(2nd)</th>
                         </tr>
                     </thead>
-                    <tbody style="min-height: 500px !important">
-
-                    </tbody>
                 </table>
             </div>
         </div>
