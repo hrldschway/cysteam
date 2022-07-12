@@ -28,6 +28,6 @@ class Items extends Component
 
         $itemEndingInventories = $endingInventory->itemEndingInventories()->paginate();
 
-        return view('livewire.ending-inventories.items', compact('itemEndingInventories'));
+        return view('livewire.ending-inventories.items', compact('itemEndingInventories', 'endingInventory'));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\EndingInventoryExport;
 use App\Models\Inventory;
 use App\Models\CartItem;
 use App\Models\InventoryAdjustment;
@@ -46,5 +47,10 @@ class EndingInventoryController extends Controller
         $endingInventory->delete();
 
         return redirect()->route('endingInventories.index')->withStatus('The ending inventory was deleted.');
+    }
+
+    public function export(EndingInventory $endingInventory)
+    {
+        return new EndingInventoryExport($endingInventory);
     }
 }
