@@ -90,11 +90,6 @@ class Form extends Component
     {
         $this->validate();
 
-        if ($this->actualInventoryQuantity == $this->selectedItemInventoryQuantity) {
-            $this->addError('actualInventoryQuantity', 'The Actual Inventory Quantity must not be equal to Item Inventory Quantity');
-            return;
-        }
-
         $item = Item::find($this->selectedItem);
 
         $discrepancyQuantity = ($this->actualInventoryQuantity - $this->selectedItemInventoryQuantity);
@@ -107,10 +102,12 @@ class Form extends Component
         $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
         $inventoryCountDiscrepancy->save();
 
-        $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
-        if ($hasException) {
-            session()->flash('error', 'Cannot adjust the quantities of inventories using the inventory count discrepancy.');
-            return redirect()->back();
+        if ($discrepancyQuantity) {
+            $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
+            if ($hasException) {
+                session()->flash('error', 'Cannot adjust the quantities of inventories using the inventory count discrepancy.');
+                return redirect()->back();
+            }
         }
 
         $statusMessage = 'The inventory count discrepancy for item '
