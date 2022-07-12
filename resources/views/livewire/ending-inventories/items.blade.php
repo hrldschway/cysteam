@@ -7,8 +7,12 @@
                         Item Ending Inventories
                     </h3>
                 </div>
-                <div class="card-toolbar">
-
+                <div class="d-flex">
+                    <div class="d-flex align-items-center">
+                        <a href="{{ route('endingInventories.export', $endingInventory->id) }}" class="btn btn-primary font-weight-bolder mr-2">
+                            <i class="icon-xl la la-receipt"></i> Export
+                        </a>
+                    </div>
                 </div>
             </div>
 
