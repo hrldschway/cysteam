@@ -60,7 +60,7 @@
 
 <!--begin::Body-->
 
-<body id="kt_body" class="header-fixed header-mobile-fixed page-loading no-scrollbar">
+<body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed page-loading no-scrollbar">
 
     @include('layouts.base.mobile_header')
 
@@ -70,13 +70,27 @@
             <!--begin::Wrapper-->
             <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
                 <!--begin::Content-->
-                <div class="content d-flex flex-column flex-column-fluid pt-0" id="kt_content">
+                <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     @include('layouts.base.top_header')
 
                     <!--begin::Subheader-->
                     <div class="subheader py-2 py-lg-4  subheader-solid mb-10" id="kt_subheader">
                         <div
-                            class=" container-fluid  d-flex align-items-center justify-content-end flex-wrap flex-sm-nowrap">
+                            class=" container-fluid  d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+                            <div class="d-flex align-items-center flex-wrap mr-2">
+                                <!--begin::Breadcrumb-->
+                                <ul
+                                    class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-2 font-size-sm">
+                                    @if (request()->route()->getName() == 'dashboard')
+                                        <li class="breadcrumb-item">
+                                            <a class="text-muted">Dashboard</a>
+                                        </li>
+                                    @else
+                                        @yield('header')
+                                    @endif
+                                </ul>
+                                <!--end::Breadcrumb-->
+                            </div>
 
                             @hasSection('showDateFilter')
                                 <x-date-filter :filter="request()->filter" />
@@ -88,8 +102,6 @@
                         </div>
                     </div>
                     <!--end::Subheader-->
-
-                    @yield('header')
                    
                     <div class="d-flex flex-column-fluid">
                         <div class="container">
