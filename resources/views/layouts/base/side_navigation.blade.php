@@ -475,9 +475,19 @@
                                             </a>
                                         </li>
                                     @endcan
+                                    
+                                    <li class="menu-item menu-item-submenu @route('disbursements.index') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('disbursements.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Disbursements</span>
+                                        </a>
+                                    </li>
 
                                     @can('disbursements_create')
-                                        <li class="menu-item menu-item-submenu @route('disbursements.*') menu-item-active @endroute"
+                                        <li class="menu-item menu-item-submenu @route('disbursements.create') menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
                                             <a href="{{ route('disbursements.create') }}" class="menu-link menu-toggle">
                                                 <i class="menu-bullet menu-bullet-line">

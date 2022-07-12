@@ -125,6 +125,7 @@
 					"particulars": $('#particulars').val(),
 					"reference": $('#reference').val(),
 					"remarks": $('#remarks').val(),
+					"disburse_at": $('#disburse_at').val(),
 					"partner_id": selectedPartner.partner_id,
 					"partner_type": selectedPartner.partner_type,
 				}

@@ -14,6 +14,11 @@ use App\Traits\PayableTransactionTrait;
 class DisbursementController extends Controller
 {
 	use PayableTransactionTrait;
+    
+    public function index()
+    {
+        return view('payable.disbursements');
+    }
 
     public function create()
     {
@@ -34,6 +39,7 @@ class DisbursementController extends Controller
 			$disbursement->partner_id = $payable->partner_id;
 			$disbursement->partner_type = $payable->partner_type;
 			$disbursement->user_id = auth()->user()->id;
+			$disbursement->disburse_at = date_format(date_create($request->disburse_at), 'Y-m-d') ?? date('Y-m-d');
 
 			if ($request->amount > $payableTransaction->balance && $amount == 0) {
 				$disbursement->amount = $payableTransaction->balance;
@@ -78,7 +84,7 @@ class DisbursementController extends Controller
 			}
 		}
 
-		return response()->json(['message' => ' Device has been deleted!', 'payableId' => $payable->id]);
+		return response()->json(['message' => ' Disbursement has been created!', 'payableId' => $payable->id]);
     }
 
 	public function suppliers() {
