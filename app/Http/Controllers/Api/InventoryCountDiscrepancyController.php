@@ -60,9 +60,6 @@ class InventoryCountDiscrepancyController extends Controller
                 if ($totalItemInventoryQuantity === false) {
                     $fail('The selected item does not exists in the records.');
                 }
-                if ($value == $totalItemInventoryQuantity) {
-                    $fail('The actual inventory quantity must not be equal to total item inventory quantity.');
-                }
             }]
         ], $this->validatorMessages($latestDiscrepancyDate));
     }
@@ -103,15 +100,19 @@ class InventoryCountDiscrepancyController extends Controller
             ]);
             $inventoryCountDiscrepancy->save();
 
-            $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
-            if ($hasException) {
-                return response()->json('Cannot adjust the quantities of inventories using the inventory count discrepancy.');
+            if ($discrepancy != 0) {
+                $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
+                if ($hasException) {
+                    return response()->json(['message' => 'Cannot adjust the quantities of inventories using the inventory count discrepancy.'], 403);
+                }
             }
 
             return response()->json('The inventory count discrepancy has been created.');
-        } catch (\Throwable $th) {
-        dump($th);
-            return response()->json('Cannot create inventory count discrepancy.');
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Cannot create inventory count discrepancy.',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 }
