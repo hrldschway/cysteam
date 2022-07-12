@@ -72,7 +72,7 @@
                                         @money($inventoryWithdrawalItem->item->purchase_price ?? 0, 'PHP')
                                     </td>
                                     <td class="text-right text-xl p-0">
-                                        @money($inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->price_with_tax ?? 0, 'PHP')
+                                        @money($inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->purchase_price ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             @endforeach
