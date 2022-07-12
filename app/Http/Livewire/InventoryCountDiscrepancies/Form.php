@@ -102,7 +102,7 @@ class Form extends Component
         $inventoryCountDiscrepancy->date = Carbon::parse($this->date)->format('Y-m-d');
         $inventoryCountDiscrepancy->save();
 
-        if ($discrepancyQuantity) {
+        if ($discrepancyQuantity != 0) {
             $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
             if ($hasException) {
                 session()->flash('error', 'Cannot adjust the quantities of inventories using the inventory count discrepancy.');
