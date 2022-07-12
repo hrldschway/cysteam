@@ -270,8 +270,8 @@ class SupplierController extends Controller
 
     public function itemsInventoryActivitiesData(Request $request, Supplier $supplier)
     {
-        $startAt = $request->from;
-        $endAt = $request->to;
+        $startAt = $request->startAt;
+        $endAt = $request->endAt;
 
         $results = DB::select("
         SELECT
