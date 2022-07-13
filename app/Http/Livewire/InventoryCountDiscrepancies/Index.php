@@ -50,6 +50,10 @@ class Index extends Component
 
     public function render()
     {
+        $totalNegativeInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '<', 0)->count();
+        $totalPositiveInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '>', 0)->count();
+        $totalEqualInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '=', 0)->count();
+
         $inventoryCountDiscrepancies = InventoryCountDiscrepancy::searchInventoryCountDiscrepancies($this->search)
             ->whereDate('date', '>=' , $this->startDateRange)
             ->whereDate('date', '<=' , $this->endDateRange)
@@ -58,6 +62,7 @@ class Index extends Component
             })->orderByDesc('date', 'id')
             ->paginate();
 
-        return view('livewire.inventory-count-discrepancies.index', compact('inventoryCountDiscrepancies'));
+        return view('livewire.inventory-count-discrepancies.index', compact('inventoryCountDiscrepancies', 
+            'totalNegativeInventoryDiscrepancy', 'totalPositiveInventoryDiscrepancy', 'totalEqualInventoryDiscrepancy'));
     }
 }
