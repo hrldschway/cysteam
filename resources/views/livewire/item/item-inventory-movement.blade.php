@@ -48,7 +48,7 @@
                                 <tr>
                                     <th>Item</th>
                                     <th>Interval</th>
-                                    {{-- <th></th> --}}
+                                    <th>Created at</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -72,6 +72,14 @@
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $itemInventoryMovement->date_filter }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="ml-3">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                {{ date('F j, Y', strtotime($itemInventoryMovement->created_at)) }}
                                             </span>
                                         </div>
                                     </td>
