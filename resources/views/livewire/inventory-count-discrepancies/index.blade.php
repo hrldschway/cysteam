@@ -54,15 +54,6 @@
     </div>
     <div class="row">   
         <div class="col-5">
-            <div class="input-group">
-                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
-    
-                <div class="input-group-append">
-                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
-                </div>
-            </div>
-        </div>
-        <div class="offset-2 col-5">
             <div wire:ignore>
                 <div class="input-group">
                     {{-- <div class="form-control"> --}}
@@ -84,6 +75,15 @@
                     <div class="input-group-append">
                         <button class="btn btn-sm btn-secondary" type="submit">Filter By Date</button>
                     </div>
+                </div>
+            </div>
+        </div>
+        <div class="offset-2 col-5">
+            <div class="input-group">
+                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+    
+                <div class="input-group-append">
+                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
                 </div>
             </div>
         </div>
