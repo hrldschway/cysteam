@@ -36,9 +36,16 @@ class Form extends Component
         return [
             'selectedCustomer' => ['required', 'exists:customers,id'],
             'truckingId' => [
+                'bail',
                 'nullable',
                 'integer',
                 'exists:truckings,id',
+                function ($attribute, $value, $fail) {
+                    $trucking = Trucking::find($value);
+                    if ($trucking && $trucking->is_locked) {
+                        $fail('The trucking is currently locked. Select another trucking.');
+                    }
+                }
             ],
             'bookingModule' => ['required'],
         ];
@@ -46,8 +53,8 @@ class Form extends Component
 
     protected function messages()
     {
-        return [ 
-            'truckingId.exists' => 'Trucking does not exists.',  
+        return [
+            'truckingId.exists' => 'Trucking does not exists.',
         ];
     }
 
@@ -79,7 +86,7 @@ class Form extends Component
 
         $booking->save();
 
-        if($this->bookingId) {
+        if ($this->bookingId) {
             session()->flash('status', 'The booking was updated.');
         } else {
             session()->flash('status', 'The booking was created.');
@@ -96,7 +103,7 @@ class Form extends Component
 
         $this->selectedCustomer = object_get($booking, 'customer_id', request()->customerId);
 
-        if($booking) {
+        if ($booking) {
             $this->bookingModule = $booking->booking_module;
         } else {
             $this->bookingModule = request()->bookingModule ? ucwords(request()->bookingModule) : 'Booking';
@@ -108,7 +115,7 @@ class Form extends Component
     public function render()
     {
         $booking = $this->getBooking();
-        
+
         $trucking = $this->getTrucking();
 
         return view('livewire.bookings.form', compact('booking', 'trucking'));

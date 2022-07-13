@@ -14,6 +14,7 @@ class Trucking extends Model
     protected $fillable = [
         'name',
         'details',
+        'is_locked',
         'start_at',
         'end_at'
     ];
@@ -53,7 +54,7 @@ class Trucking extends Model
 
         foreach ($this->truckingItems as $truckingItem) {
             $item = $truckingItem->item;
-            
+
             $totalTruckingValue += ($truckingItem->quantity) * ($item->price_with_tax);
         }
 
@@ -73,9 +74,9 @@ class Trucking extends Model
     public function truckingItems($searchQuery = '')
     {
         return $this->hasMany(TruckingItem::class)
-                    ->whereHas('item', function ($query) use ($searchQuery) {
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                    });
+            ->whereHas('item', function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
+            });
     }
 
     public function batchDeliveries()

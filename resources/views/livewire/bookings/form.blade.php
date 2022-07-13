@@ -3,7 +3,7 @@
         <div class="card">
             <div class="card-header">
                 <h3>
-                    @if($bookingId) 
+                    @if ($bookingId)
                         Edit
                     @else
                         Create
@@ -19,7 +19,7 @@
             <div class="card-body">
                 <form wire:submit.prevent="save">
                     @csrf
-                    
+
                     {{-- Customer --}}
                     <div class="form-group row">
                         <label for="customer" class="col-md-4 col-form-label text-md-right">Customer:</label>
@@ -29,7 +29,7 @@
                                     <option value=""></option>
                                 </select>
                             </div>
-                            
+
                             @error('selectedCustomer')
                                 <span class="text-danger" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -37,20 +37,23 @@
                             @enderror
                         </div>
 
-                        <a href="{{ route('customers.create', ['from' => url()->current(), 
-                            'customerId' => isset($booking) && $booking->customer_id ? $booking->customer_id : request()->customerId]) }}" class="btn-sm btn-light">
+                        <a href="{{ route('customers.create', [
+                            'from' => url()->current(),
+                            'customerId' => isset($booking) && $booking->customer_id ? $booking->customer_id : request()->customerId,
+                        ]) }}"
+                            class="btn-sm btn-light">
                             <i class="icon-xl la la-plus"></i>
                         </a>
                     </div>
                     {{-- Customer --}}
-                    
+
                     {{-- Use Trucking --}}
                     @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
                         <div class="form-group row">
                             <label for="customer" class="col-md-4 col-form-label text-md-right">Use Trucking:</label>
                             <div class="col-md-6">
                                 <label class="mt-3 checkbox checkbox-outline checkbox-outline-2x checkbox-primary">
-                                    <input wire:model="useTrucking" type="checkbox"/>
+                                    <input wire:model="useTrucking" type="checkbox" />
                                     <span class="mr-1"></span>
                                 </label>
                             </div>
@@ -58,13 +61,14 @@
                     @endif
                     {{-- Use Trucking --}}
 
-                    @if($useTrucking)
+                    @if ($useTrucking)
                         <div class="form-group row">
-                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">Search Trucking:</label>
+                            <label for="truckingId" class="col-md-4 col-form-label text-md-right">Search
+                                Trucking:</label>
 
                             <div class="col-md-6">
-                                <input wire:model.debounce.500ms="truckingId" type="text" 
-                                    class="form-control @error('truckingId') is-invalid @enderror" 
+                                <input wire:model.debounce.500ms="truckingId" type="text"
+                                    class="form-control text-right @error('truckingId') is-invalid @enderror"
                                     name="truckingId" placeholder="Search Trucking ID.">
                                 <small class="form-text text-muted d-block font-italic">
                                     Input the Trucking ID of the trucking.
@@ -79,7 +83,7 @@
                         </div>
                     @endif
 
-                    @if($trucking)
+                    @if ($trucking)
                         <div class="form-group row">
                             <label for="truckingId" class="col-md-4 col-form-label text-md-right">
                                 Selected Trucking:
@@ -97,8 +101,14 @@
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
-                                Save
+                            <button wire:loading.attr="disabled" wire:target="save" type="submit"
+                                class="btn btn-primary">
+                                <div wire:loading wire:target="save">
+                                    Saving
+                                </div>
+                                <div wire:loading.remove wire:target="save">
+                                    Save
+                                </div>
                             </button>
                         </div>
                     </div>
@@ -113,20 +123,19 @@
         $(document).ready(function() {
             renderCustomersSelect();
 
-            $('#customer').on('change', function (e) {
+            $('#customer').on('change', function(e) {
                 @this.set('selectedCustomer', e.target.value);
             });
         });
 
-        function renderCustomersSelect()
-        {
+        function renderCustomersSelect() {
             $('#customer').select2({
                 placeholder: 'Select a customer.',
                 width: "100%",
                 ajax: {
                     url: "{{ route('bookings.customers') }}",
                     delay: 250,
-                    data: function (params) {
+                    data: function(params) {
                         var query = {
                             search: params.term,
                             page: params.page || 1
@@ -134,7 +143,7 @@
 
                         return query;
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data.results,
                             pagination: {

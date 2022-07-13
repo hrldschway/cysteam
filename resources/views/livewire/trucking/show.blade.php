@@ -99,8 +99,7 @@
                                 <div class="d-flex justify-content-between">
                                     <div>
                                         <div class="font-size-h3 font-weight-bolder">
-                                            @money($trucking->expenses('SUM(amount) as amount')->sum('amount') ?? 0,
-                                            'PHP')
+                                            @money($trucking->expenses('SUM(amount) as amount')->sum('amount') ?? 0, 'PHP')
                                         </div>
                                         <div class="text-black-50 font-size-sm font-weight-bold">
                                             Expenses
@@ -167,7 +166,7 @@
                                     <div class="d-flex flex-grow-1 mr-2">
                                         <span class="font-weight-bold text-dark-75 font-size-md">
                                             @if ($trucking->truckingItems()->exists() && $trucking->is_closed == 0)
-                                                <button wire:click="finalizeTruckingItems" type="submit"
+                                                <button wire:click="confirmFinalizeTruckingItems" type="submit"
                                                     class="btn btn-primary">
                                                     <i class="flaticon-lock"></i>Finalize Trucking Items
                                                 </button>
@@ -193,17 +192,11 @@
                                     </div>
                                     <div class="d-flex flex-column flex-grow-1 mr-2">
                                         <span class="font-weight-bold text-dark-75 font-size-md">
-                                            @if (!$trucking->is_closed || $trucking->generated_ending)
-                                                <button type="submit" class="btn btn-secondary flex-fill"
-                                                    style="cursor: not-allowed;" disabled>
-                                                    Generate Ending Inventory
-                                                </button>
-                                            @else
-                                                <button wire:click="confirmGenerateEndingInventory" type="submit"
-                                                    class="btn btn-primary flex-fill">
-                                                    Generate Ending Inventory
-                                                </button>
-                                            @endif
+                                            <button wire:click="confirmGenerateEndingInventory" type="submit"
+                                                class="btn flex-fill @if (!$trucking->is_closed || $trucking->generated_ending) btn-secondary @else btn-primary @endif"
+                                                @if (!$trucking->is_closed || $trucking->generated_ending) style="cursor: not-allowed;" disabled @endif>
+                                                Generate Ending Inventory
+                                            </button>
                                         </span>
                                     </div>
                                 </div>
@@ -226,8 +219,8 @@
                                                     View Ending Inventory
                                                 </a>
                                             @elseif ($trucking->generated_ending != 1)
-                                                <button class="btn btn-secondary flex-fill" style="cursor: not-allowed;"
-                                                    disabled>
+                                                <button class="btn btn-secondary flex-fill"
+                                                    style="cursor: not-allowed;" disabled>
                                                     View Ending Inventory
                                                 </button>
                                             @endif
@@ -278,6 +271,17 @@
                             <button wire:click="confirmDeleteTrucking({{ $trucking->id }})"
                                 class="btn btn-danger font-weight-bolder m-2 d-inline" type="submit">
                                 <i class="icon-xl la la-trash"></i>
+                            </button>
+                        @endif
+                        @if ($trucking->is_locked)
+                            <button wire:click="confirmUnlockTrucking" id="unlock-trucking-btn"
+                                class="btn btn-lg btn-danger btn-icon" data-toggle="tooltip" title="Unlock Trucking">
+                                <i class="fas fa-lock"></i>
+                            </button>
+                        @else
+                            <button wire:click="confirmLockTrucking" id="lock-trucking-btn"
+                                class="btn btn-lg btn-primary btn-icon" data-toggle="tooltip" title="Lock Trucking">
+                                <i class="fas fa-lock-open"></i>
                             </button>
                         @endif
                     </div>
@@ -353,19 +357,25 @@
     </div>
 
     <div class="col-md-12">
-        @livewire('trucking.trucking-items', ['truckingId' => $trucking->id],
-        key('trucking-' . $trucking->id . '-trucking-items'))
+        @livewire('trucking.trucking-items', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-trucking-items'))
 
-        @livewire('trucking.trucking-carts', ['truckingId' => $trucking->id],
-        key('trucking-' . $trucking->id . '-carts'))
+        @livewire('trucking.trucking-carts', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-carts'))
 
-        @livewire('trucking.trucking-agents', ['truckingId' => $trucking->id],
-        key('trucking-' . $trucking->id . '-agents'))
+        @livewire('trucking.trucking-agents', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-agents'))
 
-        @livewire('trucking.trucking-batch-deliveries', ['truckingId' => $trucking->id],
-        key('trucking-' . $trucking->id . '-batch-deliveries'))
+        @livewire('trucking.trucking-batch-deliveries', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-batch-deliveries'))
 
-        @livewire('trucking.trucking-expenses', ['truckingId' => $trucking->id],
-        key('trucking-' . $trucking->id . '-expenses'))
+        @livewire('trucking.trucking-expenses', ['truckingId' => $trucking->id], key('trucking-' . $trucking->id . '-expenses'))
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        window.addEventListener('add-tooltip', event => {
+            $(function() {
+                $('#unlock-trucking-btn').tooltip();
+                $('#lock-trucking-btn').tooltip();
+            });
+        });
+    </script>
+@endpush
