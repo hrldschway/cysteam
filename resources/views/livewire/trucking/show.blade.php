@@ -192,17 +192,11 @@
                                     </div>
                                     <div class="d-flex flex-column flex-grow-1 mr-2">
                                         <span class="font-weight-bold text-dark-75 font-size-md">
-                                            @if (!$trucking->is_closed || $trucking->generated_ending)
-                                                <button type="submit" class="btn btn-secondary flex-fill"
-                                                    style="cursor: not-allowed;" disabled>
-                                                    Generate Ending Inventory
-                                                </button>
-                                            @else
-                                                <button wire:click="confirmGenerateEndingInventory" type="submit"
-                                                    class="btn btn-primary flex-fill">
-                                                    Generate Ending Inventory
-                                                </button>
-                                            @endif
+                                            <button wire:click="confirmGenerateEndingInventory" type="submit"
+                                                class="btn flex-fill @if (!$trucking->is_closed || $trucking->generated_ending) btn-secondary @else btn-primary @endif"
+                                                @if (!$trucking->is_closed || $trucking->generated_ending) style="cursor: not-allowed;" disabled @endif>
+                                                Generate Ending Inventory
+                                            </button>
                                         </span>
                                     </div>
                                 </div>
