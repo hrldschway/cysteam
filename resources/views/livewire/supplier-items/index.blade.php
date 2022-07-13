@@ -29,6 +29,9 @@
                     </div>
         
                     <div class="card-toolbar">
+                        <a href="{{ route('suppliers.itemsInventoryActivities', $supplier->id) }}" class="btn btn-primary font-weight-bolder float-right mr-2">
+                            Items Inventory Activities
+                        </a>
                         <a href="{{ route('suppliers.exportSupplierItem', $supplier->id) }}" class="btn btn-primary font-weight-bolder float-right mr-2">
                             <i class="icon-xl la la-receipt"></i> Export
                         </a>
