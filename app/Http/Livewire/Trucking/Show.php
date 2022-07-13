@@ -33,7 +33,10 @@ class Show extends Component
     {
         return [
             'deleteTrucking',
-            'generateEndingInventory'
+            'generateEndingInventory',
+            'finalizeTruckingItems',
+            'lockTrucking',
+            'unlockTrucking'
         ];
     }
 
@@ -70,6 +73,21 @@ class Show extends Component
         return redirect()->route('truckings.endingInventory', $trucking->id);
     }
 
+    public function confirmFinalizeTruckingItems()
+    {
+        $this->alert('info', 'Are you sure?', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'text' => 'You cannot add an additional trucking item after finalizing.',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'finalizeTruckingItems',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Finalize',
+        ]);
+    }
+
     public function confirmDeleteTrucking()
     {
         $this->alert('warning', 'Are you sure?', [
@@ -83,6 +101,86 @@ class Show extends Component
             'onDismissed' => '',
             'confirmButtonText' => 'Delete',
         ]);
+    }
+
+    public function confirmLockTrucking()
+    {
+        $this->alert('info', 'Lock Trucking?', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'text' => 'When the trucking is locked, it will not show on the list of available trucking/s that can be attached to bookings.',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'lockTrucking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Lock',
+        ]);
+    }
+
+    public function confirmUnlockTrucking()
+    {
+        $this->alert('info', 'Unlock Trucking?', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'text' => 'When the trucking is unlocked, it will show on the available trucking/s that can be attached to bookings.',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'unlockTrucking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Unlock',
+        ]);
+    }
+
+    public function lockTrucking()
+    {
+        $trucking = $this->getTrucking();
+        if ($trucking) {
+            $trucking->is_locked = true;
+            $trucking->save();
+
+            $this->alert('success', 'Trucking Locked', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The trucking is now locked.',
+            ]);
+
+            $this->dispatchBrowserEvent('add-tooltip');
+        } else {
+            $this->alert('error', 'Cannot Lock Trucking', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Cannot lock trucking. The trucking does not exist or has been already deleted.',
+            ]);
+        }
+    }
+
+    public function unlockTrucking()
+    {
+        $trucking = $this->getTrucking();
+        if ($trucking) {
+            $trucking->is_locked = false;
+            $trucking->save();
+
+            $this->alert('success', 'Trucking Unlocked', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The trucking is now unlocked.',
+            ]);
+
+            $this->dispatchBrowserEvent('add-tooltip');
+        } else {
+            $this->alert('error', 'Cannot Unlock Trucking', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Cannot unlock trucking. The trucking does not exist or has been already deleted.',
+            ]);
+        }
     }
 
     public function deleteTrucking()
