@@ -22,7 +22,7 @@
                 <table id="itemInventoryActivities" class="table table-separate table-head-custom table-checkable dataTable no-footer no-scroll">
                     <thead>
                         <tr>
-                            <th class="">Item</th>
+                            <th class="text-nowrap cursor-pointer">Item</th>
                             <th class="text-nowrap cursor-pointer">Stocks</th>
                             <th class="text-nowrap cursor-pointer">Sold</th>
                             <th class="text-nowrap cursor-pointer">Not Served</th>
@@ -164,7 +164,7 @@
                             lastPurchase = data.split('|')[0];
                         }
 
-                        return lastPurchase;
+                        return data;
                     }
                 },
                 {
