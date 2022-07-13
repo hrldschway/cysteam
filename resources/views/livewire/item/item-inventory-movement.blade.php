@@ -1,25 +1,25 @@
 <div>
     <div class="card card-custom mb-10">
-        <div class="card-header flex-wrap">
-            <div class="card-title w-100 d-flex justify-content-between">
+        <div class="card-header w-100 d-flex justify-content-between">
+            <div class="card-title">
                 <h3 class="card-label">
                     Item Inventory Movement
                 </h3>
-                <div class="col-md-6">
-                    <div wire:ignore>
-                        <div class="input-group">
-                            <select wire:model="filterByInterval" name="interval" id="interval"
-                                class="form-control searchable-select">
-                                <option value="All">All</option>
-                                @foreach ($intervals as $interval)
-                                    <option value="{{ $interval }}">{{ $interval }}</option>
-                                @endforeach
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text" type="submit">Interval
-                                    <i class="la la-filter"></i>
-                                </span>
-                            </div>
+            </div>
+            <div class="col-md-6 d-flex align-items-center justify-content-end">
+                <div wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="filterByInterval" name="interval" id="interval"
+                            class="form-control searchable-select">
+                            <option value="All">All</option>
+                            @foreach ($intervals as $interval)
+                                <option value="{{ $interval }}">{{ $interval }}</option>
+                            @endforeach
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Interval
+                                <i class="la la-filter"></i>
+                            </span>
                         </div>
                     </div>
                 </div>
