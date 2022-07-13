@@ -114,7 +114,7 @@
     
                                             <td class="text-center">
                                                 <div>
-                                                    @money($inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->price_with_tax ?? 0, 'PHP')
+                                                    @money($inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->purchase_price ?? 0, 'PHP')
                                                 </div>
                                             </td>
                  

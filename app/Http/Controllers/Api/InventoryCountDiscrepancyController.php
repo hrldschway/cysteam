@@ -10,6 +10,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * @group Inventory Count Discrepancy
+ * 
+ * The API routes for creating a Inventory Count Discrepancy.
+ */
 class InventoryCountDiscrepancyController extends Controller
 {
     use InventoryCountDiscrepancyTrait;
@@ -55,13 +60,25 @@ class InventoryCountDiscrepancyController extends Controller
                 if ($totalItemInventoryQuantity === false) {
                     $fail('The selected item does not exists in the records.');
                 }
-                if ($value == $totalItemInventoryQuantity) {
-                    $fail('The actual inventory quantity must not be equal to total item inventory quantity.');
-                }
             }]
         ], $this->validatorMessages($latestDiscrepancyDate));
     }
-
+    /**
+     * Create Inventory Count Discrepancy
+     * 
+     * Attempt to validate and create a Inventory Count Discrepancy using the request values.
+     * If the values are valid, the Inventory Count Discrepancy will be created and returns a 201 Created response.
+     * 
+     * @bodyParam item_id int required Must be an ID of existing item. No-example
+     * @bodyParam actual_inventory numeric required Actual Inventory of item. No-example
+     * @bodyParam date date required Date of inventory count discrepancy. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 422 scenario="Unprocessable Content" {"item_id":["Select an item."],
+     * "actual_inventory":["Provide a actual inventory."],"date":["Provide a date."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="Created" {"message": "The inventory count discrepancy has been created."}
+     */
     public function store(Request $request)
     {
         try {
@@ -83,14 +100,19 @@ class InventoryCountDiscrepancyController extends Controller
             ]);
             $inventoryCountDiscrepancy->save();
 
-            $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
-            if ($hasException) {
-                return response()->json('Cannot adjust the quantities of inventories using the inventory count discrepancy.');
+            if ($discrepancy != 0) {
+                $hasException = $this->adjustInventoryQuantities($item, $inventoryCountDiscrepancy);
+                if ($hasException) {
+                    return response()->json(['message' => 'Cannot adjust the quantities of inventories using the inventory count discrepancy.'], 403);
+                }
             }
 
             return response()->json('The inventory count discrepancy has been created.');
-        } catch (\Throwable $th) {
-            return response()->json('Cannot create inventory count discrepancy.');
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Cannot create inventory count discrepancy.',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 }

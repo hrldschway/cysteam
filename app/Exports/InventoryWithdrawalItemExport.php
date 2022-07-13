@@ -54,11 +54,14 @@ class InventoryWithdrawalItemExport implements FromQuery, Responsable, ShouldAut
         $brand = $inventoryWithdrawalItem->item->brand ? ' (' . $inventoryWithdrawalItem->item->brand->name . ')' : '';
         $item = $inventoryWithdrawalItem->item->name . $brand;
 
+        $purchasePrice =  round($inventoryWithdrawalItem->item->purchase_price, 2 );
+        $totalAmount = $inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->purchase_price;
+
         return [
             $item,
             $inventoryWithdrawalItem->quantity,
-            round($inventoryWithdrawalItem->item->purchase_price, 2),
-            $inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->price_with_tax
+            $purchasePrice ? $purchasePrice : '0',
+            $totalAmount ? $totalAmount : '0'
         ];
     }
 }

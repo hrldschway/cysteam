@@ -231,18 +231,6 @@
                                         </li>
                                     @endcan
                                     {{-- Sales Return --}}
-
-                                    {{-- Not Served Items --}}
-                                    <li class="menu-item menu-item-submenu @route('inventories.notServedItems') menu-item-active @endroute"
-                                        aria-haspopup="true" data-menu-toggle="hover">
-                                        <a href="{{ route('inventories.notServedItems') }}" class="menu-link menu-toggle">
-                                            <i class="menu-bullet menu-bullet-line">
-                                                <span></span>
-                                            </i>
-                                            <span class="menu-text">Not Served Items</span>
-                                        </a>
-                                    </li>
-                                    {{-- Not Served Items --}}
                                 </ul>
                             </div>
                         </li>
@@ -354,6 +342,30 @@
                                             </a>
                                         </li>
                                         {{-- Modifiers --}}
+
+                                        {{-- Not Served Items --}}
+                                        <li class="menu-item menu-item-submenu @route('items.notServedItems') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('items.notServedItems') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Not Served Items</span>
+                                            </a>
+                                        </li>
+                                        {{-- Not Served Items --}}
+
+                                        {{-- Item Inventory Movements --}}
+                                        <li class="menu-item menu-item-submenu @route('items.itemInventoryMovements') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('items.itemInventoryMovements') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Item Inventory Movements</span>
+                                            </a>
+                                        </li>
+                                        {{-- Item Inventory Movements --}}
                                     @endif
                                 </ul>
                             </div>
@@ -475,9 +487,19 @@
                                             </a>
                                         </li>
                                     @endcan
+                                    
+                                    <li class="menu-item menu-item-submenu @route('disbursements.index') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('disbursements.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Disbursements</span>
+                                        </a>
+                                    </li>
 
                                     @can('disbursements_create')
-                                        <li class="menu-item menu-item-submenu @route('disbursements.*') menu-item-active @endroute"
+                                        <li class="menu-item menu-item-submenu @route('disbursements.create') menu-item-active @endroute"
                                             aria-haspopup="true" data-menu-toggle="hover">
                                             <a href="{{ route('disbursements.create') }}" class="menu-link menu-toggle">
                                                 <i class="menu-bullet menu-bullet-line">

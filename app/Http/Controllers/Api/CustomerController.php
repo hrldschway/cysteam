@@ -8,7 +8,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Enums\PaymentTerms;
 use App\Enums\ModeOfPayment;
+use App\Http\Resources\CollectionTransactionCollection;
 
+/**
+ * @group Customer
+ * 
+ * APIs for creating, updating and removing customer.
+ */
 class CustomerController extends Controller
 {
     /**
@@ -22,6 +28,19 @@ class CustomerController extends Controller
         return response()->json(new CustomerResourceCollection(Customer::searchCustomers($request->searchCustomer)->orderByDesc('created_at')->get()));
     }
 
+    /**
+     * Create Customer
+     * 
+     * Attempt to validate and create a customer based on request values.
+     * If values are validated, proceed to create the customer and return a 201 Created response.
+     * 
+     * @bodyParam name string required Must be unique. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated"}
+     * @response 422 scenario="Unprocessable Content" {"name": "The company is required."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="OK" {"id":8,"status":"success"}
+     */
     public function store(Request $request)
     {
         $customer = new Customer();
@@ -34,13 +53,79 @@ class CustomerController extends Controller
 
         if ($customer) {
             return response()->json([
-                        "status" =>"success",
-                        "id" => $customer->id
-                    ]);
+                "status" => "success",
+                "id" => $customer->id
+            ]);
         }
 
         return response()->json([
-            "status" =>"error"
+            "status" => "error"
         ]);
+    }
+
+    /**
+     * Show Collection Transaction
+     * 
+     * Get the collection transaction of customer.
+     * 
+     * @urlParam customer int required Customer ID No-example
+     * @queryParam filter string Filter the collection transaction by payment or unpaid. No-example
+     * 
+     * @queryParam sort string
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated"}
+     * @response 404 scenario="Not Found" {"message": "The customer doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"data":[{"id":9,"source":{"id":34,"type":"Cart","reference_number":
+     * "1-121401-8"},"due_date":null,"type":"Add","amount":13.44,"balance":"13.44"},{"id":10,"source":
+     * {"id":35,"type":"Cart","reference_number":"1-121401-9"},"due_date":null,"type":"Add","amount":13.44,
+     * "balance":"13.44"},{"id":11,"source":{"id":36,"type":"Cart","reference_number":"1-121401-9"},
+     * "due_date":null,"type":"Add","amount":13.44,"balance":"0.00"},{"id":23,"source":{"id":104,"type":
+     * "Cart","reference_number":"1-122704-3"},"due_date":null,"type":"Add","amount":13.44,"balance":"0.00"},
+     * {"id":25,"source":{"id":192,"type":"Cart","reference_number":"1-010806-2"},"due_date":null,"type":"Add",
+     * "amount":107.84,"balance":"0.00"},{"id":29,"source":{"id":3,"type":"Payment","reference_number":null},
+     * "due_date":null,"type":"Payment","amount":107.84,"balance":"0.00"},{"id":30,"source":{"id":4,"type":
+     * "Payment","reference_number":null},"due_date":null,"type":"Payment","amount":13.44,"balance":"0.00"},
+     * {"id":31,"source":{"id":5,"type":"Payment","reference_number":null},"due_date":null,"type":"Payment",
+     * "amount":13.44,"balance":"0.00"}],"current_page":1,"total":8,"from":1,"to":8,"per_page":15,"last_page":1,
+     * "path":"http:\/\/127.0.0.1:8000\/api\/customers\/2\/collection-transactions","first_page_url":
+     * "http:\/\/127.0.0.1:8000\/api\/customers\/2\/collection-transactions?page=1","last_page_url":
+     * "http:\/\/127.0.0.1:8000\/api\/customers\/2\/collection-transactions?page=1","next_page_url":null,
+     * "prev_page_url":null}
+     */
+    public function collectionTransactions(Request $request)
+    {
+        try {
+            $customer = Customer::find($request->customer);
+            if ($customer) {
+                $collection = $customer->collection;
+                if ($collection) {
+                    $collectionTransactions = $collection->collectionTransactions();
+                    if ($request->sort == 'asc') {
+                        $collectionTransactions = $collectionTransactions->orderBy('created_at', 'asc');
+                    } else {
+                        $collectionTransactions = $collectionTransactions->orderBy('created_at', 'desc');
+                    }
+                    switch ($request->filter) {
+                        case 'payment':
+                            $collectionTransactions = $collectionTransactions->where('source_type', '=', 'App\Models\Payment');
+                            break;
+                        case 'unpaid':
+                            $collectionTransactions = $collectionTransactions->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
+                    }
+                    $collectionTransactions = $collectionTransactions->paginate();
+                    return response()->json(new CollectionTransactionCollection($collectionTransactions));
+                } else {
+                    return response()->json(['message' => 'No collection found.'], 404);
+                }
+            } else {
+                return response()->json(['message' => 'Customer doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Something went wrong. Try again.',
+                'error' => $th,
+            ]);
+        }
     }
 }

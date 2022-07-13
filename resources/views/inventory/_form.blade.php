@@ -65,8 +65,16 @@
 {{-- Quantity --}}
 <div class="form-group row">
     <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
+    @if(request()->route()->getName() == 'inventories.edit')
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-text form-control rounded text-truncate">{{ $inventory->quantity }}</div>
+                <input type="hidden" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}">
+            </div>
+        </div>
+    @else
     <div class="col-md-6">
-        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" value="{{ old('quantity', $inventory->quantity ?? null) }}" placeholder="Quantity" required>
+        <input id="quantity" type="number" step=".001" min="0" class="form-control @error('quantity') is-invalid @enderror" name="quantity" placeholder="Quantity" required>
         
         @error('quantity')
             <span class="invalid-feedback" role="alert">
@@ -74,6 +82,7 @@
             </span>
         @enderror
     </div>
+    @endif
 </div>
 {{-- Quantity --}}
 

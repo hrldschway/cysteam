@@ -12,8 +12,14 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CollectionController;
+use App\Http\Controllers\Api\FloatingInventoryController;
+use App\Http\Controllers\Api\CollectionTransactionController;
+use App\Http\Controllers\Api\InventoryAdjustmentController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\InventoryWithdrawalController;
+use App\Http\Controllers\Api\InventoryWithdrawalItemController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
 use App\Http\Controllers\Api\ModifierItemController;
@@ -102,6 +108,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('inventories.')->group(function () {
         Route::get('inventories/expiry-watcher', [InventoryController::class, 'expiryWatcher'])->name('expiryWatcher');
         Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->name('valuation');
+        Route::get('inventories/item/{item}', [InventoryController::class, 'itemInventories'])->name('itemInventories');
 
         Route::post('inventories', [InventoryController::class, 'store'])->name('store');
 
@@ -225,6 +232,47 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('notServedItems.')->group(function () {
         Route::get('not-served-items', [NotServedItemController::class, 'index'])->name('index');
     });
+
+    Route::name('collections.')->group(function () {
+        Route::get('collections', [CollectionController::class, 'index'])->name('index');
+    });
+
+    Route::name('collectionTransactions.')->group(function () {
+        Route::post('collection-transactions/{collectionTransaction}/payment', [CollectionTransactionController::class, 'payment'])->name('payment');
+
+        Route::put('collection-transactions/{collectionTransaction}/cancel', [CollectionTransactionController::class, 'cancel'])->name('cancel');
+    });
+
+    Route::name('floatingInventories.')->group(function () {
+        Route::get('floating-inventories', [FloatingInventoryController::class, 'index'])->name('index');
+    });
+
+    Route::name('inventoryAdjustments.')->group(function () {
+        Route::post('inventory-adjustments', [InventoryAdjustmentController::class, 'store'])->name('store');
+    });
+
+    Route::name('inventoryWithdrawals.')->group(function () {
+        Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawals/employees', [InventoryWithdrawalController::class, 'employees'])->name('employees');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->name('show');
+
+        Route::post('inventory-withdrawals', [InventoryWithdrawalController::class, 'store'])->name('store');
+
+        Route::put('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'update'])->name('update');
+
+        Route::delete('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('inventoryWithdrawalItems.')->group(function () {
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'show'])->name('show');
+
+        Route::post('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items', [InventoryWithdrawalItemController::class, 'store'])->name('store');
+
+        Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->name('update');
+
+        Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
+    });
 });
 
 
@@ -237,6 +285,8 @@ Route::name('api.')->group(function () {
     });
 
     Route::name('customers.')->group(function () {
+        Route::get('customers/{customer}/collection-transactions', [CustomerController::class, 'collectionTransactions'])->name('collectionTransactions');
+
         Route::post('customers', [CustomerController::class, 'store']);
     });
 

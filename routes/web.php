@@ -260,6 +260,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->middleware('can:viewAny,' . Item::class)->name('index');
+        Route::get('item-inventory-movements', [ItemController::class, 'itemInventoryMovements'])->middleware('can:viewAny,' . Item::class)->name('itemInventoryMovements');
+        Route::get('not-served-items', [ItemController::class, 'notServedItems'])->middleware('can:viewAny,' . Item::class)->name('notServedItems');
         Route::get('items/create', [ItemController::class, 'create'])->middleware('can:create,' . Item::class)->name('create');
         Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
         Route::get('items/suppliers', [ItemController::class, 'getSuppliers'])->middleware('can:create,' . Item::class)->name('getSuppliers');
@@ -326,6 +328,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('ending-inventories', [EndingInventoryController::class, 'index'])->middleware('can:viewAny,' . EndingInventory::class)->name('index');
         Route::get('ending-inventories/edit/{endingInventory}', [EndingInventoryController::class, 'edit'])->middleware('can:update,endingInventory')->name('edit');
         Route::get('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'show'])->middleware('can:view,endingInventory')->name('show');
+        Route::get('ending-inventories/{endingInventory}/item-ending-inventories/export', [EndingInventoryController::class, 'export'])->middleware('can:view,endingInventory')->name('export');
 
         Route::post('ending-inventories/{endingInventory}', [EndingInventoryController::class, 'update'])->middleware('can:update,endingInventory')->name('update');
 
@@ -341,7 +344,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('inventories.')->group(function () {
         Route::get('inventories', [InventoryController::class, 'index'])->middleware('can:viewAny,' . Inventory::class)->name('index');
-        Route::get('not-served-items', [InventoryController::class, 'notServedItems'])->middleware('can:viewAny,' . Inventory::class)->name('notServedItems');
         Route::get('inventories/valuation', [InventoryController::class, 'valuation'])->middleware('can:viewValuation,' . Inventory::class)->name('valuation');
         Route::get('inventories/valuation/{item}', [InventoryController::class, 'valuationDetails'])->middleware('can:viewAny,' . Inventory::class)->name('valuationDetails');
         Route::get('inventories/expiryWatcher', [InventoryController::class, 'expiryWatcher'])->middleware('can:viewAny,' . Inventory::class)->name('expiryWatcher');
@@ -526,6 +528,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/items', [SupplierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
+        Route::get('suppliers/{supplier}/items-inventory-activities', [SupplierController::class, 'itemsInventoryActivities'])->middleware('can:view,supplier')->name('itemsInventoryActivities');
+        Route::get('suppliers/{supplier}/items-inventory-activities-data', [SupplierController::class, 'itemsInventoryActivitiesData'])->middleware('can:view,supplier')->name('itemsInventoryActivitiesData');
         Route::get('suppliers/{supplier}/supplier-items/export', [SupplierController::class, 'exportSupplierItem'])->middleware('can:viewAny,' . Supplier::class)->name('exportSupplierItem');
         Route::get('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderForm'])->middleware('can:update,supplier')->name('attachPurchaseOrderForm');
 
@@ -1158,6 +1162,7 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('disbursements.')->group(function () {
+        Route::get('disbursements', [DisbursementController::class, 'index'])->name('index');
         Route::get('disbursements/create', [DisbursementController::class, 'create'])->middleware('can:create,' . Disbursement::class)->name('create');
         Route::post('disbursements/', [DisbursementController::class, 'store'])->middleware('can:create,' . Disbursement::class)->name('store');
     });
