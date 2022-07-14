@@ -326,4 +326,23 @@ class InventoryController extends Controller
         $notServedItems = NotServedItem::where('not_served_items.item_id', $item->id)->paginate();
         return view('inventory.not_served_items_details', compact('item', 'notServedItems'));
     }
+
+    public function warehouses(Request $request)
+    {
+        $warehouses = Warehouse::select('id', 'name as text');
+        if ($request->search) {
+            $warehouses = $warehouses->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        $warehouses = $warehouses->paginate(5);
+
+        return response()->json([
+            'results' => $warehouses->items(),
+            'hasMorePages' => $warehouses->hasMorePages()
+        ]);
+    }
+
+    public function splitInventory(Inventory $inventory)
+    {
+        return view('inventory.split_inventory', compact('inventory'));
+    }
 }
