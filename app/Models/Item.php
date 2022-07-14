@@ -445,4 +445,9 @@ class Item extends Model
     {
         return $this->hasMany(NotServedItem::class);
     }
+
+    public function itemInventoryMovements()
+    {
+        return $this->hasMany(ItemInventoryMovement::class);
+    }
 }

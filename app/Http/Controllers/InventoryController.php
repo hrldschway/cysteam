@@ -316,11 +316,6 @@ class InventoryController extends Controller
         return view('inventory.expiry_watcher');
     }
 
-    public function notServedItems()
-    {
-        return view('inventory.not_served_items');
-    }
-
     public function notServedItemDetails(Request $request, Item $item)
     {
         $notServedItems = NotServedItem::where('not_served_items.item_id', $item->id)->paginate();

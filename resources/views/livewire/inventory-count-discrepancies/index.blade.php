@@ -1,22 +1,59 @@
 <div>
-    <div class="d-flex justify-content-end mr-5">
-        <a class="btn btn-primary mr-2 mb-5" href="
-        {{ route('inventoryCountDiscrepancies.export', 
-        ['start' => $this->startDateRange, 'end' => $this->endDateRange])}}">
-            <i class="icon-xl la la-download"></i> Export
-        </a>
-    </div>
-    <div class="row">   
-        <div class="col-5">
-            <div class="input-group">
-                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
-    
-                <div class="input-group-append">
-                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
+    <div class="row">
+        <div class="col-xl-4">
+            <div class="card card-custom  gutter-b">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">{{ $totalNegativeInventoryDiscrepancy }}</div>
+                            <div class="text-black-50 font-size-md font-weight-bold">
+                                Total Negative Inventory Discrepancy
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-minus text-danger icon-2x"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="offset-2 col-5">
+        <div class="col-xl-4">
+            <div class="card card-custom  gutter-b">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">{{ $totalPositiveInventoryDiscrepancy }}</div>
+                            <div class="text-black-50 font-size-md font-weight-bold">
+                                Total Positive Inventory Discrepancy
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-plus text-success icon-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card card-custom  gutter-b">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">{{ $totalEqualInventoryDiscrepancy }}</div>
+                            <div class="text-black-50 font-size-md font-weight-bold">
+                                Total Equal Inventory Discrepancy
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-equals text-primary icon-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">   
+        <div class="col-5">
             <div wire:ignore>
                 <div class="input-group">
                     {{-- <div class="form-control"> --}}
@@ -41,6 +78,15 @@
                 </div>
             </div>
         </div>
+        <div class="offset-2 col-5">
+            <div class="input-group">
+                <input wire:model="search" type="text" class="form-control" placeholder="Search for..."/>
+    
+                <div class="input-group-append">
+                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
+                </div>
+            </div>
+        </div>
         <div class="col-12 mt-4">
             <div class="card card-custom gutter-b">
                 <!--begin::Header-->
@@ -53,6 +99,11 @@
                     <div class="card-toolbar">
                         <a href="{{ route('inventoryCountDiscrepancies.create') }}" class="btn btn-primary">
                             <i class="icon-xl la la-plus" text-success mr-5></i> Create Inventory Count Discrepancy
+                        </a>
+                        <a class="btn btn-primary ml-2" href="
+                        {{ route('inventoryCountDiscrepancies.export', 
+                        ['start' => $this->startDateRange, 'end' => $this->endDateRange])}}">
+                            <i class="icon-xl la la-download"></i> Export
                         </a>
                     </div>
                 </div>

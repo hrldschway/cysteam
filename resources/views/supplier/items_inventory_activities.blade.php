@@ -1,10 +1,10 @@
-@extends('layouts.admin_no_container')
+@extends('layouts.admin')
 
 @section('title', 'Supplier Items Inventory Activities')
 
 @section('showDateFilterNoTime', true)
 
-@section('header')
+@section('breadcrumb-items')
     <li class="breadcrumb-item">
         <a href="{{ route('suppliers.show', $supplier->id) }}" class="text-primary">Supplier Details</a>
     </li>
@@ -19,7 +19,7 @@
     <div class="card-body w-100">
         <div class="w-100 dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="w-100 table-responsive no-scrollbar">
-                <table id="itemInventoryActivities" class="w-100 table table-separate table-head-custom table-checkable dataTable no-footer no-scroll">
+                <table id="itemInventoryActivities" class="table table-separate table-head-custom table-checkable dataTable no-footer no-scroll">
                     <thead>
                         <tr>
                             <th class="text-nowrap cursor-pointer">Item</th>
@@ -58,7 +58,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
-
+<script src="https://cdn.datatables.net/select/1.4.0/js/dataTables.select.min.js"></script>
+<script src="https://cdn.datatables.net/searchbuilder/1.3.4/js/dataTables.searchBuilder.min.js"></script>
     <script>
         $(document).ready(function () {
             getItemInventoryActivities({{ $supplier->id }}, "{{ request()->input('start') }}", "{{ request()->input('end') }}");
@@ -67,7 +68,7 @@
         function getItemInventoryActivities(supplierId, startAt, endAt) {
             $('#itemInventoryActivities').DataTable({
                 "iDisplayLength": 20,
-                dom: 'Bfrtip',
+                dom: 'BQlfrtip',
                 buttons: [
                     'copy', 'csv', 'excel',{
                         extend: 'pdfHtml5',
@@ -75,6 +76,7 @@
                         pageSize: 'LEGAL'
                     }
                 ],
+                select: true,
                 scrollX: true,
                 ajax: '/suppliers/'+supplierId+'/items-inventory-activities-data?startAt='+startAt+'&endAt='+endAt,
                 columns: [
@@ -162,7 +164,7 @@
                             lastPurchase = data.split('|')[0];
                         }
 
-                        return lastPurchase;
+                        return data;
                     }
                 },
                 {
