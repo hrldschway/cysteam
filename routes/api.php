@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\Api\PurchaseOrderItemController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\RefundController;
 
 /*
@@ -277,6 +278,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('purchaseOrderItems.')->group(function () {
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'index'])->name('index');
+    });
+
+    Route::name('purchaseOrderItems.')->group(function () {
+        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
     });
 });
 
