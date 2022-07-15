@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 /**
  * @group Purchase Order Items
  * 
- * API routes to manage the inventory Purchase Order item.
+ * API routes to manage the Purchase Order item.
  */
 class PurchaseOrderItemController extends Controller
 {
