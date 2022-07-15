@@ -913,6 +913,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/customers-report/{customer}', [ReportController::class, 'customerReportDetails'])->middleware('can:viewReports,' . Cart::class)->name('customerReportDetails');
         Route::get('reports/customers-report/{customer}/export', [ReportController::class, 'exportCustomersReportDetails'])->middleware('can:export,' . Cart::class)->name('exportCustomersReportDetails');
         Route::get('reports/refund/export', [ReportController::class, 'exportRefund'])->middleware('can:export,' . Cart::class)->name('exportRefund');
+        Route::get('reports/trucking-sales/{trucking}/export', [ReportController::class, 'exportTruckingSalesDetails'])->middleware('can:viewTruckingsReport,' . Cart::class)->name('exportTruckingSalesDetails');
     });
 
     /**
