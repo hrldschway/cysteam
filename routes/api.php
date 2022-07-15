@@ -240,6 +240,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 
     Route::name('collectionTransactions.')->group(function () {
+        Route::get('collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
+
         Route::post('collection-transactions/{collectionTransaction}/payment', [CollectionTransactionController::class, 'payment'])->name('payment');
 
         Route::put('collection-transactions/{collectionTransaction}/cancel', [CollectionTransactionController::class, 'cancel'])->name('cancel');
