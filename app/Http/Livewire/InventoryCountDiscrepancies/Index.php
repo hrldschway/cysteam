@@ -50,9 +50,18 @@ class Index extends Component
 
     public function render()
     {
-        $totalNegativeInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '<', 0)->count();
-        $totalPositiveInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '>', 0)->count();
-        $totalEqualInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '=', 0)->count();
+        $totalNegativeInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '<', 0)
+            ->whereDate('created_at', '>=' , $this->startDateRange)
+            ->whereDate('created_at', '<=' , $this->endDateRange)
+            ->count();
+        $totalPositiveInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '>', 0)
+            ->whereDate('created_at', '>=' , $this->startDateRange)
+            ->whereDate('created_at', '<=' , $this->endDateRange)
+            ->count();
+        $totalEqualInventoryDiscrepancy = InventoryCountDiscrepancy::where('discrepancy', '=', 0)
+            ->whereDate('created_at', '>=' , $this->startDateRange)
+            ->whereDate('created_at', '<=' , $this->endDateRange)
+            ->count();
 
         $inventoryCountDiscrepancies = InventoryCountDiscrepancy::searchInventoryCountDiscrepancies($this->search)
             ->whereDate('date', '>=' , $this->startDateRange)
