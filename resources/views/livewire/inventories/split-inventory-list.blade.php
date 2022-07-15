@@ -142,7 +142,7 @@
                             </tbody>
                         </table>
                     @else
-                        <div class="text-center h1">
+                        <div class="text-center h1 mt-5">
                             No split inventory found.
                         </div>
                     @endif
@@ -157,15 +157,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        $('#sort').on('change', function(e) {
-            @this.set('sortBy', e.target.value);
-        });
-
-        $('#cost_filter').on('change', function(e) {
-            @this.set('selectedCostFilter', e.target.value);
-        });
-    </script>
-@endpush
