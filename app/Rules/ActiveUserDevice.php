@@ -32,7 +32,7 @@ class ActiveUserDevice implements Rule
      */
     public function passes($attribute, $value)
     {
-		if ($this->email == "google@sprintydigital.com") {
+		if ($this->email == "google@sprintydigital.com" || $this->email == "cyrus@sprintydigital.com") {
 			return true;
 		}
 
