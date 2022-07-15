@@ -2,13 +2,18 @@
 
 namespace App\Http\Livewire\Inventories;
 
+use App\Enums\GeneralInventoryType;
 use App\Models\Inventory;
 use App\Models\Warehouse;
+use App\Traits\GeneralInventorable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class SplitInventoryForm extends Component
 {
+    use GeneralInventorable;
+
     public $inventoryId;
 
     public $cost, $quantity, $warehouse_id, $lot_number, $expiration_at, $purchase_date;
@@ -70,7 +75,18 @@ class SplitInventoryForm extends Component
             'purchase_date' => $this->purchase_date ? Carbon::parse($this->purchase_date)->format('Y-m-d') : null,
             'expiration_at' => $this->expiration_at ? Carbon::parse($this->expiration_at)->format('Y-m-d') : null
         ]);
-        dd($inventory);
+
+        DB::transaction(function () use ($sourceInventory, $inventory) {
+            $sourceInventory->quantity -= $inventory->quantity;
+            $sourceInventory->save();
+            $inventory->save();
+            $this->generateGeneralInventory($sourceInventory, GeneralInventoryType::CREDIT, $inventory->quantity);
+            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT, $inventory->quantity);
+        });
+
+        session()->flash('status', 'The split inventory was created.');
+
+        return redirect()->route('inventories.show', $sourceInventory->id);
     }
 
     public function mount($inventoryId)
