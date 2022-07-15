@@ -168,6 +168,14 @@
                                             <span>Floating Inventory</span>
                                         @elseif ($inventory->source)
                                             @switch($inventory->source_type)
+                                                @case(App\Models\Inventory::class)
+                                                    <a href="{{ route('inventories.show', $inventory->source_id) }}"
+                                                        target="_blank">
+                                                        Split Inventory of Inventory
+                                                        #{{ $inventory->source_id }}
+                                                    </a>
+                                                @break
+
                                                 @case(App\Models\InventoryWithdrawal::class)
                                                     <a href="{{ route('inventoryWithdrawals.show', $inventory->source->id) }}">
                                                         <span> Inventory Withdrawal </span>
