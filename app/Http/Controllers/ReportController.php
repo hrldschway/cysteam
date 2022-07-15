@@ -20,6 +20,7 @@ use App\Exports\SalesByPrincipalExport;
 use App\Exports\SalesBySalespersonExport;
 use App\Exports\SalesPerItemExport;
 use App\Exports\TaxesExport;
+use App\Exports\TruckingSalesDetailsReportExport;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\BadOrder;
 use App\Models\Cart;
@@ -779,5 +780,10 @@ class ReportController extends Controller
     public function exportRefund(Request $request)
     {
         return new RefundExport($request);
+    }
+
+    public function exportTruckingSalesDetails(Request $request, Trucking $trucking)
+    {
+        return new TruckingSalesDetailsReportExport($request, $trucking);
     }
 }
