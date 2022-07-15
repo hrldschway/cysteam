@@ -1,11 +1,10 @@
 <div>
     <div class="row">
         <div class="col-lg-12">
+            <a class="btn btn-primary m-2 float-right" href="{{ route('customers.export') }}">
+                <i class="icon-xl la la-download"></i> Export
+            </a>
             @if(auth()->user()->hasRole('Super Admin'))
-                <a class="btn btn-primary m-2 float-right" href="{{ route('customers.export') }}">
-                    <i class="icon-xl la la-download"></i> Export
-                </a>
-
                 <a class="btn btn-primary m-2 float-right" href="{{ route('customers.importForm') }}">
                     <i class="icon-xl la la-upload"></i> Import
                 </a>

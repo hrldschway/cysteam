@@ -546,4 +546,14 @@ class ItemController extends Controller
             'hasMorePages' => $itemVariants->hasMorePages()
         ]);
     }
+
+    public function notServedItems()
+    {
+        return view('inventory.not_served_items');
+    }
+
+    public function itemInventoryMovements()
+    {
+        return view('item.item-inventory-movement');
+    }
 }
