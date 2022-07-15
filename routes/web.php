@@ -350,10 +350,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventories/create', [InventoryController::class, 'create'])->middleware('can:create,' . Inventory::class)->name('create');
         Route::get('inventories/export', [InventoryController::class, 'export'])->middleware('can:viewAny,' . Inventory::class)->name('export');
         Route::get('inventories/import', [InventoryController::class, 'importForm'])->middleware('can:viewAny,' . Inventory::class)->name('importForm');
+        Route::get('inventories/warehouses', [InventoryController::class, 'warehouses'])->middleware('can:view,inventory')->name('warehouses');
         Route::get('inventories/item/{item}', [InventoryController::class, 'item'])->middleware('can:viewAny,' . Inventory::class)->name('item');
         Route::get('inventories/not-served-items/{item}', [InventoryController::class, 'notServedItemDetails'])->middleware('can:viewAny,' . Inventory::class)->name('notServedItemDetails');
         Route::get('inventories/{inventory}', [InventoryController::class, 'show'])->middleware('can:view,inventory')->name('show');
         Route::get('inventories/{inventory}/edit', [InventoryController::class, 'edit'])->middleware('can:update,inventory')->name('edit');
+        Route::get('inventories/{inventory}/split-inventory', [InventoryController::class, 'splitInventory'])->name('splitInventory');
         Route::get('inventories/{inventory}/lot/attach', [InventoryController::class, 'attachLotForm'])->middleware('can:update,inventory')->name('attachLotForm');
         Route::get('inventories/{inventory}/shelve/attach', [InventoryController::class, 'attachShelveForm'])->middleware('can:update,inventory')->name('attachShelveForm');
         Route::get('inventories/{inventory}/waybill/attach', [InventoryController::class, 'attachWaybillForm'])->middleware('can:update,inventory')->name('attachWaybillForm');
@@ -1695,7 +1697,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-loans/{employeeLoan}', [EmployeeLoanController::class, 'show'])->name('show');
     });
 
-     /**
+    /**
      * Route for salesReturns
      * 
      * @return route
@@ -1711,7 +1713,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('sales-returns/{salesReturn}/submit', [SalesReturnController::class, 'submit'])->name('submit');
     });
 
-     /**
+    /**
      * Routes for sales return items
      *
      * @return route
