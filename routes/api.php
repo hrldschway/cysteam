@@ -27,6 +27,8 @@ use App\Http\Controllers\Api\NotServedItemController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
+use App\Http\Controllers\Api\PurchaseOrderItemController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\RefundController;
 
 /*
@@ -274,6 +276,14 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->name('update');
 
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('purchaseOrderItems.')->group(function () {
+        Route::get('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'index'])->name('index');
+    });
+
+    Route::name('purchaseOrderItems.')->group(function () {
+        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
     });
 });
 
