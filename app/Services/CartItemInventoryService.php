@@ -21,19 +21,19 @@ class CartItemInventoryService
         $lastPurchaseRecord = Inventory::whereItemId($item->id)->latest('purchase_date')->first();
         $lastPurchaseDate = $lastPurchaseRecord ? Carbon::parse($lastPurchaseRecord->purchase_date)->format('F j, Y') : null;
 
-        $last7Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeek());
+        $last7Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subDays(7));
         $last7DaysTotal = $last7Days->sum('quantity');
         $last7DaysDailyAverage = $last7DaysTotal / 7;
 
-        $last14Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeeks(2));
+        $last14Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subDays(14));
         $last14DaysTotal = $last14Days->sum('quantity');
         $last14DaysDailyAverage = $last14DaysTotal / 14;
 
-        $last21Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeeks(3));
+        $last21Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subDays(21));
         $last21DaysTotal = $last21Days->sum('quantity');
         $last21DaysDailyAverage = $last21DaysTotal / 21;
 
-        $last28Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subWeeks(4));
+        $last28Days = CartItem::where('item_id', $item->id)->where('item_id', $item->id)->whereDate('receipt_date', '>=', today()->subDays(28));
         $last28DaysTotal = $last28Days->sum('quantity');
         $last28DaysDailyAverage = $last28DaysTotal / 28;
         

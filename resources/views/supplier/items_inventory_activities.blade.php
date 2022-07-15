@@ -67,7 +67,7 @@
 
         function getItemInventoryActivities(supplierId, startAt, endAt) {
             $('#itemInventoryActivities').DataTable({
-                "iDisplayLength": 20,
+                "iDisplayLength": 30,
                 dom: 'BQlfrtip',
                 buttons: [
                     'copy', 'csv', 'excel',{
