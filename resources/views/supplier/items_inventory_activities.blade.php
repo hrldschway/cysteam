@@ -90,6 +90,9 @@
                     },
                 },
                 {
+                    data: 'reorder_point',
+                },
+                {
                     data: 'sold',
                     render: function (data, type) {
                         return data > 0 ? data : 0;
