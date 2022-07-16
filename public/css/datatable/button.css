@@ -1165,9 +1165,11 @@ table#itemInventoryActivities tr:hover{
 table#itemInventoryActivities tr td{
     padding:2px 5px !important;
     white-space: nowrap; 
+    text-align: center;
 }
 table#itemInventoryActivities tr td:first-child{
  font-weight: 900;   
+ text-align: left !important;
 }
 table#itemInventoryActivities tr .selected td{
     color: #ffffff !important;

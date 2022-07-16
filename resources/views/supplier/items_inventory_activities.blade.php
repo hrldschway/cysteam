@@ -23,6 +23,7 @@
                     <thead>
                         <tr>
                             <th class="text-nowrap cursor-pointer">Item</th>
+                            <th class="text-nowrap cursor-pointer">Reorder</th>
                             <th class="text-nowrap cursor-pointer">Stocks</th>
                             <th class="text-nowrap cursor-pointer">Sold</th>
                             <th class="text-nowrap cursor-pointer">Not Served</th>
@@ -84,13 +85,13 @@
                     data: 'name',
                 },
                 {
+                    data: 'reorder_point',
+                },
+                {
                     data: 'stocks',
                     render: function (data, type) {
                         return data > 0 ? data : 0;
                     },
-                },
-                {
-                    data: 'reorder_point',
                 },
                 {
                     data: 'sold',
