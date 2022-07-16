@@ -1174,8 +1174,3 @@ table#itemInventoryActivities tr td:first-child{
 table#itemInventoryActivities tr .selected td{
     color: #ffffff !important;
 }
-
-.container{
-    width:100% !important;
-    padding: 20px 30px !important;
-}
