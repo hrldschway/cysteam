@@ -277,6 +277,7 @@ class SupplierController extends Controller
         SELECT
             items.id as item_id,
             items.name,
+            items.price,
             items.reorder_point,
             (
                 SELECT sum(inventories.quantity)

@@ -23,21 +23,22 @@
                     <thead>
                         <tr>
                             <th class="text-nowrap cursor-pointer">Item</th>
+                            <th class="text-nowrap cursor-pointer">Price</th>
                             <th class="text-nowrap cursor-pointer">Reorder</th>
                             <th class="text-nowrap cursor-pointer">Stocks</th>
                             <th class="text-nowrap cursor-pointer">Sold</th>
-                            <th class="text-nowrap cursor-pointer">Not Served</th>
-                            <th class="text-nowrap cursor-pointer">Sold last 1 week</th>
-                            <th class="text-nowrap cursor-pointer">Sold last 2 weeks</th>
-                            <th class="text-nowrap cursor-pointer">Sold last 3 weeks</th>
-                            <th class="text-nowrap cursor-pointer">Sold last 4 weeks</th>
-                            <th class="text-nowrap cursor-pointer">Bad Orders</th>
+                            <th class="text-nowrap cursor-pointer">NotServed</th>
+                            <th class="text-nowrap cursor-pointer" title="Sold last 1 week">SoldLast 1w</th>
+                            <th class="text-nowrap cursor-pointer" title="Sold last 2 weeks">SoldLast 2w</th>
+                            <th class="text-nowrap cursor-pointer" title="Sold last 3 weeks">SoldLast 3w</th>
+                            <th class="text-nowrap cursor-pointer" title="Sold last 4 weeks">SoldLast 4w</th>
+                            <th class="text-nowrap cursor-pointer">BadOrders</th>
                             <th class="text-nowrap cursor-pointer">Expired</th>
                             <th class="text-nowrap cursor-pointer">Adjustments</th>
-                            <th class="text-nowrap cursor-pointer">Discrepancies</th>
+                            <th class="text-nowrap cursor-pointer">ActualCount</th>
                             <th class="text-nowrap cursor-pointer">Floating</th>
-                            <th class="text-nowrap cursor-pointer">Last Purchase</th>
-                            <th class="text-nowrap cursor-pointer">Last Purchase(2nd)</th>
+                            <th class="text-nowrap cursor-pointer">LastPurchase</th>
+                            <th class="text-nowrap cursor-pointer">LastPurchase(2)</th>
                         </tr>
                     </thead>
                 </table>
@@ -83,6 +84,9 @@
                 columns: [
                 {
                     data: 'name',
+                },
+                {
+                    data: 'price',
                 },
                 {
                     data: 'reorder_point',
