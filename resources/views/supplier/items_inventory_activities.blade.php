@@ -23,6 +23,7 @@
                     <thead>
                         <tr>
                             <th class="text-nowrap cursor-pointer">Item</th>
+                            <th class="text-nowrap cursor-pointer">Cost</th>
                             <th class="text-nowrap cursor-pointer">Price</th>
                             <th class="text-nowrap cursor-pointer">Reorder</th>
                             <th class="text-nowrap cursor-pointer">Stocks</th>
@@ -84,6 +85,9 @@
                 columns: [
                 {
                     data: 'name',
+                },
+                {
+                    data: 'cost',
                 },
                 {
                     data: 'price',
