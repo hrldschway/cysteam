@@ -10,11 +10,13 @@ use App\Http\Resources\BrandResource;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemBasicCollection;
 use App\Http\Resources\ItemCollection;
+use App\Http\Resources\ItemCounterpartCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemVariantCollection;
 use App\Http\Resources\ModifierCollection;
 use App\Http\Resources\SectionResource;
+use App\Models\ItemCounterpart;
 use App\Models\ItemMedia;
 use App\Models\ItemVariant;
 use BenSampo\Enum\Rules\EnumValue;
@@ -821,8 +823,6 @@ class ItemController extends Controller
      * 
      * @urlParam item int required Item ID No-example
      * @bodyParam counterpart_id int required Counterpart ID No-example
-     * @bodyParam price number Price of item counterpart. No-example
-     * @bodyParam cost number Cost of item counterpart. No-example
      * 
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
@@ -837,7 +837,7 @@ class ItemController extends Controller
 
             if ($item) {
                 $validator = Validator::make($request->all(), [
-                    'counterpart_id' => ['bail', 'required', 'exists:item_counterparts,id', function ($attribute, $value, $fail) use ($item) {
+                    'counterpart_id' => ['bail', 'required', 'exists:counterparts,id', function ($attribute, $value, $fail) use ($item) {
                         if ($item->itemCounterparts()->where('counterpart_id', $value)->exists()) {
                             $fail('The item counterpart is already attached to the item.');
                         }
