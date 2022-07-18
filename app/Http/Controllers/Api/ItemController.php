@@ -837,7 +837,7 @@ class ItemController extends Controller
 
             if ($item) {
                 $validator = Validator::make($request->all(), [
-                    'counterpart_id' => ['bail', 'required', 'exists:counterparts,id', function ($attribute, $value, $fail) use ($item) {
+                    'counterpart_id' => ['bail', 'required', 'exists:items,id', function ($attribute, $value, $fail) use ($item) {
                         if ($item->itemCounterparts()->where('counterpart_id', $value)->exists()) {
                             $fail('The item counterpart is already attached to the item.');
                         }
