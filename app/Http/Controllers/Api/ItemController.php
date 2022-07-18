@@ -813,4 +813,122 @@ class ItemController extends Controller
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
+
+    /**
+     * Attach Counterpart
+     * 
+     * Attempt to attach a counterpart to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @bodyParam counterpart_id int required Counterpart ID No-example
+     * @bodyParam price number Price of item counterpart. No-example
+     * @bodyParam cost number Cost of item counterpart. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 422 scenario="Unprocessable Content" {"counterpart_id": "The counterpart doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The counterpart was attached to item."} 
+     */
+    public function attachCounterpart(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+
+            if ($item) {
+                $validator = Validator::make($request->all(), [
+                    'counterpart_id' => ['bail', 'required', 'exists:item_counterparts,id', function ($attribute, $value, $fail) use ($item) {
+                        if ($item->itemCounterparts()->where('counterpart_id', $value)->exists()) {
+                            $fail('The item counterpart is already attached to the item.');
+                        }
+                    }]
+                ]);
+
+                if ($validator->fails()) {
+                    return response()->json($validator->errors(), 422);
+                }
+
+                DB::transaction(function () use ($item, $validator) {
+                    $itemCounterpart = new ItemCounterpart($validator->validated());
+                    $itemCounterpart->item_id = $item->id;
+                    $itemCounterpart->save();
+                });
+                return response()->json(['message' => 'The item counterpart was attached to the item.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Detach Counterpart
+     * 
+     * Attempt to detach counterpart to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @urlParam itemCounterpart int required Item Counterpart ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 404 scenario="Not Found" {"message": "The item counterpart doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The counterpart was detached."}
+     */
+    public function detachCounterpart(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if (!$item) {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            } elseif (!$item->itemCounterparts()->where('id', $request->itemCounterpart)->exists()) {
+                return response()->json(['message' => 'The item counterpart doesn\'t exist.'], 404);
+            } else {
+                DB::transaction(function () use ($request) {
+                    $itemCounterpart = ItemCounterpart::find($request->itemCounterpart);
+                    $itemCounterpart->delete();
+                });
+                return response()->json(['message' => 'The item counterpart was detached.']);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Item Counterpart List
+     * 
+     * @urlParam item int required Item ID No-example
+     * @queryParam search string Filter the counterpart by name. No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"data":[{"id":1,"counterpart":"Large","item":"Desktop Full Set","price":null,
+     * "cost":null}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,"last_page":1,"path":
+     * "http:\/\/127.0.0.1:8000\/api\/items\/359\/counterparts","first_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/counterparts?page=1",
+     * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/counterparts?page=1","next_page_url":null,"prev_page_url":null}
+     */
+    public function itemCounterparts(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if ($item) {
+                $itemCounterparts = $item->itemCounterparts();
+                if ($request->search) {
+                    $itemCounterparts = $itemCounterparts->whereHas('item', function ($query) use ($request) {
+                        $query->where('name', 'LIKE', '%' . $request->search . '%');
+                    });
+                }
+                $itemCounterparts = $itemCounterparts->paginate();
+                return response()->json(new ItemCounterpartCollection($itemCounterparts));
+            }
+            return response()->json(['message' => 'The item counterpart doesn\'t exist.'], 404);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Something went wrong. Try again.',
+                'error' => $th
+            ], 500);
+        }
+    }
 }
