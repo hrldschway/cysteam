@@ -55,7 +55,8 @@ return [
                     'api/inventory-count-discrepancies*',
                     'api/inventory-adjustments*',
                     'api/inventory-withdrawals*',
-                    'api/purchase-orders*'
+                    'api/purchase-orders*',
+                    'api/counterpart-items*'
                 ],
 
                 /*
