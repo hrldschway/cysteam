@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\InventoryWithdrawalController;
 use App\Http\Controllers\Api\InventoryWithdrawalItemController;
+use App\Http\Controllers\Api\ItemCounterPartController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
 use App\Http\Controllers\Api\ModifierItemController;
@@ -217,6 +218,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'update']);
 
         Route::delete('modifiers/{modifier}/modifier-items/{modifierItem}', [ModifierItemController::class, 'destroy']);
+    });
+
+    Route::name('itemCounterparts.')->group(function () {
+        Route::get('items/{item}/counterpart-items', [ItemCounterPartController::class, 'index']);
     });
 
     Route::name('itemIngredients.')->group(function () {
