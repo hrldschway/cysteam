@@ -277,6 +277,9 @@ class SupplierController extends Controller
         SELECT
             items.id as item_id,
             items.name,
+            items.price,
+            supplier_items.price as cost,
+            items.reorder_point,
             (
                 SELECT sum(inventories.quantity)
                 FROM inventories
@@ -298,25 +301,25 @@ class SupplierController extends Controller
             (
                 SELECT sum(cart_items.quantity) 
                 FROM cart_items 
-                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) BETWEEN DATE_SUB(NOW(), INTERVAL 1 WEEK) AND NOW()
+                WHERE cart_items.item_id = items.id AND date(cart_items.receipt_date) BETWEEN DATE_SUB(NOW(), INTERVAL 1 WEEK) AND NOW()
                 GROUP BY cart_items.item_id
             ) AS sold_last_1_week,
             (
                 SELECT sum(cart_items.quantity) 
                 FROM cart_items 
-                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) BETWEEN DATE_SUB(NOW(), INTERVAL 2 WEEK) AND NOW()
+                WHERE cart_items.item_id = items.id AND date(cart_items.receipt_date) BETWEEN DATE_SUB(NOW(), INTERVAL 2 WEEK) AND NOW()
                 GROUP BY cart_items.item_id
             ) AS sold_last_two_weeks,
             (
                 SELECT sum(cart_items.quantity) 
                 FROM cart_items 
-                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) BETWEEN DATE_SUB(NOW(), INTERVAL 3 WEEK) AND NOW()
+                WHERE cart_items.item_id = items.id AND date(cart_items.receipt_date) BETWEEN DATE_SUB(NOW(), INTERVAL 3 WEEK) AND NOW()
                 GROUP BY cart_items.item_id
             ) AS sold_last_three_weeks,
             (
                 SELECT sum(cart_items.quantity) 
                 FROM cart_items 
-                WHERE cart_items.item_id = items.id AND date(cart_items.created_at) BETWEEN DATE_SUB(NOW(), INTERVAL 4 WEEK) AND NOW()
+                WHERE cart_items.item_id = items.id AND date(cart_items.receipt_date) BETWEEN DATE_SUB(NOW(), INTERVAL 4 WEEK) AND NOW()
                 GROUP BY cart_items.item_id
             ) AS sold_last_four_weeks,
             (

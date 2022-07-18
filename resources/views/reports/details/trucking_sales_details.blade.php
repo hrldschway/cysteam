@@ -16,6 +16,12 @@
      <span class="font-weight-bold text-dark-75 font-size-h3">Sales Report</span> 
 </h3>
 
+<div class="d-flex justify-content-end">
+    <a class="btn btn-primary float-right" href=" {{ route('reports.exportTruckingSalesDetails', $trucking->id) }}">
+        <i class="icon-xl la la-download"></i> Export
+    </a>
+</div>
+
 <div class="card card-custom mt-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
