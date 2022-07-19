@@ -2,9 +2,8 @@
 
 namespace App\Http\Resources;
 
-use Illuminate\Support\Str;
 use Illuminate\Http\Resources\Json\ResourceCollection;
-use App\Models\ItemCounterpart;
+use App\Http\Resources\ItemCounterpartResource;
 
 class ItemCounterpartCollection extends ResourceCollection
 {
@@ -19,8 +18,8 @@ class ItemCounterpartCollection extends ResourceCollection
         return array_map(function (ItemCounterpartResource $itemCounterpart) {
             return [
                 'id' => $itemCounterpart->id,
-                'item_id' => $itemCounterpart->item->id,
-                'name' => $itemCounterpart->item->name,
+                'item_id' => $itemCounterpart->counterpart->id,
+                'name' => $itemCounterpart->counterpart->name
             ];
         }, $this->collection->all());
     }
