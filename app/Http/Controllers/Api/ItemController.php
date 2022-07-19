@@ -10,7 +10,6 @@ use App\Http\Resources\BrandResource;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemBasicCollection;
 use App\Http\Resources\ItemCollection;
-use App\Http\Resources\ItemCounterpartCollection;
 use App\Http\Resources\ItemMediaResource;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemVariantCollection;
