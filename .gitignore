@@ -14,4 +14,4 @@ yarn-error.log
 .vscode
 .vscode/*
 .scribe/endpoints.cache
-/resources/views/scribe
+/resources\views\scribe
