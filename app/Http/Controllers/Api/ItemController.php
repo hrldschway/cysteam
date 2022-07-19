@@ -895,40 +895,4 @@ class ItemController extends Controller
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
-
-    /**
-     * Item Counterpart List
-     * 
-     * @urlParam item int required Item ID No-example
-     * @queryParam search string Filter the counterpart by name. No-example
-     * 
-     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
-     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
-     * @response 200 scenario="OK" {"data":[{"id":1,"counterpart":"Large","item":"Desktop Full Set","price":null,
-     * "cost":null}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,"last_page":1,"path":
-     * "http:\/\/127.0.0.1:8000\/api\/items\/359\/counterparts","first_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/counterparts?page=1",
-     * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/counterparts?page=1","next_page_url":null,"prev_page_url":null}
-     */
-    public function itemCounterparts(Request $request)
-    {
-        try {
-            $item = Item::find($request->item);
-            if ($item) {
-                $itemCounterparts = $item->itemCounterparts();
-                if ($request->search) {
-                    $itemCounterparts = $itemCounterparts->whereHas('item', function ($query) use ($request) {
-                        $query->where('name', 'LIKE', '%' . $request->search . '%');
-                    });
-                }
-                $itemCounterparts = $itemCounterparts->paginate();
-                return response()->json(new ItemCounterpartCollection($itemCounterparts));
-            }
-            return response()->json(['message' => 'The item counterpart doesn\'t exist.'], 404);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => 'Something went wrong. Try again.',
-                'error' => $th
-            ], 500);
-        }
-    }
 }

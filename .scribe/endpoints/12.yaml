@@ -1,0 +1,1294 @@
+name: Items
+description: |-
+
+  API routes to manage items.
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/items
+    metadata:
+      title: 'Item List'
+      description: 'Get the list of items from the database.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the items by name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      page:
+        name: page
+        description: 'Go to specific page.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"results":{"data":[{"id":332,"brand":"CHOCOVRON GLOBAL CORP.","section":"",
+          "category":"Chocovron","name":"BITESIZE CLASSIC 60G 1 x 24 x 20","item_code":"","box_code":"1480650169127-2",
+          "package_code":"480650169127-5","price":44,"costing_method":"FIFO","reorder_point":0,"item_type":"Goods","description":""}],
+          "current_page":1,"total":1,"from":1,"to":15,"per_page":15,"last_page":1,"path":"http://127.0.0.1:8000/api/items",
+          "first_page_url":"http://127.0.0.1:8000/api/items?page=1","last_page_url":"http://127.0.0.1:8000/api/items?page=1",
+          "next_page_url":"http://127.0.0.1:8000/api/items?page=1","prev_page_url":null}}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: api/items-basic
+    metadata:
+      title: 'Item Basic List'
+      description: 'Get the list of items with their id and name from the database.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the items by name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      item_type:
+        name: item_type
+        description: 'Filter the item by type.'
+        required: false
+        example: Goods
+        type: string
+        custom: []
+      page:
+        name: page
+        description: 'Go to specific page.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"data":[{"id":24,"name":"Car Rental"},{"id":15,"name":"Crema de Fruta"},
+          {"id":14,"name":"Driver"},{"id":13,"name":"Dump Truck"},{"id":20,"name":"Glassy Room"},{"id":12,"name":"Lasagna"},
+          {"id":8,"name":"Latte"},{"id":31,"name":"M&M's Milk Chocolate Candies"},{"id":28,"name":"Name"},{"id":21,"name":
+          "Outdoor Hotel Bed"},{"id":11,"name":"Pizza"},{"id":30,"name":"qwer123"},{"id":17,"name":"Romantic Room"},{"id":22,
+          "name":"Spa"},{"id":32,"name":"Test 101"}],"current_page":1,"total":28,"from":1,"to":15,"per_page":15,"last_page":2,
+          "path":"http:\/\/127.0.0.1:8000\/api\/items-basic","first_page_url":"http:\/\/127.0.0.1:8000\/api\/items-basic?page=1",
+          "last_page_url":"http:\/\/127.0.0.1:8000\/api\/items-basic?page=2","next_page_url":"http:\/\/127.0.0.1:8000\/api\/items-basic?page=2","prev_page_url":null}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/items/{id}'
+    metadata:
+      title: 'Show Item'
+      description: |-
+        Attempt to fetch a Item by ID.
+        If the item exists, the response will return the fetched item with 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message":"The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"result":{"id":1,"brand":"Symply G Marketing","section":"","category":"",
+          "name":"Keratin Shampoo with Argan Oil x 22ml x 432's","item_code":"","box_code":"148 090157 5900 1",
+          "package_code":"4 809015 759004","price":6,"costing_method":"FIFO","reorder_point":0,"item_type":"Goods","description":""}}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/items/{item}/variants'
+    metadata:
+      title: 'Item Variant List'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the variant by name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"data":[{"id":1,"variant":"Large","item":"Desktop Full Set","price":null,
+          "cost":null}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,"last_page":1,"path":
+          "http:\/\/127.0.0.1:8000\/api\/items\/359\/variants","first_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/variants?page=1",
+          "last_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/359\/variants?page=1","next_page_url":null,"prev_page_url":null}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/items/{item}/modifiers'
+    metadata:
+      title: 'Modifier List'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the modifier/s by name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"data":[{"id":1,"name":"Burger Add ons"}],"current_page":1,"total":1,
+          "from":1,"to":1,"per_page":15,"last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/items\/24\/modifiers",
+          "first_page_url":"http:\/\/127.0.0.1:8000\/api\/items\/24\/modifiers?page=1","last_page_url":
+          "http:\/\/127.0.0.1:8000\/api\/items\/24\/modifiers?page=1","next_page_url":null,"prev_page_url":null}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - POST
+    uri: api/items
+    metadata:
+      title: 'Create Item'
+      description: |-
+        Attempt to validate and create an item based on the value from the request.
+
+        If the values are valid, the item will be created and returns a 200 OK response.
+        Otherwise, the request will fail and return a 422 Unprocessable Content response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters:
+      brand_id:
+        name: brand_id
+        description: 'optional The brand ID you want to set as the brand of the item.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+      category_id:
+        name: category_id
+        description: 'optional The category ID you want to set as the category of the item.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+      section_id:
+        name: section_id
+        description: 'optional The section ID you want to set as the section of the item.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+      name:
+        name: name
+        description: 'Must be unique in the database.'
+        required: true
+        example: 'M&M''s Milk Chocolate Candies'
+        type: string
+        custom: []
+      item_code:
+        name: item_code
+        description: 'optional The identifier of the item. (Used for bar codes.)'
+        required: false
+        example: null
+        type: string
+        custom: []
+      box_code:
+        name: box_code
+        description: 'optional The identifier of the container of the item.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      package_code:
+        name: package_code
+        description: 'optional The identifier of package of the item.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      generic_name:
+        name: generic_name
+        description: 'optional Alternative name of the item. (Used for medicine items.)'
+        required: false
+        example: null
+        type: string
+        custom: []
+      effects:
+        name: effects
+        description: 'optional The effect of the item. (Mostly used for medicine items.)'
+        required: false
+        example: null
+        type: string
+        custom: []
+      price:
+        name: price
+        description: 'The price of the item. (Excluding tax)'
+        required: true
+        example: null
+        type: numeric
+        custom: []
+      costing_method:
+        name: costing_method
+        description: 'The costing method of the item. (FIFO, LIFO)'
+        required: false
+        example: FIFO
+        type: string
+        custom: []
+      is_prescribed:
+        name: is_prescribed
+        description: 'If the item is prescribed or not. (Used for medicinal items.)'
+        required: false
+        example: false
+        type: boolean
+        custom: []
+      reorder_point:
+        name: reorder_point
+        description: 'The inventory quantity left before notifying to order the item.'
+        required: false
+        example: 0
+        type: integer
+        custom: []
+      unit_of_measurement:
+        name: unit_of_measurement
+        description: 'The unit of measurement of the item.'
+        required: false
+        example: PC
+        type: string
+        custom: []
+      duration_before_expiration:
+        name: duration_before_expiration
+        description: 'The duration of the item before expiration.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      description:
+        name: description
+        description: 'The description of the item.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      is_available:
+        name: is_available
+        description: 'The availability of the item.'
+        required: false
+        example: true
+        type: boolean
+        custom: []
+      item_type:
+        name: item_type
+        description: 'The type of the item. (Goods, Rental, Services)'
+        required: true
+        example: Goods
+        type: string
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 422
+        content: '{"name":["Provide a name."], "price":["Provide a price.", "costing_method": "Provide a costing method."]}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"status": "The item was created."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/items/{id}'
+    metadata:
+      title: 'Update Item'
+      description: |-
+        Attempt to fetch an Item by ID.
+        If the item exists, it will validate and update an item based on the value from the request.
+        If the value are valid the item will be created and returns a 200 OK response.
+        Otherwise, the request will fail and return a 422 Unprocessable Content response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      brand_id:
+        name: brand_id
+        description: 'optional The brand ID you want to set as the brand of the item.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+      category_id:
+        name: category_id
+        description: 'optional The category ID you want to set as the category of the item.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+      section_id:
+        name: section_id
+        description: 'optional The section ID you want to set as the section of the item.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+      name:
+        name: name
+        description: 'Must be unique in the database.'
+        required: true
+        example: 'M&M''s Milk Chocolate Candies'
+        type: string
+        custom: []
+      item_code:
+        name: item_code
+        description: 'optional The identifier of the item. (Used for bar codes.)'
+        required: false
+        example: null
+        type: string
+        custom: []
+      box_code:
+        name: box_code
+        description: 'optional The identifier of the container of the item.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      package_code:
+        name: package_code
+        description: 'optional The identifier of package of the item.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      generic_name:
+        name: generic_name
+        description: 'optional Alternative name of the item. (Used for medicine items.)'
+        required: false
+        example: null
+        type: string
+        custom: []
+      effects:
+        name: effects
+        description: 'optional The effect of the item. (Mostly used for medicine items.)'
+        required: false
+        example: null
+        type: string
+        custom: []
+      price:
+        name: price
+        description: 'The price of the item. (Excluding tax)'
+        required: true
+        example: null
+        type: numeric
+        custom: []
+      costing_method:
+        name: costing_method
+        description: 'The costing method of the item. (FIFO, LIFO)'
+        required: false
+        example: FIFO
+        type: string
+        custom: []
+      is_prescribed:
+        name: is_prescribed
+        description: 'If the item is prescribed or not. (Used for medicinal items.)'
+        required: false
+        example: false
+        type: boolean
+        custom: []
+      reorder_point:
+        name: reorder_point
+        description: 'The inventory quantity left before notifying to order the item.'
+        required: false
+        example: 0
+        type: integer
+        custom: []
+      unit_of_measurement:
+        name: unit_of_measurement
+        description: 'The unit of measurement of the item.'
+        required: false
+        example: PC
+        type: string
+        custom: []
+      duration_before_expiration:
+        name: duration_before_expiration
+        description: 'The duration of the item before expiration.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      description:
+        name: description
+        description: 'The description of the item.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      is_available:
+        name: is_available
+        description: 'The availability of the item.'
+        required: false
+        example: true
+        type: boolean
+        custom: []
+      item_type:
+        name: item_type
+        description: 'The type of the item. (Goods, Rental, Services)'
+        required: true
+        example: Goods
+        type: string
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"name":["Provide a name."], "price":["Provide a price.", "costing_method": "Provide a costing method."]}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"status": "The item was updated."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/items/{item}/category'
+    metadata:
+      title: 'Attach Category'
+      description: 'Attempt to attach a category to item.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      category_id:
+        name: category_id
+        description: 'Category ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"category_id": "The category doesn''t exist."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The category was attached to item."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/items/{item}/variants'
+    metadata:
+      title: 'Attach Variant'
+      description: 'Attempt to attach a variant to item.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      variant_id:
+        name: variant_id
+        description: 'Variant ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      price:
+        name: price
+        description: 'Price of item variant.'
+        required: false
+        example: null
+        type: number
+        custom: []
+      cost:
+        name: cost
+        description: 'Cost of item variant.'
+        required: false
+        example: null
+        type: number
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"variant_id": "The variant doesn''t exist."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The variant was attached to item."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/items/{item}/section'
+    metadata:
+      title: 'Attach Section'
+      description: 'Attempt to attach section to item.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'id required Item ID'
+        required: false
+        example: null
+        type: string
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      section_id:
+        name: section_id
+        description: 'Section ID'
+        required: false
+        example: null
+        type: required
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"section_id": "The section doensn''t exist."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The section has been attached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/items/{item}/brand'
+    metadata:
+      title: 'Attach Brand'
+      description: 'Attempt to attach brand to item.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'id required Item ID'
+        required: false
+        example: null
+        type: string
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      brand_id:
+        name: brand_id
+        description: 'Brand ID'
+        required: false
+        example: null
+        type: required
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"brand_id": "The brand doesn''t exist."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The brand has been attached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/items/{item}/modifiers'
+    metadata:
+      title: 'Attach Modifier'
+      description: 'Attempt to attach a modifier to item.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      modifier_id:
+        name: modifier_id
+        description: 'Modifier ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"modifier_id": "The modifier doesn''t exist."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The modifier has been attached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/items/{id}'
+    metadata:
+      title: 'Delete Item'
+      description: |-
+        Attempt to delete a item based on ID.
+        If the item exists, it will delete the item and return 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message":"The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"message": "Cannot delete item because it has inventories."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message":"The item has been deleted."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/items/{item}/category'
+    metadata:
+      title: 'Detach Category'
+      description: 'Attempt to detach the category to item.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      category:
+        name: category
+        description: 'Category ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The category has been detached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/items/{item}/variants/{itemVariant}'
+    metadata:
+      title: 'Detach Variant'
+      description: 'Attempt to detach variant to item.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      itemVariant:
+        name: itemVariant
+        description: 'Item Variant ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 404
+        content: '{"message": "The item variant doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The variant was detached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/items/{item}/section'
+    metadata:
+      title: 'Detach Section'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The section has been detached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/items/{item}/brand'
+    metadata:
+      title: 'Detach Brand'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The brand has been detached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/items/{item}/modifiers'
+    metadata:
+      title: 'Detach Modifier'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"message": "The modifier is not attached to item."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The brand has been detached."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/items/{item}/upload/media'
+    metadata:
+      title: 'Item Upload Media'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      item:
+        name: item
+        description: ''
+        required: true
+        example: 2
+        type: integer
+        custom: []
+      id:
+        name: id
+        description: 'Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      data.document_id:
+        name: data.document_id
+        description: 'The document ID from firestore.'
+        required: true
+        example: null
+        type: string
+        custom: []
+      data.media_thumbnail:
+        name: data.media_thumbnail
+        description: 'The thumbnail version of image in base64 format.'
+        required: true
+        example: null
+        type: string
+        custom: []
+      data.isCover:
+        name: data.isCover
+        description: 'Check if item media is used as a cover or not.'
+        required: true
+        example: null
+        type: boolean
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: 'status {"status":"success","message":"Image was successfully uploaded."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []

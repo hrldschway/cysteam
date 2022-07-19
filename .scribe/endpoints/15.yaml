@@ -1,0 +1,58 @@
+name: 'Not Served Items'
+description: |-
+
+  API routes to manage the not served items.
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/not-served-items
+    metadata:
+      title: 'Not Served Item List'
+      description: |-
+        Check if can get the list of Not Served Item along with the additional information about the list and return a 200 OK response.
+
+        Otherwise, the request will fail if you are unauthenticated and return a 401 Unauthenticated response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the items by name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      page:
+        name: page
+        description: 'Go to specific page.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"results":{"data":[{"id":1,"item":"keratin","not_served_at":"2022-06-10","user": "Ailah"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,
+          "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/not-served-items","first_page_url":"http:\/\/127.0.0.1:8000\/api\/not-served-items?page=1",
+          "last_page_url":"http:\/\/127.0.0.1:8000\/api\/not-served-items?page=1","next_page_url":null,"prev_page_url":null}}
+        headers: []
+        description: '200, OK'
+    responseFields: []

@@ -15,11 +15,7 @@ class ItemCounterpartResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
-            'counterparts' => $this->item ? [
-                'id' => $this->counterpart_id,
-                'name' => $this->counterpart->name,
-            ] : null
+            'id' => $this->id
         ];
     }
 }

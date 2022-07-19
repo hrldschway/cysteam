@@ -1,0 +1,68 @@
+name: 'Inventory Count Discrepancy'
+description: |-
+
+  The API routes for creating a Inventory Count Discrepancy.
+endpoints:
+  -
+    httpMethods:
+      - POST
+    uri: api/inventory-count-discrepancies
+    metadata:
+      title: 'Create Inventory Count Discrepancy'
+      description: |-
+        Attempt to validate and create a Inventory Count Discrepancy using the request values.
+        If the values are valid, the Inventory Count Discrepancy will be created and returns a 201 Created response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters:
+      item_id:
+        name: item_id
+        description: 'Must be an ID of existing item.'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      actual_inventory:
+        name: actual_inventory
+        description: 'Actual Inventory of item.'
+        required: true
+        example: null
+        type: numeric
+        custom: []
+      date:
+        name: date
+        description: 'Date of inventory count discrepancy.'
+        required: true
+        example: null
+        type: date
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 422
+        content: |-
+          {"item_id":["Select an item."],
+          "actual_inventory":["Provide a actual inventory."],"date":["Provide a date."]}
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 201
+        content: '{"message": "The inventory count discrepancy has been created."}'
+        headers: []
+        description: '201, Created'
+    responseFields: []
