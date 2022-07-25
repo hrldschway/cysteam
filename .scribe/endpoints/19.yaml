@@ -1,0 +1,333 @@
+name: 'Request Withdrawals'
+description: |-
+
+  API routes to manage the inventory request withdrawal.
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/inventory-withdrawals
+    metadata:
+      title: 'Request Withdrawal List'
+      description: 'Get the list of request withdrawal from the database.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the request withdrawal by description.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      employee:
+        name: employee
+        description: 'Filter the request withdrawal made by specific employee.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+      filter:
+        name: filter
+        description: 'Filter the request withdrawal by their submission status.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      sortBy:
+        name: sortBy
+        description: 'Sort the request withdrawal by date creation and alphabetical order.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      page:
+        name: page
+        description: 'Go to specific page.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: ''
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: api/inventory-withdrawals/employees
+    metadata:
+      title: 'Employees With Request Withdrawal'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the employee by first_name, middle_name or last_name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: ''
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/inventory-withdrawals/{inventoryWithdrawal}'
+    metadata:
+      title: 'Show Request Withdrawal'
+      description: |-
+        Attempt to fetch a Request Withdrawal by ID.
+        If the request withdrawal exists, the response will return the fetched request withdrawal with 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      inventoryWithdrawal:
+        name: inventoryWithdrawal
+        description: 'Inventory Withdrawal ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message":"The request withdrawal doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: ''
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - POST
+    uri: api/inventory-withdrawals
+    metadata:
+      title: 'Create Request Withdrawal'
+      description: |-
+        Attempt to validate and create an request withdrawal based on the value from the request.
+
+        If the values are valid, the request withdrawal will be created and returns a 201 OK response.
+        Otherwise, the request will fail and return a 422 Unprocessable Content response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters:
+      employee_id:
+        name: employee_id
+        description: 'The employee id you want to set as the employee for request withdrawal.'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      description:
+        name: description
+        description: 'The description of request withdrawal.'
+        required: true
+        example: null
+        type: string
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 422
+        content: '{"name":["Select an employee."], "description":["Provide a description."]}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"status": "The request withdrawal was created."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/inventory-withdrawals/{inventoryWithdrawal}'
+    metadata:
+      title: 'Update Request Withdrawal'
+      description: |-
+        Attempt to validate and update an request withdrawal based on the value from the request.
+
+        If the values are valid, the request withdrawal will be updated and returns a 200 OK response.
+        Otherwise, the request will fail and return a 422 Unprocessable Content response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      inventoryWithdrawal:
+        name: inventoryWithdrawal
+        description: 'Inventory Withdrawal ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      employee_id:
+        name: employee_id
+        description: 'The employee id you want to set as the employee for request withdrawal.'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      description:
+        name: description
+        description: 'The description of request withdrawal.'
+        required: true
+        example: null
+        type: string
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 422
+        content: '{"name":["Select an employee."], "description":["Provide a description."]}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"status": "The request withdrawal was created."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/inventory-withdrawals/{inventoryWithdrawal}'
+    metadata:
+      title: 'Delete Request Withdrawal'
+      description: |-
+        Attempt to delete a request withdrawal based on ID.
+        If the request withdrawal exists, it will delete the request withdrawal and return 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      inventoryWithdrawal:
+        name: inventoryWithdrawal
+        description: 'Inventory Withdrawal ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message":"The request withdrawal doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"message": "Cannot delete request withdrawal because it has inventories."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message":"The request withdrawal has been deleted."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []

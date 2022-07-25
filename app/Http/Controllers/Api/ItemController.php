@@ -15,6 +15,7 @@ use App\Http\Resources\ItemResource;
 use App\Http\Resources\ItemVariantCollection;
 use App\Http\Resources\ModifierCollection;
 use App\Http\Resources\SectionResource;
+use App\Models\ItemCounterpart;
 use App\Models\ItemMedia;
 use App\Models\ItemVariant;
 use BenSampo\Enum\Rules\EnumValue;
@@ -808,6 +809,86 @@ class ItemController extends Controller
                 return response()->json(['message' => 'The modifier is not attached to item.'], 422);
             } else {
                 return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Attach Counterpart
+     * 
+     * Attempt to attach a counterpart to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @bodyParam counterpart_id int required Counterpart ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 422 scenario="Unprocessable Content" {"counterpart_id": "The counterpart doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The counterpart was attached to item."} 
+     */
+    public function attachCounterpart(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+
+            if ($item) {
+                $validator = Validator::make($request->all(), [
+                    'counterpart_id' => ['bail', 'required', 'exists:items,id', function ($attribute, $value, $fail) use ($item) {
+                        if ($item->itemCounterparts()->where('counterpart_id', $value)->exists()) {
+                            $fail('The item counterpart is already attached to the item.');
+                        }
+                    }]
+                ]);
+
+                if ($validator->fails()) {
+                    return response()->json($validator->errors(), 422);
+                }
+
+                DB::transaction(function () use ($item, $validator) {
+                    $itemCounterpart = new ItemCounterpart($validator->validated());
+                    $itemCounterpart->item_id = $item->id;
+                    $itemCounterpart->save();
+                });
+                return response()->json(['message' => 'The item counterpart was attached to the item.']);
+            } else {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
+
+    /**
+     * Detach Counterpart
+     * 
+     * Attempt to detach counterpart to item.
+     * 
+     * @urlParam item int required Item ID No-example
+     * @urlParam itemCounterpart int required Item Counterpart ID No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 404 scenario="Not Found" {"message": "The item doesn't exist."}
+     * @response 404 scenario="Not Found" {"message": "The item counterpart doesn't exist."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"message": "The counterpart was detached."}
+     */
+    public function detachCounterpart(Request $request)
+    {
+        try {
+            $item = Item::find($request->item);
+            if (!$item) {
+                return response()->json(['message' => 'The item doesn\'t exist.'], 404);
+            } elseif (!$item->itemCounterparts()->where('id', $request->itemCounterpart)->exists()) {
+                return response()->json(['message' => 'The item counterpart doesn\'t exist.'], 404);
+            } else {
+                DB::transaction(function () use ($request) {
+                    $itemCounterpart = ItemCounterpart::find($request->itemCounterpart);
+                    $itemCounterpart->delete();
+                });
+                return response()->json(['message' => 'The item counterpart was detached.']);
             }
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);

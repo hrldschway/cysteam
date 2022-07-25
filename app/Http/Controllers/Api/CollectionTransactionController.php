@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\CollectionTransactionType;
 use App\Enums\PaymentType;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PaymentCollection;
 use App\Models\CancelTransaction;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
@@ -13,6 +14,7 @@ use App\Models\PaymentAmountDetail;
 use App\Traits\CollectionTrait;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -24,6 +26,59 @@ use Illuminate\Support\Facades\Validator;
 class CollectionTransactionController extends Controller
 {
     use CollectionTrait;
+
+    /**
+     * Collection Transaction Payments
+     * 
+     * Get the list of payments for collection transaction.
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated"}
+     * @response 422 scenario="Unprocessable Content" {"message":"The selected collection transaction is a payment"}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK"
+     */
+    public function payments(Request $request)
+    {
+        try {
+            $collectionTransaction = CollectionTransaction::find($request->collectionTransaction);
+            if ($collectionTransaction) {
+                if ($collectionTransaction->source_type === Payment::class) {
+                    return response()->json(['message' => 'The selected collection transaction is a payment.'], 422);
+                }
+
+                $payments = $collectionTransaction->payments();
+                if ($request->search) {
+                    $payments = $payments->where(function ($query) use ($request) {
+                        $query->where('amount', 'LIKE', '%' . $request->search . '%')
+                            ->orWhere('bank', 'LIKE', '%' . $request->search . '%')
+                            ->orWhere('check_number', 'LIKE', '%' . $request->search . '%')
+                            ->orWhere('business_style', 'LIKE', '%' . $request->search . '%');
+                    });
+                }
+                switch (Str::title($request->payment_type)) {
+                    case PaymentType::CASH:
+                        $payments = $payments->where('payment_type', PaymentType::CASH);
+                        break;
+                    case PaymentType::CHECK:
+                        $payments = $payments->where('payment_type', PaymentType::CHECK);
+                        break;
+                    case PaymentType::ONLINE:
+                        $payments = $payments->where('payment_type', PaymentType::ONLINE);
+                        break;
+                }
+
+                $payments = $payments->paginate();
+
+                return response()->json(new PaymentCollection($payments));
+            }
+            return response()->json(['message' => 'The collection transaction doesn\'t exist.'], 404);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Something went wrong. Try again.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 
     /**
      * Collection Transaction Payment

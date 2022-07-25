@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\ItemCounterpart;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use App\Services\CartItemInventoryService;
@@ -32,9 +33,10 @@ class ItemResource extends JsonResource
             'reorder_point' => $this->reorder_point ?? '',
             'item_type' => $this->item_type ?? '',
             'description' => $this->description ?? '',
-            'cartItems' => new CartItemCollection($cartItems),
+            'cartItems' => new CartItemCollection($cartItems ?? []),
             'itemInsights' => (new CartItemInventoryService())->itemInsights($this->id),
             'suppliers' => new SupplierItemCollection($this->supplierItems),
+            'item_counterparts' => new ItemCounterpartCollection($this->itemCounterparts),
             'itemMedias' => $this->itemMedias,
         ];
     }

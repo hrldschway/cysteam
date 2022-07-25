@@ -1,0 +1,253 @@
+name: Brands
+description: |-
+
+  APIs for creating, updating and removing brands.
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/brands
+    metadata:
+      title: 'Brand List'
+      description: 'Get the list of brands.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'optional Filter the brand by name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unathorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"results":{"data":[{"id":1,"name":"Symply G"},{"id":2,"name":
+          "Symply G Marketing"},{"id":3,"name":"Pagoda Phils."},{"id":4,"name":"Maryland Manufacturing"},
+          {"id":5,"name":"Oxford Distributions Incorporated"},{"id":6,"name":"BLANK"},{"id":7,"name":
+          "CHOCOVRON GLOBAL CORP."}],"current_page":1,"total":7,"from":1,"to":7,"per_page":15,"last_page":1,
+          "path":"https:\/\/business.sprintydigital.com\/api\/brands","first_page_url":"https:\/\/business.sprintydigital.com\/api\/brands?page=1",
+          "last_page_url":"http:\/\/business.sprintydigital.com\/api\/brands?page=1","next_page_url":null,"prev_page_url":null}}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/brands/{id}'
+    metadata:
+      title: 'Show Brand'
+      description: 'Attempt to fetch a brand by ID and return it to user.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'Brand ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated"}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The brand doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"result":{"id":8,"name":"Dicey"}}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - POST
+    uri: api/brands
+    metadata:
+      title: 'Create Brand'
+      description: |-
+        Attempt to validate and create a brand based on request values.
+        If values are validated, proceed to create the brand and return a 201 Created response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'Must be unique.'
+        required: true
+        example: null
+        type: string
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated"}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 422
+        content: '{"name": "The name is required."}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 201
+        content: '{"data":{"id":8,"name":"Dicey"},"message":"The brand has been created."}'
+        headers: []
+        description: '201, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/brands/{id}'
+    metadata:
+      title: 'Update Brand'
+      description: |-
+        Attempt to fetch, validate and update a brand.
+        If the exists and validate, update the brand and return a 200 OK response
+        If not, return a 404 Not Found response or return 422 Unprocessable Content response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'Brand ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'Name of brand.'
+        required: true
+        example: null
+        type: string
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated"}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The brand doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: '{"name":["The name has already been taken."]}'
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message":"The brand has been updated."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/brands/{id}'
+    metadata:
+      title: 'Delete Brand'
+      description: 'Attempt to fetch the brand by ID and remove it.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the brand.'
+        required: true
+        example: 4
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated"}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The brand doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 409
+        content: '{"message": "Cannot delete brand because it is used on some item."}'
+        headers: []
+        description: '409, Conflict'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"result":{"id":8,"name":"Dicey"}}'
+        headers: []
+        description: '200, OK'
+    responseFields: []

@@ -188,6 +188,11 @@ class Inventory extends Model
         return $this->morphTo();
     }
 
+    public function splitInventories()
+    {
+        return $this->hasMany(Inventory::class, 'source_id');
+    }
+
     public function cartItemInventories()
     {
         return $this->hasMany(CartItemInventory::class);

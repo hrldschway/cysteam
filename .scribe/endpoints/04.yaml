@@ -1,0 +1,62 @@
+name: Collections
+description: |-
+
+  API routes to manage the collections.
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/collections
+    metadata:
+      title: 'Collection List'
+      description: 'Get the list of collections from the database.'
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Filter the collections by name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      filter:
+        name: filter
+        description: 'Filter the collection by paid or unpaid.'
+        required: false
+        example: null
+        type: string
+        custom: []
+      page:
+        name: page
+        description: 'Go to specific page.'
+        required: false
+        example: null
+        type: integer
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"results":{"data":[{"id":1,"customer":"Test","balance":"1000","last_payment": "100", "last_payment_at": "2021-11-13 14:02:37"}],"current_page":1,"total":1,"from":1,"to":1,"per_page":15,
+          "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/collections","first_page_url":"http:\/\/127.0.0.1:8000\/api\/collections?page=1",
+          "last_page_url":"http:\/\/127.0.0.1:8000\/api\/collections?page=1","next_page_url":null,"prev_page_url":null}}
+        headers: []
+        description: '200, OK'
+    responseFields: []

@@ -29,6 +29,8 @@ class Index extends Component
 
     public $name, $details, $start_at, $end_at;
 
+    public $startDate, $endDate, $filter;
+
     protected function rules()
     {
         return [
@@ -119,6 +121,13 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function mount()
+    {
+        $this->startDate = request()->start ?? null;
+        $this->endDate = request()->end ?? null;
+        $this->filter = request()->filter ?? null;
+    }
+
     public function hydrate()
     {
         $this->resetErrorBag();
@@ -128,10 +137,14 @@ class Index extends Component
     public function render(Request $request)
     {
         $truckings = Trucking::searchTruckings($this->search)
-                    ->when($this->selectedStatus == 'isClose', function($query){
+                    ->when($this->startDate && $this->endDate, function($query) {
+                        $query->whereDate('start_at', '>=', $this->startDate)
+                            ->whereDate('start_at', '<=', $this->endDate);
+                    })->when($this->filter  == 'currentMonth', function($query) {
+                        $query->whereMonth('created_at', date('m'));
+                    })->when($this->selectedStatus == 'isClose', function($query){
                         $query->where('is_closed', 1);
-                    })
-                    ->when($this->selectedStatus == 'isOpen', function($query) {
+                    })->when($this->selectedStatus == 'isOpen', function($query) {
                         $query->where('is_closed', 0);
                     })->latest()->paginate(15);
 

@@ -27,6 +27,8 @@ use App\Http\Controllers\Api\NotServedItemController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VariantController;
+use App\Http\Controllers\Api\PurchaseOrderItemController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\RefundController;
 
 /*
@@ -82,6 +84,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('items-basic', [ItemController::class, 'getItems'])->name('getItems');
         Route::get('items/{item}', [ItemController::class, 'show'])->name('show');
         Route::get('items/{item}/variants', [ItemController::class, 'itemVariants'])->name('itemVariants');
+        Route::get('items/{item}/counterparts', [ItemController::class, 'itemCounterparts'])->name('itemCounterparts');
         Route::get('items/{item}/modifiers', [ItemController::class, 'modifiers'])->name('modifiers');
 
         Route::post('items', [ItemController::class, 'store'])->name('store');
@@ -89,6 +92,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('items/{item}', [ItemController::class, 'update'])->name('update');
         Route::put('items/{item}/category', [ItemController::class, 'attachCategory'])->name('attachCategory');
         Route::put('items/{item}/variants', [ItemController::class, 'attachVariant'])->name('attachVariant');
+        Route::put('items/{item}/counterparts', [ItemController::class, 'attachCounterpart'])->name('attachCounterpart');
         Route::put('items/{item}/section', [ItemController::class, 'attachSection'])->name('attachSection');
         Route::put('items/{item}/brand', [ItemController::class, 'attachBrand'])->name('attachBrand');
         Route::put('items/{item}/modifiers', [ItemController::class, 'attachModifier'])->name('attachModifier');
@@ -96,6 +100,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->name('destroy');
         Route::delete('items/{item}/category', [ItemController::class, 'detachCategory'])->name('detachCategory');
         Route::delete('items/{item}/variants/{itemVariant}', [ItemController::class, 'detachVariant'])->name('detachVariant');
+        Route::delete('items/{item}/counterparts/{itemCounterpart}', [ItemController::class, 'detachCounterpart'])->name('detachCounterpart');
         Route::delete('items/{item}/section', [ItemController::class, 'detachSection'])->name('detachSection');
         Route::delete('items/{item}/brand', [ItemController::class, 'detachBrand'])->name('detachBrand');
         Route::delete('items/{item}/modifiers', [ItemController::class, 'detachModifier'])->name('detachModifier');
@@ -238,6 +243,8 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 
     Route::name('collectionTransactions.')->group(function () {
+        Route::get('collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
+
         Route::post('collection-transactions/{collectionTransaction}/payment', [CollectionTransactionController::class, 'payment'])->name('payment');
 
         Route::put('collection-transactions/{collectionTransaction}/cancel', [CollectionTransactionController::class, 'cancel'])->name('cancel');
@@ -272,6 +279,14 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::put('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'update'])->name('update');
 
         Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('purchaseOrderItems.')->group(function () {
+        Route::get('purchase-orders/{purchaseOrder}/purchase-order-items', [PurchaseOrderItemController::class, 'index'])->name('index');
+    });
+
+    Route::name('purchaseOrderItems.')->group(function () {
+        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
     });
 });
 

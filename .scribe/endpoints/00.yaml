@@ -1,0 +1,147 @@
+name: Authentication
+description: |-
+
+  APIs to manage the authentication of user.
+endpoints:
+  -
+    httpMethods:
+      - POST
+    uri: api/auth/login
+    metadata:
+      title: Login
+      description: 'Log in a user with the provided credentials.'
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters:
+      email:
+        name: email
+        description: 'Must be a valid email address.'
+        required: true
+        example: superadmin@sprintydigital.com
+        type: string
+        custom: []
+      password:
+        name: password
+        description: ''
+        required: true
+        example: null
+        type: string
+        custom: []
+      business_code:
+        name: business_code
+        description: 'The business code in the environment and must be 6 characters.'
+        required: false
+        example: CYSTSD
+        type: string
+        custom: []
+      device_id:
+        name: device_id
+        description: 'The device id of the current device.'
+        required: false
+        example: 00000000-00000000-01234567-89ABCDEF
+        type: string
+        custom: []
+      device_model:
+        name: device_model
+        description: 'The device type.'
+        required: false
+        example: iPhone
+        type: string
+        custom: []
+    responses: []
+    responseFields: []
+  -
+    httpMethods:
+      - POST
+    uri: api/auth/register
+    metadata:
+      title: Register
+      description: 'Register a new user.'
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'The name of the user.'
+        required: false
+        example: Admin
+        type: string
+        custom: []
+      email:
+        name: email
+        description: 'Must be unique from the records and a valid email address.'
+        required: false
+        example: superadmin@sprintydigital.com
+        type: string
+        custom: []
+      password:
+        name: password
+        description: 'Must be at least 6 characters.'
+        required: false
+        example: null
+        type: string
+        custom: []
+    responses: []
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: api/auth/logout
+    metadata:
+      title: 'Log out the currently logged in user.'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message":"Unauthenticated."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: api/auth/user
+    metadata:
+      title: 'Get the authenticated User'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message":"Unauthenticated."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
