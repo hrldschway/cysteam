@@ -1,0 +1,329 @@
+name: 'Modifier Items'
+description: |-
+
+  The API routes for creating, updating, retrieving and removing a Modifier Item.
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: 'api/modifiers/{modifier}/modifier-items'
+    metadata:
+      title: 'Modifier Modifier Items'
+      description: |-
+        Get the modifier items of specified modifier.
+        If Modifier exists, it will fetch the modifier items and return a 200 OK response.
+        If not, return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      modifier:
+        name: modifier
+        description: 'Modifier ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters:
+      search:
+        name: search
+        description: 'optional Filter the modifier items of modifier by item name.'
+        required: false
+        example: null
+        type: string
+        custom: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: |-
+          {"data":[{"id":8,"item":{"id":15,"name":"Crema de Fruta"},"quantity":"13.000",
+          "price":"150.00"},{"id":9,"item":null,"quantity":"1.000","price":"50.00"}],"current_page":1,"total":2,
+          "from":1,"to":2,"per_page":15,"last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/modifiers\/8\/modifier-items",
+          "first_page_url":"http:\/\/127.0.0.1:8000\/api\/modifiers\/8\/modifier-items?page=1","last_page_url":
+          "http:\/\/127.0.0.1:8000\/api\/modifiers\/8\/modifier-items?page=1","next_page_url":null,"prev_page_url":null}
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/modifiers/{modfiier}/modifier-items/{modifierItem}'
+    metadata:
+      title: 'Show Modifier Item'
+      description: |-
+        Attempt to fetch an modifier item by ID.
+        If the modifier item exists, the response will return the fetched modifier item with 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      modfiier:
+        name: modfiier
+        description: ''
+        required: true
+        example: 13
+        type: integer
+        custom: []
+      modifierItem:
+        name: modifierItem
+        description: 'Modifier Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      modifier:
+        name: modifier
+        description: 'Modifier ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message":"The modifier item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"id":8,"item":{"id":15,"name":"Crema de Fruta"},"quantity":"13.000","price":"150.00"}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/modifiers/{modifier}/modifier-items'
+    metadata:
+      title: 'Create Modifier Item'
+      description: |-
+        Attempt to validate and create a Modifier Item using the request values.
+        If the values are valid, the Modifier Item will be created and returns a 201 Created response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      modifier:
+        name: modifier
+        description: 'Modifier ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      item_id:
+        name: item_id
+        description: 'Must be an ID of existing item.'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      quantity:
+        name: quantity
+        description: 'Quantity of item.'
+        required: true
+        example: null
+        type: numeric
+        custom: []
+      price:
+        name: price
+        description: 'Price of modifier item.'
+        required: true
+        example: null
+        type: numeric
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 422
+        content: |-
+          {"item_id":["Select an item."],
+          "quantity":["Provide a quantity."],"price":["Provide a price."]}
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 201
+        content: '{"message": "The modifier item has been created."}'
+        headers: []
+        description: '201, Created'
+    responseFields: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/modifiers/{modifier}/modifier-items/{modifierItem}'
+    metadata:
+      title: 'Update Modifier Item'
+      description: |-
+        Attempt to validate and update a Modifier Item using the request values.
+        If the values are valid, the Modifier Item will be updated and returns a 200 OK response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      modifier:
+        name: modifier
+        description: 'Modifier ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      modifierItem:
+        name: modifierItem
+        description: 'Modifier Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters:
+      item_id:
+        name: item_id
+        description: 'Must be an ID of existing item.'
+        required: true
+        example: null
+        type: integer
+        custom: []
+      quantity:
+        name: quantity
+        description: 'Quantity of item.'
+        required: true
+        example: null
+        type: numeric
+        custom: []
+      price:
+        name: price
+        description: 'Price of modifier item.'
+        required: true
+        example: null
+        type: numeric
+        custom: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unauthenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message": "The modifier item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 422
+        content: |-
+          {"item_id":["Select an item."],
+          "quantity":["Provide a quantity."],"price":["Provide a price."]}
+        headers: []
+        description: '422, Unprocessable Content'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message": "The modifier item has been updated."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/modifiers/{modifier}/modifier-items/{modifierItem}'
+    metadata:
+      title: 'Delete Modifier Item'
+      description: |-
+        Attempt to delete an modifier item based on ID.
+        If the modifier item exists, it will delete the modifier item and return 200 OK response.
+        Otherwise will return a 404 Not Found response.
+      authenticated: true
+      custom: []
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      modifier:
+        name: modifier
+        description: ''
+        required: true
+        example: 6
+        type: integer
+        custom: []
+      modifierItem:
+        name: modifierItem
+        description: 'Modifier Item ID'
+        required: true
+        example: null
+        type: integer
+        custom: []
+    queryParameters: []
+    bodyParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message": "Unathenticated."}'
+        headers: []
+        description: '401, Unauthorized'
+      -
+        status: 404
+        content: '{"message":"The modifier item doesn''t exist."}'
+        headers: []
+        description: '404, Not Found'
+      -
+        status: 500
+        content: '{"message": "Something went wrong. Try again."}'
+        headers: []
+        description: '500, Internal Server Error'
+      -
+        status: 200
+        content: '{"message":"The modifier item has been deleted."}'
+        headers: []
+        description: '200, OK'
+    responseFields: []

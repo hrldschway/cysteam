@@ -16,10 +16,8 @@ class ItemCounterpartResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'counterparts' => $this->item ? [
-                'id' => $this->counterpart_id,
-                'name' => $this->counterpart->name,
-            ] : null
+            'item_id' => $this->item_id,
+            'counterpart_id' => $this->counterpart_id
         ];
     }
 }
