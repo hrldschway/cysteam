@@ -1641,7 +1641,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     Route::name('purchaseDashboards.')->group(function () {
-        Route::get('purchase-dashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . Reason::class)->name('index');
+        Route::get('purchase-dashboards', [PurchaseDashboardController::class, 'index'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('index');
     });
 
     Route::name('employeeDashboards.')->group(function () {
