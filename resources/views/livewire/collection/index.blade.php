@@ -38,6 +38,7 @@
             </div>
         </div>
         <div class="card-body">
+            @if ($collections->isNotEmpty())
             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                 <thead>
                     <tr>
@@ -89,6 +90,9 @@
                 <div class="d-flex justify-content-center">
                     {{ $collections->links() }}
                 </div>
+            @endif
+            @else
+                @include('collection.empty')
             @endif
         </div>
     </div>
