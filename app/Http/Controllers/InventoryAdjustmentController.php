@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AdjustmentType;
 use App\Enums\GeneralInventoryType;
 use App\Enums\TransactionType;
+use App\Exports\InventoryAdjustmentExport;
 use App\Http\Requests\InventoryAdjustmentRequest;
 use App\Models\Item;
 use App\Models\InventoryAdjustment;
@@ -40,5 +41,10 @@ class InventoryAdjustmentController extends Controller
     public function show(InventoryAdjustment $inventoryAdjustment)
     {
         return view('inventory_adjustment.show', compact('inventoryAdjustment'));
+    }
+
+    public function export(Request $request, $adjustmentType = 'All')
+    {
+        return new InventoryAdjustmentExport($request, $adjustmentType);
     }
 }
