@@ -73,6 +73,14 @@
         </div>
       </div>
     </div>
+
+    <div class="d-flex justify-end mb-5">
+    <a class="btn btn-primary ml-2" href="
+        {{ route('inventoryAdjustments.export', 
+        ['adjustmentType' => $adjustmentType, 'startDate' => $this->startDate, 'endDate' => $this->endDate])}}">
+            <i class="icon-xl la la-download"></i> Export
+    </a>
+    </div>
     
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
