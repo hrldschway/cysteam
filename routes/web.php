@@ -977,6 +977,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryAdjustments.')->group(function () {
         Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->middleware('can:viewAny,' . InventoryAdjustment::class)->name('index');
+        Route::get('inventory-adjustments/export', [InventoryAdjustmentController::class, 'export'])->middleware('can:viewAny,' . InventoryAdjustment::class)->name('export');
         Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->middleware('can:view,inventoryAdjustment')->name('show');
     });
 
