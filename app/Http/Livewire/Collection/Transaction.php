@@ -21,6 +21,13 @@ class Transaction extends Component
         'selectedFilter' => ['except' => ''],
     ];
 
+    protected function getListeners()
+    {
+        return [
+            'updateRemarks' => '$refresh',
+        ];
+    }
+
     public function confirmCancel($customerId, $collectionTransactionId)
     {
       return redirect()->route('collections.cancel', [$customerId, $collectionTransactionId]);
