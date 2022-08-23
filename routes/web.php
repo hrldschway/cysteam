@@ -436,6 +436,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers', [CustomerController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('customers/create', [CustomerController::class, 'create'])->middleware('can:create,' . Customer::class)->name('create');
         Route::get('customers/export', [CustomerController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
+        Route::get('customers/customerTransactionExport', [CustomerController::class, 'customerTransactionExport'])->middleware('can:viewAny,' . Customer::class)->name('customerTransactionExport');
         Route::get('customers/importForm', [CustomerController::class, 'importForm'])->middleware('can:create,' . Customer::class)->name('importForm');
         Route::get('customers/getAttributes', [CustomerController::class, 'getAttributes'])->middleware('can:viewAny,' . Customer::class)->name('getAttributes');
         Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('can:update,customer')->name('edit');
