@@ -125,6 +125,7 @@
                                     <th>Amount</th>
                                     <th>Balance</th>
                                     <th>Due Date At</th>
+                                    <th>Remarks</th>
                                     <th>Created At</th>
                                     <th></th>
                                 </tr>
@@ -231,6 +232,9 @@
                                                 {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }}
                                             @endif
                                         </td>
+                                        <td>
+                                            {{ $collectionTransaction->remarks }}
+                                        </td>
                                         <td> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }} </td>
                                         <td class="text-right">
                                             @switch($collectionTransaction->source_type)
@@ -270,6 +274,16 @@
                                                                       </a>
                                                                   </li>
                                                                 @endif
+
+                                                                <li class="navi-item">
+                                                                    <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                        wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
+                                                                        class="navi-link cursor-pointer">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-pen"></i></span>
+                                                                        <span class="navi-text">Remarks</span>
+                                                                    </a>
+                                                                </li>
 
                                                                 @if ($collectionTransaction->balance > 0)
                                                                   <li class="navi-item">
@@ -312,6 +326,17 @@
                                                                         <span class="navi-text">Set Due Date</span>
                                                                     </a>
                                                                 </li>
+
+                                                                <li class="navi-item">
+                                                                    <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                        wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
+                                                                        class="navi-link cursor-pointer">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-pen"></i></span>
+                                                                        <span class="navi-text">Remarks</span>
+                                                                    </a>
+                                                                </li>
+
                                                                 @if ($collectionTransaction->balance > 0)
                                                                   <li class="navi-item">
                                                                       <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')" class="navi-link" type="submit">

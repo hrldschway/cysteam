@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Modal;
 
+use App\Models\CollectionTransaction;
 use App\Models\PayableTransaction;
 use LivewireUI\Modal\ModalComponent;
 
 class Remarks extends ModalComponent
 {
     public $payableTransactionId;
+
+    public $collectionTransactionId;
 
     public $remarks;
 
@@ -45,6 +48,10 @@ class Remarks extends ModalComponent
 
         if ($this->payableTransactionId) {
             $model = PayableTransaction::find($this->payableTransactionId);
+        }
+
+        if ($this->collectionTransactionId) {
+            $model = CollectionTransaction::find($this->collectionTransactionId);
         }
 
         return $model;

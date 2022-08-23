@@ -22,6 +22,7 @@ class CollectionTransaction extends Model
         'source_id',
         'source_type',
         'amount',
+        'remarks',
         'due_date_at',
         'type',
         'reference_id',
