@@ -29,7 +29,7 @@ class Index extends Component
 
     public $debtId;
 
-    public $customer_id, $user_id, $amount_due, $due_date_at, $remarks;
+    public $customer_id, $user_id, $receipt_number, $amount_due, $due_date_at, $remarks;
 
     public $isButtonEnabled = true;
 
@@ -37,6 +37,7 @@ class Index extends Component
     {
         return [
             'customer_id' => ['required'],
+            'receipt_number' => ['nullable'],
             'amount_due' => ['numeric', 'required', 'gt:0'],
             'due_date_at' => ['date', 'required'],
             'remarks' => ['nullable']
@@ -66,6 +67,7 @@ class Index extends Component
     {
         $this->reset([
             'customer_id',
+            'receipt_number',
             'amount_due',
             'due_date_at',
             'remarks',
@@ -112,6 +114,7 @@ class Index extends Component
        Debt::updateOrCreate([
             'id' => $this->debtId,
             'customer_id' => $validated['customer_id'],
+            'receipt_number' => $validated['receipt_number'],
             'amount_due' => $validated['amount_due'],
             'due_date_at' => $validated['due_date_at'],
             'remarks' => $validated['remarks'],

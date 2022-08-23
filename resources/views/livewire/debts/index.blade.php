@@ -70,6 +70,7 @@
                             <thead>
                                 <tr>
                                     <th>Customer</th>
+                                    <th>Receipt Number</th>
                                     <th>Amount Due</th>
                                     <th>Due Date</th>
                                     <th>Remarks</th>
@@ -85,6 +86,16 @@
                                                 <a href="{{ route('customers.show', $debt->customer->id) }}">
                                                     {{ $debt->customer->name }}
                                                 </a>
+                                            </div>
+                                        </div>
+                                    </td>
+    
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-md d-block pb-2">
+                                                    {{ $debt->receipt_number }}
+                                                </span>
                                             </div>
                                         </div>
                                     </td>

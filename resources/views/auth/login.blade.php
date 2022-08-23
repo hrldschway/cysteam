@@ -55,7 +55,7 @@
             <!--begin:Aside Content-->
             <div class="text-dark-75">
               <a href="#">
-                <img src="images/logo/SD/CYSTEAM - Logo 265x55.png" alt="" />
+                <img src="images/logo/SD/CYSTEAM-official.png" alt="" />
               </a>
             </div>
             <!--end:Aside Content-->

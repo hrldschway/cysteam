@@ -12,6 +12,7 @@ class Debt extends Model
 
     protected $fillable = [
         'customer_id',
+        'receipt_number',
         'amount_due',
         'due_date_at',
         'remarks',
