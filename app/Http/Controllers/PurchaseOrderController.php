@@ -17,6 +17,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF;
 use App\Traits\DiscountTrait;
+use Illuminate\Support\Carbon as SupportCarbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Validator;
 
 class PurchaseOrderController extends Controller
@@ -256,5 +258,24 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return redirect()->route('payableTransactions.index')->withStatus('Description was added!');
+    }
+
+    public function printMaterialReceivingReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    {
+        $currentDateAndTime = date('F j, Y h:i:sa');
+        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
+        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
+        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
+        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
+
+        return view('purchase_orders.materialReceivingReportPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
+                'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',
+                'requestedBy', 'approvedBy', 'footNote', 'currentDateAndTime'));
     }
 }
