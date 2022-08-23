@@ -117,9 +117,9 @@
           <div class="d-flex align-items-center">
             <span class="text-lg text-dark font-weight-bolder mr-2">Vat:</span>
             <div class="d-flex flex-col w-150 text-right" style="min-width: 100px">
-              <span class="text-lg text-default font-weight-bold">132,857.14</span>
-              <span class="text-lg text-default font-weight-bold border-b border-dark">15,942.86</span>
-              <span class="text-lg text-default font-weight-bold">148,800.00</span>
+              <span class="text-lg text-default font-weight-bold">N/A</span>
+              <span class="text-lg text-default font-weight-bold border-b border-dark">N/A</span>
+              <span class="text-lg text-default font-weight-bold">N/A</span>
             </div>
           </div>
         </div>
