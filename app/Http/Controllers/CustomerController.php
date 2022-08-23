@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\CustomerCategory;
 use App\Models\Municipality;
 use App\Enums\PaymentTerms;
+use App\Exports\CustomerTransactionExport;
 use Illuminate\Support\Carbon;
 
 class CustomerController extends Controller
@@ -277,5 +278,10 @@ class CustomerController extends Controller
     public function wallet(Customer $customer)
     {
         return view('customer.wallet', compact('customer'));
+    }
+
+    public function customerTransactionExport(Request $request)
+    {
+        return new CustomerTransactionExport($request);
     }
 }

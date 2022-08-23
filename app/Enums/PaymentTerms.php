@@ -14,6 +14,7 @@ use BenSampo\Enum\Enum;
  * @method static static NET_30()
  * @method static static NET_45()
  * @method static static NET_60()
+ * @method static static NET_75()
  * @method static static NET_90()
  * @method static static NET_120()
  */
@@ -30,6 +31,7 @@ final class PaymentTerms extends Enum
     const NET_30 = "Payment 30 days after invoice date";
     const NET_45 = "Payment 45 days after invoice date";
     const NET_60 = "Payment 60 days after invoice date";
+    const NET_75 = "Payment 75 days after invoice date";
     const NET_90 = "Payment 90 days after invoice date";
     const NET_120 = "Payment 120 days after invoice date";
 }
