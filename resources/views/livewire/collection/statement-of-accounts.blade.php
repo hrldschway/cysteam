@@ -1,7 +1,11 @@
 <div>
     <div class="d-flex justify-content-end">
         <a class="btn btn-primary m-2 float-right" href="
-         {{ route('collections.exportStatementOfAccount', ['salesPerson' => $selectedSalesperson]) }}">
+         {{ route('collections.exportStatementOfAccount', [
+            'salesPerson' => $selectedSalesperson,
+            'startDate' => $startDateRange,
+            'endDate' => $endDateRange
+            ]) }}">
             <i class="icon-xl la la-download"></i> Export
         </a>
     </div>
@@ -13,10 +17,31 @@
                     Statement of Accounts
                 </h3>
             </div>
-            <div class="card-toolbar d-flex col-md-6">
-                <div class="col-md-6">
+            <div class="card-toolbar">
+                <div wire:ignore>
+                    <a class="btn btn-sm font-weight-bold mr-2" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                        title="Select SOA daterange" data-placement="left">
+                        <span class="text-muted font-size-base font-weight-bold mr-2"
+                            id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                        <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                            @if(request()->start)
+                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                            @endif
+                            
+                            @if(request()->end)
+                                {{ date('M j', strtotime(request()->end)) }}
+                            @endif
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-5">
+                <div class="col-md-6 px-0">
                     <div wire:ignore>
-                        <div class="input-group">
+                        <div class="input-group d-flex justify-content-start">
                             <select
                             wire:model="selectedFilter" name="filter" id="filter"
                                 class="form-control searchable-select" style="width: 70%">
@@ -32,9 +57,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-6 px-0">
                     <div wire:ignore>
-                        <div class="input-group w-100">
+                        <div class="input-group d-flex justify-content-end">
                             <select wire:model="selectedSalesperson" name="selectedSalesperson" id="selectedSalesperson"
                                 class="form-control searchable-select" style="width: 50%">
                                 <option value="All">All</option>
@@ -51,9 +76,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    
-        <div class="card-body">
             <div class="form-group w-100">
                 <div class="input-group">
                     <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
@@ -219,5 +241,70 @@
         $('#filter').on('change', function (e) {
             @this.set('selectedFilter', e.target.value);
         });
+    </script>
+    <script>
+        $(function () {
+            var start = moment("{{ request()->start ?? now() }}");
+            var end = moment("{{ request()->end ?? now() }}");
+            var startDate = "";
+            var endDate = "";
+    
+            function cb(start, end, label) {
+                var title = '';
+                var range = '';
+    
+                if ((end - start) < 100 || label == 'Today') {
+                    title = 'Today:';
+                    range = start.format('MMM D');
+                } else {
+                    range = start.format('MMM D') + ' - ' + end.format('MMM D');
+                }
+    
+                $('#kt_dashboard_daterangepicker_date').html(range);
+                $('#kt_dashboard_daterangepicker_title').html(title);
+            }
+    
+            $('#kt_dashboard_daterangepicker').daterangepicker({
+                    startDate: start,
+                    endDate: end,
+                    opens: 'left',
+                    buttonClasses: ['btn btn-default'],
+                    applyClass: 'btn-small btn-primary',
+                    cancelClass: 'btn-small',
+                    format: 'YYYY-MM-DD',
+                    separator: ' to ',
+                    locale: {
+                        applyLabel: 'Submit',
+                        fromLabel: 'From',
+                        toLabel: 'To',
+                        customRangeLabel: 'Custom Range',
+                        monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                            'September', 'October', 'November', 'December'
+                        ],
+                        firstDay: 1
+                    }
+                },
+                function (start, end, label) {
+                    console.log("Callback has been called!");
+                    startDate = start;
+                    endDate = end;
+    
+                    cb(start, end, '');
+    
+                });
+    
+            $(document).on('click', '.daterangepicker .applyBtn', function (e) {
+                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                console.log(startDate.format('YYYY-MM-DD'));
+                console.log(endDate.format('YYYY-MM-DD'));
+    
+                if (!startDate) {
+                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                }
+            });
+    
+        })
+    
     </script>
 @endpush
