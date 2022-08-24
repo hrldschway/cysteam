@@ -70,7 +70,7 @@
                             <thead>
                                 <tr>
                                     <th>Customer</th>
-                                    <th>Receipt Number</th>
+                                    <th>SOA/DR Number</th>
                                     <th>Amount Due</th>
                                     <th>Due Date</th>
                                     <th>Remarks</th>
