@@ -65,6 +65,16 @@
                                     </a>
                                 </li>
                             @endif
+
+                            <li class="navi-item">
+                                <a href="{{ route('purchaseOrders.printMaterialReceivingReport', $purchaseOrder->id) }}"
+                                    class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="la la-print"></i>
+                                    </span>
+                                    <span class="navi-text">Print MRR</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -81,7 +91,6 @@
                             Purchase Order Details
                         </h3>
                     </div>
-                    {{ $purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED }}
                     <div class="card-toolbar">
                         @if ($purchaseOrder->state != App\Enums\PurchaseOrderState::CANCELLED)
                             <a href="{{ route('purchaseOrders.edit', $purchaseOrder->id) }}"

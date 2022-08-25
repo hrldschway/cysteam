@@ -7,7 +7,6 @@ use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class CollectionController extends Controller
 {
@@ -41,8 +40,8 @@ class CollectionController extends Controller
         return view('collection.statement_of_accounts');
     }
 
-    public function exportStatementOfAccount($salesPerson = 'All')
+    public function exportStatementOfAccount(Request $request)
     {
-        return new StatementOfAccountExport($salesPerson);
+        return new StatementOfAccountExport($request);
     }
 }

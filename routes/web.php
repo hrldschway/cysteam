@@ -436,6 +436,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers', [CustomerController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('customers/create', [CustomerController::class, 'create'])->middleware('can:create,' . Customer::class)->name('create');
         Route::get('customers/export', [CustomerController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
+        Route::get('customers/customerTransactionExport', [CustomerController::class, 'customerTransactionExport'])->middleware('can:viewAny,' . Customer::class)->name('customerTransactionExport');
         Route::get('customers/importForm', [CustomerController::class, 'importForm'])->middleware('can:create,' . Customer::class)->name('importForm');
         Route::get('customers/getAttributes', [CustomerController::class, 'getAttributes'])->middleware('can:viewAny,' . Customer::class)->name('getAttributes');
         Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('can:update,customer')->name('edit');
@@ -661,6 +662,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('can:view,purchaseOrder')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/refresh-discounts', [PurchaseOrderController::class, 'refreshDiscounts'])->middleware('can:view,purchaseOrder')->name('refreshDiscounts');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-report', [PurchaseOrderController::class, 'purchaseOrderReport'])->middleware('can:view,purchaseOrder')->name('purchaseOrderReport');
+        Route::get('purchase-orders/{purchaseOrder}/material-receiving-report', [PurchaseOrderController::class, 'printMaterialReceivingReport'])->middleware('can:view,purchaseOrder')->name('printMaterialReceivingReport');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-print', [PurchaseOrderController::class, 'purchaseOrderPrint'])->middleware('can:view,purchaseOrder')->name('purchaseOrderPrint');
 
         Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->middleware('can:update,purchaseOrder')->name('setDueDate');
@@ -977,6 +979,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('inventoryAdjustments.')->group(function () {
         Route::get('inventory-adjustments', [InventoryAdjustmentController::class, 'index'])->middleware('can:viewAny,' . InventoryAdjustment::class)->name('index');
+        Route::get('inventory-adjustments/export', [InventoryAdjustmentController::class, 'export'])->middleware('can:viewAny,' . InventoryAdjustment::class)->name('export');
         Route::get('inventory-adjustments/{inventoryAdjustment}', [InventoryAdjustmentController::class, 'show'])->middleware('can:view,inventoryAdjustment')->name('show');
     });
 

@@ -19,6 +19,15 @@
 
             <div class="mb-4">
                 <label for="exampleFormControlInput1"
+                    class="block text-gray-700 text-sm font-bold mb-2">SOA/DR Number</label>
+                <input type="text"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                    id="exampleFormControlInput1" placeholder="Enter SOA/DR Number" wire:model.lazy="receipt_number">
+                @error('receipt_number') <span class="text-red-500">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="mb-4">
+                <label for="exampleFormControlInput1"
                     class="block text-gray-700 text-sm font-bold mb-2">Amount Due</label>
                 <input type="text"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"

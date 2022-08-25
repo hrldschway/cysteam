@@ -6,7 +6,6 @@ use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\Debt;
 use App\Models\User;
-use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -27,9 +26,19 @@ class StatementOfAccounts extends Component
     
     public $search;
 
+    public $startDateRange;
+
+    public $endDateRange;
+
     public function updatingSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function mount()
+    {
+        $this->startDateRange = date('Y-m-d');
+        $this->endDateRange = date('Y-m-d');
     }
 
     public function render()
@@ -50,7 +59,9 @@ class StatementOfAccounts extends Component
                     })->when($this->selectedFilter == 'NoDate', function ($query) {
                         $query->whereNull('due_date_at');
                         $query->where('balance', '>', 0);
-                    })->where('balance', '>', 0)
+                    })->whereDate('created_at', '>=' , $this->startDateRange)
+                    ->whereDate('created_at', '<=' , $this->endDateRange)
+                    ->where('balance', '>', 0)
                     ->orderBy('due_date_at')
                     ->paginate();
 

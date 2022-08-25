@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Enums\UnitOfMeasurement;
 use App\Enums\CostingMethod;
+use App\Enums\ItemType;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Item;
@@ -104,6 +105,7 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
         $item->unit_of_measurement = $row['unit_of_measurement'];
         $item->price = $row['price'];
         $item->costing_method = $row['costing_method'];
+        $item->item_type = $row['item_type'];
         $item->reorder_point = $row['reorder_point'];
 
         return $this->checkItemExistence($item);
@@ -122,6 +124,7 @@ class ItemsImport implements ToModel, WithHeadingRow, WithValidation
             '*.unit_of_measurement' => ['nullable'],
             '*.price' => ['required'],
             '*.costing_method' => ['required', new EnumValue(CostingMethod::class)],
+            '*.item_type' => ['required', new EnumValue(ItemType::class)],
             '*.reorder_point' => ['nullable', 'numeric'],
         ];
     }
