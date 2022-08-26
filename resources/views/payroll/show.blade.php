@@ -57,6 +57,12 @@
                             <a href="{{ route('payrolls.payrollPrint', $payroll->id) }}" target="_blank" class="text-info underline m-2 text-xl">
                                 View Payroll Summary
                             </a>
+
+                            <div class="d-flex align-items-center">
+                                <a href="{{ route('payrolls.payrollSummaryExport', $payroll->id) }}" class="btn btn-primary font-weight-bolder mr-2">
+                                    <i class="icon-xl la la-receipt"></i> Export
+                                </a>
+                            </div>
                         @endif
                     </div>
                 </div>
