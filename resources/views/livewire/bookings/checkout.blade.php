@@ -69,13 +69,14 @@
                                     </td>
                                     <td class="text-center align-middle">
                                         @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_tax * $servedQuantitySize->quantity ?? 0, 'PHP')
+                                            <span class="form-control border-0 font-weight-bolder mt-2">
+                                                @money($bookingItem->taxed_price_with_markup * $servedQuantitySize->quantity ?? 0, 'PHP')
                                             </span>
                                         @endforeach
+
                                         @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_tax ?? 0, 'PHP')
+                                            <span class="form-control border-0 font-weight-bolder mt-2">
+                                                @money($bookingItem->taxed_price_with_markup ?? 0, 'PHP')
                                             </span>
                                         @endif
                                     </td>
@@ -83,12 +84,12 @@
                                     <td class="text-center align-middle">
                                         @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_tax * $servedQuantitySize->total_quantity ?? 0, 'PHP')
+                                                @money($bookingItem->taxed_price_with_markup * $servedQuantitySize->total_quantity ?? 0, 'PHP')
                                             </span>
                                         @endforeach
                                         @if ($bookingItem->served_quantity_piece)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_tax * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                                @money($bookingItem->taxed_price_with_markup * $bookingItem->served_quantity_piece ?? 0, 'PHP')
                                             </span>
                                         @endif
                                     </td>
@@ -129,6 +130,7 @@
                                     <td class="text-right" style="width: 5%"></td>
                                 </tr>
                             @endforeach
+
                             <tr>
                                 <td class="font-weight-bolder text-right border-bottom-0"
                                     colspan="@if (env('ITEM_DISCOUNT')) 5 @else 3 @endif">
@@ -138,10 +140,6 @@
                                     colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
                                     @money($booking->gross_amount ?? 0, 'PHP')
                                 </td>
-                                @if (env('ITEM_DISCOUNT'))
-                                    <td class="text-right" style="width: 5%">
-                            </tr>
-                            @endif
                             </tr>
 
                             <tr>
@@ -257,8 +255,7 @@
                                         <div class="form-group row">
                                             <label class="font-weight-bolder col-4 mt-2 text-right">Bank:</label>
                                             <div class="col-7">
-                                                <input wire:model.debounce.800ms="bank" name="bank"
-                                                    type="text"
+                                                <input wire:model.debounce.800ms="bank" name="bank" type="text"
                                                     class="form-control text-right
                                                     @error('bank') is-invalid @enderror"
                                                     placeholder="Enter bank name.">
