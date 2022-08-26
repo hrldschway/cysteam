@@ -6,6 +6,7 @@ use App\Enums\PayslipItemDtrState;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\PayslipItem;
+use Carbon\Carbon;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -40,17 +41,20 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
      */
     public function headings(): array
     {
-        // $paylsips = Payslip::where('payroll_id', $this->payroll->id)->get();
-        // foreach($paylsips as $payslip) {
-        //     $payslip->payslipItem->date_at;
-        // } 
+        // $start = Carbon::createFromFormat('Y-m-d', substr($this->payroll->start_at, 0, 10));
+        // $end = Carbon::createFromFormat('Y-m-d', substr($this->payroll->end_at, 0, 10));
 
-        //  $date = $payslip->payslipItems()->date_at;
+        foreach($this->payroll as $payroll){
+             $this->payroll->start_at;
+             $this->payroll->end_at;
+
+             $date = $payroll->whereBetween('created_at', [$this->payroll->start_at, $this->payroll->end_at])->get();
+        }
 
         return [
             'NO.',
             'Employee Name',
-            'date',
+            $date,
             'NO. of Days',
             'Rate',
             'Rate/Hour',
@@ -75,6 +79,16 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
         $noOfPresent = PayslipItem::where('dtr_state', PayslipItemDtrState::PRESENT)
             ->where('payslip_id', $payslip->id)->count();
 
+        $payslipItems = PayslipItem::where('payslip_id', $payslip->id);
+
+        $regularHours = $payslipItems->sum('hours');
+
+        $overtimeHours = $payslipItems->sum('approved_overtime_hours');
+
+        $totalHours = $regularHours + $overtimeHours;
+
+        $totalCashAdvance = $payslip->cashAdvanceTransactions()->selectRaw('sum(cash_advance_transaction_payslip.amount) as total_amount')->pluck('total_amount')->first();
+
         return [
             $payslip->count(),
             $payslip->employee->full_name,
@@ -82,6 +96,14 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
             $noOfPresent,
             $payslip->employee->employeeJob->employeeRate->salary_rate,
             $payslip->employee->employeeJob->employeeRate->salary_rate/8,
+            $regularHours,
+            $overtimeHours,
+            $totalHours,
+            $payslip->gross_pay,
+            $totalCashAdvance,
+            $payslip->total_deductions,
+            $payslip->employee->total_allowance,
+            $payslip->amount
         ];
     }
 }
