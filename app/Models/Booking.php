@@ -28,7 +28,7 @@ class Booking extends Model
         'vat_amount',
     ];
 
-        /**
+    /**
      * Local scope for searching labels.
      *
      * @param  $query
@@ -38,10 +38,10 @@ class Booking extends Model
     public function scopeSearchBookings($query, $searchQuery = '')
     {
         return $query->where('id', 'LIKE', '%' . $searchQuery . '%')
-        ->orWhereHas('customer', function ($query) use ($searchQuery) {
-            $query->where('company', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%');
+            ->orWhereHas('customer', function ($query) use ($searchQuery) {
+                $query->where('company', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('extension_name', 'LIKE', '%' . $searchQuery . '%');
             });
     }
 
@@ -72,18 +72,18 @@ class Booking extends Model
 
     public function getVatAmountAttribute()
     {
-        return getVatAmount($this->gross_amount_with_item_discount);
+        return getVatAmount($this->gross_amount_with_item_discount - $this->sales_discount_amount);
     }
 
     public function getVatableSalesAttribute()
     {
-        return ($this->gross_amount - $this->item_discount_amount)
+        return ($this->gross_amount - ($this->item_discount_amount + $this->sales_discount_amount))
             - $this->vat_amount;
     }
 
     public function getSalesDiscountAttribute()
     {
-        if($this->customer->pricing && $this->customer->pricing->is_percentage) {
+        if ($this->customer->pricing && $this->customer->pricing->is_percentage) {
             $salesDiscount = object_get($this->customer->pricing, 'sales_discount', 0);
         } else {
             $salesDiscount = object_get($this->customer->pricing, 'fixed_discount', 0);
@@ -93,7 +93,7 @@ class Booking extends Model
 
     public function getSalesDiscountAmountAttribute()
     {
-        if($this->customer->pricing && $this->customer->pricing->is_percentage) {
+        if ($this->customer->pricing && $this->customer->pricing->is_percentage) {
             $salesDiscountAmount = round($this->served_quantity_total_payment * ($this->sales_discount / 100), 2);
         } else {
             $salesDiscountAmount = object_get($this->customer->pricing, 'fixed_discount', 0);
