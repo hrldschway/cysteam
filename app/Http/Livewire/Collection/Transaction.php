@@ -17,9 +17,20 @@ class Transaction extends Component
 
     public $selectedFilter = 'All';
 
+    public $startDateRange;
+
+    public $endDateRange;
+
     protected $queryString = [
         'selectedFilter' => ['except' => ''],
     ];
+
+    protected function getListeners()
+    {
+        return [
+            'updateRemarks' => '$refresh',
+        ];
+    }
 
     public function confirmCancel($customerId, $collectionTransactionId)
     {
@@ -33,6 +44,8 @@ class Transaction extends Component
 
     public function mount($collectionId)
     {
+        $this->startDateRange = date('Y-m-d');
+        $this->endDateRange = date('Y-m-d');
         $this->collectionId = $collectionId;
     }
 
@@ -46,7 +59,8 @@ class Transaction extends Component
                                     })
                                     ->when($this->selectedFilter == 'unpaid', function ($query) {
                                         $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
-                                    })
+                                    })->whereDate('created_at', '>=' , $this->startDateRange)
+                                    ->whereDate('created_at', '<=' , $this->endDateRange)
                                     ->orderByDesc('id')->get();
 
         return view('livewire.collection.transaction', compact('collection', 'collectionTransactions'));

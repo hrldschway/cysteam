@@ -6,6 +6,9 @@
                     Customer Transactions
                 </h3>
             </div>
+            <a class="btn btn-primary m-2 float-right" href="{{ route('customers.customerTransactionExport', ['customerId' => $customer->id]) }}">
+                <i class="icon-xl la la-download"></i> Export
+            </a>
         </div>
         <div class="card-body">
             <div class="form-group w-100">

@@ -8,6 +8,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Debt;
 use App\Models\Payment;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -19,12 +20,15 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
 {
     use Exportable;
 
+    private Request $request;
+
     private Collection $collection;
 
     private $selectedFilter;
 
-    public function __construct($collection, $selectedFilter = 'All')
+    public function __construct($collection, $selectedFilter = 'All', Request $request)
     {
+        $this->request = $request;
         $this->collection = $collection;
         $this->selectedFilter = Str::lower($selectedFilter);
     }
@@ -39,7 +43,9 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
             })->when($this->selectedFilter == 'unpaid', function ($query) {
                 $query->where('balance', '!=', 0)
                     ->where('source_type', '!=', Payment::class);
-            })->orderByDesc('created_at');
+            })->whereDate('created_at', '>=' , $this->request->startDate)
+            ->whereDate('created_at', '<=' , $this->request->endDate)
+            ->orderByDesc('created_at');
     }
 
     public function headings(): array

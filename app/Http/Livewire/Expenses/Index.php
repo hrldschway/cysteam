@@ -2,7 +2,9 @@
 
 namespace App\Http\Livewire\Expenses;
 
+use App\Models\Employee;
 use App\Models\Expense;
+use App\Models\Supplier;
 use Illuminate\Support\Facades\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -17,11 +19,14 @@ class Index extends Component
         'page' => ['except' => 1],
         'search' => ['except' => ''],
         'sortBy' => ['except' => 'all'],
+        'selectedFilter' => ['except' => 'All']
     ];
 
     public $search;
 
     public $sortBy = 'all';
+
+    public $selectedFilter = 'All';
 
     public $startDateRange;
 
@@ -30,6 +35,14 @@ class Index extends Component
     public $isModal = false;
 
     public $expenseId;
+
+    public $selectedEmployee;
+
+    public $selectedSupplier;
+
+    public $employees;
+
+    public $suppliers;
 
     public $employee_id, $supplier_id, $reference, $particulars, $expense_at, $is_paid = 0;
     public $isButtonEnabled = true;
@@ -82,6 +95,10 @@ class Index extends Component
             'is_paid',
             'expenseId',
             'isButtonEnabled',
+            'selectedEmployee',
+            'selectedSupplier',
+            'employees',
+            'suppliers'
         ]);
     }
 
@@ -119,6 +136,29 @@ class Index extends Component
         Expense::find($expenseId)->delete();
     }
     
+    public function openEditModal($expenseId)
+    {
+        $this->reset('isButtonEnabled');
+
+        $expense = Expense::find($expenseId);
+        $this->expenseId = $expenseId;
+
+        $this->employee_id = $expense->employee_id;
+        $this->supplier_id = $expense->supplier_id;
+        $this->reference = $expense->reference;
+        $this->particulars = $expense->particulars;
+        $this->expense_at = $expense->expense_at;
+        $this->is_paid = $expense->is_paid;
+
+        $employee = Employee::find($expense->employee->id);
+        $this->selectedEmployee = $employee->full_name;
+
+        $supplier = Supplier::find($expense->supplier->id);
+        $this->selectedSupplier = $supplier->name;
+
+        $this->isModal = true;
+    }
+
     public function store()
     {
         $this->validate();
@@ -158,8 +198,16 @@ class Index extends Component
                     ->whereDate('expense_at', '<=', $this->endDateRange);
             })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
                 $query->orderBy('expense_at', $this->sortBy);
-            })->orderByDesc('id')->paginate();
+            })->when($this->selectedFilter == 'submitted', function($query){
+                $query->where('is_submitted', 1);
+            })->when($this->selectedFilter == 'notSubmitted', function($query) {
+                $query->where('is_submitted', 0);})
+            ->orderByDesc('id')->paginate();
 
-        return view('livewire.expenses.index', compact('expenses'));
+        $submitted = Expense::where('is_submitted', true)->count();
+
+        $notSubmitted = Expense::where('is_submitted', false)->count();
+
+        return view('livewire.expenses.index', compact('expenses', 'submitted', 'notSubmitted'));
     }
 }
