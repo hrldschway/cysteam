@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
+use App\Enums\CompanyDetailType;
 use App\Enums\CostingMethod;
 use App\Enums\GeneralInventoryType;
+use App\Enums\PurchaseOrderDetailType;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\CollectionTransaction;
@@ -15,6 +17,7 @@ use App\Models\User;
 use App\Models\Size;
 use App\Http\Requests\CartRequest;
 use App\Http\Requests\ItemAdjustmentRequest;
+use App\Models\CompanyDetail;
 use App\Models\ReceiptItem;
 use App\Traits\CartItemInventorable;
 use App\Traits\ItemAdjustmentTrait;
@@ -379,6 +382,25 @@ class CartController extends Controller
     public function adjustment(Cart $cart, CartItem $cartItem)
     {
         return view('cart.adjustment', compact('cart', 'cartItem'));
+    }
+
+    public function printRefundItems(Cart $cart)
+    {
+        $cartItems = CartItem::where('cart_id', $cart->id)->get();
+        foreach ($cartItems as $cartItem) {
+            foreach ($cartItem->refunds as $refund) {
+                $refundDate = $refund->created_at;
+            }
+        }
+        $currentDateAndTime = date('F j, Y h:i:sa');
+        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
+        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
+        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
+        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
+
+        return view('reports.details.print-refund-items', compact('cart', 'cartItems', 'companyLogo', 'preparedBy',
+        'checkedBy', 'requestedBy', 'approvedBy', 'currentDateAndTime', 'refundDate'));
     }
 
     public function adjustmentCartItem(ItemAdjustmentRequest $request, Cart $cart, CartItem $cartItem)

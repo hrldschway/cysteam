@@ -162,6 +162,11 @@ class Cart extends Model
                 break;
         }
     }
+    
+    public function refunds()
+    {
+        return $this->hasManyThrough(Refund::class, CartItem::class);
+    }
 
     /**
      * Register thumbnails media group.
