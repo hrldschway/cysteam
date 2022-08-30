@@ -52,16 +52,6 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
         
         $dates = $period->toArray();
 
-        $deductions = $this->payslip->payslipDeductions;
-
-        switch ($deductions->source) {
-            case EmployeeBenefit::class:
-                $title = ' (' . $deductions->name . ')';
-                break;
-        }
-
-        $deductions = $deductions->toArray();
-
         return array_merge(
             [
                 'NO.',
@@ -77,9 +67,6 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
                 'Total Hours',
                 'Gross Amount',
                 'Cash Advance',
-            ],
-            [
-                $deductions,
             ],
             [
                 'Total Deduction',
