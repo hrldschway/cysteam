@@ -3,11 +3,14 @@
 namespace App\Exports;
 
 use App\Enums\PayslipItemDtrState;
+use App\Models\EmployeeBenefit;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\PayslipItem;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -33,7 +36,7 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
     {
         return Payslip::query()->where('payroll_id', $this->payroll->id)->orderBy('created_at');
     }
-    
+
     /**
      * Set the headings of excel file.
      *
@@ -41,32 +44,49 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
      */
     public function headings(): array
     {
-        // $start = Carbon::createFromFormat('Y-m-d', substr($this->payroll->start_at, 0, 10));
-        // $end = Carbon::createFromFormat('Y-m-d', substr($this->payroll->end_at, 0, 10));
+        $start_date = $this->payroll->start_at;
 
-        foreach($this->payroll as $payroll){
-             $this->payroll->start_at;
-             $this->payroll->end_at;
+        $end_date = $this->payroll->end_at;
 
-             $date = $payroll->whereBetween('created_at', [$this->payroll->start_at, $this->payroll->end_at])->get();
+        $period = CarbonPeriod::create($start_date, $end_date);
+        
+        $dates = $period->toArray();
+
+        $deductions = $this->payslip->payslipDeductions;
+
+        switch ($deductions->source) {
+            case EmployeeBenefit::class:
+                $title = ' (' . $deductions->name . ')';
+                break;
         }
 
-        return [
-            'NO.',
-            'Employee Name',
-            $date,
-            'NO. of Days',
-            'Rate',
-            'Rate/Hour',
-            'Regular Hours',
-            'OT',
-            'Total Hours',
-            'Gross Amount',
-            'Cash Advance',
-            'Total Deduction',
-            'Allowance', 
-            'Net Amount'
-        ];
+        $deductions = $deductions->toArray();
+
+        return array_merge(
+            [
+                'NO.',
+                'Employee Name'
+            ],
+                $dates,
+            [
+                'NO. of Days',
+                'Rate',
+                'Rate/Hour',
+                'Regular Hours',
+                'OT',
+                'Total Hours',
+                'Gross Amount',
+                'Cash Advance',
+            ],
+            [
+                $deductions,
+            ],
+            [
+                'Total Deduction',
+                'Allowance',
+                'Net Amount'
+            ]
+        );  
     }
 
     /**
@@ -81,29 +101,39 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
 
         $payslipItems = PayslipItem::where('payslip_id', $payslip->id);
 
+        $hours = $payslipItems->pluck('hours');
+
         $regularHours = $payslipItems->sum('hours');
 
         $overtimeHours = $payslipItems->sum('approved_overtime_hours');
 
         $totalHours = $regularHours + $overtimeHours;
 
+        $salaryRate = $payslip->employee->employeeJob->employeeRate->salary_rate;
+
+        $ratePerHour = $salaryRate/8;
+
         $totalCashAdvance = $payslip->cashAdvanceTransactions()->selectRaw('sum(cash_advance_transaction_payslip.amount) as total_amount')->pluck('total_amount')->first();
 
-        return [
-            $payslip->count(),
-            $payslip->employee->full_name,
-            '',
-            $noOfPresent,
-            $payslip->employee->employeeJob->employeeRate->salary_rate,
-            $payslip->employee->employeeJob->employeeRate->salary_rate/8,
-            $regularHours,
-            $overtimeHours,
-            $totalHours,
-            $payslip->gross_pay,
-            $totalCashAdvance,
-            $payslip->total_deductions,
-            $payslip->employee->total_allowance,
-            $payslip->amount
-        ];
+        return array_merge(
+            [
+                $payslip->count(),
+                $payslip->employee->full_name,
+            ],
+                $hours->toArray(),
+            [
+                $noOfPresent,
+                $salaryRate ? $salaryRate : '0',
+                $ratePerHour ? $ratePerHour : '0', 
+                $regularHours ? $regularHours : '0',
+                $overtimeHours ? $overtimeHours : '0',
+                $totalHours ? $totalHours : '0',
+                $payslip->gross_pay ? $payslip->gross_pay : '0',
+                $totalCashAdvance ? $totalCashAdvance : '0',
+                $payslip->total_deductions ? $payslip->total_deductions : '0',
+                $payslip->employee->total_allowance ? $payslip->employee->total_allowance : '0',
+                $payslip->amount,
+            ]
+        );
     }
 }
