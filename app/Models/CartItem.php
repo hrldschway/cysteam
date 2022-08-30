@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
+use App\Models\Presenters\CartItemPresenter;
 
 class CartItem extends Model
 {
+    use CartItemPresenter;
     use HasFactory;
 
     protected $table = "cart_items";
@@ -21,7 +23,7 @@ class CartItem extends Model
     protected $fillable = [
         'item_variant_id',
         'quantity',
-		'total_amount'
+        'total_amount'
     ];
 
     protected $appends = [
@@ -38,74 +40,6 @@ class CartItem extends Model
     protected $enumCasts = [
         'state' => CartItemState::class
     ];
-
-    public function getPriceWithTaxAttribute()
-    {
-        return round(applyTax($this->price), 2);
-    }
-
-    public function getGrossAmountAttribute()
-    {
-        return $this->price_with_tax * $this->quantity;
-    }
-    
-    public function getDiscountRateAttribute()
-    {
-        if($this->is_item_discount_percentage) {
-            $discountRate = $this->item_discount;
-        } else {
-            $discountRate = (AttributeAccessor::divnum($this->item_discount, $this->price_with_tax)) * 100;
-        }
-        
-        return $discountRate;
-    }
-
-    public function getUnitDiscountAttribute()
-    {
-        $unitDiscount = 0;
-
-        if($this->discount && $this->quantity) {
-            $unitDiscount = AttributeAccessor::divnum($this->discount, $this->quantity);
-        }
-
-        return round($unitDiscount, 3);
-    }
-
-    public function getUnitPriceWithDiscountAttribute()
-    {
-        return $this->price_with_tax - $this->unit_discount;
-    }
-
-    public function getUnitGrossProfitAttribute()
-    {
-        return AttributeAccessor::divnum($this->gross_profit, $this->quantity);
-    }
-
-    public function getTotalSizeQuantityAttribute()
-    {
-        return AttributeAccessor::getTotalSizeQuantity($this->sizes);
-    }
-
-    public function getQuantityByPieceAttribute()
-    {
-        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
-    }
-
-    public function getQuantityAttribute($value)
-    {
-        return AttributeAccessor::format_quantity($value);
-    }
-
-    public function getDiscountDisplayAttribute()
-    {
-        $discount = AttributeAccessor::format_quantity($this->item_discount);
-
-        if($this->is_item_discount_percentage) {
-            $discount = AttributeAccessor::format_quantity($this->item_discount) . '%';
-        }
-
-        return $discount;
-    }
 
     public function item()
     {
@@ -124,11 +58,11 @@ class CartItem extends Model
 
     public function scopeCartItems($query, $searchQuery = '')
     {
-        return $query->whereHas('item', function($query) use($searchQuery) {
-                        $query->whereName($searchQuery);
-                    })->where(function($query) use($searchQuery) {
-                        $query->whereQuantity($searchQuery);
-                    });
+        return $query->whereHas('item', function ($query) use ($searchQuery) {
+            $query->whereName($searchQuery);
+        })->where(function ($query) use ($searchQuery) {
+            $query->whereQuantity($searchQuery);
+        });
     }
 
     public function inventories()
@@ -145,20 +79,20 @@ class CartItem extends Model
 
     public function scopeFilterByDate($query, $filter = null)
     {
-        switch($filter) {
+        switch ($filter) {
             case "today":
                 $query->whereDate('receipt_date', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('receipt_date', '>=' , request()->start)
-                      ->whereDate('receipt_date', '<=' , request()->end);
+                $query->whereDate('receipt_date', '>=', request()->start)
+                    ->whereDate('receipt_date', '<=', request()->end);
                 break;
             default:
                 $query->whereDate('receipt_date', Carbon::now());
                 break;
         }
     }
-    
+
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');
