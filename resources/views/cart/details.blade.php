@@ -4,14 +4,14 @@
 
 @section('content')
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
-        @if($cart->is_updated)
+        @if ($cart->is_updated)
             <a href="{{ route('cart.generateReceipt', $cart->id) }}" class="btn btn-primary no-printme m-1">
                 Generate Receipt
             </a>
         @endif
 
         <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-primary no-printme m-1">
-            Open {{ $cart->is_paid && $cart->state == "Completed" ? "Receipt Details" : "Sales Invoice" }}
+            Open {{ $cart->is_paid && $cart->state == 'Completed' ? 'Receipt Details' : 'Sales Invoice' }}
         </a>
     </div>
 
@@ -29,7 +29,8 @@
                 <div class="row">
                     <div class="col-md-6">
                         <!--begin: Datatable-->
-                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <table
+                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                             <tbody>
                                 <tr>
                                     <td style="width: 25%;">
@@ -56,10 +57,10 @@
                                         <span class="text-muted">Customer</span>
                                     </td>
                                     <td>
-                                        @if($cart->customer)
-                                        <a href="{{ route('customers.show', $cart->customer->id) }}">
-                                            {{ $cart->customer->company }}
-                                        </a>
+                                        @if ($cart->customer)
+                                            <a href="{{ route('customers.show', $cart->customer->id) }}">
+                                                {{ $cart->customer->company }}
+                                            </a>
                                         @endif
                                     </td>
                                 </tr>
@@ -115,11 +116,12 @@
                     </div>
                     <div class="col-md-6">
                         <!--begin: Datatable-->
-                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                        <table
+                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                             <tbody>
                                 <tr>
                                     <td style="width: 25%;">
-                                        @if(env('TAX'))
+                                        @if (env('TAX'))
                                             <span class="text-muted">Vatable Sales</span>
                                         @else
                                             <span class="text-muted">Gross Sales</span>
@@ -162,7 +164,7 @@
                                         <span class="text-muted">Is Paid</span>
                                     </td>
                                     <td>
-                                        @if($cart->is_paid)
+                                        @if ($cart->is_paid)
                                             <i class="la la-check text-success"></i>
                                         @else
                                             <i class="la la-remove text-danger"></i>
@@ -193,7 +195,8 @@
                                         <span class="text-muted"> Documents: </span>
                                     </td>
                                     <td>
-                                        <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn-link"> View Supporting Documents </a>
+                                        <a href="{{ route('medias.show', ['carts', $cart->id]) }}" class="btn-link"> View
+                                            Supporting Documents </a>
                                     </td>
                                 </tr>
                             </tbody>
@@ -232,12 +235,11 @@
                             </thead>
 
                             <tbody>
-                                @foreach($cart->cartItems as $cartItem)
+                                @foreach ($cart->cartItems as $cartItem)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if((method_exists($cartItem->item, 'thumbnails') &&
-                                                    $cartItem->item->thumbnails()->isNotEmpty()))
+                                                @if (method_exists($cartItem->item, 'thumbnails') && $cartItem->item->thumbnails()->isNotEmpty())
                                                     <img src="{{ $cartItem->item->thumbnails()->first()->thumbnail_url }}"
                                                         class="img-thumbnail text-center" style="height: 50px">
                                                 @else
@@ -266,46 +268,68 @@
                                             <td>No Brand</td>
                                         @endif
                                         <td class="text-center">
-                                            @foreach($cartItem->sizes as $size)
+                                            @foreach ($cartItem->sizes as $size)
                                                 <span class="line-height-sm d-block pt-3 pb-3">
                                                     {{ round($size->pivot->total, 3) }}
                                                 </span>
                                             @endforeach
-                                            @if($cartItem->quantity_by_piece)
+                                            @if ($cartItem->quantity_by_piece)
                                                 <span class="line-height-sm d-block pt-3 pb-3">
                                                     {{ $cartItem->quantity_by_piece }}
                                                 </span>
                                             @endif
                                         </td>
                                         <td>
-                                            @foreach($cartItem->sizes as $size)
+                                            @foreach ($cartItem->sizes as $size)
                                                 <a href="{{ route('sizes.show', $size->id) }}"
                                                     class="line-height-sm d-block pt-3 pb-3">
                                                     {{ $size->unit_of_measurement }}
                                                 </a>
                                             @endforeach
-                                            @if($cartItem->quantity_by_piece)
+                                            @if ($cartItem->quantity_by_piece)
                                                 <span class="line-height-sm d-block pt-3 pb-3">
                                                     PC
                                                 </span>
                                             @endif
                                         </td>
                                         <td class="text-center">
-                                            @foreach($cartItem->sizes as $size)
+                                            @foreach ($cartItem->sizes as $size)
                                                 <span class="line-height-sm d-block pt-3 pb-3">
-                                                    @money(($cartItem->price_with_tax * $size->quantity)
-                                                        ?? 0 , 'PHP')
+                                                    @if ($cartItem->price_markup_amount)
+                                                        <div>
+                                                            @money($cartItem->price_with_tax * $size->quantity ?? 0, 'PHP')
+                                                            + @money($cartItem->price_markup_amount * $size->quantity ?? 0, 'PHP')
+                                                            ({{ $cartItem->price_markup_percentage }}%)
+                                                        </div>
+                                                        <div class="mt-2">
+                                                            = @money($cartItem->taxed_price_with_markup_amount * $size->quantity ?? 0, 'PHP')
+                                                        </div>
+                                                    @else
+                                                        @money($cartItem->taxed_price_with_markup_amount * $size->quantity ?? 0, 'PHP')
+                                                    @endif
                                                 </span>
                                             @endforeach
-                                            @if($cartItem->quantity_by_piece)
+                                            @if ($cartItem->quantity_by_piece)
                                                 <span class="line-height-sm d-block pt-3 pb-3">
-                                                    @money($cartItem->price_with_tax ?? 0 , 'PHP')
+                                                    @if ($cartItem->price_markup_amount)
+                                                        <div>
+                                                            @money($cartItem->price_with_tax * $cartItem->quantity_by_piece ?? 0, 'PHP')
+                                                            + @money($cartItem->price_markup_amount * $cartItem->quantity_by_piece ?? 0, 'PHP')
+                                                            ({{ $cartItem->price_markup_percentage }}%)
+                                                        </div>
+                                                        <div class="mt-2">
+                                                            = @money($cartItem->taxed_price_with_markup_amount * $cartItem->quantity_by_piece ?? 0, 'PHP')
+                                                        </div>
+                                                    @else
+                                                        @money($cartItem->taxed_price_with_markup_amount * $cartItem->quantity_by_piece ?? 0, 'PHP')
+                                                    @endif
                                                 </span>
                                             @endif
                                         </td>
                                         <td class="text-right">
                                             @if ($cartItem->quantity > 0)
-                                                <a class="btn btn-primary" href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
+                                                <a class="btn btn-primary"
+                                                    href="{{ route('cart.adjustment', [$cart->id, $cartItem->id]) }}">Refund</a>
                                             @endif
                                         </td>
                                     </tr>
