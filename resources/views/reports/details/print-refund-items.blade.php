@@ -43,7 +43,8 @@
             </div>
             <div class="d-flex justify-content-start align-items-end mb-2" style="width: 500px">
                 <span class="text-lg text-dark font-weight-bold mr-2">Address:</span>
-                <span class="text-md text-dark border-b border-dark w-100">{{ ($cart->customer->street . ',' . ' ' . $cart->customer->barangay->name . ',' . ' ' . $cart->customer->municipality->name) ?? '' }}</span>
+                <span class="text-md text-dark border-b border-dark w-100">
+                    {{ ($cart->customer->street && $cart->customer->barangay->name && $cart->customer->municipality->name) ? ($cart->customer->street . ',' . ' ' . $cart->customer->barangay->name . ',' . ' ' . $cart->customer->municipality->name) : null }}</span>
             </div>
             <div class="d-flex justify-content-start align-items-end mb-2" style="width: 500px">
                 <span class="text-lg text-dark font-weight-bold mr-2">Phone:</span>
