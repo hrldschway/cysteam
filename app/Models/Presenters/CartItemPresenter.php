@@ -6,8 +6,6 @@ use App\Helpers\AttributeAccessorHelper;
 
 trait CartItemPresenter
 {
-
-
     public function getPriceWithTaxAttribute()
     {
         return round(applyTax($this->price), 2);
