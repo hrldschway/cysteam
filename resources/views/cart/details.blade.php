@@ -210,6 +210,13 @@
     <!--end::Card-->
 
     <!--begin::Card-->
+    @if ($cart->refunds()->exists())
+    <div class="w-100 d-flex justify-content-end mb-2">
+        <a href="{{ route('cart.printRefundItems', $cart->id) }}" class="btn btn-primary no-printme m-1">
+            Print Refund Items
+        </a>
+    </div>
+    @endif
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">

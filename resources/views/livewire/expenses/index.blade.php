@@ -1,4 +1,32 @@
 <div>
+    <div class="row">
+        <div class="col-xl-4">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span
+                        class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $submitted }}</span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Submitted
+                    </span>
+                </div>
+            </div>
+        </div>
+    
+        <div class="col-xl-4">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <span
+                        class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">{{ $notSubmitted }}</span>
+                    <span class="font-weight-bold text-muted  font-size-sm">
+                        Not Submitted
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     @if (session()->has('message'))
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
@@ -33,16 +61,20 @@
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
                 <div class="card-toolbar">
                     <x-jet-button wire:click="openCreateModal">
-                        <i class="icon-xl la la-plus text-white mr-2"></i>Create Expense
+                        <i class="icon-xl la la-plus text-white mr-2"></i>Expense
                     </x-jet-button>
             
                     <x-jet-dialog-modal wire:model="isModal">
                         <x-slot name="title">
-                            Create Expense
+                            {{ $expenseId ? 'Edit' : 'Create' }} Expense
                         </x-slot>
             
                         <x-slot name="content">
-                            @include('livewire.expenses.form')
+                            @if ($expenseId)
+                                @include('livewire.expenses.edit')
+                            @else
+                                @include('livewire.expenses.form')
+                            @endif
                         </x-slot>
                     </x-jet-dialog-modal>
                 </div>
@@ -65,7 +97,23 @@
                             <option value="asc">Oldest</option>
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit"><i class="la la-filter"></i></span>
+                            <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div wire:ignore class="ml-2">
+                    <div class="input-group">
+                        <select wire:model="selectedFilter" name="status" id="status"
+                            class="form-control searchable-select"> 
+                            <option value="All">All</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="notSubmitted">Not Submitted</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Status
+                                <i class="la la-filter"></i>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -193,6 +241,13 @@
                                                             </a>
                                                         </li>
 
+                                                        <li class="navi-item">
+                                                            <a wire:click="openEditModal({{ $expense->id }})" class="navi-link" style="cursor:pointer">
+                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit Expense</span>
+                                                            </a>
+                                                        </li>
+
                                                         @if ($expense->expenseDistributions->isEmpty())
                                                             <li class="navi-item">
                                                                 <a wire:click="confirm({{ $expense->id }})" title="Delete expense" 
@@ -307,6 +362,11 @@
 <script>
     $('#sort').on('change', function (e) {
         @this.set('sortBy', e.target.value);
+    });
+</script>
+<script>
+    $('#status').on('change', function (e) {
+        @this.set('selectedFilter', e.target.value);
     });
 </script>
 @endpush
