@@ -781,6 +781,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/remarks/add', [CartController::class, 'addRemarks'])->middleware('can:update,cart')->name('addRemarks');
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])->middleware('can:view,cart')->name('generateReceipt');
         Route::get('cart/{cart}/expiration-date/set', [CartController::class, 'setExpiration'])->middleware('can:update,cart')->name('setExpiration');
+        Route::get('cart/{cart}/refund-print', [CartController::class, 'printRefundItems'])->middleware('can:update,cart')->name('printRefundItems');
 
         Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->middleware('can:update,cart')->name('detachSalesman');
 
