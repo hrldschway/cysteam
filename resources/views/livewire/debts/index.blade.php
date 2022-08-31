@@ -74,6 +74,7 @@
                                     <th>Amount Due</th>
                                     <th>Due Date</th>
                                     <th>Remarks</th>
+                                    <th></th>
                                 </tr>
                             </thead>
     
@@ -128,6 +129,13 @@
                                                 </span>
                                             </div>
                                         </div>
+                                    </td>
+                                    
+                                    <td class="text-right">
+                                        <a href="{{ route('debts.show', $debt->id) }}" title="View Debt Details"
+                                            class="btn btn-sm btn-clean btn-icon">
+                                            <i class="la la-eye"></i>
+                                        </a>
                                     </td>
                                 </tr>
                                 @endforeach
