@@ -25,19 +25,21 @@ class DebtItems extends Component
 
     public $items;
 
-    public $item_id, $quantity, $price, $total;
+    public $selectedItem;
+
+    public $itemId, $quantity, $price, $total;
 
     protected function rules()
     {
         return [
-            'item_id' => ['required'],
+            'itemId' => ['required'],
             'quantity' => ['required', 'numeric'],
             'price' => ['required', 'numeric'],
         ];
     }
 
     protected $validationAttributes = [
-        'item_id' => 'item',
+        'itemId' => 'item',
     ];
 
     public function updated($propertyName)
@@ -45,9 +47,9 @@ class DebtItems extends Component
         $this->validateOnly($propertyName);
     }
 
-    public function updatedPriceFromItem()
+    public function updatedItemId()
     {
-        $item = Item::find($this->item_id);
+        $item = Item::find($this->itemId);
         $this->price = floatval($item->price);
     }
 
@@ -65,11 +67,12 @@ class DebtItems extends Component
     {
         $this->reset([
             'debtItemId',
-            'item_id',
+            'itemId',
             'quantity',
             'price',
             'total',
             'items',
+            'selectedItem'
         ]);
     }
 
@@ -82,13 +85,19 @@ class DebtItems extends Component
     {
         $validated = $this->validate();
 
-        DebtItem::updateOrCreate(['id' => $this->debtItemId], [
-            'debt_id' => $this->debtId,
-            'item_id' => $this->item_id,
-            'quantity' => $this->quantity,
-            'price' => $this->price,
-            'total' => $this->total
+        $debtItem = DebtItem::updateOrCreate(['id' => $this->debtItemId], [
+            'debt_id'  =>  $this->debtId,
+            'item_id'  =>  $this->itemId,
+            'quantity' =>  $this->quantity,
+            'price'    =>  $this->price,
+            'total'    =>  $this->total
         ]);
+
+        $debt = Debt::find($this->debtId);
+        $debt->amount_due = $debt->amount_due + $debtItem->total;
+        $debt->save();
+
+        $this->dispatchBrowserEvent('reset-item-select');
 
         session()->flash('message', $this->debtItemId ? 'Debt item was updated.' : 'Debt item was created.');
         
@@ -105,12 +114,8 @@ class DebtItems extends Component
 
     public function closeCreateModal()
     {
-        if ($this->item_id) {
-            $this->dispatchBrowserEvent('reset-selected-item');
-        }
- 
+        $this->dispatchBrowserEvent('reset-item-select');
         $this->resetForm();
-
         $this->isModal = false;    
     }
 
@@ -120,11 +125,14 @@ class DebtItems extends Component
         $this->debtItemId = $debtItemId;
 
         $this->debt_id = $debtItem->debt_id;
-        $this->item_id = $debtItem->item_id;
+        $this->itemId = $debtItem->item_id;
 
         $this->quantity = $debtItem->quantity;
         $this->price = $debtItem->price;
         $this->total = $debtItem->total;
+
+        $item = Item::find($debtItem->id);
+        $this->selectedItem = $item->name;
 
         $this->isModal = true;
     }
@@ -132,6 +140,12 @@ class DebtItems extends Component
     public function confirmDelete($debtItemId)
     {
         session()->flash('message', 'Debt item was deleted!');
+
+        $debtItem = DebtItem::find($debtItemId);
+
+        $debt = Debt::find($this->debtId);
+        $debt->amount_due = $debt->amount_due - $debtItem->total;
+        $debt->save();
 
         DebtItem::find($debtItemId)->delete();
     }
@@ -163,6 +177,6 @@ class DebtItems extends Component
 
         $debtItems = $debt->debtItems()->searchDebtItems($this->search)->latest()->paginate();
 
-        return view('livewire.debts.debt-items.debt-items', compact('debtItems'));
+        return view('livewire.debts.debt-items.debt-items', compact('debtItems', 'debt'));
     }
 }
