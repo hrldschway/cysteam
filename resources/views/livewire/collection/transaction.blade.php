@@ -11,7 +11,10 @@
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('collections.export', [$collection->id, $selectedFilter]) }}"
+                            <a href="{{ route('collections.export', [$collection->id, $selectedFilter, 
+                                'startDate' => $startDateRange, 
+                                'endDate' => $endDateRange
+                                ]) }}"
                                 class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
@@ -90,13 +93,13 @@
                     Transactions
                 </h3>
             </div>
-            <div class="card-toolbar d-flex justify-content-end align-items-center col-md-6">
-                <div class="col-md-8">
+            <div class="card-toolbar d-flex justify-content-end align-items-center col-md-8 px-0">
+                <div class="col-md-12 d-flex align-items-center justify-content-end px-0">
                     <div wire:ignore>
-                        <div class="input-group">
+                        <div class="input-group mr-5">
                             <select
                             wire:model="selectedFilter" name="filter" id="filter"
-                                class="form-control searchable-select" style="width: 70%">
+                                class="form-control searchable-select">
                                 <option value="All">All</option>
                                 <option value="payment">Payment</option>
                                 <option value="unpaid">Unpaid</option>
@@ -107,6 +110,22 @@
                                 </span>
                             </div>
                         </div>
+                    </div>
+                    <div wire:ignore>
+                        <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                            title="Select SOA daterange" data-placement="left">
+                            <span class="text-muted font-size-base font-weight-bold"
+                                id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                            <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                                @if(request()->start)
+                                    {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                                @endif
+                                
+                                @if(request()->end)
+                                    {{ date('M j', strtotime(request()->end)) }}
+                                @endif
+                            </span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -413,5 +432,69 @@
           });
       });
     </script>
+    <script>
+        $(function () {
+            var start = moment("{{ request()->start ?? now() }}");
+            var end = moment("{{ request()->end ?? now() }}");
+            var startDate = "";
+            var endDate = "";
 
+            function cb(start, end, label) {
+                var title = '';
+                var range = '';
+
+                if ((end - start) < 100 || label == 'Today') {
+                    title = 'Today:';
+                    range = start.format('MMM D');
+                } else {
+                    range = start.format('MMM D') + ' - ' + end.format('MMM D');
+                }
+
+                $('#kt_dashboard_daterangepicker_date').html(range);
+                $('#kt_dashboard_daterangepicker_title').html(title);
+            }
+
+            $('#kt_dashboard_daterangepicker').daterangepicker({
+                    startDate: start,
+                    endDate: end,
+                    opens: 'left',
+                    buttonClasses: ['btn btn-default'],
+                    applyClass: 'btn-small btn-primary',
+                    cancelClass: 'btn-small',
+                    format: 'YYYY-MM-DD',
+                    separator: ' to ',
+                    locale: {
+                        applyLabel: 'Submit',
+                        fromLabel: 'From',
+                        toLabel: 'To',
+                        customRangeLabel: 'Custom Range',
+                        monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                            'September', 'October', 'November', 'December'
+                        ],
+                        firstDay: 1
+                    }
+                },
+                function (start, end, label) {
+                    console.log("Callback has been called!");
+                    startDate = start;
+                    endDate = end;
+
+                    cb(start, end, '');
+
+                });
+
+            $(document).on('click', '.daterangepicker .applyBtn', function (e) {
+                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                console.log(startDate.format('YYYY-MM-DD'));
+                console.log(endDate.format('YYYY-MM-DD'));
+
+                if (!startDate) {
+                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                }
+            });
+
+        })
+
+    </script>
 @endpush
