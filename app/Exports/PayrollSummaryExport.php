@@ -49,12 +49,14 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
         $end_date = $this->payroll->end_at;
 
         $period = CarbonPeriod::create($start_date, $end_date);
+
         
-        $dates = $period->toArray();
+        $dates = collect($period->toArray())->map(function($date, $key) {
+            return $date->format('F j, Y D');
+        })->toArray()   ;
 
         return array_merge(
             [
-                'NO.',
                 'Employee Name'
             ],
                 $dates,
@@ -104,7 +106,6 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithHeadings, With
 
         return array_merge(
             [
-                $payslip->count(),
                 $payslip->employee->full_name,
             ],
                 $hours->toArray(),
