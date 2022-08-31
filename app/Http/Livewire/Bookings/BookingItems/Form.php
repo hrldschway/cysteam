@@ -10,6 +10,7 @@ use App\Models\Size;
 use App\Models\TruckingItem;
 use Livewire\Component;
 use AttributeAccessor;
+
 class Form extends Component
 {
     public $bookingId;
@@ -30,7 +31,13 @@ class Form extends Component
 
     public $price = 0;
 
+    public $priceMarkupPercentage = null;
+
+    public $priceMarkupAmount = 0;
+
     public $priceWithTax = 0;
+
+    public $taxedPriceWithMarkup = 0;
 
     public $discount = 0;
 
@@ -77,6 +84,7 @@ class Form extends Component
     {
         return [
             'price' => ['required'],
+            'priceMarkupPercentage' => ['nullable', 'numeric', 'gte:0'],
         ];
     }
 
@@ -120,7 +128,7 @@ class Form extends Component
 
     protected function calculateDiscountedPrice()
     {
-        $price = $this->priceWithTax;
+        $price = $this->priceWithTax + $this->priceMarkupAmount;
 
         $this->discountedPrice = $price - $this->discount;
 
@@ -156,6 +164,13 @@ class Form extends Component
         }
     }
 
+    protected function updatedPriceMarkupPercentage($value)
+    {
+        $this->priceMarkupAmount = ($this->priceWithTax * floatval($value)) / 100;
+        $this->taxedPriceWithMarkup = $this->priceWithTax + $this->priceMarkupAmount;
+        $this->getDiscount();
+    }
+
     public function updated($value)
     {
         $this->validateOnly($value);
@@ -184,7 +199,7 @@ class Form extends Component
                         'total' => 0,
                     ];
                 }
-                $this->truckingItemQuantity = $truckingItem->quantity;
+                $this->truckingItemQuantity = object_get($truckingItem, 'quantity');
                 $this->checkIfHasEndingInventory();
             } else {
                 foreach ($item->sizes as $size) {
@@ -324,6 +339,8 @@ class Form extends Component
         $bookingItem->price = $this->price;
         $bookingItem->quantity = $this->totalQuantity;
         $bookingItem->served_quantity = $this->totalQuantity;
+        $bookingItem->price_markup_percentage = $this->priceMarkupPercentage ? $this->priceMarkupPercentage : null;
+        $bookingItem->price_markup_amount = $this->priceMarkupAmount ? $this->priceMarkupAmount : null;
         $bookingItem->save();
 
         foreach ($this->selectedSizes as $selectedSize) {
@@ -383,20 +400,23 @@ class Form extends Component
 
         $this->truckingId = $booking->trucking_id;
 
-        $trucking = $booking->trucking;
-
         if ($this->bookingItemId) {
             $bookingItem = BookingItem::find($this->bookingItemId);
             $this->selectedItem = $bookingItem->item_id;
             $this->price = $bookingItem->price;
             $this->priceWithTax = $bookingItem->price_with_tax;
+            $this->priceMarkupAmount = $bookingItem->price_markup_amount;
+            $this->priceMarkupPercentage = $bookingItem->price_markup_percentage;
+            $this->taxedPriceWithMarkup = $this->priceWithTax + $this->priceMarkupAmount;
             $this->getDiscount($bookingItem->id);
             $this->quantityByPiece = $bookingItem->quantity_by_piece;
             $this->totalQuantity = $bookingItem->quantity;
 
-            $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
+            if ($trucking = $booking->trucking) {
+                $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
+                $this->truckingItemQuantity = object_get($truckingItem, 'quantity');
+            }
 
-            $this->truckingItemQuantity = $truckingItem->quantity;
             $this->checkIfHasEndingInventory();
 
             foreach ($bookingItem->item->sizes as $size) {
