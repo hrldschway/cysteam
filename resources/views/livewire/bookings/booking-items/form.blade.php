@@ -153,20 +153,21 @@
                     </div>
                     {{-- Markup Percentage --}}
 
-                    {{-- Price with Tax --}}
+                    {{-- Final Price --}}
                     <label for="priceWithTax" class="col-md-4 col-form-label text-md-right">
-                        Price with Tax:
+                        Final Price:
                     </label>
                     <div class="col-md-6">
                         <span class="form-control border-0 text-right">
                             @money($priceWithTax ?? 0, 'PHP')
                             @if ($priceMarkupPercentage)
-                                + {{ number_format($priceMarkupPercentage, 2) }}%
+                                + @money($priceMarkupAmount, 'PHP')
+                                ({{ number_format(floatval($priceMarkupPercentage), 2) }}%)
                                 = @money($taxedPriceWithMarkup, 'PHP')
                             @endif
                         </span>
                     </div>
-                    {{-- Price with Tax --}}
+                    {{-- Final Price --}}
 
                     {{-- Discount --}}
                     <label for="discount" class="col-md-4 col-form-label text-md-right">

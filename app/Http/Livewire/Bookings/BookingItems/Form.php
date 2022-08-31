@@ -164,10 +164,15 @@ class Form extends Component
         }
     }
 
+    protected function getTaxedPriceWithMarkup()
+    {
+        $this->priceMarkupAmount = ($this->priceWithTax * floatval($this->priceMarkupPercentage)) / 100;
+        $this->taxedPriceWithMarkup = $this->priceWithTax + $this->priceMarkupAmount;
+    }
+
     protected function updatedPriceMarkupPercentage($value)
     {
-        $this->priceMarkupAmount = ($this->priceWithTax * floatval($value)) / 100;
-        $this->taxedPriceWithMarkup = $this->priceWithTax + $this->priceMarkupAmount;
+        $this->getTaxedPriceWithMarkup();
         $this->getDiscount();
     }
 
@@ -221,6 +226,7 @@ class Form extends Component
         if ($this->hasItemVariants) {
             $this->dispatchBrowserEvent('render-item-variant-select');
         }
+        $this->getTaxedPriceWithMarkup();
     }
 
     public function updatedSelectedVariant($value)

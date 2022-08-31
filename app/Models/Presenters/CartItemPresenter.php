@@ -74,13 +74,13 @@ trait CartItemPresenter
         return $discount;
     }
 
-    public function getPriceMarkupPercentageAttribute(): float
+    public function getPriceMarkupPercentageAttribute(): ?float
     {
         return $this->bookingItem()->select('id', 'booking_id', 'price_markup_percentage')
             ->pluck('price_markup_percentage')->first();
     }
 
-    public function getPriceMarkupAmountAttribute(): float
+    public function getPriceMarkupAmountAttribute(): ?float
     {
         return $this->bookingItem()->select('id', 'booking_id', 'price_markup_amount')
             ->pluck('price_markup_amount')->first();
