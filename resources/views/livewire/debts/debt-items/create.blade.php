@@ -7,7 +7,7 @@
                     Item
                 </label>
                 <div wire:ignore class="flex items-center">
-                    <select wire:model.lazy="item_id" id="item1"
+                    <select id="item1"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                         style="width: 90%">
                     </select>
@@ -15,7 +15,7 @@
                         <i class="icon-xl la la-plus"></i>
                     </a>
                 </div>
-                @error('item_id') <span class="text-red-500">{{ $message }}</span> @enderror
+                @error('itemId') <span class="text-red-500">{{ $message }}</span> @enderror
             </div>
 
             <div class="mb-4">
@@ -33,20 +33,9 @@
                 <input wire:model.lazy="price" type="number"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                     id="exampleFormControlInput1" placeholder="Enter price">
-                    {{-- @if ($item_id)
-                        <i class="text-muted text-sm">Suggested price is {{ $price }}</i>
-                    @endif --}}
                 @error('price') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
-
-            {{-- <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Total</label>
-                <input wire:model.lazy="total" type="number" readonly
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter total">
-                @error('total') <span class="text-red-500">{{ $message }}</span>@enderror
-            </div> --}}
+            
         </div>
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">
@@ -76,8 +65,8 @@
     <script>
         $(document).ready(function() {
             $('#item1').on('change', function(e) {
-                @this.set('item_id', e.target.value);
-                console.log(e.target);
+                @this.set('itemId', e.target.value);
+                console.log(e.target.value);
             });
         });
 
@@ -113,14 +102,9 @@
                     });
                 }
             })
-            $('#close_modal').click(function () {
+            window.addEventListener('reset-item-select', event => {
                 $('#item1').val(null).trigger('change');
-                console.log('close');
             });
-        });
-
-        Livewire.on('reset-selected-item', event => {
-            $('#item1').val(null).trigger('change');
         });
     </script>
 @endpush
