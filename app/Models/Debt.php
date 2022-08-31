@@ -28,4 +28,10 @@ class Debt extends Model
     {
         return $this->morphOne(Collection::class, 'collect');
     }
+    
+    public function debtItems()
+    {
+        return $this->hasMany(DebtItem::class);
+                 
+    }
 }
