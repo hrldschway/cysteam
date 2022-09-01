@@ -189,6 +189,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
+use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
@@ -1739,6 +1740,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('roles/{role}', function () {
             //
         })->name('show');
+    });
+
+    /**
+     * Routes for document histories.
+     */
+    Route::name('documentHistories.')->group(function () {
+        Route::get('document-histories/{documentType}', [DocumentHistoryController::class, 'index'])->name('index');
     });
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
