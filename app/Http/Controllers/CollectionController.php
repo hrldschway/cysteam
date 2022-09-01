@@ -44,4 +44,9 @@ class CollectionController extends Controller
     {
         return new StatementOfAccountExport($request);
     }
+
+    public function collectionGroups(Customer $customer)
+    {
+        return view('collection.groups', compact('customer'));
+    }
 }
