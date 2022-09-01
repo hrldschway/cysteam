@@ -1,68 +1,96 @@
 <div class="row">
-    <div class="col-12 justify-content-end">
-        <div class="card-toolbar text-right my-2 d-flex flex-col justify-content-start">
-            <div class="card-toolbar">
-                <div class="dropdown dropdown-inline">
-                    <button class="btn btn-white dropdown-toggle font-weight-bolder" type="button" id="dropdownMenuButton"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        Generate Purchase Request
-                    </button>
-                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <ul class="navi navi-hover">
-                            <li class="navi-header pb-1">
-                                <span class="text-primary text-uppercase font-weight-bold font-size-sm">
-                                    Purchase Request For:
-                                </span>
-                            </li>
-
-                            @foreach (App\Enums\PurchaseRequestDateRange::getValues() as $dateRange)
-                                <li class="navi-item">
-                                    <form method="POST"
-                                        action="{{ route('purchaseRequests.createFromRange', Str::slug($dateRange)) }}">
-                                        @csrf
-                                        <input type="submit" value="{{ $dateRange }}" class="dropdown-item">
-                                    </form>
-                                </li>
-                            @endforeach
-
-                            <li class="navi-item">
-                                <a class="dropdown-item" href="{{ route('purchaseRequests.create') }}">
-                                    Create Purchase Request
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+    <div class="col-12 d-flex justify-content-between my-2">
+        <div>
+            @if ($pendingDocumentHistoryId && !$pendingDocumentHistoryFilePath)
+                <div wire:poll="checkPendingDocumentHistory({{ $pendingDocumentHistoryId }})">
                 </div>
+            @endif
 
-                <div class="dropdown dropdown-inline">
-                    <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        Quick Actions
+            @if ($pendingDocumentHistoryFilePath)
+                <div class="alert alert-success cursor-pointer" role="alert">
+                    Your requested purchase request summary is now ready!
+                    <a wire:click="previewDocument" class="alert-link">
+                        Download
                     </a>
-                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
-                        <ul class="navi navi-hover">
-                            <li class="navi-header pb-1">
-                                <span class="text-primary text-uppercase font-weight-bold font-size-sm">
-                                    Select Action:
-                                </span>
-                            </li>
+                </div>
+            @endif
+        </div>
+        <div>
+            <div class="dropdown dropdown-inline">
+                <button class="btn btn-white dropdown-toggle font-weight-bolder" type="button" id="dropdownMenuButton"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Generate Purchase Request
+                </button>
 
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <ul class="navi navi-hover">
+                        <li class="navi-header pb-1">
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                Purchase Request For:
+                            </span>
+                        </li>
+
+                        @foreach (App\Enums\PurchaseRequestDateRange::getValues() as $dateRange)
                             <li class="navi-item">
-                                <a wire:click="generatePurchaseRequestSummary" class="navi-link cursor-pointer">
-                                    <span class="navi-icon">
-                                        <i class="la la-download"></i>
-                                    </span>
-                                    <span class="navi-text">
-                                        Generate Purchase Request Summary
-                                    </span>
-                                </a>
+                                <form method="POST"
+                                    action="{{ route('purchaseRequests.createFromRange', Str::slug($dateRange)) }}">
+                                    @csrf
+                                    <input type="submit" value="{{ $dateRange }}" class="dropdown-item">
+                                </form>
                             </li>
-                        </ul>
-                    </div>
+                        @endforeach
+
+                        <li class="navi-item">
+                            <a class="dropdown-item" href="{{ route('purchaseRequests.create') }}">
+                                Create Purchase Request
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="dropdown dropdown-inline">
+                <a href="#" class="btn btn-white font-weight-bolder no-printme dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Quick Actions
+                </a>
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                    <ul class="navi navi-hover">
+                        <li class="navi-header pb-1">
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                Select Action:
+                            </span>
+                        </li>
+
+                        <li class="navi-item">
+                            <a wire:click="generatePurchaseRequestSummary" class="navi-link cursor-pointer">
+                                <span class="navi-icon">
+                                    <i class="la la-download"></i>
+                                </span>
+                                <span class="navi-text">
+                                    Generate Purchase Request Summary
+                                </span>
+                            </a>
+                        </li>
+
+                        <li class="navi-item">
+                            <a href="{{ route('documentHistories.index', ['documentType' => Str::slug(App\Enums\DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY)]) }}"
+                                target="_blank" class="navi-link cursor-pointer">
+                                <span class="navi-icon">
+                                    <i class="la la-file-excel"></i>
+                                </span>
+                                <span class="navi-text">
+                                    View Generated Purchase Request Summaries
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>
+    </div>
 
+    <div class="col-12">
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
