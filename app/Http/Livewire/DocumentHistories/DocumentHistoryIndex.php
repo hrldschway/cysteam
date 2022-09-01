@@ -4,10 +4,13 @@ namespace App\Http\Livewire\DocumentHistories;
 
 use App\Enums\DocumentHistoryTypeEnum;
 use App\Models\DocumentHistory;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class DocumentHistoryIndex extends Component
 {
+    use LivewireAlert;
+
     public $documentType, $search, $selectedStatus;
 
     public $statuses = [
@@ -53,6 +56,31 @@ class DocumentHistoryIndex extends Component
     protected function getTotalDocumentHistoryCount()
     {
         return $this->getDocumentHistoriesQuery()->count();
+    }
+
+    public function previewDocument(DocumentHistory $documentHistory)
+    {
+        if ($documentHistory->is_done) {
+            $filePath = public_path() . '\\' . $documentHistory->file_path;
+
+            if (!file_exists($filePath)) {
+                $this->alert('error', 'Purchase Request Summary', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'The purchase request summary document no longer exist.',
+                ]);
+            } else {
+                return response()->download($filePath);
+            }
+        } else {
+            $this->alert('warning', 'Purchase Request Summary', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The purchase request summary document is not yet generated.',
+            ]);
+        }
     }
 
     public function mount(string $documentType)
