@@ -44,8 +44,6 @@ class Transaction extends Component
 
     public function mount($collectionId)
     {
-        $this->startDateRange = date('Y-m-d');
-        $this->endDateRange = date('Y-m-d');
         $this->collectionId = $collectionId;
     }
 
@@ -54,14 +52,15 @@ class Transaction extends Component
         $collection = Collection::find($this->collectionId);
 
         $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
-                                    ->when($this->selectedFilter == 'payment', function ($query) {
+                                    ->when($this->startDateRange && $this->endDateRange, function($query) {
+                                        $query->whereDate('created_at', '>=', $this->startDateRange)
+                                            ->whereDate('created_at', '<=', $this->endDateRange);
+                                    })->when($this->selectedFilter == 'payment', function ($query) {
                                         $query->where('source_type', '=', 'App\Models\Payment');
                                     })
                                     ->when($this->selectedFilter == 'unpaid', function ($query) {
                                         $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
-                                    })->whereDate('created_at', '>=' , $this->startDateRange)
-                                    ->whereDate('created_at', '<=' , $this->endDateRange)
-                                    ->orderByDesc('id')->get();
+                                    })->orderByDesc('id')->get();
 
         return view('livewire.collection.transaction', compact('collection', 'collectionTransactions'));
     }
