@@ -11,8 +11,11 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize, WithDrawings, WithCustomStartCell    
 {
     use Exportable;
 
@@ -44,6 +47,23 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
             $query->orderBy('expense_at', $this->request->sortBy);
         });
     }
+
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        $drawing->setPath( public_path() );
+        $drawing->setHeight(50);
+        $drawing->setCoordinates('B1');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A4';
+    } 
 
     /**
      * Set the headings of excel file.
