@@ -21,6 +21,8 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
 
     public $state;
 
+    public $startDate, $endDate;
+
     public function forCollection(Collection $collection)
     {
         $this->collection = $collection;
@@ -30,6 +32,13 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
     public function forState(?string $state)
     {
         $this->state = $state;
+        return $this;
+    }
+
+    public function forDates(?string $startDate, ?string $endDate)
+    {
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
         return $this;
     }
 
