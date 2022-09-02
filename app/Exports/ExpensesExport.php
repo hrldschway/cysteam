@@ -15,6 +15,8 @@ use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithDrawings;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
+use function PHPUnit\Framework\fileExists;
+
 class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize, WithDrawings, WithCustomStartCell    
 {
     use Exportable;
@@ -53,16 +55,20 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
         $drawing = new WorksheetDrawing();
         $drawing->setName('Logo');
         $drawing->setDescription('This is my logo');
-        $drawing->setPath( public_path() );
-        $drawing->setHeight(50);
-        $drawing->setCoordinates('B1');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('C2');
 
         return $drawing;
     }
 
     public function startCell(): string
     {
-        return 'A4';
+        return 'A5';
     } 
 
     /**
