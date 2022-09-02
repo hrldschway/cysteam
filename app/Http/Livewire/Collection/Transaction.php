@@ -2,8 +2,10 @@
 
 namespace App\Http\Livewire\Collection;
 
+use App\Exports\StatementOfAccountItemizedExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\Payment;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -32,14 +34,55 @@ class Transaction extends Component
         ];
     }
 
+    protected function getCollection()
+    {
+        return Collection::find($this->collectionId);
+    }
+
+    protected function getCollectionTransactionQuery()
+    {
+        $collectionTransactions =  CollectionTransaction::where('collection_id', $this->collectionId);
+        if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
+            $collectionTransactions = $collectionTransactions
+                ->whereBetween('created_at', [$this->startDateRange, $this->endDateRange]);
+        }
+
+        switch ($this->selectedFilter) {
+            case 'payment':
+                $collectionTransactions = $collectionTransactions->where('source_type', Payment::class);
+                break;
+            case 'unpaid':
+                $collectionTransactions = $collectionTransactions->where('balance', '>', 0)
+                    ->where('source_type', '!=', Payment::class);
+                break;
+        }
+
+        return $collectionTransactions;
+    }
+
+    public function getCollectionTransactions()
+    {
+        return $this->getCollectionTransactionQuery()
+            ->orderByDesc('id')->get();
+    }
+
     public function confirmCancel($customerId, $collectionTransactionId)
     {
-      return redirect()->route('collections.cancel', [$customerId, $collectionTransactionId]);
+        return redirect()->route('collections.cancel', [$customerId, $collectionTransactionId]);
     }
 
     public function confirm($customerId, $collectionTransactionId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId, 'collectionTransactionId' => $collectionTransactionId]);
+    }
+
+    public function generateStatementOfAccountItemizedExport()
+    {
+        if ($collection = $this->getCollection()) {
+            return $statementOfAccountItemizedExport = (new StatementOfAccountItemizedExport)
+                ->forCollection($collection)
+                ->download('collection-' . $collection->id . '-statement-of-account-items.xlsx');
+        }
     }
 
     public function mount($collectionId)
@@ -49,19 +92,8 @@ class Transaction extends Component
 
     public function render()
     {
-        $collection = Collection::find($this->collectionId);
-
-        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
-                                    ->when($this->startDateRange && $this->endDateRange, function($query) {
-                                        $query->whereDate('created_at', '>=', $this->startDateRange)
-                                            ->whereDate('created_at', '<=', $this->endDateRange);
-                                    })->when($this->selectedFilter == 'payment', function ($query) {
-                                        $query->where('source_type', '=', 'App\Models\Payment');
-                                    })
-                                    ->when($this->selectedFilter == 'unpaid', function ($query) {
-                                        $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
-                                    })->orderByDesc('id')->get();
-
+        $collection = $this->getCollection();
+        $collectionTransactions = $this->getCollectionTransactions();
         return view('livewire.collection.transaction', compact('collection', 'collectionTransactions'));
     }
 }
