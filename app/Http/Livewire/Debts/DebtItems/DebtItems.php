@@ -85,7 +85,7 @@ class DebtItems extends Component
     {
         $validated = $this->validate();
 
-        $debtItem = DebtItem::updateOrCreate(['id' => $this->debtItemId], [
+        DebtItem::updateOrCreate(['id' => $this->debtItemId], [
             'debt_id'  =>  $this->debtId,
             'item_id'  =>  $this->itemId,
             'quantity' =>  $this->quantity,
@@ -93,16 +93,28 @@ class DebtItems extends Component
             'total'    =>  $this->total
         ]);
 
-        $debt = Debt::find($this->debtId);
-        $debt->amount_due = $debt->amount_due + $debtItem->total;
-        $debt->save();
-
         $this->dispatchBrowserEvent('reset-item-select');
 
         session()->flash('message', $this->debtItemId ? 'Debt item was updated.' : 'Debt item was created.');
         
         $this->closeCreateModal();
 
+    }
+
+    public function submitDebt()
+    {
+        $debt = Debt::find($this->debtId);
+
+        $debt->amount_due = $debt->debtItems()->sum('total');
+        $debt->is_submitted = 1;
+        $debt->save();
+
+        session()->flash('confirmationMessage', 'Debt was submitted.');
+    }
+
+    public function submit()
+    {
+        $this->dispatchBrowserEvent('swal:submit');
     }
 
     public function openCreateModal()
