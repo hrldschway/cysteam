@@ -1,5 +1,26 @@
 <div class="row">
     <div class="col-md-12">
+        @if (session()->has('confirmationMessage'))
+            <div class="alert alert-success alert-styled-left alert-dismissible">
+                <div>
+                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                    <span class="text-md">{{ session('confirmationMessage') }}</span>
+                </div>
+            </div>
+        @endif
+        @if ($debtItems->isNotEmpty())
+            <div class="w-100 d-flex justify-content-end">
+                @if ($debt->is_submitted == 0)
+                <button wire:click="submit()" class="btn btn-primary mb-2">
+                    <i class="icon-xl la la-send"></i>Submit
+                </button>
+                @else
+                <button class="btn btn-primary mb-2 d-flex align-items-center" disabled>
+                    <i class="icon-md la la-check"></i>Submitted
+                </button>
+                @endif
+            </div>
+        @endif
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -75,9 +96,11 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
-                        <x-jet-button wire:click="openCreateModal">
-                            <i class="icon-xl la la-plus text-white mr-2"></i>Create Debt Item
-                        </x-jet-button>
+                        @if ($debt->is_submitted == 0)
+                            <x-jet-button wire:click="openCreateModal">
+                                <i class="icon-xl la la-plus text-white mr-2"></i>Create Debt Item
+                            </x-jet-button>
+                        @endif
                 
                         <x-jet-dialog-modal wire:model="isModal">
                             <x-slot name="title">
@@ -184,30 +207,32 @@
                                             </td>
             
                                             <td class="text-right">
-                                                <div class="dropdown dropdown-inline">
-                                                  <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown"
-                                                    aria-haspopup="true" aria-expanded="true">
-                                                    <i class="ki ki-bold-more-ver"></i>
-                                                  </a>
-                            
-                                                  <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                    <ul class="navi navi-hover">
-                                                      <li class="navi-item">
-                                                        <a wire:click="openEditModal({{ $debtItem->id }})" class="navi-link" style="cursor:pointer">
-                                                          <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                          <span class="navi-text">Edit</span>
-                                                        </a>
-                                                      </li>
-                                                      <li class="navi-item">
-                                                          <a wire:click="confirm({{ $debtItem->id }})"
-                                                              class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                              <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                              <span class="navi-text">Delete</span>
-                                                          </a>
-                                                      </li>
-                                                    </ul>
-                                                  </div>
-                                                </div>
+                                                @if ($debt->is_submitted == 0)
+                                                    <div class="dropdown dropdown-inline">
+                                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown"
+                                                        aria-haspopup="true" aria-expanded="true">
+                                                        <i class="ki ki-bold-more-ver"></i>
+                                                    </a>
+                                
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                        <ul class="navi navi-hover">
+                                                        <li class="navi-item">
+                                                            <a wire:click="openEditModal({{ $debtItem->id }})" class="navi-link" style="cursor:pointer">
+                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                            <span class="navi-text">Edit</span>
+                                                            </a>
+                                                        </li>
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirm({{ $debtItem->id }})"
+                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
+                                                        </ul>
+                                                    </div>
+                                                    </div>
+                                                @endif
                                             </td>
                                         </tr>
                                         @endforeach
@@ -249,4 +274,21 @@
               });
           });
       </script>
+      <script>
+        window.addEventListener('swal:submit', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, submit debt.",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.submitDebt();
+                }
+            });
+        });
+    </script>
   @endpush
