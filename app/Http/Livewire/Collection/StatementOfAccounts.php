@@ -35,11 +35,11 @@ class StatementOfAccounts extends Component
         $this->resetPage();
     }
 
-    public function mount()
-    {
-        $this->startDateRange = date('Y-m-d');
-        $this->endDateRange = date('Y-m-d');
-    }
+    // public function mount()
+    // {
+    //     $this->startDateRange = date('Y-m-d');
+    //     $this->endDateRange = date('Y-m-d');
+    // }
 
     public function render()
     {
@@ -59,9 +59,10 @@ class StatementOfAccounts extends Component
                     })->when($this->selectedFilter == 'NoDate', function ($query) {
                         $query->whereNull('due_date_at');
                         $query->where('balance', '>', 0);
-                    })->whereDate('created_at', '>=' , $this->startDateRange)
-                    ->whereDate('created_at', '<=' , $this->endDateRange)
-                    ->where('balance', '>', 0)
+                    })->when($this->startDateRange && $this->endDateRange, function($query) {
+                        $query->whereDate('created_at', '>=', $this->startDateRange)
+                            ->whereDate('created_at', '<=', $this->endDateRange);
+                    })->where('balance', '>', 0)
                     ->orderBy('due_date_at')
                     ->paginate();
 
