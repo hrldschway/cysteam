@@ -66,7 +66,6 @@
         $(document).ready(function() {
             $('#item1').on('change', function(e) {
                 @this.set('itemId', e.target.value);
-                console.log(e.target.value);
             });
         });
 
