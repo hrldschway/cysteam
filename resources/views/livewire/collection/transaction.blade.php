@@ -1,7 +1,13 @@
 <div>
     <h1>Statement of Account</h1>
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
-        <div class="card-toolbar">
+        <div class="card-toolbar">   
+            <a href="{{ route('collections.collectionGroups', $collection->customer->id) }}" class="btn btn-primary mr-5">
+                <span class="navi-icon">
+                    <i class="la la-plus"></i>
+                </span>
+                <span class="navi-text">Create Collection Group</span>
+            </a>
             <div class="dropdown dropdown-inline">
                 <a href="#" class="btn btn-white no-printme m-1 dropdown-toggle" data-toggle="dropdown"
                     aria-haspopup="true" aria-expanded="false">Quick Actions</a>
