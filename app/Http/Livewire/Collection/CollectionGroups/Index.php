@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Collection\CollectionGroups;
 
 use App\Models\CollectionGroup;
+use App\Models\Customer;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -120,7 +121,9 @@ class Index extends Component
 
     public function render()
     {
-        $collectionGroups = CollectionGroup::searchCollectionGroups($this->search)->latest()->paginate();
+        $customer = Customer::find($this->customerId);
+
+        $collectionGroups = $customer->collectionGroups()->searchCollectionGroups($this->search)->latest()->paginate();
 
         return view('livewire.collection.collection-groups.index', compact('collectionGroups'));
     }
