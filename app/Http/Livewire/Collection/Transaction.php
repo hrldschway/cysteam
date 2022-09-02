@@ -6,12 +6,14 @@ use App\Exports\StatementOfAccountItemizedExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Payment;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Transaction extends Component
 {
     use WithPagination;
+    use LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
 
@@ -34,7 +36,7 @@ class Transaction extends Component
         ];
     }
 
-    protected function getCollection()
+    protected function getCollection(): Collection
     {
         return Collection::find($this->collectionId);
     }
@@ -79,9 +81,26 @@ class Transaction extends Component
     public function generateStatementOfAccountItemizedExport()
     {
         if ($collection = $this->getCollection()) {
-            return $statementOfAccountItemizedExport = (new StatementOfAccountItemizedExport)
-                ->forCollection($collection)
-                ->download('collection-' . $collection->id . '-statement-of-account-items.xlsx');
+            if ($this->getCollectionTransactionQuery()->doesntExist()) {
+                $this->alert('warning', 'Collection Transactions', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'No selected collection transactions. Please check the filtered date or state.',
+                ]);
+            } else {
+                return $statementOfAccountItemizedExport = (new StatementOfAccountItemizedExport)
+                    ->forCollection($collection)->forState($this->selectedFilter)
+                    ->forDates($this->startDateRange, $this->endDateRange)
+                    ->download('collection-' . $collection->id . '-statement-of-account-items.xlsx');
+            }
+        } else {
+            $this->alert('warning', 'Collection Transactions', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'No selected collection transactions. Please check the filtered date or state.',
+            ]);
         }
     }
 
