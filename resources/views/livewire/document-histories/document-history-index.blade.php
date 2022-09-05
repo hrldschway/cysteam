@@ -129,10 +129,10 @@
                                                 @endif
                                             </td>
                                             <td class="text-right">
-                                                <button wire:click="previewDocument({{ $documentHistory }})"
+                                                <a href="{{ $documentHistory->document_link }}"
                                                     class="btn btn-icon btn-clean">
                                                     <i class="la la-download"></i>
-                                                </button>
+                                                </a>
                                             </td>
                                         </tr>
                                     @endforeach
