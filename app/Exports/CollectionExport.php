@@ -26,26 +26,39 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
 
     private $selectedFilter;
 
-    public function __construct($collection, $selectedFilter = 'All', Request $request)
+    private $selectedCollectionGroup;
+
+    public function __construct($collection, $selectedFilter = 'All', $selectedCollectionGroup = 'All', Request $request)
     {
         $this->request = $request;
         $this->collection = $collection;
         $this->selectedFilter = Str::lower($selectedFilter);
+        $this->selectedCollectionGroup = $selectedCollectionGroup;
     }
 
     private $fileName = 'collection.xlsx';
 
     public function query()
     {
-        return $this->collection->collectionTransactions()
+        $export = $this->collection->collectionTransactions()
             ->when($this->selectedFilter == 'payment', function ($query) {
                 $query->where('source_type', Payment::class);
             })->when($this->selectedFilter == 'unpaid', function ($query) {
                 $query->where('balance', '!=', 0)
                     ->where('source_type', '!=', Payment::class);
-            })->whereDate('created_at', '>=' , $this->request->startDate)
-            ->whereDate('created_at', '<=' , $this->request->endDate)
+            })
+            ->when($this->request->startDate != null, function ($query) {
+                $query->whereDate('created_at', '>=', $this->request->startDate);
+            })
+            ->when($this->request->startDate != null, function ($query) {
+                $query->whereDate('created_at', '<=', $this->request->endDate);
+            })
+            ->when($this->selectedCollectionGroup != 'All', function ($query) {
+                $query->where('collection_group_id', $this->selectedCollectionGroup);
+            })
             ->orderByDesc('created_at');
+
+        return $export;
     }
 
     public function headings(): array
@@ -55,6 +68,7 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
             'Extension Name',
             'Transaction',
             'Reference Number',
+            'Collection Group',
             'Amount',
             'Balance',
             'Due Date',
@@ -71,6 +85,7 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
         switch ($collectionTransaction->source_type) {
             case Cart::class:
                 $transaction = 'Cart(' . $collectionTransaction->id . ')';
+                $collectionGroup = $collectionTransaction->collectionGroup->name;
                 $amount = $collectionTransaction->amount;
                 $balance = $collectionTransaction->balance;
                 if ($collectionTransaction->source->si_number) {
@@ -83,12 +98,14 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
                 break;
             case Debt::class:
                 $transaction = 'Debt(' . $collectionTransaction->id . ')';
+                $collectionGroup = $collectionTransaction->collectionGroup->name;
                 $amount = $collectionTransaction->amount;
                 $balance = $collectionTransaction->balance;
                 $referenceNumber = '';
                 break;
             case Payment::class:
                 $transaction = 'Payment';
+                $collectionGroup = $collectionTransaction->collectionGroup->name;
                 $amount = -$collectionTransaction->amount;
                 $balance = '';
 
@@ -103,6 +120,7 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
             $this->collection->customer->extension_name ? $this->collection->customer->extension_name : ' ',
             $transaction,
             $referenceNumber,
+            $collectionGroup,
             $amount,
             $balance,
             $collectionTransaction->due_date_at,
