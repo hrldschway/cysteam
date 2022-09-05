@@ -75,7 +75,7 @@ class CustomersReportExport implements FromQuery, Responsable, WithHeadings, Wit
             $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
         }
         $drawing->setHeight(60);
-        $drawing->setCoordinates('B2');
+        $drawing->setCoordinates('A2');
 
         return $drawing;
     }

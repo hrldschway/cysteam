@@ -60,7 +60,7 @@ class ExpensesExport implements FromQuery, Responsable, WithHeadings, WithMappin
             $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
         }
         $drawing->setHeight(60);
-        $drawing->setCoordinates('C2');
+        $drawing->setCoordinates('A2');
 
         return $drawing;
     }

@@ -84,7 +84,7 @@ class SupplierReportExport implements FromQuery, Responsable, WithHeadings, With
             $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
         }
         $drawing->setHeight(60);
-        $drawing->setCoordinates('B2');
+        $drawing->setCoordinates('A2');
 
         return $drawing;
     }

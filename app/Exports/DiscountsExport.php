@@ -60,7 +60,7 @@ class DiscountsExport implements FromQuery, Responsable, WithHeadings, WithMappi
             $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
         }
         $drawing->setHeight(60);
-        $drawing->setCoordinates('B2');
+        $drawing->setCoordinates('A2');
 
         return $drawing;
     }
@@ -69,7 +69,7 @@ class DiscountsExport implements FromQuery, Responsable, WithHeadings, WithMappi
     {
         return 'A5';
     }
-    
+
     /**
      * Set the headings of excel file.
      *
