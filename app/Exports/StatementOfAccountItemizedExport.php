@@ -2,18 +2,29 @@
 
 namespace App\Exports;
 
+use App\Enums\CompanyDetailType;
 use App\Enums\UnitOfMeasurement;
 use App\Models\Cart;
 use App\Models\Collection;
+use App\Models\CompanyDetail;
+use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, ShouldAutoSize, ShouldQueue
+class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, WithColumnFormatting, WithCustomStartCell, WithStyles, ShouldAutoSize, ShouldQueue
 {
     use Exportable;
 
@@ -22,6 +33,29 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
     public $state;
 
     public $startDate, $endDate;
+
+    public $collectionTransactionItemCount;
+
+    protected function getCompanyAddress(): ?string
+    {
+        return CompanyDetail::select('content')
+            ->where('type', CompanyDetailType::ADDRESS)
+            ->pluck('content')->first();
+    }
+
+    protected function getCompanyProvince(): ?string
+    {
+        return CompanyDetail::select('content')
+            ->where('type', CompanyDetailType::PROVINCE)
+            ->pluck('content')->first();
+    }
+
+    protected function getCustomerName(): ?string
+    {
+        return object_get($this->collection->customer()
+            ->select('company', 'personnel_name', 'extension_name')
+            ->first(), 'name');
+    }
 
     public function forCollection(Collection $collection)
     {
@@ -49,6 +83,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             ->pluck('source_id');
 
         $transactionItems = collect();
+        $collectionTransactionItemTotalAmount = 0;
 
         foreach ($carts = Cart::whereIn('id', $cartIds)->get() as $cart) {
             $receiptNo = collect([$cart->dr_number, $cart->si_number, $cart->po_number])
@@ -56,7 +91,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                     return $value;
                 })->first();
 
-            $receiptDate = collect([Carbon::parse($cart->receipt_date)->format('F j, Y'), $cart->created_at->format('F j, Y')])
+            $receiptDate = collect([Carbon::parse($cart->receipt_date), Carbon::parse($cart->created_at)])
                 ->filter(function ($value) {
                     return $value;
                 })->first();
@@ -76,14 +111,17 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                         $receiptNo = null;
                     }
 
+                    $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
+                        = ($cartItemSize->total_quantity * $cartItem->unit_price_with_discount);
+
                     $transactionItems->push([
-                        'date' => $receiptDate,
+                        'date' => Date::dateTimeToExcel($receiptDate),
                         'receipt_no' => $receiptNo,
                         'description' => object_get($cartItem->item, 'name'),
                         'quantity' => object_get($cartItemSize->pivot, 'total'),
                         'unit' => $cartItemSize->unit_of_measurement,
-                        'unit_price' => number_format(floatval($cartItem->unit_price_with_discount), 2),
-                        'amount' => number_format(floatval($cartItemSize->total_quantity * $cartItem->unit_price_with_discount), 2)
+                        'unit_price' => $cartItem->unit_price_with_discount,
+                        'amount' => $cartItemSizeTotalAmount,
                     ]);
                 }
 
@@ -92,18 +130,31 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                 }
 
                 if ($cartItem->quantity_by_piece) {
+                    $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
+                        = ($cartItem->quantity_by_piece * $cartItem->unit_price_with_discount);
+
                     $transactionItems->push([
-                        'date' => $receiptDate,
+                        'date' => Date::dateTimeToExcel($receiptDate),
                         'receipt_no' => $receiptNo,
                         'description' => object_get($cartItem->item, 'name'),
                         'quantity' => $cartItem->quantity_by_piece,
                         'unit' => UnitOfMeasurement::PIECE,
-                        'unit_price' => number_format(floatval($cartItem->unit_price_with_discount), 2),
-                        'amount' => number_format(floatval($cartItem->quantity_by_piece * $cartItem->unit_price_with_discount), 2)
+                        'unit_price' => $cartItem->unit_price_with_discount,
+                        'amount' => $cartItemSizeTotalAmount,
                     ]);
                 }
             }
         }
+
+        $transactionItems->push([
+            'date' => null,
+            'receipt_no' => null,
+            'description' => 'TOTAL AMOUNT:',
+            'quantity' => null,
+            'unit' => null,
+            'unit_price' => null,
+            'amount' => $collectionTransactionItemTotalAmount
+        ]);
 
         return $transactionItems;
     }
@@ -113,7 +164,95 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
      */
     public function collection(): SupportCollection
     {
-        return $this->getCollectionTransactionItems();
+        $collectionTransactionItems = $this->getCollectionTransactionItems();
+        $this->collectionTransactionItemCount = $collectionTransactionItems->count();
+        return $collectionTransactionItems;
+    }
+
+    public function startCell(): string
+    {
+        return 'A9';
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'A' => NumberFormat::FORMAT_DATE_XLSX15,
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
+            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
+        ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        $endingCell = $this->collectionTransactionItemCount + 10;
+        $totalAmountCellLabel = 'C' . ($endingCell);
+        $totalAmountCellValue = 'G' . ($endingCell);
+
+        $sheet->mergeCells('A1:C1')->setCellValue('A1', 'MAJB TRADING');
+        $sheet->mergeCells('E1:G1')->setCellValue('E1', 'STATEMENT OF ACCOUNT');
+        $sheet->mergeCells('A2:C2')->setCellValue('A2', $this->getCompanyAddress());
+        $sheet->mergeCells('A3:C3')->setCellValue('A3', $this->getCompanyProvince());
+        $sheet->setCellValue('F3', 'SOA DATE');
+        $sheet->setCellValue('F4', 'SOA NO.');
+        $sheet->setCellValue('G3', Carbon::today()->format('d/m/Y'));
+        $sheet->setCellValue('A6', 'Bill To:');
+        $sheet->mergeCells('B6:C6', $this->getCustomerName());
+
+        $labelCell = $endingCell + 2;
+        $valueCell = $labelCell + 2;
+        $labelColumns = 'A' . $labelCell . ':G' . $labelCell;
+        $valueColumns = 'A' . $valueCell . ':G' . $valueCell;
+
+        $sheet->setCellValue('A' . $labelCell, 'PREPARED BY:');
+        $sheet->setCellValue('A' . $valueCell, NULL);
+        $sheet->setCellValue('B' . $labelCell, 'CHECKED BY:');
+        $sheet->setCellValue('B' . $valueCell, NULL);
+        $sheet->setCellValue('C' . $labelCell, 'CERTIFIED CORRECT BY:');
+        $sheet->setCellValue('C' . $valueCell, NULL);
+        $sheet->mergeCells('E' . $labelCell . ':F' . $labelCell)
+            ->setCellValue('E' . $labelCell, 'APPROVED BY:');
+        $sheet->mergeCells('E' . $valueCell . ':F' . $valueCell)
+            ->setCellValue('E' . $valueCell, NULL);
+        $sheet->setCellValue('G' . $labelCell, 'RECEIVED BY:');
+        $sheet->setCellValue('G' . $valueCell, NULL);
+
+        return [
+            'A:G' => [
+                'font' => ['size' => 8, 'name' => 'Cambria'],
+                'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]
+            ],
+            'C' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
+            'F:G' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
+            'A1:C1' => [
+                'font' => ['size' => 14],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'color' => ['argb' => 'FFEEECE1']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]
+            ],
+            'A2:C2' => [
+                'font' => ['size' => 9],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]
+            ],
+            'A3:C3' => [
+                'font' => ['size' => 9],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]
+            ],
+            'A6:B6' => ['font' => ['size' => 10]],
+            'E1:G1' => [
+                'font' => [
+                    'size' => 11, 'color' => ['argb' => 'FF00AEEF'],
+                    'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER],
+                ]
+            ],
+            'A9:G9' => [
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'color' => ['argb' => 'FF3C5291']],
+                'font' => ['color' => ['argb' => Color::COLOR_WHITE], 'size' => '9', 'bold' => 'true'],
+                'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]
+            ],
+            $totalAmountCellLabel . ':' . $totalAmountCellValue => [['font' => ['bold' => true, 'name' => 'Arial']]],
+            $labelColumns => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
+            $valueColumns => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]]
+        ];
     }
 
     public function headings(): array
