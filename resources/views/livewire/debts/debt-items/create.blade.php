@@ -33,6 +33,9 @@
                 <input wire:model.lazy="price" type="number"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                     id="exampleFormControlInput1" placeholder="Enter price">
+                @if ($itemId)
+                    <i class="text-muted text-sm">This price is from the selected-item price. It can be overwritten.</i>
+                @endif
                 @error('price') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
             
