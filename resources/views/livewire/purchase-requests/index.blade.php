@@ -9,7 +9,7 @@
             @if ($pendingDocumentHistoryFilePath)
                 <div class="alert alert-success cursor-pointer" role="alert">
                     Your requested purchase request summary is now ready!
-                    <a wire:click="previewDocument" class="alert-link">
+                    <a href="{{ $completedDocumentHistoryDocumentLink }}" class="alert-link">
                         Download
                     </a>
                 </div>
