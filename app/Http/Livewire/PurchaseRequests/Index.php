@@ -20,7 +20,7 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $pendingDocumentHistoryId, $completedDocumentHistoryId;
+    public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink;
 
     public $pendingDocumentHistoryFilePath;
 
@@ -75,7 +75,7 @@ class Index extends Component
                     'text' => 'Currently have a pending purchase request summary. Please wait for it to finish before creating a new one.',
                 ]);
             } else {
-                $this->reset(['pendingDocumentHistoryId', 'completedDocumentHistoryId', 'pendingDocumentHistoryFilePath']);
+                $this->reset(['pendingDocumentHistoryId', 'completedDocumentHistoryDocumentLink', 'pendingDocumentHistoryFilePath']);
 
                 $documentHistoryId = DB::transaction(function () {
                     $documentHistory = new DocumentHistory([
@@ -123,32 +123,7 @@ class Index extends Component
             ->where('id', $pendingDocumentHistoryId)->first();
         $this->pendingDocumentHistoryFilePath = object_get($pendingDocumentHistory, 'file_path');
         if ($this->pendingDocumentHistoryFilePath) {
-            $this->completedDocumentHistoryId = object_get($pendingDocumentHistory, 'id');
-        }
-    }
-
-    public function previewDocument()
-    {
-        if ($documentHistory = DocumentHistory::find($this->completedDocumentHistoryId)) {
-            $filePath = public_path() . '\\' . $documentHistory->file_path;
-
-            if (!file_exists($filePath)) {
-                $this->alert('error', 'Purchase Request Summary', [
-                    'position' => 'center',
-                    'timer' => 3000,
-                    'toast' => false,
-                    'text' => 'The purchase request summary document no longer exist.',
-                ]);
-            } else {
-                return response()->download($filePath);
-            }
-        } else {
-            $this->alert('error', 'Purchase Request Summary', [
-                'position' => 'center',
-                'timer' => 3000,
-                'toast' => false,
-                'text' => 'The purchase request summary document no longer exist.',
-            ]);
+            $this->completedDocumentHistoryDocumentLink = object_get($pendingDocumentHistory, 'document_link');
         }
     }
 
