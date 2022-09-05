@@ -11,8 +11,11 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class TaxesExport implements FromQuery, Responsable, WithHeadings, WithMapping,ShouldAutoSize
+class TaxesExport implements FromQuery, Responsable, WithHeadings, WithMapping,ShouldAutoSize, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -44,6 +47,27 @@ class TaxesExport implements FromQuery, Responsable, WithHeadings, WithMapping,S
                     })->when($this->request->filter == 'today', function ($query) {
                         $query->whereDate('receipt_date', now());
                     })->orderByDesc('id');
+    }
+
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('B2');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A5';
     }
 
     /**

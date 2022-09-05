@@ -8,10 +8,13 @@ use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldAutoSize, WithHeadings, WithMapping
+class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldAutoSize, WithHeadings, WithMapping, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -41,6 +44,27 @@ class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldA
             $query->whereDate('date', '>=', $this->request->start)
                 ->whereDate('date', '<=', $this->request->end);
         })->orderByDesc('date');
+    }
+
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('B2');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A5';
     }
 
     
