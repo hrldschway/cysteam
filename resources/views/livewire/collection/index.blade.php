@@ -1,3 +1,13 @@
+@can('debts_access')
+    @if ($inprogressDebtsCount > 0)
+        <div class="w-100 d-flex justify-content-end">
+            <a href="{{ route('debts.index') }}" class="btn btn-primary mb-2">
+                In-progress Debts Overview
+            </a>
+        </div>
+    @endif
+@endcan
+
 <div class="card card-custom mb-10">
     
     <div class="card-header flex-wrap">

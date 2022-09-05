@@ -174,6 +174,11 @@ class Item extends Model
             ->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
 
+    public function debtItems()
+    {
+        return $this->hasMany(DebtItem::class);
+    }
+
     /**
      * Get the supplier items for the item.
      *
