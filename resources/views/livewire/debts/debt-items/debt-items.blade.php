@@ -12,11 +12,11 @@
             <div class="w-100 d-flex justify-content-end">
                 @if ($debt->is_submitted == 0)
                 <button wire:click="submit()" class="btn btn-primary mb-2">
-                    <i class="icon-xl la la-send"></i>Submit
+                    <i class="icon-xl la la-send"></i>Submit to Collection
                 </button>
                 @else
                 <button class="btn btn-primary mb-2 d-flex align-items-center" disabled>
-                    <i class="icon-md la la-check"></i>Submitted
+                    <i class="icon-md la la-check"></i>Submitted to Collection
                 </button>
                 @endif
             </div>
