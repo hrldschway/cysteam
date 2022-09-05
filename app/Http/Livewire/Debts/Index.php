@@ -153,7 +153,7 @@ class Index extends Component
                 $query->whereHas('customer', function($query) use($selectedCustomer) {
                     $query->where('id', $selectedCustomer);
                 });
-            })->orderBy('created_at')->paginate();
+            })->orderByDesc('created_at')->paginate();
 
         return view('livewire.debts.index', compact('debts', 'customerCount'));
     }
