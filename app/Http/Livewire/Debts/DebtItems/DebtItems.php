@@ -33,8 +33,8 @@ class DebtItems extends Component
     {
         return [
             'itemId' => ['required'],
-            'quantity' => ['required', 'numeric'],
-            'price' => ['required', 'numeric'],
+            'quantity' => ['required', 'numeric', 'gt:0'],
+            'price' => ['required', 'numeric', 'gt:0'],
         ];
     }
 
@@ -93,6 +93,10 @@ class DebtItems extends Component
             'total'    =>  $this->total
         ]);
 
+        $debt = Debt::find($this->debtId);
+        $debt->amount_due = $debt->debtItems()->sum('total');
+        $debt->save();
+
         $this->dispatchBrowserEvent('reset-item-select');
 
         session()->flash('message', $this->debtItemId ? 'Debt item was updated.' : 'Debt item was created.');
@@ -104,10 +108,13 @@ class DebtItems extends Component
     public function submitDebt()
     {
         $debt = Debt::find($this->debtId);
+        $debtAmount = $debt->debtItems()->sum('total');
 
-        $debt->amount_due = $debt->debtItems()->sum('total');
-        $debt->is_submitted = 1;
-        $debt->save();
+        if ($debtAmount > 0) {
+            $debt->amount_due = $debtAmount;
+            $debt->is_submitted = 1;
+            $debt->save();
+        }
 
         session()->flash('confirmationMessage', 'Debt was submitted.');
     }
