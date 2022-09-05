@@ -25,7 +25,7 @@
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('collections.export', [$collection->id, $selectedFilter, 
+                            <a href="{{ route('collections.export', [$collection->id, $selectedFilter, $selectedCollectionGroup, 
                                 'startDate' => $startDateRange, 
                                 'endDate' => $endDateRange
                                 ]) }}"
@@ -172,6 +172,7 @@
                             <thead>
                                 <tr>
                                     <th>Transaction</th>
+                                    <th>Group</th>
                                     <th>Amount</th>
                                     <th>Balance</th>
                                     <th>Due Date At</th>
@@ -186,9 +187,6 @@
                                         <td>
                                             @switch($collectionTransaction->source_type)
                                                 @case("App\Models\Cart")
-                                                    @if ($collectionTransaction->collectionGroup)
-                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
-                                                    @endif
                                                     <span> Cart </span>
                                                     <br>
                                                     @if ($collectionTransaction->source->si_number)
@@ -200,15 +198,9 @@
                                                     @endif
                                                     @break
                                                 @case("App\Models\Debt")
-                                                    @if ($collectionTransaction->collectionGroup)
-                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
-                                                    @endif
                                                     <span>Debt</span>
                                                     @break
                                                 @case("App\Models\Payment")
-                                                    @if ($collectionTransaction->collectionGroup)
-                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
-                                                    @endif
                                                     <span>Payment</span><br>
                                                     <span class="text-muted"> Payment to:
                                                         @if ($collectionTransaction->reference)
@@ -217,9 +209,6 @@
                                                     </span>
                                                     @break
                                                 @case("App\Models\CancelTransaction")
-                                                    @if ($collectionTransaction->collectionGroup)
-                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
-                                                    @endif
                                                     <span>Cancelled</span><br>
                                                     <span class="text-muted"> Cancelled:
                                                         @if ($collectionTransaction->reference)
@@ -228,9 +217,6 @@
                                                     </span>
                                                     @break
                                                 @case("App\Models\AdjustmentRequest")
-                                                    @if ($collectionTransaction->collectionGroup)
-                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
-                                                    @endif
                                                     <span>
                                                         @if ($collectionTransaction->type == 'debit_adjustment')
                                                             Debit Memo
@@ -246,6 +232,11 @@
                                                     @break
                                                 @default
                                             @endswitch
+                                        </td>
+                                        <td>
+                                            @if ($collectionTransaction->collectionGroup)
+                                                <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                            @endif
                                         </td>
                                         <td>
                                             <div class="d-flex align-items-center">
