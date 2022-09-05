@@ -148,7 +148,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-md d-block pb-2">
-                                                    {{ date('F j, Y') }}
+                                                    {{ date('F j, Y', strtotime($debt->due_date_at)) }}
                                                 </span>
                                             </div>
                                         </div>
