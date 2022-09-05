@@ -1,4 +1,12 @@
 <div>
+    <x-jet-dialog-modal wire:model="isModal">
+        <x-slot name="title">
+            Attach Collection Group
+        </x-slot>
+        <x-slot name="content">
+            @include('livewire.collection.attach-collection-group')
+        </x-slot>
+    </x-jet-dialog-modal>
     <h1>Statement of Account</h1>
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         <div class="card-toolbar">   
@@ -104,6 +112,23 @@
                     <div wire:ignore>
                         <div class="input-group mr-5">
                             <select
+                            wire:model="selectedCollectionGroup" name="collectionGroupFilter" id="collectionGroupFilter"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach ($collectionGroups as $collectionGroup)
+                                    <option value="{{ $collectionGroup->id }}">{{ $collectionGroup->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Collection Group
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div wire:ignore>
+                        <div class="input-group mr-5">
+                            <select
                             wire:model="selectedFilter" name="filter" id="filter"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
@@ -161,6 +186,9 @@
                                         <td>
                                             @switch($collectionTransaction->source_type)
                                                 @case("App\Models\Cart")
+                                                    @if ($collectionTransaction->collectionGroup)
+                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                                    @endif
                                                     <span> Cart </span>
                                                     <br>
                                                     @if ($collectionTransaction->source->si_number)
@@ -172,9 +200,15 @@
                                                     @endif
                                                     @break
                                                 @case("App\Models\Debt")
+                                                    @if ($collectionTransaction->collectionGroup)
+                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                                    @endif
                                                     <span>Debt</span>
                                                     @break
                                                 @case("App\Models\Payment")
+                                                    @if ($collectionTransaction->collectionGroup)
+                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                                    @endif
                                                     <span>Payment</span><br>
                                                     <span class="text-muted"> Payment to:
                                                         @if ($collectionTransaction->reference)
@@ -183,6 +217,9 @@
                                                     </span>
                                                     @break
                                                 @case("App\Models\CancelTransaction")
+                                                    @if ($collectionTransaction->collectionGroup)
+                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                                    @endif
                                                     <span>Cancelled</span><br>
                                                     <span class="text-muted"> Cancelled:
                                                         @if ($collectionTransaction->reference)
@@ -191,6 +228,9 @@
                                                     </span>
                                                     @break
                                                 @case("App\Models\AdjustmentRequest")
+                                                    @if ($collectionTransaction->collectionGroup)
+                                                        <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                                    @endif
                                                     <span>
                                                         @if ($collectionTransaction->type == 'debit_adjustment')
                                                             Debit Memo
@@ -310,6 +350,15 @@
                                                                     </a>
                                                                 </li>
 
+                                                                <li class="navi-item">
+                                                                    <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
+                                                                        class="navi-link cursor-pointer">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-paperclip"></i></span>
+                                                                        <span class="navi-text">Attach Collection Group</span>
+                                                                    </a>
+                                                                </li>
+
                                                                 @if ($collectionTransaction->balance > 0)
                                                                   <li class="navi-item">
                                                                       <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')" class="navi-link" type="submit">
@@ -359,6 +408,15 @@
                                                                         <span class="navi-icon"><i
                                                                                 class="la la-pen"></i></span>
                                                                         <span class="navi-text">Remarks</span>
+                                                                    </a>
+                                                                </li>
+
+                                                                <li class="navi-item">
+                                                                    <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
+                                                                        class="navi-link cursor-pointer">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-paperclip"></i></span>
+                                                                        <span class="navi-text">Attach Collection Group</span>
                                                                     </a>
                                                                 </li>
 
@@ -418,6 +476,11 @@
     <script>
         $('#filter').on('change', function (e) {
             @this.set('selectedFilter', e.target.value);
+        });
+    </script>
+    <script>
+        $('#collectionGroupFilter').on('change', function (e) {
+            @this.set('selectedCollectionGroup', e.target.value);
         });
     </script>
 
