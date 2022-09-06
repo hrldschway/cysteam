@@ -11,8 +11,11 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -38,6 +41,27 @@ class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, Wi
     public function query()
     {
         return Supplier::query()->whereHas('supplierItems')->orWhere('is_principal', true);
+    }
+
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('A2');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A5';
     }
 
     /**

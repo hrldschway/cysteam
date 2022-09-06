@@ -3,7 +3,7 @@
 namespace App\Http\Livewire\Collection;
 
 use App\Models\Collection;
-use App\Models\Customer;
+use App\Models\Debt;
 use Livewire\Component;
 use Livewire\WithPagination;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx\Theme;
@@ -31,6 +31,8 @@ class Index extends Component
 
     public function render()
     {
+        $inprogressDebtsCount = Debt::where('is_submitted', 0)->count();
+
         $collections = Collection::whereHas('customer', function ($query) {
             $query->searchCustomers($this->search);
         })->whereHas('collectionTransactions')
@@ -40,6 +42,6 @@ class Index extends Component
             $query->where('balance', '=', 0);
         })->paginate();
 
-        return view('livewire.collection.index', compact('collections'));
+        return view('livewire.collection.index', compact('collections', 'inprogressDebtsCount'));
     }
 }
