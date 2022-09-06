@@ -57,12 +57,47 @@ class Index extends Component
             ->where('is_done', false)->first(), 'id');
     }
 
+    protected function generatePurchaseRequestSummaryExport()
+    {
+        $this->reset(['pendingDocumentHistoryId', 'completedDocumentHistoryDocumentLink', 'pendingDocumentHistoryFilePath']);
+
+        $documentHistoryId = DB::transaction(function () {
+            $documentHistory = new DocumentHistory([
+                'name' => DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY,
+                'type' => DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY,
+                'is_done' => false,
+            ]);
+            $documentHistory->save();
+            $documentHistory->name = DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY
+                . ' (' . $documentHistory->created_at->format('Y-m-d-H-i-s') . ')';
+            $documentHistory->save();
+
+            $purchaseRequestSummaryPendingDispatch = (new PurchaseRequestSummaryExport)
+                ->forState($this->selectedState)
+                ->forDates($this->startDate, $this->endDate)
+                ->store($filePath = 'purchase-request-summaries/purchase-requests-summary-'
+                    . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
+                ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
+
+            return $documentHistory->id;
+        });
+
+        $this->pendingDocumentHistoryId = $documentHistoryId;
+
+        $this->alert('info', 'Purchase Request Summary', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'Export has now started. Please wait for a while to finish the document.',
+        ]);
+    }
+
     public function updateSearchQuery()
     {
         $this->resetPage();
     }
 
-    public function generatePurchaseRequestSummary()
+    public function checkIfCanGeneratePurchaseRequestSummaryExportDocument()
     {
         if ($this->startDate && $this->endDate) {
             if ($hasPendingPurchaseRequestSummaryExport = DocumentHistory::where('type', DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY)
@@ -75,37 +110,16 @@ class Index extends Component
                     'text' => 'Currently have a pending purchase request summary. Please wait for it to finish before creating a new one.',
                 ]);
             } else {
-                $this->reset(['pendingDocumentHistoryId', 'completedDocumentHistoryDocumentLink', 'pendingDocumentHistoryFilePath']);
-
-                $documentHistoryId = DB::transaction(function () {
-                    $documentHistory = new DocumentHistory([
-                        'name' => DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY,
-                        'type' => DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY,
-                        'is_done' => false,
+                if ($this->getPurchaseRequestQuery()->exists()) {
+                    $this->generatePurchaseRequestSummaryExport();
+                } else {
+                    $this->alert('warning', 'Purchase Request Summary', [
+                        'position' => 'center',
+                        'timer' => 3000,
+                        'toast' => false,
+                        'text' => 'No purchase requests found with the selected date and state.',
                     ]);
-                    $documentHistory->save();
-                    $documentHistory->name = DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY
-                        . ' (' . $documentHistory->created_at->format('Y-m-d-H-i-s') . ')';
-                    $documentHistory->save();
-
-                    $purchaseRequestSummaryPendingDispatch = (new PurchaseRequestSummaryExport)
-                        ->forState($this->selectedState)
-                        ->forDates($this->startDate, $this->endDate)
-                        ->store($filePath = 'purchase-request-summaries/purchase-requests-summary-'
-                            . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
-                        ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
-
-                    return $documentHistory->id;
-                });
-
-                $this->pendingDocumentHistoryId = $documentHistoryId;
-
-                $this->alert('info', 'Purchase Request Summary', [
-                    'position' => 'center',
-                    'timer' => 3000,
-                    'toast' => false,
-                    'text' => 'Export has now started. Please wait for a while to finish the document.',
-                ]);
+                }
             }
         } else {
             $this->alert('error', 'Purchase Request Summary', [
@@ -120,6 +134,7 @@ class Index extends Component
     public function checkPendingDocumentHistory($pendingDocumentHistoryId)
     {
         $pendingDocumentHistory = DocumentHistory::select('id', 'file_path')
+            ->where('type', DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY)
             ->where('id', $pendingDocumentHistoryId)->first();
         $this->pendingDocumentHistoryFilePath = object_get($pendingDocumentHistory, 'file_path');
         if ($this->pendingDocumentHistoryFilePath) {
