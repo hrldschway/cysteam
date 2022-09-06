@@ -31,28 +31,37 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
 
     public function query()
     {
-        return CollectionTransaction::whereNotNull('due_date_at')
-                ->whereHasMorph('source', [Cart::class, Debt::class])
-                ->when($this->request->salesPerson != 'All', function ($query) {
-                    $query->whereHasMorph('source', [Cart::class], function ($query) {
-                        $query->whereHas('salesman', function ($query) {
-                            $query->where('name', $this->request->salesPerson);
-                        });
+        $collectionTransactions = CollectionTransaction::whereNotNull('due_date_at')
+            ->whereHasMorph('source', [Cart::class, Debt::class])
+            ->when($this->request->salesPerson != 'All', function ($query) {
+                $query->whereHasMorph('source', [Cart::class], function ($query) {
+                    $query->whereHas('salesman', function ($query) {
+                        $query->where('name', $this->request->salesPerson);
                     });
-                })->whereDate('created_at', '>=' , $this->request->startDate)
-                ->whereDate('created_at', '<=' , $this->request->endDate)
-                ->where('balance', '>', 0)
-                ->orderBy('due_date_at');
+                });
+            });
+
+            if (checkIfValidDate($this->request->startDate) && checkIfValidDate($this->request->endDate)) {
+                $collectionTransactions = $collectionTransactions->whereBetween(
+                    'created_at',
+                    [$this->request->startDate, $this->request->endDate]
+                );
+            }
+
+        $collectionTransactions = $collectionTransactions->where('balance', '>', 0)
+            ->orderBy('due_date_at');
+
+        return $collectionTransactions;
     }
 
-    
+
     public function drawings()
     {
         $drawing = new WorksheetDrawing();
         $drawing->setName('Logo');
         $drawing->setDescription('This is my logo');
         if (file_exists(public_path(env('COMPANY_LOGO')))) {
-            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+            $drawing->setPath(public_path(env('COMPANY_LOGO')));
         } else {
             $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
         }
@@ -78,7 +87,8 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
         ];
     }
 
-    protected function getSource($sourceClass) {
+    protected function getSource($sourceClass)
+    {
         return class_basename($sourceClass);
     }
 
