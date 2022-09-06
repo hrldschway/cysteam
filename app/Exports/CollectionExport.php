@@ -43,9 +43,10 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
             })->when($this->selectedFilter == 'unpaid', function ($query) {
                 $query->where('balance', '!=', 0)
                     ->where('source_type', '!=', Payment::class);
-            })->whereDate('created_at', '>=' , $this->request->startDate)
-            ->whereDate('created_at', '<=' , $this->request->endDate)
-            ->orderByDesc('created_at');
+            })->when($this->request->startDateRange && $this->request->endDateRange, function($query) {
+                $query->whereDate('created_at', '>=', $this->request->startDateRange)
+                    ->whereDate('created_at', '<=', $this->request->endDateRange);
+            })->orderByDesc('created_at');
     }
 
     public function headings(): array

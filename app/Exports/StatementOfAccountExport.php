@@ -39,9 +39,10 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
                             $query->where('name', $this->request->salesPerson);
                         });
                     });
-                })->whereDate('created_at', '>=' , $this->request->startDate)
-                ->whereDate('created_at', '<=' , $this->request->endDate)
-                ->where('balance', '>', 0)
+                })->when($this->request->startDateRange && $this->request->endDateRange, function($query) {
+                    $query->whereDate('created_at', '>=', $this->request->startDateRange)
+                        ->whereDate('created_at', '<=', $this->request->endDateRange);
+                })->where('balance', '>', 0)
                 ->orderBy('due_date_at');
     }
 
