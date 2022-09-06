@@ -78,10 +78,14 @@ class Transaction extends Component
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
 
         if ($this->collectionGroupId != null) {
+            $paymentCollectionTransactions = CollectionTransaction::where('source_type', 'app\Models\Payment')
+                ->where('reference_id', $this->collectionTransactionId)->get();
+            foreach ($paymentCollectionTransactions as $paymentCollectionTransaction) {
+                $paymentCollectionTransaction->collection_group_id = $this->collectionGroupId;
+                $paymentCollectionTransaction->save();
+            }
             $collectionTransaction->collection_group_id = $this->collectionGroupId;
             $collectionTransaction->save();
-        } else {
-            dd('Invalid!');
         }
 
         session()->flash('message', 'Collection Group was attached.');
@@ -90,6 +94,28 @@ class Transaction extends Component
         
         $this->closeCreateModal();
 
+    }
+
+    public function detach($collectionTransactionId)
+    {
+        $collectionTransaction = CollectionTransaction::find($collectionTransactionId);
+        
+        if ($collectionTransaction->collection_group_id) {
+            $paymentCollectionTransactions = CollectionTransaction::where('source_type', 'app\Models\Payment')
+                ->where('reference_id', $collectionTransactionId)->get();
+            foreach ($paymentCollectionTransactions as $paymentCollectionTransaction) {
+                $paymentCollectionTransaction->collection_group_id = null;
+                $paymentCollectionTransaction->save();
+            }
+            $collectionTransaction->collection_group_id = null;
+            $collectionTransaction->save();
+        }
+
+        session()->flash('message', 'Collection Group was detached.');
+
+        $this->resetForm();
+        
+        $this->closeCreateModal();
     }
 
     public function closeCreateModal()
