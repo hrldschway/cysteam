@@ -9,6 +9,7 @@ use App\Models\Collection;
 use App\Models\CompanyDetail;
 use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection as SupportCollection;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -35,6 +36,8 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
     public $startDate, $endDate;
 
     public $collectionTransactionItemCount;
+
+    public $soaNos;
 
     protected function getCompanyAddress(): ?string
     {
@@ -83,6 +86,43 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         ];
     }
 
+    protected function getCollectionGroupQuery(): HasMany
+    {
+        $collectionGroups = $this->collection->collectionTransactions()
+            ->select('collection_group_id', 'source_id', 'source_type')
+            ->where('source_type', Cart::class);
+
+        if (checkIfValidDate($this->startDate) && checkIfValidDate($this->endDate)) {
+            $collectionGroups = $collectionGroups->whereBetween('created_at', [$this->startDate, $this->endDate]);
+        }
+
+        return $collectionGroups;
+    }
+
+    protected function getCollectionGroups(): SupportCollection
+    {
+        $collectionGroups = $this->getCollectionGroupQuery();
+        return $collectionGroups->get()->groupBy('collection_group_id')
+            ->map(function ($item) {
+                return $item->pluck('source_id');
+            });
+    }
+
+    protected function getCollectionGroupIds(): SupportCollection
+    {
+        return $this->getCollectionGroupQuery()
+            ->whereNotNull('collection_group_id')
+            ->distinct('collection_group_id')
+            ->pluck('collection_group_id')
+            ->unique();
+    }
+
+    protected function generateSoaNoGroup(?string $soaNo)
+    {
+        $soaNo = $soaNo ? 'Statement of Account No: ' . $soaNo : 'No SOA Number Attached';
+        return collect([[$soaNo, null, null, null, null, null, null]]);
+    }
+
     public function forCollection(Collection $collection)
     {
         $this->collection = $collection;
@@ -95,7 +135,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         return $this;
     }
 
-    public function forDates(string $startDate, string $endDate)
+    public function forDates(?string $startDate, ?string $endDate)
     {
         $this->startDate = $startDate;
         $this->endDate = $endDate;
@@ -104,75 +144,75 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
 
     public function getCollectionTransactionItems(): SupportCollection
     {
-        $cartIds = $this->collection->collectionTransactions()
-            ->select('source_id')->where('source_type', Cart::class);
-        if (checkIfValidDate($this->startDate) && checkIfValidDate($this->endDate)) {
-            $cartIds = $cartIds->whereBetween('created_at', [$this->startDate, $this->endDate]);
-        }
-        $cartIds = $cartIds->pluck('source_id');
+        $collectionGroups = $this->getCollectionGroups();
 
         $transactionItems = collect();
+
         $collectionTransactionItemTotalAmount = 0;
 
         $transactionItems->push($this->getHeadings());
 
-        foreach ($carts = Cart::whereIn('id', $cartIds)->get() as $cart) {
-            $receiptNo = collect([$cart->dr_number, $cart->si_number, $cart->po_number])
-                ->filter(function ($value) {
-                    return $value;
-                })->first();
+        foreach ($collectionGroups as $soaNo => $cartIds) {
+            $transactionItems = collect($transactionItems->merge($this->generateSoaNoGroup($soaNo))->all());
 
-            $receiptDate = collect([Carbon::parse($cart->receipt_date), Carbon::parse($cart->created_at)])
-                ->filter(function ($value) {
-                    return $value;
-                })->first();
+            foreach ($carts = Cart::whereIn('id', $cartIds)->get() as $cart) {
+                $receiptNo = collect([$cart->dr_number, $cart->si_number, $cart->po_number])
+                    ->filter(function ($value) {
+                        return $value;
+                    })->first();
 
-            foreach ($cartItems = $cart->cartItems()->select(
-                'id',
-                'cart_id',
-                'item_id',
-                'booking_item_id',
-                'quantity',
-                'price',
-                'item_discount',
-                'is_item_discount_percentage'
-            )->get() as $cartItem) {
-                foreach ($cartItem->sizes as $key => $cartItemSize) {
-                    if ($key != 0) {
+                $receiptDate = collect([Carbon::parse($cart->receipt_date), Carbon::parse($cart->created_at)])
+                    ->filter(function ($value) {
+                        return $value;
+                    })->first();
+
+                foreach ($cartItems = $cart->cartItems()->select(
+                    'id',
+                    'cart_id',
+                    'item_id',
+                    'booking_item_id',
+                    'quantity',
+                    'price',
+                    'item_discount',
+                    'is_item_discount_percentage'
+                )->get() as $cartItem) {
+                    foreach ($cartItem->sizes as $key => $cartItemSize) {
+                        if ($key != 0) {
+                            $receiptNo = null;
+                        }
+
+                        $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
+                            = ($cartItemSize->total_quantity * $cartItem->unit_price_with_discount);
+
+                        $transactionItems->push([
+                            'date' => Date::dateTimeToExcel($receiptDate),
+                            'receipt_no' => $receiptNo,
+                            'description' => object_get($cartItem->item, 'name'),
+                            'quantity' => object_get($cartItemSize->pivot, 'total'),
+                            'unit' => $cartItemSize->unit_of_measurement,
+                            'unit_price' => $cartItem->unit_price_with_discount,
+                            'amount' => $cartItemSizeTotalAmount,
+                        ]);
+                    }
+
+                    if ($cartItem->sizes()->exists()) {
                         $receiptNo = null;
                     }
 
-                    $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
-                        = ($cartItemSize->total_quantity * $cartItem->unit_price_with_discount);
+                    if ($cartItem->quantity_by_piece) {
+                        $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
+                            = ($cartItem->quantity_by_piece * $cartItem->unit_price_with_discount);
 
-                    $transactionItems->push([
-                        'date' => Date::dateTimeToExcel($receiptDate),
-                        'receipt_no' => $receiptNo,
-                        'description' => object_get($cartItem->item, 'name'),
-                        'quantity' => object_get($cartItemSize->pivot, 'total'),
-                        'unit' => $cartItemSize->unit_of_measurement,
-                        'unit_price' => $cartItem->unit_price_with_discount,
-                        'amount' => $cartItemSizeTotalAmount,
-                    ]);
-                }
-
-                if ($cartItem->sizes()->exists()) {
-                    $receiptNo = null;
-                }
-
-                if ($cartItem->quantity_by_piece) {
-                    $collectionTransactionItemTotalAmount += $cartItemSizeTotalAmount
-                        = ($cartItem->quantity_by_piece * $cartItem->unit_price_with_discount);
-
-                    $transactionItems->push([
-                        'date' => Date::dateTimeToExcel($receiptDate),
-                        'receipt_no' => $receiptNo,
-                        'description' => object_get($cartItem->item, 'name'),
-                        'quantity' => $cartItem->quantity_by_piece,
-                        'unit' => UnitOfMeasurement::PIECE,
-                        'unit_price' => $cartItem->unit_price_with_discount,
-                        'amount' => $cartItemSizeTotalAmount,
-                    ]);
+                        $transactionItems->push([
+                            'date' => Date::dateTimeToExcel($receiptDate),
+                            'receipt_no' => $receiptNo,
+                            'description' => object_get($cartItem->item, 'name'),
+                            'quantity' => $cartItem->quantity_by_piece,
+                            'unit' => UnitOfMeasurement::PIECE,
+                            'unit_price' => $cartItem->unit_price_with_discount,
+                            'amount' => $cartItemSizeTotalAmount,
+                        ]);
+                    }
                 }
             }
         }
@@ -218,6 +258,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         $sheet->setCellValue('F3', 'SOA DATE');
         $sheet->setCellValue('F4', 'SOA NO.');
         $sheet->setCellValue('G3', Carbon::today()->format('d/m/Y'));
+        $sheet->setCellValue('G4', $soaNos = $this->getCollectionGroupIds()->implode(', '));
         $sheet->setCellValue('A6', 'Bill To:');
         $sheet->mergeCells('B6:C6', $this->getCustomerName());
 
