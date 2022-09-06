@@ -11,8 +11,11 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -47,6 +50,27 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
             })->when($this->request->filter == 'today', function ($query) {
                 $query->whereDate('receipt_date', now());
             })->orderByDesc('receipt_date');
+    }
+
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('A2');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A5';
     }
 
     /**

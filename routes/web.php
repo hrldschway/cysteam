@@ -935,7 +935,9 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('debts.')->group(function () {
         Route::get('debts', [DebtController::class, 'index'])->middleware('can:viewAny,' . Debt::class)->name('index');
-        Route::get('debts/customers', [DebtController::class, 'customers'])->name('customers');
+        Route::get('debts/items', [DebtController::class, 'items'])->middleware('can:viewAny,' . Debt::class)->name('items');
+        Route::get('debts/customers', [DebtController::class, 'customers'])->middleware('can:viewAny,' . Debt::class)->name('customers');
+        Route::get('debts/{debt}', [DebtController::class, 'show'])->middleware('can:view,debt')->name('show');
     });
 
     Route::name('payments.')->group(function () {
