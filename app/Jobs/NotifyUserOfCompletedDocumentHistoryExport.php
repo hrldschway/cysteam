@@ -2,14 +2,13 @@
 
 namespace App\Jobs;
 
+use App\Enums\DocumentHistoryTypeEnum;
 use App\Models\DocumentHistory;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Carbon;
 
 class NotifyUserOfCompletedDocumentHistoryExport implements ShouldQueue
 {
@@ -27,6 +26,22 @@ class NotifyUserOfCompletedDocumentHistoryExport implements ShouldQueue
         $this->documentHistory = $documentHistory->withoutRelations();
     }
 
+    protected function getPrependFilePath(string $documentType)
+    {
+        $documentFilePath = '';
+
+        switch ($documentType) {
+            case DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY:
+                $documentFilePath = '/storage/purchase-request-summaries/purchase-requests-summary-';
+                break;
+            case DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT:
+                $documentFilePath = '/storage/statement-of-accounts/statement-of-account-';
+                break;
+        }
+
+        return $documentFilePath;
+    }
+
     /**
      * Execute the job.
      *
@@ -35,7 +50,7 @@ class NotifyUserOfCompletedDocumentHistoryExport implements ShouldQueue
     public function handle()
     {
         $this->documentHistory->is_done = true;
-        $this->documentHistory->file_path = '/storage/purchase-request-summaries/purchase-requests-summary-'
+        $this->documentHistory->file_path = $this->getPrependFilePath($this->documentHistory->type)
             . $this->documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx';
         $this->documentHistory->save();
     }
