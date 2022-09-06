@@ -99,18 +99,15 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
                     <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        @if (isset($cart->customer) && $cart->customer->payment_terms)
                             {{ $cart->customer->payment_terms }}
-                        @else
-                            Due date at {{ Carbon\Carbon::parse($cart->due_date_at)->format('F j, Y') }}
-                        @endif
-
                     </span>
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Due Date:</span>
                     <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
+                        @if ($cart->due_date_at)
                             {{ Carbon\Carbon::parse($cart->due_date_at)->format('F j, Y') }}
+                        @endif
                     </span>
                 </div>
                 <div class="d-flex">
