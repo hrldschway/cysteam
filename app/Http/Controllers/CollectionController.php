@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\CollectionOverviewExport;
 use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
@@ -49,4 +50,10 @@ class CollectionController extends Controller
     {
         return view('collection.groups', compact('customer'));
     }
+
+    public function exportCollection()
+    {
+        return new CollectionOverviewExport();
+    }
+
 }
