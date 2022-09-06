@@ -37,15 +37,23 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
 
     public function query()
     {
-        return $this->collection->collectionTransactions()
+        $collectionTransactions = $this->collection->collectionTransactions()
             ->when($this->selectedFilter == 'payment', function ($query) {
                 $query->where('source_type', Payment::class);
             })->when($this->selectedFilter == 'unpaid', function ($query) {
                 $query->where('balance', '!=', 0)
                     ->where('source_type', '!=', Payment::class);
-            })->whereDate('created_at', '>=' , $this->request->startDate)
-            ->whereDate('created_at', '<=' , $this->request->endDate)
-            ->orderByDesc('created_at');
+            });
+
+            if (checkIfValidDate($this->request->startDate) && checkIfValidDate($this->request->endDate)) {
+                $collectionTransactions = $collectionTransactions->whereBetween(
+                    'created_at',
+                    [$this->request->startDate, $this->request->endDate]
+                );
+            }
+            $collectionTransactions = $collectionTransactions->orderByDesc('created_at');
+            
+            return $collectionTransactions;
     }
 
     public function headings(): array
