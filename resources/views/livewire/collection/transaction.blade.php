@@ -1,22 +1,27 @@
 <div>
     <h1>Statement of Account</h1>
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
-        <div class="card-toolbar">   
+        <div class="card-toolbar">
             <a href="{{ route('collections.collectionGroups', $collection->customer->id) }}" class="btn btn-primary mr-5">
                 <span class="navi-icon">
                     <i class="la la-plus"></i>
                 </span>
-                <span class="navi-text">Create Collection Group</span>
+                <span class="navi-text">
+                    Create Collection Group
+                </span>
             </a>
             <div class="dropdown dropdown-inline">
                 <a href="#" class="btn btn-white no-printme m-1 dropdown-toggle" data-toggle="dropdown"
-                    aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                    aria-haspopup="true" aria-expanded="false">
+                    Quick Actions
+                </a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
                     <ul class="navi navi-hover">
                         <li class="navi-header pb-1">
-                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select
-                                Action:</span>
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                Select Action:
+                            </span>
                         </li>
                         <li class="navi-item">
                             <a href="{{ route('collections.export', [
@@ -34,11 +39,25 @@
                         </li>
 
                         <li class="navi-item">
-                            <a wire:click="generateStatementOfAccountItemizedExport" class="navi-link cursor-pointer">
+                            <a wire:click="checkIfCanGenerateStatementOfAccountExport" class="navi-link cursor-pointer">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
                                 </span>
-                                <span class="navi-text">Export Itemized Statement of Account</span>
+                                <span class="navi-text">
+                                    Export Itemized Statement of Account
+                                </span>
+                            </a>
+                        </li>
+
+                        <li class="navi-item">
+                            <a href="{{ route('documentHistories.index', ['documentType' => Str::slug(App\Enums\DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT), 'source' => $collection->customer_id]) }}"
+                                class="navi-link" target="_blank">
+                                <span class="navi-icon">
+                                    <i class="la la-file-excel"></i>
+                                </span>
+                                <span class="navi-text">
+                                    View Statement Of Account Excel Exports
+                                </span>
                             </a>
                         </li>
 
@@ -48,21 +67,42 @@
                                 <span class="navi-icon">
                                     <i class="la la-eye"></i>
                                 </span>
-                                <span class="navi-text">View Documents</span>
+                                <span class="navi-text">
+                                    View Documents
+                                </span>
                             </a>
                         </li>
+
                         <li class="navi-item">
                             <a href="{{ route('debts.index', ['from' => url()->current(), 'customerId' => $collection->customer->id]) }}"
                                 class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-plus"></i>
                                 </span>
-                                <span class="navi-text">Create Debt</span>
+                                <span class="navi-text">
+                                    Create Debt
+                                </span>
                             </a>
                         </li>
                     </ul>
                     <!--end::Navigation-->
                 </div>
+            </div>
+
+            <div class="mt-2">
+                @if ($pendingDocumentHistoryId && !$pendingDocumentHistoryFilePath)
+                    <div wire:poll="checkPendingDocumentHistory({{ $pendingDocumentHistoryId }})">
+                    </div>
+                @endif
+
+                @if ($pendingDocumentHistoryFilePath)
+                    <div class="alert alert-success cursor-pointer" role="alert">
+                        Your requested statement of account document is now ready!
+                        <a href="{{ $completedDocumentHistoryDocumentLink }}" class="alert-link">
+                            Download
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -72,13 +112,14 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-sm-12">
-                        <!--begin: Datatable-->
                         <table
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                             <tbody>
                                 <tr>
                                     <td style="width: 25%;">
-                                        <span class="text-muted"> Customer</span>
+                                        <span class="text-muted">
+                                            Customer
+                                        </span>
                                     </td>
                                     <td>
                                         <a href="{{ route('customers.show', $collection->customer->id) }}">
@@ -102,7 +143,6 @@
                             </tbody>
 
                         </table>
-                        <!--end: Datatable-->
                     </div>
                 </div>
             </div>
@@ -531,45 +571,39 @@
             }
 
             $('#kt_dashboard_daterangepicker').daterangepicker({
-                    startDate: start,
-                    endDate: end,
-                    opens: 'left',
-                    buttonClasses: ['btn btn-default'],
-                    applyClass: 'btn-small btn-primary',
-                    cancelClass: 'btn-small',
-                    format: 'YYYY-MM-DD',
-                    separator: ' to ',
-                    locale: {
-                        applyLabel: 'Submit',
-                        fromLabel: 'From',
-                        toLabel: 'To',
-                        customRangeLabel: 'Custom Range',
-                        monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
-                            'September', 'October', 'November', 'December'
-                        ],
-                        firstDay: 1
-                    }
-                },
-                function(start, end, label) {
-                    console.log("Callback has been called!");
-                    startDate = start;
-                    endDate = end;
-
-                    cb(start, end, '');
-
-                });
+                startDate: start,
+                endDate: end,
+                opens: 'left',
+                buttonClasses: ['btn btn-default'],
+                applyClass: 'btn-small btn-primary',
+                cancelClass: 'btn-small',
+                format: 'YYYY-MM-DD',
+                separator: ' to ',
+                locale: {
+                    applyLabel: 'Submit',
+                    fromLabel: 'From',
+                    toLabel: 'To',
+                    customRangeLabel: 'Custom Range',
+                    monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                        'September', 'October', 'November', 'December'
+                    ],
+                    firstDay: 1
+                }
+            }, function(start, end, label) {
+                startDate = start;
+                endDate = end;
+                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                cb(start, end, '');
+            });
 
             $(document).on('click', '.daterangepicker .applyBtn', function(e) {
                 @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
                 @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
-                console.log(startDate.format('YYYY-MM-DD'));
-                console.log(endDate.format('YYYY-MM-DD'));
-
                 if (!startDate) {
                     @this.set('endDateRange', start.format('YYYY-MM-DD'));
                 }
             });
-
-        })
+        });
     </script>
 @endpush
