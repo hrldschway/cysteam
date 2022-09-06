@@ -22,4 +22,9 @@ class CollectionGroup extends Model
     {
         return $this->belongsTo(Customer::class);
     }
+
+    public function collectionTransactions()
+    {
+        return $this->hasMany(CollectionTransaction::class);
+    }
 }

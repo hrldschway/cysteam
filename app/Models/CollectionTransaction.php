@@ -19,6 +19,7 @@ class CollectionTransaction extends Model
      */
     protected $fillable = [
         'collection_id',
+        'collection_group_id',
         'source_id',
         'source_type',
         'amount',
@@ -36,6 +37,11 @@ class CollectionTransaction extends Model
     public function collection()
     {
         return $this->belongsTo(Collection::class);
+    }
+
+    public function collectionGroup()
+    {
+        return $this->belongsTo(CollectionGroup::class);
     }
 
     public function source()
