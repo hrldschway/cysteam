@@ -2,10 +2,14 @@
 
 namespace App\Http\Livewire\Collection;
 
+use App\Enums\DocumentHistoryTypeEnum;
 use App\Exports\StatementOfAccountItemizedExport;
+use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\DocumentHistory;
 use App\Models\Payment;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -24,6 +28,8 @@ class Transaction extends Component
     public $startDateRange;
 
     public $endDateRange;
+
+    public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink, $pendingDocumentHistoryFilePath;
 
     protected $queryString = [
         'selectedFilter' => ['except' => ''],
@@ -62,6 +68,52 @@ class Transaction extends Component
         return $collectionTransactions;
     }
 
+    public function checkPendingDocumentHistory($pendingDocumentHistoryId)
+    {
+        $pendingDocumentHistory = DocumentHistory::select('id', 'file_path')
+            ->where('type', DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT)
+            ->where('id', $pendingDocumentHistoryId)->first();
+        $this->pendingDocumentHistoryFilePath = object_get($pendingDocumentHistory, 'file_path');
+        if ($this->pendingDocumentHistoryFilePath) {
+            $this->completedDocumentHistoryDocumentLink = object_get($pendingDocumentHistory, 'document_link');
+        }
+    }
+
+    protected function generateStatementOfAccountExport(Collection $collection)
+    {
+        $this->reset(['pendingDocumentHistoryId', 'completedDocumentHistoryDocumentLink', 'pendingDocumentHistoryFilePath']);
+
+        $documentHistoryId = DB::transaction(function () use ($collection) {
+            $documentHistory = new DocumentHistory([
+                'name' => DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT,
+                'type' => DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT,
+                'is_done' => false,
+            ]);
+            $documentHistory->save();
+            $documentHistory->name = DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT
+                . ' (' . $documentHistory->created_at->format('Y-m-d-H-i-s') . ')';
+            $documentHistory->save();
+
+            $statementOfAccountItemizedExportDispatch = (new StatementOfAccountItemizedExport)
+                ->forCollection($collection)->forState($this->selectedFilter)
+                ->forDates($this->startDateRange, $this->endDateRange)
+                ->store($filePath = 'statement-of-accounts/statement-of-account-'
+                    . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
+                ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
+
+            return $documentHistory->id;
+        });
+
+        $this->pendingDocumentHistoryId = $documentHistoryId;
+
+        $this->alert('info', 'Statement of Account Export', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'Export has now started. Please wait for a while to finish the document.',
+        ]);
+    }
+
     public function getCollectionTransactions()
     {
         return $this->getCollectionTransactionQuery()
@@ -78,7 +130,7 @@ class Transaction extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId, 'collectionTransactionId' => $collectionTransactionId]);
     }
 
-    public function generateStatementOfAccountItemizedExport()
+    public function checkIfCanGenerateStatementOfAccountExport()
     {
         if ($collection = $this->getCollection()) {
             if ($this->getCollectionTransactionQuery()->doesntExist()) {
@@ -89,17 +141,25 @@ class Transaction extends Component
                     'text' => 'No selected collection transactions. Please check the filtered date or state.',
                 ]);
             } else {
-                return $statementOfAccountItemizedExport = (new StatementOfAccountItemizedExport)
-                    ->forCollection($collection)->forState($this->selectedFilter)
-                    ->forDates($this->startDateRange, $this->endDateRange)
-                    ->download('collection-' . $collection->id . '-statement-of-account-items.xlsx');
+                if ($hasPendingStatementOfAccountExport = DocumentHistory::where('type', DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT)
+                    ->where('is_done', false)->exists()
+                ) {
+                    $this->alert('error', 'Statement of Account', [
+                        'position' => 'center',
+                        'timer' => 3000,
+                        'toast' => false,
+                        'text' => 'Currently have a pending statement of account export document. Please wait for it to finish before creating a new one.',
+                    ]);
+                } else {
+                    $this->generateStatementOfAccountExport($collection);
+                }
             }
         } else {
             $this->alert('warning', 'Collection Transactions', [
                 'position' => 'center',
                 'timer' => 3000,
                 'toast' => false,
-                'text' => 'No selected collection transactions. Please check the filtered date or state.',
+                'text' => 'The collection doesn\'t exists.',
             ]);
         }
     }
