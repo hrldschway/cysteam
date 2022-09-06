@@ -108,6 +108,12 @@
                     </span>
                 </div>
                 <div class="d-flex">
+                    <span class="col-3 text-nowrap text-lg">Due Date:</span>
+                    <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
+                            {{ Carbon\Carbon::parse($cart->due_date_at)->format('F j, Y') }}
+                    </span>
+                </div>
+                <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Salesman:</span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->salesman, 'name', null) }}
