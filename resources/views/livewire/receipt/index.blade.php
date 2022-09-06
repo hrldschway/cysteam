@@ -70,12 +70,12 @@
         </div>
     </div>
     
-    {{-- <div class="d-flex justify-content-end">
+    <div class="d-flex justify-content-end">
         <a class="btn btn-primary m-2 float-right" href="{{ route('reports.export', 
-            ['receipt_type' => request()->receipt_type, 'filter' => $filter, 'start' => request()->start, 'end' => request()->end]) }}">
+            ['receipt_type' => $selectedReceiptNumber, 'mode_of_payment' => $selectedModeOfPayment, 'start' => $startDateRange, 'end' => $endDateRange]) }}">
             <i class="icon-xl la la-download"></i> Export
         </a>
-    </div> --}}
+    </div>
     
     <!--begin::Card-->
     <div class="card card-custom mb-10">
