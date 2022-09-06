@@ -100,6 +100,15 @@
         </div>
     </div>
 
+    @if (session()->has('message'))
+    <div class="alert alert-success alert-styled-left alert-dismissible">
+      <div>
+        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        <span class="text-md">{{ session('message') }}</span>
+      </div>
+    </div>
+    @endif
+
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
@@ -342,12 +351,21 @@
                                                                 </li>
 
                                                                 <li class="navi-item">
-                                                                    <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
-                                                                        class="navi-link cursor-pointer">
-                                                                        <span class="navi-icon"><i
-                                                                                class="la la-paperclip"></i></span>
-                                                                        <span class="navi-text">Attach Collection Group</span>
-                                                                    </a>
+                                                                    @if ($collectionTransaction->collection_group_id)
+                                                                        <a wire:click="detach('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-close"></i></span>
+                                                                            <span class="navi-text">Detach Collection Group</span>
+                                                                        </a>
+                                                                    @else
+                                                                        <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-paperclip"></i></span>
+                                                                            <span class="navi-text">Attach Collection Group</span>
+                                                                        </a>
+                                                                    @endif
                                                                 </li>
 
                                                                 @if ($collectionTransaction->balance > 0)
@@ -403,12 +421,21 @@
                                                                 </li>
 
                                                                 <li class="navi-item">
-                                                                    <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
-                                                                        class="navi-link cursor-pointer">
-                                                                        <span class="navi-icon"><i
-                                                                                class="la la-paperclip"></i></span>
-                                                                        <span class="navi-text">Attach Collection Group</span>
-                                                                    </a>
+                                                                    @if ($collectionTransaction->collection_group_id)
+                                                                        <a wire:click="detach('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-close"></i></span>
+                                                                            <span class="navi-text">Detach Collection Group</span>
+                                                                        </a>
+                                                                    @else
+                                                                        <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-paperclip"></i></span>
+                                                                            <span class="navi-text">Attach Collection Group</span>
+                                                                        </a>
+                                                                    @endif
                                                                 </li>
 
                                                                 @if ($collectionTransaction->balance > 0)
