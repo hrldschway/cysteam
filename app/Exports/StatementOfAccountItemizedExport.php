@@ -57,6 +57,32 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             ->first(), 'name');
     }
 
+    protected function getHeadings(): array
+    {
+        return [
+            'date' => 'DATE',
+            'dr_no' => 'DR NO.',
+            'description' => 'DESCRIPTION',
+            'quantity' => 'QTY',
+            'unit' => 'UNIT',
+            'unit_price' => 'UNIT PRICE',
+            'amount' => 'AMOUNT',
+        ];
+    }
+
+    protected function getFooters(float $collectionTransactionItemTotalAmount): array
+    {
+        return [
+            'date' => null,
+            'receipt_no' => null,
+            'description' => 'TOTAL AMOUNT:',
+            'quantity' => null,
+            'unit' => null,
+            'unit_price' => null,
+            'amount' => $collectionTransactionItemTotalAmount
+        ];
+    }
+
     public function forCollection(Collection $collection)
     {
         $this->collection = $collection;
@@ -69,7 +95,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         return $this;
     }
 
-    public function forDates(?string $startDate, ?string $endDate)
+    public function forDates(string $startDate, string $endDate)
     {
         $this->startDate = $startDate;
         $this->endDate = $endDate;
@@ -79,11 +105,16 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
     public function getCollectionTransactionItems(): SupportCollection
     {
         $cartIds = $this->collection->collectionTransactions()
-            ->select('source_id')->where('source_type', Cart::class)
-            ->pluck('source_id');
+            ->select('source_id')->where('source_type', Cart::class);
+        if (checkIfValidDate($this->startDate) && checkIfValidDate($this->endDate)) {
+            $cartIds = $cartIds->whereBetween('created_at', [$this->startDate, $this->endDate]);
+        }
+        $cartIds = $cartIds->pluck('source_id');
 
         $transactionItems = collect();
         $collectionTransactionItemTotalAmount = 0;
+
+        $transactionItems->push($this->getHeadings());
 
         foreach ($carts = Cart::whereIn('id', $cartIds)->get() as $cart) {
             $receiptNo = collect([$cart->dr_number, $cart->si_number, $cart->po_number])
@@ -146,15 +177,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             }
         }
 
-        $transactionItems->push([
-            'date' => null,
-            'receipt_no' => null,
-            'description' => 'TOTAL AMOUNT:',
-            'quantity' => null,
-            'unit' => null,
-            'unit_price' => null,
-            'amount' => $collectionTransactionItemTotalAmount
-        ]);
+        $transactionItems->push($this->getFooters($collectionTransactionItemTotalAmount));
 
         return $transactionItems;
     }
@@ -185,9 +208,8 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
 
     public function styles(Worksheet $sheet)
     {
-        $endingCell = $this->collectionTransactionItemCount + 10;
-        $totalAmountCellLabel = 'C' . ($endingCell);
-        $totalAmountCellValue = 'G' . ($endingCell);
+        $endingCell = $this->collectionTransactionItemCount + 8;
+        $footerRow = 'A' . $endingCell . ':G' . $endingCell;
 
         $sheet->mergeCells('A1:C1')->setCellValue('A1', 'MAJB TRADING');
         $sheet->mergeCells('E1:G1')->setCellValue('E1', 'STATEMENT OF ACCOUNT');
@@ -249,7 +271,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                 'font' => ['color' => ['argb' => Color::COLOR_WHITE], 'size' => '9', 'bold' => 'true'],
                 'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]
             ],
-            $totalAmountCellLabel . ':' . $totalAmountCellValue => [['font' => ['bold' => true, 'name' => 'Arial']]],
+            $footerRow => ['font' => ['color' => ['argb' => Color::COLOR_BLACK], 'size' => '10', 'bold' => 'true']],
             $labelColumns => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
             $valueColumns => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]]
         ];
@@ -257,14 +279,6 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
 
     public function headings(): array
     {
-        return [
-            'DATE',
-            'DR NO.',
-            'DESCRIPTION',
-            'QTY',
-            'UNIT',
-            'UNIT PRICE',
-            'AMOUNT',
-        ];
+        return $this->getHeadings();
     }
 }
