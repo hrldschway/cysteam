@@ -63,7 +63,8 @@
                         </li>
 
                         <li class="navi-item">
-                            <a wire:click="generatePurchaseRequestSummary" class="navi-link cursor-pointer">
+                            <a wire:click="checkIfCanGeneratePurchaseRequestSummaryExportDocument"
+                                class="navi-link cursor-pointer">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
                                 </span>
