@@ -1,4 +1,12 @@
 <div>
+    <x-jet-dialog-modal wire:model="isModal">
+        <x-slot name="title">
+            Attach Collection Group
+        </x-slot>
+        <x-slot name="content">
+            @include('livewire.collection.attach-collection-group')
+        </x-slot>
+    </x-jet-dialog-modal>
     <h1>Statement of Account</h1>
     <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
         <div class="card-toolbar">
@@ -25,11 +33,10 @@
                         </li>
                         <li class="navi-item">
                             <a href="{{ route('collections.export', [
-                                $collection->id,
-                                $selectedFilter,
-                                'startDate' => $startDateRange,
-                                'endDate' => $endDateRange,
-                            ]) }}"
+                                $collection->id, $selectedFilter, $selectedCollectionGroup, 
+                                'startDate' => $startDateRange, 
+                                'endDate' => $endDateRange
+                                ]) }}"
                                 class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
@@ -149,6 +156,15 @@
         </div>
     </div>
 
+    @if (session()->has('message'))
+    <div class="alert alert-success alert-styled-left alert-dismissible">
+      <div>
+        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        <span class="text-md">{{ session('message') }}</span>
+      </div>
+    </div>
+    @endif
+
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
@@ -160,7 +176,25 @@
                 <div class="col-md-12 d-flex align-items-center justify-content-end px-0">
                     <div wire:ignore>
                         <div class="input-group mr-5">
-                            <select wire:model="selectedFilter" name="filter" id="filter"
+                            <select
+                            wire:model="selectedCollectionGroup" name="collectionGroupFilter" id="collectionGroupFilter"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach ($collectionGroups as $collectionGroup)
+                                    <option value="{{ $collectionGroup->id }}">{{ $collectionGroup->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Collection Group
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div wire:ignore>
+                        <div class="input-group mr-5">
+                            <select
+                            wire:model="selectedFilter" name="filter" id="filter"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
                                 <option value="payment">Payment</option>
@@ -205,6 +239,7 @@
                             <thead>
                                 <tr>
                                     <th>Transaction</th>
+                                    <th>Group</th>
                                     <th>Amount</th>
                                     <th>Balance</th>
                                     <th>Due Date At</th>
@@ -275,6 +310,11 @@
 
                                                 @default
                                             @endswitch
+                                        </td>
+                                        <td>
+                                            @if ($collectionTransaction->collectionGroup)
+                                                <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                            @endif
                                         </td>
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -400,6 +440,24 @@
                                                                     </a>
                                                                 </li>
 
+                                                                <li class="navi-item">
+                                                                    @if ($collectionTransaction->collection_group_id)
+                                                                        <a wire:click="detach('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-close"></i></span>
+                                                                            <span class="navi-text">Detach Collection Group</span>
+                                                                        </a>
+                                                                    @else
+                                                                        <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-paperclip"></i></span>
+                                                                            <span class="navi-text">Attach Collection Group</span>
+                                                                        </a>
+                                                                    @endif
+                                                                </li>
+
                                                                 @if ($collectionTransaction->balance > 0)
                                                                     <li class="navi-item">
                                                                         <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')"
@@ -460,6 +518,24 @@
                                                                                 class="la la-pen"></i></span>
                                                                         <span class="navi-text">Remarks</span>
                                                                     </a>
+                                                                </li>
+
+                                                                <li class="navi-item">
+                                                                    @if ($collectionTransaction->collection_group_id)
+                                                                        <a wire:click="detach('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-close"></i></span>
+                                                                            <span class="navi-text">Detach Collection Group</span>
+                                                                        </a>
+                                                                    @else
+                                                                        <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-paperclip"></i></span>
+                                                                            <span class="navi-text">Attach Collection Group</span>
+                                                                        </a>
+                                                                    @endif
                                                                 </li>
 
                                                                 @if ($collectionTransaction->balance > 0)
@@ -528,6 +604,11 @@
     <script>
         $('#filter').on('change', function(e) {
             @this.set('selectedFilter', e.target.value);
+        });
+    </script>
+    <script>
+        $('#collectionGroupFilter').on('change', function (e) {
+            @this.set('selectedCollectionGroup', e.target.value);
         });
     </script>
 
