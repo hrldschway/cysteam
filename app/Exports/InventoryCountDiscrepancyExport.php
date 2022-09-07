@@ -92,8 +92,14 @@ class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldA
      */
     public function map($inventoryCountDiscrepancy): array
     {
+        if (env('ITEM_NAME_WITH_BRAND') == 1) {
+            $itemName = $inventoryCountDiscrepancy->item->name_with_brand;
+        } else {
+            $itemName = $inventoryCountDiscrepancy->item->name;
+        }
+
         return [
-            $inventoryCountDiscrepancy->item->name_with_brand,
+            $itemName,
             $inventoryCountDiscrepancy->quantity,
             $inventoryCountDiscrepancy->inventory ? $inventoryCountDiscrepancy->inventory->purchase_price : null,
             $inventoryCountDiscrepancy->date,
