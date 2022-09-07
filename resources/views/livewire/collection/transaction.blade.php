@@ -519,6 +519,24 @@
           });
       });
     </script>
+
+    <script>
+    window.addEventListener('swal:confirmDetach', event => {
+        Swal.fire({
+            title: "Detach Collection Group!",
+            text: "Are you sure you want to do this?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Confirm!",
+            cancelButtonText: "Cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDetach(event.detail.collectionTransactionId);
+            }
+        });
+    });
+    </script>
     <script>
         $(function () {
             var start = moment("{{ request()->start ?? now() }}");
