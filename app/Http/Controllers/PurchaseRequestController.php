@@ -55,7 +55,7 @@ class PurchaseRequestController extends Controller
     {
         $dateRange = Str::title(Str::replace('-', ' ', $dateRange));
 
-        if(!in_array($dateRange, PurchaseRequestDateRange::getValues())) {
+        if (!in_array($dateRange, PurchaseRequestDateRange::getValues())) {
             return redirect()->route('purchaseRequests.index')->with('error', 'Provide a valid date range.');
         }
 
@@ -79,14 +79,12 @@ class PurchaseRequestController extends Controller
     public function store(PurchaseRequestRequest $request)
     {
         $purchaseRequest = new PurchaseRequest($request->validated());
-
+        $purchaseRequest->user_id = object_get(auth()->user(), 'id');
         $purchaseRequest->state = PurchaseRequestState::getValue('IN_PROGRESS');
-
         $purchaseRequest->save();
 
         if ($request->purchase_planning_id) {
             $purchasePlanning = PurchasePlanning::find($request->purchase_planning_id);
-
             $purchasePlanning->purchaseRequests()->attach($purchaseRequest);
         }
 
@@ -177,7 +175,7 @@ class PurchaseRequestController extends Controller
 
         $itemsBySupplier = $purchaseRequest->purchaseRequestItems->groupBy('supplier_id');
 
-        foreach($itemsBySupplier as $itemBySupplier) {
+        foreach ($itemsBySupplier as $itemBySupplier) {
             $chartOfAccount = ChartOfAccount::where('module', ChartOfAccountModule::PURCHASE_ORDER)->first();
 
             $purchaseOrder = new PurchaseOrder($purchaseRequest->toArray());
@@ -202,7 +200,7 @@ class PurchaseRequestController extends Controller
 
             $purchaseOrder->save();
 
-            foreach($itemBySupplier as $purchaseRequestItem) {
+            foreach ($itemBySupplier as $purchaseRequestItem) {
 
                 $purchaseOrderItem = new PurchaseOrderItem($purchaseRequestItem->toArray());
 
@@ -214,7 +212,7 @@ class PurchaseRequestController extends Controller
 
                 $purchaseOrderItem->save();
 
-                foreach($purchaseRequestItem->sizes as $size) {
+                foreach ($purchaseRequestItem->sizes as $size) {
                     $purchaseOrderItem->sizes()->attach($size, ['total' => object_get($size->pivot, 'total', 1)]);
                 }
             }
