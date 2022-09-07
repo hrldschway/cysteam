@@ -6,6 +6,7 @@ use App\Enums\CompanyDetailType;
 use App\Enums\UnitOfMeasurement;
 use App\Models\Cart;
 use App\Models\Collection;
+use App\Models\CollectionGroup;
 use App\Models\CompanyDetail;
 use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,6 +19,7 @@ use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Color;
@@ -37,7 +39,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
 
     public $collectionTransactionItemCount;
 
-    public $soaNos;
+    public $collectionGroupId, $soaNos;
 
     protected function getCompanyAddress(): ?string
     {
@@ -96,6 +98,10 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             $collectionGroups = $collectionGroups->whereBetween('created_at', [$this->startDate, $this->endDate]);
         }
 
+        if (CollectionGroup::where('id', $this->collectionGroupId)->exists()) {
+            $collectionGroups = $collectionGroups->where('collection_group_id', $this->collectionGroupId);
+        }
+
         return $collectionGroups;
     }
 
@@ -139,6 +145,12 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
     {
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        return $this;
+    }
+
+    public function forCollectionGroup(?string $collectionGroupId)
+    {
+        $this->collectionGroupId = $collectionGroupId;
         return $this;
     }
 
@@ -258,7 +270,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         $sheet->setCellValue('F3', 'SOA DATE');
         $sheet->setCellValue('F4', 'SOA NO.');
         $sheet->setCellValue('G3', Carbon::today()->format('d/m/Y'));
-        $sheet->setCellValue('G4', $soaNos = $this->getCollectionGroupIds()->implode(', '));
+        $sheet->setCellValueExplicit('G4', $soaNos = $this->getCollectionGroupIds()->implode(', '), DataType::TYPE_STRING);
         $sheet->setCellValue('A6', 'Bill To:');
         $sheet->mergeCells('B6:C6', $this->getCustomerName());
 
