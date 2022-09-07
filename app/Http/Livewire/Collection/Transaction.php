@@ -183,7 +183,7 @@ class Transaction extends Component
         $this->closeCreateModal();
     }
 
-    public function detach($collectionTransactionId)
+    public function confirmDetach($collectionTransactionId)
     {
         $collectionTransaction = CollectionTransaction::find($collectionTransactionId);
 
@@ -203,6 +203,11 @@ class Transaction extends Component
         $this->resetForm();
 
         $this->closeCreateModal();
+    }
+
+    public function detach($collectionTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDetach', ['collectionTransactionId' => $collectionTransactionId]);
     }
 
     public function closeCreateModal()
