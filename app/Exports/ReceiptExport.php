@@ -40,15 +40,13 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
      */
     public function query()
     {
-        return Cart::when($this->request->receipt_type == 'si', function($query) {
-                $query->whereNotNull('si_number');
-            })->when($this->request->receipt_type == 'dr', function($query) {
-                $query->whereNotNull('dr_number');
-            })->when($this->request->filter == 'range', function ($query) {
-                $query->whereDate('receipt_date', '>=' , $this->request->start)
-                ->whereDate('receipt_date', '<=' , $this->request->end);
-            })->when($this->request->filter == 'today', function ($query) {
-                $query->whereDate('receipt_date', now());
+        return Cart::when($this->request->receipt_type != 'All', function($query) {
+                $query->whereNotNull($this->request->receipt_type);
+            })->when($this->request->mode_of_payment != 'All', function ($query) {
+                $query->where('payment_type', $this->request->mode_of_payment);
+            })->when($this->request->start && $this->request->end, function($query) {
+                $query->whereDate('created_at', '>=', $this->request->start)
+                    ->whereDate('created_at', '<=', $this->request->end);
             })->orderByDesc('receipt_date');
     }
 

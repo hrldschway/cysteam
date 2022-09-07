@@ -25,9 +25,9 @@ class CollectionTransactionController extends Controller
      *
      * @return void
      */
-    public function export(Collection $collection, $type = 'All', Request $request) 
+    public function export(Collection $collection, $type = 'All', $selectedCollectionGroup, Request $request) 
     {
-      return new CollectionExport($collection, $type, $request);
+      return new CollectionExport($collection, $type, $selectedCollectionGroup, $request);
     }
 
     public function cancel(Customer $customer, CollectionTransaction $collectionTransaction)
