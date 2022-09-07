@@ -114,8 +114,8 @@ class Transaction extends Component
             $documentHistory->save();
 
             $statementOfAccountItemizedExportDispatch = (new StatementOfAccountItemizedExport)
-                ->forCollection($collection)->forState($this->selectedFilter)
-                ->forDates($this->startDateRange, $this->endDateRange)
+                ->forCollection($collection)->forCollectionGroup($this->selectedCollectionGroup)
+                ->forState($this->selectedFilter)->forDates($this->startDateRange, $this->endDateRange)
                 ->store($filePath = 'statement-of-accounts/statement-of-account-'
                     . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
                 ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
