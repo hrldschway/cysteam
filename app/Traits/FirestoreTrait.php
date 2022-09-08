@@ -116,7 +116,7 @@ trait FirestoreTrait
             "rate" => $serviceCharge->rate,
         ];
         
-        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($serviceCharge->id)->set($myServiceCharge);
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->set($myServiceCharge);
     }
 
     public function updateCustomerInFirestore($customer)
@@ -191,7 +191,7 @@ trait FirestoreTrait
     {
         $firestoreDatabase = $this->firestore->database();
 
-        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($serviceCharge->id)->delete();
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->delete();
     }
 
     public function updateUserInFirestore(User $user) {
