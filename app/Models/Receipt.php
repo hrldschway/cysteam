@@ -24,6 +24,7 @@ class Receipt extends Model
         "cash",
         "change",
         "total_item_discount",
+        'service_charge_amount',
         "sales_discount",
         "is_sales_discount_percentage",
         "discount",
