@@ -16,6 +16,7 @@ class Debt extends Model
         'amount_due',
         'due_date_at',
         'remarks',
+        'is_submitted',
         'user_id'
     ];
 
@@ -27,5 +28,11 @@ class Debt extends Model
     public function collection()
     {
         return $this->morphOne(Collection::class, 'collect');
+    }
+    
+    public function debtItems()
+    {
+        return $this->hasMany(DebtItem::class);
+                 
     }
 }

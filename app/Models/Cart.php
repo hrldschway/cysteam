@@ -43,11 +43,28 @@ class Cart extends Model
         'gross_amount_with_item_discount',
     ];
 
-    public function scopeSearchCarts($query, $search = '')
+    // public function scopeSearchCarts($query, $search = '')
+    // {
+    //     return $query->where('reference_number', 'LIKE', '%' . $search . '%')
+    //             ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+    //             ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+    // }
+
+    public function scopeSearchCarts($query, $search = '') 
     {
-        return $query->where('reference_number', 'LIKE', '%' . $search . '%')
+        $query->where(function ($query) use ($search) {
+            $query->where('reference_number', 'LIKE', '%' . $search . '%')
                 ->orWhere('si_number', 'LIKE', '%' . $search . '%')
-                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%')
+                ->orWhereHas('user', function ($query) use ($search) {
+                    $query->where('name', 'LIKE', '%' . $search . "%");
+                })
+                ->orWhereHas('customer', function ($query) use ($search) {
+                    $query->where('company', 'LIKE', '%' . $search . "%")
+                        ->orWhere('extension_name', 'LIKE', '%' . $search . "%")
+                        ->orWhere('personnel_name', 'LIKE', '%' . $search . "%");
+                });
+            });
     }
 
     public function getCartItemDiscountAttribute()
@@ -161,6 +178,11 @@ class Cart extends Model
                 $query->whereDate('receipt_date', Carbon::now());
                 break;
         }
+    }
+    
+    public function refunds()
+    {
+        return $this->hasManyThrough(Refund::class, CartItem::class);
     }
 
     /**

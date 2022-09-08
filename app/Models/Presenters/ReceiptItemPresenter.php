@@ -29,9 +29,9 @@ trait ReceiptItemPresenter
     public function getUnitPriceWithDiscountAttribute()
     {
         if ($this->is_item_discount_percentage) {
-            return $this->price_with_tax * ((100 - $this->item_discount) / 100);
+            return $this->taxed_price_with_markup * ((100 - $this->item_discount) / 100);
         } else {
-            return $this->price_with_tax - $this->item_discount;
+            return $this->taxed_price_with_markup - $this->item_discount;
         }
     }
 
@@ -75,5 +75,13 @@ trait ReceiptItemPresenter
     public function getTotalSalesAttribute()
     {
         return $this->unit_price_with_discount * $this->total_quantity;
+    }
+
+    public function getTaxedPriceWithMarkupAttribute()
+    {
+        if ($bookingItem = $this->bookingItem) {
+            return $this->price_with_tax + $bookingItem->price_markup_amount;
+        }
+        return $this->price_with_tax;
     }
 }

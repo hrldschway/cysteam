@@ -274,6 +274,11 @@ class Customer extends Model
         return $this->hasMany(Collection::class);
     }
 
+    public function collectionGroups()
+    {
+        return $this->hasMany(CollectionGroup::class);
+    }
+
     public function debts()
     {
         return $this->hasMany(Debt::class);

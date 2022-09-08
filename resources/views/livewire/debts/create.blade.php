@@ -31,7 +31,8 @@
                     class="block text-gray-700 text-sm font-bold mb-2">Amount Due</label>
                 <input type="text"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Amount Due" wire:model.lazy="amount_due">
+                    id="exampleFormControlInput1" placeholder="Enter Amount Due (OPTIONAL)" wire:model.lazy="amount_due">
+                    <i class="text-muted text-sm">Amount due value will be overwritten if you create a debt item.</i>
                 @error('amount_due') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
 

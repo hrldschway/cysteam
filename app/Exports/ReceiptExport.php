@@ -11,8 +11,11 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -37,16 +40,35 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
      */
     public function query()
     {
-        return Cart::when($this->request->receipt_type == 'si', function($query) {
-                $query->whereNotNull('si_number');
-            })->when($this->request->receipt_type == 'dr', function($query) {
-                $query->whereNotNull('dr_number');
-            })->when($this->request->filter == 'range', function ($query) {
-                $query->whereDate('receipt_date', '>=' , $this->request->start)
-                ->whereDate('receipt_date', '<=' , $this->request->end);
-            })->when($this->request->filter == 'today', function ($query) {
-                $query->whereDate('receipt_date', now());
+        return Cart::when($this->request->receipt_type != 'All', function($query) {
+                $query->whereNotNull($this->request->receipt_type);
+            })->when($this->request->mode_of_payment != 'All', function ($query) {
+                $query->where('payment_type', $this->request->mode_of_payment);
+            })->when($this->request->start && $this->request->end, function($query) {
+                $query->whereDate('created_at', '>=', $this->request->start)
+                    ->whereDate('created_at', '<=', $this->request->end);
             })->orderByDesc('receipt_date');
+    }
+
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('A2');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A5';
     }
 
     /**

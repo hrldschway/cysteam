@@ -425,7 +425,7 @@
 
                     {{-- Collection --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
-                        <li class="menu-item menu-item-submenu @route(['collections.*', 'debts.*']) menu-item-active menu-item-open @endroute"
+                        <li class="menu-item menu-item-submenu @route(['collections.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
                                 <span class="menu-text">Collections</span>
@@ -443,18 +443,6 @@
                                                     <span></span>
                                                 </i>
                                                 <span class="menu-text">Overview</span>
-                                            </a>
-                                        </li>
-                                    @endcan
-
-                                    @can('debts_access')
-                                        <li class="menu-item menu-item-submenu @route('debts.index') menu-item-active @endroute"
-                                            aria-haspopup="true" data-menu-toggle="hover">
-                                            <a href="{{ route('debts.index') }}" class="menu-link menu-toggle">
-                                                <i class="menu-bullet menu-bullet-line">
-                                                    <span></span>
-                                                </i>
-                                                <span class="menu-text">Add Debt</span>
                                             </a>
                                         </li>
                                     @endcan

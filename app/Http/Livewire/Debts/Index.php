@@ -38,7 +38,7 @@ class Index extends Component
         return [
             'customer_id' => ['required'],
             'receipt_number' => ['nullable'],
-            'amount_due' => ['numeric', 'required', 'gt:0'],
+            'amount_due' => ['numeric', 'nullable', 'gt:0'],
             'due_date_at' => ['date', 'required'],
             'remarks' => ['nullable']
         ];
@@ -115,7 +115,7 @@ class Index extends Component
             'id' => $this->debtId,
             'customer_id' => $validated['customer_id'],
             'receipt_number' => $validated['receipt_number'],
-            'amount_due' => $validated['amount_due'],
+            'amount_due' => $validated['amount_due'] ?? 0,
             'due_date_at' => $validated['due_date_at'],
             'remarks' => $validated['remarks'],
             'user_id' => auth()->user()->id,
@@ -141,16 +141,20 @@ class Index extends Component
 
     public function render()
     {
+        $customerCount = Customer::whereHas('debts', function ($query) {
+            $query->where('is_submitted', 0);
+        })->count();
+
         $selectedCustomer = $this->selectedCustomer;
 
-        $debts = Debt::when($this->search, function($query) {
+        $debts = Debt::where('is_submitted', 0)->when($this->search, function($query) {
                 $query->where('amount_due', $this->search);
             })->when($selectedCustomer != 'All', function($query) use($selectedCustomer) {
                 $query->whereHas('customer', function($query) use($selectedCustomer) {
                     $query->where('id', $selectedCustomer);
                 });
-            })->orderBy('created_at')->paginate();
+            })->orderByDesc('created_at')->paginate();
 
-        return view('livewire.debts.index', compact('debts'));
+        return view('livewire.debts.index', compact('debts', 'customerCount'));
     }
 }

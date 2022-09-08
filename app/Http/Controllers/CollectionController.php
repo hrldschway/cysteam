@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\CollectionOverviewExport;
 use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
@@ -43,5 +44,35 @@ class CollectionController extends Controller
     public function exportStatementOfAccount(Request $request)
     {
         return new StatementOfAccountExport($request);
+    }
+
+    public function collectionGroups(Customer $customer)
+    {
+        return view('collection.groups', compact('customer'));
+    }
+
+    public function exportCollection()
+    {
+        return new CollectionOverviewExport();
+    }
+
+    public function renderCollectionGroups(Request $request)
+    {
+        $customer = Customer::find($request->customerId);
+
+        $collectionGroups = $customer->collectionGroups();
+
+        $collectionGroups->select('id', 'name as text');
+
+        if ($request->search) {
+            $collectionGroups->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $collectionGroups = $collectionGroups->paginate(5);
+
+        return response()->json([
+            'results' => $collectionGroups->items(),
+            'hasMorePages' => $collectionGroups->hasMorePages()
+        ]);
     }
 }

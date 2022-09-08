@@ -9,6 +9,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Collection;
 use App\Models\Customer;
 use App\Traits\CollectionTrait;
+use Illuminate\Http\Request;
 
 class CollectionTransactionController extends Controller
 {
@@ -24,8 +25,9 @@ class CollectionTransactionController extends Controller
      *
      * @return void
      */
-    public function export(Collection $collection, $type = 'All') {
-        return new CollectionExport($collection, $type);
+    public function export(Collection $collection, $type = 'All', $selectedCollectionGroup, Request $request) 
+    {
+      return new CollectionExport($collection, $type, $selectedCollectionGroup, $request);
     }
 
     public function cancel(Customer $customer, CollectionTransaction $collectionTransaction)
