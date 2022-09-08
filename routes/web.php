@@ -198,6 +198,8 @@ use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
+use App\Http\Controllers\ServiceChargeController;
+use App\Models\ServiceCharge;
 
 /*
 |--------------------------------------------------------------------------
@@ -1734,6 +1736,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('sales-returns/{salesReturn}/sales-return-items/edit/{salesReturnItem}', [SalesReturnItemController::class, 'edit'])->name('edit');
 
         Route::delete('sales-returns/{salesReturn}/sales-return-items/{salesReturnItem}', [SalesReturnItemController::class, 'destroy'])->name('destroy');
+    });
+
+    
+    /**
+     * Routes for Service Charge
+     *
+     * @return route
+     */
+    Route::name('serviceCharges.')->group(function () {
+        Route::get('service-charges', [ServiceChargeController::class, 'index'])->middleware('can:viewAny,' . ServiceCharge::class)->name('index');
     });
 
     /**
