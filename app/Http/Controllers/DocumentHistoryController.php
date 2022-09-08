@@ -19,6 +19,9 @@ class DocumentHistoryController extends Controller
             case DocumentHistoryTypeEnum::PURCHASE_REQUEST_SUMMARY:
                 $documentHistoryTypeRoute = route('purchaseRequests.index');
                 break;
+            case DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT:
+                $documentHistoryTypeRoute = route('collections.transactions', $request->source);
+                break;
         }
 
         return view('document-histories.index', compact('documentType', 'documentHistoryTypeRoute'));

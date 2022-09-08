@@ -10,4 +10,5 @@ use BenSampo\Enum\Enum;
 final class DocumentHistoryTypeEnum extends Enum
 {
     const PURCHASE_REQUEST_SUMMARY = 'Purchase Request Summary';
+    const STATEMENT_OF_ACCOUNT     = 'Statement Of Account';
 }
