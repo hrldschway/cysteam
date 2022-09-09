@@ -99,7 +99,9 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
                     <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        {{ $cart->customer->payment_terms }}
+                        @if ($cart->customer)
+                            {{ $cart->customer->payment_terms }}
+                        @endif
                     </span>
                 </div>
                 <div class="d-flex">
