@@ -99,7 +99,7 @@
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Bill Terms:</span>
                     <span class="col-9 text-left ml-10 {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                            {{ $cart->customer->payment_terms }}
+                        {{ $cart->customer->payment_terms }}
                     </span>
                 </div>
                 <div class="d-flex">
@@ -257,53 +257,72 @@
                     </div>
                     <tbody>
                         <tr>
-                            <td class="text-left text-nowrap text-md">Gross Amount</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">Gross Amount</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px">
                                 @money($receipt->gross_amount ?? 0, 'PHP')
                             </td>
                         </tr>
 
                         <tr>
-                            <td class="text-left text-nowrap text-md">Less Discount</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">Less Discount</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px">
                                 @money($receipt->total_discount ?? 0, 'PHP')
                             </td>
                         </tr>
 
                         <tr style="border-bottom: 2px solid #ccc">
-                            <td class="text-left text-nowrap text-md">Net Sales</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">Net Sales</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px">
                                 @money($receipt->gross_amount - $receipt->total_discount ?? 0, 'PHP')
                             </td>
                         </tr>
 
                         <tr>
-                            <td class="text-left text-nowrap text-md">VAT Sale</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">VAT Sale</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px">
                                 @money(object_get($receipt, 'vatable_sales', 0), 'PHP')
                             </td>
                         </tr>
 
                         <tr>
-                            <td class="text-left text-nowrap text-md">VAT Exempt Sale</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"></td>
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">VAT Exempt Sale</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px"></td>
                         </tr>
 
                         <tr>
-                            <td class="text-left text-nowrap text-md">Zero-Rated Sale</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"></td>
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">Zero-Rated Sale</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px"></td>
                         </tr>
 
                         <tr>
-                            <td class="text-left text-nowrap text-md">VAT Amount</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">VAT Amount</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px">
                                 @money($receipt->vat_amount ?? 0, 'PHP')
                             </td>
                         </tr>
 
+                        <tr>
+                            <td class="text-left text-nowrap text-md" style="padding: 8.5px">
+                                Service Charge
+                            </td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px">
+                                @money($receipt->service_charge_amount ?? 0, 'PHP')
+                            </td>
+                        </tr>
+
                         <div>
-                            <td class="text-left text-nowrap font-weight-bold text-lg text-md">Total Amount</td>
-                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                            <td class="text-left text-nowrap font-weight-bold text-lg text-md" style="padding: 8.5px">
+                                Total Amount</td>
+                            <td class="text-right text-nowrap text-md {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}"
+                                style="padding: 8.5px">
                                 @money(object_get($receipt, 'total_sales', 0), 'PHP')
                             </td>
                         </div>

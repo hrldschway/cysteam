@@ -24,6 +24,7 @@ use App\Models\ModifierItem;
 use App\Models\PurchaseRequestItem;
 use App\Models\Reason;
 use App\Models\ReceiptEntryInventory;
+use App\Models\ServiceCharge;
 use App\Models\Supplier;
 use App\Models\SupplierItem;
 use App\Models\Table;
@@ -47,6 +48,7 @@ use App\Observers\PaymentObserver;
 use App\Observers\PurchaseRequestItemObserver;
 use App\Observers\ReasonObserver;
 use App\Observers\ReceiptEntryInventoryObserver;
+use App\Observers\ServiceChargeObserver;
 use App\Observers\SupplierItemObserver;
 use App\Observers\SupplierObserver;
 use App\Observers\TableObserver;
@@ -191,5 +193,6 @@ class AppServiceProvider extends ServiceProvider
         Table::observe(TableObserver::class);
         User::observe(UserObserver::class);
         Variant::observe(VariantObserver::class);
+        ServiceCharge::observe(ServiceChargeObserver::class);
     }
 }
