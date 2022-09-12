@@ -18,14 +18,23 @@ class Index extends Component
 
     public $serviceChargeId;
 
-    public $name, $rate, $is_default;
+    public $name, $rate;
+
+    public $is_default = false;
 
     protected function rules()
     {
         return [
             'name' => ['required'],
             'rate' => ['numeric', 'required'],
-            'is_default' => ['boolean']
+            'is_default' => ['bail', 'boolean', function ($attr, $value, $fail) {
+                if (
+                    $value && $hasDefaultServiceCharge = ServiceCharge::where('is_default', true)
+                    ->where('id', '!=', $this->serviceChargeId)->exists()
+                ) {
+                    $fail('You already have a default service charge.');
+                }
+            }]
         ];
     }
 
@@ -36,10 +45,12 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->rate = '';
-        $this->is_default = '';
-        $this->serviceChargeId = '';
+        $this->reset([
+            'name',
+            'rate',
+            'is_default',
+            'serviceChargeId'
+        ]);
     }
 
     public function store()
@@ -55,9 +66,8 @@ class Index extends Component
         session()->flash('message', $this->serviceChargeId ? 'App Service Charge was updated.' : 'App Service Charge was created.');
 
         $this->resetForm();
-        
-        $this->closeCreateModal();
 
+        $this->closeCreateModal();
     }
 
     public function openCreateModal()
@@ -69,7 +79,7 @@ class Index extends Component
     {
         $this->resetForm();
 
-        $this->isModal = false;    
+        $this->isModal = false;
     }
 
     public function openEditModal($serviceChargeId)
@@ -110,7 +120,7 @@ class Index extends Component
     public function render()
     {
         $serviceCharges = ServiceCharge::searchServiceCharges($this->search)->orderBy('name')->paginate(15);
-        
+
         return view('livewire.service-charge.index', compact('serviceCharges'));
     }
 }
