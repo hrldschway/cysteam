@@ -8,19 +8,17 @@
                 </div>
             </div>
         @endif
-        @if ($debtItems->isNotEmpty())
-            <div class="w-100 d-flex justify-content-end">
-                @if ($debt->is_submitted == 0)
-                <button wire:click="submit()" class="btn btn-primary mb-2">
-                    <i class="icon-xl la la-send"></i>Submit to Collection
-                </button>
-                @else
-                <button class="btn btn-primary mb-2 d-flex align-items-center" disabled>
-                    <i class="icon-md la la-check"></i>Submitted to Collection
-                </button>
-                @endif
-            </div>
-        @endif
+        <div class="w-100 d-flex justify-content-end">
+            @if ($debt->is_submitted == 0)
+            <button wire:click="submit()" class="btn btn-primary mb-2">
+                <i class="icon-xl la la-send"></i>Submit to Collection
+            </button>
+            @else
+            <button class="btn btn-primary mb-2 d-flex align-items-center" disabled>
+                <i class="icon-md la la-check"></i>Submitted to Collection
+            </button>
+            @endif
+        </div>
         <div class="card card-custom mb-10">
             <div class="card-header flex-wrap">
                 <div class="card-title">
@@ -278,7 +276,7 @@
         window.addEventListener('swal:submit', event => {
             Swal.fire({
                 title: "Are you sure?",
-                text: "You won't be able to revert this!",
+                text: "Once you submit, you won't be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonText: "Yes, submit debt.",
