@@ -60,6 +60,7 @@
                                     <th>Name</th>
                                     <th>Rate</th>
                                     <th></th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -83,6 +84,18 @@
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $serviceCharge->rate }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @if ($serviceCharge->is_default)
+                                                    <span>Default</span>
+                                                @else
+                                                    <span></span>
+                                                @endif
                                             </span>
                                         </div>
                                     </td>
