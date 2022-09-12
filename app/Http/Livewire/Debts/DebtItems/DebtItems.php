@@ -2,9 +2,11 @@
 
 namespace App\Http\Livewire\Debts\DebtItems;
 
+use App\Enums\CollectionTransactionType;
 use App\Models\Debt;
 use App\Models\DebtItem;
 use App\Models\Item;
+use App\Traits\CollectionTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,6 +14,7 @@ class DebtItems extends Component
 {
 
     use WithPagination;
+    use CollectionTrait;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -108,13 +111,18 @@ class DebtItems extends Component
     public function submitDebt()
     {
         $debt = Debt::find($this->debtId);
-        $debtAmount = $debt->debtItems()->sum('total');
 
-        if ($debtAmount > 0) {
-            $debt->amount_due = $debtAmount;
-            $debt->is_submitted = 1;
-            $debt->save();
+        if ($debt->debtItems->count() > 0) {
+            $debtAmount = $debt->debtItems()->sum('total');
+        } else {
+            $debtAmount = $debt->amount_due;
         }
+        
+        $debt->amount_due = $debtAmount;
+        $debt->is_submitted = 1;
+        $debt->save();
+
+        $this->collectionTransaction($debt, $debt->customer, CollectionTransactionType::ADD(), $debt->amount_due, $debt->due_date);
 
         session()->flash('confirmationMessage', 'Debt was submitted.');
     }
