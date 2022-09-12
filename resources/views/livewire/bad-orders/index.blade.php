@@ -25,11 +25,7 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        @if ($badOrderId)
-                            @include('livewire.bad-orders.edit')
-                        @else
-                            @include('livewire.bad-orders.create')
-                        @endif
+                        @include('livewire.bad-orders.create')
                     </x-slot>
                 </x-jet-dialog-modal>
             </div>

@@ -26,6 +26,8 @@ class Index extends Component
 
     public $selectedCustomer;
 
+    public $isButtonEnabled = true;
+
     protected function rules()
     {
         return [
@@ -52,6 +54,7 @@ class Index extends Component
             'reference_number',
             'salesReturnId',
             'customers',
+            'isButtonEnabled',
             'selectedCustomer'
         ]);
     }
@@ -83,10 +86,13 @@ class Index extends Component
     {
         $validated = $this->validate();
 
-        $salesReturn = SalesReturn::updateOrCreate([
-            'id' => $this->salesReturnId,
-            'customer_id' => $this->customer_id,
-            'reference_number' => $this->reference_number,
+        if (!$this->isButtonEnabled) {
+            return;
+        }
+
+        $salesReturn = SalesReturn::updateOrCreate(['id' => $this->salesReturnId],[
+            'customer_id' => $validated['customer_id'],
+            'reference_number' => $validated['reference_number'],
         ]);
 
         $salesReturn->date_at = $this->date_at;
@@ -94,11 +100,15 @@ class Index extends Component
 
         session()->flash('message', $this->salesReturnId ? 'Sales Return was updated.' : 'Sales Return was created.');
 
+        $this->isButtonEnabled = false;
+
         $this->closeCreateModal();
     }
 
     public function openEditModal($salesReturnId)
     {
+        $this->reset('isButtonEnabled');
+
         $salesReturn = SalesReturn::find($salesReturnId);
         $this->salesReturnId = $salesReturnId;
 
@@ -106,8 +116,9 @@ class Index extends Component
         $this->date_at = Carbon::parse($salesReturn->date_at)->format('Y-m-d');
         $this->reference_number = $salesReturn->reference_number;
 
-        $customer = Customer::find($salesReturn->customer->id);
+        $customer = $salesReturn->customer;
         $this->selectedCustomer = $customer->company;
+        $this->getCustomers();
 
         $this->isModal = true;
     }

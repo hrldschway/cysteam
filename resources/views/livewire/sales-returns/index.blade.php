@@ -25,11 +25,7 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        @if ($salesReturnId)
-                            @include('livewire.sales-returns.edit')
-                        @else
-                            @include('livewire.sales-returns.create')
-                        @endif
+                        @include('livewire.sales-returns.create')
                     </x-slot>
                 </x-jet-dialog-modal>
             </div>
