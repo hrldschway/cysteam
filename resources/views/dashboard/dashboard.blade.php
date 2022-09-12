@@ -270,19 +270,6 @@
     //         .tooltip()
     //         .legend()
     // });
-    const chart5 = new Chartisan({
-        el: '#company_share_chart',
-        url: "@chart('company_share_chart')",
-        hooks: new ChartisanHooks()
-            .colors(['#ABDEE6', '#FED7C3'])
-            .datasets([{
-                type: 'pie',
-                radius: ['40%', '80%']
-            }, ])
-            .axis(false)
-            .tooltip()
-    });
-
     const chart6 = new Chartisan({
         el: '#sales_by_payment_method',
         url: "@chart('sales_by_payment_method')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
@@ -319,5 +306,20 @@
             .axis(false)
             .tooltip()
     });
+    
+    const chart5 = new Chartisan({
+        el: '#company_share_chart',
+        url: "@chart('company_share_chart')",
+        hooks: new ChartisanHooks()
+            .colors(['#ABDEE6', '#FED7C3'])
+            .datasets([{
+                type: 'pie',
+                radius: ['40%', '80%']
+            }, ])
+            .axis(false)
+            .tooltip()
+    });
+
+    
     </script>
 @endsection
