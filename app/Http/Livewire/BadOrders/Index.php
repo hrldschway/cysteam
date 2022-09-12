@@ -54,6 +54,7 @@ class Index extends Component
             'reference_number',
             'badOrderId',
             'customers',
+            'isButtonEnabled',
             'selectedCustomer'
         ]);
     }
@@ -89,10 +90,10 @@ class Index extends Component
             return;
         }
 
-        $badOrder = BadOrder::updateOrCreate([
-            'id' => $this->badOrderId,
-            'customer_id' => $this->customer_id,
-            'reference_number' => $this->reference_number,
+        $badOrder = BadOrder::updateOrCreate(['id' => $this->badOrderId],[
+            
+            'customer_id' => $validated['customer_id'],
+            'reference_number' => $validated['reference_number'],
         ]);
 
         $badOrder->date = $this->date;
@@ -107,6 +108,8 @@ class Index extends Component
 
     public function openEditModal($badOrderId)
     {
+        $this->reset('isButtonEnabled');
+        
         $badOrder = BadOrder::find($badOrderId);
         $this->badOrderId = $badOrderId;
 
@@ -114,8 +117,9 @@ class Index extends Component
         $this->date = Carbon::parse($badOrder->date)->format('Y-m-d');
         $this->reference_number = $badOrder->reference_number;
 
-        $customer = Customer::find($badOrder->customer->id);
+        $customer = $badOrder->customer;
         $this->selectedCustomer = $customer->company;
+        $this->getCustomers();
 
         $this->isModal = true;
     }
