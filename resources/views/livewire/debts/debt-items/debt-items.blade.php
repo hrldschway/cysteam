@@ -14,8 +14,8 @@
                 <i class="icon-xl la la-send"></i>Submit to Collection
             </button>
             @else
-            <button class="btn btn-primary mb-2 d-flex align-items-center" disabled>
-                <i class="icon-md la la-check"></i>Submitted to Collection
+            <button class="btn btn-primary mb-2 d-flex align-items-center disable" disabled style="cursor: not-allowed">
+                <i class="icon-md la la-check"></i>Submitted
             </button>
             @endif
         </div>
