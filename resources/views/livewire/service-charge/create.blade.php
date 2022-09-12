@@ -20,6 +20,17 @@
 
                         @error('rate') <span class="text-red-500">{{ $message }}</span>@enderror
                     </div>
+
+                    <div class="mb-3 flex items-center">
+                        <label class="checkbox">
+                            <input wire:model="is_default" type="hidden" id="is_default" name="is_default" value="0">
+                            <input wire:model="is_default" type="checkbox" id="is_default" name="is_default" value="1">
+                            <span class="mr-2"></span>
+                        </label>
+                        <label for="is_default"
+                            class="block text-gray-700 text-sm font-bold mb-1 mr-5">Mark as default</label>
+                        @error('is_default') <span class="text-red-500">{{ $message }}</span>@enderror
+                    </div>
                 </div>
     
                 <div wire:ignore class="bg-white-50 flex justify-end">
