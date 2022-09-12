@@ -174,3 +174,19 @@ if (!function_exists('getEloquentSqlWithBindings')) {
         })->toArray());
     }
 }
+
+if (!function_exists('convertNumberToLetter')) {
+    function convertNumberToLetter(int $number): string
+    {
+        $alpha = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z');
+        $newName = '';
+        do {
+            $number--;
+            $limit = floor($number / 26);
+            $reminder = $number % 26;
+            $newName = $alpha[$reminder] . $newName;
+            $number = $limit;
+        } while ($number > 0);
+        return $newName;
+    }
+}
