@@ -18,13 +18,14 @@ class Index extends Component
 
     public $serviceChargeId;
 
-    public $name, $rate;
+    public $name, $rate, $is_default;
 
     protected function rules()
     {
         return [
             'name' => ['required'],
             'rate' => ['numeric', 'required'],
+            'is_default' => ['boolean']
         ];
     }
 
@@ -37,6 +38,7 @@ class Index extends Component
     {
         $this->name = '';
         $this->rate = '';
+        $this->is_default = '';
         $this->serviceChargeId = '';
     }
 
@@ -47,6 +49,7 @@ class Index extends Component
         ServiceCharge::updateOrCreate(['id' => $this->serviceChargeId], [
             'name' => $this->name,
             'rate' => $this->rate,
+            'is_default' => $this->is_default,
         ]);
 
         session()->flash('message', $this->serviceChargeId ? 'App Service Charge was updated.' : 'App Service Charge was created.');
@@ -76,6 +79,7 @@ class Index extends Component
 
         $this->name = $serviceCharge->name;
         $this->rate = $serviceCharge->rate;
+        $this->is_default = $serviceCharge->is_default;
 
         $this->isModal = true;
     }
