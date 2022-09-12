@@ -104,7 +104,7 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithColumnWidths, 
     protected function getEmployeeDeductionTypeNames(): Collection
     {
         return PayslipDeductionType::select('name')->orderBy('name')->pluck('name')
-            ->pluck('name')->transform(function ($item) {
+            ->transform(function ($item) {
                 return Str::upper($item);
             });
     }
