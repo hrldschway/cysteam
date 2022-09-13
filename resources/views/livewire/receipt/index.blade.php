@@ -3,7 +3,10 @@
         <div class="col-xl-4 pr-0">
             <div class="card card-custom gutter-b">
                 <div class="card-body">
-                    <span class="font-size-h3 font-weight-bolder">Mode of Payments</span>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="font-size-h3 font-weight-bolder">Mode of Payments</span>
+                        <i class="fa fa-wallet text-warning icon-2x"></i>
+                    </div>
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                         <tbody>
                             @foreach ($paymentTypes as $paymentType)
@@ -63,7 +66,7 @@
                                 </div>
                             </div>
                             <div class="d-flex align-items-center">
-                                <i class="fa fa-user-tie text-warning icon-2x"></i>
+                                <i class="fa fa-user-tie text-danger icon-2x"></i>
                             </div>
                         </div>
                     </div>
