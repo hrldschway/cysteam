@@ -20,11 +20,21 @@ class Index extends Component
 
     public $name, $rate;
 
+    public $is_default = false;
+
     protected function rules()
     {
         return [
             'name' => ['required'],
             'rate' => ['numeric', 'required'],
+            'is_default' => ['bail', 'boolean', function ($attr, $value, $fail) {
+                if (
+                    $value && $hasDefaultServiceCharge = ServiceCharge::where('is_default', true)
+                    ->where('id', '!=', $this->serviceChargeId)->exists()
+                ) {
+                    $fail('You already have a default service charge.');
+                }
+            }]
         ];
     }
 
@@ -35,9 +45,12 @@ class Index extends Component
 
     private function resetForm()
     {
-        $this->name = '';
-        $this->rate = '';
-        $this->serviceChargeId = '';
+        $this->reset([
+            'name',
+            'rate',
+            'is_default',
+            'serviceChargeId'
+        ]);
     }
 
     public function store()
@@ -47,14 +60,14 @@ class Index extends Component
         ServiceCharge::updateOrCreate(['id' => $this->serviceChargeId], [
             'name' => $this->name,
             'rate' => $this->rate,
+            'is_default' => $this->is_default,
         ]);
 
         session()->flash('message', $this->serviceChargeId ? 'App Service Charge was updated.' : 'App Service Charge was created.');
 
         $this->resetForm();
-        
-        $this->closeCreateModal();
 
+        $this->closeCreateModal();
     }
 
     public function openCreateModal()
@@ -66,7 +79,7 @@ class Index extends Component
     {
         $this->resetForm();
 
-        $this->isModal = false;    
+        $this->isModal = false;
     }
 
     public function openEditModal($serviceChargeId)
@@ -76,6 +89,7 @@ class Index extends Component
 
         $this->name = $serviceCharge->name;
         $this->rate = $serviceCharge->rate;
+        $this->is_default = $serviceCharge->is_default;
 
         $this->isModal = true;
     }
@@ -106,7 +120,7 @@ class Index extends Component
     public function render()
     {
         $serviceCharges = ServiceCharge::searchServiceCharges($this->search)->orderBy('name')->paginate(15);
-        
+
         return view('livewire.service-charge.index', compact('serviceCharges'));
     }
 }

@@ -114,6 +114,7 @@ trait FirestoreTrait
             "query_name" => $queryName,
             "name" => $serviceCharge->name,
             "rate" => $serviceCharge->rate,
+            "is_default" => $serviceCharge->is_default,
         ];
         
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->set($myServiceCharge);
