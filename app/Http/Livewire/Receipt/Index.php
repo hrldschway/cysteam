@@ -44,7 +44,17 @@ class Index extends Component
     }
 
     public function render()
-    { 
+    {  
+        $receiptPaymentTypes = Cart::selectRaw("sum(carts.total_sales) as carts_total_sales,
+        (carts.payment_type) as payment_types")
+        ->when($this->startDateRange && $this->endDateRange, function($query) {
+            $query->whereDate('created_at', '>=', $this->startDateRange)
+                ->whereDate('created_at', '<=', $this->endDateRange);
+        });
+
+        $paymentTypes = $receiptPaymentTypes->groupBy('payment_type')
+        ->orderByDesc('carts_total_sales')->get();
+        
         $totalCarts = $this->carts()->get();
         $carts = $this->carts()->orderByDesc('id')->paginate();
 
@@ -57,6 +67,6 @@ class Index extends Component
 
         return view('livewire.receipt.index', 
             compact('carts', 'totalCartsCount', 'totalCustomersCount', 
-            'totalEmployeesCount', 'totalSales', 'modeOfPayments'));
+            'totalEmployeesCount', 'totalSales', 'modeOfPayments', 'paymentTypes'));
     }
 }
