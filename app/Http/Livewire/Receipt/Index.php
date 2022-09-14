@@ -46,7 +46,7 @@ class Index extends Component
     public function render()
     {  
         $receiptPaymentTypes = Cart::selectRaw("sum(carts.total_sales) as carts_total_sales,
-        (carts.payment_type) as payment_types")
+        (carts.payment_type) as payment_types")->where('state', CartState::COMPLETED)
         ->when($this->startDateRange && $this->endDateRange, function($query) {
             $query->whereDate('created_at', '>=', $this->startDateRange)
                 ->whereDate('created_at', '<=', $this->endDateRange);
@@ -54,7 +54,7 @@ class Index extends Component
 
         $paymentTypes = $receiptPaymentTypes->groupBy('payment_type')
         ->orderByDesc('carts_total_sales')->get();
-        
+
         $totalCarts = $this->carts()->get();
         $carts = $this->carts()->orderByDesc('id')->paginate();
 
