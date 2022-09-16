@@ -64,15 +64,22 @@
 
                             {{-- Quantity --}}
                             <div class="form-group row">
-                                <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity:</label>
+                                <label for="quantity" class="col-md-4 col-form-label text-md-right">
+                                    Quantity:
+                                </label>
 
                                 <div class="col-md-6">
-                                    <input wire:model="quantity" id="quantity" type="number" step=".001" min="0"
-                                        class="form-control @error('quantity') is-invalid @enderror" name="quantity"
-                                        placeholder="Quantity">
+                                    <input wire:model="quantity" id="quantity" type="number" step=".001"
+                                        min="0" class="form-control @error('quantity') is-invalid @enderror"
+                                        name="quantity" placeholder="Quantity">
                                     <i class="text-muted text-sm">
-                                        Remaining Quantity:
-                                        {{ abs($receiptEntry->received_quantity - $receiptEntry->purchaseOrderItem->receiptEntryInventories->where('is_free', false)->sum('quantity')) }}
+                                        @if ($isLate)
+                                            Remaining Quantity:
+                                            {{ number_format($receiptEntry->remaining_quantity_without_batch, 2) }}
+                                        @else
+                                            Remaining Quantity:
+                                            {{ number_format($receiptEntry->remaining_quantity, 2) }}
+                                        @endif
                                     </i>
 
                                     @error('quantity')
@@ -107,8 +114,9 @@
 
                             {{-- Warehouse --}}
                             <div class="form-group row">
-                                <label for="warehouse_id"
-                                    class="col-md-4 col-form-label text-md-right">Warehouse:</label>
+                                <label for="warehouse_id" class="col-md-4 col-form-label text-md-right">
+                                    Warehouse:
+                                </label>
 
                                 <div wire:ignore class="col-md-6 w-100">
                                     <select name="warehouse_id" id="warehouse_id"
@@ -136,7 +144,7 @@
                                     <div class="input-group date">
                                         <input id="purchase_date" wire:model="purchase_date" type="text"
                                             class="form-control datepicker @error('purchase_date') is-invalid @enderror"
-                                            name="purchase_date" placeholder="Select date" readonly/>
+                                            name="purchase_date" placeholder="Select date" readonly />
                                         <div class="input-group-append">
                                             <span class="input-group-text">
                                                 <i class="la la-calendar-check-o"></i>
@@ -153,6 +161,32 @@
                             </div>
                             {{-- Purchase Date --}}
 
+                            {{-- Received Date --}}
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label text-md-right">
+                                    Received Date:
+                                </label>
+                                <div class="col-md-6">
+                                    <div class="input-group date">
+                                        <input id="received_at" wire:model="receivedAt" type="text"
+                                            class="form-control datepicker @error('receivedAt') is-invalid @enderror"
+                                            name="receivedAt" placeholder="Select date" readonly />
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">
+                                                <i class="la la-calendar-check-o"></i>
+                                            </span>
+                                        </div>
+
+                                        @error('receivedAt')
+                                            <span class="invalid-feedback" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                            {{-- Received Date --}}
+
                             {{-- Lot number --}}
                             <div class="form-group row">
                                 <label for="lot_number" class="col-md-4 col-form-label text-md-right">
@@ -161,8 +195,8 @@
 
                                 <div class="col-md-6">
                                     <input wire:model="lot_number" id="lot_number" type="text"
-                                        class="form-control @error('lot_number') is-invalid @enderror" name="lot_number"
-                                        placeholder="Lot Number">
+                                        class="form-control @error('lot_number') is-invalid @enderror"
+                                        name="lot_number" placeholder="Lot Number">
                                     <small class="form-text text-muted d-block font-italic">
                                         Input the Lot number or Batch number.
                                     </small>
@@ -224,7 +258,7 @@
                             </h3>
                         </div>
                     </div>
-                    
+
                     <!-- Display the status session message. -->
                     @if (session()->has('status'))
                         <div class="ml-9 mt-3 mr-9">
@@ -244,8 +278,9 @@
                         <div class="ml-9 mt-3 mr-9">
                             <!-- Info alert -->
                             <div class="alert alert-danger alert-styled-left alert-dismissible">
-                                <button type="button" class="close"
-                                    data-dismiss="alert"><span>&times;</span></button>
+                                <button type="button" class="close" data-dismiss="alert">
+                                    <span>&times;</span>
+                                </button>
                                 {{ session()->get('error') }}
                             </div>
                             <!-- Info alert -->
@@ -255,11 +290,11 @@
 
                     <div class="card-body">
                         <h5>
-                            Remaining Quantity:
-                            {{ abs(
-                                $receiptEntry->received_quantity -
-                                    $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity'),
-                            ) }}
+                            @if ($isLate)
+                                Remaining Quantity: {{ $receiptEntry->remaining_quantity_without_batch }}
+                            @else
+                                Remaining Quantity: {{ $receiptEntry->remaining_quantity }}
+                            @endif
                         </h5>
 
                         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
@@ -408,12 +443,18 @@
                         </div>
                     @endif
 
-                    @if ($receiptEntry->received_quantity ==
-    $receiptEntry->purchaseOrderItem->receiptEntryInventories()->where('is_free', false)->sum('quantity'))
+                    @if ($isLate)
                         <button wire:click="saveReceiptEntryInventories()" class="btn btn-primary m-5"
                             data-toggle="tooltip" title="Save to Inventory">
                             Save to Inventory
                         </button>
+                    @else
+                        @if ($receiptEntry->is_received_quantity_equals_not_free_inventory_quantity)
+                            <button wire:click="saveReceiptEntryInventories()" class="btn btn-primary m-5"
+                                data-toggle="tooltip" title="Save to Inventory">
+                                Save to Inventory
+                            </button>
+                        @endif
                     @endif
                 </div>
             </div>
