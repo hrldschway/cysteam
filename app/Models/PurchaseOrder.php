@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Optix\Media\HasMedia;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PurchaseOrder extends Model
 {
@@ -75,7 +76,7 @@ class PurchaseOrder extends Model
      * @param  string $searchQuery
      * @return void
      */
-    public function purchaseOrderItems($searchQuery = '')
+    public function purchaseOrderItems($searchQuery = ''): HasMany
     {
         return $this->hasMany(PurchaseOrderItem::class)
             ->where(function ($query) use ($searchQuery) {
