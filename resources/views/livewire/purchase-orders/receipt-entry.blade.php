@@ -9,19 +9,19 @@
                 </div>
 
                 <div class="card-toolbar">
-                    @if ($isCompleted && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
+                    @if ($purchaseOrder->has_receipt_entry_inventory_without_payable)
                         <button class="btn btn-primary"
-                            wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(['purchaseOrder' => $purchaseOrder->id]) }})'>
+                            wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(['purchaseOrderId' => $purchaseOrder->id]) }})'>
                             <i class="icon-xl la la-send"></i> Submit
                         </button>
-                    @elseif ($purchaseOrder->state == App\Enums\PurchaseOrderState::COMPLETED)
+                    @else
                         <button class="btn btn-secondary" disabled style="cursor: not-allowed">
                             <i class="icon-xl la la-send"></i> Submit
                         </button>
                     @endif
                 </div>
-
             </div>
+
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
@@ -193,9 +193,7 @@
                             <!--end::Cart Header-->
                             <tbody>
                                 @foreach ($receiptEntries as $receiptEntry)
-                                    @livewire('receipt-entries.single-receipt-entry',
-                                    ['receiptEntry' => $receiptEntry->id],
-                                    key(now() . '-single-receipt-entry-' . $receiptEntry->id))
+                                    @livewire('receipt-entries.single-receipt-entry', ['receiptEntry' => $receiptEntry->id], key(now() . '-single-receipt-entry-' . $receiptEntry->id))
                                 @endforeach
                             </tbody>
                         </table>
