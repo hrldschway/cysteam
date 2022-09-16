@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CartItemCollection;
 use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Receipt;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -121,4 +123,23 @@ class ApiReportController extends Controller
             ->dataset('Gross Sales', $data1)
             ->dataset('Cost of Sales', $data2);
 	}
+
+    public function itemSales(Request $request){
+        try {
+            $items = CartItem::query();
+            if ($request->search) {
+                $items = $items->with('item')
+                ->select('item_id as item_id')
+                ->selectRaw("sum(total_amount) as total_amount")
+                ->whereHas('item', function ($query) use ($request) {
+                    $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
+                })->groupBy('item_id');
+            }
+            $items = $items->paginate();
+
+            return response()->json(['results' => new CartItemCollection($items)]);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
+        }
+    }
 }
