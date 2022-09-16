@@ -9,12 +9,12 @@ use App\Enums\CollectionTransactionType;
 
 class DebtObserver
 {
-    use CollectionTrait;
+    // use CollectionTrait;
 
-    public function created(Debt $debt)
-    {
-        if ($debt->customer) {
-            $this->collectionTransaction($debt, $debt->customer, CollectionTransactionType::ADD(), $debt->amount_due, $debt->due_date_at);
-        }
-    }
+    // public function created(Debt $debt)
+    // {
+    //     if ($debt->customer) {
+    //         $this->collectionTransaction($debt, $debt->customer, CollectionTransactionType::ADD(), $debt->amount_due, $debt->due_date_at);
+    //     }
+    // }
 }

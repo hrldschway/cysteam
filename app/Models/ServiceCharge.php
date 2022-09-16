@@ -12,6 +12,7 @@ class ServiceCharge extends Model
     protected $fillable = [
         'name',
         'rate',
+        'is_default'
     ];
 
     public function scopeSearchServiceCharges($query, $search = '')

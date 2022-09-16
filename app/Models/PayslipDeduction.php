@@ -23,7 +23,10 @@ class PayslipDeduction extends Model
 
     public function getParticularsAttribute()
     {
-        return $this->payslip->employee->full_name . ' (' . $this->payslip->payroll->name . ')';
+        if ($this->payslip) {
+            return $this->payslip->employee->full_name . ' (' . $this->payslip->payroll->name . ')';
+        }
+        return null;
     }
 
     public function payslip()
