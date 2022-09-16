@@ -26,7 +26,7 @@ trait PayableTransactionTrait
             $payableTransaction->source_id = $sourceModel->id;
             $payableTransaction->due_date_at = $dueDateAt;
 
-            if ($payableTransaction->source_type == 'App\Models\PurchaseOrder') {
+            if ($payableTransaction->source_type == PurchaseOrder::class) {
                 $payableTransaction->due_date_at = $this->getSupplierDueDate($sourceModel->supplier);
             }
 
