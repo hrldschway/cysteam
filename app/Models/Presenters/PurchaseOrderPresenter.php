@@ -2,6 +2,8 @@
 
 namespace App\Models\Presenters;
 
+use App\Models\ReceiptEntryInventory;
+
 trait PurchaseOrderPresenter
 {
     public function getHasDisbursementAttribute()
@@ -47,5 +49,35 @@ trait PurchaseOrderPresenter
         }
 
         return $totalCostAmount;
+    }
+
+    public function getReceiptEntryInventoriesLatestBatchAttribute(): int
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return object_get(ReceiptEntryInventory::select('batch')->distinct()
+            ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+            ->orderByDesc('batch')->first(), 'batch', 0);
+    }
+
+    public function getReceiptEntryInventoryIdsWithoutPayableTransactionAttribute()
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return ReceiptEntryInventory::select('id')->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+            ->whereNull('batch')->pluck('id');
+    }
+
+    public function getNoPayableTransactionTotalAmountAttribute()
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return ReceiptEntryInventory::selectRaw('SUM(purchase_price * quantity) as total_amount')
+            ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)->whereNull('batch')
+            ->pluck('total_amount')->first() ?? 0;
+    }
+
+    public function getHasReceiptEntryInventoryWithoutPayableAttribute()
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return ReceiptEntryInventory::whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+            ->whereNull('batch')->exists();
     }
 }
