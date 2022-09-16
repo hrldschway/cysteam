@@ -8,7 +8,6 @@ use App\Enums\PurchaseOrderItemState;
 use App\Events\Items\ItemHistoryWasGenerated;
 use App\Helpers\AttributeAccessorHelper;
 use App\Models\Inventory;
-use App\Models\Lot;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
@@ -32,8 +31,10 @@ class ReceiptEntryInventory extends ModalComponent
     public $free_quantity;
     public $warehouse_id;
     public $purchase_date;
+    public $receivedAt;
     public $lot_number;
     public $expiration_at;
+    public $isLate;
 
     protected function rules()
     {
@@ -41,11 +42,14 @@ class ReceiptEntryInventory extends ModalComponent
         $receiptEntryInventoryQuantity = $receiptEntry->purchaseOrderItem
             ->receiptEntryInventories()->where('is_free', false)->sum('quantity');
 
+        $remainingQuantity = $this->isLate ? $receiptEntry->remaining_quantity_without_batch : $receiptEntry->remaining_quantity;
+
         return [
-            'quantity' => ['nullable', 'numeric', 'min:0.1', 'lte:' . abs($receiptEntry->received_quantity - $receiptEntryInventoryQuantity)],
+            'quantity' => ['nullable', 'numeric', 'min:0.1', 'lte:' . $remainingQuantity],
             'free_quantity' => ['nullable', 'numeric', 'gt:0'],
             'warehouse_id' => ['nullable', 'exists:warehouses,id'],
-            'purchase_date' => ['required'],
+            'purchase_date' => ['required', 'date_format:y/m/d'],
+            'receivedAt' => ['required', 'date_format:y/m/d'],
             'lot_number' => ['nullable'],
             'expiration_at' => ['nullable'],
         ];
@@ -77,6 +81,8 @@ class ReceiptEntryInventory extends ModalComponent
             ? Carbon::createFromFormat('y/m/d', $this->purchase_date)->format('Y-m-d') : null;
         $expiration_at = $this->expiration_at
             ? Carbon::createFromFormat('y/m/d', $this->expiration_at)->format('Y-m-d') : null;
+        $receivedAt = $this->receivedAt
+            ? Carbon::createFromFormat('y/m/d', $this->receivedAt)->format('Y-m-d') : null;
 
         $receiptEntry = $this->getReceiptEntry();
         $receiptEntryInventory = new ModelsReceiptEntryInventory();
@@ -89,6 +95,7 @@ class ReceiptEntryInventory extends ModalComponent
         $receiptEntryInventory->free_quantity = $this->free_quantity;
         $receiptEntryInventory->warehouse_id = $this->warehouse_id;
         $receiptEntryInventory->purchase_date = $purchase_date;
+        $receiptEntryInventory->received_at = $receivedAt;
         $receiptEntryInventory->lot_number = $this->lot_number;
         $receiptEntryInventory->expiration_at = $expiration_at;
         return $receiptEntryInventory;
@@ -127,8 +134,10 @@ class ReceiptEntryInventory extends ModalComponent
 
             $this->reset([
                 'quantity', 'free_quantity', 'warehouse_id',
-                'purchase_date', 'lot_number', 'expiration_at',
+                'lot_number', 'expiration_at',
             ]);
+            $this->purchase_date = Carbon::today()->format('y/m/d');
+            $this->receivedAt = Carbon::today()->format('y/m/d');
             $this->dispatchBrowserEvent('reset-warehouse-select');
         });
 
@@ -145,23 +154,27 @@ class ReceiptEntryInventory extends ModalComponent
     {
         $receiptEntry = $this->getReceiptEntry();
 
-        if ($receiptEntry->received_quantity != $receiptEntry->receiptEntryInventories()->where('is_free', false)->sum('quantity')) {
-            session()->flash('error', 'No receipt entry was inserted to inventory!');
+        if (!$receiptEntry->is_received_quantity_equals_not_free_inventory_quantity && !$this->isLate) {
+            session()->flash('error', 'The total quantity of draft receipt entry inventory is not equal to receipt entry received quantity.');
         }
 
-        try {
-            DB::beginTransaction();
-            foreach ($receiptEntry->receiptEntryInventories as $receiptEntryInventory) {
+        DB::transaction(function () use ($receiptEntry) {
+            foreach ($receiptEntryInventories = $receiptEntry->receiptEntryInventories()
+                ->whereNull('batch')->get() as $receiptEntryInventory) {
                 $inventory = new Inventory($receiptEntryInventory->getOriginal());
                 $inventory->source_type = PurchaseOrderItem::class;
                 $inventory->source_id = $receiptEntryInventory->purchase_order_item_id;
+                $inventory->original_quantity = $receiptEntryInventory->quantity;
                 $inventory->save();
+
+                if ($this->isLate) {
+                    $receiptEntry->received_quantity += $inventory->original_quantity;
+                    $receiptEntry->save();
+                }
 
                 event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
                 $this->generateHistory($inventory);
-            }
 
-            if ($receiptEntry->received_quantity == $receiptEntry->receiptEntryInventories()->where('is_free', false)->sum('quantity')) {
                 if ($receiptEntry->received_quantity > 0) {
                     $this->generateGeneralInventory($receiptEntry, GeneralInventoryType::DEBIT, $receiptEntry->received_quantity);
                 }
@@ -169,22 +182,21 @@ class ReceiptEntryInventory extends ModalComponent
                 $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
                 $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
                 $purchaseOrderItem->save();
-
-                DB::commit();
-                session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
-                $this->closeModal();
-                $this->emit('refreshReceiptEntry', $receiptEntry->id);
             }
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            throw $th;
-        }
+        });
+
+        session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
+        $this->closeModal();
+        $this->emit('refreshReceiptEntry', $receiptEntry->id);
     }
 
-    public function mount($receiptEntryId)
+    public function mount($receiptEntryId, $isLate = false)
     {
         $this->receiptEntryId = $receiptEntryId;
         $this->receiptEntryInventory = new ModelsReceiptEntryInventory();
+        $this->purchase_date = Carbon::today()->format('y/m/d');
+        $this->receivedAt = Carbon::today()->format('y/m/d');
+        $this->isLate = $isLate;
     }
 
     public function render()
@@ -194,10 +206,12 @@ class ReceiptEntryInventory extends ModalComponent
         $item = $receiptEntry->item;
 
         $receiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-            ->where('is_free', false)->latest()->paginate(4, ['*'], 'receipt_entry_inventory_page');
+            ->whereNull('batch')->where('is_free', false)->latest()
+            ->paginate(4, ['*'], 'receipt_entry_inventory_page');
 
         $freeReceiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-            ->where('is_free', true)->latest()->paginate(4, ['*'], 'free_receipt_entry_inventory_page');
+            ->whereNull('batch')->where('is_free', true)->latest()
+            ->paginate(4, ['*'], 'free_receipt_entry_inventory_page');
 
         return view('livewire.receipt-entries.receipt-entry-inventory', compact(
             'receiptEntry',
