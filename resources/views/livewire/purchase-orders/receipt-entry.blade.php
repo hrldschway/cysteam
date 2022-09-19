@@ -9,14 +9,24 @@
                 </div>
 
                 <div class="card-toolbar">
-                    @if ($purchaseOrder->has_receipt_entry_inventory_without_payable)
-                        <button class="btn btn-primary"
-                            wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(['purchaseOrderId' => $purchaseOrder->id]) }})'>
-                            <i class="icon-xl la la-send"></i> Submit
-                        </button>
+                    @if ($purchaseOrder->is_completed)
+                        <div class="btn btn-success" disabled style="cursor: not-allowed">
+                            <i class="icon-xl la la-check-circle"></i> Completed
+                        </div>
                     @else
-                        <button class="btn btn-secondary" disabled style="cursor: not-allowed">
-                            <i class="icon-xl la la-send"></i> Submit
+                        @if ($purchaseOrder->has_receipt_entry_inventory_without_payable)
+                            <button class="btn btn-primary mr-2"
+                                wire:click='$emit("openModal", "modal.purchase-order.receipt-entry-submit", {{ json_encode(['purchaseOrderId' => $purchaseOrder->id]) }})'>
+                                <i class="icon-xl la la-send"></i> Submit
+                            </button>
+                        @else
+                            <button class="btn btn-secondary mr-2" disabled style="cursor: not-allowed">
+                                <i class="icon-xl la la-send"></i> Submit
+                            </button>
+                        @endif
+
+                        <button class="btn btn-primary" wire:click="confirmCompletePurchaseOrder">
+                            <i class="icon-xl la la-check-circle"></i> Complete
                         </button>
                     @endif
                 </div>
