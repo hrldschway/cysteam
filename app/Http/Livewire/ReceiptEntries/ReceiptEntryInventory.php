@@ -8,6 +8,7 @@ use App\Enums\PurchaseOrderItemState;
 use App\Events\Items\ItemHistoryWasGenerated;
 use App\Helpers\AttributeAccessorHelper;
 use App\Models\Inventory;
+use App\Models\PayableTransaction;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
@@ -42,7 +43,7 @@ class ReceiptEntryInventory extends ModalComponent
         $receiptEntryInventoryQuantity = $receiptEntry->purchaseOrderItem
             ->receiptEntryInventories()->where('is_free', false)->sum('quantity');
 
-        $remainingQuantity = $this->isLate ? $receiptEntry->remaining_quantity_without_batch : $receiptEntry->remaining_quantity;
+        $remainingQuantity = $this->isLate ? $receiptEntry->remaining_quantity_without_batch_and_inventory : $receiptEntry->remaining_quantity;
 
         return [
             'quantity' => ['nullable', 'numeric', 'min:0.1', 'lte:' . $remainingQuantity],
@@ -142,6 +143,7 @@ class ReceiptEntryInventory extends ModalComponent
         });
 
         $refresh;
+        $this->emitTo('purchase-orders.receipt-entry', 'refreshReceiptEntries');
     }
 
     public function removeReceiptEntryInventory(ModelsReceiptEntryInventory $receiptEntryInventory)
@@ -160,7 +162,7 @@ class ReceiptEntryInventory extends ModalComponent
 
         DB::transaction(function () use ($receiptEntry) {
             foreach ($receiptEntryInventories = $receiptEntry->receiptEntryInventories()
-                ->whereNull('batch')->get() as $receiptEntryInventory) {
+                ->whereNull('batch')->where('has_inventory', false)->get() as $receiptEntryInventory) {
                 $inventory = new Inventory($receiptEntryInventory->getOriginal());
                 $inventory->source_type = PurchaseOrderItem::class;
                 $inventory->source_id = $receiptEntryInventory->purchase_order_item_id;
@@ -170,6 +172,10 @@ class ReceiptEntryInventory extends ModalComponent
                 if ($this->isLate) {
                     $receiptEntry->received_quantity += $inventory->original_quantity;
                     $receiptEntry->save();
+
+                    $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
+                    $purchaseOrderItem->quantity = $receiptEntry->received_quantity;
+                    $purchaseOrderItem->save();
                 }
 
                 event(new ItemHistoryWasGenerated(ItemHistoryType::COST(), $inventory->id, 0, $inventory->purchase_price, auth()->user()->id));
@@ -182,12 +188,16 @@ class ReceiptEntryInventory extends ModalComponent
                 $purchaseOrderItem = $receiptEntry->purchaseOrderItem;
                 $purchaseOrderItem->state = PurchaseOrderItemState::COMPLETED;
                 $purchaseOrderItem->save();
+
+                $receiptEntryInventory->has_inventory = true;
+                $receiptEntryInventory->save();
             }
         });
 
         session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
         $this->closeModal();
         $this->emit('refreshReceiptEntry', $receiptEntry->id);
+        return redirect()->route('receiptEntries.receiptEntry', $receiptEntry->purchaseOrderItem->purchase_order_id);
     }
 
     public function mount($receiptEntryId, $isLate = false)
@@ -206,11 +216,11 @@ class ReceiptEntryInventory extends ModalComponent
         $item = $receiptEntry->item;
 
         $receiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-            ->whereNull('batch')->where('is_free', false)->latest()
+            ->whereNull('batch')->where('has_inventory', false)->where('is_free', false)->latest()
             ->paginate(4, ['*'], 'receipt_entry_inventory_page');
 
         $freeReceiptEntryInventories = $receiptEntry->purchaseOrderItem->receiptEntryInventories()
-            ->whereNull('batch')->where('is_free', true)->latest()
+            ->whereNull('batch')->where('has_inventory', false)->where('is_free', true)->latest()
             ->paginate(4, ['*'], 'free_receipt_entry_inventory_page');
 
         return view('livewire.receipt-entries.receipt-entry-inventory', compact(
