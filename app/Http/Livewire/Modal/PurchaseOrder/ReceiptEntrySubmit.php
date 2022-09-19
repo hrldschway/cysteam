@@ -48,8 +48,10 @@ class ReceiptEntrySubmit extends ModalComponent
                 DB::table('receipt_entry_inventories')->whereIn('id', $purchaseOrder->receipt_entry_inventory_ids_without_payable_transaction)
                     ->update(['batch' => $insertBatch]);
 
-                $purchaseOrder->payable_amount += $this->totalAmount;
-                $purchaseOrder->save();
+                if ($purchaseOrder->receipt_entry_inventories_latest_batch > 1) {
+                    $purchaseOrder->payable_amount += $this->totalAmount;
+                    $purchaseOrder->save();
+                }
             });
 
             session()->flash('status', 'The current batch of purchase order items has been added to payable.');
