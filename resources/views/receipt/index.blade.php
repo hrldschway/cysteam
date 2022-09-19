@@ -4,6 +4,6 @@
 
 @section('content')
 
-@livewire('receipt.index');
+@livewire('receipt.index')
 
 @endsection
