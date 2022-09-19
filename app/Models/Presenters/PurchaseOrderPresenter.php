@@ -2,10 +2,16 @@
 
 namespace App\Models\Presenters;
 
+use App\Enums\PurchaseOrderState;
 use App\Models\ReceiptEntryInventory;
 
 trait PurchaseOrderPresenter
 {
+    public function getIsCompletedAttribute(): bool
+    {
+        return $this->state == PurchaseOrderState::COMPLETED;
+    }
+
     public function getHasDisbursementAttribute()
     {
         if (
