@@ -18,10 +18,23 @@ trait PurchaseOrderItemPresenter
             ->where('is_free', false)->whereNull('batch')->pluck('total_quantity')->first() ?? 0;
     }
 
+    public function getReceiptEntryInventoryQuantityWithoutBatchAndInventoryAttribute(): float
+    {
+        return $this->receiptEntryInventories()->selectRaw('sum(quantity) as total_quantity')
+            ->where('is_free', false)->whereNull('batch')->where('has_inventory', false)
+            ->pluck('total_quantity')->first() ?? 0;
+    }
+
     public function getInventoryTotalAmountAttribute()
     {
         return $this->receiptEntryInventories()->selectRaw('sum(purchase_price * original_quantity) 
             as total_purchase_amount')->pluck('total_purchase_amount')->first();
+    }
+
+    public function getHasReceiptEntryInventoryWithoutBatchAttribute()
+    {
+        return $this->receiptEntryInventories()->whereNull('batch')
+            ->where('is_free', false)->where('has_inventory', false)->exists();
     }
 
     public function getDiscountedUnitPriceAttribute(): float
