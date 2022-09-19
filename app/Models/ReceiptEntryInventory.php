@@ -22,6 +22,7 @@ class ReceiptEntryInventory extends Model
         'received_at',
         'state',
         'is_free',
+        'has_inventory',
         'lot_number',
         'expiration_at'
     ];
