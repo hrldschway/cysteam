@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\InventoryWithdrawalController;
 use App\Http\Controllers\Api\InventoryWithdrawalItemController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
+use App\Http\Controllers\Api\ModeOfPaymentController;
 use App\Http\Controllers\Api\ModifierItemController;
 use App\Http\Controllers\Api\NotServedItemController;
 use App\Http\Controllers\Api\SectionController;
@@ -240,6 +241,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->name('index');
+    });
+
+    Route::name('modeOfPayments.')->group(function () {
+        Route::get('mode-of-payments', [ModeOfPaymentController::class, 'index'])->name('index');
     });
 
     Route::name('collectionTransactions.')->group(function () {
