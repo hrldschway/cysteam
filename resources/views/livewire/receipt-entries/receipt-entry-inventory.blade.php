@@ -75,7 +75,7 @@
                                     <i class="text-muted text-sm">
                                         @if ($isLate)
                                             Remaining Quantity:
-                                            {{ number_format($receiptEntry->remaining_quantity_without_batch, 2) }}
+                                            {{ number_format($receiptEntry->remaining_quantity_without_batch_and_inventory, 2) }}
                                         @else
                                             Remaining Quantity:
                                             {{ number_format($receiptEntry->remaining_quantity, 2) }}
@@ -443,18 +443,11 @@
                         </div>
                     @endif
 
-                    @if ($isLate)
+                    @if ($receiptEntry->has_receipt_entry_inventory_without_batch)
                         <button wire:click="saveReceiptEntryInventories()" class="btn btn-primary m-5"
                             data-toggle="tooltip" title="Save to Inventory">
                             Save to Inventory
                         </button>
-                    @else
-                        @if ($receiptEntry->is_received_quantity_equals_not_free_inventory_quantity)
-                            <button wire:click="saveReceiptEntryInventories()" class="btn btn-primary m-5"
-                                data-toggle="tooltip" title="Save to Inventory">
-                                Save to Inventory
-                            </button>
-                        @endif
                     @endif
                 </div>
             </div>
