@@ -23,11 +23,13 @@
                             <button class="btn btn-secondary mr-2" disabled style="cursor: not-allowed">
                                 <i class="icon-xl la la-send"></i> Submit
                             </button>
-                        @endif
 
-                        <button class="btn btn-primary" wire:click="confirmCompletePurchaseOrder">
-                            <i class="icon-xl la la-check-circle"></i> Complete
-                        </button>
+                            @if ($purchaseOrder->is_finalized)
+                                <button class="btn btn-primary" wire:click="confirmCompletePurchaseOrder">
+                                    <i class="icon-xl la la-check-circle"></i> Complete
+                                </button>
+                            @endif
+                        @endif
                     @endif
                 </div>
             </div>
@@ -191,12 +193,26 @@
                             <!--begin::Cart Header-->
                             <thead>
                                 <tr>
-                                    <th class="text-center" style="width: 20%">Item</th>
-                                    <th class="text-center">Unit Of Measurement</th>
-                                    <th class="text-center">Ordered Quantity</th>
-                                    <th class="text-center">Received Quantity</th>
-                                    <th class="text-center" style="width: 16%;">Cost Per Unit</th>
-                                    <th class="text-center">Total Cost</th>
+                                    <th class="text-center" style="width: 20%">
+                                        Item</th>
+                                    <th class="text-center">
+                                        Unit Of Measurement
+                                    </th>
+                                    <th class="text-center">
+                                        Ordered Quantity
+                                    </th>
+                                    <th class="text-center">
+                                        Received Quantity
+                                    </th>
+                                    <th class="text-center" style="width: 16%;">
+                                        Cost Per Unit
+                                    </th>
+                                    <th class="text-center">
+                                        Total Cost
+                                    </th>
+                                    <th class="text-center">
+                                        Received Quantity To Inventory
+                                    </th>
                                     <th class="text-center"></th>
                                 </tr>
                             </thead>
