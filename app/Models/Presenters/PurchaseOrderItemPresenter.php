@@ -3,6 +3,7 @@
 namespace App\Models\Presenters;
 
 use App\Models\SupplierItemDiscount;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 trait PurchaseOrderItemPresenter
@@ -56,5 +57,13 @@ trait PurchaseOrderItemPresenter
     {
         $discountedPrice = $this->discounted_unit_price;
         return Str::replace(',', '', number_format($discountedPrice, 2));
+    }
+
+    public function getReceivedQuantityWithReceiveDateAttribute()
+    {
+        return DB::table('receipt_entry_inventories')->selectRaw("CONCAT(TRIM(SUM(`quantity`))+0, IF(`received_at`, 
+            CONCAT(' PC (', DATE_FORMAT(`received_at`, '%M %d, %Y'), ')'), ' PC')) AS quantity_with_received_date")
+            ->where('purchase_order_item_id', $this->id)->where('has_inventory', true)
+            ->groupBy('received_at')->pluck('quantity_with_received_date');
     }
 }
