@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CartItemCollection;
+use App\Http\Resources\ItemSalesCollection;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Receipt;
@@ -133,11 +134,11 @@ class ApiReportController extends Controller
                 ->selectRaw("sum(total_amount) as total_amount")
                 ->whereHas('item', function ($query) use ($request) {
                     $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
-                })->groupBy('item_id');
+                })->groupBy('item_id')->orderByDesc('total_amount');
             }
-            $items = $items->paginate();
+            $items = $items->take(5)->get();
 
-            return response()->json(['results' => new CartItemCollection($items)]);
+            return response()->json(['results' => new ItemSalesCollection($items)]);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
