@@ -30,28 +30,44 @@
 
                 <div class="col-md-7">
                     <input name="total_amount" id="total_amount" wire:model="totalAmount" type="text"
-                        class="form-control mb-2 text-right" placeholder="Total Payable Amount"
-                        wire:value="totalAmount">
+                        class="form-control mb-2 text-right" placeholder="Total Payable Amount">
+
                     @error('totalAmount')
                         <span class="error text-danger"> {{ $message }} </span>
                     @enderror
-
-                    <button wire:click="update" style="float: right;">
-                        <div wire:loading wire:target="update">
-                            <i class="spinner-border spinner-border-sm"></i>
-                        </div>
-                        <div wire:loading.remove wire:target="update">
-                            <span class="btn btn-primary">Update amount</span>
-                        </div>
-                    </button>
                 </div>
-                <div class="form-group row mt-5">
-                    <div class="col-md-12">
-                        <p class="text-muted">
-                            Note: If the total cost/payable amount is different from actual received document,
-                            please update the amount and click "Update amount" before clicking Continue button.
-                        </p>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-md-5 col-form-label text-md-right">
+                    Invoice Date:
+                </label>
+                <div class="col-md-7">
+                    <div class="input-group date">
+                        <input id="invoice-date" wire:model="invoiceAt" type="date" name="invoiceAt"
+                            class="form-control datepicker @error('invoiceAt') is-invalid @enderror"
+                            placeholder="Select date" />
+                        <div class="input-group-append">
+                            <span class="input-group-text">
+                                <i class="la la-calendar-check-o"></i>
+                            </span>
+                        </div>
+
+                        @error('invoiceAt')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
                     </div>
+                </div>
+            </div>
+
+            <div class="form-group row mt-5">
+                <div class="col-md-12">
+                    <p class="text-muted text-justify">
+                        Note: If the total cost/payable amount is different from actual received document,
+                        please update the amount and click "Update amount" before clicking the "Continue" button.
+                    </p>
                 </div>
             </div>
         </div>
