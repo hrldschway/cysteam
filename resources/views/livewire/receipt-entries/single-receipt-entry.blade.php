@@ -185,6 +185,20 @@
     </td>
     {{-- Total Cost --}}
 
+    {{-- Received Quantity With Date --}}
+    <td class="align-middle">
+        <div class="text-center">
+            @foreach ($purchaseOrderItem->received_quantity_with_receive_date as $receivedQuantity)
+                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                    <span class="form-control border-0 flex-fill">
+                        {{ $receivedQuantity }}
+                    </span>
+                </span>
+            @endforeach
+        </div>
+    </td>
+    {{-- Received Quantity With Date --}}
+
     {{-- Actions --}}
     <td class="align-middle">
         <div class="d-inline-flex align-items-center">
