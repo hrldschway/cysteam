@@ -168,7 +168,7 @@
                                 </label>
                                 <div class="col-md-6">
                                     <div class="input-group date">
-                                        <input id="received_at" wire:model="receivedAt" type="text"
+                                        <input id="received-date" wire:model="receivedAt" type="text"
                                             class="form-control datepicker @error('receivedAt') is-invalid @enderror"
                                             name="receivedAt" placeholder="Select date" readonly />
                                         <div class="input-group-append">
@@ -465,6 +465,10 @@
 
         $('#purchase_date').on('change', function(e) {
             @this.set('purchase_date', e.target.value);
+        });
+
+        $('#received-date').on('change', function(e) {
+            @this.set('receivedAt', e.target.value);
         });
 
         $('#expiration_at').on('change', function(e) {
