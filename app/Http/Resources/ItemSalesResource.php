@@ -15,7 +15,10 @@ class ItemSalesResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'item' => object_get($this->item, 'name', null),
+            'item' => $this->item ? [
+                'id' => $this->item->id,
+                'name' => $this->item->name,
+            ] : null,
             'total_sales' => $this->total_amount
         ];
     }
