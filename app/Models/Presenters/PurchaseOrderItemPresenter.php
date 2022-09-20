@@ -3,6 +3,7 @@
 namespace App\Models\Presenters;
 
 use App\Models\SupplierItemDiscount;
+use Illuminate\Support\Str;
 
 trait PurchaseOrderItemPresenter
 {
@@ -54,6 +55,6 @@ trait PurchaseOrderItemPresenter
     public function getFinalUnitPriceAttribute(): float
     {
         $discountedPrice = $this->discounted_unit_price;
-        return $finalPrice = $discountedPrice;
+        return Str::replace(',', '', number_format($discountedPrice, 2));
     }
 }
