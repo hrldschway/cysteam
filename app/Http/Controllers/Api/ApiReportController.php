@@ -14,6 +14,11 @@ use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
 
+/**
+ * @group Reports
+ * 
+ * APIs for ItemSales.
+ */
 class ApiReportController extends Controller
 {
 	public function salesAndCost(Request $request) {
@@ -125,21 +130,35 @@ class ApiReportController extends Controller
             ->dataset('Cost of Sales', $data2);
 	}
 
+    /**
+     * Item Sales List
+     * 
+     * Get the list of Item Sales.
+     * 
+     * @response 401 scenario="Unathorized" {"message": "Unauthenticated."}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 200 scenario="OK" {"results": {"data": [{"item": {"id": 254,"name": "Fresh - O Orange 10's x 200ml" },
+     *"total_sales": "729976.48"},{"item": {"id": 256,"name": "Fresh - O Pineapple 10's x 200ml"},"total_sales": "435589.34"},
+     *{"item": {"id": 321, "name": "BUY 3 GET 1 CHOCOVRON 60G FREE CHOCOVRON 80G"},"total_sales": "407790.00"},
+     * "path":"https:\/\/business.sprintydigital.com\/api\/reports/itemSales","first_page_url":"https:\/\/business.sprintydigital.com\/api\/reports/itemSales?page=1",
+     * "last_page_url":"http:\/\/business.sprintydigital.com\/api\/reports/itemSales?page=1","next_page_url":null,"prev_page_url":null}}
+     */
     public function itemSales(Request $request){
         try {
-            $items = CartItem::query();
-            if ($request->search) {
-                $items = $items->with('item')
+            if ($request) {
+                $items = CartItem::with('item')
                 ->select('item_id as item_id')
                 ->selectRaw("sum(total_amount) as total_amount")
                 ->whereHas('item', function ($query) use ($request) {
                     $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%');
-                })->groupBy('item_id')->orderByDesc('total_amount');
+                })->groupBy('item_id');  
             }
-            $items = $items->take(5)->get();
+
+            $items = $items->orderByDesc('total_amount')->paginate(5);
 
             return response()->json(['results' => new ItemSalesCollection($items)]);
         } catch (\Throwable $th) {
+            dd($th);
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
