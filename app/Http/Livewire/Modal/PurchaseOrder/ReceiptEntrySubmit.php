@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Modal\PurchaseOrder;
 
 use App\Models\PurchaseOrder;
 use App\Traits\PayableTransactionTrait;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use LivewireUI\Modal\ModalComponent;
 
@@ -13,6 +14,7 @@ class ReceiptEntrySubmit extends ModalComponent
 
     public $purchaseOrderId;
     public $totalAmount;
+    public $invoiceAt;
     public $isButtonEnabled = true;
 
     protected function rules()
@@ -42,7 +44,7 @@ class ReceiptEntrySubmit extends ModalComponent
     {
         if ($purchaseOrder = $this->getPurchaseOrder()) {
             DB::transaction(function () use ($purchaseOrder) {
-                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $this->totalAmount, 'add', $purchaseOrder->due_date_at);
+                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $this->totalAmount, 'add', $purchaseOrder->due_date_at, null, null, $this->invoiceAt);
 
                 $insertBatch = object_get($purchaseOrder, 'receipt_entry_inventories_latest_batch', 0) + 1;
                 DB::table('receipt_entry_inventories')->whereIn('id', $purchaseOrder->receipt_entry_inventory_ids_without_payable_transaction)
@@ -59,19 +61,11 @@ class ReceiptEntrySubmit extends ModalComponent
         }
     }
 
-    public function update()
-    {
-        $validated = $this->validate();
-
-        $this->purchaseOrder->payable_amount = $validated['totalAmount'];
-        $this->purchaseOrder->save();
-        session()->flash('message', 'Payable amount was updated!');
-    }
-
     public function mount(int $purchaseOrderId)
     {
         $this->purchaseOrderId = $purchaseOrderId;
         $this->totalAmount = $this->getTotalAmount();
+        $this->invoiceAt = Carbon::today()->format('Y-m-d');
     }
 
     public function render()
