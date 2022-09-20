@@ -9,9 +9,9 @@ use App\Models\Cart;
 use Illuminate\Http\Request;
 
 /**
- * @group Modifiers
+ * @group Mode Of Payment
  *
- * The APIs for creating, updating and removing item modifiers.
+ * The APIs for index.
  */
 class ModeOfPaymentController extends Controller
 {
@@ -20,8 +20,6 @@ class ModeOfPaymentController extends Controller
      * Mode Of Payment List
      *
      * Get the mode of payments.
-     *
-     * @queryParam search string optional Filter the mode of payment by name. No-example
      *
      * @response 401 scenario="Unauthorized" {"message": "Unathenticated."}
      * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
