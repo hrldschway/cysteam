@@ -2,14 +2,23 @@
 
 namespace App\Http\Livewire\Collection;
 
+use App\Enums\DocumentHistoryTypeEnum;
+use App\Exports\StatementOfAccountItemizedExport;
+use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\DocumentHistory;
+use App\Models\Payment;
+use Illuminate\Support\Facades\DB;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use App\Models\Customer;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Transaction extends Component
 {
     use WithPagination;
+    use LivewireAlert;
 
     protected $paginationTheme  = 'bootstrap';
 
@@ -17,13 +26,33 @@ class Transaction extends Component
 
     public $selectedFilter = 'All';
 
+    public $selectedCollectionGroup = 'All';
+
     public $startDateRange;
 
     public $endDateRange;
 
+    public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink, $pendingDocumentHistoryFilePath;
+
+    public $isModal = false;
+
+    public $collectionTransactionId;
+
+    public $collectionGroupId;
+
+    public $customerId;
+
     protected $queryString = [
-        'selectedFilter' => ['except' => ''],
+        'selectedFilter' => ['except' => 'All'],
+        'selectedCollectionGroup' => ['except' => 'All'],
     ];
+
+    protected function rules()
+    {
+        return [
+            'collectionGroupId' => ['required'],
+        ];
+    }
 
     protected function getListeners()
     {
@@ -32,9 +61,171 @@ class Transaction extends Component
         ];
     }
 
+    protected function getCollection(): Collection
+    {
+        return Collection::find($this->collectionId);
+    }
+
+    protected function getCollectionTransactionQuery()
+    {
+        $collectionTransactions =  CollectionTransaction::where('collection_id', $this->collectionId);
+        if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
+            $collectionTransactions = $collectionTransactions
+                ->whereBetween('created_at', [$this->startDateRange, $this->endDateRange]);
+        }
+
+        switch ($this->selectedFilter) {
+            case 'payment':
+                $collectionTransactions = $collectionTransactions->where('source_type', Payment::class);
+                break;
+            case 'unpaid':
+                $collectionTransactions = $collectionTransactions->where('balance', '>', 0)
+                    ->where('source_type', '!=', Payment::class);
+                break;
+        }
+
+        return $collectionTransactions;
+    }
+
+    public function checkPendingDocumentHistory($pendingDocumentHistoryId)
+    {
+        $pendingDocumentHistory = DocumentHistory::select('id', 'file_path')
+            ->where('type', DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT)
+            ->where('id', $pendingDocumentHistoryId)->first();
+        $this->pendingDocumentHistoryFilePath = object_get($pendingDocumentHistory, 'file_path');
+        if ($this->pendingDocumentHistoryFilePath) {
+            $this->completedDocumentHistoryDocumentLink = object_get($pendingDocumentHistory, 'document_link');
+        }
+    }
+
+    protected function generateStatementOfAccountExport(Collection $collection)
+    {
+        $this->reset(['pendingDocumentHistoryId', 'completedDocumentHistoryDocumentLink', 'pendingDocumentHistoryFilePath']);
+
+        $documentHistoryId = DB::transaction(function () use ($collection) {
+            $documentHistory = new DocumentHistory([
+                'name' => DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT,
+                'type' => DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT,
+                'is_done' => false,
+            ]);
+            $documentHistory->save();
+            $documentHistory->name = DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT
+                . ' (' . $documentHistory->created_at->format('Y-m-d-H-i-s') . ')';
+            $documentHistory->save();
+
+            $statementOfAccountItemizedExportDispatch = (new StatementOfAccountItemizedExport)
+                ->forCollection($collection)->forCollectionGroup($this->selectedCollectionGroup)
+                ->forState($this->selectedFilter)->forDates($this->startDateRange, $this->endDateRange)
+                ->store($filePath = 'statement-of-accounts/statement-of-account-'
+                    . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
+                ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
+
+            return $documentHistory->id;
+        });
+
+        $this->pendingDocumentHistoryId = $documentHistoryId;
+
+        $this->alert('info', 'Statement of Account Export', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'Export has now started. Please wait for a while to finish the document.',
+        ]);
+    }
+
+    public function getCollectionTransactions()
+    {
+        return $this->getCollectionTransactionQuery()
+            ->orderByDesc('id')->get();
+    }
+
+    public function openCreateModal($collectionTransactionId)
+    {
+        $this->resetForm();
+        $this->isModal = true;
+        $this->getItems();
+        $this->collectionTransactionId = $collectionTransactionId;
+    }
+
+    private function resetForm()
+    {
+        $this->reset([
+            'collectionGroupId',
+        ]);
+    }
+
+    public function getItems()
+    {
+        $this->dispatchBrowserEvent('load-collection-groups');
+    }
+
+    public function store()
+    {
+        $validated = $this->validate();
+
+        $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
+
+        if ($this->collectionGroupId != null) {
+            $paymentCollectionTransactions = CollectionTransaction::where('source_type', 'app\Models\Payment')
+                ->where('reference_id', $this->collectionTransactionId)->get();
+            foreach ($paymentCollectionTransactions as $paymentCollectionTransaction) {
+                $paymentCollectionTransaction->collection_group_id = $this->collectionGroupId;
+                $paymentCollectionTransaction->save();
+            }
+            $collectionTransaction->collection_group_id = $this->collectionGroupId;
+            $collectionTransaction->save();
+        }
+
+        session()->flash('message', 'Collection Group was attached.');
+
+        $this->resetForm();
+
+        $this->closeCreateModal();
+    }
+
+    public function confirmDetach($collectionTransactionId)
+    {
+        $collectionTransaction = CollectionTransaction::find($collectionTransactionId);
+
+        if ($collectionTransaction->collection_group_id) {
+            $paymentCollectionTransactions = CollectionTransaction::where('source_type', 'app\Models\Payment')
+                ->where('reference_id', $collectionTransactionId)->get();
+            foreach ($paymentCollectionTransactions as $paymentCollectionTransaction) {
+                $paymentCollectionTransaction->collection_group_id = null;
+                $paymentCollectionTransaction->save();
+            }
+            $collectionTransaction->collection_group_id = null;
+            $collectionTransaction->save();
+        }
+
+        session()->flash('message', 'Collection Group was detached.');
+
+        $this->resetForm();
+
+        $this->closeCreateModal();
+    }
+
+    public function detach($collectionTransactionId)
+    {
+        $this->dispatchBrowserEvent('swal:confirmDetach', ['collectionTransactionId' => $collectionTransactionId]);
+    }
+
+    public function closeCreateModal()
+    {
+        $this->dispatchBrowserEvent('reset-collection-group-select');
+        $this->resetForm();
+        $this->isModal = false;
+    }
+
+    public function hydrate()
+    {
+        $this->resetErrorBag();
+        $this->resetValidation();
+    }
+
     public function confirmCancel($customerId, $collectionTransactionId)
     {
-      return redirect()->route('collections.cancel', [$customerId, $collectionTransactionId]);
+        return redirect()->route('collections.cancel', [$customerId, $collectionTransactionId]);
     }
 
     public function confirm($customerId, $collectionTransactionId)
@@ -42,27 +233,72 @@ class Transaction extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId, 'collectionTransactionId' => $collectionTransactionId]);
     }
 
+    public function checkIfCanGenerateStatementOfAccountExport()
+    {
+        if ($collection = $this->getCollection()) {
+            if ($this->getCollectionTransactionQuery()->doesntExist()) {
+                $this->alert('warning', 'Collection Transactions', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'No selected collection transactions. Please check the filtered date or state.',
+                ]);
+            } else {
+                if ($hasPendingStatementOfAccountExport = DocumentHistory::where('type', DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT)
+                    ->where('is_done', false)->exists()
+                ) {
+                    $this->alert('error', 'Statement of Account', [
+                        'position' => 'center',
+                        'timer' => 3000,
+                        'toast' => false,
+                        'text' => 'Currently have a pending statement of account export document. Please wait for it to finish before creating a new one.',
+                    ]);
+                } else {
+                    $this->generateStatementOfAccountExport($collection);
+                }
+            }
+        } else {
+            $this->alert('warning', 'Collection Transactions', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The collection doesn\'t exists.',
+            ]);
+        }
+    }
+
     public function mount($collectionId)
     {
-        $this->startDateRange = date('Y-m-d');
-        $this->endDateRange = date('Y-m-d');
         $this->collectionId = $collectionId;
+
+        $collection = Collection::find($this->collectionId);
+        $this->customerId = $collection->customer_id;
     }
 
     public function render()
     {
-        $collection = Collection::find($this->collectionId);
+        $collection = $this->getCollection();
+
+        // $collectionTransactions = $this->getCollectionTransactions();
+
+        $customer = Customer::find($this->customerId);
+
+        $collectionGroups = $customer->collectionGroups()->get();
 
         $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
-                                    ->when($this->selectedFilter == 'payment', function ($query) {
-                                        $query->where('source_type', '=', 'App\Models\Payment');
-                                    })
-                                    ->when($this->selectedFilter == 'unpaid', function ($query) {
-                                        $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
-                                    })->whereDate('created_at', '>=' , $this->startDateRange)
-                                    ->whereDate('created_at', '<=' , $this->endDateRange)
-                                    ->orderByDesc('id')->get();
+            ->when($this->startDateRange && $this->endDateRange, function ($query) {
+                $query->whereDate('created_at', '>=', $this->startDateRange)
+                    ->whereDate('created_at', '<=', $this->endDateRange);
+            })->when($this->selectedFilter == 'payment', function ($query) {
+                $query->where('source_type', '=', 'App\Models\Payment');
+            })
+            ->when($this->selectedCollectionGroup != 'All', function ($query) {
+                $query->where('collection_group_id', $this->selectedCollectionGroup);
+            })
+            ->when($this->selectedFilter == 'unpaid', function ($query) {
+                $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
+            })->orderByDesc('id')->get();
 
-        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions'));
+        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups'));
     }
 }

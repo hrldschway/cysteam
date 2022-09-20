@@ -1,30 +1,13 @@
 <div class="flex justify-center text-center py-5 overflow-y-auto">
     <div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
         <div class="bg-white mb-5">
-            <div class="mb-3">
-                <label class="block text-gray-700 text-sm font-bold mb-1">
-                    Customer
-                </label>
-                <input type="text" value="{{ $selectedCustomer }}"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md" readonly>
-            </div>
-
             <div class="mb-4">
                 <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Date</label>
-                <input type="date"
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Select Date" wire:model.lazy="date_at">
-                @error('date_at') <span class="text-red-500">{{ $message }}</span>@enderror
-            </div>
-
-            <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Reference Number</label>
+                    class="block text-gray-700 text-sm font-bold mb-2">Name</label>
                 <input type="text"
                     class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Reference Number(Optional)" wire:model.lazy="reference_number">
-                @error('reference_number') <span class="text-red-500">{{ $message }}</span>@enderror
+                    id="exampleFormControlInput1" placeholder="Enter Name" wire:model.lazy="name">
+                @error('name') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
         </div>
         <div class="bg-white-50 flex justify-end">

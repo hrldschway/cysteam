@@ -36,7 +36,8 @@ trait CollectionTrait
             $collectionTransaction->collection_id = $collection->id;
             $collectionTransaction->source_id = $model->id;
             $collectionTransaction->source_type = get_class($model);
-            $collectionTransaction->amount = $amount;
+            $collectionTransaction->amount = $model->amount_due;
+            $collectionTransaction->balance = $model->amount_due;
             $collectionTransaction->type = $type;
 
             switch ($collectionTransaction->source_type) {
@@ -53,18 +54,23 @@ trait CollectionTrait
                     break;
                 case 'App\Models\Payment':
                     $collectionTransaction->reference_id = $model->collection_transaction_id;
+                    $paymentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
+                    $collectionTransaction->collection_group_id = $paymentCollectionTransaction->collection_group_id;
+                    
                     if ($type == CollectionTransactionType::PAYMENT()) {
                         $collection->last_payment = $amount;
                         $collection->last_payment_at = now();
 
                         $updateCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
                         $updateCollectionTransaction->balance = $updateCollectionTransaction->balance - $amount;
+                        $updateCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
                         $updateCollectionTransaction->save();
                     }
                     break;
                 case 'App\Models\Debt':
-                    $collectionTransaction->balance = $amount;
-                    $collectionTransaction->due_date_at = $due_date_at;
+                    $collectionTransaction->balance = $model->amount_due;
+                    $collectionTransaction->due_date_at = $model->due_date_at;
+                    $collectionTransaction->remarks = $model->remarks;
                     break;
 
                 case 'App\Models\CancelTransaction':

@@ -10,10 +10,13 @@ use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -28,18 +31,49 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
 
     public function query()
     {
-        return CollectionTransaction::whereNotNull('due_date_at')
-                ->whereHasMorph('source', [Cart::class, Debt::class])
-                ->when($this->request->salesPerson != 'All', function ($query) {
-                    $query->whereHasMorph('source', [Cart::class], function ($query) {
-                        $query->whereHas('salesman', function ($query) {
-                            $query->where('name', $this->request->salesPerson);
-                        });
+        $collectionTransactions = CollectionTransaction::whereNotNull('due_date_at')
+            ->whereHasMorph('source', [Cart::class, Debt::class])
+            ->when($this->request->salesPerson != 'All', function ($query) {
+                $query->whereHasMorph('source', [Cart::class], function ($query) {
+                    $query->whereHas('salesman', function ($query) {
+                        $query->where('name', $this->request->salesPerson);
                     });
-                })->whereDate('created_at', '>=' , $this->request->startDate)
-                ->whereDate('created_at', '<=' , $this->request->endDate)
-                ->where('balance', '>', 0)
-                ->orderBy('due_date_at');
+                });
+            });
+
+            if (checkIfValidDate($this->request->startDate) && checkIfValidDate($this->request->endDate)) {
+                $collectionTransactions = $collectionTransactions->whereBetween(
+                    'created_at',
+                    [$this->request->startDate, $this->request->endDate]
+                );
+            }
+
+        $collectionTransactions = $collectionTransactions->where('balance', '>', 0)
+            ->orderBy('due_date_at');
+
+        return $collectionTransactions;
+    }
+
+
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath(public_path(env('COMPANY_LOGO')));
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('A2');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A5';
     }
 
     public function headings(): array
@@ -53,7 +87,8 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
         ];
     }
 
-    protected function getSource($sourceClass) {
+    protected function getSource($sourceClass)
+    {
         return class_basename($sourceClass);
     }
 

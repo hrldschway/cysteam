@@ -105,6 +105,21 @@ trait FirestoreTrait
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($appDiscount->id)->set($myAppDiscount);
     }
 
+    public function updateServiceChargeInFirestore($serviceCharge)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($serviceCharge->name));
+        $myServiceCharge = [
+            "id" => $serviceCharge->id,
+            "query_name" => $queryName,
+            "name" => $serviceCharge->name,
+            "rate" => $serviceCharge->rate,
+            "is_default" => $serviceCharge->is_default,
+        ];
+        
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->set($myServiceCharge);
+    }
+
     public function updateCustomerInFirestore($customer)
     {
         $firestoreDatabase = $this->firestore->database();
@@ -171,6 +186,13 @@ trait FirestoreTrait
         $firestoreDatabase = $this->firestore->database();
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($appDiscount->id)->delete();
+    }
+
+    public function deleteServiceChargeInFirestore($serviceCharge)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->delete();
     }
 
     public function updateUserInFirestore(User $user) {

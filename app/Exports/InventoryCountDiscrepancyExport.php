@@ -8,10 +8,13 @@ use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithDrawings;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldAutoSize, WithHeadings, WithMapping
+class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldAutoSize, WithHeadings, WithMapping, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -43,6 +46,27 @@ class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldA
         })->orderByDesc('date');
     }
 
+    public function drawings()
+    {
+        $drawing = new WorksheetDrawing();
+        $drawing->setName('Logo');
+        $drawing->setDescription('This is my logo');
+        if (file_exists(public_path(env('COMPANY_LOGO')))) {
+            $drawing->setPath( public_path(env('COMPANY_LOGO')) );
+        } else {
+            $drawing->setPath(public_path('/images/logo/SD/CYSTEAM-official.png'));
+        }
+        $drawing->setHeight(60);
+        $drawing->setCoordinates('A2');
+
+        return $drawing;
+    }
+
+    public function startCell(): string
+    {
+        return 'A5';
+    }
+
     
     /**
      * Set the headings of excel file.
@@ -68,8 +92,14 @@ class InventoryCountDiscrepancyExport implements FromQuery, Responsable, ShouldA
      */
     public function map($inventoryCountDiscrepancy): array
     {
+        if (env('ITEM_NAME_WITH_BRAND') == 1) {
+            $itemName = $inventoryCountDiscrepancy->item->name_with_brand;
+        } else {
+            $itemName = $inventoryCountDiscrepancy->item->name;
+        }
+
         return [
-            $inventoryCountDiscrepancy->item->name_with_brand,
+            $itemName,
             $inventoryCountDiscrepancy->quantity,
             $inventoryCountDiscrepancy->inventory ? $inventoryCountDiscrepancy->inventory->purchase_price : null,
             $inventoryCountDiscrepancy->date,

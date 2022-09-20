@@ -81,6 +81,7 @@ trait CheckoutTrait
 				break;
 		}
 
+		$newCart->service_charge_amount = Arr::get($cart['sales'], 'service_charge');
 		$newCart->gross_amount = $cart['sales']['gross_amount'];
 		$newCart->total_sales = $cart['sales']['total_sales'];
 

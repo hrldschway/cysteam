@@ -88,6 +88,13 @@
                             }
                         },
                     });
+
+                    if(@this.customer_id) {
+                        var $newOption = $("<option selected='selected'></option>")
+                            .val(@this.customer_id)
+                            .text(@this.selectedCustomer);
+                        $("#customer").append($newOption).trigger('change');
+                    }
                 }
             })
             window.addEventListener('reset-selected-customer', event => {

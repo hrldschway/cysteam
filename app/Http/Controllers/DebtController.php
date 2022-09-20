@@ -6,6 +6,7 @@ use App\Http\Requests\DebtRequest;
 use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\Collection;
+use App\Models\Item;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -30,6 +31,11 @@ class DebtController extends Controller
         return view('debt.index', compact('totalDebts', 'customers'));
     }
 
+    public function show(Debt $debt)
+    {
+        return view('debt.show', compact('debt'));
+    }
+
     public function customers(Request $request)
     {
         $customers = Customer::query();
@@ -51,6 +57,24 @@ class DebtController extends Controller
         return response()->json([
             'results' => $customers->items(),
             'hasMorePages' => $customers->hasMorePages()
+        ]);
+    }
+
+    public function items(Request $request)
+    {
+        $items = Item::query();
+
+        $items->select('id', 'name as text');
+
+        if ($request->search) {
+            $items->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $items = $items->paginate(5);
+
+        return response()->json([
+            'results' => $items->items(),
+            'hasMorePages' => $items->hasMorePages()
         ]);
     }
 }

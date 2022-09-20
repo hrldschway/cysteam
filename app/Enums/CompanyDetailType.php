@@ -15,11 +15,12 @@ use BenSampo\Enum\Enum;
  */
 final class CompanyDetailType extends Enum
 {
-    const LOGO                                 = 'Logo';
-    const NAME                                 = 'Name';
-    const ABBREVIATION                         = 'Abbreviation';
-    const ADDRESS                              = 'Address';
-    const TELEPHONE_NO                         = 'Telephone No';
-    const MOBILE_NO                            = 'Mobile No';
-    const EMAIL                                = 'Email';
+    const LOGO         = 'Logo';
+    const NAME         = 'Name';
+    const ABBREVIATION = 'Abbreviation';
+    const ADDRESS      = 'Address';
+    const PROVINCE     = 'Province';
+    const TELEPHONE_NO = 'Telephone No';
+    const MOBILE_NO    = 'Mobile No';
+    const EMAIL        = 'Email';
 }

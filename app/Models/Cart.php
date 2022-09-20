@@ -30,9 +30,10 @@ class Cart extends Model
         'receipt_date',
         'po_number',
         'description',
+        'service_charge_amount',
         'sales_discount',
         'is_sales_discount_percentage',
-		'document_id',
+        'document_id',
         'split_payments'
     ];
 
@@ -43,11 +44,28 @@ class Cart extends Model
         'gross_amount_with_item_discount',
     ];
 
+    // public function scopeSearchCarts($query, $search = '')
+    // {
+    //     return $query->where('reference_number', 'LIKE', '%' . $search . '%')
+    //             ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+    //             ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+    // }
+
     public function scopeSearchCarts($query, $search = '')
     {
-        return $query->where('reference_number', 'LIKE', '%' . $search . '%')
+        $query->where(function ($query) use ($search) {
+            $query->where('reference_number', 'LIKE', '%' . $search . '%')
                 ->orWhere('si_number', 'LIKE', '%' . $search . '%')
-                ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+                ->orWhere('dr_number', 'LIKE', '%' . $search . '%')
+                ->orWhereHas('user', function ($query) use ($search) {
+                    $query->where('name', 'LIKE', '%' . $search . "%");
+                })
+                ->orWhereHas('customer', function ($query) use ($search) {
+                    $query->where('company', 'LIKE', '%' . $search . "%")
+                        ->orWhere('extension_name', 'LIKE', '%' . $search . "%")
+                        ->orWhere('personnel_name', 'LIKE', '%' . $search . "%");
+                });
+        });
     }
 
     public function getCartItemDiscountAttribute()
@@ -62,8 +80,9 @@ class Cart extends Model
 
     public function getVatableSalesAttribute($value)
     {
-        if (!app()->runningInConsole() && strpos(request()->route()->getName(), 'index') !== false
-            ) {
+        if (
+            !app()->runningInConsole() && strpos(request()->route()->getName(), 'index') !== false
+        ) {
             return Money::PHP($value ?? 0)->format();
         }
 
@@ -82,7 +101,7 @@ class Cart extends Model
     public function getGrossAmountWithItemDiscountAttribute()
     {
         $totalCartGrossAmount = 0;
-        foreach($this->cartItems as $cartItem) {
+        foreach ($this->cartItems as $cartItem) {
             $totalCartGrossAmount += $cartItem->unit_price_with_discount * $cartItem->quantity;
         }
         return (float) $totalCartGrossAmount;
@@ -125,42 +144,48 @@ class Cart extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function trucking() {
+    public function trucking()
+    {
         return $this->belongsTo(Trucking::class);
     }
 
     public function cartItems($searchQuery = '')
     {
         return $this->hasMany(CartItem::class)
-                    ->where(function($query) use($searchQuery) {
-                        $query->where('quantity', 'LIKE' . '%' . $searchQuery . '%')
-                            ->orWhereHas('item', function($query) use($searchQuery) {
-                                $query->where('name', 'LIKE', '%' . $searchQuery . '%');
-                            });
+            ->where(function ($query) use ($searchQuery) {
+                $query->where('quantity', 'LIKE' . '%' . $searchQuery . '%')
+                    ->orWhereHas('item', function ($query) use ($searchQuery) {
+                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                     });
+            });
     }
 
     public function scopeFilterByPaymentType($query, $paymentType = 'All')
     {
-        return $query->when(in_array($paymentType, [CartPaymentType::NA(), CartPaymentType::CREDIT()]), function($query) use($paymentType) {
+        return $query->when(in_array($paymentType, [CartPaymentType::NA(), CartPaymentType::CREDIT()]), function ($query) use ($paymentType) {
             $query->wherePaymentType($paymentType);
         })->where('payment_type', '!=', CartPaymentType::CASH())->where('total_sales', '!=', null);
     }
 
     public function scopeFilterByDate($query, $filter = null)
     {
-        switch($filter) {
+        switch ($filter) {
             case "today":
                 $query->whereDate('receipt_date', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('receipt_date', '>=' , request()->start)
-                      ->whereDate('receipt_date', '<=' , request()->end);
+                $query->whereDate('receipt_date', '>=', request()->start)
+                    ->whereDate('receipt_date', '<=', request()->end);
                 break;
             default:
                 $query->whereDate('receipt_date', Carbon::now());
                 break;
         }
+    }
+
+    public function refunds()
+    {
+        return $this->hasManyThrough(Refund::class, CartItem::class);
     }
 
     /**
@@ -225,7 +250,7 @@ class Cart extends Model
     {
         return $this->hasMany(FloatingInventory::class);
     }
-    
+
     public function paymentAmountDetails()
     {
         return $this->morphMany(PaymentAmountDetail::class, 'source');

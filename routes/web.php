@@ -189,6 +189,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
+use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
@@ -197,6 +198,8 @@ use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
+use App\Http\Controllers\ServiceChargeController;
+use App\Models\ServiceCharge;
 
 /*
 |--------------------------------------------------------------------------
@@ -403,10 +406,13 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('collections/statement-of-accounts', [CollectionController::class, 'statementOfAccounts'])->middleware('can:viewAny,' . Customer::class)->name('statementOfAccounts');
+        Route::get('collections/collection-groups', [CollectionController::class, 'renderCollectionGroups'])->name('renderCollectionGroups');
         Route::get('collections/customers/{customer}/transactions', [CollectionController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
+        Route::get('collections/customers/{customer}/collection-groups', [CollectionController::class, 'collectionGroups'])->middleware('can:view,customer')->name('collectionGroups');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
+        Route::get('collections/export', [CollectionController::class, 'exportCollection'])->middleware('can:viewAny,' . Collection::class)->name('exportCollection');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->middleware('can:viewAny,' . Customer::class)->name('payments');
-        Route::get('collections/{collection}/type/{type}/export', [CollectionTransactionController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
+        Route::get('collections/{collection}/type/{type}/collection-groups/{collectionGroup}/export', [CollectionTransactionController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
         Route::get('collections/sales-person/{salesPerson}/export-statement-of-account', [CollectionController::class, 'exportStatementOfAccount'])->middleware('can:viewAny,' . Customer::class)->name('exportStatementOfAccount');
         Route::get('collections/customers/{customer}/transactions/cancel/{collectionTransaction}', [CollectionTransactionController::class, 'cancel'])->middleware('can:view,customer')->name('cancel');
     });
@@ -781,6 +787,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/remarks/add', [CartController::class, 'addRemarks'])->middleware('can:update,cart')->name('addRemarks');
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])->middleware('can:view,cart')->name('generateReceipt');
         Route::get('cart/{cart}/expiration-date/set', [CartController::class, 'setExpiration'])->middleware('can:update,cart')->name('setExpiration');
+        Route::get('cart/{cart}/refund-print', [CartController::class, 'printRefundItems'])->middleware('can:update,cart')->name('printRefundItems');
 
         Route::get('cart/{cart}/salesman/detach', [CartController::class, 'detachSalesman'])->middleware('can:update,cart')->name('detachSalesman');
 
@@ -932,7 +939,9 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('debts.')->group(function () {
         Route::get('debts', [DebtController::class, 'index'])->middleware('can:viewAny,' . Debt::class)->name('index');
-        Route::get('debts/customers', [DebtController::class, 'customers'])->name('customers');
+        Route::get('debts/items', [DebtController::class, 'items'])->middleware('can:viewAny,' . Debt::class)->name('items');
+        Route::get('debts/customers', [DebtController::class, 'customers'])->middleware('can:viewAny,' . Debt::class)->name('customers');
+        Route::get('debts/{debt}', [DebtController::class, 'show'])->middleware('can:view,debt')->name('show');
     });
 
     Route::name('payments.')->group(function () {
@@ -1462,6 +1471,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payrolls', [PayrollController::class, 'index'])->middleware('can:viewAny,' . Payroll::class)->name('index');
         Route::get('payrolls/{payroll}', [PayrollController::class, 'show'])->middleware('can:view,payroll')->name('show');
         Route::get('payrolls/{payroll}/payroll-print', [PayrollController::class, 'payrollPrint'])->middleware('can:view,payroll')->name('payrollPrint');
+        Route::get('payrolls/{payroll}/payrollSummaryExport', [PayrollController::class, 'payrollSummaryExport'])->middleware('can:view,payroll')->name('payrollSummaryExport');
         Route::get('payrolls/{payroll}/submit', [PayrollController::class, 'submit'])->middleware('can:update,payroll')->name('submit');
 
         Route::delete('payrolls/{payroll}', [PayrollController::class, 'destroy'])->middleware('can:delete,payroll')->name('destroy');
@@ -1729,6 +1739,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('sales-returns/{salesReturn}/sales-return-items/{salesReturnItem}', [SalesReturnItemController::class, 'destroy'])->name('destroy');
     });
 
+    
+    /**
+     * Routes for Service Charge
+     *
+     * @return route
+     */
+    Route::name('serviceCharges.')->group(function () {
+        Route::get('service-charges', [ServiceChargeController::class, 'index'])->middleware('can:viewAny,' . ServiceCharge::class)->name('index');
+    });
+
     /**
      * Routes for roles
      *
@@ -1738,6 +1758,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('roles/{role}', function () {
             //
         })->name('show');
+    });
+
+    /**
+     * Routes for document histories.
+     */
+    Route::name('documentHistories.')->group(function () {
+        Route::get('document-histories/{documentType}', [DocumentHistoryController::class, 'index'])->name('index');
     });
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');

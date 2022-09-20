@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CompanyDetailType;
+use App\Exports\PayrollSummaryExport;
 use App\Http\Requests\PayrollRequest;
 use App\Models\CompanyDetail;
 use App\Models\EmployeeBenefit;
@@ -299,5 +300,10 @@ class PayrollController extends Controller
             )->get();
 
         return view('payroll.print', compact('payroll', 'payslip', 'totalNetPay', 'totalDeductions', 'totalGrossPay', 'employeeBenefitTypes', 'payslipDeductionTypes'));
+    }
+
+    public function payrollSummaryExport(Payroll $payroll, Payslip $payslip)
+    {
+        return new PayrollSummaryExport($payroll, $payslip);
     }
 }

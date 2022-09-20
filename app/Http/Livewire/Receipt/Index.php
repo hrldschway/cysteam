@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Livewire\Receipt;
+
+use App\Enums\CartState;
+use App\Enums\ModeOfPayment;
+use App\Models\Cart;
+use App\Models\Customer;
+use App\Models\User;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class Index extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    public $dateFilter = 'Today';
+
+    public $selectedReceiptNumber = 'All';
+    
+    public $selectedModeOfPayment = 'All';
+
+    public $search;
+
+    public $startDateRange;
+
+    public $endDateRange;
+
+    public function carts()
+    { 
+        $carts = Cart::searchCarts($this->search)->where('state', CartState::COMPLETED)
+                ->when($this->startDateRange && $this->endDateRange, function($query) {
+                    $query->whereDate('created_at', '>=', $this->startDateRange)
+                        ->whereDate('created_at', '<=', $this->endDateRange);
+                })->when($this->selectedReceiptNumber != 'All', function ($query) {
+                    $query->whereNotNull($this->selectedReceiptNumber);
+                })->when($this->selectedModeOfPayment != 'All', function ($query) {
+                    $query->where('payment_type', $this->selectedModeOfPayment);
+                });
+
+        return $carts;
+    }
+
+    public function render()
+    {  
+        $receiptPaymentTypes = Cart::selectRaw("sum(carts.total_sales) as carts_total_sales,
+        (carts.payment_type) as payment_types")->where('state', CartState::COMPLETED)
+        ->when($this->startDateRange && $this->endDateRange, function($query) {
+            $query->whereDate('created_at', '>=', $this->startDateRange)
+                ->whereDate('created_at', '<=', $this->endDateRange);
+        });
+
+        $paymentTypes = $receiptPaymentTypes->groupBy('payment_type')
+        ->orderByDesc('carts_total_sales')->get();
+
+        $totalCarts = $this->carts()->get();
+        $carts = $this->carts()->orderByDesc('id')->paginate();
+
+        $totalCustomersCount = Customer::whereHas('carts')->count();
+        $totalCartsCount = $totalCarts->count();
+        $totalEmployeesCount = User::whereHas('carts')->count();
+        $totalSales = $totalCarts->sum('total_sales');
+        
+        $modeOfPayments = ModeOfPayment::getValues();
+
+        return view('livewire.receipt.index', 
+            compact('carts', 'totalCartsCount', 'totalCustomersCount', 
+            'totalEmployeesCount', 'totalSales', 'modeOfPayments', 'paymentTypes'));
+    }
+}

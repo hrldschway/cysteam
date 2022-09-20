@@ -288,6 +288,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     Route::name('purchaseOrderItems.')->group(function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
     });
+
+    Route::name('reports.')->group(function () {
+        Route::get('reports/item-sales', [ApiReportController::class, 'itemSales'])->name('itemSales');
+    });
 });
 
 
