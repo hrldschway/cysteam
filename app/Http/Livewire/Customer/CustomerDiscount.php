@@ -20,7 +20,9 @@ class CustomerDiscount extends Component
     public $isEditModal = false;
     public $isButtonEnabled = true;
 
-    public $customerDiscountId, $discount, $is_percentage, $notes;
+    public $customerDiscountId, $discount, $notes;
+
+    public $is_percentage = true;
 
     protected $rules = [
         'discount' => ['required', 'numeric', 'gt:0'],
@@ -81,8 +83,6 @@ class CustomerDiscount extends Component
         if (!$this->isButtonEnabled) {
             return;
         }
-        
-        $this->isButtonEnabled = false;
 
         $customerDiscount = ModelsCustomerDiscount::updateOrCreate(
             ['id' => $this->customerDiscountId], [
@@ -94,6 +94,12 @@ class CustomerDiscount extends Component
         );
         
         $customerDiscount->save();
+
+        session()->flash('message', $this->customerDiscountId ? 'Customer Discount was updated.' : 'Customer Discount was created.');
+
+        $this->isButtonEnabled = false;
+
+        $this->closeModal();
     }
 
     public function confirmDeleteCustomerDiscount($customerDiscountId)
@@ -116,9 +122,8 @@ class CustomerDiscount extends Component
     {
         $customer = Customer::find($this->customerId);
 
-        $customerDiscounts = $customer->customerDiscounts()
-            ->where('discount', 'LIKE', '%' . $this->search . '%')
-            ->paginate(15, ['*'], 'customerDiscounts');
+        $customerDiscounts = $customer->customerDiscounts($this->search)
+            ->paginate();
 
         return view('livewire.customer.customer-discount', compact('customer', 'customerDiscounts'));
     }
