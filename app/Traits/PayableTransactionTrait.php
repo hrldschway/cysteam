@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 trait PayableTransactionTrait
 {
-    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null)
+    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null, $invoiceAt = null)
     {
         try {
             DB::beginTransaction();
@@ -44,6 +44,7 @@ trait PayableTransactionTrait
             $payableTransaction->type = $type;
             $payableTransaction->remarks = $remarks;
             $payableTransaction->reference_id = $referenceId; // PayableTransaction id
+            $payableTransaction->invoice_at = $invoiceAt;
             $payableTransaction->save();
 
             $add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();

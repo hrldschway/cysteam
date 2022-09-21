@@ -16,6 +16,7 @@ class PayableTransaction extends Model
         'source_type',
         'source_id',
         'due_date_at',
+        'invoice_at',
         'amount',
         'balance',
         'remarks',
