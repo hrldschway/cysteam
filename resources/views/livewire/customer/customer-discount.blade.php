@@ -61,7 +61,7 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        {{-- @if ($customerDiscounts->isNotEmpty()) --}}
+                        @if ($customerDiscounts->isNotEmpty())
                             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
@@ -84,7 +84,11 @@
 
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $customerDiscount->discount }}
+                                                            @if ($customerDiscount->is_percentage)
+                                                                {{ $customerDiscount->discount }}%
+                                                            @else
+                                                                ₱{{ $customerDiscount->discount }}
+                                                            @endif
                                                         </span>
                                                     </div>
                                                 </div>
@@ -92,16 +96,21 @@
 
                                             <td>
                                                 <div class="text-center">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $customerDiscount->is_percentage}}
+                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                        @if ($customerDiscount->is_percentage)
+                                                            <i class="text-success icon-md la la-check"></i>
+                                                        @else
+                                                            <i class="text-danger icon-md la la-times"></i>
+                                                        @endif
                                                     </span>
                                                 </div>
                                             </td>
 
+
                                             <td>
                                                 <div class="text-center">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $customer->notes }}
+                                                        {{ $customerDiscount->notes }}
                                                     </span>
                                                 </div>
                                             </td>
@@ -140,9 +149,9 @@
                             <div class="d-flex justify-content-center">
                                 {{ $customerDiscounts->links() }}
                             </div>
-                        {{-- @else
+                        @else
                             <h3 class="text-center">No Customer Discount</h3>
-                        @endif --}}
+                        @endif
                     </div>
                 </div>
             </div>
