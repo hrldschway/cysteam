@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\ReceiptEntryPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use AttributeAccessor;
@@ -9,24 +10,24 @@ use AttributeAccessor;
 class ReceiptEntry extends Model
 {
     use HasFactory;
+    use ReceiptEntryPresenter;
 
     protected $appends = [
-        'discounted_unit_price',
+        'final_unit_price',
         'piece_quantity',
         'total_size_quantity',
     ];
 
-    // To do: remove this. di na ata kelangan ito.
-    public function getDiscountedUnitPriceAttribute()
+    public function getFinalUnitPriceAttribute(): float
     {
-        return $this->purchaseOrderItem->discounted_unit_price;
+        return $this->purchaseOrderItem->final_unit_price;
     }
 
     public function getPieceQuantityAttribute()
     {
         return AttributeAccessor::getPieceQuantity($this->sizes, $this, 'received_quantity');
     }
-        
+
     public function getTotalSizeQuantityAttribute()
     {
         return AttributeAccessor::getTotalSizeQuantity($this->sizes);
@@ -51,7 +52,7 @@ class ReceiptEntry extends Model
     {
         return $this->belongsTo(PurchaseOrderItem::class);
     }
-    
+
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');

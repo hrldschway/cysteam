@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 trait PayableTransactionTrait
 {
-    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null)
+    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null, $invoiceAt = null)
     {
         try {
             DB::beginTransaction();
@@ -26,7 +26,7 @@ trait PayableTransactionTrait
             $payableTransaction->source_id = $sourceModel->id;
             $payableTransaction->due_date_at = $dueDateAt;
 
-            if ($payableTransaction->source_type == 'App\Models\PurchaseOrder') {
+            if ($payableTransaction->source_type == PurchaseOrder::class) {
                 $payableTransaction->due_date_at = $this->getSupplierDueDate($sourceModel->supplier);
             }
 
@@ -44,6 +44,7 @@ trait PayableTransactionTrait
             $payableTransaction->type = $type;
             $payableTransaction->remarks = $remarks;
             $payableTransaction->reference_id = $referenceId; // PayableTransaction id
+            $payableTransaction->invoice_at = $invoiceAt;
             $payableTransaction->save();
 
             $add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();
