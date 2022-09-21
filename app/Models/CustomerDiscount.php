@@ -11,7 +11,7 @@ class CustomerDiscount extends Model
 
     protected $fillable = [
         'customer_id',
-        'discounts',
+        'discount',
         'is_percentage',
         'notes'
     ];
