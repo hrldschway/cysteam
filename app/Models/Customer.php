@@ -364,4 +364,9 @@ class Customer extends Model
     {
         return $this->hasManyThrough(CartItem::class, Cart::class);
     }
+
+    public function customerDiscounts()
+    {
+        return $this->hasMany(CustomerDiscount::class);
+    }
 }
