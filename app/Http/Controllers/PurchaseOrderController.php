@@ -104,8 +104,8 @@ class PurchaseOrderController extends Controller
     public function dues(Request $request)
     {
         $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
-                            ->where('due_date_at', '>=', Carbon::now()->toString())->where('is_paid', false)
-                            ->latest()->orderBy('state')->paginate(15);
+            ->where('due_date_at', '>=', Carbon::now()->toString())->where('is_paid', false)
+            ->latest()->orderBy('state')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -115,7 +115,7 @@ class PurchaseOrderController extends Controller
     public function paid(Request $request)
     {
         $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
-                            ->where('is_paid', true)->latest()->orderBy('state')->paginate(15);
+            ->where('is_paid', true)->latest()->orderBy('state')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -125,8 +125,8 @@ class PurchaseOrderController extends Controller
     public function pending(Request $request)
     {
         $purchaseOrders = PurchaseOrder::purchaseOrders(PurchaseOrderState::IN_PROGRESS(), $request->get('searchPurchaseOrder'))
-                            ->where('state', PurchaseOrderState::IN_PROGRESS())
-                            ->latest()->orderBy('state')->paginate(15);
+            ->where('state', PurchaseOrderState::IN_PROGRESS())
+            ->latest()->orderBy('state')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -136,8 +136,8 @@ class PurchaseOrderController extends Controller
     public function delivery(Request $request)
     {
         $purchaseOrders = PurchaseOrder::purchaseOrders('All', $request->get('searchPurchaseOrder'))
-                            ->where('expected_delivery_at', Carbon::today())->where('is_paid', false)
-                            ->latest()->orderBy('state')->paginate(15);
+            ->where('expected_delivery_at', Carbon::today())->where('is_paid', false)
+            ->latest()->orderBy('state')->paginate(15);
 
         $purchaseOrders->appends(['searchPurchaseOrder' => $request->get('searchPurchaseOrder')]);
 
@@ -161,9 +161,9 @@ class PurchaseOrderController extends Controller
         foreach ($purchaseOrder->supplier->supplierDiscounts as $supplierDiscount) {
             $newItemDiscount = 0;
             if ($supplierDiscount->is_percentage) {
-                $newItemDiscount = round($totalSales * ($supplierDiscount->discount/100), 2);
+                $newItemDiscount = round($totalSales * ($supplierDiscount->discount / 100), 2);
                 $totalDiscount += $newItemDiscount;
-                $totalSales = round($totalSales - ($totalSales * ($supplierDiscount->discount/100)), 2);
+                $totalSales = round($totalSales - ($totalSales * ($supplierDiscount->discount / 100)), 2);
             } else {
                 $newItemDiscount = round($totalSales - $supplierDiscount->discount, 2);
                 $totalSales = $newItemDiscount;
@@ -171,7 +171,7 @@ class PurchaseOrderController extends Controller
             }
         }
 
-        $newDiscountPerTotalItem = $totalDiscount/$purchaseOrder->purchaseOrderItems->count();
+        $newDiscountPerTotalItem = $totalDiscount / $purchaseOrder->purchaseOrderItems->count();
 
         foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             $purchaseOrderItem->discounted_price = $purchaseOrderItem->discounted_price - round($newDiscountPerTotalItem / $purchaseOrderItem->quantity, 2);
@@ -182,7 +182,7 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return [
-            "totalSales" =>$totalSales,
+            "totalSales" => $totalSales,
             "totalDiscount" => $totalDiscount,
             "status" => "success"
         ];
@@ -213,7 +213,7 @@ class PurchaseOrderController extends Controller
         if ($purchaseOrder->state != PurchaseOrderState::COMPLETED) {
             $purchaseOrder->state = PurchaseOrderState::CANCELLED;
             $purchaseOrder->save();
-    
+
             return redirect()->route('purchaseOrders.show', $purchaseOrder->id)->withStatus('Purchase Order was canceled!');
         }
 
@@ -238,9 +238,20 @@ class PurchaseOrderController extends Controller
         $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
         $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
 
-        return view('purchase_orders.purchaseOrderPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
-                'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',
-                'requestedBy', 'approvedBy', 'footNote'));
+        return view('purchase_orders.purchaseOrderPrint', compact(
+            'purchaseOrder',
+            'purchaseOrderItem',
+            'companyLogo',
+            'companyAddress',
+            'companyTelNo',
+            'companyMobileNo',
+            'companyEmailAddress',
+            'preparedBy',
+            'checkedBy',
+            'requestedBy',
+            'approvedBy',
+            'footNote'
+        ));
     }
 
     public function addDescription(PurchaseOrder $purchaseOrder)
@@ -253,29 +264,15 @@ class PurchaseOrderController extends Controller
         Validator::make($request->all(), [
             'description' => ['bail', 'required']
         ])->validate();
-        
+
         $purchaseOrder->description = $request->description;
         $purchaseOrder->save();
 
         return redirect()->route('payableTransactions.index')->withStatus('Description was added!');
     }
 
-    public function printMaterialReceivingReport(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
+    public function printMaterialReceivingReport(PurchaseOrder $purchaseOrder)
     {
-        $currentDateAndTime = date('F j, Y h:i:sa');
-        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
-        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
-        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
-        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
-        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
-        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
-        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
-        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
-        $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
-
-        return view('purchase_orders.materialReceivingReportPrint', compact('purchaseOrder', 'purchaseOrderItem', 'companyLogo',
-                'companyAddress', 'companyTelNo', 'companyMobileNo', 'companyEmailAddress', 'preparedBy', 'checkedBy',
-                'requestedBy', 'approvedBy', 'footNote', 'currentDateAndTime'));
+        return view('purchase_orders.material_receiving_report', compact('purchaseOrder'));
     }
 }
