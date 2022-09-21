@@ -27,6 +27,7 @@ trait FirestoreTrait
         $variants = [];
         $modifiers = [];
         $itemMedias = [];
+        $sizes = [];
 
         if ($item->category) {
             $category_id = $item->category->id;
@@ -64,6 +65,15 @@ trait FirestoreTrait
             array_push($modifiers, $modifierArr);
         }
 
+        foreach ($item->ItemSizes as $ItemSize) {
+            array_push($sizes, [
+                "id" => $ItemSize->id,
+                "name" => $ItemSize->size->name,
+                "unit_of_measurement" => $ItemSize->size->unit_of_measurement,
+                "quantity" => $ItemSize->size->quantity
+            ]);
+        }
+
         foreach ($item->itemMedias as $itemMedia) {
             array_push($itemMedias, [
                 "id" => $itemMedia->id,
@@ -84,6 +94,7 @@ trait FirestoreTrait
             "variants" => $variants,
 			"modifiers" => $modifiers,
             "images" => $itemMedias,
+            "sizes" => $sizes
         ];
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
