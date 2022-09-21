@@ -19,8 +19,10 @@ class ReceiptEntryInventory extends Model
         'purchase_price',
         'quantity',
         'purchase_date',
+        'received_at',
         'state',
         'is_free',
+        'has_inventory',
         'lot_number',
         'expiration_at'
     ];
@@ -28,12 +30,12 @@ class ReceiptEntryInventory extends Model
     public function getQuantityAttribute($value)
     {
         $whole = (int) $value;
-        if($whole && $value) {
+        if ($whole && $value) {
             $fraction = $value - $whole;
-            if($fraction == '.0') {
+            if ($fraction == '.0') {
                 return $whole;
             }
-            
+
             return $value;
         }
         return 0;

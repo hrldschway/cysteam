@@ -4,10 +4,12 @@ namespace App\Traits;
 
 use App\Models\PurchaseDiscountSummary;
 use App\Models\PurchaseOrder;
+use Illuminate\Support\Str;
 
 trait DiscountTrait
 {
-    public function calculatePurchaseDiscounts(PurchaseOrder $purchaseOrder, $from = null) {
+    public function calculatePurchaseDiscounts(PurchaseOrder $purchaseOrder, $from = null)
+    {
         $purchaseOrderItems = $purchaseOrder->purchaseOrderItems;
 
         $totalItemDiscounted = 0;
@@ -28,9 +30,10 @@ trait DiscountTrait
                 foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
                     if ($supplierItemDiscount->is_percentage) {
                         $discountedPrice = $discountedPrice - ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                    }else{
+                    } else {
                         $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
                     }
+                    $discountedPrice = Str::replace(',', '', number_format($discountedPrice, 2));
 
                     // save discount
                     $purchaseDiscountSummary = new PurchaseDiscountSummary;
@@ -41,6 +44,7 @@ trait DiscountTrait
                     $purchaseDiscountSummary->save();
                 }
 
+                $discountedPrice = Str::replace(',', '', number_format($discountedPrice, 2));
                 $purchaseOrderItem->discounted_price = $discountedPrice;
                 $purchaseOrderItem->discount = $purchaseOrderItem->price - $purchaseOrderItem->discounted_price;
                 $purchaseOrderItem->update();
@@ -61,7 +65,7 @@ trait DiscountTrait
                 $supplierDiscounts = $purchaseOrder->supplier->supplierDiscounts();
                 $totalSupplierPercentageDiscount = $supplierDiscounts->where('is_percentage', true)->sum('discount');
                 $totalSupplierAmountDiscount = $supplierDiscounts->where('is_percentage', false)->sum('discount');
-    
+
                 foreach ($purchaseOrderItems as $purchaseOrderItem) {
                     $discount = $purchaseOrderItem->discounted_price * ($totalSupplierPercentageDiscount / 100);
                     $purchaseOrderItem->discounted_price = ($purchaseOrderItem->discounted_price - $discount) - $totalSupplierAmountDiscount;

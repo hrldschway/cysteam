@@ -3,9 +3,8 @@
     <td class="align-middle">
         <div class="d-flex align-items-center">
             @if ($receiptEntry->item->thumbnails()->isNotEmpty())
-                <img src="{{ $receiptEntry->item->thumbnails()->first()->image_url }}"
-                    class="img-thumbnail text-center" style="width: 60px; height: 60px; object-fit: cover;"
-                    alt="{{ $receiptEntry->item->name }} image.">
+                <img src="{{ $receiptEntry->item->thumbnails()->first()->image_url }}" class="img-thumbnail text-center"
+                    style="width: 60px; height: 60px; object-fit: cover;" alt="{{ $receiptEntry->item->name }} image.">
             @else
                 <div class="symbol symbol-60 symbol-light-success">
                     <div class="symbol-label font-size-h5">
@@ -34,9 +33,9 @@
         <div class="text-center">
             @foreach ($purchaseOrderItem->sizes as $size)
                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                    <span class="form-control border-0 flex-fill">
+                    <a href="{{ route('sizes.show', $size->id) }}" class="form-control border-0 flex-fill">
                         {{ $size->unit_of_measurement }}
-                    </span>
+                    </a>
                 </span>
             @endforeach
 
@@ -144,24 +143,11 @@
 
     {{-- Cost Per Unit --}}
     <td class="align-middle" style="width: 16%;">
-        @php
-            $discountedPrice = $purchaseOrderItem->price;
-            if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
-                foreach ($purchaseOrderItem->supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
-                    if ($supplierItemDiscount->is_percentage) {
-                        $discountedPrice = $discountedPrice - $discountedPrice * ($supplierItemDiscount->discount / 100);
-                    } else {
-                        $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
-                    }
-                }
-            }
-        @endphp
-
         @foreach ($purchaseOrderItem->sizes as $size)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 text-right">
                     <div class="d-inline-flex">
-                        @money($discountedPrice * $size->quantity ?? 0, 'PHP')
+                        @money($purchaseOrderItem->final_unit_price * $size->quantity ?? 0, 'PHP')
                     </div>
                 </span>
             </span>
@@ -171,7 +157,7 @@
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill text-right">
                     <div class="d-inline-flex">
-                        @money($discountedPrice , 'PHP')
+                        @money($purchaseOrderItem->final_unit_price ?? 0, 'PHP')
                     </div>
                 </span>
             </span>
@@ -184,8 +170,7 @@
         @foreach ($receiptEntry->sizes as $size)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill text-right">
-                    @money(($receiptEntry->discounted_unit_price
-                    * $size->total_quantity) ?? 0, 'PHP')
+                    @money($receiptEntry->final_unit_price * $size->total_quantity ?? 0, 'PHP')
                 </span>
             </span>
         @endforeach
@@ -193,69 +178,88 @@
         @if ($purchaseOrderItem->piece_quantity)
             <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                 <span class="form-control border-0 flex-fill text-right">
-                    @money($receiptEntry->discounted_unit_price
-                    * $receiptEntry->piece_quantity ?? 0, 'PHP')
+                    @money($receiptEntry->final_unit_price * $receiptEntry->piece_quantity ?? 0, 'PHP')
                 </span>
             </span>
         @endif
     </td>
     {{-- Total Cost --}}
 
+    {{-- Received Quantity With Date --}}
+    <td class="align-middle">
+        <div class="text-center">
+            @foreach ($purchaseOrderItem->received_quantity_with_receive_date as $receivedQuantity)
+                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                    <span class="form-control border-0 flex-fill">
+                        {{ $receivedQuantity }}
+                    </span>
+                </span>
+            @endforeach
+        </div>
+    </td>
+    {{-- Received Quantity With Date --}}
+
     {{-- Actions --}}
     <td class="align-middle">
         <div class="d-inline-flex align-items-center">
-            @if ($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
-                @if ($purchaseOrder->is_finalized)
-                    @livewire('purchase-orders.revert-purchase-order-item',
-                    ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id],
-                    key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
-                    @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
-                        <button data-toggle="tooltip" title="To Inventory"
-                            wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
-                            <i class="text-primary icon-xl la la-inbox"></i>
-                        </button>
-                    @endif
-                @else
-                    <button wire:click="confirmSaveReceiptEntry" type="submit" value="Save" class="flex-fill mt-1 mr-3"
-                        @if ($receiptEntry->is_saved == 1) style="cursor: not-allowed! important;" disabled @endif
-                        data-toggle="tooltip" title="Save Receipt Entry">
-                        @if ($receiptEntry->is_saved == 1)
-                            <i class="text-muted icon-xl la la-check"></i>
-                        @else
-                            <i class="text-success icon-xl la la-check"></i>
-                        @endif
+            @if (!$purchaseOrder->is_completed)
+                @if ($receiptEntry->has_initial_payable_transaction && $receiptEntry->balance)
+                    <button data-toggle="tooltip" title="Add Late Receipt Entry Inventory"
+                        wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id, 'isLate' => true]) }})">
+                        <i class="text-primary icon-xl la la-inbox"></i>
                     </button>
+                @else
+                    @if ($receiptEntry->purchaseOrderItem->state != App\Enums\PurchaseOrderItemState::COMPLETED)
+                        @if ($purchaseOrder->is_finalized)
+                            @livewire('purchase-orders.revert-purchase-order-item', ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id], key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
+                            @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
+                                <button data-toggle="tooltip" title="To Inventory"
+                                    wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
+                                    <i class="text-primary icon-xl la la-inbox"></i>
+                                </button>
+                            @endif
+                        @else
+                            <button wire:click="confirmSaveReceiptEntry" type="submit" value="Save"
+                                class="flex-fill mt-1 mr-3"
+                                @if ($receiptEntry->is_saved == 1) style="cursor: not-allowed! important;" disabled @endif
+                                data-toggle="tooltip" title="Save Receipt Entry">
+                                @if ($receiptEntry->is_saved == 1)
+                                    <i class="text-muted icon-xl la la-check"></i>
+                                @else
+                                    <i class="text-success icon-xl la la-check"></i>
+                                @endif
+                            </button>
 
-                    @if ($purchaseOrderItem->supplierItem)
-                        <div class="dropdown dropdown-inline">
-                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="ki ki-bold-more-ver"></i>
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                <ul class="navi navi-hover">
-                                    <li class="navi-item">
-                                        <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
-                                            class="navi-link">
-                                            <span class="navi-icon"><i class="la la-edit"></i></span>
-                                            <span class="navi-text">Edit Item Price</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    @endif
-                @endif
-            @else
-                @if ($receiptEntry->received_quantity <= 0 && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
-                    @livewire('purchase-orders.revert-purchase-order-item',
-                    ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id],
-                    key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
-                    @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
-                        <button data-toggle="tooltip" title="To Inventory"
-                            wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
-                            <i class="text-primary icon-xl la la-inbox"></i>
-                        </button>
+                            @if ($purchaseOrderItem->supplierItem)
+                                <div class="dropdown dropdown-inline">
+                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="ki ki-bold-more-ver"></i>
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                        <ul class="navi navi-hover">
+                                            <li class="navi-item">
+                                                <a href="{{ route('supplierItems.edit', ['from' => url()->current(), 'purchaseOrderId' => $purchaseOrder->id, $purchaseOrderItem->supplierItem->supplier->id, $purchaseOrderItem->supplierItem->id]) }}"
+                                                    class="navi-link">
+                                                    <span class="navi-icon"><i class="la la-edit"></i></span>
+                                                    <span class="navi-text">Edit Item Price</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
+                    @else
+                        @if ($receiptEntry->received_quantity <= 0 && $purchaseOrder->state == App\Enums\PurchaseOrderState::IN_PROGRESS)
+                            @livewire('purchase-orders.revert-purchase-order-item', ['purchaseOrderItemId' => $receiptEntry->purchase_order_item_id], key(now() . '-revert-purchase-order-item-' . $receiptEntry->purchase_order_item_id))
+                            @if ($receiptEntry->received_quantity > $purchaseOrderItem->inventories->sum('quantity'))
+                                <button data-toggle="tooltip" title="To Inventory"
+                                    wire:click="$emit('openModal', 'receipt-entries.receipt-entry-inventory', {{ json_encode(['receiptEntryId' => $receiptEntry->id]) }})">
+                                    <i class="text-primary icon-xl la la-inbox"></i>
+                                </button>
+                            @endif
+                        @endif
                     @endif
                 @endif
             @endif
