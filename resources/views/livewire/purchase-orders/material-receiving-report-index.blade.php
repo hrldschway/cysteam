@@ -199,9 +199,15 @@
                         <div class="d-flex align-items-center">
                             <span class="text-lg text-dark font-weight-bolder mr-2">Vat:</span>
                             <div class="d-flex flex-col w-150 text-right" style="min-width: 100px">
-                                <span class="text-lg text-default font-weight-bold">N/A</span>
-                                <span class="text-lg text-default font-weight-bold border-b border-dark">N/A</span>
-                                <span class="text-lg text-default font-weight-bold">N/A</span>
+                                <span class="text-lg text-default font-weight-bold">
+                                    @money($receiptEntryInventoryWithoutVatAmount, 'PHP')
+                                </span>
+                                <span class="text-lg text-default font-weight-bold border-b border-dark">
+                                    @money($receiptEntryInventoryVatAmount, 'PHP')
+                                </span>
+                                <span class="text-lg text-default font-weight-bold">
+                                    @money($receiptEntryInventoryTotalAmount, 'PHP')
+                                </span>
                             </div>
                         </div>
                     </div>
