@@ -112,6 +112,9 @@ class MaterialReceivingReportIndex extends Component
         $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
         $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
         $payableTransaction = $this->getPayableTransaction();
+        $receiptEntryInventoryTotalAmount = $this->getReceiptEntryInventoryTotalAmount();
+        $receiptEntryInventoryVatAmount = getVatAmount($receiptEntryInventoryTotalAmount);
+        $receiptEntryInventoryWithoutVatAmount = $receiptEntryInventoryTotalAmount - $receiptEntryInventoryVatAmount;
 
         return view('livewire.purchase-orders.material-receiving-report-index', compact(
             'purchaseOrder',
@@ -127,7 +130,10 @@ class MaterialReceivingReportIndex extends Component
             'requestedBy',
             'approvedBy',
             'footNote',
-            'payableTransaction'
+            'payableTransaction',
+            'receiptEntryInventoryTotalAmount',
+            'receiptEntryInventoryVatAmount',
+            'receiptEntryInventoryWithoutVatAmount',
         ));
     }
 }
