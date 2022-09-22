@@ -123,7 +123,20 @@ trait FirestoreTrait
     public function updateCustomerInFirestore($customer)
     {
         $firestoreDatabase = $this->firestore->database();
+
+        $discounts = [];
+
         $queryName = strtolower(trim($customer->name));
+
+        foreach ($customer->customerDiscounts as $customerDiscount) {
+            array_push($discounts, [
+                "id" => $customerDiscount->id,
+                "discount" => $customerDiscount->discount,
+                "is_percentage" => $customerDiscount->is_percentage,
+                "notes" => $customerDiscount->notes
+            ]);
+        }
+
         $myCustomer = [
             "id" => $customer->id,
             "query_name" => $queryName,
@@ -131,6 +144,7 @@ trait FirestoreTrait
             "contact_number" => $customer->contact_number,
             "email" => $customer->email,
             "credit_limit" => $customer->credit_limit,
+            "discounts" => $discounts
         ];
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
