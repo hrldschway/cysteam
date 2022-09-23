@@ -8,18 +8,16 @@ use App\Enums\PurchaseOrderDetailType;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
 use App\Enums\ReceiptDetailType;
+use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
-use App\Traits\AttachTrait;
-use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\PurchaseOrderItem;
+use App\Traits\AttachTrait;
+use App\Traits\DiscountTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use PDF;
-use App\Traits\DiscountTrait;
-use Illuminate\Support\Carbon as SupportCarbon;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Validator;
+use PDF;
 
 class PurchaseOrderController extends Controller
 {
@@ -271,8 +269,55 @@ class PurchaseOrderController extends Controller
         return redirect()->route('payableTransactions.index')->withStatus('Description was added!');
     }
 
-    public function printMaterialReceivingReport(PurchaseOrder $purchaseOrder)
+    public function materialReceivingReport(PurchaseOrder $purchaseOrder)
     {
         return view('purchase_orders.material_receiving_report', compact('purchaseOrder'));
+    }
+
+    public function printMaterialReceivingReport(Request $request, PurchaseOrder $purchaseOrder)
+    {
+        $selectedBatchNumber = $request->batchNumber;
+        $receiptEntryInventories = PurchaseOrder::getReceiptEntryInventoriesForBatch($purchaseOrder, $selectedBatchNumber)->get();
+        $currentDateAndTime = Carbon::now()->format('F j, Y H:i:s A');
+        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
+        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
+        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
+        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
+        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
+        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
+        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
+        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
+        $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
+        $receiptEntryInventoryTotalAmount = $receiptEntryInventories->sum('total_amount');
+        $receiptEntryInventoryVatAmount = getVatAmount($receiptEntryInventoryTotalAmount);
+        $receiptEntryInventoryWithoutVatAmount = $receiptEntryInventoryTotalAmount - $receiptEntryInventoryVatAmount;
+        $payableTransaction = PurchaseOrder::getPayableTransaction($purchaseOrder, $receiptEntryInventoryTotalAmount)->first();
+        $endUser = 'Raulito Borreros';
+        $remarks = 'So many things to consider.';
+
+        $pdf = PDF::loadView('purchase_orders.pdf.material_receiving_report.header', compact(
+            'purchaseOrder',
+            'selectedBatchNumber',
+            'receiptEntryInventories',
+            'currentDateAndTime',
+            'companyLogo',
+            'companyAddress',
+            'companyTelNo',
+            'companyMobileNo',
+            'companyEmailAddress',
+            'endUser',
+            'preparedBy',
+            'checkedBy',
+            'requestedBy',
+            'approvedBy',
+            'footNote',
+            'payableTransaction',
+            'remarks',
+            'receiptEntryInventoryTotalAmount',
+            'receiptEntryInventoryVatAmount',
+            'receiptEntryInventoryWithoutVatAmount',
+        ));
+        return $pdf->stream($purchaseOrder->name . '_material_receiving_report_batch_' . $selectedBatchNumber . '.pdf');
     }
 }
