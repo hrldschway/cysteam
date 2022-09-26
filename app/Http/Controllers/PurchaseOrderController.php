@@ -12,6 +12,7 @@ use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\CompanyDetail;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
+use App\Models\PurchaseRequest;
 use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
 use Carbon\Carbon;
@@ -278,38 +279,31 @@ class PurchaseOrderController extends Controller
     {
         $selectedBatchNumber = $request->batchNumber;
         $receiptEntryInventories = PurchaseOrder::getReceiptEntryInventoriesForBatch($purchaseOrder, $selectedBatchNumber)->get();
-        $currentDateAndTime = Carbon::now()->format('F j, Y H:i:s A');
-        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
-        $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
-        $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
-        $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
-        $companyEmailAddress = CompanyDetail::where('type', CompanyDetailType::EMAIL())->first();
-        $preparedBy = CompanyDetail::where('type', PurchaseOrderDetailType::PREPARED_BY())->first();
-        $checkedBy = CompanyDetail::where('type', PurchaseOrderDetailType::CHECKED_BY())->first();
-        $requestedBy = CompanyDetail::where('type', PurchaseOrderDetailType::REQUESTED_BY())->first();
-        $approvedBy = CompanyDetail::where('type', PurchaseOrderDetailType::APPROVED_BY())->first();
-        $footNote = CompanyDetail::where('type', ReceiptDetailType::FOOT_NOTE())->first();
+        $printDateTime = Carbon::now()->format('F j, Y H:i:s A');
+        $companyLogo = object_get(CompanyDetail::select('content')->where('type', CompanyDetailType::LOGO())->first(), 'content');
+        $preparedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::PREPARED_BY())->first(), 'content');
+        $checkedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::CHECKED_BY())->first(), 'content');
+        $receivedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::REQUESTED_BY())->first(), 'content');
+        $approvedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::APPROVED_BY())->first(), 'content');
+        $footNote = object_get(CompanyDetail::select('content')->where('type', ReceiptDetailType::FOOT_NOTE())->first(), 'content');
         $receiptEntryInventoryTotalAmount = $receiptEntryInventories->sum('total_amount');
         $receiptEntryInventoryVatAmount = getVatAmount($receiptEntryInventoryTotalAmount);
         $receiptEntryInventoryWithoutVatAmount = $receiptEntryInventoryTotalAmount - $receiptEntryInventoryVatAmount;
         $payableTransaction = PurchaseOrder::getPayableTransaction($purchaseOrder, $receiptEntryInventoryTotalAmount)->first();
-        $endUser = 'Raulito Borreros';
-        $remarks = 'So many things to consider.';
+        $purchaseRequest = PurchaseRequest::where('id', $purchaseOrder->purchase_request_id)->first();
+        $endUser = object_get($purchaseRequest->user, 'name');
+        $remarks = object_get($purchaseRequest, 'description');
 
-        $pdf = PDF::loadView('purchase_orders.pdf.material_receiving_report.header', compact(
+        $pdf = PDF::loadView('purchase_orders.pdf.material_receiving_report.index', compact(
             'purchaseOrder',
             'selectedBatchNumber',
             'receiptEntryInventories',
-            'currentDateAndTime',
+            'printDateTime',
             'companyLogo',
-            'companyAddress',
-            'companyTelNo',
-            'companyMobileNo',
-            'companyEmailAddress',
             'endUser',
             'preparedBy',
             'checkedBy',
-            'requestedBy',
+            'receivedBy',
             'approvedBy',
             'footNote',
             'payableTransaction',
