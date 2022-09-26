@@ -35,6 +35,7 @@
 
         <x-font-family />
     </div>
+
     <div class="DefaultClass" id="font">
         <div class="card card-custom">
             <div class="card-body">
@@ -131,7 +132,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="border-2 border-dark mt-5 w-100" style="min-height: 700px">
+                    <div class="border-2 border-dark mt-5 w-100" style="min-height: 500px">
                         <table class="w-100">
                             <thead>
                                 <th class="border-end border-b-2 border-dark text-left">QTY</th>
@@ -145,6 +146,9 @@
                             </thead>
                             <tbody>
                                 @foreach ($receiptEntryInventories as $receiptEntryInventory)
+                                    @if (divisibleBy($loop->iteration, 15))
+                                        <div style="break-after: always"></div>
+                                    @endif
                                     <tr class="text-lg">
                                         <td class="text-left">
                                             {{ $receiptEntryInventory->quantity }}
@@ -177,23 +181,23 @@
                     </div>
                     <div class="w-100 d-flex align-items-start mt-10">
                         <div class="d-flex flex-col mr-10" style="width: 60%">
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark" style="min-width: 15%">
+                            <div class="d-flex">
+                                <span class="text-md font-weight-bolder text-dark mt-2" style="min-width: 15%">
                                     End User
                                 </span>
-                                <span class="text-md text-default" style="min-width: 85%">Cardinal Agri Products
-                                    Incorporated : Integrated Coconut Facility Cardinal Agri Products Incorporated :
-                                    Integrated Coconut Facility Cardinal Agri Products Incorporated : Integrated Coconut
-                                    Facility
-                                </span>
+                                <div class="form-group" style="width: 100%">
+                                    <input wire:model.lazy="endUser" type="text"
+                                        class="form-control mb-1 border-0 rounded-0 bg-secondary">
+                                </div>
                             </div>
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark"
-                                    style="min-width: 15%">Remarks</span>
-                                <span class="text-md text-default" style="min-width: 85%">
-                                    FOR TAISHE FABRICATION USE.
-                                    RECEIVED LOCATION CEBU PLANT
+                            <div class="d-flex">
+                                <span class="text-md font-weight-bolder text-dark mt-2" style="min-width: 15%">
+                                    Remarks
                                 </span>
+                                <div class="form-group" style="width: 100%">
+                                    <input wire:model.lazy="remarks" type="text"
+                                        class="form-control mb-1 border-0 rounded-0 bg-secondary">
+                                </div>
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
@@ -215,8 +219,7 @@
                         @foreach ($signatoryTitles as $signatoryTitle)
                             <div class="d-flex flex-col align-items-center" style="width: 200px">
                                 <span class="text-lg border-b border-dark text-center w-100" style="color: #aaa">
-                                    N/A
-                                    {{-- {{ object_get($preparedBy, 'name') }} --}}
+                                    <input type="text" class="form-control rounded-0 mb-1 border-0 bg-secondary">
                                 </span>
                                 <span class="text-dark text-lg font-weight-bold">
                                     {{ $signatoryTitle }}
@@ -239,10 +242,13 @@
 
     <div class="row justify-content-center py-8 px-8 py-md-10 px-md-0 no-printme">
         <div class="col-md-12">
-            <button type="button" class="btn btn-primary font-weight-bold float-right mr-2"
-                onclick="window.print();">
+            <a href="{{ route('purchaseOrders.printMaterialReceivingReport', [
+                'purchaseOrder' => $purchaseOrder->id,
+                'batchNumber' => $selectedBatchNumber,
+            ]) }}"
+                type="button" class="btn btn-primary font-weight-bold float-right mr-2" target="_blank">
                 <i class="icon-xl la la-receipt"></i> Print
-            </button>
+            </a>
         </div>
     </div>
 </div>
