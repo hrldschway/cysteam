@@ -7,7 +7,6 @@ use App\Enums\PurchaseOrderDetailType;
 use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
 use App\Models\Payable;
-use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
 use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
