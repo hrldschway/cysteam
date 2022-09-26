@@ -71,7 +71,7 @@
             </span>
         </td>
         <td class="no-border" class="no-border" style="width: 22%">
-            {{ $payableTransaction->invoice_at ? Carbon\Carbon::parse($payableTransaction, 'invoice_at')->format('F j, Y') : null }}
+            {{ $payableTransaction->invoice_at ? Carbon\Carbon::parse($payableTransaction->invoice_at)->format('F j, Y') : null }}
         </td>
     </tr>
 
