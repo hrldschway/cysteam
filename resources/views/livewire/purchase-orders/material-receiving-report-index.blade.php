@@ -146,9 +146,6 @@
                             </thead>
                             <tbody>
                                 @foreach ($receiptEntryInventories as $receiptEntryInventory)
-                                    @if (divisibleBy($loop->iteration, 15))
-                                        <div style="break-after: always"></div>
-                                    @endif
                                     <tr class="text-lg">
                                         <td class="text-left">
                                             {{ $receiptEntryInventory->quantity }}
