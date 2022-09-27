@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Models\Item;
-use App\Traits\FirestoreTrait;
+use App\Traits\Firestore\ItemFirestoreTrait;
 use App\Traits\ItemPreparationTrait;
 
 class ItemObserver
 {
-    use FirestoreTrait;
+    use ItemFirestoreTrait;
     use ItemPreparationTrait;
 
     public function created(Item $item)
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
+            $this->attachItemSizesInFirestore($item);
             $this->itemPreparation($item);
         }
     }
@@ -25,6 +26,7 @@ class ItemObserver
     {
         if (env('APP_ENABLED') == 1) {
             $this->updateItemInFirestore($item);
+            $this->attachItemSizesInFirestore($item);
             $this->itemPreparation($item);
         }
     }
