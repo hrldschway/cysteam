@@ -278,6 +278,7 @@
 </div>
 <!--end::Card-->
 
+@livewire('customer.customer-discount', ['customerId' => $customer->id], key('customer-discounts-{{ $customer->id }}'))
 @livewire('customer.transaction', ['customerId' => $customer->id])
 
 @endsection

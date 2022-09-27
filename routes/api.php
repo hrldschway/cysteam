@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\InventoryWithdrawalController;
 use App\Http\Controllers\Api\InventoryWithdrawalItemController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
+use App\Http\Controllers\Api\ModeOfPaymentController;
 use App\Http\Controllers\Api\ModifierItemController;
 use App\Http\Controllers\Api\NotServedItemController;
 use App\Http\Controllers\Api\SectionController;
@@ -242,6 +243,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->name('index');
     });
 
+    Route::name('modeOfPayments.')->group(function () {
+        Route::get('mode-of-payments', [ModeOfPaymentController::class, 'index'])->name('index');
+    });
+
     Route::name('collectionTransactions.')->group(function () {
         Route::get('collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
 
@@ -287,6 +292,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('purchaseOrderItems.')->group(function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
+    });
+
+    Route::name('reports.')->group(function () {
+        Route::get('reports/item-sales', [ApiReportController::class, 'itemSales'])->name('itemSales');
     });
 });
 
