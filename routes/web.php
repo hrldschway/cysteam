@@ -1752,8 +1752,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('tasks.')->group(function () {
         Route::get('tasks', [TaskController::class, 'index'])->name('index');
-        Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
         Route::get('tasks/users', [TaskController::class, 'users'])->name('users');
+        Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
     });
 
     /**
