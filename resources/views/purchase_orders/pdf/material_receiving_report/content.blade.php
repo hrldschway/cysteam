@@ -255,15 +255,15 @@
 <table style="font-size: 15px;">
     <tr style="padding: 24px;">
         <td style="width: 25%; padding-left: 10px;" class="no-border text-center">
-            @if ($receivedBy)
-                {{ $receivedBy }}
+            @if ($preparedBy)
+                {{ $preparedBy }}
             @else
                 &nbsp;
             @endif
         </td>
         <td style="width: 12.5%" class="no-border">
         </td>
-        <td style="width: 25%" class="no-border">
+        <td style="width: 25%" class="no-border text-center">
             @if ($checkedBy)
                 {{ $checkedBy }}
             @else
@@ -272,7 +272,7 @@
         </td>
         <td style="width: 12.5%" class="no-border">
         </td>
-        <td style="width: 25%" class="no-border">
+        <td style="width: 25%" class="no-border text-center">
             @if ($approvedBy)
                 {{ $approvedBy }}
             @else
