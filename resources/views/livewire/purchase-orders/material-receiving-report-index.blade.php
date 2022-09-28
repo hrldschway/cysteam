@@ -15,7 +15,7 @@
                     </li>
                     @foreach ($batchNumbers as $batchNumber)
                         <li class="navi-item">
-                            <button wire:click="selectBatchNumber({{ $batchNumber }})"
+                            <button wire:click="selectBatchNumber('{{ $batchNumber }}')"
                                 class="navi-link d-flex justify-content-start w-100">
                                 <span class="navi-icon">
                                     @if ($batchNumber == $selectedBatchNumber)
@@ -23,7 +23,7 @@
                                     @endif
                                 </span>
                                 <span class="navi-text text-left ml-5">
-                                    Batch {{ $batchNumber }}
+                                    Batch {{ $batchNumber ?? 1 }}
                                 </span>
                             </button>
                         </li>
