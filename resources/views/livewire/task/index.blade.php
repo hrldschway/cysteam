@@ -54,7 +54,11 @@
                             <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
-                                        <th>Name</th>
+                                        <th>Title</th>
+                                        <th class="text-center">User</th>
+                                        <th class="text-center">Due Date</th>
+                                        <th class="text-center">State</th>
+                                        <th class="text-center">Notes</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -84,7 +88,7 @@
                                                 </div>
                                             </td>
 
-                                            <td>
+                                            <td class="text-center">
                                                 <div class="ml-3">
                                                     <span class="line-height-sm d-block pb-2">
                                                         {{ Carbon\Carbon::parse($task->due_date)->format('F j, Y') }}
