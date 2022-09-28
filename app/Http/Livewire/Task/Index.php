@@ -35,7 +35,7 @@ class Index extends Component
     {
         return [
             'title' => ['bail', 'required'],
-            'user_id' => ['bail', 'exists:items,id'],
+            'user_id' => ['bail', 'required', 'exists:users,id'],
             'due_date' => ['bail', 'required', 'date'],
             'notes' => ['bail', 'required'],
         ];
