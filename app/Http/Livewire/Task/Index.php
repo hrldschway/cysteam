@@ -60,7 +60,7 @@ class Index extends Component
             'notes',
             'taskId',
             'users',
-            // 'isButtonEnabled'
+            'isButtonEnabled'
         ]);
     }
 
@@ -78,11 +78,12 @@ class Index extends Component
 
     public function closeCreateModal()
     {
+        $this->isModal = false;
+
         if ($this->user_id) {
             $this->dispatchBrowserEvent('reset-selected-user');
         }
         
-        $this->isModal = false;
         $this->resetForm();
     }
 
@@ -98,8 +99,9 @@ class Index extends Component
         $this->due_date = $task->due_date;
         $this->notes = $task->notes;
 
-        $user = User::find($task->user->id);
+        $user = $task->user;
         $this->selectedUser = $user->name;
+        $this->getUsers();
 
         $this->isModal = true;
     }

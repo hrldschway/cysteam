@@ -69,7 +69,6 @@
         $(document).on('change','#user',function (e){
             @this.set('user_id', e.target.value);
         });
-        
         $(document).ready(function() {
             window.addEventListener('load-users', event => {
                 console.log('open');
@@ -101,22 +100,18 @@
                             }
                         },
                     });
+
+                    if(@this.user_id) {
+                        var $newOption = $("<option selected='selected'></option>")
+                            .val(@this.user_id)
+                            .text(@this.selectedUser);
+                        $("#user").append($newOption).trigger('change');
+                    }
                 }
             })
-
-            $('#close_modal').click(function () {
+            window.addEventListener('reset-selected-user', event => {
                 $('#user').val(null).trigger('change');
-                console.log('close');
             });
-
-            $('#save').click(function () {
-                $('#user').val(null).trigger('change');
-                console.log('save');
-            })
         });
-
-        window.addEventListener('reset-selected-user', event => {
-            $('#user').val(null).trigger('change');
-        })
     </script>
 @endpush
