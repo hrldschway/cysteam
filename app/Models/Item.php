@@ -6,12 +6,13 @@ use App\Enums\CostingMethod;
 use App\Enums\UnitOfMeasurement;
 use Alexmg86\LaravelSubQuery\Traits\LaravelSubQueryTrait;
 use App\Models\Presenters\ItemPresenter;
+use Chelout\RelationshipEvents\Concerns\HasBelongsToManyEvents;
+use Chelout\RelationshipEvents\Traits\HasRelationshipObservables;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Optix\Media\HasMedia;
-use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Item extends Model
 {
@@ -20,6 +21,8 @@ class Item extends Model
     use HasMedia;
     use LaravelSubQueryTrait;
     use SoftDeletes;
+    use HasBelongsToManyEvents;
+    use HasRelationshipObservables;
 
     /**
      * Set the fillable columns.
