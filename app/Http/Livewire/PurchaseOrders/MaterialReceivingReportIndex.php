@@ -11,6 +11,7 @@ use App\Models\PurchaseOrder;
 use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class MaterialReceivingReportIndex extends Component
@@ -19,6 +20,8 @@ class MaterialReceivingReportIndex extends Component
     public $batchNumbers;
     public $selectedBatchNumber;
     public $signatoryTitles;
+    public $remarks, $endUser;
+    public $preparedBy, $checkedBy, $approvedBy;
 
     protected function getPurchaseOrder()
     {
@@ -99,6 +102,11 @@ class MaterialReceivingReportIndex extends Component
         $this->signatoryTitles = collect(PurchaseOrderDetailType::getValues())->filter(function ($value) {
             return $value != PurchaseOrderDetailType::REQUESTED_BY;
         });
+        foreach ($this->signatoryTitles as $signatoryTitle) {
+            $signatoryTitleEnum = PurchaseOrderDetailType::getValue(Str::upper(Str::replace(' ', '_', $signatoryTitle)));
+            $this->{$signatoryTitle} = object_get(CompanyDetail::select('content')
+                ->where('type', $signatoryTitleEnum)->first(), 'content');
+        }
     }
 
     public function render()
