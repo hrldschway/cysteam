@@ -3,6 +3,7 @@
 namespace App\Traits\Firestore;
 
 use App\Models\Item;
+use App\Models\Size;
 use Illuminate\Support\Str;
 use Kreait\Firebase\Firestore;
 
@@ -13,6 +14,21 @@ trait ItemFirestoreTrait
     public function __construct(Firestore $firestore)
     {
         $this->firestore = $firestore;
+    }
+
+    public function checkIfItemExistsInFirestore(Item $item): bool
+    {
+        return $this->firestore->database()->collection('sprintydigital')
+            ->document(env('BUSINESS_CODE'))->collection('items')
+            ->document($item->id)->snapshot()->exists();
+    }
+
+    public function checkIfSizeExistsInFirestore(Item $item, int $sizeId): bool
+    {
+        return $this->firestore->database()->collection('sprintydigital')
+            ->document(env('BUSINESS_CODE'))->collection('items')
+            ->document($item->id)->collection('sizes')->document($sizeId)
+            ->snapshot()->exists();
     }
 
     public function updateItemInFirestore(Item $item)
@@ -63,29 +79,58 @@ trait ItemFirestoreTrait
             "images" => $medias
         ];
 
-        $firestoreDatabase = $this->firestore->database()->collection('sprintydigital/'
-            . env('BUSINESS_CODE') . '/items')->document($item->id)->set($finalItem);
+        $this->firestore->database()->collection('sprintydigital')
+            ->document(env('BUSINESS_CODE'))->collection('items')
+            ->document($item->id)->set($finalItem);
     }
 
     public function deleteItemInFirestore(Item $item)
     {
-        $firestoreDatabase = $this->firestore->database()->collection('sprintydigital/'
-            . env('BUSINESS_CODE') . '/items')->document($item->id)->delete();
+        $this->firestore->database()->collection('sprintydigital')
+            ->document(env('BUSINESS_CODE'))->collection('items')
+            ->document($item->id)->delete();
     }
 
-    public function attachItemSizesInFirestore(Item $item)
+    public function attachItemSizesInFirestore(Item $item, array $sizeIds)
     {
-        $sizes = $item->sizes()->get()->map(function ($size) {
-            return [
-                'id' => $size->id,
-                'name' => $size->name,
-                'unit_of_measurement' => $size->unit_of_measurement,
-                'quantity' => (float) $size->quantity
-            ];
-        })->toArray();
+        foreach ($sizeIds as $sizeId) {
+            if ($size = Size::find($sizeId)) {
+                $this->attachSizeInFirestore($item, $size);
+            }
+        }
+    }
 
-        $firestoreDatabase = $this->firestore->database()->collection('sprintydigital/'
-            . env('BUSINESS_CODE') . '/items//' . $item->id)->document('sizes')
-            ->set($sizes);
+    public function detachItemSizesInFirestore(Item $item, array $sizeIds)
+    {
+        foreach ($sizeIds as $sizeId) {
+            if ($size = Size::find($sizeId)) {
+                $this->detachSizeInFirestore($item, $size);
+            }
+        }
+    }
+
+    public function attachSizeInFirestore(Item $item, Size $size)
+    {
+        $this->firestore->database()->collection('sprintydigital')
+            ->document(env('BUSINESS_CODE'))->collection('items')
+            ->document($item->id)->collection('sizes')
+            ->document($size->id)->set(
+                $sizeFirestoreData = [
+                    'id' => $size->id,
+                    'name' => $size->name,
+                    'unit_of_measurement' => $size->unit_of_measurement,
+                    'quantity' => (float) $size->quantity
+                ]
+            );
+    }
+
+    public function detachSizeInFirestore(Item $item, Size $size)
+    {
+        if ($isSizeExistsInFirestore = $this->checkIfSizeExistsInFirestore($item, $size->id)) {
+            $this->firestore->database()->collection('sprintydigital')
+                ->document(env('BUSINESS_CODE'))->collection('items')
+                ->document($item->id)->collection('sizes')
+                ->document($size->id)->delete();
+        }
     }
 }
