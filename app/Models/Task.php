@@ -22,8 +22,8 @@ class Task extends Model
         return $query->where('title', 'LIKE', '%' . $searchQuery . '%');
     }
 
-    public function users()
+    public function user()
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsTo(User::class);
     }
 }
