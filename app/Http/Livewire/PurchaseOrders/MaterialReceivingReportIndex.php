@@ -100,7 +100,11 @@ class MaterialReceivingReportIndex extends Component
         $this->batchNumbers = $this->getBatchNumbers();
         $this->selectedBatchNumber = $this->batchNumbers->first();
         $this->signatoryTitles = collect(PurchaseOrderDetailType::getValues())->filter(function ($value) {
-            return $value != PurchaseOrderDetailType::REQUESTED_BY;
+            return in_array($value, [
+                PurchaseOrderDetailType::PREPARED_BY,
+                PurchaseOrderDetailType::CHECKED_BY,
+                PurchaseOrderDetailType::APPROVED_BY
+            ]);
         });
         foreach ($this->signatoryTitles as $signatoryTitle) {
             $signatoryTitleEnum = PurchaseOrderDetailType::getValue(Str::upper(Str::replace(' ', '_', $signatoryTitle)));
