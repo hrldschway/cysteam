@@ -287,18 +287,20 @@ class PurchaseOrderController extends Controller
 
         $printDateTime = Carbon::now()->format('F j, Y H:i:s A');
         $companyLogo = object_get(CompanyDetail::select('content')->where('type', CompanyDetailType::LOGO())->first(), 'content');
-        $preparedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::PREPARED_BY())->first(), 'content');
-        $checkedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::CHECKED_BY())->first(), 'content');
-        $receivedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::REQUESTED_BY())->first(), 'content');
-        $approvedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::APPROVED_BY())->first(), 'content');
+        $preparedBy = $request->preparedBy ? $request->preparedBy : object_get(CompanyDetail::select('content')
+            ->where('type', PurchaseOrderDetailType::PREPARED_BY())->first(), 'content');
+        $checkedBy = $request->checkedBy ? $request->checkedBy : object_get(CompanyDetail::select('content')
+            ->where('type', PurchaseOrderDetailType::CHECKED_BY())->first(), 'content');
+        $approvedBy = $request->approvedBy ? $request->approvedBy : object_get(CompanyDetail::select('content')
+            ->where('type', PurchaseOrderDetailType::APPROVED_BY())->first(), 'content');
         $footNote = object_get(CompanyDetail::select('content')->where('type', ReceiptDetailType::FOOT_NOTE())->first(), 'content');
         $receiptEntryInventoryTotalAmount = $receiptEntryInventories->sum('total_amount');
         $receiptEntryInventoryVatAmount = getVatAmount($receiptEntryInventoryTotalAmount);
         $receiptEntryInventoryWithoutVatAmount = $receiptEntryInventoryTotalAmount - $receiptEntryInventoryVatAmount;
         $payableTransaction = PurchaseOrder::getPayableTransaction($purchaseOrder, $receiptEntryInventoryTotalAmount)->first();
         $purchaseRequest = PurchaseRequest::where('id', $purchaseOrder->purchase_request_id)->first();
-        $endUser = object_get($purchaseRequest->user, 'name');
-        $remarks = object_get($purchaseRequest, 'description');
+        $endUser = object_get($request, 'endUser', object_get($purchaseRequest->user, 'name'));
+        $remarks = object_get($request, 'remarks', object_get($purchaseRequest, 'description'));
 
         $pdf = PDF::loadView('purchase_orders.pdf.material_receiving_report.index', compact(
             'purchaseOrder',
@@ -309,7 +311,6 @@ class PurchaseOrderController extends Controller
             'endUser',
             'preparedBy',
             'checkedBy',
-            'receivedBy',
             'approvedBy',
             'footNote',
             'payableTransaction',
