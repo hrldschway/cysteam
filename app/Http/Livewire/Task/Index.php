@@ -60,7 +60,7 @@ class Index extends Component
             'notes',
             'taskId',
             'users',
-            'isButtonEnabled'
+            // 'isButtonEnabled'
         ]);
     }
 
