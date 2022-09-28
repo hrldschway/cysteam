@@ -183,7 +183,7 @@
                                     End User
                                 </span>
                                 <div class="form-group" style="width: 100%">
-                                    <input wire:model.lazy="endUser" type="text"
+                                    <input wire:model="endUser" type="text"
                                         class="form-control mb-1 border-0 rounded-0 bg-secondary">
                                 </div>
                             </div>
@@ -192,7 +192,7 @@
                                     Remarks
                                 </span>
                                 <div class="form-group" style="width: 100%">
-                                    <input wire:model.lazy="remarks" type="text"
+                                    <input wire:model="remarks" type="text"
                                         class="form-control mb-1 border-0 rounded-0 bg-secondary">
                                 </div>
                             </div>
@@ -216,7 +216,8 @@
                         @foreach ($signatoryTitles as $signatoryTitle)
                             <div class="d-flex flex-col align-items-center" style="width: 200px">
                                 <span class="text-lg border-b border-dark text-center w-100" style="color: #aaa">
-                                    <input type="text" class="form-control rounded-0 mb-1 border-0 bg-secondary">
+                                    <input wire:model="{{ Str::camel(Str::replace(' ', '', $signatoryTitle)) }}"
+                                        type="text" class="form-control rounded-0 mb-1 border-0 bg-secondary">
                                 </span>
                                 <span class="text-dark text-lg font-weight-bold">
                                     {{ $signatoryTitle }}
@@ -242,6 +243,11 @@
             <a href="{{ route('purchaseOrders.printMaterialReceivingReport', [
                 'purchaseOrder' => $purchaseOrder->id,
                 'batchNumber' => $selectedBatchNumber,
+                'remarks' => $remarks,
+                'endUser' => $endUser,
+                'preparedBy' => $preparedBy,
+                'checkedBy' => $checkedBy,
+                'approvedBy' => $approvedBy,
             ]) }}"
                 type="button" class="btn btn-primary font-weight-bold float-right mr-2" target="_blank">
                 <i class="icon-xl la la-receipt"></i> Print
