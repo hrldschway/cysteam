@@ -13,6 +13,7 @@
         "alexmg86/laravel-sub-query": "^1.9",
         "barryvdh/laravel-dompdf": "^0.9.0",
         "bensampo/laravel-enum": "^3.0",
+        "chelout/laravel-relationship-events": "^1.5",
         "crazybooot/base64-validation": "^1.0",
         "doctrine/dbal": "^3.0",
         "fideloper/proxy": "^4.2",
