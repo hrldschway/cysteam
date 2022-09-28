@@ -27,23 +27,28 @@ class MaterialReceivingReportIndex extends Component
 
     protected function getBatchNumbers()
     {
+        $batchNumbers = collect([null]);
         if ($purchaseOrder = $this->getPurchaseOrder()) {
             $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->pluck('id');
-            return ReceiptEntryInventory::select('batch')->distinct()
+            $batchNumbers = ReceiptEntryInventory::select('batch')->distinct()
                 ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
                 ->pluck('batch');
         }
-        return collect();
+        return $batchNumbers;
     }
 
     protected function getReceiptEntryInventories()
     {
         if ($purchaseOrder = $this->getPurchaseOrder()) {
             $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->pluck('id');
-            return ReceiptEntryInventory::select('id', 'item_id', 'quantity', 'purchase_price', 'batch', 'has_inventory')
+            $receiptEntryInventories = ReceiptEntryInventory::select('id', 'item_id', 'quantity', 'purchase_price', 'batch', 'has_inventory')
                 ->selectRaw('(purchase_price * quantity) as total_amount')
                 ->with('item:id,name')->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
-                ->where('has_inventory', true)->where('batch', $this->selectedBatchNumber)->get();
+                ->where('batch', $this->selectedBatchNumber)->get();
+            if ($this->selectedBatchNumber) {
+                $receiptEntryInventories = $receiptEntryInventories->where('has_inventory', true);
+            }
+            return $receiptEntryInventories;
         }
         return collect();
     }
