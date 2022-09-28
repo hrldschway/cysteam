@@ -277,8 +277,14 @@ class PurchaseOrderController extends Controller
 
     public function printMaterialReceivingReport(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $selectedBatchNumber = $request->batchNumber;
+        $selectedBatchNumber = $request->batchNumber ? $request->batchNumber : null;
         $receiptEntryInventories = PurchaseOrder::getReceiptEntryInventoriesForBatch($purchaseOrder, $selectedBatchNumber)->get();
+
+        if ($receiptEntryInventories->isEmpty()) {
+            return redirect()->route('purchaseOrders.show', $purchaseOrder->id)
+                ->withError('No receipt entry inventory for batch ' . $selectedBatchNumber . '.');
+        }
+
         $printDateTime = Carbon::now()->format('F j, Y H:i:s A');
         $companyLogo = object_get(CompanyDetail::select('content')->where('type', CompanyDetailType::LOGO())->first(), 'content');
         $preparedBy = object_get(CompanyDetail::select('content')->where('type', PurchaseOrderDetailType::PREPARED_BY())->first(), 'content');
