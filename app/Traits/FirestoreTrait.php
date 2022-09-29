@@ -131,6 +131,39 @@ trait FirestoreTrait
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->set($myServiceCharge);
     }
 
+    public function updateTaskInFirestore($task)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($task->title));
+        $myTask = [
+            "id" => $task->id,
+            "query_name" => $queryName,
+            "name" => $task->title,
+            "user_id" => $task->user_id,
+            "due_date" => $task->due_date,
+            "state" => $task->state,
+            "notes" => $task->notes,
+        ];
+        
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/tasks')->document($task->id)->set($myTask);
+    }
+
+    public function updateTaskItemInFirestore($taskItem)
+    {
+        $firestoreDatabase = $this->firestore->database();
+        $queryName = strtolower(trim($taskItem->description));
+        $myTaskItem = [
+            "id" => $taskItem->id,
+            "query_name" => $queryName,
+            "description" => $taskItem->description,
+            "task_id" => $taskItem->task_id,
+            "is_state" => $taskItem->is_state,
+            "remarks" => $taskItem->remarks,
+        ];
+        
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/task-items')->document($taskItem->id)->set($myTaskItem);
+    }
+
     public function updateCustomerInFirestore($customer)
     {
         $firestoreDatabase = $this->firestore->database();
@@ -204,6 +237,20 @@ trait FirestoreTrait
         $firestoreDatabase = $this->firestore->database();
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->delete();
+    }
+
+    public function deleteTaskInFirestore($task)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/tasks')->document($task->id)->delete();
+    }
+
+    public function deleteTaskItemInFirestore($taskItem)
+    {
+        $firestoreDatabase = $this->firestore->database();
+
+        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/task-items')->document($taskItem->id)->delete();
     }
 
     public function updateUserInFirestore(User $user) {
