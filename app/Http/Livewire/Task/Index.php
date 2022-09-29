@@ -23,9 +23,9 @@ class Index extends Component
 
     public $taskId;
 
-    public $selectedUser;
-
     public $users;
+
+    public $selectedUser;
 
     public $title, $user_id, $due_date, $notes;
 
@@ -56,11 +56,11 @@ class Index extends Component
             'user_id',
             'title',
             'due_date',
-            'selectedUser',
             'notes',
             'taskId',
             'users',
-            'isButtonEnabled'
+            'isButtonEnabled',
+            'selectedUser'
         ]);
     }
 
@@ -114,12 +114,14 @@ class Index extends Component
             return;
         }
 
-        Task::updateOrCreate(['id' => $this->taskId], [
+        $task = Task::updateOrCreate(['id' => $this->taskId], [
             'title' => $validated['title'],
             'user_id' => $validated['user_id'],
             'due_date' => $validated['due_date'],
             'notes' => $validated['notes'],
         ]);
+
+        $task->save();
 
         session()->flash('message', $this->taskId ? 'Task was updated.' : 'Task was created.');
 
