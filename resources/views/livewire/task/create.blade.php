@@ -11,9 +11,6 @@
                         <select wire:model="user_id" id="user"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
-                        <a href="{{ route('users.index') }}" class="btn-sm btn-light ml-2" target="_blank">
-                            <i class="icon-xl la la-plus"></i>
-                        </a>
                     </div>
     
                     @error('user_id') <span class="text-red-500">{{ $message }}</span> @enderror
