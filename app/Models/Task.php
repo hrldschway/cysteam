@@ -26,4 +26,9 @@ class Task extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function taskItems()
+    {
+        return $this->hasMany(TaskItem::class);
+    }
 }
