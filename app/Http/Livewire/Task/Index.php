@@ -150,9 +150,7 @@ class Index extends Component
 
     public function render()
     {
-        $tasks = Task::when($this->search, function($query) {
-            $query->where('title', 'LIKE', '%' . $this->search . '%');
-        })->paginate();
+        $tasks = Task::searchTasks($this->search)->latest()->paginate();
 
         return view('livewire.task.index', compact('tasks'));
     }

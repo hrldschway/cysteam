@@ -22,7 +22,7 @@
       
                 <x-jet-dialog-modal wire:model="isModal">
                     <x-slot name="title">
-                        {{ $taskId ? 'Edit' : 'Create' }} Table
+                        {{ $taskId ? 'Edit' : 'Create' }} Task
                     </x-slot>
         
                     <x-slot name="content">

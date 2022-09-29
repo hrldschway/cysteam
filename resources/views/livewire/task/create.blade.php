@@ -8,7 +8,7 @@
                     </label>
 
                     <div wire:ignore class="d-flex">
-                        <select wire:model="user_id" id="user"
+                        <select wire:model.lazy="user_id" id="user"
                             class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
                     </div>
