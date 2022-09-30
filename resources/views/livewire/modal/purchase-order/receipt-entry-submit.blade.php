@@ -39,6 +39,21 @@
             </div>
 
             <div class="form-group row">
+                <label for="invoice_number" class="col-md-5 col-form-label text-md-right">
+                    Invoice No:
+                </label>
+
+                <div class="col-md-7">
+                    <input name="invoice_number" id="invoice_number" wire:model="invoiceNo" type="text"
+                        class="form-control mb-2 text-right" placeholder="Invoice No.">
+
+                    @error('invoiceNo')
+                        <span class="error text-danger"> {{ $message }} </span>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="form-group row">
                 <label class="col-md-5 col-form-label text-md-right">
                     Invoice Date:
                 </label>

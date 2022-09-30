@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 trait PayableTransactionTrait
 {
-    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null, $invoiceAt = null)
+    public function createPayableTransaction($sourceModel, $payableId, $amount, $type, $dueDateAt = null, $remarks = null, $referenceId = null, $invoiceAt = null, $invoiceNo = null)
     {
         try {
             DB::beginTransaction();
@@ -45,6 +45,7 @@ trait PayableTransactionTrait
             $payableTransaction->remarks = $remarks;
             $payableTransaction->reference_id = $referenceId; // PayableTransaction id
             $payableTransaction->invoice_at = $invoiceAt;
+            $payableTransaction->invoice_number = $invoiceNo;
             $payableTransaction->save();
 
             $add = PayableTransaction::where('payable_id', $payableTransaction->payable_id)->where('type', 'add')->get();
@@ -116,7 +117,7 @@ trait PayableTransactionTrait
                 break;
 
             default:
-                $dueDate = Carbon::now();
+                $dueDate = Carbon::now()->toDateString();
         }
 
         return $dueDate;

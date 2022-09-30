@@ -15,12 +15,14 @@ class ReceiptEntrySubmit extends ModalComponent
     public $purchaseOrderId;
     public $totalAmount;
     public $invoiceAt;
+    public $invoiceNo;
     public $isButtonEnabled = true;
 
     protected function rules()
     {
         return [
             'totalAmount' => ['required', 'numeric', 'min:0'],
+            'invoiceNo' => ['nullable'],
         ];
     }
 
@@ -44,7 +46,7 @@ class ReceiptEntrySubmit extends ModalComponent
     {
         if ($purchaseOrder = $this->getPurchaseOrder()) {
             DB::transaction(function () use ($purchaseOrder) {
-                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $this->totalAmount, 'add', $purchaseOrder->due_date_at, null, null, $this->invoiceAt);
+                $this->createPayableTransaction($purchaseOrder, $purchaseOrder->supplier->payable->id, $this->totalAmount, 'add', $purchaseOrder->due_date_at, null, null, $this->invoiceAt, $this->invoiceNo);
 
                 $insertBatch = object_get($purchaseOrder, 'receipt_entry_inventories_latest_batch', 0) + 1;
                 DB::table('receipt_entry_inventories')->whereIn('id', $purchaseOrder->receipt_entry_inventory_ids_without_payable_transaction)
