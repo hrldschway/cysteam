@@ -18,6 +18,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\ModifierItem;
 use App\Models\Payment;
+use App\Models\Size;
 use Illuminate\Support\Arr;
 use NumberFormatter;
 
@@ -153,6 +154,9 @@ trait CheckoutTrait
 
 			$cartItem->save();
 
+			// Assign cart item sizes
+			$this->assignCartItemSizes($cartItem, Arr::get($item, 'sizes', []));
+
 			$totalCostOfSales += $cartItem->cost_of_sales;
 			$totalItemDiscount += $cartItem->discount;
 
@@ -249,6 +253,17 @@ trait CheckoutTrait
 					'date' => date('Y-m-d', strtotime($firestoreCart['receipt_date'])),
 				]);
 				$payment->save();
+			}
+		}
+	}
+
+	protected function assignCartItemSizes(CartItem $cartItem, array $sizes)
+	{
+		foreach ($sizes as $size) {
+			if ($selectedSize = Size::find(Arr::get($size, 'id'))) {
+				$cartItem->sizes()->attach($selectedSize, [
+					'total' => Arr::get($size, 'total', 0),
+				]);
 			}
 		}
 	}
