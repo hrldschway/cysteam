@@ -4,6 +4,7 @@ namespace App\Traits\Firestore;
 
 use App\Models\Item;
 use App\Models\Size;
+use Google\Cloud\Firestore\FieldValue;
 use Illuminate\Support\Str;
 use Kreait\Firebase\Firestore;
 
@@ -98,6 +99,12 @@ trait ItemFirestoreTrait
                 $this->attachSizeInFirestore($item, $size);
             }
         }
+
+        $this->firestore->database()->collection('sprintydigital')
+            ->document(env('BUSINESS_CODE'))->collection('items')
+            ->document($item->id)->update([
+                ['path' => 'relationships', 'value' => FieldValue::arrayUnion(['sizes'])]
+            ]);
     }
 
     public function detachItemSizesInFirestore(Item $item, array $sizeIds)
@@ -106,6 +113,14 @@ trait ItemFirestoreTrait
             if ($size = Size::find($sizeId)) {
                 $this->detachSizeInFirestore($item, $size);
             }
+        }
+
+        if ($item->sizes()->doesntExist()) {
+            $this->firestore->database()->collection('sprintydigital')
+                ->document(env('BUSINESS_CODE'))->collection('items')
+                ->document($item->id)->update([
+                    ['path' => 'relationships', 'value' => FieldValue::arrayRemove(['sizes'])]
+                ]);
         }
     }
 
