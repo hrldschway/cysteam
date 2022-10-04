@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Enums\DocumentHistoryTypeEnum;
+use App\Http\Livewire\DocumentHistories\DocumentHistoryIndex;
 use App\Models\DocumentHistory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -37,6 +38,8 @@ class NotifyUserOfCompletedDocumentHistoryExport implements ShouldQueue
             case DocumentHistoryTypeEnum::STATEMENT_OF_ACCOUNT:
                 $documentFilePath = '/storage/statement-of-accounts/statement-of-account-';
                 break;
+            case DocumentHistoryTypeEnum::MATERIAL_RECEIVING_REPORT_SUMMARY:
+                $documentFilePath = '/storage/material-receiving-reports/material-receiving-report-';
         }
 
         return $documentFilePath;
