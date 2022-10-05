@@ -72,7 +72,7 @@ class Supplier extends Component
         $supplierItem->save();
 
         session()->flash('status', 'The item supplier was ' 
-            . ($this->supplierItemId ? 'updated' : 'create'));
+            . ($this->supplierItemId ? 'updated' : 'created.'));
 
         return redirect()->route('items.show', $this->itemId);
     }

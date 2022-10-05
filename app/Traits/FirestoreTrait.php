@@ -4,10 +4,9 @@ namespace App\Traits;
 
 use App\Models\AccountTitle;
 use App\Models\Category;
-use Kreait\Firebase\Firestore;
-use App\Models\Item;
 use App\Models\Supplier;
 use App\Models\User;
+use Kreait\Firebase\Firestore;
 
 trait FirestoreTrait
 {
@@ -16,88 +15,6 @@ trait FirestoreTrait
     public function __construct(Firestore $firestore)
     {
         $this->firestore = $firestore;
-    }
-
-    public function updateItemInFirestore(Item $item)
-    {
-        $firestoreDatabase = $this->firestore->database();
-
-        $category_id = '';
-        $category_name = '';
-        $variants = [];
-        $modifiers = [];
-        $itemMedias = [];
-        $sizes = [];
-
-        if ($item->category) {
-            $category_id = $item->category->id;
-            $category_name = $item->category->name;
-        }
-
-        $queryName = strtolower(trim($item->name));
-
-        foreach ($item->itemVariants as $itemVariant) {
-            array_push($variants, [
-                "id" => $itemVariant->id,
-                "name" => $itemVariant->variant->name,
-                "acronym" => $itemVariant->variant->acronym,
-                "price" => $itemVariant->price
-            ]);
-        }
-        
-        foreach ($item->modifiers as $modifier) {
-            $modifierItemsArr = [];
-            foreach ($modifier->modifierItems as $modifierItem) {
-                array_push($modifierItemsArr, [
-                    "id" => $modifierItem->id,
-                    "item_id" => $modifierItem->item->id,
-                    "name" => $modifierItem->item->name,
-                    "quantity" => $modifierItem->quantity,
-                    "price" => $modifierItem->price,
-                ]);
-            }
-
-            $modifierArr = [
-                "name" => $modifier->name,
-                "modifierItems" => $modifierItemsArr
-            ];
-
-            array_push($modifiers, $modifierArr);
-        }
-
-        foreach ($item->ItemSizes as $ItemSize) {
-            array_push($sizes, [
-                "id" => $ItemSize->id,
-                "name" => $ItemSize->size->name,
-                "unit_of_measurement" => $ItemSize->size->unit_of_measurement,
-                "quantity" => $ItemSize->size->quantity
-            ]);
-        }
-
-        foreach ($item->itemMedias as $itemMedia) {
-            array_push($itemMedias, [
-                "id" => $itemMedia->id,
-                "image" => [], //$itemMedia->media,
-                "isCover" => $itemMedia->is_cover == 0 ? false : true,
-            ]);
-        }
-
-        $myItem = [
-            "id" => $item->id,
-            "query_name" => $queryName,
-            "name" => $item->name,
-            "item_code" => $item->item_code,
-            "price" => $item->price,
-            "price_with_tax" => $item->price_with_tax,
-            "category_id"=> $category_id,
-            "category_name"=> $category_name,
-            "variants" => $variants,
-			"modifiers" => $modifiers,
-            "images" => $itemMedias,
-            "sizes" => $sizes
-        ];
-
-        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->set($myItem);
     }
 
     public function updateAppDiscountInFirestore($appDiscount)
@@ -112,7 +29,7 @@ trait FirestoreTrait
             "is_percentage" => $appDiscount->is_percentage,
             "type" => $appDiscount->type,
         ];
-        
+
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/discounts')->document($appDiscount->id)->set($myAppDiscount);
     }
 
@@ -127,7 +44,7 @@ trait FirestoreTrait
             "rate" => $serviceCharge->rate,
             "is_default" => $serviceCharge->is_default,
         ];
-        
+
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/service-charges')->document($serviceCharge->id)->set($myServiceCharge);
     }
 
@@ -167,7 +84,20 @@ trait FirestoreTrait
     public function updateCustomerInFirestore($customer)
     {
         $firestoreDatabase = $this->firestore->database();
+
+        $discounts = [];
+
         $queryName = strtolower(trim($customer->name));
+
+        foreach ($customer->customerDiscounts as $customerDiscount) {
+            array_push($discounts, [
+                "id" => $customerDiscount->id,
+                "discount" => $customerDiscount->discount,
+                "is_percentage" => $customerDiscount->is_percentage,
+                "notes" => $customerDiscount->notes
+            ]);
+        }
+
         $myCustomer = [
             "id" => $customer->id,
             "query_name" => $queryName,
@@ -175,6 +105,7 @@ trait FirestoreTrait
             "contact_number" => $customer->contact_number,
             "email" => $customer->email,
             "credit_limit" => $customer->credit_limit,
+            "discounts" => $discounts
         ];
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
@@ -217,13 +148,6 @@ trait FirestoreTrait
 
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/reasons')->document($reason->id)->delete();
     }
-    
-    public function deleteItemInFirestore($item)
-    {
-        $firestoreDatabase = $this->firestore->database();
-
-        $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/items')->document($item->id)->delete();
-    }
 
     public function deleteAppDiscountInFirestore($appDiscount)
     {
@@ -253,7 +177,8 @@ trait FirestoreTrait
         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/task-items')->document($taskItem->id)->delete();
     }
 
-    public function updateUserInFirestore(User $user) {
+    public function updateUserInFirestore(User $user)
+    {
         $userFirestore = [
             'id' => $user->id,
             'name' => $user->name,
@@ -265,7 +190,7 @@ trait FirestoreTrait
             ->collection('sprintydigital/' . env('BUSINESS_CODE') . '/users')
             ->document($user->id)->set($userFirestore);
     }
-    
+
     public function deleteUserInFirestore(User $user)
     {
         $this->firestore->database()

@@ -176,7 +176,7 @@
                                 {{ $receiptItem->quantity }}
                             </td>
                             <td class="text-left text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
-                                @money($receiptItem->taxed_price_with_markup ?? 0, 'PHP')
+                                @money($receiptItem->taxed_price_with_markup * $receiptItem->size_quantity ?? 0, 'PHP')
                             </td>
                             <td class="text-left text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                 @if ($receiptItem->is_item_discount_percentage)
