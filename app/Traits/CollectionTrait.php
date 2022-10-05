@@ -2,46 +2,39 @@
 
 namespace App\Traits;
 
+use App\Enums\CartPaymentType;
+use App\Enums\CollectionTransactionType;
+use App\Enums\PaymentTerms;
+use App\Models\AdjustmentRequest;
+use App\Models\CancelTransaction;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\Debt;
+use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
-use App\Enums\CollectionTransactionType;
 use Illuminate\Database\Eloquent\Model;
-use App\Enums\CartPaymentType;
 use Illuminate\Support\Carbon;
-use App\Enums\PaymentTerms;
-use Throwable;
-use Illuminate\Support\Facades\Log;
 
 trait CollectionTrait
 {
     public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null)
     {
-        try {
-            DB::beginTransaction();
-            $collection = Collection::where('customer_id', $customer->id)->first();
-
-            if (!$collection) {
-                $collection = new Collection;
-                $collection->customer_id = $customer->id;
-                $collection->balance = 0;
-                $collection->save();
-            }
-
+        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at) {
+            $collection = $this->getCollection($customer);
             $amount = $amount <> 0 ? $amount : $model->amount;
 
             $collectionTransaction = new CollectionTransaction;
             $collectionTransaction->collection_id = $collection->id;
             $collectionTransaction->source_id = $model->id;
             $collectionTransaction->source_type = get_class($model);
-            $collectionTransaction->amount = $model->amount_due;
-            $collectionTransaction->balance = $model->amount_due;
+            $collectionTransaction->amount = $amount;
+            $collectionTransaction->balance = $amount;
             $collectionTransaction->type = $type;
 
             switch ($collectionTransaction->source_type) {
-                case 'App\Models\Cart':
+                case Cart::class:
                     if ($model->payment_type == CartPaymentType::CREDIT()) {
                         $collectionTransaction->balance = $amount;
                         if ($model->due_date_at) {
@@ -51,12 +44,13 @@ trait CollectionTrait
                             $collectionTransaction->due_date_at = $due_date_at;
                         }
                     }
+                    $collectionTransaction->save();
                     break;
-                case 'App\Models\Payment':
+                case Payment::class:
                     $collectionTransaction->reference_id = $model->collection_transaction_id;
                     $paymentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
                     $collectionTransaction->collection_group_id = $paymentCollectionTransaction->collection_group_id;
-                    
+
                     if ($type == CollectionTransactionType::PAYMENT()) {
                         $collection->last_payment = $amount;
                         $collection->last_payment_at = now();
@@ -67,58 +61,34 @@ trait CollectionTrait
                         $updateCollectionTransaction->save();
                     }
                     break;
-                case 'App\Models\Debt':
+                case Debt::class:
                     $collectionTransaction->balance = $model->amount_due;
                     $collectionTransaction->due_date_at = $model->due_date_at;
                     $collectionTransaction->remarks = $model->remarks;
+                    $collectionTransaction->save();
                     break;
 
-                case 'App\Models\CancelTransaction':
+                case CancelTransaction::class:
                     $collectionTransaction->reference_id = $model->source_id;
 
                     $updateCollectionTransaction = CollectionTransaction::find($model->source_id);
                     $updateCollectionTransaction->balance = 0;
                     $updateCollectionTransaction->save();
                     break;
-                case 'App\Models\AdjustmentRequest':
+                case AdjustmentRequest::class:
                     $reference = CollectionTransaction::where('source_id', $model->adjustment->transaction->id)
-                                      ->where('source_type', Cart::class)->first();
+                        ->where('source_type', Cart::class)->first();
 
                     $collectionTransaction->reference_id = $reference->id;
-
                     $reference->balance = $collectionTransaction->type == CollectionTransactionType::CREDIT_ADJUSTMENT
-                                            ? $reference->balance - $amount
-                                            : $reference->balance + $amount;
+                        ? $reference->balance - $amount
+                        : $reference->balance + $amount;
                     $reference->save();
                     break;
             }
 
-            $collectionTransaction->save();
-
-            // Get total count
-            $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
-            $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
-            $cancel = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::CANCEL)->get();
-
-            $creditAdjustment = CollectionTransaction::where('collection_id', $collection->id)
-                                ->where('type', CollectionTransactionType::CREDIT_ADJUSTMENT)
-                                ->get();
-            
-            $debitAdjustment = CollectionTransaction::where('collection_id', $collection->id)
-                                ->where('type', CollectionTransactionType::DEBIT_ADJUSTMENT)
-                                ->get();
-
-            $collection->balance = ($add->sum('amount') + $debitAdjustment->sum('amount'))
-                                     - ($payment->sum('amount') + $cancel->sum('amount') + $creditAdjustment->sum('amount'));
-
-            $collection->update();
-
-            DB::commit();
-        } catch (Throwable $e) {
-            DB::rollback();
-            // Todo: Log failed transaction
-            Log::info($e);
-        }
+            $this->updateCollection($collection);
+        });
     }
 
     public function setCartDueDate(Cart $cart)
@@ -158,5 +128,40 @@ trait CollectionTrait
         }
 
         return $due_date_at;
+    }
+
+    protected function updateCollection(Collection $collection)
+    {
+        // Get total count
+        $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
+        $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
+        $cancel = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::CANCEL)->get();
+
+        $creditAdjustment = CollectionTransaction::where('collection_id', $collection->id)
+            ->where('type', CollectionTransactionType::CREDIT_ADJUSTMENT)
+            ->get();
+
+        $debitAdjustment = CollectionTransaction::where('collection_id', $collection->id)
+            ->where('type', CollectionTransactionType::DEBIT_ADJUSTMENT)
+            ->get();
+
+        $collection->balance = ($add->sum('amount') + $debitAdjustment->sum('amount'))
+            - ($payment->sum('amount') + $cancel->sum('amount') + $creditAdjustment->sum('amount'));
+
+        $collection->update();
+    }
+
+    protected function getCollection(Customer $customer): Collection
+    {
+        $collection = Collection::where('customer_id', $customer->id)->first();
+
+        if (!$collection) {
+            $collection = new Collection;
+            $collection->customer_id = $customer->id;
+            $collection->balance = 0;
+            $collection->save();
+        }
+
+        return $collection;
     }
 }
