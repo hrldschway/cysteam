@@ -87,24 +87,24 @@ class Index extends Component
         $this->resetForm();
     }
 
-    public function openEditModal($taskId)
-    {
-        $this->reset('isButtonEnabled');
+    // public function openEditModal($taskId)
+    // {
+    //     $this->reset('isButtonEnabled');
 
-        $task = Task::find($taskId);
-        $this->$taskId = $taskId;
+    //     $task = Task::find($taskId);
+    //     $this->$taskId = $taskId;
 
-        $this->user_id = $task->user_id;
-        $this->title = $task->title;
-        $this->due_date = $task->due_date;
-        $this->notes = $task->notes;
+    //     $this->user_id = $task->user_id;
+    //     $this->title = $task->title;
+    //     $this->due_date = $task->due_date;
+    //     $this->notes = $task->notes;
 
-        $user = $task->user;
-        $this->selectedUser = $user->name;
-        $this->getUsers();
+    //     $user = $task->user;
+    //     $this->selectedUser = $user->name;
+    //     $this->getUsers();
 
-        $this->isModal = true;
-    }
+    //     $this->isModal = true;
+    // }
 
     public function store()
     {
