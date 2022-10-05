@@ -40,21 +40,10 @@ trait PurchaseOrderPresenter
         return $totalOrderedAmount;
     }
 
-    public function getTotalCostAttribute()
+    public function getTotalCostAttribute(): float
     {
-        $totalCostAmount = 0;
-
-        foreach ($this->purchaseOrderItems as $purchaseOrderItem) {
-            foreach ($purchaseOrderItem->receiptEntry->sizes as $size) {
-                $totalCostAmount += ($purchaseOrderItem->discounted_unit_price * $size->total_quantity);
-            }
-
-            if ($purchaseOrderItem->receiptEntry->piece_quantity) {
-                $totalCostAmount += $purchaseOrderItem->discounted_unit_price * $purchaseOrderItem->piece_quantity;
-            }
-        }
-
-        return $totalCostAmount;
+        return $this->purchaseOrderItems()->selectRaw('sum(quantity * discounted_price)
+            as total_cost')->pluck('total_cost')->first() ?? 0;
     }
 
     public function getReceiptEntryInventoriesLatestBatchAttribute(): int

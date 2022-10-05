@@ -668,7 +668,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('can:view,purchaseOrder')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/refresh-discounts', [PurchaseOrderController::class, 'refreshDiscounts'])->middleware('can:view,purchaseOrder')->name('refreshDiscounts');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-report', [PurchaseOrderController::class, 'purchaseOrderReport'])->middleware('can:view,purchaseOrder')->name('purchaseOrderReport');
-        Route::get('purchase-orders/{purchaseOrder}/material-receiving-report', [PurchaseOrderController::class, 'printMaterialReceivingReport'])->middleware('can:view,purchaseOrder')->name('printMaterialReceivingReport');
+        Route::get('purchase-orders/{purchaseOrder}/material-receiving-report', [PurchaseOrderController::class, 'materialReceivingReport'])->middleware('can:view,purchaseOrder')->name('materialReceivingReport');
+        Route::get('purchase-orders/{purchaseOrder}/material-receiving-report/print', [PurchaseOrderController::class, 'printMaterialReceivingReport'])->middleware('can:view,purchaseOrder')->name('printMaterialReceivingReport');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-print', [PurchaseOrderController::class, 'purchaseOrderPrint'])->middleware('can:view,purchaseOrder')->name('purchaseOrderPrint');
 
         Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->middleware('can:update,purchaseOrder')->name('setDueDate');
@@ -1739,7 +1740,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('sales-returns/{salesReturn}/sales-return-items/{salesReturnItem}', [SalesReturnItemController::class, 'destroy'])->name('destroy');
     });
 
-    
+
     /**
      * Routes for Service Charge
      *

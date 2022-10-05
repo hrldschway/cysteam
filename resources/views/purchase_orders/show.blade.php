@@ -26,8 +26,7 @@
                             </li>
 
                             <li class="navi-item">
-                                <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}"
-                                    class="navi-link">
+                                <a href="{{ route('receiptEntries.receiptEntry', $purchaseOrder->id) }}" class="navi-link">
                                     <span class="navi-icon">
                                         <i class="flaticon-clipboard"></i>
                                     </span>
@@ -67,8 +66,8 @@
                             @endif
 
                             <li class="navi-item">
-                                <a href="{{ route('purchaseOrders.printMaterialReceivingReport', $purchaseOrder->id) }}"
-                                    class="navi-link">
+                                <a href="{{ route('purchaseOrders.materialReceivingReport', $purchaseOrder->id) }}"
+                                    class="navi-link" target="_blank">
                                     <span class="navi-icon">
                                         <i class="la la-print"></i>
                                     </span>
@@ -157,7 +156,7 @@
                                                 @if ($purchaseOrder->is_finalized)
                                                     @money($purchaseOrder->total_amount ?? 0, 'PHP')
                                                 @else
-                                                    @money( 0 ?? 0, 'PHP')
+                                                    @money(0 ?? 0, 'PHP')
                                                 @endif
                                             </td>
                                         </tr>
@@ -170,7 +169,7 @@
                                                 @if ($purchaseOrder->is_finalized)
                                                     @money($purchaseOrder->payable_amount ?? 0, 'PHP')
                                                 @else
-                                                    @money( 0 ?? 0, 'PHP')
+                                                    @money(0 ?? 0, 'PHP')
                                                 @endif
                                             </td>
                                         </tr>
@@ -369,7 +368,8 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if (method_exists($purchaseOrderItem->item, 'thumbnails') && $purchaseOrderItem->item->thumbnails()->isNotEmpty())
+                                                @if (method_exists($purchaseOrderItem->item, 'thumbnails') &&
+                                                    $purchaseOrderItem->item->thumbnails()->isNotEmpty())
                                                     <img src="{{ $purchaseOrderItem->item->thumbnails()->first()->thumbnail_url }}"
                                                         class="img-thumbnail text-center" style="height: 50px">
                                                 @else
@@ -382,8 +382,7 @@
 
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        <a
-                                                            href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
+                                                        <a href="{{ route('items.show', $purchaseOrderItem->item->id) }}">
                                                             {{ $purchaseOrderItem->item->name }}
                                                             {{ $purchaseOrderItem->item->brand ? '(' . $purchaseOrderItem->item->brand->name . ')' : '' }}
                                                         </a>
@@ -456,7 +455,7 @@
 
                                             @if ($purchaseOrderItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                                                    @money($discountedPrice * $purchaseOrderItem->piece_quantity, 'PHP')
                                                 </span>
                                             @endif
                                         </td>
@@ -470,14 +469,15 @@
 
                                             @if ($purchaseOrderItem->piece_quantity)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($discountedPrice * $purchaseOrderItem->piece_quantity , 'PHP')
+                                                    @money($discountedPrice * $purchaseOrderItem->piece_quantity, 'PHP')
                                                 </span>
                                             @endif
                                         </td>
 
                                         <td class="text-right">
                                             <div class="d-inline-flex">
-                                                @if (($purchaseOrder->state != 'Cancelled' && !$purchaseOrderItem->receiptEntry) || ($purchaseOrderItem->receiptEntry && $purchaseOrderItem->receiptEntry->is_saved == false))
+                                                @if (($purchaseOrder->state != 'Cancelled' && !$purchaseOrderItem->receiptEntry) ||
+                                                    ($purchaseOrderItem->receiptEntry && $purchaseOrderItem->receiptEntry->is_saved == false))
                                                     <a class="btn btn-sm btn-clean"
                                                         href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                                         <i class="la la-clock"></i>
