@@ -2,20 +2,20 @@
 
 namespace App\Traits;
 
+use App\Enums\CartPaymentType;
+use App\Enums\CollectionTransactionType;
+use App\Enums\PaymentTerms;
+use App\Models\AdjustmentRequest;
+use App\Models\CancelTransaction;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\Debt;
+use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
-use App\Enums\CollectionTransactionType;
 use Illuminate\Database\Eloquent\Model;
-use App\Enums\CartPaymentType;
 use Illuminate\Support\Carbon;
-use App\Enums\PaymentTerms;
-use App\Models\AdjustmentRequest;
-use App\Models\CancelTransaction;
-use Throwable;
-use Illuminate\Support\Facades\Log;
 
 trait CollectionTrait
 {
