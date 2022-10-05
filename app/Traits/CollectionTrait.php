@@ -30,7 +30,7 @@ trait CollectionTrait
             $collectionTransaction->source_id = $model->id;
             $collectionTransaction->source_type = get_class($model);
             $collectionTransaction->amount = $amount;
-            $collectionTransaction->balance = $model->amount_due;
+            $collectionTransaction->balance = $amount;
             $collectionTransaction->type = $type;
 
             switch ($collectionTransaction->source_type) {
