@@ -116,5 +116,17 @@ trait DiscountTrait
         $purchaseOrder->payable_amount = $purchaseOrder->total_amount;
 
         $purchaseOrder->update();
+
+        $this->updateReceiptEntryCostPerUnit($purchaseOrder);
+    }
+
+    protected function updateReceiptEntryCostPerUnit(PurchaseOrder $purchaseOrder): void
+    {
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            if ($receiptEntry = $purchaseOrderItem->receiptEntry) {
+                $receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
+                $receiptEntry->save();
+            }
+        }
     }
 }
