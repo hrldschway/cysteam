@@ -262,4 +262,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(AccessToken::class);
     }
+
+    public function tasks()
+    {
+        return $this->hasMany(Task::class);
+    }
 }
