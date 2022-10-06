@@ -3,9 +3,10 @@
 namespace App\Exports;
 
 use App\Enums\UnitOfMeasurement;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
 use App\Models\ReceiptEntryInventory;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -16,9 +17,42 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
 {
     use Exportable;
 
+    public $batchNo, $purchaseOrderId, $purchaseRequestId;
+
+    public function forPurchaseRequest(?int $purchaseRequestId)
+    {
+        $this->purchaseRequestId = $purchaseRequestId;
+        return $this;
+    }
+
+    public function forPurchaseOrder(?int $purchaseOrderId)
+    {
+        $this->purchaseOrderId = $purchaseOrderId;
+        return $this;
+    }
+
+    public function forBatch(?int $batchNo)
+    {
+        $this->batchNo = $batchNo;
+        return $this;
+    }
+
     public function query()
     {
-        return ReceiptEntryInventory::query();
+        $receiptEntryInventories = ReceiptEntryInventory::query();
+        if ($purchaseOrder = PurchaseOrder::find($this->purchaseOrderId)) {
+            $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->select('id')->pluck('id');
+            $receiptEntryInventories = $receiptEntryInventories->whereIn('purchase_order_item_id', $purchaseOrderItemIds);
+        }
+        if ($purchaseRequest = PurchaseRequest::find($this->purchaseRequestId)) {
+            $purchaseOrder = PurchaseOrder::where('purchase_request_id', $purchaseRequest->id)->first();
+            $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->select('id')->pluck('id');
+            $receiptEntryInventories = $receiptEntryInventories->whereIn('purchase_order_item_id', $purchaseOrderItemIds);
+        }
+        if ($this->batchNo) {
+            $receiptEntryInventories = $receiptEntryInventories->where('batch', $this->batchNo);
+        }
+        return $receiptEntryInventories;
     }
 
     public function headings(): array
@@ -48,7 +82,7 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
     {
         return [
             '',
-            null,
+            $receiptEntryInventory->received_date,
             $receiptEntryInventory->batch,
             $receiptEntryInventory->purchase_order_id,
             $receiptEntryInventory->purchase_request_id,
