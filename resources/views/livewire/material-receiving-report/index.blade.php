@@ -62,6 +62,9 @@
                             <thead>
                                 <tr>
                                     <th class="text-center">
+                                        MRR Date
+                                    </th>
+                                    <th class="text-center">
                                         Batch No.
                                     </th>
                                     <th class="text-center">
@@ -100,6 +103,9 @@
                             <tbody>
                                 @foreach ($receiptEntryInventories as $receiptEntryInventory)
                                     <tr>
+                                        <td class="text-center">
+                                            {{ $receiptEntryInventory->received_date }}
+                                        </td>
                                         <td class="text-center">
                                             {{ $receiptEntryInventory->batch }}
                                         </td>
