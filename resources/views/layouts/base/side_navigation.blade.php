@@ -926,7 +926,7 @@
 
                     {{-- Tools --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
-                        <li class="menu-item menu-item-submenu @route(['tools.*', 'supplierReports.*', 'tables.*', 'reasons.*']) menu-item-active menu-item-open @endroute"
+                        <li class="menu-item menu-item-submenu @route(['tools.*', 'supplierReports.*', 'tables.*', 'reasons.*', 'tasks.*']) menu-item-active menu-item-open @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
                                 <span class="menu-text">Tools</span>
@@ -1000,6 +1000,21 @@
                                     </ul>
                                 </div>
                             @endcan
+
+                            <div class="menu-submenu ">
+                                <ul class="menu-subnav">
+                                    <i class="menu-arrow"></i>
+                                    <li class="menu-item menu-item-submenu @route('tasks.*') menu-item-active @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('tasks.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Task List</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </li>
                     @endif
                     {{-- Tools --}}
