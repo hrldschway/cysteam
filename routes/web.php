@@ -199,6 +199,7 @@ use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
+use App\Http\Controllers\TaskController;
 use App\Models\ServiceCharge;
 
 /*
@@ -1748,6 +1749,12 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('serviceCharges.')->group(function () {
         Route::get('service-charges', [ServiceChargeController::class, 'index'])->middleware('can:viewAny,' . ServiceCharge::class)->name('index');
+    });
+
+    Route::name('tasks.')->group(function () {
+        Route::get('tasks', [TaskController::class, 'index'])->name('index');
+        Route::get('tasks/users', [TaskController::class, 'users'])->name('users');
+        Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
     });
 
     /**
