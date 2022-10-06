@@ -7,8 +7,11 @@ use App\Exports\MaterialReceivingReportExport;
 use App\Exports\PurchaseRequestSummaryExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
 use App\Models\DocumentHistory;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
 use App\Models\ReceiptEntryInventory;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -21,21 +24,62 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    public $selectedBatchNo, $selectedPurchaseOrderId, $selectedPurchaseRequestId;
 
     public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink;
 
     public $pendingDocumentHistoryFilePath;
 
+    public $purchaseOrderIds, $purchaseRequestIds, $batches;
+
     protected function getReceiptEntryInventoriesQuery()
     {
-        return ReceiptEntryInventory::query();
+        $receiptEntryInventories = ReceiptEntryInventory::query();
+        if ($purchaseOrder = PurchaseOrder::find($this->selectedPurchaseOrderId)) {
+            $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->select('id')->pluck('id');
+            $receiptEntryInventories = $receiptEntryInventories->whereIn('purchase_order_item_id', $purchaseOrderItemIds);
+        }
+        if ($purchaseRequest = PurchaseRequest::find($this->selectedPurchaseRequestId)) {
+            $purchaseOrder = PurchaseOrder::where('purchase_request_id', $purchaseRequest->id)->first();
+            $purchaseOrderItemIds = $purchaseOrder->purchaseOrderItems()->select('id')->pluck('id');
+            $receiptEntryInventories = $receiptEntryInventories->whereIn('purchase_order_item_id', $purchaseOrderItemIds);
+        }
+        if ($this->selectedBatchNo) {
+            $selectedBatch = floatval($this->selectedBatchNo) ? $this->selectedBatchNo : null;
+            $receiptEntryInventories = $receiptEntryInventories->where('batch', $selectedBatch);
+        }
+        return $receiptEntryInventories;
     }
 
     protected function getReceiptEntryInventories()
     {
         $receiptEntryInventories = $this->getReceiptEntryInventoriesQuery();
         return $receiptEntryInventories->paginate();
+    }
+
+    protected function getPurchaseOrderIds()
+    {
+        return PurchaseOrder::select('id')->pluck('id')->map(function ($purchaseOrderId) {
+            return Str::padLeft($purchaseOrderId, 6, 0);
+        });
+    }
+
+    public function getPurchaseRequestIds()
+    {
+        return PurchaseRequest::select('id')->pluck('id')->map(function ($purchaseRequestId) {
+            return Str::padLeft($purchaseRequestId, 6, 0);
+        });
+    }
+
+    protected function getBatchNos()
+    {
+        return ReceiptEntryInventory::selectRaw("DISTINCT(batch)")
+            ->pluck('batch')->map(function ($batch) {
+                if (!$batch) {
+                    return 'No Defined Batch';
+                }
+                return $batch;
+            });
     }
 
     protected function getPendingDocumentHistoryId(): ?int
@@ -85,7 +129,11 @@ class Index extends Component
                 . ' (' . $documentHistory->created_at->format('Y-m-d-H-i-s') . ')';
             $documentHistory->save();
 
+            $selectedBatch = floatval($this->selectedBatchNo) ? $this->selectedBatchNo : null;
+
             $materialReceivingReportSummary = (new MaterialReceivingReportExport)
+                ->forBatch($selectedBatch)->forPurchaseRequest($this->selectedPurchaseRequestId)
+                ->forPurchaseOrder($this->selectedPurchaseOrderId)
                 ->store($filePath = 'material-receiving-reports/material-receiving-report-'
                     . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
                 ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
@@ -112,6 +160,13 @@ class Index extends Component
         if ($this->pendingDocumentHistoryFilePath) {
             $this->completedDocumentHistoryDocumentLink = object_get($pendingDocumentHistory, 'document_link');
         }
+    }
+
+    public function mount()
+    {
+        $this->batches = $this->getBatchNos();
+        $this->purchaseOrderIds = $this->getPurchaseOrderIds();
+        $this->purchaseRequestIds = $this->getPurchaseRequestIds();
     }
 
     public function render()
