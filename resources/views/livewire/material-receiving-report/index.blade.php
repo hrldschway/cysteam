@@ -54,105 +54,228 @@
         </div>
 
         <div class="card-body">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-md-12 table-responsive">
-                        <table
-                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th class="text-center">
-                                        MRR Date
-                                    </th>
-                                    <th class="text-center">
-                                        Batch No.
-                                    </th>
-                                    <th class="text-center">
-                                        PO ID
-                                    </th>
-                                    <th class="text-center">
-                                        PR ID
-                                    </th>
-                                    <th class="text-center">
-                                        MR ID
-                                    </th>
-                                    <th class="text-center">
-                                        Supplier
-                                    </th>
-                                    <th class="text-center">
-                                        Invoice No
-                                    </th>
-                                    <th class="text-center">
-                                        DR No
-                                    </th>
-                                    <th class="text-center">
-                                        Item Description
-                                    </th>
-                                    <th class="text-center">
-                                        Quantity
-                                    </th>
-                                    <th class="text-center">
-                                        UOM
-                                    </th>
-                                    <th class="text-center">
-                                        Unit Price
-                                    </th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @foreach ($receiptEntryInventories as $receiptEntryInventory)
-                                    <tr>
-                                        <td class="text-center">
-                                            {{ $receiptEntryInventory->received_date }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ $receiptEntryInventory->batch }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ $receiptEntryInventory->purchase_order_id }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ $receiptEntryInventory->purchase_request_id }}
-                                        </td>
-                                        <td class="text-center">
-                                            MR ID
-                                        </td>
-                                        <td class="text-center">
-                                            {{ object_get($receiptEntryInventory->supplier, 'name') }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ object_get($receiptEntryInventory->payable_transaction, 'invoice_number') }}
-                                        </td>
-                                        <td class="text-center">
-                                            DR No
-                                        </td>
-                                        <td class="text-center">
-                                            {{ object_get($receiptEntryInventory->item, 'name') }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ $receiptEntryInventory->quantity }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ App\Enums\UnitOfMeasurement::PIECE }}
-                                        </td>
-                                        <td class="text-center">
-                                            @money($receiptEntryInventory->purchase_price ?? 0, 'PHP')
-                                        </td>
-                                    </tr>
+            <div class="row justify-content-between">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedPurchaseOrderId" name="state" id="purchase-order"
+                                class="form-control searchable-select" style="width: 72%">
+                                <option value="All">
+                                    All
+                                </option>
+                                @foreach ($purchaseOrderIds as $purchaseOrderId)
+                                    <option value="{{ $purchaseOrderId }}">
+                                        {{ $purchaseOrderId }}
+                                    </option>
                                 @endforeach
-                            </tbody>
-                        </table>
-
-                        @if (method_exists($receiptEntryInventories, 'links'))
-                            <div class="d-flex justify-content-center">
-                                {{ $receiptEntryInventories->links() }}
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">
+                                    Purchase Orders <i class="la la-filter"></i>
+                                </span>
                             </div>
-                        @endif
+                        </div>
                     </div>
                 </div>
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedPurchaseRequestId" name="state" id="purchase-request"
+                                class="form-control searchable-select" style="width: 65%">
+                                <option value="All">
+                                    All
+                                </option>
+                                @foreach ($purchaseRequestIds as $purchaseRequestId)
+                                    <option value="{{ $purchaseRequestId }}">
+                                        {{ $purchaseRequestId }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">
+                                    Purchase Requests <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-end mt-5">
+                <div class="col-md-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedBatchNo" name="state" id="batch"
+                                class="form-control searchable-select" style="width: 72%">
+                                <option value="All">
+                                    All
+                                </option>
+                                @foreach ($batches as $batchNo)
+                                    <option value="{{ $batchNo }}">
+                                        {{ $batchNo }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">
+                                    Batches <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                @if ($receiptEntryInventories->isNotEmpty())
+                    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                        <div class="col-md-12 table-responsive">
+                            <table
+                                class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">
+                                            MRR Date
+                                        </th>
+                                        <th class="text-center">
+                                            Batch No.
+                                        </th>
+                                        <th class="text-center">
+                                            PO ID
+                                        </th>
+                                        <th class="text-center">
+                                            PR ID
+                                        </th>
+                                        <th class="text-center">
+                                            MR ID
+                                        </th>
+                                        <th class="text-center">
+                                            Supplier
+                                        </th>
+                                        <th class="text-center">
+                                            Invoice No
+                                        </th>
+                                        <th class="text-center">
+                                            DR No
+                                        </th>
+                                        <th class="text-center">
+                                            Item Description
+                                        </th>
+                                        <th class="text-center">
+                                            Quantity
+                                        </th>
+                                        <th class="text-center">
+                                            UOM
+                                        </th>
+                                        <th class="text-center">
+                                            Unit Price
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach ($receiptEntryInventories as $receiptEntryInventory)
+                                        <tr>
+                                            <td class="text-center">
+                                                {{ $receiptEntryInventory->received_date }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ $receiptEntryInventory->batch }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ $receiptEntryInventory->purchase_order_id }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ $receiptEntryInventory->purchase_request_id }}
+                                            </td>
+                                            <td class="text-center">
+                                                MR ID
+                                            </td>
+                                            <td class="text-center">
+                                                {{ object_get($receiptEntryInventory->supplier, 'name') }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ object_get($receiptEntryInventory->payable_transaction, 'invoice_number') }}
+                                            </td>
+                                            <td class="text-center">
+                                                DR No
+                                            </td>
+                                            <td class="text-center">
+                                                {{ object_get($receiptEntryInventory->item, 'name') }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ $receiptEntryInventory->quantity }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ App\Enums\UnitOfMeasurement::PIECE }}
+                                            </td>
+                                            <td class="text-center">
+                                                @money($receiptEntryInventory->purchase_price ?? 0, 'PHP')
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+
+                            @if (method_exists($receiptEntryInventories, 'links'))
+                                <div class="d-flex justify-content-center">
+                                    {{ $receiptEntryInventories->links() }}
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @else
+                    <div class="h1 mx-auto mt-10">
+                        No Receipt Entry Inventory
+                    </div>
+                @endif
             </div>
         </div>
     </div>
     {{-- Material Receiving Reports --}}
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            renderBatchSelect();
+            renderPurchaseOrderSelect();
+
+            $('#purchase-order').on('change', function(e) {
+                @this.set('selectedPurchaseOrderId', e.target.value);
+            });
+
+            $('#purchase-request').on('change', function(e) {
+                @this.set('selectedPurchaseRequestId', e.target.value);
+            });
+
+            $('#batch').on('change', function(e) {
+                @this.set('selectedBatchNo', e.target.value);
+            });
+        });
+
+        function renderPurchaseOrderSelect() {
+            $('#purchase-order').select2({
+                placeholder: 'Select purchase order.',
+                width: '100%',
+                dropdownAutoWidth: true,
+            });
+        }
+
+        function renderPurchaseRequestSelect() {
+            $('#purchase-request').select2({
+                placeholder: 'Select purchase request.',
+                width: '100%',
+                dropdownAutoWidth: true,
+            });
+        }
+
+        function renderBatchSelect() {
+            $('#batch').select2({
+                placeholder: 'Select batch.',
+                width: '100%',
+                dropdownAutoWidth: true,
+            });
+        }
+    </script>
+@endpush
