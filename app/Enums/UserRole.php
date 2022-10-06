@@ -14,6 +14,7 @@ use BenSampo\Enum\Enum;
  * @method static static SUPPLIER()
  * @method static static TRUCKING_POS_APP()
  * @method static static KITCHEN()
+ * @method static static AGENT()
  */
 final class UserRole extends Enum
 {
@@ -26,4 +27,5 @@ final class UserRole extends Enum
     const SUPPLIER            = "Supplier";
     const TRUCKING_POS_APP    = "Trucking POS App";
     const KITCHEN             = "Kitchen";
+    const AGENT               = "Agent";
 }
