@@ -4,7 +4,6 @@ namespace App\Http\Livewire\MaterialReceivingReport;
 
 use App\Enums\DocumentHistoryTypeEnum;
 use App\Exports\MaterialReceivingReportExport;
-use App\Exports\PurchaseRequestSummaryExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
 use App\Models\DocumentHistory;
 use App\Models\PurchaseOrder;
@@ -15,7 +14,6 @@ use Illuminate\Support\Str;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Maatwebsite\Excel\Facades\Excel;
 
 class Index extends Component
 {
@@ -24,13 +22,13 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $selectedBatchNo, $selectedPurchaseOrderId, $selectedPurchaseRequestId;
+    public $selectedBatchNo, $selectedPurchaseOrderId, $selectedPurchaseRequestId, $selectedReceivedDate;
 
     public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink;
 
     public $pendingDocumentHistoryFilePath;
 
-    public $purchaseOrderIds, $purchaseRequestIds, $batches;
+    public $purchaseOrderIds, $purchaseRequestIds, $batches, $receivedDates;
 
     protected function getReceiptEntryInventoriesQuery()
     {
@@ -47,6 +45,9 @@ class Index extends Component
         if ($this->selectedBatchNo) {
             $selectedBatch = floatval($this->selectedBatchNo) ? $this->selectedBatchNo : null;
             $receiptEntryInventories = $receiptEntryInventories->where('batch', $selectedBatch);
+        }
+        if (checkIfValidDate($this->selectedReceivedDate) || $this->selectedReceivedDate === 'No Defined Received Date') {
+            $receiptEntryInventories = $receiptEntryInventories->where('received_at', $this->selectedReceivedDate);
         }
         return $receiptEntryInventories;
     }
@@ -79,6 +80,17 @@ class Index extends Component
                     return 'No Defined Batch';
                 }
                 return $batch;
+            });
+    }
+
+    protected function getReceivedDates()
+    {
+        return ReceiptEntryInventory::selectRaw('DISTINCT(received_at)')->pluck('received_at')
+            ->map(function ($receivedDate) {
+                if (!$receivedDate) {
+                    return 'No Defined Received Date';
+                }
+                return $receivedDate;
             });
     }
 
@@ -132,8 +144,10 @@ class Index extends Component
             $selectedBatch = floatval($this->selectedBatchNo) ? $this->selectedBatchNo : null;
 
             $materialReceivingReportSummary = (new MaterialReceivingReportExport)
-                ->forBatch($selectedBatch)->forPurchaseRequest($this->selectedPurchaseRequestId)
+                ->forPurchaseRequest($this->selectedPurchaseRequestId)
                 ->forPurchaseOrder($this->selectedPurchaseOrderId)
+                ->forBatch($selectedBatch)
+                ->forReceivedDate($this->selectedReceivedDate)
                 ->store($filePath = 'material-receiving-reports/material-receiving-report-'
                     . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
                 ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
@@ -167,6 +181,7 @@ class Index extends Component
         $this->batches = $this->getBatchNos();
         $this->purchaseOrderIds = $this->getPurchaseOrderIds();
         $this->purchaseRequestIds = $this->getPurchaseRequestIds();
+        $this->receivedDates = $this->getReceivedDates();
     }
 
     public function render()
