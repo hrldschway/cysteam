@@ -181,6 +181,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('expenses.')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
+        Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->name('show');
+        Route::post('expenses', [ExpenseController::class, 'store'])->name('store');
+        Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('update');
+        Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
     });
 
     /**
