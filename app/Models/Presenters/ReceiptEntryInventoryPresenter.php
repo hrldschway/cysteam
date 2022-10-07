@@ -65,26 +65,4 @@ trait ReceiptEntryInventoryPresenter
     {
         return Str::padLeft(object_get($this->purchase_order, 'id', 0), 6, 0);
     }
-
-    public function getReceivedDateAttribute(): ?string
-    {
-        if ($inventoryCount = $this->purchaseOrderItem->inventories()
-            ->selectRaw('COUNT(*) AS inventory_count')
-            ->pluck('inventory_count')->first() === 1
-        ) {
-            $inventory = $this->purchaseOrderItem->inventories()
-                ->select('received_at')->first();
-            if ($inventory->received_at) {
-                return Carbon::parse($inventory->received_at)->format('F j, Y');
-            }
-        }
-
-        $inventory = $this->purchaseOrderItem->inventories()
-            ->where('original_quantity', $this->quantity)->first();
-
-        if ($inventory && $inventory->received_at) {
-            return Carbon::parse($inventory->received_at)->format('F j, Y');
-        }
-        return null;
-    }
 }
