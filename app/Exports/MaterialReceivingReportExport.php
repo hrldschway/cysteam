@@ -20,7 +20,7 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
 {
     use Exportable;
 
-    public $batchNo, $purchaseOrderId, $purchaseRequestId, $receivedDate;
+    public $batchNo, $purchaseOrderId, $purchaseRequestId, $startDate, $endDate;
 
     public function forPurchaseRequest(?int $purchaseRequestId)
     {
@@ -40,9 +40,10 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
         return $this;
     }
 
-    public function forReceivedDate(?string $receivedDate)
+    public function forDates(?string $startDate, ?string $endDate)
     {
-        $this->receivedDate = $receivedDate;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
         return $this;
     }
 
@@ -61,9 +62,11 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
         if ($this->batchNo) {
             $receiptEntryInventories = $receiptEntryInventories->where('batch', $this->batchNo);
         }
-        if (checkIfValidDate($this->receivedDate) || $this->receivedDate === 'No Defined Received Date') {
-            $receiptEntryInventories = $receiptEntryInventories->where('received_at', $this->receivedDate);
+        if (checkIfValidDate($this->startDate) && checkIfValidDate($this->endDate)) {
+            $receiptEntryInventories = $receiptEntryInventories
+                ->whereBetween('received_at', [$this->startDate, $this->endDate]);
         }
+        $receiptEntryInventories = $receiptEntryInventories->orderBy('purchase_order_item_id');
         return $receiptEntryInventories;
     }
 
