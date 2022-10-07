@@ -18,6 +18,7 @@ class ExpenseController extends Controller
     {
         $expense = Expense::find($request->modifier);
         return Validator::make($request->all(), [
+            'user_id' => ['required'],
             'reference' => ['required'],
             'particulars' => ['required'],
             'expense_at' => ['date', 'required']
@@ -42,9 +43,9 @@ class ExpenseController extends Controller
                 $expenses = $expenses->where('name', 'LIKE', '%' . $request->search . '%');
             }
 
-            $expenses = $expenses->orderBy('name')->paginate();
+            $expenses = $expenses->paginate();
 
-            return response()->json(['results' => new ExpenseResource($expenses)]);
+            return response()->json(['results' => new ExpenseResourceCollection($expenses)]);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
@@ -60,24 +61,20 @@ class ExpenseController extends Controller
     {
         try {
             $validator = $this->expenseValidator($request);
+
             if ($validator->fails()) {
                 return response()->json($validator->errors(), 422);
             }
 
             $expense = new Expense($validator->validated());
-            DB::transaction(function () use ($expense) {
-                $expense->save();
-            });
+            $expense->save();
 
             return response()->json([
-                'message' => 'The expense was created.',
-                'data' => new ExpenseResource($expense)
+                'data' => new ExpenseResource($expense),
+                'status' => 'The expense has been created.'
             ], 201);
         } catch (\Throwable $th) {
-            return response()->json([
-                'message' => 'Something went wrong. Try again.',
-                'error' => $th
-            ], 500);
+            return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
     }
 
