@@ -63,6 +63,28 @@
                     Material Receiving Reports
                 </h3>
             </div>
+
+            <div class="card-toolbar">
+                <div class="d-flex align-items-center justify-content-center flex-wrap">
+                    <div class="input-group">
+                        <div id="purchase-request-date-filter" class="input-group-prepend">
+                            <input type="text" class="form-control" placeholder="Filter by date" readonly />
+                        </div>
+                        <div class="input-group-append">
+                            @if ($startDate && $endDate)
+                                <button id="reset-date-range" wire:click="resetDateRangeFilter()"
+                                    class="btn btn-primary input-group-text">
+                                    <i class="la la-calendar-times"></i>
+                                </button>
+                            @else
+                                <span class="input-group-text">
+                                    <i class="la la-calendar-check"></i>
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="card-body">
@@ -113,33 +135,7 @@
                 </div>
             </div>
 
-            <div class="row justify-content-between mt-5">
-                <div class="col-md-6">
-                    <div wire:ignore>
-                        <div class="input-group">
-                            <select wire:model="selectedReceivedDate" name="state" id="received-date"
-                                class="form-control searchable-select" style="width: 72%">
-                                <option value="All">
-                                    All
-                                </option>
-                                @foreach ($receivedDates as $receivedDate)
-                                    <option value="{{ $receivedDate }}">
-                                        @if ($receivedDate === 'No Defined Received Date')
-                                            {{ $receivedDate }}
-                                        @else
-                                            {{ Carbon\Carbon::parse($receivedDate)->format('F j, Y') }}
-                                        @endif
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text" type="submit">
-                                    Received Dates <i class="la la-filter"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="row justify-content-end mt-5">
                 <div class="col-md-6">
                     <div wire:ignore>
                         <div class="input-group">
@@ -278,6 +274,8 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
+            renderPurchaseRequestDateFilter();
+
             $('#purchase-order').on('change', function(e) {
                 @this.set('selectedPurchaseOrderId', e.target.value);
             });
@@ -286,13 +284,26 @@
                 @this.set('selectedPurchaseRequestId', e.target.value);
             });
 
-            $('#received-date').on('change', function(e) {
-                @this.set('selectedReceivedDate', e.target.value);
-            });
-
             $('#batch').on('change', function(e) {
                 @this.set('selectedBatchNo', e.target.value);
             });
+
+            window.addEventListener('reset-date-range', event => {
+                $('#purchase-request-date-filter .form-control').val('');
+            });
         });
+
+        function renderPurchaseRequestDateFilter() {
+            $('#purchase-request-date-filter').daterangepicker({
+                buttonClasses: ' btn',
+                applyClass: 'btn-primary',
+                cancelClass: 'btn-secondary'
+            }, function(start, end, label) {
+                @this.set('startDate', start.format('YYYY-MM-DD'));
+                @this.set('endDate', end.format('YYYY-MM-DD'));
+                $('#purchase-request-date-filter .form-control')
+                    .val(start.format('MMM DD, YYYY') + ' - ' + end.format('MMM DD, YYYY'));
+            });
+        }
     </script>
 @endpush
