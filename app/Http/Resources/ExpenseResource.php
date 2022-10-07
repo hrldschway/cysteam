@@ -17,10 +17,9 @@ class ExpenseResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'operating_expense' => $this->operating_expense,
-            'payee' => $this->payee,
-            'amount' => $this->amount,
-            'user' => $this->when($this->relationLoaded('user'), new UserResource($this->user), $this->user->name ?? null)
+            'reference' => $this->reference,
+            'particulars' => $this->particulars,
+            'expense_at' => $this->expense_at,
         ];
     }
 }
