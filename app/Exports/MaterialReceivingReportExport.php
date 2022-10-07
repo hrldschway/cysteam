@@ -12,12 +12,15 @@ use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, ShouldQueue, WithHeadings, WithMapping
+class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, ShouldQueue, WithHeadings, WithMapping, WithStyles
 {
     use Exportable;
 
-    public $batchNo, $purchaseOrderId, $purchaseRequestId;
+    public $batchNo, $purchaseOrderId, $purchaseRequestId, $receivedDate;
 
     public function forPurchaseRequest(?int $purchaseRequestId)
     {
@@ -37,6 +40,12 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
         return $this;
     }
 
+    public function forReceivedDate(?string $receivedDate)
+    {
+        $this->receivedDate = $receivedDate;
+        return $this;
+    }
+
     public function query()
     {
         $receiptEntryInventories = ReceiptEntryInventory::query();
@@ -51,6 +60,9 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
         }
         if ($this->batchNo) {
             $receiptEntryInventories = $receiptEntryInventories->where('batch', $this->batchNo);
+        }
+        if (checkIfValidDate($this->receivedDate) || $this->receivedDate === 'No Defined Received Date') {
+            $receiptEntryInventories = $receiptEntryInventories->where('received_at', $this->receivedDate);
         }
         return $receiptEntryInventories;
     }
@@ -81,8 +93,8 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
     public function map($receiptEntryInventory): array
     {
         return [
-            '',
-            $receiptEntryInventory->received_date,
+            null,
+            $receiptEntryInventory->received_at ? $receiptEntryInventory->received_at->format('F j, Y') : null,
             $receiptEntryInventory->batch,
             $receiptEntryInventory->purchase_order_id,
             $receiptEntryInventory->purchase_request_id,
@@ -98,6 +110,14 @@ class MaterialReceivingReportExport implements FromQuery, ShouldAutoSize, Should
             null,
             null,
             null
+        ];
+    }
+
+    public function styles(Worksheet $worksheet)
+    {
+        return [
+            'K' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
+            'M' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]]
         ];
     }
 }
