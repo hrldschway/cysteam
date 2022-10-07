@@ -29,6 +29,15 @@ class ReceiptEntryInventory extends Model
         'expiration_at'
     ];
 
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'received_at' => 'date:Y-m-d',
+    ];
+
     public function getQuantityAttribute($value)
     {
         $whole = (int) $value;
