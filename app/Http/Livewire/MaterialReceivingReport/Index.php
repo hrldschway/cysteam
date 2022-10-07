@@ -30,6 +30,8 @@ class Index extends Component
 
     public $purchaseOrderIds, $purchaseRequestIds, $batches, $receivedDates;
 
+    public $startDate, $endDate;
+
     protected function getReceiptEntryInventoriesQuery()
     {
         $receiptEntryInventories = ReceiptEntryInventory::query();
@@ -46,9 +48,11 @@ class Index extends Component
             $selectedBatch = floatval($this->selectedBatchNo) ? $this->selectedBatchNo : null;
             $receiptEntryInventories = $receiptEntryInventories->where('batch', $selectedBatch);
         }
-        if (checkIfValidDate($this->selectedReceivedDate) || $this->selectedReceivedDate === 'No Defined Received Date') {
-            $receiptEntryInventories = $receiptEntryInventories->where('received_at', $this->selectedReceivedDate);
+        if (checkIfValidDate($this->startDate) && checkIfValidDate($this->endDate)) {
+            $receiptEntryInventories = $receiptEntryInventories
+                ->whereBetween('received_at', [$this->startDate, $this->endDate]);
         }
+        $receiptEntryInventories = $receiptEntryInventories->orderBy('purchase_order_item_id');
         return $receiptEntryInventories;
     }
 
@@ -146,8 +150,7 @@ class Index extends Component
             $materialReceivingReportSummary = (new MaterialReceivingReportExport)
                 ->forPurchaseRequest($this->selectedPurchaseRequestId)
                 ->forPurchaseOrder($this->selectedPurchaseOrderId)
-                ->forBatch($selectedBatch)
-                ->forReceivedDate($this->selectedReceivedDate)
+                ->forBatch($selectedBatch)->forDates($this->startDate, $this->endDate)
                 ->store($filePath = 'material-receiving-reports/material-receiving-report-'
                     . $documentHistory->created_at->format('Y-m-d-H-i-s') . '.xlsx', 'public')
                 ->chain([new NotifyUserOfCompletedDocumentHistoryExport($documentHistory)]);
@@ -174,6 +177,13 @@ class Index extends Component
         if ($this->pendingDocumentHistoryFilePath) {
             $this->completedDocumentHistoryDocumentLink = object_get($pendingDocumentHistory, 'document_link');
         }
+    }
+
+    public function resetDateRangeFilter()
+    {
+        $this->startDate = null;
+        $this->endDate = null;
+        $this->dispatchBrowserEvent('reset-date-range');
     }
 
     public function mount()
