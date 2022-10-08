@@ -104,6 +104,11 @@ class PurchaseOrder extends Model
         return $this->belongsTo(PurchaseRequest::class);
     }
 
+    public function receiptEntryInventories()
+    {
+        return $this->hasManyThrough(ReceiptEntryInventory::class, PurchaseOrderItem::class);
+    }
+
     /**
      * Get the supplier that owns the purchase order.
      *

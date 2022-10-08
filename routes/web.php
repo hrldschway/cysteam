@@ -184,6 +184,7 @@ use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Models\Variant;
 use App\Models\Warehouse;
+use App\Models\ServiceCharge;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -193,6 +194,7 @@ use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
@@ -200,7 +202,6 @@ use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\TaskController;
-use App\Models\ServiceCharge;
 
 /*
 |--------------------------------------------------------------------------
@@ -703,6 +704,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/comment', [PurchaseOrderItemController::class, 'commentStore'])->middleware('can:update,purchaseOrderItem')->name('commentStore');
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/completed', [PurchaseOrderItemController::class, 'completed'])->middleware('can:update,purchaseOrderItem')->name('completed');
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/pending', [PurchaseOrderItemController::class, 'pending'])->middleware('can:update,purchaseOrderItem')->name('pending');
+    });
+
+    /**
+     * Routes for material receiving reports.
+     */
+    Route::name('materialReceivingReports.')->prefix('material-receiving-reports')->group(function () {
+        Route::get('', [MaterialReceivingReportController::class, 'index'])->name('index');
+        Route::get('print', [MaterialReceivingReportController::class, 'generateExcel'])->name('generateExcel');
     });
 
     /**

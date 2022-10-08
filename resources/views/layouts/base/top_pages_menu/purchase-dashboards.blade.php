@@ -11,7 +11,7 @@
         @endcan
 
         <li class="menu-item">
-                <i class="la la-arrow-right menu-arrow text-xl"></i>
+            <i class="la la-arrow-right menu-arrow text-xl"></i>
         </li>
 
         @can('purchase_orders_access')
@@ -31,6 +31,19 @@
             <li class="menu-item">
                 <a href="{{ route('receiptEntries.index') }}" class="menu-link">
                     <span class="menu-text">Receipt Entry</span>
+                    <i class="menu-arrow"></i>
+                </a>
+            </li>
+        @endcan
+
+        <li class="menu-item">
+            <i class="la la-arrow-right menu-arrow text-xl"></i>
+        </li>
+
+        @can('purchase_orders_access')
+            <li class="menu-item">
+                <a href="{{ route('materialReceivingReports.index') }}" class="menu-link">
+                    <span class="menu-text">Material Receiving Report</span>
                     <i class="menu-arrow"></i>
                 </a>
             </li>

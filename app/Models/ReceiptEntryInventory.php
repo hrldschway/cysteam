@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\ReceiptEntryInventoryPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
@@ -9,6 +10,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 class ReceiptEntryInventory extends Model
 {
     use HasFactory, Loggable;
+    use ReceiptEntryInventoryPresenter;
 
     protected $fillable = [
         'item_id',
@@ -25,6 +27,15 @@ class ReceiptEntryInventory extends Model
         'has_inventory',
         'lot_number',
         'expiration_at'
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'received_at' => 'date:Y-m-d',
     ];
 
     public function getQuantityAttribute($value)
