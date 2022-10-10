@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\FloatingInventoryController;
 use App\Http\Controllers\Api\CollectionTransactionController;
+use App\Http\Controllers\api\ExpenseDistributionController;
 use App\Http\Controllers\Api\InventoryAdjustmentController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Api\VariantController;
 use App\Http\Controllers\Api\PurchaseOrderItemController;
 use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\RefundController;
+use App\Http\Resources\ExpenseDistributionCollection;
 
 /*
 |--------------------------------------------------------------------------
@@ -185,6 +187,14 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::post('expenses', [ExpenseController::class, 'store'])->name('store');
         Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('update');
         Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('expenseDistributions.')->group(function () {
+        Route::get('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'index']);
+
+        Route::post('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'store']);
+
+        Route::delete('expenses/{expense}/expense-distributions/{expenseDistribution}', [ExpenseDistributionController::class, 'destroy']);
     });
 
     /**
