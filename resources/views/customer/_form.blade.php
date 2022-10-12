@@ -213,3 +213,15 @@
     </div>
 </div>
 {{-- Credit Limit --}}
+
+<div class="form-group row">
+    <label for="vat_type" class="col-md-4 col-form-label text-md-right">Key Account:</label>
+
+    <div class="col-md-6 checkbox-inline">
+        <label class="checkbox">
+            <input type="hidden" name="is_key_account" value="0">
+            <input class="form-check-input" id="is_key_account" type="checkbox" name="is_key_account" value="1" @if(old('is_key_account', $customer->is_key_account ?? 0)) checked @endif>
+            <span></span>
+        </label>
+    </div>
+</div>
