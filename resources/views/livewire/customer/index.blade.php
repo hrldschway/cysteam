@@ -27,20 +27,42 @@
         </div>
 
         <div class="card-body col-12">
-            <div class="form-group w-100">
-                <div class="input-group">
-                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
-                    <div class="input-group-append">
-                        <button class="btn btn-secondary" type="submit">Search</button>
+            <div class="col-12 row d-flex justify-content-between">
+                <div class="col-6">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
+                            <div class="input-group-append">
+                                <button class="btn btn-secondary" type="submit">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedAccount" name="status" id="status"
+                                class="form-control searchable-select"> 
+                                <option value="All">All</option>
+                                <option value="isKeyAccount">Key Account</option>
+                                <option value="isLocalAccount">Local Account</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Account Type
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12 row d-flex justify-content-center">
-                <div class="col-md-6">
+
+            <div class="col-12 row d-flex justify-content-between">
+                <div class="col-6">
                     <div wire:ignore>
-                        <div class="input-group w-100">
+                        <div class="input-group">
                             <select wire:model="customerCategory" name="customerCategory" id="customerCategory"
-                                class="form-control searchable-select" style="width: 50%">
+                                class="form-control searchable-select">
                                 <option value="All">All</option>
                                 @foreach($customerCategories as $customerCategory)
                                     <option value="{{ $customerCategory->id }}">{{ $customerCategory->category }}</option>
@@ -54,11 +76,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-6">
                     <div wire:ignore>
-                        <div class="input-group w-100">
+                        <div class="input-group">
                             <select wire:model.lazy="municipality" name="name" id="municipality" 
-                            class="form-control searchable-select" style="width: 50%">
+                            class="form-control searchable-select">
                                 <option>All</option>
                                 @foreach($municipalities as $municipality)
                                     <option value="{{ $municipality->id }}">{{ ucwords(mb_strtolower($municipality->name)) }}</option>
@@ -222,6 +244,9 @@
 
         $('#municipality').on('change', function (e) {
             @this.set('municipality', e.target.value);
+        });
+        $('#status').on('change', function (e) {
+            @this.set('selectedAccount', e.target.value);
         });
     </script>
     <script>
