@@ -32,7 +32,8 @@ class CustomerRequest extends FormRequest
             'personnel_name' => ['bail', 'required'],
             'street' => ['bail', 'nullable'],
             'tin' => ['bail', 'nullable'],
-            'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)]
+            'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
+            'is_key_account' => ['bail', 'required']
         ];
     }
 

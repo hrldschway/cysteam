@@ -216,6 +216,19 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Key Account</span>
+                                        </td>
+                                        <td>
+                                            @if ($customer->is_key_account == 1)
+                                                Yes
+                                            @else
+                                                No
+                                            @endif
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Documents: </span>
                                         </td>
                                         <td>
