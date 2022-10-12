@@ -64,6 +64,15 @@ class Show extends Component
         ]);
     }
 
+    public function generateEndingInventory()
+    {
+        $trucking = $this->getTrucking();
+        $trucking->generated_ending = true;
+        $trucking->save();
+
+        return redirect()->route('truckings.endingInventory', $trucking->id);
+    }
+
     public function confirmFinalizeTruckingItems()
     {
         $this->alert('info', 'Are you sure?', [
