@@ -73,6 +73,7 @@ class TruckingItems extends Component
     {
         $truckingItem = TruckingItem::find($data['data']['truckingItem']);
         if ($truckingItem) {
+            $truckingItem->sizes()->detach();
             $truckingItem->delete();
             $this->alert('success', 'Successfully Deleted Trucking Item', [
                 'position' => 'center',
