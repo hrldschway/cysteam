@@ -35,6 +35,7 @@ class Customer extends Model
         'street',
         'tin',
         'payment_terms',
+        'is_key_account',
     ];
 
     protected $attributes = [
