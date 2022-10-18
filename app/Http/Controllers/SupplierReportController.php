@@ -14,6 +14,7 @@ use App\Traits\SupplierReportTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class SupplierReportController extends Controller
@@ -98,4 +99,39 @@ class SupplierReportController extends Controller
 
         return new SupplierAreaExport($request);
     }
+
+    public function customerSalesDetails(Request $request, Item $item)
+    {
+        // abort_if(Gate::denies('supplier_reports_show'), 403);
+
+        $items = DB::table('items')
+            ->selectRaw('items.id,
+                items.name,
+                SUM(cart_items.quantity) as total_quantity,
+                cart_items.price,
+                SUM(cart_items.discount) as total_discount,
+                SUM(cart_items.total_amount) as total_gross_sales')
+            ->join('cart_items', 'cart_items.item_id', '=', 'items.id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->join('customers', 'customers.id', '=', 'carts.customer_id')
+            ->where('customers.id', 'customer_id')
+            ->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                ->where('supplier_items.supplier_id', 'supplier_id')
+                ->groupBy('cart_items.price',
+                    'items.id', 
+                    'items.name',
+                );
+            $items = filterByDate($items, 'carts.receipt_date')
+            ->orderBy('items.name')->paginate();
+
+            $items->appends([
+                'filter' => $request->filter, 'start' => $request->start,
+                'end' => $request->end, 'searchQuery' => $request->searchQuery
+            ]);
+
+            dd($items);
+
+        return view('supplier_report.customer_sales_details', compact('items', 'item'));
+    }
+
 }
