@@ -2,25 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\GeneralInventoryType;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
-use App\Http\Requests\ReceiptEntryInventoryRequest;
-use App\Models\Inventory;
-use App\Models\Lot;
 use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
-use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
 use App\Models\Warehouse;
 use App\Traits\HistoryTrait;
 use App\Traits\GeneralInventorable;
 use App\Traits\PayableTransactionTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 
 class ReceiptEntryController extends Controller
 {
@@ -68,8 +59,8 @@ class ReceiptEntryController extends Controller
                 $receiptEntry->purchase_order_item_id = $purchaseOrderItem->id;
                 $receiptEntry->received_quantity = 0;
                 $receiptEntry->balance = ($purchaseOrderItem->original_quantity - $receiptEntry->received_quantity);
-                $receiptEntry->cost_per_unit = $purchaseOrderItem->discounted_price;
-                $receiptEntry->total_cost = ($purchaseOrderItem->discounted_unit_price * $receiptEntry->received_quantity);
+                $receiptEntry->cost_per_unit = $purchaseOrderItem->final_unit_price;
+                $receiptEntry->total_cost = ($purchaseOrderItem->final_unit_price * $receiptEntry->received_quantity);
                 $receiptEntry->save();
 
                 foreach ($purchaseOrderItem->sizes as $size) {
@@ -80,11 +71,11 @@ class ReceiptEntryController extends Controller
 
         return view('purchase_orders.receiptEntry', compact('purchaseOrder'));
     }
-    
+
     public function completePurchaseOrder(PurchaseOrder $purchaseOrder)
     {
         $isCompleted = $purchaseOrder->purchaseOrderItems()
-                ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
+            ->where('state', PurchaseOrderItemState::IN_PROGRESS)->doesntExist();
 
         if ($isCompleted) {
             $purchaseOrder->state = PurchaseOrderState::COMPLETED;
@@ -108,10 +99,10 @@ class ReceiptEntryController extends Controller
         $warehouses = Warehouse::query();
         $warehouses->select('id', 'name as text');
 
-        if($request->search) {
+        if ($request->search) {
             $warehouses->where('name', 'LIKE', '%' . $request->search . '%');
         }
-        
+
         $warehouses->orderBy('name');
         $warehouses = $warehouses->simplePaginate(5);
 

@@ -35,6 +35,7 @@ class Customer extends Model
         'street',
         'tin',
         'payment_terms',
+        'is_key_account',
     ];
 
     protected $attributes = [
@@ -363,5 +364,10 @@ class Customer extends Model
     public function cartItems()
     {
         return $this->hasManyThrough(CartItem::class, Cart::class);
+    }
+
+    public function customerDiscounts()
+    {
+        return $this->hasMany(CustomerDiscount::class);
     }
 }

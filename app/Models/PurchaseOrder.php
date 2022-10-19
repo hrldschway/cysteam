@@ -4,16 +4,18 @@ namespace App\Models;
 
 use App\Enums\PurchaseOrderState;
 use App\Models\Presenters\PurchaseOrderPresenter;
+use App\QueryBuilders\PurchaseOrderQueryBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Optix\Media\HasMedia;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PurchaseOrder extends Model
 {
     use PurchaseOrderPresenter;
-    use HasFactory,HasMedia, SoftDeletes, Loggable;
+    use HasFactory, HasMedia, SoftDeletes, Loggable;
 
     /**
      * Set the fillable columns.
@@ -45,6 +47,11 @@ class PurchaseOrder extends Model
         'total_ordered_amount',
     ];
 
+    public function newEloquentBuilder($query): PurchaseOrderQueryBuilder
+    {
+        return new PurchaseOrderQueryBuilder($query);
+    }
+
     /**
      * Get all purchase orders.
      *
@@ -56,8 +63,8 @@ class PurchaseOrder extends Model
             $query->whereState($state);
         })->where(function ($query) use ($searchQuery) {
             $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
+                ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('description', 'LIKE', '%' . $searchQuery . '%');
         });
     }
 
@@ -65,7 +72,7 @@ class PurchaseOrder extends Model
     {
         return  $query->where(function ($query) use ($searchQuery) {
             $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                    ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
+                ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
         });
     }
 
@@ -75,7 +82,7 @@ class PurchaseOrder extends Model
      * @param  string $searchQuery
      * @return void
      */
-    public function purchaseOrderItems($searchQuery = '')
+    public function purchaseOrderItems($searchQuery = ''): HasMany
     {
         return $this->hasMany(PurchaseOrderItem::class)
             ->where(function ($query) use ($searchQuery) {
@@ -95,6 +102,11 @@ class PurchaseOrder extends Model
     public function purchaseRequest()
     {
         return $this->belongsTo(PurchaseRequest::class);
+    }
+
+    public function receiptEntryInventories()
+    {
+        return $this->hasManyThrough(ReceiptEntryInventory::class, PurchaseOrderItem::class);
     }
 
     /**

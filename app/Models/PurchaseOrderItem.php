@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Akaunting\Money\Money;
+use App\Models\Presenters\PurchaseOrderItemPresenter;
 use AttributeAccessor;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class PurchaseOrderItem extends Model
 {
     use HasFactory, Loggable;
+    use PurchaseOrderItemPresenter;
 
     /**
      * Set the fillable columns.
@@ -44,34 +46,12 @@ class PurchaseOrderItem extends Model
 
     public function getOriginalQuantityAttribute($value)
     {
-        if(empty($value) && empty(object_get($this->receiptEntry, 'received_quantity', null))) {
+        if (empty($value) && empty(object_get($this->receiptEntry, 'received_quantity', null))) {
             $value = $this->quantity;
             $this->save();
         }
 
         return $value;
-    }
-
-    // To do: remove this. di na ata kelangan ito.
-    public function getDiscountedUnitPriceAttribute()
-    {
-        if ($this->supplierItem) {
-            $supplierItemDiscounts = $this->supplierItem->supplierItemDiscounts;
-
-            $discountedPrice = $this->price;
-
-            foreach($supplierItemDiscounts as $supplierItemDiscount) {
-                if($supplierItemDiscount->is_percentage) {
-                    $discountedPrice -= ($discountedPrice * ($supplierItemDiscount->discount / 100));
-                } else {
-                    $discountedPrice -= $supplierItemDiscount->discount;
-                }
-            }
-
-            return $discountedPrice;
-        } else {
-            return 0;
-        }
     }
 
     /**
@@ -93,7 +73,7 @@ class PurchaseOrderItem extends Model
     {
         return $this->comments()->count();
     }
-        
+
     public function getTotalSizeQuantityAttribute()
     {
         return AttributeAccessor::getTotalSizeQuantity($this->sizes);
@@ -139,15 +119,16 @@ class PurchaseOrderItem extends Model
         return $this->hasMany(Inventory::class);
     }
 
-    public function supplier() {
-       return $this->belongsTo(Supplier::class);
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     public function expiredInventory()
     {
         return $this->hasOne(ExpiredInventory::class);
     }
-    
+
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
@@ -162,7 +143,7 @@ class PurchaseOrderItem extends Model
     {
         return $this->hasMany(ReceiptEntryInventory::class);
     }
-    
+
     public function sizes()
     {
         return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();

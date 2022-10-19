@@ -27,6 +27,8 @@ class Index extends Component
 
     public $municipality = 'All';
 
+    public $selectedAccount;
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -55,6 +57,10 @@ class Index extends Component
                 $query->where('customer_category_id', $this->customerCategory);
             })->when($this->municipality != 'All', function($query) {
                 $query->where('municipality_id', $this->municipality);
+            })->when($this->selectedAccount == 'isKeyAccount', function($query){
+                $query->where('is_key_account', 1);
+            })->when($this->selectedAccount == 'isLocalAccount', function($query) {
+                $query->where('is_key_account', 0);
             })->orderByDesc('created_at')->paginate(15);
 
         return view('livewire.customer.index', compact('customers', 'customerCategories', 'municipalities'));

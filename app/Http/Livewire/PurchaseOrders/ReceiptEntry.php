@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\PurchaseOrders;
 
 use App\Enums\PurchaseOrderItemState;
+use App\Enums\PurchaseOrderState;
 use App\Models\PurchaseOrder;
 use App\Traits\GeneralInventorable;
 use App\Traits\DiscountTrait;
@@ -32,6 +33,7 @@ class ReceiptEntry extends Component
     protected function getListeners()
     {
         return [
+            'completePurchaseOrder',
             'finalizeReceiptEntries',
             'refreshReceiptEntries'
         ];
@@ -163,6 +165,39 @@ class ReceiptEntry extends Component
             'onDismissed' => '',
             'cancelButtonText' => 'No',
         ]);
+    }
+
+    public function confirmCompletePurchaseOrder()
+    {
+        $this->alert('info', 'Complete Purchase Order?', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'text' => 'You will not be able to make any adjustments after completion? Continue?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'completePurchaseOrder',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+        ]);
+    }
+
+    public function completePurchaseOrder()
+    {
+        if ($purchaseOrder = $this->getPurchaseOrder()) {
+            $purchaseOrder->state = PurchaseOrderState::COMPLETED;
+            $purchaseOrder->save();
+
+            $this->alert('success', 'Purchase Order', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The purchase order is now completed.',
+                'showConfirmButton' => false,
+                'onConfirmed' => '',
+                'showCancelButton' => false,
+                'onDismissed' => '',
+            ]);
+        }
     }
 
     public function mount($purchaseOrderId)

@@ -184,6 +184,7 @@ use App\Models\Trucking;
 use App\Models\TruckingItem;
 use App\Models\Variant;
 use App\Models\Warehouse;
+use App\Models\ServiceCharge;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -193,13 +194,14 @@ use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
-use App\Models\ServiceCharge;
+use App\Http\Controllers\TaskController;
 
 /*
 |--------------------------------------------------------------------------
@@ -668,7 +670,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('can:view,purchaseOrder')->name('show');
         Route::get('purchase-orders/{purchaseOrder}/refresh-discounts', [PurchaseOrderController::class, 'refreshDiscounts'])->middleware('can:view,purchaseOrder')->name('refreshDiscounts');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-report', [PurchaseOrderController::class, 'purchaseOrderReport'])->middleware('can:view,purchaseOrder')->name('purchaseOrderReport');
-        Route::get('purchase-orders/{purchaseOrder}/material-receiving-report', [PurchaseOrderController::class, 'printMaterialReceivingReport'])->middleware('can:view,purchaseOrder')->name('printMaterialReceivingReport');
+        Route::get('purchase-orders/{purchaseOrder}/material-receiving-report', [PurchaseOrderController::class, 'materialReceivingReport'])->middleware('can:view,purchaseOrder')->name('materialReceivingReport');
+        Route::get('purchase-orders/{purchaseOrder}/material-receiving-report/print', [PurchaseOrderController::class, 'printMaterialReceivingReport'])->middleware('can:view,purchaseOrder')->name('printMaterialReceivingReport');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-print', [PurchaseOrderController::class, 'purchaseOrderPrint'])->middleware('can:view,purchaseOrder')->name('purchaseOrderPrint');
 
         Route::get('purchase-orders/{purchaseOrder}/set/due-date', [PurchaseOrderController::class, 'setDueDate'])->middleware('can:update,purchaseOrder')->name('setDueDate');
@@ -701,6 +704,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/comment', [PurchaseOrderItemController::class, 'commentStore'])->middleware('can:update,purchaseOrderItem')->name('commentStore');
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/completed', [PurchaseOrderItemController::class, 'completed'])->middleware('can:update,purchaseOrderItem')->name('completed');
         Route::post('purchase-orders/{purchaseOrder}/purchase-order-items/{purchaseOrderItem}/pending', [PurchaseOrderItemController::class, 'pending'])->middleware('can:update,purchaseOrderItem')->name('pending');
+    });
+
+    /**
+     * Routes for material receiving reports.
+     */
+    Route::name('materialReceivingReports.')->prefix('material-receiving-reports')->group(function () {
+        Route::get('', [MaterialReceivingReportController::class, 'index'])->name('index');
+        Route::get('print', [MaterialReceivingReportController::class, 'generateExcel'])->name('generateExcel');
     });
 
     /**
@@ -1739,7 +1750,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('sales-returns/{salesReturn}/sales-return-items/{salesReturnItem}', [SalesReturnItemController::class, 'destroy'])->name('destroy');
     });
 
-    
+
     /**
      * Routes for Service Charge
      *
@@ -1747,6 +1758,12 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('serviceCharges.')->group(function () {
         Route::get('service-charges', [ServiceChargeController::class, 'index'])->middleware('can:viewAny,' . ServiceCharge::class)->name('index');
+    });
+
+    Route::name('tasks.')->group(function () {
+        Route::get('tasks', [TaskController::class, 'index'])->name('index');
+        Route::get('tasks/users', [TaskController::class, 'users'])->name('users');
+        Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
     });
 
     /**

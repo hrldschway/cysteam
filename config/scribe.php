@@ -56,7 +56,11 @@ return [
                     'api/inventory-adjustments*',
                     'api/inventory-withdrawals*',
                     'api/purchase-orders*',
-                    'api/counterpart-items*'
+                    'api/counterpart-items*',
+                    'api/mode-of-payments*',
+                    'api/reports*',
+                    'api/expenses*',
+                    'api/expense-distributions*'
                 ],
 
                 /*

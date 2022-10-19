@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\FloatingInventoryController;
 use App\Http\Controllers\Api\CollectionTransactionController;
+use App\Http\Controllers\Api\ExpenseDistributionController;
 use App\Http\Controllers\Api\InventoryAdjustmentController;
 use App\Http\Controllers\Api\InventoryCountDiscrepancyController;
 use App\Http\Controllers\Api\InventoryController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Api\InventoryWithdrawalController;
 use App\Http\Controllers\Api\InventoryWithdrawalItemController;
 use App\Http\Controllers\Api\ModifierController;
 use App\Http\Controllers\Api\ItemIngredientController;
+use App\Http\Controllers\Api\ModeOfPaymentController;
 use App\Http\Controllers\Api\ModifierItemController;
 use App\Http\Controllers\Api\NotServedItemController;
 use App\Http\Controllers\Api\SectionController;
@@ -180,6 +182,18 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('expenses.')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
+        Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->name('show');
+        Route::post('expenses', [ExpenseController::class, 'store'])->name('store');
+        Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('update');
+        Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::name('expenseDistributions.')->group(function () {
+        Route::get('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'index']);
+
+        Route::post('expenses/{expense}/expense-distributions', [ExpenseDistributionController::class, 'store']);
+
+        Route::delete('expenses/{expense}/expense-distributions/{expenseDistribution}', [ExpenseDistributionController::class, 'destroy']);
     });
 
     /**
@@ -242,6 +256,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->name('index');
     });
 
+    Route::name('modeOfPayments.')->group(function () {
+        Route::get('mode-of-payments', [ModeOfPaymentController::class, 'index'])->name('index');
+    });
+
     Route::name('collectionTransactions.')->group(function () {
         Route::get('collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->name('payments');
 
@@ -287,6 +305,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 
     Route::name('purchaseOrderItems.')->group(function () {
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('show');
+    });
+
+    Route::name('reports.')->group(function () {
+        Route::get('reports/item-sales', [ApiReportController::class, 'itemSales'])->name('itemSales');
     });
 });
 

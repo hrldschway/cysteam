@@ -31,7 +31,7 @@ class SupplierRequest extends FormRequest
             'email' => ['bail', 'nullable'],
             'address' => ['bail', 'nullable'],
             'contacts' => ['bail', 'required', 'digits_between:11,13'],
-            'tin' => ['bail', 'required', 'min:9', 'max:12'],
+            'tin' => ['bail', 'required'],
             'mode_of_payment' => ['bail', 'required'],
             'terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
             'is_principal' => ['bail', 'required'],

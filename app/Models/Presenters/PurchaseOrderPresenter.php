@@ -2,8 +2,16 @@
 
 namespace App\Models\Presenters;
 
+use App\Enums\PurchaseOrderState;
+use App\Models\ReceiptEntryInventory;
+
 trait PurchaseOrderPresenter
 {
+    public function getIsCompletedAttribute(): bool
+    {
+        return $this->state == PurchaseOrderState::COMPLETED;
+    }
+
     public function getHasDisbursementAttribute()
     {
         if (
@@ -32,20 +40,39 @@ trait PurchaseOrderPresenter
         return $totalOrderedAmount;
     }
 
-    public function getTotalCostAttribute()
+    public function getTotalCostAttribute(): float
     {
-        $totalCostAmount = 0;
+        return $this->purchaseOrderItems()->selectRaw('sum(quantity * discounted_price)
+            as total_cost')->pluck('total_cost')->first() ?? 0;
+    }
 
-        foreach ($this->purchaseOrderItems as $purchaseOrderItem) {
-            foreach ($purchaseOrderItem->receiptEntry->sizes as $size) {
-                $totalCostAmount += ($purchaseOrderItem->discounted_unit_price * $size->total_quantity);
-            }
+    public function getReceiptEntryInventoriesLatestBatchAttribute(): int
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return object_get(ReceiptEntryInventory::select('batch')->distinct()
+            ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+            ->orderByDesc('batch')->first(), 'batch', 0);
+    }
 
-            if ($purchaseOrderItem->receiptEntry->piece_quantity) {
-                $totalCostAmount += $purchaseOrderItem->discounted_unit_price * $purchaseOrderItem->piece_quantity;
-            }
-        }
+    public function getReceiptEntryInventoryIdsWithoutPayableTransactionAttribute()
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return ReceiptEntryInventory::select('id')->whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+            ->whereNull('batch')->pluck('id');
+    }
 
-        return $totalCostAmount;
+    public function getNoPayableTransactionTotalAmountAttribute()
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return ReceiptEntryInventory::selectRaw('SUM(purchase_price * quantity) as total_amount')
+            ->whereIn('purchase_order_item_id', $purchaseOrderItemIds)->whereNull('batch')
+            ->pluck('total_amount')->first() ?? 0;
+    }
+
+    public function getHasReceiptEntryInventoryWithoutPayableAttribute()
+    {
+        $purchaseOrderItemIds = $this->purchaseOrderItems()->select('id')->pluck('id');
+        return ReceiptEntryInventory::whereIn('purchase_order_item_id', $purchaseOrderItemIds)
+            ->whereNull('batch')->exists();
     }
 }
