@@ -64,7 +64,7 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithColumnWidths, 
 
     protected function getEmployeeBenefitTypeIds(): Collection
     {
-        return EmployeeBenefitType::select('id')
+        return EmployeeBenefitType::select('id', 'name')
             ->orderBy('name')->pluck('id');
     }
 
@@ -97,7 +97,7 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithColumnWidths, 
 
     protected function getEmployeeDeductionTypeIds(): Collection
     {
-        return PayslipDeductionType::select('id')
+        return PayslipDeductionType::select('id', 'name')
             ->orderBy('name')->pluck('id');
     }
 
@@ -138,7 +138,7 @@ class PayrollSummaryExport implements FromQuery, Responsable, WithColumnWidths, 
 
     protected function getEmployeeUncategorizedDeductionIds(): Collection
     {
-        return EmployeeDeduction::select('id')
+        return EmployeeDeduction::select('id', 'name')
             ->whereNull('payslip_deduction_type_id')
             ->distinct('name')->orderBy('name')->pluck('id');
     }
