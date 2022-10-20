@@ -133,5 +133,4 @@ class SupplierReportController extends Controller
 
         return view('supplier_report.customer_sales_details', compact('items', 'item'));
     }
-
-}
+} 
