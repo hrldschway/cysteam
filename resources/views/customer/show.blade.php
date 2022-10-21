@@ -229,6 +229,24 @@
 
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Latitude</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->latitude }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Longitude</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->longitude }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Documents: </span>
                                         </td>
                                         <td>
