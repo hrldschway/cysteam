@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-// use Gate;
 use App\Exports\CustomerSalesReportExport;
 use App\Exports\SupplierAreaExport;
 use App\Exports\SupplierChannelExport;
 use App\Exports\SupplierReportExport;
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Traits\SupplierReportTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -39,7 +39,7 @@ class SupplierReportController extends Controller
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end
         ]);
-            
+
         return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers'));
     }
 
@@ -97,5 +97,28 @@ class SupplierReportController extends Controller
         abort_if(Gate::denies('supplier_reports_supplier_areas_export'), 403);
 
         return new SupplierAreaExport($request);
+    }
+
+    public function customerSalesDetails(Request $request, Customer $customer)
+    {
+        abort_if(Gate::denies('supplier_reports_show'), 403);
+
+        $cartIds = Cart::select('id')->where('customer_id', $customer->id)->pluck('id');
+
+        $items = CartItem::with('item:id,name')->select('id', 'item_id', 'price')
+            ->selectRaw('(round(price * ?) - discount) as final_price', [getBaseValueWithTax()])
+            ->selectRaw('SUM(discount) as total_discount')->selectRaw('SUM(quantity) as total_quantity')
+            ->selectRaw('((quantity * round(price * ?)) - discount) as total_sales', [getBaseValueWithTax()])
+            ->whereIn('cart_id', $cartIds)->whereHas('cart', function ($query) {
+                return filterByDate($query, 'carts.receipt_date');
+            })->groupBy('id', 'item_id', 'price', 'quantity', 'discount')
+            ->paginate();
+
+        $items->appends([
+            'filter' => $request->filter, 'start' => $request->start,
+            'end' => $request->end, 'searchQuery' => $request->searchQuery
+        ]);
+
+        return view('supplier_report.customer_sales_details', compact('customer', 'items'));
     }
 }

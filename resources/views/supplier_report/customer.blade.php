@@ -27,6 +27,7 @@
                                     <th>Personnel Name</th>
                                     <th>Extension Name</th>
                                     <th>Total Sales</th>
+                                    <th></th>
                                 </tr>
                             </thead>
     
@@ -64,6 +65,14 @@
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @money($customer->total_sales ?? 0, 'PHP')
                                             </span>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="d-inline-flex">
+                                                <a href="{{ route('supplierReports.customerSalesDetails', [$customer->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
+                                                    <i class="la la-eye"></i>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
