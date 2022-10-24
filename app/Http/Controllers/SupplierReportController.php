@@ -121,4 +121,9 @@ class SupplierReportController extends Controller
 
         return view('supplier_report.customer_sales_details', compact('customer', 'items'));
     }
+
+    public function supplierInventory()
+    {
+        return view('supplier_report.su pplier_inventory');
+    }
 }
