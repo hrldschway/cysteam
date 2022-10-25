@@ -9,6 +9,7 @@ use App\Exports\SupplierReportExport;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
+use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Traits\SupplierReportTrait;
@@ -120,5 +121,11 @@ class SupplierReportController extends Controller
         ]);
 
         return view('supplier_report.customer_sales_details', compact('customer', 'items'));
+    }
+
+    public function supplierInventory(Request $request)
+    {
+        $inventories  =  $this->inventory($request, Auth::user()->id);
+        return view('supplier_report.supplier_inventory', compact('inventories'));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\Customer;
+use App\Models\Inventory;
 use App\Models\ReceiptItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -96,5 +97,24 @@ trait SupplierReportTrait
             ->paginate(15, ['*'], 'customer_page');
 
         return $customers;
+    }
+
+    public function inventory(Request $request, $supplierId)
+    {
+        $inventories = Inventory::with('item')
+            ->select('item_id')
+            ->selectRaw("sum(quantity) as quantity")
+            ->whereHas('item', function ($query) use ($request, $supplierId) {
+                $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
+                ->whereHas('supplierItems', function ($query) use ($supplierId) {
+                    $query->whereHas('supplier', function ($query) use ($supplierId) {
+                        $query->whereHas('user', function ($query) use ($supplierId) {
+                            $query->where('id', $supplierId);
+                        });
+                    });
+                });
+            });
+
+        return $inventories->groupBy('item_id')->paginate();
     }
 }
