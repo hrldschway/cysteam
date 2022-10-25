@@ -51,15 +51,16 @@ trait CollectionTrait
                     $paymentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
                     $collectionTransaction->collection_group_id = $paymentCollectionTransaction->collection_group_id;
 
-                    if ($type == CollectionTransactionType::PAYMENT()) {
-                        $collection->last_payment = $amount;
-                        $collection->last_payment_at = now();
+                    $collection->last_payment = $amount;
+                    $collection->last_payment_at = now();
 
-                        $updateCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
-                        $updateCollectionTransaction->balance = $updateCollectionTransaction->balance - $amount;
-                        $updateCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
-                        $updateCollectionTransaction->save();
-                    }
+                    $parentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
+                    $parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
+                    $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
+                    $parentCollectionTransaction->save();
+
+                    $collectionTransaction->save();
+                    
                     break;
                 case Debt::class:
                     $collectionTransaction->balance = $model->amount_due;
