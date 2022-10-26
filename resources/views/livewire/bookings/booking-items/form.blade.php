@@ -349,7 +349,9 @@
                 <div class="form-group row mb-0">
                     <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                         <button wire:loading.attr="disabled" type="submit" class="btn btn-primary"
-                            @if ($this->totalQuantity <= 0 || $this->errorMessage || ($this->hasItemVariants && !$this->selectedVariant)) disabled @endif>
+                        @if (($booking->is_booking && $this->totalQuantity <= 0) ||
+                        $this->errorMessage ||
+                        ($this->hasItemVariants && !$this->selectedVariant)) disabled @endif>
                             @if ($bookingItemId) Update
                             @else
                                 Create @endif
