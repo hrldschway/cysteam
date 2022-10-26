@@ -59,6 +59,28 @@ trait SupplierReportTrait
             ->groupBy('item_id')->orderByDesc('quantity')->paginate();
     }
 
+    public function popularItems(Request $request, $supplierId)
+    {
+        $cartItems = ReceiptItem::with('item')
+            ->select('item_id')
+            ->selectRaw("sum(size_quantity * quantity) as quantity")
+            ->whereHas('item', function ($query) use ($request, $supplierId) {
+                $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
+                    ->whereHas('supplierItems', function ($query) use ($supplierId) {
+                        $query->whereHas('supplier', function ($query) use ($supplierId) {
+                            $query->whereHas('user', function ($query) use ($supplierId) {
+                                $query->where('id', $supplierId);
+                            });
+                        });
+                    });
+            })->whereHas('receipt', function ($query) {
+                $query->where('is_first_receipt', true);
+            });
+
+        return filterByDate($cartItems, 'created_at')
+            ->groupBy('item_id')->orderByDesc('quantity')->take(10)->get();
+    }
+
     public function customers(Request $request, $supplierId)
     {
         $start = now();
