@@ -142,7 +142,9 @@ class Form extends Component
     {
         $this->reset('errorMessage');
 
-        if ($this->totalQuantity > $this->allowedTotalQuantity) {
+        $booking = Booking::find($this->bookingId);
+
+        if ($this->totalQuantity > $this->allowedTotalQuantity && $booking->is_booking) {
             $this->errorMessage = 'The total quantity exceeds the allowed quantity.';
         }
     }
