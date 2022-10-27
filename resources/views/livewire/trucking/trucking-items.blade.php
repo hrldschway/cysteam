@@ -6,9 +6,10 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            @if (!$trucking->is_closed)
+            @if (!$trucking->is_locked)
                 <a href="{{ route('truckingItems.create', $trucking->id) }}" class="ml-3 btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>Add Item
+                    <i class="icon-xl la la-plus" text-success mr-5></i>
+                    Add Item
                 </a>
             @endif
         </div>
@@ -80,8 +81,7 @@
 
                                         <td>
                                             <div class="text-center">
-                                                @money(($truckingItem->item->price_with_tax * $truckingItem->quantity)
-                                                ?? 0, 'PHP')
+                                                @money($truckingItem->item->price_with_tax * $truckingItem->quantity ?? 0, 'PHP')
                                             </div>
                                         </td>
                                         @if ($trucking->is_closed != 1 && $truckingItem->inventories->isEmpty())
@@ -91,8 +91,7 @@
                                                     <i class="la la-edit"></i>
                                                 </a>
 
-                                                <button
-                                                    wire:click="confirmDeleteTruckingItem({{ $truckingItem->id }})"
+                                                <button wire:click="confirmDeleteTruckingItem({{ $truckingItem->id }})"
                                                     type="submit" class="btn btn-sm btn-clean btn-icon">
                                                     <i class="la la-trash"></i>
                                                 </button>
