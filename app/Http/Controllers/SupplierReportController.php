@@ -29,6 +29,8 @@ class SupplierReportController extends Controller
 
         $cartItems = $this->cartItems($request, Auth::user()->id);
 
+        $popularItems = $this->popularItems($request, Auth::user()->id);
+
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end, 'searchItem' => $request->searchItem
@@ -41,7 +43,7 @@ class SupplierReportController extends Controller
             'end' => $request->end
         ]);
 
-        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers'));
+        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
