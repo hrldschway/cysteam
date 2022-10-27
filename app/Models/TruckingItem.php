@@ -29,21 +29,19 @@ class TruckingItem extends Model
 
     public function scopeSearchTruckingItems($query, $search = '')
     {
-        return $query->whereHas('item', function($query) use($search) {
+        return $query->whereHas('item', function ($query) use ($search) {
             $query->where('name', 'LIKE', '%' . $search . '%');
         });
     }
 
-    public function getDifferenceAttribute() 
+    public function getDifferenceAttribute()
     {
-        $diferrence = ($this->cart_sold_quantity * $this->item->price_with_tax) - ($this->actual_quantity * $this->item->price_with_tax );
-
-        return $diferrence;
+        return ($this->cart_sold_quantity * $this->price_with_tax) - ($this->actual_quantity * $this->price_with_tax);
     }
 
     public function getPriceWithTaxAttribute()
     {
-        return round(applyTax($this->price), 2);
+        return round(applyTax($this->price / $this->quantity), 2);
     }
 
     public function getQuantityAttribute($value)
@@ -63,29 +61,11 @@ class TruckingItem extends Model
 
     public function getCartSoldQuantityAttribute()
     {
-			$soldQuantity = CartItem::select(DB::raw('SUM(cart_items.quantity) as quantity'))
-				->join('carts', 'cart_items.cart_id', '=', 'carts.id')
-				->where('carts.trucking_id', $this->trucking_id)
-				->where('cart_items.item_id', $this->item_id)
-				->get();
-			
-        // $soldQuantity = 0;
-
-        // if ($this->trucking->carts->count() > 0) {
-        //     $carts = $this->trucking->carts;
-
-        //     foreach ($carts as $cart) {
-        //       $receipt = $cart->receipts()->whereHas('receiptItems', function ($query) {
-        //         $query->where('item_id', $this->item_id);
-        //       })->latest()->first();
-
-        //       if ($receipt) {
-        //         $receiptItem = $receipt->receiptItems()->where('item_id', $this->item_id)->first();
-
-        //         $soldQuantity += $receiptItem->total_quantity;
-        //       }
-        //     }
-        // }
+        $soldQuantity = CartItem::select(DB::raw('SUM(cart_items.quantity) as quantity'))
+            ->join('carts', 'cart_items.cart_id', '=', 'carts.id')
+            ->where('carts.trucking_id', $this->trucking_id)
+            ->where('cart_items.item_id', $this->item_id)
+            ->get();
 
         return $soldQuantity ? $soldQuantity[0]->quantity : 0;
     }

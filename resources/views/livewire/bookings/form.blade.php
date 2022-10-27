@@ -19,7 +19,6 @@
             <div class="card-body">
                 <form wire:submit.prevent="save">
                     @csrf
-
                     {{-- Customer --}}
                     <div class="form-group row">
                         <label for="customer" class="col-md-4 col-form-label text-md-right">Customer:</label>
@@ -116,6 +115,46 @@
             </div>
         </div>
     </div>
+
+    @if ($bookingItemsWithNoTruckingItems && $bookingItemsWithNoTruckingItems->isNotEmpty())
+        <div class="col-md-4">
+            <div class="card card-custom mb-10">
+                <div class="card-header flex-wrap">
+                    <div class="card-title">
+                        <h3 class="card-label">
+                            Booking Items that are not included in Trucking.
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <table
+                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach ($bookingItemsWithNoTruckingItems as $bookingItemsWithNoTruckingItem)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <a
+                                                href="{{ route('items.show', $bookingItemsWithNoTruckingItem->item_id) }}">
+                                                {{ object_get($bookingItemsWithNoTruckingItem->item, 'name') }}
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
 @push('scripts')
