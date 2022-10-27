@@ -2,14 +2,19 @@
 
 namespace App\Http\Livewire\Bookings;
 
-use App\Enums\BookingModule;
 use App\Models\Booking;
-use App\Models\Customer;
+use App\Models\BookingItem;
 use App\Models\Trucking;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Form extends Component
 {
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
     public $bookingId;
 
     public $selectedCustomer;
@@ -41,6 +46,19 @@ class Form extends Component
                 'integer',
                 'exists:truckings,id',
                 function ($attribute, $value, $fail) {
+                    if ($trucking = Trucking::find($value)) {
+                        $truckingItemIds = DB::table('trucking_items')->select('item_id')
+                            ->where('trucking_id', $this->truckingId)->pluck('item_id');
+                        $bookingItemIds = DB::table('booking_items')->select('item_id')
+                            ->where('booking_id', $this->bookingId)->pluck('item_id');
+                        $diffItemIds = $bookingItemIds->diff($truckingItemIds);
+                        if ($diffItemIds->isNotEmpty()) {
+                            $fail('Unable to attach the trucking because it there are booking items that are not included in trucking. Please choose other trucking.');
+                        }
+                        if ($trucking->is_locked) {
+                            $fail('The trucking is currently locked. Select another trucking.');
+                        }
+                    }
                     $trucking = Trucking::find($value);
                     if ($trucking && $trucking->is_locked) {
                         $fail('The trucking is currently locked. Select another trucking.');
@@ -56,6 +74,21 @@ class Form extends Component
         return [
             'truckingId.exists' => 'Trucking does not exists.',
         ];
+    }
+
+    protected function getBookingItemsWithNoTruckingItems()
+    {
+        if ($this->truckingId) {
+            $truckingItemIds = DB::table('trucking_items')->select('item_id')
+                ->where('trucking_id', $this->truckingId)->pluck('item_id');
+            $bookingItemIds = DB::table('booking_items')->select('item_id')
+                ->where('booking_id', $this->bookingId)->pluck('item_id');
+            $diffItemIds = $bookingItemIds->diff($truckingItemIds);
+            return BookingItem::with('item:id,name')
+                ->where('booking_id', $this->bookingId)
+                ->whereIn('item_id', $diffItemIds)->paginate();
+        }
+        return collect();
     }
 
     public function updated($propertyName)
@@ -118,6 +151,8 @@ class Form extends Component
 
         $trucking = $this->getTrucking();
 
-        return view('livewire.bookings.form', compact('booking', 'trucking'));
+        $bookingItemsWithNoTruckingItems = $this->getBookingItemsWithNoTruckingItems();
+
+        return view('livewire.bookings.form', compact('booking', 'trucking', 'bookingItemsWithNoTruckingItems'));
     }
 }
