@@ -61,42 +61,48 @@ trait BookingFirestoreTrait
     public function createBooking($bookingJson)
     {
         $customer = $this->getCustomer(object_get($bookingJson, 'customer'));
-        DB::transaction(function () use ($bookingJson, $customer) {
-            $booking = new Booking([
-                'customer_id' => $customer->id,
-                'trucking_id' => object_get($bookingJson, 'trucking_id'),
-                'salesman_id' => object_get($bookingJson->user, 'id'),
-                'is_done' => false,
-                'booking_module' => BookingModule::BOOKING
-            ]);
-            $booking->save();
-
-            foreach ($bookingItemsJson = object_get($bookingJson, 'items') as $bookingItemJson) {
-                $bookingItem = new BookingItem([
-                    'booking_id' => $booking->id,
-                    'item_id' => $bookingItemJson->id,
-                    'price' => $bookingItemJson->price,
-                    'quantity' => $bookingItemJson->quantity,
-                    'served_quantity' => $bookingItemJson->quantity,
+        if ($isBookingExisting = Booking::where('document_id', object_get($bookingJson, 'document_id'))->doesntExist()) {
+            DB::transaction(function () use ($bookingJson, $customer) {
+                $booking = new Booking([
+                    'customer_id' => $customer->id,
+                    'document_id' => object_get($bookingJson, 'document_id'),
+                    'trucking_id' => object_get($bookingJson, 'trucking_id'),
+                    'salesman_id' => object_get($bookingJson->user, 'id'),
+                    'is_done' => false,
+                    'booking_module' => BookingModule::BOOKING
                 ]);
-                $bookingItem->save();
+                $booking->save();
 
-                foreach ($bookingItemSizesJson = object_get($bookingItemJson, 'sizes', collect()) as $bookingItemSizeJson) {
-                    if ($currentSize = Size::find($bookingItemSizeJson->id)) {
-                        $attachedSize = $bookingItem->sizes()->where('sizes.id', $currentSize->id)->first();
-                        if ($bookingItemSizeJson->total > 0) {
-                            if ($attachedSize) {
-                                $attachedSize->pivot->total = $bookingItemSizeJson->total;
-                                $attachedSize->pivot->save();
-                            } else {
-                                $bookingItem->sizes()->attach($currentSize, ['total' => $bookingItemSizeJson->total]);
+                foreach ($bookingItemsJson = object_get($bookingJson, 'items') as $bookingItemJson) {
+                    $bookingItem = new BookingItem([
+                        'booking_id' => $booking->id,
+                        'item_id' => $bookingItemJson->id,
+                        'price' => $bookingItemJson->price,
+                        'quantity' => $bookingItemJson->quantity,
+                        'served_quantity' => $bookingItemJson->quantity,
+                    ]);
+                    $bookingItem->save();
+
+                    foreach ($bookingItemSizesJson = object_get($bookingItemJson, 'sizes', collect()) as $bookingItemSizeJson) {
+                        if ($currentSize = Size::find($bookingItemSizeJson->id)) {
+                            $attachedSize = $bookingItem->sizes()->where('sizes.id', $currentSize->id)->first();
+                            if ($bookingItemSizeJson->total > 0) {
+                                if ($attachedSize) {
+                                    $attachedSize->pivot->total = $bookingItemSizeJson->total;
+                                    $attachedSize->pivot->save();
+                                } else {
+                                    $bookingItem->sizes()->attach($currentSize, ['total' => $bookingItemSizeJson->total]);
+                                }
+                            } elseif ($bookingItemSizeJson->total === 0) {
+                                $bookingItem->sizes()->detach($currentSize);
                             }
-                        } elseif ($bookingItemSizeJson->total === 0) {
-                            $bookingItem->sizes()->detach($currentSize);
                         }
                     }
                 }
-            }
-        });
+            });
+            return 'The booking was created.';
+        } else {
+            return 'The booking already exists.';
+        }
     }
 }
