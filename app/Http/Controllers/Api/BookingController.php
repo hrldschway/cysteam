@@ -22,8 +22,7 @@ class BookingController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        $this->createBooking(json_decode($request->booking));
-
-        return response()->json(['message' => 'The booking was created.']);
+        $message = $this->createBooking(json_decode($request->booking));
+        return response()->json(['message' => $message]);
     }
 }
