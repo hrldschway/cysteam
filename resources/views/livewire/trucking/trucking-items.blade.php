@@ -84,7 +84,7 @@
                                                 @money($truckingItem->item->price_with_tax * $truckingItem->quantity ?? 0, 'PHP')
                                             </div>
                                         </td>
-                                        @if ($trucking->is_closed != 1 && $truckingItem->inventories->isEmpty())
+                                        @if (!$trucking->is_locked)
                                             <td class="text-right">
                                                 <a href="{{ route('truckingItems.edit', [$trucking->id, $truckingItem->id]) }}"
                                                     class="btn btn-sm btn-clean btn-icon">
