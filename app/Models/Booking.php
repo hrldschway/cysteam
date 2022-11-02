@@ -13,6 +13,7 @@ class Booking extends Model
 
     protected $fillable = [
         'customer_id',
+        'document_id',
         'booking_module'
     ];
 
