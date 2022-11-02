@@ -69,13 +69,6 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 
     /**
-     * Routes for Booking
-     */
-    Route::name('bookings.')->group(function () {
-        Route::post('bookings', [BookingController::class, 'create'])->name('create');
-    });
-
-    /**
      * Routes for Customers.
      *
      * @return route
@@ -324,6 +317,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 // For firestore
 // Todo: add some security stuff here
 Route::name('api.')->group(function () {
+    Route::name('bookings.')->group(function () {
+        Route::post('bookings', [BookingController::class, 'create'])->name('create');
+    });
+
     Route::name('carts.')->group(function () {
         Route::post('carts', [CartController::class, 'store']);
         Route::post('void-cart', [CartController::class, 'void'])->name('voidCart');
