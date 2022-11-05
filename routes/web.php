@@ -1532,6 +1532,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('supplierReports.')->group(function () {
         Route::get('supplier-reports', [SupplierReportController::class, 'index'])->name('index');
+        Route::get('supplier-reports/supplierInventory', [SupplierReportController::class, 'supplierInventory'])->name('supplierInventory');
         Route::get('supplier-reports/export', [SupplierReportController::class, 'export'])->name('export');
         Route::get('supplier-reports/{item}/sales-by-item-details', [SupplierReportController::class, 'salesByItemDetails'])->name('salesByItemDetails');
         Route::get('supplier-reports/customer-sales-details/{customer}', [SupplierReportController::class, 'customerSalesDetails'])->name('customerSalesDetails');

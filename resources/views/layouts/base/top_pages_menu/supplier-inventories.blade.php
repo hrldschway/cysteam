@@ -1,0 +1,22 @@
+<!--begin::Header Menu-->
+<div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
+    <ul class="menu-nav">
+        <li class="menu-item">
+            <a href="{{ route('supplierReports.index', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="menu-link active">
+                <span class="menu-text">Dashboard</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+    </ul>
+</div>
+<div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
+    <ul class="menu-nav">
+        <li class="menu-item">
+            <a href="{{ route('supplierReports.supplierInventory') }}" class="menu-link active">
+                <span class="menu-text">Inventories</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+    </ul>
+</div>
+<!--end::Header Menu-->

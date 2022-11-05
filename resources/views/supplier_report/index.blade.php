@@ -6,10 +6,10 @@
 
 @section('content')
 <div>
-    <div>
-        <div class="row">
+    <div class="row mb-5">
+        <div class="d-flex col-xl-6">
             {{-- Total Sales --}}
-            <div class="col-xl-3">
+            <div class="col-xl-6">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
                         <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
@@ -24,7 +24,7 @@
             {{-- Total Sales --}}
 
             {{-- Discount --}}
-            <div class="col-xl-3">
+            <div class="col-xl-6">
                 <div class="card card-custom bgi-no-repeat gutter-b" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
                     <div class="card-body">
                         <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
@@ -37,6 +37,39 @@
                 </div>
             </div>
             {{-- Discount --}}
+        </div>
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="pt-3 text-center border-0">
+                    <h5 class="">
+                        <span class="font-weight-bolder text-dark">Popular Items</span>
+                    </h5>
+                </div>
+                <div class="p-2">
+                    <table class="table border-bottom-0">
+                        <tbody>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-center">Quantity</th>
+                                </tr>
+                            </thead>
+                            @foreach ($popularItems as $popularItem)
+                            <tr>
+                                <td class="mr-2 border-top-0">
+                                        <span class="text-md text-dark-75">{{ $popularItem->item->name }}</span>
+                                </td>
+            
+                                <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
+                                    <span> {{ $popularItem->quantity }}</span>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+            
+                </div>
+            </div>
         </div>
     </div>
     <div class="row">

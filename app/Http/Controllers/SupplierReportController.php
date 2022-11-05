@@ -9,6 +9,7 @@ use App\Exports\SupplierReportExport;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
+use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Traits\SupplierReportTrait;
@@ -28,6 +29,8 @@ class SupplierReportController extends Controller
 
         $cartItems = $this->cartItems($request, Auth::user()->id);
 
+        $popularItems = $this->popularItems($request, Auth::user()->id);
+
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end, 'searchItem' => $request->searchItem
@@ -40,7 +43,7 @@ class SupplierReportController extends Controller
             'end' => $request->end
         ]);
 
-        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers'));
+        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
@@ -120,5 +123,11 @@ class SupplierReportController extends Controller
         ]);
 
         return view('supplier_report.customer_sales_details', compact('customer', 'items'));
+    }
+
+    public function supplierInventory(Request $request)
+    {
+        $inventories  =  $this->inventory($request, Auth::user()->id);
+        return view('supplier_report.supplier_inventory', compact('inventories'));
     }
 }

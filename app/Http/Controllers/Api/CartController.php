@@ -61,6 +61,6 @@ class CartController extends Controller
 
     public function test()
     {
-        return "test";
+        return "test test";
     }
 }

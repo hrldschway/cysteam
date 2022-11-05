@@ -2,16 +2,19 @@
 
 namespace App\Http\Livewire\Trucking\TruckingItem;
 
-use App\Enums\GeneralInventoryType;
 use App\Models\Trucking;
 use App\Models\TruckingItem;
-use Livewire\Component;
 use App\Traits\GeneralInventorable;
 use App\Traits\TruckingItemEndingInventoryTrait;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use WithPagination;
     use GeneralInventorable, TruckingItemEndingInventoryTrait;
+
+    protected $paginationTheme = 'bootstrap';
 
     protected $queryString = [
         'search' => ['except' => ''],
@@ -19,83 +22,62 @@ class Index extends Component
         'sortBy',
     ];
 
-    public $search;
+    public $truckingId;
 
-    public $sortBy = 'quantity-desc';
-
-    public $sort;
-
-    public $order;
+    public $search, $sortBy, $sort, $order;
 
     public $filterBy;
 
-    public $truckingId;
 
-    public function updatedSortBy($value)
+    protected function getEndedTruckingItemCount(): int
     {
-        $this->sortBy = $value;
-
-        return redirect('truckings/' . $this->truckingId . '/trucking-items/ending-inventory?sortBy=' . $this->sortBy);
+        return TruckingItem::selectRaw('COUNT(1) as total_ended_count')
+            ->where('trucking_id', $this->truckingId)
+            ->where('is_ended', true)->pluck('total_ended_count')->first();
     }
 
-    public function endTrucking($truckingItemId, $page)
+    protected function getTruckingItems()
     {
-        $truckingItem = TruckingItem::find($truckingItemId);
-
-        $truckingItem->is_ended = true;
-
-        $truckingItem->save();
-
-        return redirect()->route('truckings.endingInventory', ['trucking' => $this->truckingId, 'page' => $page]);
+        $truckingItems = TruckingItem::select('trucking_items.id as id', 'trucking_items.item_id as item_id')
+            ->where('trucking_id', $this->truckingId);
+        if ($this->search) {
+            $truckingItems = $truckingItems->searchTruckingItems($this->search);
+        }
+        $truckingItems = $truckingItems->orderBy('is_ended');
+        switch ($this->order) {
+            case 'quantity':
+                $truckingItems = $truckingItems->orderBy('quantity', $this->sort);
+                break;
+            case 'item':
+                $truckingItems = $truckingItems->join('items', 'items.id', '=', 'trucking_items.item_id')
+                    ->orderBy('items.name', $this->sort);
+                break;
+            case 'finished':
+                $truckingItems = $truckingItems->orderBy('is_ended', $this->sort)
+                    ->orderBy('quantity', 'desc');
+                break;
+        }
+        return $truckingItems->paginate();
     }
 
-    public function confirm($truckingItemId, $page)
+    protected function updatedSortBy($value)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['truckingItemId' => $truckingItemId, 'page' => $page]);
+        $arr = explode('-', $value);
+        $this->order = $arr[0];
+        $this->sort = $arr[1];
     }
 
-    public function mount($truckingId, $sortBy = null , $search = null)
+    public function mount($truckingId)
     {
         $this->truckingId = $truckingId;
-
-        if ($sortBy != null) {
-          $this->sortBy = $sortBy;
-        }
-
-        if ($search != null) {
-          $this->search = $search;
-        }
+        $this->sortBy = 'quantity-desc';
     }
 
-    public function render(TruckingItem $truckingItem)
+    public function render()
     {
-        $sortBy = $this->sortBy;
-
-        $arr = explode('-', $sortBy);
-
-        $this->order = $arr[0];
-
-        $this->sort = $arr[1];
-
         $trucking = Trucking::find($this->truckingId);
-
-        $truckingItems = $trucking->truckingItems()
-            ->when($this->search, function ($query) {
-                $query->searchTruckingItems($this->search);
-            })->when($this->order == 'quantity', function ($query) {
-                $query->orderBy('quantity', $this->sort);
-            })->when($this->order == 'item', function ($query) {
-                $query->join('items', 'items.id', '=', 'trucking_items.item_id')
-                    ->orderBy('items.name', $this->sort);
-            })->when($this->order == 'finished', function ($query) {
-                $query->orderBy('is_ended', $this->sort)
-                    ->orderBy('quantity', 'desc');
-            })->paginate();
-
-        $truckingItems->appends(['sortBy' => $this->sortBy, 'search' => $this->search]);
-
-        $endedTruckingItemsCount = $trucking->truckingItems()->where('is_ended', true)->count();
-
-        return view('livewire.trucking.trucking-item.index', compact('trucking', 'truckingItems', 'truckingItem', 'endedTruckingItemsCount'));
+        $truckingItems = $this->getTruckingItems();
+        $endedTruckingItemsCount = $this->getEndedTruckingItemCount();
+        return view('livewire.trucking.trucking-item.index', compact('trucking', 'truckingItems', 'endedTruckingItemsCount'));
     }
 }

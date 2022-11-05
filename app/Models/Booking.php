@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BookingModule;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
@@ -12,6 +13,7 @@ class Booking extends Model
 
     protected $fillable = [
         'customer_id',
+        'document_id',
         'booking_module'
     ];
 
@@ -125,5 +127,15 @@ class Booking extends Model
     public function trucking()
     {
         return $this->belongsTo(Trucking::class);
+    }
+
+    public function getIsBookingAttribute()
+    {
+        return $this->booking_module === BookingModule::BOOKING;
+    }
+
+    public function getIsQuotationAttribute()
+    {
+        return $this->booking_module === BookingModule::QUOTATION;
     }
 }

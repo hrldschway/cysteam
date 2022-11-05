@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PurchaseRequestController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\ApiReportController;
+use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CollectionController;
@@ -316,6 +317,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
 // For firestore
 // Todo: add some security stuff here
 Route::name('api.')->group(function () {
+    Route::name('bookings.')->group(function () {
+        Route::post('bookings', [BookingController::class, 'create'])->name('create');
+    });
+
     Route::name('carts.')->group(function () {
         Route::post('carts', [CartController::class, 'store']);
         Route::post('void-cart', [CartController::class, 'void'])->name('voidCart');
