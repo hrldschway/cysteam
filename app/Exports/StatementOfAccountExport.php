@@ -117,7 +117,7 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
         }
 
         return [
-            $collectionTransaction->collection->customer->name,
+            $collectionTransaction->collection->customer ? $collectionTransaction->collection->customer->name : " ",
             $referenceNumber,
             $transaction,
             $collectionTransaction->balance,
