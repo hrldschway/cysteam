@@ -198,10 +198,14 @@ use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
+use App\Http\Controllers\PurchaseQuotationController;
+use App\Http\Controllers\PurchaseQuotationItemController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\TaskController;
+use App\Models\PurchaseQuotation;
+use App\Models\PurchaseQuotationItem;
 
 /*
 |--------------------------------------------------------------------------
@@ -612,6 +616,30 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'update'])->middleware('can:update,supplierItemDiscount')->name('update');
 
         Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}//supplier-item-discounts/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'destroy'])->middleware('can:forceDelete,supplierItemDiscount')->name('destroy');
+    });
+
+    /**
+     * Routes for purchase quotations.
+     * 
+     * @return route
+     */
+    Route::name('purchaseQuotations.')->group(function () {
+        Route::get('purchase-quotations', [PurchaseQuotationController::class, 'index'])
+            ->middleware('can:viewAny,' . PurchaseRequest::class)->name('index');
+        Route::get('purchase-quotations/create', [PurchaseQuotationController::class, 'create'])
+            ->middleware('can:create,' . PurchaseQuotation::class)->name('create');
+        Route::get('purchase-quotations/suppliers', [PurchaseQuotationController::class, 'suppliers'])->name('suppliers');
+        Route::get('purchase-quotations/{purchaseQuotation}/suppliers/{supplier}/supplier-items', [PurchaseQuotationController::class, 'items'])->name('supplierItems');
+        Route::get('purchase-quotations/items/{item}/sizes', [PurchaseQuotationController::class, 'sizes'])->name('sizes');
+        Route::get('purchase-quotations/{purchaseQuotation}', [PurchaseQuotationController::class, 'show'])
+            ->middleware('can:view,purchaseQuotation')->name('show');
+    });
+
+    Route::name('purchaseQuotationItems.')->group(function () {
+        Route::get('purchase-quotations/{purchaseQuotation}/purchase-quotation-items/create', [PurchaseQuotationItemController::class, 'create'])
+            ->middleware('can:create,' . PurchaseQuotationItem::class)->name('create');
+        Route::get('purchase-quotations/{purchaseQuotation}/purchase-quotation-items/{purchaseQuotationItem}/edit', [PurchaseQuotationItemController::class, 'edit'])
+            ->middleware('can:update,purchaseQuotationItem')->name('edit');
     });
 
     /**
