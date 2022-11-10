@@ -1,0 +1,86 @@
+@extends('layouts.admin')
+
+@section('title', 'Show Purchase Quotation')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('purchaseQuotations.index') }}" class="text-primary">
+            Overview
+        </a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">
+            Purchase Quotation Details
+        </a>
+    </li>
+@endsection
+
+@section('content')
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-custom mb-10">
+                <div class="card-header flex-wrap">
+                    <div class="card-title">
+                        <h3 class="card-label">
+                            Purchase Quotation Details
+                        </h3>
+                    </div>
+                    <div class="card-toolbar">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <table
+                                    class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
+                                    <tbody>
+                                        @isset($purchaseQuotation->supplier)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted">
+                                                        Supplier
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <a href="{{ route('suppliers.show', $purchaseQuotation->supplier_id) }}">
+                                                        {{ $purchaseQuotation->supplier->name }}
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @endisset
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Item Count
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseQuotation->purchase_quotation_items_count }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Created Date
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {{ $purchaseQuotation->created_at->format('F j, Y') }}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @livewire('purchase-quotation-items.purchase-quotation-item-index', ['purchaseQuotationId' => $purchaseQuotation->id], key('purchase-quotation-items-' . $purchaseQuotation->id))
+@endsection
