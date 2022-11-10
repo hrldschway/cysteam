@@ -72,16 +72,17 @@
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-eye"></i>
                                             </a>
-                                            {{-- 
-                                            <a href="http://127.0.0.1:8000/purchase-requests/edit/12"
+
+                                            <a href="{{ route('purchaseQuotations.edit', $purchaseQuotation->id) }}"
                                                 class="btn btn-sm btn-clean btn-icon">
                                                 <i class="la la-edit"></i>
                                             </a>
 
-                                            <button wire:click="confirm(12)" class="btn btn-sm btn-clean btn-icon"
-                                                type="submit">
+                                            <button
+                                                wire:click="confirmDeletePurchaseQuotation({{ $purchaseQuotation->id }})"
+                                                class="btn btn-sm btn-clean btn-icon" type="submit">
                                                 <i class="la la-trash"></i>
-                                            </button> --}}
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
