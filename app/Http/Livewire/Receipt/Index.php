@@ -22,6 +22,8 @@ class Index extends Component
     
     public $selectedModeOfPayment = 'All';
 
+    public $selectedAccountType;
+
     public $search;
 
     public $startDateRange;
@@ -38,6 +40,14 @@ class Index extends Component
                     $query->whereNotNull($this->selectedReceiptNumber);
                 })->when($this->selectedModeOfPayment != 'All', function ($query) {
                     $query->where('payment_type', $this->selectedModeOfPayment);
+                })->when($this->selectedAccountType == 'keyAccount', function ($query) {
+                    $query->whereHas('customer', function ($query) {
+                        $query->where('is_key_account', 1);
+                    });
+                })->when($this->selectedAccountType == 'localAccount', function ($query) {
+                    $query->whereHas('customer', function ($query) {
+                        $query->where('is_key_account', 0);
+                    });
                 });
 
         return $carts;
@@ -50,6 +60,14 @@ class Index extends Component
         ->when($this->startDateRange && $this->endDateRange, function($query) {
             $query->whereDate('created_at', '>=', $this->startDateRange)
                 ->whereDate('created_at', '<=', $this->endDateRange);
+        })->when($this->selectedAccountType == 'keyAccount', function ($query) {
+            $query->whereHas('customer', function ($query) {
+                $query->where('is_key_account', 1);
+            });
+        })->when($this->selectedAccountType == 'localAccount', function ($query) {
+            $query->whereHas('customer', function ($query) {
+                $query->where('is_key_account', 0);
+            });
         });
 
         $paymentTypes = $receiptPaymentTypes->groupBy('payment_type')
@@ -58,7 +76,13 @@ class Index extends Component
         $totalCarts = $this->carts()->get();
         $carts = $this->carts()->orderByDesc('id')->paginate();
 
-        $totalCustomersCount = Customer::whereHas('carts')->count();
+        $totalCustomersCount = Customer::whereHas('carts')
+        ->when($this->selectedAccountType == 'keyAccount', function ($query) {
+                $query->where('is_key_account', 1);
+        })->when($this->selectedAccountType == 'localAccount', function ($query) {
+                $query->where('is_key_account', 0);
+        })->count();
+        
         $totalCartsCount = $totalCarts->count();
         $totalEmployeesCount = User::whereHas('carts')->count();
         $totalSales = $totalCarts->sum('total_sales');

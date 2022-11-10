@@ -94,7 +94,7 @@
     
     <div class="d-flex justify-content-end">
         <a class="btn btn-primary m-2 float-right" href="{{ route('reports.export', 
-            ['receipt_type' => $selectedReceiptNumber, 'mode_of_payment' => $selectedModeOfPayment, 'start' => $startDateRange, 'end' => $endDateRange]) }}">
+            ['receipt_type' => $selectedReceiptNumber, 'account_type' => $selectedAccountType,  'mode_of_payment' => $selectedModeOfPayment, 'start' => $startDateRange, 'end' => $endDateRange]) }}">
             <i class="icon-xl la la-download"></i> Export
         </a>
     </div>
@@ -107,59 +107,76 @@
                     Receipts
                 </h3>
             </div>
-            <div class="card-toolbar d-flex justify-content-end align-items-center col-md-8 px-0">
-                <div class="col-md-12 d-flex align-items-center justify-content-end px-0">
-                    <div wire:ignore>
-                        <div class="input-group mr-5">
-                            <select
-                            wire:model="selectedReceiptNumber" name="filterReceiptNumber" id="filterReceiptNumber"
-                                class="form-control searchable-select">
-                                <option value="All">All</option>
-                                <option value="si_number">SI Number</option>
-                                <option value="dr_number">DR Number</option>
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text" type="submit">SI/DR Number
-                                    <i class="la la-filter"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div wire:ignore>
-                        <div class="input-group mr-5">
-                            <select
-                            wire:model="selectedModeOfPayment" name="filterModeOfPayment" id="filterModeOfPayment"
-                                class="form-control searchable-select">
-                                <option value="All">All</option>
-                                @foreach ($modeOfPayments as $modeOfPayment)
-                                    <option value="{{ $modeOfPayment }}">{{ $modeOfPayment }}</option>
-                                @endforeach
-                            </select>
-                            <div class="input-group-append">
-                                <span class="input-group-text" type="submit">Mode Of Payment
-                                    <i class="la la-filter"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div wire:ignore>
-                        <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                            title="Select SOA daterange" data-placement="left">
-                            <span class="text-muted font-size-base font-weight-bold"
-                                id="kt_dashboard_daterangepicker_title">Custom Date</span>
-                            <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
-                                @if(request()->start)
-                                    {{ date('M j', strtotime(request()->start)) . ' - ' }}
-                                @endif
-                                
-                                @if(request()->end)
-                                    {{ date('M j', strtotime(request()->end)) }}
-                                @endif
+        </div>
+        <div class="card-toolbar d-flex justify-content-center align-items-center col-md-12 px-0 py-5">
+            <div class="col-md-12 d-flex align-items-center justify-content-center px-0">
+                <div wire:ignore>
+                    <div class="input-group mr-5">
+                        <select
+                        wire:model="selectedAccountType" name="selectedAccountType" id="selectedAccountType"
+                            class="form-control searchable-select">
+                            <option value="All">All</option>
+                            <option value="keyAccount">Key Account</option>
+                            <option value="localAccount">Local Account</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Customer Type
+                                <i class="la la-filter"></i>
                             </span>
-                        </a>
+                        </div>
                     </div>
+                </div>
+
+                <div wire:ignore>
+                    <div class="input-group mr-5">
+                        <select
+                        wire:model="selectedReceiptNumber" name="filterReceiptNumber" id="filterReceiptNumber"
+                            class="form-control searchable-select">
+                            <option value="All">All</option>
+                            <option value="si_number">SI Number</option>
+                            <option value="dr_number">DR Number</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">SI/DR Number
+                                <i class="la la-filter"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div wire:ignore>
+                    <div class="input-group mr-5">
+                        <select
+                        wire:model="selectedModeOfPayment" name="filterModeOfPayment" id="filterModeOfPayment"
+                            class="form-control searchable-select">
+                            <option value="All">All</option>
+                            @foreach ($modeOfPayments as $modeOfPayment)
+                                <option value="{{ $modeOfPayment }}">{{ $modeOfPayment }}</option>
+                            @endforeach
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Mode Of Payment
+                                <i class="la la-filter"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div wire:ignore>
+                    <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                        title="Select SOA daterange" data-placement="left">
+                        <span class="text-muted font-size-base font-weight-bold"
+                            id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                        <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                            @if(request()->start)
+                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                            @endif
+                            
+                            @if(request()->end)
+                                {{ date('M j', strtotime(request()->end)) }}
+                            @endif
+                        </span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -272,6 +289,9 @@
         });
         $('#filterModeOfPayment').on('change', function (e) {
             @this.set('selectedModeOfPayment', e.target.value);
+        });
+        $('#selectedAccountType').on('change', function (e) {
+            @this.set('selectedAccountType', e.target.value);
         });
     </script>
 
