@@ -9,10 +9,14 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class PurchaseQuotationItemIndex extends Component
 {
     use LivewireAlert;
+    use WithPagination;
+
+    protected $paginationTheme = 'boostrap';
 
     public $purchaseQuotationId;
 
