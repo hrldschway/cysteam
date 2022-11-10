@@ -516,7 +516,7 @@ menu-item-active
                                         </li>
                                     @endcan
 
-                                    <li class="menu-item menu-item-submenu @route(['purchasePlannings.*'])
+                                    <li class="menu-item menu-item-submenu @route(['purchaseQuotations.*'])
 menu-item-active
 @endroute"
                                         aria-haspopup="true" data-menu-toggle="hover">
