@@ -20,6 +20,11 @@ class PurchaseQuotationController extends Controller
         return view('purchase-quotations.create');
     }
 
+    public function edit(PurchaseQuotation $purchaseQuotation)
+    {
+        return view('purchase-quotations.edit', compact('purchaseQuotation'));
+    }
+
     public function show(PurchaseQuotation $purchaseQuotation)
     {
         return view('purchase-quotations.show', compact('purchaseQuotation'));
