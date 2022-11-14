@@ -47,6 +47,14 @@ class ReceiptExport implements FromQuery, Responsable, WithHeadings, WithMapping
             })->when($this->request->start && $this->request->end, function($query) {
                 $query->whereDate('created_at', '>=', $this->request->start)
                     ->whereDate('created_at', '<=', $this->request->end);
+            })->when($this->request->account_type == 'keyAccount', function ($query) {
+                $query->whereHas('customer', function ($query) {
+                    $query->where('is_key_account', 1);
+                });
+            })->when($this->request->account_type == 'localAccount', function ($query) {
+                $query->whereHas('customer', function ($query) {
+                    $query->where('is_key_account', 0);
+                });
             })->orderByDesc('receipt_date');
     }
 
