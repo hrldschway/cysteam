@@ -26,6 +26,35 @@
                         </h3>
                     </div>
                     <div class="card-toolbar">
+
+                        <div class="dropdown dropdown-inline">
+                            <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Quick Actions
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                                <ul class="navi navi-hover">
+                                    <li class="navi-header pb-1">
+                                        <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                            Select Action:
+                                        </span>
+                                    </li>
+
+                                    <li class="navi-item">
+                                        <a href="{{ route('purchaseQuotations.print', $purchaseQuotation->id) }}"
+                                            class="navi-link cursor-pointer" target="_blank">
+                                            <span class="navi-icon">
+                                                <i class="la la-print"></i>
+                                            </span>
+                                            <span class="navi-text">
+                                                Generate Printable Version
+                                            </span>
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
