@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyDetailType;
 use App\Models\Item;
 use App\Models\PurchaseQuotation;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use PDF;
 
 class PurchaseQuotationController extends Controller
 {
@@ -77,5 +81,39 @@ class PurchaseQuotationController extends Controller
             'results' => $results,
             'hasMorePages' => $sizes->hasMorePages()
         ]);
+    }
+
+    public function print(PurchaseQuotation $purchaseQuotation)
+    {
+        $purchaseQuotationItems = $purchaseQuotation->purchaseQuotationItems()
+            ->with('item:id,name')->with('size:id,name')
+            ->whereHas('item', function ($query) {
+                $query->orderBy('name');
+            })->get();
+
+        $companyLogo = getCompanyDetail(CompanyDetailType::LOGO);
+        $companyAddress = getCompanyDetail(CompanyDetailType::ADDRESS);
+        $companyProvince = getCompanyDetail(CompanyDetailType::PROVINCE);
+        $companyPhone = getCompanyDetail(CompanyDetailType::MOBILE_NO);
+        $companyEmail = getCompanyDetail(CompanyDetailType::EMAIL);
+        $supplierName = $purchaseQuotation->supplier()->select('name')
+            ->pluck('name')->first();
+        $approvedByName = getCompanyDetail(CompanyDetailType::PURCHASE_QUOTATION_APPROVED_BY);
+        $approverPosition = getCompanyDetail(CompanyDetailType::PURCHASE_QUOTATION_APPROVER_POSITION);
+
+        $pdf = PDF::loadView('purchase-quotations.pdf.index', compact(
+            'purchaseQuotationItems',
+            'supplierName',
+            'companyLogo',
+            'companyAddress',
+            'companyProvince',
+            'companyPhone',
+            'companyEmail',
+            'approvedByName',
+            'approverPosition'
+        ));
+
+        return $pdf->stream('purchase_quotation_' . $purchaseQuotation->id . '_'
+            . Str::snake(Carbon::today()->format('F j, Y')) . '.pdf');
     }
 }
