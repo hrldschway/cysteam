@@ -631,6 +631,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-quotations/suppliers', [PurchaseQuotationController::class, 'suppliers'])->name('suppliers');
         Route::get('purchase-quotations/{purchaseQuotation}', [PurchaseQuotationController::class, 'show'])->middleware('can:view,purchaseQuotation')->name('show');
         Route::get('purchase-quotations/{purchaseQuotation}/edit', [PurchaseQuotationController::class, 'edit'])->name('edit');
+        Route::get('purchase-quotations/{purchaseQuotation}/print', [PurchaseQuotationController::class, 'print'])->name('print');
         Route::get('purchase-quotations/items/{item}/sizes', [PurchaseQuotationController::class, 'sizes'])->name('sizes');
         Route::get('purchase-quotations/{purchaseQuotation}/suppliers/{supplier}/supplier-items', [PurchaseQuotationController::class, 'items'])->name('supplierItems');
     });
