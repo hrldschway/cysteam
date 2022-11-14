@@ -16,7 +16,7 @@ class PurchaseQuotationItemIndex extends Component
     use LivewireAlert;
     use WithPagination;
 
-    protected $paginationTheme = 'boostrap';
+    protected $paginationTheme = 'bootstrap';
 
     public $purchaseQuotationId;
 
