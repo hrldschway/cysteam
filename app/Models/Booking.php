@@ -14,7 +14,8 @@ class Booking extends Model
     protected $fillable = [
         'customer_id',
         'document_id',
-        'booking_module'
+        'booking_module',
+        'salesman_id',
     ];
 
     protected $appends = [
@@ -137,5 +138,10 @@ class Booking extends Model
     public function getIsQuotationAttribute()
     {
         return $this->booking_module === BookingModule::QUOTATION;
+    }
+
+    public function salesman()
+    {
+        return $this->belongsTo(User::class);
     }
 }

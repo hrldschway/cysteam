@@ -47,7 +47,7 @@
         </div>
         <div class="card-body">
             <div class="row justify-content-end">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="form-group">
                         <div class="input-group">
                             <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
@@ -57,9 +57,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div wire:ignore>
-                        <div class="input-group">
+                        <div class="input-group w-100">
                             <select wire:model="selectedStatus" name="status" id="status"
                                 class="form-control searchable-select" style="width: 60%"> 
                                 <option value="All">All</option>
@@ -74,6 +74,23 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-md-4">
+                    <div wire:ignore>
+                        <div class="input-group w-100">
+                            <select wire:model="selectedSalesman" name="selectedSalesman" id="selectedSalesman"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach ($salesmans as $salesman)
+                                    <option value="{{ $salesman->name }}">{{ $salesman->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Salesperson<i
+                                        class="la la-filter"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
@@ -84,6 +101,8 @@
                                 <tr>
                                     <th>Name</th>
                                     <th>Status</th>
+                                    <th>Salesperson</th>
+                                    <th>Trucking</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -121,6 +140,34 @@
                                             class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Completed</span>
                                         @endif
                                     </td>
+
+                                    <td>
+                                        @if($booking->salesman)
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $booking->salesman->name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($booking->trucking)
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <a
+                                                        href="{{ route('truckings.show', $booking->trucking->id) }}">
+                                                        {{ $booking->trucking->name }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @endif
+                                    </td>
+
                                     <td class="text-right">
                                         {{-- <div class="d-inline-flex">
                                             <a href="{{ route('bookings.show', $booking->id) }}"
@@ -202,6 +249,11 @@
     <script>
         $('#status').on('change', function (e) {
             @this.set('selectedStatus', e.target.value);
+        });
+    </script>
+    <script>
+        $('#selectedSalesman').on('change', function(e) {
+            @this.set('selectedSalesman', e.target.value);
         });
     </script>
     <script>
