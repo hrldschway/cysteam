@@ -28,16 +28,27 @@ class PurchaseQuotationItemForm extends Component
 
     public function rules()
     {
+        $purchaseQuotationItemAlreadyExist = PurchaseQuotationItem::where('purchase_quotation_id', $this->purchaseQuotationId)
+            ->where('item_id', $this->selectedItem)->where('size_id', $this->selectedSize)
+            ->where('id', '!=', $this->purchaseQuotationItemId)->exists();
         return [
-            'selectedItem' => ['required', 'exists:items,id'],
-            'selectedSize' => ['required', function ($attr, $value, $fail) {
+            'selectedItem' => ['required', 'exists:items,id', function ($attr, $value, $fail) use ($purchaseQuotationItemAlreadyExist) {
+                if ($purchaseQuotationItemAlreadyExist) {
+                    $fail('The purchase quotation item with selected unit already exist. Select another.');
+                }
+            }],
+            'selectedSize' => ['required', function ($attr, $value, $fail) use ($purchaseQuotationItemAlreadyExist) {
                 if ($value && Size::where('id', $value)->doesntExist()) {
                     $fail('The selected size doesn\'t exist.');
                 }
+
+                if ($purchaseQuotationItemAlreadyExist) {
+                    $fail('The purchase quotation item with selected unit already exist. Select another.');
+                }
             }],
-            'quantity' => ['nullable', 'numeric', 'gt:0'],
-            'unitPrice' => ['nullable', 'numeric', 'gt:0'],
-            'amount' => ['nullable', 'numeric', 'gt:0'],
+            'quantity' => ['nullable', 'numeric', 'gte:0'],
+            'unitPrice' => ['nullable', 'numeric', 'gte:0'],
+            'amount' => ['nullable', 'numeric', 'gte:0'],
         ];
     }
 
@@ -55,32 +66,41 @@ class PurchaseQuotationItemForm extends Component
 
     public function updatedUnitPrice($value)
     {
-        $this->amount = $this->quantity * $value;
+        $this->amount = floatval($this->quantity) * floatval($value);
     }
 
     public function updatedQuantity($value)
     {
-        $this->amount = $this->unitPrice * $value;
+        $this->amount = floatval($this->unitPrice) * floatval($value);
     }
 
     public function save()
     {
         $this->validate();
-        $purchaseQuotationItem = new PurchaseQuotationItem([
-            'purchase_quotation_id' => $this->purchaseQuotationId,
-            'item_id' => $this->selectedItem,
-            'size_id' => $this->selectedSize ? $this->selectedSize : null,
-            'quantity' => $this->quantity,
-            'unit_price' => $this->unitPrice,
-            'amount' => $this->amount
-        ]);
-        $purchaseQuotationItem->save();
 
-        if ($this->purchaseQuotationItemId) {
+        if ($purchaseQuotationItem = $this->getPurchaseQuotationItem()) {
+            $purchaseQuotationItem->fill([
+                'purchase_quotation_id' => $this->purchaseQuotationId,
+                'item_id' => $this->selectedItem,
+                'size_id' => $this->selectedSize ? $this->selectedSize : null,
+                'quantity' => $this->quantity ? floatval($this->quantity) : null,
+                'unit_price' => $this->unitPrice ? floatval($this->unitPrice) : null,
+                'amount' => $this->amount ? floatval($this->amount) : null
+            ]);
             $sessionMessage = 'The purchase quotation item has been updated.';
         } else {
+            $purchaseQuotationItem = new PurchaseQuotationItem([
+                'purchase_quotation_id' => $this->purchaseQuotationId,
+                'item_id' => $this->selectedItem,
+                'size_id' => $this->selectedSize ? $this->selectedSize : null,
+                'quantity' => $this->quantity ? floatval($this->quantity) : null,
+                'unit_price' => $this->unitPrice ? floatval($this->unitPrice) : null,
+                'amount' => $this->amount ? floatval($this->amount) : null
+            ]);
             $sessionMessage = 'The purchase quotation item has been added.';
         }
+
+        $purchaseQuotationItem->save();
 
         session()->flash('status', $sessionMessage);
         return redirect()->route('purchaseQuotations.show', $this->purchaseQuotationId);
