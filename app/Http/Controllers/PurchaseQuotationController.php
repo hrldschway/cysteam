@@ -26,6 +26,10 @@ class PurchaseQuotationController extends Controller
 
     public function edit(PurchaseQuotation $purchaseQuotation)
     {
+        if ($hasPurchaseQuotationItems = $purchaseQuotation->purchaseQuotationItems()->exists()) {
+            return redirect()->back()
+                ->withError('Unable to update a purchase quotation with items. Please delete the items or create a new purchase quotation.');
+        }
         return view('purchase-quotations.edit', compact('purchaseQuotation'));
     }
 
@@ -36,7 +40,8 @@ class PurchaseQuotationController extends Controller
 
     public function suppliers(Request $request)
     {
-        $suppliers = Supplier::select('id', 'name as text');
+        $suppliers = Supplier::select('id', 'name as text')
+            ->where('is_principal', true);
         if ($request->search) {
             $suppliers = $suppliers->where('name', 'LIKE', '%' . $request->search . '%');
         }
