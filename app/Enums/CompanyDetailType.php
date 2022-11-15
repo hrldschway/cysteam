@@ -23,4 +23,7 @@ final class CompanyDetailType extends Enum
     const TELEPHONE_NO = 'Telephone No';
     const MOBILE_NO    = 'Mobile No';
     const EMAIL        = 'Email';
+
+    const PURCHASE_QUOTATION_APPROVED_BY = 'Purchase Quotation Approved By';
+    const PURCHASE_QUOTATION_APPROVER_POSITION = 'Purchase Quotation Approver Position';
 }

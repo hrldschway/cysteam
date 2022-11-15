@@ -190,3 +190,12 @@ if (!function_exists('convertNumberToLetter')) {
         return $newName;
     }
 }
+
+if (!function_exists('getCompanyDetail')) {
+    function getCompanyDetail(string $companyDetail)
+    {
+        return CompanyDetail::select('content')
+            ->where('type', $companyDetail)
+            ->pluck('content')->first();
+    }
+}
