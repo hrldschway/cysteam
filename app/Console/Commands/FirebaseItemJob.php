@@ -4,8 +4,9 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Item;
+use App\Traits\Firestore\ItemFirestoreTrait;
 use Kreait\Firebase\Firestore;
-use App\Traits\FirestoreTrait;
+
 class FirebaseItemJob extends Command
 {
     // Reference: https://firebase-php.readthedocs.io/en/latest/realtime-database.html
@@ -13,10 +14,7 @@ class FirebaseItemJob extends Command
     // https://cloud.google.com/php/grpc#macos
     // https://firebase.google.com/docs/firestore/quickstart#php
 
-	use FirestoreTrait;
-
-    protected $database;
-    protected $firestore;
+    use ItemFirestoreTrait;
 
     /**
      * The name and signature of the console command.
@@ -53,11 +51,12 @@ class FirebaseItemJob extends Command
      */
     public function handle()
     {
-        $items = Item::where('is_available', 1)->get();
-        foreach ($items as $item) {
-			$this->updateItemInFirestore($item);
+        if ($this->confirm('Do you want to synchronize your items to firestore?', true)) {
+            $this->withProgressBar($items = Item::where('is_available', true)->get(), function (Item $item) {
+                $this->updateItemInFirestore($item);
+            });
         }
-
-        return "Items sync to firebase";
+        $this->newLine();
+        $this->info('The items has been synchronized to firestore.');
     }
 }
