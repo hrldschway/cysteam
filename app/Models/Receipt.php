@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Scopes\CartReportScope;
+use App\Scopes\SupplierReportScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -57,6 +59,11 @@ class Receipt extends Model
     protected $appends = [
         'total_discount',
     ];
+
+    protected static function booted()
+    {
+        static::addGlobalScope(new CartReportScope);
+    }
 
     public function getReceiptItemsDiscountAttribute()
     {
