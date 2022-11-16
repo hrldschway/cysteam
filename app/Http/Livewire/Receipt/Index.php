@@ -7,6 +7,8 @@ use App\Enums\ModeOfPayment;
 use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\User;
+use App\Scopes\CartReportScope;
+use App\Scopes\SupplierReportScope;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -48,7 +50,7 @@ class Index extends Component
                     $query->whereHas('customer', function ($query) {
                         $query->where('is_key_account', 0);
                     });
-                });
+                })->withoutGlobalScope(CartReportScope::class);
 
         return $carts;
     }
@@ -68,7 +70,7 @@ class Index extends Component
             $query->whereHas('customer', function ($query) {
                 $query->where('is_key_account', 0);
             });
-        });
+        })->withoutGlobalScope(CartReportScope::class);
 
         $paymentTypes = $receiptPaymentTypes->groupBy('payment_type')
         ->orderByDesc('carts_total_sales')->get();
@@ -81,7 +83,7 @@ class Index extends Component
                 $query->where('is_key_account', 1);
         })->when($this->selectedAccountType == 'localAccount', function ($query) {
                 $query->where('is_key_account', 0);
-        })->count();
+        })->withoutGlobalScope(CartReportScope::class)->count();
         
         $totalCartsCount = $totalCarts->count();
         $totalEmployeesCount = User::whereHas('carts')->count();
