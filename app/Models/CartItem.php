@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use App\Helpers\AttributeAccessorHelper as AttributeAccessor;
 use App\Models\Presenters\CartItemPresenter;
+use App\Scopes\CartItemReportScope;
 
 class CartItem extends Model
 {
@@ -40,6 +41,11 @@ class CartItem extends Model
     protected $enumCasts = [
         'state' => CartItemState::class
     ];
+
+    protected static function booted()
+    {
+        static::addGlobalScope(new CartItemReportScope);
+    }
 
     public function item()
     {
