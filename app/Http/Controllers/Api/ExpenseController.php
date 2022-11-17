@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\User;
+use App\Enums\ExpenseCategory;
 use App\Models\Expense;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ExpenseResource;
 use App\Http\Resources\ExpenseResourceCollection;
+use App\Models\ExpenseDistribution;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -212,6 +214,73 @@ class ExpenseController extends Controller
             });
 
             return response()->json(['message' => 'The expense was deleted.']);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Something went wrong. Try again.',
+                'error' => $th
+            ], 500);
+        }
+    }
+
+    /**
+     * Create Expense with Expense Distributions
+     * 
+     * Attempt to validate and create a expense based on request values.
+     * If the values are valid, create the expense and return a 201 Created response.
+     * If not, return a 422 Unprocessable Content response.
+     * 
+     * @bodyParam expense json required Item ID No-example
+     * @bodyParam expense_distributions json required Reference No-example
+     * 
+     * @response 401 scenario="Unauthorized" {"message": "Unauthenticated."}
+     * @response 422 scenario="Unprocessable Content" {"expense":["The expense must be a json object."]}
+     * @response 500 scenario="Internal Server Error" {"message": "Something went wrong. Try again."}
+     * @response 201 scenario="Created" {"message": "The expense has been created."}
+     */
+    public function storeWithExpenseDistribution(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'expense' => ['required', 'json'],
+                'expense_distributions' => ['required', 'json']
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json($validator->errors(), 422);
+            }
+
+            DB::transaction(function () use ($request) {
+                $expenseJson = json_decode($request->expense);
+                if (object_get($expenseJson, 'documentId', false)) {
+                    $expense = Expense::firstOrNew([
+                        'document_id' => object_get($expenseJson, 'documentId')
+                    ]);
+                    $expense->employee_id = object_get($expenseJson, 'employee_id');
+                    $expense->supplier_id = object_get($expenseJson, 'supplier_id');
+                    $expense->reference = object_get($expenseJson, 'reference');
+                    $expense->particulars = object_get($expenseJson, 'particulars');
+                    $expense->trucking_id = object_get($expenseJson, 'trucking_id');
+                    $expense->expense_at = object_get($expenseJson, 'expense_date');
+                    $expense->is_paid = false;
+                    $expense->user_id = object_get($expenseJson, 'user_id');
+                    $expense->expense_category = ExpenseCategory::MISCELLANEOUS_EXPENSE;
+                    $expense->save();
+
+                    foreach (json_decode($request->expense_distributions, true) as $expenseDistributions) {
+                        foreach ($expenseDistributions as $expenseDistributionJson) {
+                            $expenseDistribution = ExpenseDistribution::firstOrNew([
+                                'amount' => Arr::get($expenseDistributionJson, 'amount'),
+                                'expense_id' => $expense->id,
+                                'account_title_id' => Arr::get($expenseDistributionJson['account_title'], 'id'),
+                                'particulars' => Arr::get($expenseDistributionJson, 'particulars')
+                            ]);
+                            $expenseDistribution->save();
+                        }
+                    }
+                }
+            });
+
+            return response()->json(['message' => 'The expense was created.']);
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => 'Something went wrong. Try again.',
