@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ExpenseResource;
 use App\Http\Resources\ExpenseResourceCollection;
 use App\Models\ExpenseDistribution;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -250,41 +251,40 @@ class ExpenseController extends Controller
             }
 
             DB::transaction(function () use ($request) {
-                $expenseJson = json_decode($request->expense);
-                if (object_get($expenseJson, 'documentId', false)) {
+                $expenseJson = json_decode($request->expense, true);
+                if (Arr::get($expenseJson, 'documentId', false)) {
                     $expense = Expense::firstOrNew([
-                        'document_id' => object_get($expenseJson, 'documentId')
+                        'document_id' => Arr::get($expenseJson, 'documentId')
                     ]);
-                    $expense->employee_id = object_get($expenseJson, 'employee_id');
-                    $expense->supplier_id = object_get($expenseJson, 'supplier_id');
-                    $expense->reference = object_get($expenseJson, 'reference');
-                    $expense->particulars = object_get($expenseJson, 'particulars');
-                    $expense->trucking_id = object_get($expenseJson, 'trucking_id');
-                    $expense->expense_at = object_get($expenseJson, 'expense_date');
+                    $expense->employee_id = Arr::get($expenseJson, 'employee_id');
+                    $expense->supplier_id = Arr::get($expenseJson, 'supplier_id');
+                    $expense->reference = Arr::get($expenseJson, 'reference');
+                    $expense->particulars = Arr::get($expenseJson, 'particulars');
+                    $expense->trucking_id = Arr::get($expenseJson, 'trucking_id');
+                    $expense->expense_at = Arr::get($expenseJson, 'expense_date');
                     $expense->is_paid = false;
-                    $expense->user_id = object_get($expenseJson, 'user_id');
+                    $expense->user_id = Arr::get($expenseJson, 'user_id');
                     $expense->expense_category = ExpenseCategory::MISCELLANEOUS_EXPENSE;
                     $expense->save();
 
-                    foreach (json_decode($request->expense_distributions, true) as $expenseDistributions) {
-                        foreach ($expenseDistributions as $expenseDistributionJson) {
-                            $expenseDistribution = ExpenseDistribution::firstOrNew([
-                                'amount' => Arr::get($expenseDistributionJson, 'amount'),
-                                'expense_id' => $expense->id,
-                                'account_title_id' => Arr::get($expenseDistributionJson['account_title'], 'id'),
-                                'particulars' => Arr::get($expenseDistributionJson, 'particulars')
-                            ]);
-                            $expenseDistribution->save();
-                        }
+                    $expenseDistributions = json_decode($request->expense_distributions, true);
+                    foreach ($expenseDistributions as $expenseDistributionData) {
+                        $expenseDistribution = ExpenseDistribution::firstOrNew([
+                            'amount' => Arr::get($expenseDistributionData, 'amount'),
+                            'expense_id' => $expense->id,
+                            'account_title_id' => Arr::get($expenseDistributionData['account_title'], 'id'),
+                            'particulars' => Arr::get($expenseDistributionData, 'particulars')
+                        ]);
+                        $expenseDistribution->save();
                     }
                 }
             });
 
             return response()->json(['message' => 'The expense was created.']);
-        } catch (\Throwable $th) {
+        } catch (Exception $e) {
             return response()->json([
                 'message' => 'Something went wrong. Try again.',
-                'error' => $th
+                'error' => $e->getMessage()
             ], 500);
         }
     }

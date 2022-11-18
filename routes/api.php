@@ -185,7 +185,6 @@ Route::name('api.')->middleware('auth:api')->group(function () {
         Route::get('expenses', [ExpenseController::class, 'index'])->name('index');
         Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->name('show');
         Route::post('expenses', [ExpenseController::class, 'store'])->name('store');
-        Route::post('expenses-with-distributions', [ExpenseController::class, 'storeWithExpenseDistribution']);
         Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('update');
         Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
     });
@@ -340,4 +339,8 @@ Route::name('api.')->group(function () {
     });
 
     Route::post('items/{item}/upload/media', [ItemController::class, 'uploadMedia'])->name('uploadMedia');
+
+    Route::name('expenses.')->group(function () {
+        Route::post('expenses-with-distributions', [ExpenseController::class, 'storeWithExpenseDistribution']);
+    });
 });
