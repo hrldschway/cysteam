@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Presenters\ReceiptItemPresenter;
+use App\Scopes\CartItemReportScope;
+use App\Scopes\ReceiptItemScope;
 use Carbon\Carbon;
 
 class ReceiptItem extends Model
