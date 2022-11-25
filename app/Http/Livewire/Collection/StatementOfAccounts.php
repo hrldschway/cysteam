@@ -61,8 +61,8 @@ class StatementOfAccounts extends Component
                 $query->whereNull('due_date_at');
                 $query->where('balance', '>', 0);
             })->when($this->startDateRange && $this->endDateRange, function ($query) {
-                $query->whereDate('created_at', '>=', $this->startDateRange)
-                    ->whereDate('created_at', '<=', $this->endDateRange);
+                $query->whereDate('due_date_at', '>=', $this->startDateRange)
+                    ->whereDate('due_date_at', '<=', $this->endDateRange);
             })->where('balance', '>', 0)
             ->orderBy('due_date_at')
             ->paginate();
