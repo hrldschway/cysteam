@@ -75,4 +75,8 @@ class CollectionController extends Controller
             'hasMorePages' => $collectionGroups->hasMorePages()
         ]);
     }
+
+	public function collectionPerformance(Request $request) {
+		return view('collection.collection_performance');
+	}
 }

@@ -3,12 +3,16 @@
 @section('title', 'Collection')
 
 @section('breadcrumb-items')
-    <li class="breadcrumb-item">
-        <a class="text-muted">Overview</a>
+	<li class="breadcrumb-item">
+		<a class="text-muted" href="{{ route('collections.index') }}">Overview</a>
     </li>
     
     <li class="breadcrumb-item">
-        <a href="{{ route('collections.statementOfAccounts') }}" class="text-dark">Statement of Accounts</a>
+        <a href="{{ route('collections.statementOfAccounts') }}" class="text-dark">All Transactions</a>
+    </li>
+
+	<li class="breadcrumb-item">
+        <a  href="{{ route('collections.collectionPerformance') }}" class="text-dark">Collection Performance</a>
     </li>
 @endsection
 
@@ -54,6 +58,5 @@
         </div>
         {{-- Customers --}}
     </div>
-
     @livewire('collection.index')
 @endsection

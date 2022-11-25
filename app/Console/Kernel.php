@@ -34,6 +34,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('inventory:expiration')->daily();
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
         $schedule->command(GeneratePurchaseRequest::class)->everyTwoMinutes();
+		// Collection
+		$schedule->command('collection:performance')->daily();
         
 
 		if (env('APP_ENABLED') == 1)

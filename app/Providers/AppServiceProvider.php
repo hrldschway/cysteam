@@ -132,6 +132,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrap();
 
         $charts->register([
+			\App\Charts\CollectionPerformanceDailyChart::class,
             \App\Charts\SalesChart::class,
             \App\Charts\ApiSalesAndCostChart::class,
             \App\Charts\ModeOfPaymentChart::class,
@@ -156,7 +157,7 @@ class AppServiceProvider extends ServiceProvider
             \App\Charts\SalesByPaymentMethod::class,
             \App\Charts\SalesPerItemType::class,
             \App\Charts\PurchaseRequestChart::class,
-            \App\Charts\PurchaseOrderChart::class
+            \App\Charts\PurchaseOrderChart::class,
         ]);
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
