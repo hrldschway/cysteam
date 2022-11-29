@@ -370,4 +370,9 @@ class Customer extends Model
     {
         return $this->hasMany(CustomerDiscount::class);
     }
+
+    public function borrowers()
+    {
+        return $this->hasMany(Borrower::class);
+    }
 }
