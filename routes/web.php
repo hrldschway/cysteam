@@ -81,6 +81,7 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
+use App\Http\Controllers\BorrowerController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -1795,6 +1796,19 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('tasks', [TaskController::class, 'index'])->name('index');
         Route::get('tasks/users', [TaskController::class, 'users'])->name('users');
         Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
+    });
+
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('borrowers.')->group(function () {
+        Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
+        Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
+        Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
+        
+        Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
     });
 
     /**
