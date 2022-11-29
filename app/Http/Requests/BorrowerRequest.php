@@ -14,7 +14,7 @@ class BorrowerRequest extends FormRequest
      */
     public function authorize()
     {
-        return false;
+        return true;
     }
 
     /**
@@ -30,7 +30,7 @@ class BorrowerRequest extends FormRequest
             'email' => ['nullable', 'email'],
             'date_of_birth' => ['date'],
             'landline_number' => ['numeric', 'nullable'],
-            'working_status' => ['bail', 'required', new EnumValue(WorkingStatus::class)],
+            'working_status' => ['bail', 'required'],
             'description' => ['nullable']
         ];
     }

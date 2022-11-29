@@ -43,8 +43,6 @@ class BorrowerController extends Controller
         
         $borrower->save();
 
-        dd($borrower);
-
         return redirect()->route('borrowers.show', compact('borrower'))->withStatus('Borrower was updated!');
     }
 }
