@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Borrower extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'customer_id',
+        'mobile_number',
+        'email',
+        'landline_number',
+        'date_of_birth',
+        'working_status',
+        'description',
+    ];
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+}
