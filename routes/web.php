@@ -1818,8 +1818,8 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('customerDivisions.')->group(function () {
-        Route::get('customerDivisions', [CustomerDivisionController::class, 'index'])->name('index');
-        Route::get('customerDivisions/{customer-division}', [CustomerDivisionController::class, 'show'])->name('show');
+        Route::get('customer-divisions', [CustomerDivisionController::class, 'index'])->name('index');
+        Route::get('customer-divisions/{customerDivision}', [CustomerDivisionController::class, 'show'])->name('show');
     });
 
     /**
