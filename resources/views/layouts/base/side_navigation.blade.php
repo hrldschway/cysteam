@@ -1265,6 +1265,48 @@ menu-item-active
                     {{-- Tools --}}
                 @endif
 
+                {{-- Lending --}}
+                @if (auth()->user()->hasAnyRole(['Super Admin']))
+                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'customerDivisions.*']) menu-item-active menu-item-open @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="javascript:;" class="menu-link menu-toggle">
+                        <span class="menu-text">Lending</span>
+                        <i class="menu-arrow"></i>
+                    </a>
+
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('borrowers.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('borrowers.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Borrower Overview</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('customerDivisions.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('customerDivisions.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Division Overview</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            @endif
+            {{-- Lending --}}
+
                 {{-- Settings --}}
                 @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
                     <li class="menu-section ">

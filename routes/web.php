@@ -191,6 +191,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
+use App\Http\Controllers\CustomerDivisionController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
@@ -1809,6 +1810,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
         
         Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
+    });
+
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('customerDivisions.')->group(function () {
+        Route::get('customer-divisions', [CustomerDivisionController::class, 'index'])->name('index');
+        Route::get('customer-divisions/{customerDivision}', [CustomerDivisionController::class, 'show'])->name('show');
     });
 
     /**
