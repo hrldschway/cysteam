@@ -77,7 +77,7 @@ class CustomerReport extends Component
                     })->when($this->selectedSalesperson != 'All', function ($query) {
                             $query->join('users', 'users.id', '=', 'carts.salesman_id')
                                 ->where('users.id', $this->selectedSalesperson);
-                    })->groupBy(
+                    })->where('is_key_account', 0)->groupBy(
                         'customers.id',
                         'customers.company',
                         'customers.personnel_name',

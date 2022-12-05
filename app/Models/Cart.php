@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Akaunting\Money\Money;
+use App\Scopes\CartReportScope;
+use App\Scopes\SupplierReportScope;
 use Optix\Media\HasMedia;
 
 class Cart extends Model
@@ -50,6 +52,11 @@ class Cart extends Model
     //             ->orWhere('si_number', 'LIKE', '%' . $search . '%')
     //             ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
     // }
+
+    protected static function booted()
+    {
+        static::addGlobalScope(new CartReportScope);
+    }
 
     public function scopeSearchCarts($query, $search = '')
     {

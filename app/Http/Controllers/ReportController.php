@@ -62,7 +62,7 @@ class ReportController extends Controller
     }
     
     public function splitReceipt(Cart $cart)
-    {
+    { 
         $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
 
         $receiptItems = $receipt->receiptItems;
@@ -568,10 +568,10 @@ class ReportController extends Controller
             if ($filter == "range") {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
                     ->whereDate('receipt_date', '>=', $request->start)
-                    ->whereDate('receipt_date', '<=', $request->end)->get();
+                    ->whereDate('receipt_date', '<=', $request->end)->withoutGlobalScope(CartItemReportScope::class)->get();
             } else {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('receipt_date', now())->get();
+                    ->whereDate('receipt_date', now())->withoutGlobalScope(CartItemReportScope::class)->get();
             }
 
             $totalSales = 0;
