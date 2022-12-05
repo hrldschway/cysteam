@@ -81,6 +81,7 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
+use App\Http\Controllers\BorrowerController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -190,6 +191,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
+use App\Http\Controllers\CustomerDivisionController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
@@ -198,10 +200,14 @@ use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
+use App\Http\Controllers\PurchaseQuotationController;
+use App\Http\Controllers\PurchaseQuotationItemController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\TaskController;
+use App\Models\PurchaseQuotation;
+use App\Models\PurchaseQuotationItem;
 
 /*
 |--------------------------------------------------------------------------
@@ -612,6 +618,31 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('suppliers/{supplier}/supplier-items/{supplierItem}/supplier-item-discounts/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'update'])->middleware('can:update,supplierItemDiscount')->name('update');
 
         Route::delete('suppliers/{supplier}/supplier-items/{supplierItem}//supplier-item-discounts/{supplierItemDiscount}', [SupplierItemDiscountController::class, 'destroy'])->middleware('can:forceDelete,supplierItemDiscount')->name('destroy');
+    });
+
+    /**
+     * Routes for purchase quotations.
+     * 
+     * @return route
+     */
+    Route::name('purchaseQuotations.')->group(function () {
+        Route::get('purchase-quotations', [PurchaseQuotationController::class, 'index'])
+            ->middleware('can:viewAny,' . PurchaseRequest::class)->name('index');
+        Route::get('purchase-quotations/create', [PurchaseQuotationController::class, 'create'])
+            ->middleware('can:create,' . PurchaseQuotation::class)->name('create');
+        Route::get('purchase-quotations/suppliers', [PurchaseQuotationController::class, 'suppliers'])->name('suppliers');
+        Route::get('purchase-quotations/{purchaseQuotation}', [PurchaseQuotationController::class, 'show'])->middleware('can:view,purchaseQuotation')->name('show');
+        Route::get('purchase-quotations/{purchaseQuotation}/edit', [PurchaseQuotationController::class, 'edit'])->name('edit');
+        Route::get('purchase-quotations/{purchaseQuotation}/print', [PurchaseQuotationController::class, 'print'])->name('print');
+        Route::get('purchase-quotations/items/{item}/sizes', [PurchaseQuotationController::class, 'sizes'])->name('sizes');
+        Route::get('purchase-quotations/{purchaseQuotation}/suppliers/{supplier}/supplier-items', [PurchaseQuotationController::class, 'items'])->name('supplierItems');
+    });
+
+    Route::name('purchaseQuotationItems.')->group(function () {
+        Route::get('purchase-quotations/{purchaseQuotation}/purchase-quotation-items/create', [PurchaseQuotationItemController::class, 'create'])
+            ->middleware('can:create,' . PurchaseQuotationItem::class)->name('create');
+        Route::get('purchase-quotations/{purchaseQuotation}/purchase-quotation-items/{purchaseQuotationItem}/edit', [PurchaseQuotationItemController::class, 'edit'])
+            ->middleware('can:update,purchaseQuotationItem')->name('edit');
     });
 
     /**
@@ -1766,6 +1797,29 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('tasks', [TaskController::class, 'index'])->name('index');
         Route::get('tasks/users', [TaskController::class, 'users'])->name('users');
         Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
+    });
+
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('borrowers.')->group(function () {
+        Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
+        Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
+        Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
+        
+        Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
+    });
+
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('customerDivisions.')->group(function () {
+        Route::get('customer-divisions', [CustomerDivisionController::class, 'index'])->name('index');
+        Route::get('customer-divisions/{customerDivision}', [CustomerDivisionController::class, 'show'])->name('show');
     });
 
     /**

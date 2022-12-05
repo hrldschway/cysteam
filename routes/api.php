@@ -339,4 +339,8 @@ Route::name('api.')->group(function () {
     });
 
     Route::post('items/{item}/upload/media', [ItemController::class, 'uploadMedia'])->name('uploadMedia');
+
+    Route::name('expenses.')->group(function () {
+        Route::post('expenses-with-distributions', [ExpenseController::class, 'storeWithExpenseDistribution']);
+    });
 });

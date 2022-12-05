@@ -19,6 +19,7 @@ class Expense extends Model
      * @var array
      */
     protected $fillable = [
+        'document_id',
         'employee_id',
         'supplier_id',
         'reference',
@@ -49,15 +50,15 @@ class Expense extends Model
     public function scopeSearchExpenses($query, $searchQuery)
     {
         return $query->where(function ($query) use ($searchQuery) {
-            $query->where('particulars', 'LIKE' , '%' . $searchQuery . '%')
-                ->orWhere('reference', 'LIKE' , '%' . $searchQuery . '%')
-                ->orWhere('payee', 'LIKE' , '%' . $searchQuery . '%')
+            $query->where('particulars', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('reference', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('payee', 'LIKE', '%' . $searchQuery . '%')
                 ->orWhereHas('user', function ($query) use ($searchQuery) {
                     $query->where('name', 'LIKE', '%' . $searchQuery . '%');
                 })->orWhereHas('employee', function ($query) use ($searchQuery) {
                     $query->where('first_name', 'LIKE', '%' . $searchQuery . '%')
                         ->orWhere('last_name', 'LIKE', '%' . $searchQuery . '%');
-                })->orWhere('expense_category', 'LIKE' , '%' . $searchQuery . '%');
+                })->orWhere('expense_category', 'LIKE', '%' . $searchQuery . '%');
         });
     }
 
@@ -84,13 +85,13 @@ class Expense extends Model
      */
     public function scopeFilterByDate($query, $filter = null)
     {
-        switch($filter) {
+        switch ($filter) {
             case "today":
                 $query->whereDate('expense_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('expense_at', '>=' , request()->start)
-                      ->whereDate('expense_at', '<=' , request()->end);
+                $query->whereDate('expense_at', '>=', request()->start)
+                    ->whereDate('expense_at', '<=', request()->end);
                 break;
             default:
                 $query->whereDate('expense_at', Carbon::now());
