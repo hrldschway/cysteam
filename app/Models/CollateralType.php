@@ -17,4 +17,9 @@ class CollateralType extends Model
     {
         return $query->where('name', 'LIKE', '%' . $searchQuery . '%');
     }
+
+    public function collaterals()
+    {
+        return $this->hasMany(Collateral::class);
+    }
 }
