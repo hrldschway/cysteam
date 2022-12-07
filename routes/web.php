@@ -191,6 +191,8 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
+use App\Http\Controllers\CollateralController;
+use App\Http\Controllers\CollateralTypeController;
 use App\Http\Controllers\CustomerDivisionController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
@@ -1821,6 +1823,33 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('customerDivisions.')->group(function () {
         Route::get('customer-divisions', [CustomerDivisionController::class, 'index'])->name('index');
         Route::get('customer-divisions/{customerDivision}', [CustomerDivisionController::class, 'show'])->name('show');
+    });
+
+    /**
+     * Route for collateral types
+     * 
+     * @return route
+     */
+    Route::name('collateralTypes.')->group(function () {
+        Route::get('collateral-types', [CollateralTypeController::class, 'index'])->name('index');
+    });
+
+    /**
+     * Routes for collateral
+     *
+     * @return route
+     */
+    Route::name('collaterals.')->group(function () {
+        Route::get('collaterals', [CollateralController::class, 'index'])->name('index');
+        Route::get('collaterals/create', [CollateralController::class, 'create'])->name('create');
+        Route::get('collaterals/edit/{collateral}', [CollateralController::class, 'edit'])->name('edit');
+        Route::get('collaterals/{collateral}', [CollateralController::class, 'show'])->name('show');
+
+        Route::post('collaterals', [CollateralController::class, 'store'])->name('store');
+
+        Route::put('collaterals/{collateral}', [CollateralController::class, 'update'])->name('update');
+
+        Route::delete('collaterals/{collateral}', [CollateralController::class, 'destroy'])->name('destroy');
     });
 
     /**

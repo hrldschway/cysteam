@@ -28,4 +28,9 @@ class Borrower extends Model
     {
         return $this->hasMany(BorrowerApplication::class);
     }
+    
+    public function collaterals()
+    {
+        return $this->hasMany(Collateral::class);
+    }
 }

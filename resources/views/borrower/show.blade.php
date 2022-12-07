@@ -113,4 +113,7 @@
     </div>
 </div>
 <!--end::Card-->
+
+@livewire('borrowers.collateral', ['borrowerId' => $borrower->id])
+
 @endsection
