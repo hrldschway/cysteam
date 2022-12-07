@@ -51,7 +51,7 @@
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
                                                     @if($collateral->borrower)
-                                                        {{ strToUpper(substr($collateral->borrower->name, 0, 3)) }}
+                                                        {{ strToUpper(substr($collateral->borrower->customer->name, 0, 3)) }}
                                                     @endif
                                                 </div>
                                             </div>
@@ -60,7 +60,7 @@
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @if($collateral->borrower)
                                                     <a href="{{ route('borrowers.show', $collateral->borrower->id) }}">
-                                                        {{ $collateral->borrower->name }} 
+                                                        {{ $collateral->borrower->customer->name }} 
                                                     </a>
                                                 @endif
                                             </span>
@@ -72,7 +72,7 @@
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-md d-block pb-2">
-                                                {{ $collateral->collateralTypes->name }}
+                                                {{ $collateral->collateralType->name }}
                                             </span>
                                         </div>
                                     </div>
@@ -93,16 +93,6 @@
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-md d-block pb-2">
                                                 @money($collateral->value ?? 0, 'PHP')
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
-                                                @money($collateral->total ?? 0, 'PHP')
                                             </span>
                                         </div>
                                     </div>
@@ -157,3 +147,23 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+  <script>
+      window.addEventListener('swal:confirm', event => {
+          Swal.fire({
+              title: "Are you sure?",
+              text: "You won't be able to revert this!",
+              icon: "warning",
+              showCancelButton: true,
+              confirmButtonText: "Yes, delete collateral!",
+              cancelButtonText: "No, cancel!",
+              reverseButtons: true
+          }).then(function(result) {
+              if (result.value) {
+                  @this.confirmDelete(event.detail.collateralId );
+              }
+          });
+      });
+  </script>
+@endpush
