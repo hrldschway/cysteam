@@ -33,9 +33,9 @@ class CollateralController extends Controller
 
         $conditions = Condition::getValues();
 
-        $collateratTypes = CollateralType::select('id', 'name')->orderBy('name')->get();
+        $collateralTypes = CollateralType::select('id', 'name')->orderBy('name')->get();
 
-        return view('collateral.create', compact('borrowers', 'conditions', 'collateratTypes'));
+        return view('collateral.create', compact('borrowers', 'conditions', 'collateralTypes'));
     }
 
     /**
@@ -76,9 +76,9 @@ class CollateralController extends Controller
 
         $conditions = Condition::getValues();
 
-        $collateratTypes = CollateralType::select('id', 'name')->orderBy('name')->get();
+        $collateralTypes = CollateralType::select('id', 'name')->orderBy('name')->get();
 
-        return view('collateral.edit', compact('borrowers', 'conditions', 'collateratTypes', 'collateral'));
+        return view('collateral.edit', compact('borrowers', 'conditions', 'collateralTypes', 'collateral'));
     }
 
     /**
