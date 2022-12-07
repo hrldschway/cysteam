@@ -45,4 +45,9 @@ class BorrowerController extends Controller
 
         return redirect()->route('borrowers.show', compact('borrower'))->withStatus('Borrower was updated!');
     }
+
+	public function borrowerApplications()
+	{
+		return view('borrower.borrower_application.borrower_application');
+	}
 }

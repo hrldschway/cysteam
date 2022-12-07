@@ -1277,13 +1277,28 @@ menu-item-active
                     <div class="menu-submenu ">
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('borrowers.*') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('borrowers.index') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('borrowers.index') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Borrower Overview</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+					<div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('borrowers.borrowerApplications') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('borrowers.borrowerApplications') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Applications</span>
                                 </a>
                             </li>
                         </ul>
