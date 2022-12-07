@@ -1,21 +1,38 @@
 <div class="form-group row">
-    <label for="gender" class="col-md-4 col-form-label text-md-right">Borrower:</label>
-  
-    <div class="col-md-6">
-        <select name="borrower_id" class="form-control searchable-select" id="borrower_id" data-placeholder="Select borrower" required>
-            <option value=""></option>
-            @foreach ($borrowers as $borrower)
-                <option value="{{ $borrower->id }}" {{ (isset($collateral) && $collateral->borrower_id == $borrower->id ? 'selected' : null) }}>{{ ucwords($borrower->customer->name) }}</option>
-            @endforeach
-        </select>
-  
-        @error('borrower_id')
-            <span class="invalid-feedback" role="alert">
-                <strong>{{ $message }}</strong>
-            </span>
-         @enderror
-    </div>
-  </div>
+    <label for="borrower" class="col-md-4 col-form-label text-md-right">Borrower:</label>
+    @if(request()->route()->getName() == 'collaterals.create' && empty(request()->borrowerId))
+        <div class="col-md-6">
+            <select name="borrower_id" class="form-control searchable-select" id="borrower_id" data-placeholder="Select borrower" required>
+                <option value=""></option>
+                @foreach ($borrowers as $borrower)
+                    <option value="{{ $borrower->id }}" {{ (isset($collateral) && $collateral->borrower_id == $borrower->id ? 'selected' : null) }}>{{ ucwords($borrower->customer->name) }}</option>
+                @endforeach
+            </select>
+
+            @error('borrower_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+
+    @elseif(request()->borrowerId && App\Models\Borrower::where('id', request()->borrowerId)->exists())
+        @php $borrower = App\Models\Borrower::find(request()->borrowerId) @endphp
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-text form-control rounded text-truncate">{{ $borrower->customer->name }}</div>
+                <input type="hidden" name="borrower_id" value="{{ $borrower->id }}">
+            </div>
+        </div>
+    @else
+        <div class="col-md-6">
+            <div class="input-group">
+                <div class="input-group-text form-control rounded text-truncate">{{ $collateral->borrower->customer->name }}</div>
+                <input type="hidden" name="borrower_id" value="{{ $collateral->borrower->id }}">
+            </div>
+        </div>
+    @endif
+</div>
 
   <div class="form-group row">
     <label for="gender" class="col-md-4 col-form-label text-md-right">Collateral Type:</label>
