@@ -11,6 +11,7 @@ class Collateral extends Model
 
     protected $fillable = [
         'collateral_type_id',
+        'borrower_id',
         'product_name',
         'value',
         'serial_number',
