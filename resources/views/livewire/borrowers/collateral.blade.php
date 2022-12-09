@@ -1,26 +1,15 @@
 <div class="card card-custom mb-10 mt-5">
     <div class="card-header flex-wrap">
         <div class="card-title">
-            <div class="input-group">
-                <input wire:model.debounce.500ms="search" type="text" class="form-control" placeholder="Search for..."/>
-
-                <div class="input-group-append">
-                    <button class="btn btn-sm btn-secondary" type="submit">Search</button>
-                </div>
-            </div>
-        </div>
-        <div class="card-toolbar">
-            <a class="btn btn-primary" href="{{ route('collaterals.create', ['from' => url()->current(), 'borrowerId' => isset($borrowerId) ? $borrowerId : request()->borrowerId]) }}" target="_blank">
-                <i class="icon-xl la la-plus"></i> Create Collateral
-            </a>
-
-        </div>
-    </div>
-    <div class="card-header flex-wrap">
-        <div class="card-title">
             <h3 class="card-label">
                 Collaterals
             </h3>
+        </div>
+        <div class="card-toolbar">
+            <a class="btn btn-primary" href="{{ route('borrowers.createCollateral', $borrowerId) }}">
+                <i class="icon-xl la la-plus"></i> Create Collateral
+            </a>
+
         </div>
     </div>
 
@@ -32,7 +21,6 @@
                     <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
-                                <th>Borrowers</th>
                                 <th>Collateral Type</th>
                                 <th>Product Name</th>
                                 <th>Value</th>
@@ -43,31 +31,6 @@
                         <tbody>
                             @foreach($collaterals as $collateral)
                             <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        @if((method_exists($collateral->borrower, 'thumbnails') && $collateral->borrower->thumbnails()->isNotEmpty()))
-                                            <img src="{{ $collateral->borrower->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
-                                        @else
-                                            <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    @if($collateral->borrower)
-                                                        {{ strToUpper(substr($collateral->borrower->customer->name, 0, 3)) }}
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        @endif
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @if($collateral->borrower)
-                                                    <a href="{{ route('borrowers.show', $collateral->borrower->id) }}">
-                                                        {{ $collateral->borrower->customer->name }} 
-                                                    </a>
-                                                @endif
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
-
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="ml-3">

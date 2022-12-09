@@ -33,9 +33,7 @@ class CollateralController extends Controller
 
         $conditions = Condition::getValues();
 
-        $collateralTypes = CollateralType::select('id', 'name')->orderBy('name')->get();
-
-        return view('collateral.create', compact('borrowers', 'conditions', 'collateralTypes'));
+        return view('collateral.create', compact('borrowers', 'conditions'));
     }
 
     /**
@@ -50,7 +48,7 @@ class CollateralController extends Controller
         $collateral->manufactured_date = $request->manufactured_date ? Carbon::createFromFormat('m/d/Y', $request->manufactured_date) : null;
         $collateral->save();
 
-        return redirect()->route('collaterals.show', $collateral->id)->withStatus('Collateral was created!');
+        return redirect()->route('borrowers.show', $collateral->borrower->id)->withStatus('Collateral was created!');
     }
 
     /**
