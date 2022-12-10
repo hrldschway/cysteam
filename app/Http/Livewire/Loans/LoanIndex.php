@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Models\Loan;
+use App\Models\LoanGuarantor;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -22,6 +23,7 @@ class LoanIndex extends Component
     protected function getListeners()
     {
         return [
+            'deleteLoan',
             'saveLoan'
         ];
     }
@@ -61,6 +63,37 @@ class LoanIndex extends Component
             'toast' => false,
             'text' => 'Loan has been created.',
         ]);
+    }
+
+    public function confirmDeleteLoan(Loan $loan)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'text' => 'Remove Loan?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteLoan',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Remove',
+            'data' => ['loan' => $loan->id]
+        ]);
+    }
+
+    public function deleteLoan($data)
+    {
+        $loan = Loan::find(Arr::get($data, 'data.loan'));
+        if ($loan) {
+            LoanGuarantor::where('loan_id', $loan->id)->delete();
+            $loan->delete();
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Loan has been deleted.',
+            ]);
+        }
     }
 
     public function mount($borrowerId)
