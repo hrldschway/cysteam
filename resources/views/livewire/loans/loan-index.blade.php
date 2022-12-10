@@ -18,7 +18,6 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
-                        <!--begin: Datatable-->
                         <table
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
@@ -60,8 +59,7 @@
 
                                                         <li class="navi-item">
                                                             <a href="{{ route('loans.edit', $loan->id) }}"
-                                                                class="navi-link cursor-pointer"
-                                                                title="Edit collateral">
+                                                                class="navi-link cursor-pointer" title="Edit loan">
                                                                 <span class="navi-icon mr-1"><i
                                                                         class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
@@ -69,12 +67,14 @@
                                                         </li>
 
                                                         <li class="navi-item">
-                                                            <a wire:click="confirm({{ $loan->id }})"
-                                                                title="Delete collateral"
-                                                                class="navi-link cursor-pointer">
-                                                                <span class="navi-icon mr-1"><i
-                                                                        class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
+                                                            <a wire:click="confirmDeleteLoan({{ $loan->id }})"
+                                                                title="Delete loan" class="navi-link cursor-pointer">
+                                                                <span class="navi-icon mr-1">
+                                                                    <i class="la la-trash"></i>
+                                                                </span>
+                                                                <span class="navi-text">
+                                                                    Delete
+                                                                </span>
                                                             </a>
                                                         </li>
                                                     </ul>
@@ -96,28 +96,12 @@
             </div>
         @else
             <h1 class="text-center">
-                PRAISE BE TO THE UMBRAL LAMB
+                @if ($search)
+                    No Guarantor Found
+                @else
+                    There are currently no guarantors.
+                @endif
             </h1>
         @endif
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, delete collateral!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDelete(event.detail.collateralId);
-                }
-            });
-        });
-    </script>
-@endpush
