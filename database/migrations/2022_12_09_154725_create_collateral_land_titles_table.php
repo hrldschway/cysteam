@@ -20,7 +20,6 @@ class CreateCollateralLandTitlesTable extends Migration
 			$table->string('lot_area');
 			$table->string('location');
 			$table->string('zonal_valuation');
-			$table->date('market_value');
             $table->timestamps();
         });
     }
