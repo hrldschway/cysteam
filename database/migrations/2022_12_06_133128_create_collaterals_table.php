@@ -16,8 +16,8 @@ class CreateCollateralsTable extends Migration
         Schema::create('collaterals', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('borrower_id');
-            $table->unsignedBigInteger('source_id');
-            $table->string('source_type');
+            $table->unsignedBigInteger('source_id')->nullable();
+            $table->string('source_type')->nullable();
             $table->string('collateral_type');
             $table->string('product_name')->nullable();
             $table->decimal('value', 16, 4)->nullable();
