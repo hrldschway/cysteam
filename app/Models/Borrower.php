@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\BorrowerPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Borrower extends Model
 {
+    use BorrowerPresenter;
     use HasFactory;
 
     protected $fillable = [
@@ -28,7 +30,7 @@ class Borrower extends Model
     {
         return $this->hasMany(BorrowerApplication::class);
     }
-    
+
     public function collaterals()
     {
         return $this->hasMany(Collateral::class);
