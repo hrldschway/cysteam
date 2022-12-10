@@ -27,7 +27,9 @@ class Collateral extends Component
         session()->flash('message', 'Collateral was deleted!');
 
         $collateral = ModelsCollateral::find($collateralId);
-        $collateral->source()->delete();
+        if ($collateral->source) {
+            $collateral->source()->delete();
+        }
         $collateral->delete();
     }
 
