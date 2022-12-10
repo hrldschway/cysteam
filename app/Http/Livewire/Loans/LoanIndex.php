@@ -14,6 +14,8 @@ class LoanIndex extends Component
 
     public $borrowerId;
 
+    public $search;
+
     protected function getLoans()
     {
         $loans = Loan::where('borrower_id', $this->borrowerId);
