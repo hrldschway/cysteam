@@ -50,4 +50,9 @@ class BorrowerController extends Controller
 	{
 		return view('borrower.borrower_application.borrower_application');
 	}
+
+	public function createCollateral(Borrower $borrower)
+	{
+		return view('borrower.collaterals.collateral_create', compact('borrower'));
+	}
 }

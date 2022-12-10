@@ -1809,7 +1809,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('borrowers.')->group(function () {
         Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
-        Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
+		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
+		Route::get('borrowers/{borrower}/collaterals/create', [BorrowerController::class, 'createCollateral'])->name('createCollateral');
         Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
         Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
 
