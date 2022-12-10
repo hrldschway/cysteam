@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Borrowers;
 
 use App\Models\Borrower;
+use App\Models\Collateral as ModelsCollateral;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -19,6 +20,20 @@ class Collateral extends Component
     public function mount($borrowerId)
     {
         $this->borrowerId = $borrowerId;
+    }
+
+    public function confirmDelete($collateralId)
+    {
+        session()->flash('message', 'Collateral was deleted!');
+
+        $collateral = ModelsCollateral::find($collateralId);
+        $collateral->source()->delete();
+        $collateral->delete();
+    }
+
+    public function confirm($collateralId)
+    {
+        $this->dispatchBrowserEvent('swal:confirm', ['collateralId' => $collateralId]);
     }
 
     public function render()
