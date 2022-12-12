@@ -1810,6 +1810,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('borrowers.')->group(function () {
         Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
 		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
+		Route::get('borrowers/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
+		Route::get('borrowers/{borrower}/create-loan', [BorrowerController::class, 'createLoan'])->name('createLoan');
 		Route::get('borrowers/{borrower}/collaterals/create', [BorrowerController::class, 'createCollateral'])->name('createCollateral');
         Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
         Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
@@ -1825,6 +1827,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('loans.')->group(function () {
         Route::get('loans', [LoanController::class, 'index'])->name('index');
         Route::get('loans/create', [LoanController::class, 'create'])->name('create');
+        Route::get('borrowers/{borrower}/loans/{loan}/amortizations/create', [LoanController::class, 'createAmortization'])->name('createAmortization');
         Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
         Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
     });
