@@ -27,6 +27,7 @@ class CustomerRequest extends FormRequest
             'credit_limit' => ['bail', 'nullable', 'numeric'],
             'details' => ['bail', 'nullable'],
             'email' => ['bail', 'email', 'nullable'],
+            'date_of_birth' => ['date', 'nullable'],
             'extension_name' => ['bail', 'nullable'],
             'mode_of_payment' => ['bail', 'required'],
             'personnel_name' => ['bail', 'required'],
