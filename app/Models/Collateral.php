@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\CollateralPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Collateral extends Model
 {
+    use CollateralPresenter;
     use HasFactory;
 
     protected $fillable = [
-        'borrower_id',
+        'loan_id',
         'source_id',
         'source_type',
         'collateral_type',
@@ -29,9 +31,9 @@ class Collateral extends Model
         return $this->belongsTo(CollateralType::class);
     }
 
-    public function borrower()
+    public function loan()
     {
-        return $this->belongsTo(Borrower::class);
+        return $this->belongsTo(Loan::class);
     }
 
     public function source()
