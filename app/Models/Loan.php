@@ -18,4 +18,9 @@ class Loan extends Model
     {
         return $this->belongsTo(Borrower::class);
     }
+
+    public function collaterals()
+    {
+        return $this->hasMany(Collateral::class);
+    }
 }
