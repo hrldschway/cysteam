@@ -80,6 +80,8 @@ class CustomerController extends Controller
     {
         $customer = new Customer($request->validated());
 
+        $customer->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
+
         $customer->credit_limit 
             ? $customer->credit_limit = $request->credit_limit 
             : $customer->credit_limit = $request->credit_limit = 0;
@@ -139,7 +141,11 @@ class CustomerController extends Controller
      */
     public function update(CustomerRequest $request, Customer $customer)
     {
-        $customer->fill($request->validated())->save();
+        $customer->fill($request->validated());
+        
+        $customer->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
+        
+        $customer->save();
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Customer was updated!');
     }

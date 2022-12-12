@@ -26,10 +26,6 @@ class BorrowerRequest extends FormRequest
     {
         return [
             'customer_id' => ['required'],
-            'mobile_number' => ['numeric', 'required'],
-            'email' => ['nullable', 'email'],
-            'date_of_birth' => ['date'],
-            'landline_number' => ['numeric', 'nullable'],
             'working_status' => ['bail', 'required'],
             'description' => ['nullable']
         ];

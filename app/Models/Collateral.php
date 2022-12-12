@@ -10,8 +10,10 @@ class Collateral extends Model
     use HasFactory;
 
     protected $fillable = [
-        'collateral_type_id',
         'borrower_id',
+        'source_id',
+        'source_type',
+        'collateral_type',
         'product_name',
         'value',
         'serial_number',
@@ -30,5 +32,10 @@ class Collateral extends Model
     public function borrower()
     {
         return $this->belongsTo(Borrower::class);
+    }
+
+    public function source()
+    {
+        return $this->morphTo('source');
     }
 }

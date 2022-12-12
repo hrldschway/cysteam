@@ -198,6 +198,7 @@ use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
@@ -1811,10 +1812,23 @@ Route::group(['middleware' => ['auth']], function () {
 		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
 		Route::get('borrowers/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
 		Route::get('borrowers/{borrower}/create-loan', [BorrowerController::class, 'createLoan'])->name('createLoan');
+		Route::get('borrowers/{borrower}/collaterals/create', [BorrowerController::class, 'createCollateral'])->name('createCollateral');
         Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
         Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
-        
+
         Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
+    });
+
+    /**
+     * Routes for loans
+     * 
+     * @return route
+     */
+    Route::name('loans.')->group(function () {
+        Route::get('loans', [LoanController::class, 'index'])->name('index');
+        Route::get('loans/create', [LoanController::class, 'create'])->name('create');
+        Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
+        Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
     });
 
     /**

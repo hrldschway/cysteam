@@ -83,7 +83,7 @@
                                           <td>
                                             <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $borrower->mobile_number }}
+                                                    {{ $borrower->customer->mobile_number }}
                                                 </span>
                                             </div>
                                           </td>
@@ -91,7 +91,7 @@
                                           <td>
                                             <div class="text-center">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $borrower->email }}
+                                                    {{ $borrower->customer->email }}
                                                 </span>
                                             </div>
                                          </td>

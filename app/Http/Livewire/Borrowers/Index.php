@@ -21,7 +21,7 @@ class Index extends Component
 
     public $borrowerId;
 
-    public $customer_id, $mobile_number, $email, $date_of_birth, $landline_number, $working_status, $description;
+    public $customer_id, $working_status, $description;
 
     public $customers;
 
@@ -35,10 +35,6 @@ class Index extends Component
     {
         return [
             'customer_id' => ['required'],
-            'mobile_number' => ['numeric', 'required'],
-            'email' => ['nullable', 'email'],
-            'date_of_birth' => ['date'],
-            'landline_number' => ['numeric', 'nullable'],
             'working_status' => ['bail', 'required', new EnumValue(WorkingStatus::class)],
             'description' => ['nullable']
         ];
@@ -57,10 +53,6 @@ class Index extends Component
     {
         $this->reset([
             'customer_id',
-            'date_of_birth',
-            'mobile_number',
-            'email',
-            'landline_number',
             'working_status',
             'description',
             'borrowerId',
@@ -108,14 +100,10 @@ class Index extends Component
         $borrower = Borrower::updateOrCreate(['id' => $this->borrowerId],[
             
             'customer_id' => $validated['customer_id'],
-            'mobile_number' => $validated['mobile_number'],
-            'email' => $validated['email'],
-            'landline_number' => $validated['landline_number'],
             'working_status' => $validated['working_status'],
             'description' => $validated['description'],
         ]);
 
-        $borrower->date_of_birth = $this->date_of_birth;
         $borrower->save();
 
         session()->flash('message', $this->borrowerId ? 'Borrower was updated.' : 'Borrower was created.');

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCollateralTypesTable extends Migration
+class CreateCollateralPdcsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,12 @@ class CreateCollateralTypesTable extends Migration
      */
     public function up()
     {
-        Schema::create('collateral_types', function (Blueprint $table) {
+        Schema::create('collateral_pdcs', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+			$table->string('bank');
+			$table->string('account_name');
+			$table->string('account_number');
+			$table->string('check_number');
             $table->timestamps();
         });
     }
@@ -27,6 +30,6 @@ class CreateCollateralTypesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('collateral_types');
+        Schema::dropIfExists('collateral_pdcs');
     }
 }
