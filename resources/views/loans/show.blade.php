@@ -4,8 +4,13 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('borrowers.show', $loan->borrower_id) }}" class="text-primary">
+        <a href="{{ route('borrowers.index') }}" class="text-primary">
             Overview
+        </a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('borrowers.show', $loan->borrower->id ) }}" class="text-primary">
+            {{ $loan->borrower->customer->name }}
         </a>
     </li>
     <li class="breadcrumb-item">
@@ -18,4 +23,5 @@
 @section('content')
     @livewire('loans.loan-details', ['loanId' => $loan->id], key('loan-details-' . $loan->id))
     @livewire('loan-guarantors.loan-guarantor-index', ['loanId' => $loan->id], key('loan-guarantors-' . $loan->id))
+    @include('loans.amortizations.amortizations')
 @endsection
