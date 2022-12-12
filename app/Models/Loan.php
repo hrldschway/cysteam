@@ -23,4 +23,9 @@ class Loan extends Model
     {
         return $this->belongsTo(LoanFile::class);
     }
+
+    public function amortizationSchedules()
+    {
+        return $this->hasMany(AmortizationSchedule::class);
+    }
 }
