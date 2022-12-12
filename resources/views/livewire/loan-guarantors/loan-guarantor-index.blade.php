@@ -25,9 +25,9 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    <th class="text-center">Email</th>
-                                    <th class="text-center">Contact No.</th>
-                                    <th class="text-center">Address</th>
+                                    <th>Email</th>
+                                    <th>Contact No.</th>
+                                    <th>Address</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -38,13 +38,13 @@
                                         <td>
                                             {{ $loanGuarantor->name }}
                                         </td>
-                                        <td class="text-center">
+                                        <td>
                                             {{ $loanGuarantor->email }}
                                         </td>
-                                        <td class="text-center">
+                                        <td>
                                             {{ $loanGuarantor->contact_no }}
                                         </td>
-                                        <td class="text-center">
+                                        <td>
                                             {{ $loanGuarantor->address }}
                                         </td>
                                         <td class="text-right">
@@ -65,6 +65,16 @@
                                                                 <span class="navi-icon mr-1"><i
                                                                         class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
+                                                            </a>
+                                                        </li>
+
+                                                        <li class="navi-item">
+                                                            <a wire:click="$emit('openModal', 'loan-guarantors.loan-guarantor-details', {{ json_encode(['loanId' => $loanId, 'loanGuarantorId' => $loanGuarantor->id]) }})"
+                                                                class="navi-link cursor-pointer"
+                                                                title="Edit collateral">
+                                                                <span class="navi-icon mr-1"><i
+                                                                        class="la la-eye"></i></span>
+                                                                <span class="navi-text">View Details</span>
                                                             </a>
                                                         </li>
 
