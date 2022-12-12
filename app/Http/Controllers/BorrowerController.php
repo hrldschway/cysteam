@@ -38,8 +38,6 @@ class BorrowerController extends Controller
     public function update(BorrowerRequest $request, Borrower $borrower)
     {
         $borrower->fill($request->validated());
-
-        $borrower->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
         
         $borrower->save();
 
