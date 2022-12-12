@@ -18,4 +18,5 @@
 @section('content')
     @livewire('loans.loan-details', ['loanId' => $loan->id], key('loan-details-' . $loan->id))
     @livewire('loan-guarantors.loan-guarantor-index', ['loanId' => $loan->id], key('loan-guarantors-' . $loan->id))
+    @include('loans.loan_disclosure')
 @endsection
