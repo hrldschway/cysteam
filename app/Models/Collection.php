@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Scopes\CartReportScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -21,6 +22,11 @@ class Collection extends Model
     protected $dates = [
         'last_payment_at'
     ];
+
+    protected static function booted()
+    {
+        static::addGlobalScope(new CartReportScope);
+    }
 
     public function customer()
     {
