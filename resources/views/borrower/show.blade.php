@@ -117,7 +117,4 @@
     <!--end::Card-->
 
     @livewire('loans.loan-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-loans'))
-
-    @livewire('borrowers.collateral', ['borrowerId' => $borrower->id])
-
 @endsection
