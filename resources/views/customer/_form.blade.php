@@ -141,6 +141,27 @@
 </div>
 
 <div class="form-group row">
+    <label class="col-md-4 col-form-label text-md-right">Birthday:</label>
+
+    <div class="col-md-6">
+        <div class="input-group date">
+            <input type="text" class="form-control datepicker @error('date_of_birth') is-invalid @enderror" name="date_of_birth" value="{{ old('date_of_birth', isset($customer) ? date('m/d/Y', strtotime($customer->date_of_birth)) : date('m/d/Y')) }}" readonly placeholder="Select date"/>
+            <div class="input-group-append">
+                <span class="input-group-text">
+                    <i class="la la-calendar-check-o"></i>
+                </span>
+            </div>
+
+            @error('date_of_birth')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+</div>
+
+<div class="form-group row">
     <label for="tin" class="col-md-4 col-form-label text-md-right">TIN:</label>
 
     <div class="col-md-6">
