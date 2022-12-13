@@ -121,9 +121,9 @@ class Loanfile extends Component
     public function render()
     {
         $loan = Loan::find($this->loanId);
-
-        $loanFiles = $loan->loanFile()->paginate();
-
+        
+        $loanFiles = $loan->loanFiles()->paginate();
+       
         return view('livewire.loans.loanfile', compact('loanFiles'));
     }
 }
