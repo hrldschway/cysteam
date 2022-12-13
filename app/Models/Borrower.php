@@ -22,11 +22,6 @@ class Borrower extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    public function borrowerApplications()
-    {
-        return $this->hasMany(BorrowerApplication::class);
-    }
-
     public function collaterals()
     {
         return $this->hasMany(Collateral::class);
