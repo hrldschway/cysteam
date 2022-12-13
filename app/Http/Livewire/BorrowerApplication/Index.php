@@ -10,15 +10,15 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
-	Use WithPagination;
+	use WithPagination;
 
 	public $search;
 
 	public $borrowerApplicationId;
 
-	public $requested_amount, $is_requirement_submitted, 
-			$is_requirement_reviewed, $is_recommended, $recommendation_message,
-			$state, $approved_amount, $released_date, $received_date;
+	public $requested_amount, $is_requirement_submitted,
+		$is_requirement_reviewed, $is_recommended, $recommendation_message,
+		$state, $approved_amount, $released_date, $received_date;
 
 	public $requestedAmountModal = false;
 
@@ -40,31 +40,31 @@ class Index extends Component
 
 	public $receivedDateModal = false;
 
-    protected $paginationTheme  = 'bootstrap';
+	protected $paginationTheme  = 'bootstrap';
 
-    protected $queryString = [
-        'page' => ['except' => 1],
-        'search' => ['except' => ''],
-    ];
+	protected $queryString = [
+		'page' => ['except' => 1],
+		'search' => ['except' => ''],
+	];
 
 	protected function rules()
 	{
 		return [
-            'requested_amount' => ['bail', 'required', 'numeric'],
+			'requested_amount' => ['bail', 'required', 'numeric'],
 			'is_recommended' => ['bail', 'required'],
-            'recommendation_message' => ['bail', 'required'],
+			'recommendation_message' => ['bail', 'required'],
 			'state' => ['bail', 'required'],
-            'approved_amount' => ['bail', 'required', 'numeric'],
+			'approved_amount' => ['bail', 'required', 'numeric'],
 			'released_date' => ['bail', 'required'],
 			'received_date' => ['bail', 'required']
-        ];
+		];
 	}
 
 
 	// Requested Amount
 	public function openRequestedAmount($borrowerApplicationId)
-	{ 
-        $this->borrowerApplicationId = $borrowerApplicationId;
+	{
+		$this->borrowerApplicationId = $borrowerApplicationId;
 		$this->requestedAmountModal = true;
 	}
 
@@ -80,7 +80,7 @@ class Index extends Component
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'borrower_id' => $borrowerApplication->borrower_id,
+			'loan_id' => $borrowerApplication->loan_id,
 			'state' => BorrowerApplicationState::IN_PROGRESS,
 			'requested_amount' => $this->requested_amount,
 			'released_date' => null,
@@ -94,7 +94,7 @@ class Index extends Component
 	// Requirement Subbmited
 	public function openRequirementSubmittedModal($borrowerApplicationId)
 	{
-        $this->borrowerApplicationId = $borrowerApplicationId;
+		$this->borrowerApplicationId = $borrowerApplicationId;
 		$this->requirementSubmittedModal = true;
 	}
 
@@ -108,7 +108,7 @@ class Index extends Component
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'borrower_id' => $borrowerApplication->borrower_id,
+			'loan_id' => $borrowerApplication->loan_id,
 			'requested_amount' => $borrowerApplication->requested_amount,
 			'is_requirement_submitted' => $this->is_requirement_submitted,
 			'state' => $borrowerApplication->state,
@@ -118,12 +118,12 @@ class Index extends Component
 
 		$this->closeRequirementSubmittedModal();
 	}
-	
+
 
 	// Requirement Reviewed
 	public function openRequirementReviewedModal($borrowerApplicationId)
 	{
-        $this->borrowerApplicationId = $borrowerApplicationId;
+		$this->borrowerApplicationId = $borrowerApplicationId;
 		$this->requirementReviewedModal = true;
 	}
 
@@ -137,7 +137,7 @@ class Index extends Component
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'borrower_id' => $borrowerApplication->borrower_id,
+			'loan_id' => $borrowerApplication->loan_id,
 			'requested_amount' => $borrowerApplication->requested_amount,
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $this->is_requirement_reviewed,
@@ -148,12 +148,12 @@ class Index extends Component
 
 		$this->closeRequirementReviewedModal();
 	}
-	
+
 
 	// Recommended
 	public function openRecommendedModal($borrowerApplicationId)
 	{
-        $this->borrowerApplicationId = $borrowerApplicationId;
+		$this->borrowerApplicationId = $borrowerApplicationId;
 		$this->recommendedModal = true;
 	}
 
@@ -165,11 +165,11 @@ class Index extends Component
 	public function saveRecommended()
 	{
 		$this->validateOnly('recommendation_message');
-		
+
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'borrower_id' => $borrowerApplication->borrower_id,
+			'loan_id' => $borrowerApplication->loan_id,
 			'requested_amount' => $borrowerApplication->requested_amount,
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
@@ -194,12 +194,12 @@ class Index extends Component
 	{
 		$this->recommendationMessageModal = false;
 	}
-	
+
 
 	// State
 	public function openStateModal($borrowerApplicationId)
 	{
-        $this->borrowerApplicationId = $borrowerApplicationId;
+		$this->borrowerApplicationId = $borrowerApplicationId;
 		$this->stateModal = true;
 	}
 
@@ -215,7 +215,7 @@ class Index extends Component
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'borrower_id' => $borrowerApplication->borrower_id,
+			'loan_id' => $borrowerApplication->loan_id,
 			'requested_amount' => $borrowerApplication->requested_amount,
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
@@ -228,12 +228,12 @@ class Index extends Component
 
 		$this->closeStateModal();
 	}
-	
+
 
 	// Approved Amount
 	public function openApprovedAmountModal($borrowerApplicationId)
 	{
-        $this->borrowerApplicationId = $borrowerApplicationId;
+		$this->borrowerApplicationId = $borrowerApplicationId;
 		$this->approvedAmountModal = true;
 	}
 
@@ -249,7 +249,7 @@ class Index extends Component
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'borrower_id' => $borrowerApplication->borrower_id,
+			'loan_id' => $borrowerApplication->loan_id,
 			'requested_amount' => $borrowerApplication->requested_amount,
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
@@ -268,7 +268,7 @@ class Index extends Component
 	// Released Date
 	public function openReleasedDateModal($borrowerApplicationId)
 	{
-        $this->borrowerApplicationId = $borrowerApplicationId;
+		$this->borrowerApplicationId = $borrowerApplicationId;
 		$this->releasedDateModal = true;
 	}
 
@@ -284,7 +284,7 @@ class Index extends Component
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'borrower_id' => $borrowerApplication->borrower_id,
+			'loan_id' => $borrowerApplication->loan_id,
 			'requested_amount' => $borrowerApplication->requested_amount,
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
@@ -300,44 +300,44 @@ class Index extends Component
 	}
 
 
-		// Received Date
-		public function openReceivedDateModal($borrowerApplicationId)
-		{
-			$this->borrowerApplicationId = $borrowerApplicationId;
-			$this->receivedDateModal = true;
-		}
-	
-		public function closeReceivedDateModal()
-		{
-			$this->receivedDateModal = false;
-		}
-	
-		public function saveReceivedDate()
-		{
-			$this->validateOnly('received_date');
-	
-			$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-	
-			BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-				'borrower_id' => $borrowerApplication->borrower_id,
-				'requested_amount' => $borrowerApplication->requested_amount,
-				'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
-				'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
-				'is_recommended' => $borrowerApplication->is_recommended,
-				'recommendation_message' => $borrowerApplication->recommendation_message,
-				'state' => $borrowerApplication->state,
-				'approved_amount' => $borrowerApplication->approved_amount,
-				'released_date' => $borrowerApplication->released_date,
-				'received_date' => $this->received_date
-			]);
-	
-			$this->closeReceivedDateModal();
-		}
+	// Received Date
+	public function openReceivedDateModal($borrowerApplicationId)
+	{
+		$this->borrowerApplicationId = $borrowerApplicationId;
+		$this->receivedDateModal = true;
+	}
 
-    public function render()
-    {
+	public function closeReceivedDateModal()
+	{
+		$this->receivedDateModal = false;
+	}
+
+	public function saveReceivedDate()
+	{
+		$this->validateOnly('received_date');
+
+		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
+
+		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
+			'loan_id' => $borrowerApplication->loan_id,
+			'requested_amount' => $borrowerApplication->requested_amount,
+			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
+			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
+			'is_recommended' => $borrowerApplication->is_recommended,
+			'recommendation_message' => $borrowerApplication->recommendation_message,
+			'state' => $borrowerApplication->state,
+			'approved_amount' => $borrowerApplication->approved_amount,
+			'released_date' => $borrowerApplication->released_date,
+			'received_date' => $this->received_date
+		]);
+
+		$this->closeReceivedDateModal();
+	}
+
+	public function render()
+	{
 		$borrowerApplications = BorrowerApplication::searchBorrowerApplications($this->search)->latest()->paginate();
-		
-        return view('livewire.borrower-application.index', compact('borrowerApplications'));
-    }
+
+		return view('livewire.borrower-application.index', compact('borrowerApplications'));
+	}
 }
