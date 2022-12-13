@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Models\Borrower;
 use App\Models\Loan;
+use PDF;
 
 class LoanController extends Controller
 {
@@ -33,5 +34,12 @@ class LoanController extends Controller
         $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
 
         return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);
+    }
+    
+    public function printDisclosureReceipt()
+    { 
+        $pdf = PDF::loadView('pdf.loan-disclosure-receipt')->setPaper('letter');
+
+        return $pdf->stream('disclosure-receipt.pdf');
     }
 }
