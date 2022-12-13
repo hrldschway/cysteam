@@ -34,7 +34,6 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Loan ID</th>
                                     <th class="text-center">Filename</th>
                                     <th class="text-center">link</th>
                                     <th></th>
@@ -44,9 +43,6 @@
                             <tbody>
                                 @foreach ($loanFiles as $loanFile)
                                     <tr>
-                                        <td>
-                                            {{ $loanFile->loan_id }}
-                                        </td>
                                         <td class="text-center">
                                             {{ $loanFile->filename }}
                                         </td>
@@ -93,10 +89,6 @@
                     </div>
                 </div>
             </div>
-        @else
-            <h1 class="text-center">
-                    There are currently no files.
-            </h1>
         @endif
     </div>
 </div>
