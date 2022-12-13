@@ -97,9 +97,9 @@
         @else
             <h1 class="text-center">
                 @if ($search)
-                    No Guarantor Found
+                    No Loan Found
                 @else
-                    There are currently no guarantors.
+                    There are currently no loans.
                 @endif
             </h1>
         @endif
