@@ -260,10 +260,10 @@
                 <td class="no-border text-white">HACKED</td>
                 <td class="no-border text-white">HACKED</td>
                 <td class="text-md font-bold no-border whitespace-nowrap">
-                    Total Vat Amount: 
+                    Total Amount: 
                 </td>
-                <td class="text-md no-border text-right">
-                    PHP {{ number_format(40800, 2) }}
+                <td class="text-md font-bold no-border text-right">
+                    PHP {{ number_format(1380800, 2) }}
                 </td>
             </tr> 
         </tbody>
