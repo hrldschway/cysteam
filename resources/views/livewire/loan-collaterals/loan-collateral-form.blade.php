@@ -17,22 +17,28 @@
                 Collateral Type
             </label>
 
-            <div wire:ignore>
-                <select id="collateral-type" class="form-control">
-                    @foreach ($collateralTypes as $collateralType)
-                        <option value=""></option>
-                        <option value="{{ $collateralType }}">
-                            {{ ucwords($collateralType) }}
-                        </option>
-                    @endforeach
-                </select>
+            @if ($collateral->id)
+                <span id="collateral-type" class="form-control">
+                    {{ $collateral->collateral_type }}
+                </span>
+            @else
+                <div wire:ignore>
+                    <select id="collateral-type" class="form-control">
+                        @foreach ($collateralTypes as $collateralType)
+                            <option value=""></option>
+                            <option value="{{ $collateralType }}">
+                                {{ ucwords($collateralType) }}
+                            </option>
+                        @endforeach
+                    </select>
 
-                @error('collateral.collateral_type')
-                    <span class="text-red-500">
-                        {{ $message }}
-                    </span>
-                @enderror
-            </div>
+                    @error('collateral.collateral_type')
+                        <span class="text-red-500">
+                            {{ $message }}
+                        </span>
+                    @enderror
+                </div>
+            @endif
         </div>
 
         @switch($collateral->collateral_type)
@@ -255,8 +261,9 @@
                     </label>
 
                     <div class="input-group date">
-                        <input id="collateral-atm-expiration-date" type="text" class="form-control datepicker"
-                            name="collateralAtm.expiration_date" readonly placeholder="Select date" />
+                        <input wire:model="collateralAtm.expiration_date" id="collateral-atm-expiration-date" type="text"
+                            class="form-control datepicker" name="collateralAtm.expiration_date" readonly
+                            placeholder="Select date" />
                         <div class="input-group-append">
                             <span class="input-group-text">
                                 <i class="la la-calendar-check-o"></i>
@@ -504,7 +511,8 @@
     function renderCollateralTypeSelect() {
         $('#collateral-type').select2({
             placeholder: 'Select a collateral type.',
-            width: "100%"
+            width: "100%",
+            disabled: @this.collateral.id ? true : false,
         });
 
         let selected = $("<option selected='selected'></option>")
