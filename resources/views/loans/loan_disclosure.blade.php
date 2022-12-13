@@ -13,10 +13,10 @@
                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                         <ul class="navi navi-hover">
                             <li class="navi-item">
-                                <a href="{{ route('loans.printDisclosureReceipt') }}"
+                                <a href="{{ route('loans.printDisclosureReceipt') }}" target="_blank"
                                     class="navi-link cursor-pointer" title="Edit claim">
-                                    <span class="navi-icon mr-1"><i class="la la-print"></i></span>
-                                    <span class="navi-text">Print</span>
+                                    <span class="navi-icon mr-1"><i class="la la-download"></i></span>
+                                    <span class="navi-text">Download</span>
                                 </a>
                             </li>
                         </ul>
