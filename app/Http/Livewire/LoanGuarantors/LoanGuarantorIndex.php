@@ -4,13 +4,18 @@ namespace App\Http\Livewire\LoanGuarantors;
 
 use App\Models\Loan;
 use App\Models\LoanGuarantor;
+use App\Traits\CustomWithPagination;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class LoanGuarantorIndex extends Component
 {
-    use LivewireAlert;
+    use CustomWithPagination, LivewireAlert;
+
+    protected $paginationTheme = 'bootstrap';
+
+    protected $pageName = 'guarantorPage';
 
     public $loanId;
 
