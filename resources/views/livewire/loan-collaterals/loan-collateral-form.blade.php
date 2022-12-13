@@ -64,7 +64,7 @@
                     </label>
 
                     <input wire:model.lazy="collateral.value" type="input"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        class="text-right appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                     @error('collateral.value')
                         <span class="text-red-500">
@@ -300,7 +300,7 @@
                     </label>
 
                     <input wire:model.lazy="collateral.value" type="input"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        class="text-right appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                     @error('collateral.value')
                         <span class="text-red-500">
@@ -377,7 +377,7 @@
                     </label>
 
                     <input wire:model.lazy="collateral.value" type="input"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        class="text-right appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                     @error('collateral.value')
                         <span class="text-red-500">
@@ -468,7 +468,7 @@
                     </label>
 
                     <input wire:model.lazy="collateral.value" type="input"
-                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        class="text-right appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
                     @error('collateral.value')
                         <span class="text-red-500">
@@ -501,11 +501,13 @@
 <script>
     $(document).ready(function() {
         renderCollateralTypeSelect();
+        renderConditionSelect();
         renderDatePicker();
+
         window.addEventListener('render-datepicker', event => {
             renderConditionSelect();
             renderDatePicker();
-        })
+        });
     });
 
     function renderCollateralTypeSelect() {
@@ -530,6 +532,11 @@
             placeholder: 'Select a condition.',
             width: "100%"
         });
+
+        let selected = $("<option selected='selected'></option>")
+            .val(@this.collateral.condition)
+            .text("{{ Str::upper($collateral->condition) }}");
+        $("#collateral-condition").prepend(selected).trigger('change');
 
         $('#collateral-condition').on('change', function(e) {
             @this.set('collateral.condition', e.target.value);
