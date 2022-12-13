@@ -28,7 +28,7 @@
             <div class="card-header">
                 <div class="card-title">
                     <h3 class="card-label">
-                        Amortizations
+                        Create Amortizations
                     </h3>
                 </div>
             </div>
