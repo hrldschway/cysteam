@@ -178,8 +178,9 @@ class LoanCollateralForm extends ModalComponent
         $this->collateral = Collateral::findOrNew($collateralId);
         $this->collateral->manufactured_date = $this->collateral->manufactured_date
             ? Carbon::parse($this->collateral->manufactured_date)->format('m/d/Y') : null;
+        $this->collateral->value = number_format($this->collateral->value, 2, '.', '');
+        $this->conditions = array_diff(Condition::getValues(), [$this->collateral->condition]);
 
-        $this->conditions = Condition::getValues();
         switch ($this->collateral->collateral_type) {
             case CollateralTypeEnum::ATM:
                 $this->collateralAtm = collect($this->collateral->source)->toArray();
