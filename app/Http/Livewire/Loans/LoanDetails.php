@@ -109,7 +109,11 @@ class LoanDetails extends Component
                 'loan_id' => $this->loanId,
                 'requested_amount' => object_get($loan, 'amount'),
             ]);
-            $loanApplication->state = BorrowerApplicationState::IN_PROGRESS;
+            if ($loanApplication->state === BorrowerApplicationState::REJECTED) {
+                $loanApplication->state = BorrowerApplicationState::FOR_APPROVAL;
+            } else {
+                $loanApplication->state = BorrowerApplicationState::IN_PROGRESS;
+            }
             $loanApplication->save();
 
             $this->alert('success', 'The application was submitted.', [
