@@ -32,6 +32,7 @@ class LoanCollateralForm extends ModalComponent
     protected function rules()
     {
         return [
+            'collateral.id' => ['bail', 'nullable'],
             'collateral.collateral_type' => ['bail', 'required'],
             'collateral.product_name' => ['bail', 'required_if:collateral.collateral_type,' . CollateralTypeEnum::OTHERS],
             'collateral.value' => ['required_if:collateral.collateral_type,' . CollateralTypeEnum::OTHERS],
@@ -122,16 +123,28 @@ class LoanCollateralForm extends ModalComponent
 
         switch ($this->collateral->collateral_type) {
             case CollateralTypeEnum::ATM:
+                $this->collateralAtm['expiration_date'] = Carbon::parse($this->collateralAtm['expiration_date'])->format('Y-m-d');
                 $sourceCollateral = new CollateralAtm($this->collateralAtm);
-                $sourceCollateral->expiration_date = Carbon::parse($sourceCollateral->expiration_date)->format('Y-m-d');
+                if (Arr::get($this->collateralAtm, 'id')) {
+                    $sourceCollateral = $this->collateral->source;
+                    $sourceCollateral->fill($this->collateralAtm);
+                }
                 $sourceCollateral->save();
                 break;
             case CollateralTypeEnum::LAND_TITLE:
                 $sourceCollateral = new CollateralLandTitle($this->collateralLandTitle);
+                if (Arr::get($this->collateralLandTitle, 'id')) {
+                    $sourceCollateral = $this->collateral->source;
+                    $sourceCollateral->fill($this->collateralLandTitle);
+                }
                 $sourceCollateral->save();
                 break;
             case CollateralTypeEnum::PDC:
                 $sourceCollateral = new CollateralPdc($this->collateralPdc);
+                if (Arr::get($this->collateralPdc, 'id')) {
+                    $sourceCollateral = $this->collateral->source;
+                    $sourceCollateral->fill($this->collateralPdc);
+                }
                 $sourceCollateral->save();
                 break;
             case CollateralTypeEnum::OTHERS:
@@ -163,17 +176,20 @@ class LoanCollateralForm extends ModalComponent
         $this->loanId = $loanId;
         $this->collateralTypes = CollateralTypeEnum::getValues();
         $this->collateral = Collateral::findOrNew($collateralId);
+        $this->collateral->manufactured_date = $this->collateral->manufactured_date
+            ? Carbon::parse($this->collateral->manufactured_date)->format('m/d/Y') : null;
+
         $this->conditions = Condition::getValues();
         switch ($this->collateral->collateral_type) {
             case CollateralTypeEnum::ATM:
-                $this->collateralAtm = collect(CollateralAtm::find($this->collateral->source_id))->toArray();
+                $this->collateralAtm = collect($this->collateral->source)->toArray();
                 $this->collateralAtm['expiration_date'] = Carbon::parse(Arr::get($this->collateralAtm, 'expiration_date'))->format('m/d/Y');
                 break;
             case CollateralTypeEnum::LAND_TITLE:
-                $this->collateralLandTitle = collect(CollateralLandTitle::find($this->collateral->source_id))->toArray();
+                $this->collateralLandTitle = collect($this->collateral->source)->toArray();
                 break;
             case CollateralTypeEnum::PDC:
-                $this->collateralPdc = collect(CollateralPdc::find($this->collateral->source_id))->toArray();
+                $this->collateralPdc = collect($this->collateral->source)->toArray();
                 break;
         }
     }
