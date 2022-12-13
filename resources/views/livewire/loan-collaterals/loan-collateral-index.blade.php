@@ -70,6 +70,7 @@
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
                                                             <a href="{{ route('collaterals.show', $collateral->id) }}"
+                                                                data-toggle="tooltip" title="View Collateral"
                                                                 class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
                                                                 <span class="navi-text">View Collateral Details</span>
@@ -77,7 +78,8 @@
                                                         </li>
 
                                                         <li class="navi-item">
-                                                            <a class="navi-link cursor-pointer" title="Edit collateral"
+                                                            <a class="navi-link cursor-pointer" title="Edit Collateral"
+                                                                data-toggle="tooltip"
                                                                 wire:click="$emit('openModal', 'loan-collaterals.loan-collateral-form', {{ json_encode(['loanId' => $loanId, 'collateralId' => $collateral->id]) }})">
                                                                 <span class="navi-icon mr-1">
                                                                     <i class="la la-pencil"></i>
@@ -89,12 +91,15 @@
                                                         </li>
 
                                                         <li class="navi-item">
-                                                            <a wire:click="confirm({{ $collateral->id }})"
-                                                                title="Delete collateral"
+                                                            <a wire:click="confirmDeleteCollateral({{ $collateral->id }})"
+                                                                data-toggle="tooltip" title="Delete collateral"
                                                                 class="navi-link cursor-pointer">
-                                                                <span class="navi-icon mr-1"><i
-                                                                        class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
+                                                                <span class="navi-icon mr-1">
+                                                                    <i class="la la-trash"></i>
+                                                                </span>
+                                                                <span class="navi-text">
+                                                                    Delete
+                                                                </span>
                                                             </a>
                                                         </li>
                                                     </ul>
