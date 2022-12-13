@@ -170,13 +170,24 @@
                                     </tr>
 
                                     <tr>
-                                        <td style="width: 25%;">
+                                       <td style="width: 25%;">
                                             <span class="text-muted"> Email</span>
                                         </td>
                                         <td>
                                             {{ $customer->email }}
                                         </td>
-                                    </tr>
+                                    </tr> 
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                             <span class="text-muted"> Birthday</span>
+                                         </td>
+                                         <td>
+                                            @if ($customer->date_of_birth)
+                                                {{ Carbon\Carbon::parse($customer->date_of_birth)->format('F j, Y') }}
+                                            @endif
+                                         </td>
+                                     </tr> 
 
                                     <tr>
                                         <td style="width: 25%;">

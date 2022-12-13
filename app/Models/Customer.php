@@ -29,6 +29,7 @@ class Customer extends Model
         'credit_limit',
         'details',
         'email',
+        'date_of_birth',
         'extension_name',
         'mode_of_payment',
         'personnel_name',

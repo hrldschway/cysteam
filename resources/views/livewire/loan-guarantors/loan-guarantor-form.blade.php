@@ -102,6 +102,66 @@
             </div>
         </div>
 
+        <div class="bg-white mb-5">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2">
+                    Relationship
+                </label>
+                <input wire:model.lazy="loanGuarantor.relationship" type="input"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                @error('loanGuarantor.relationship')
+                    <span class="text-red-500">
+                        {{ $message }}
+                    </span>
+                @enderror
+            </div>
+        </div>
+
+        <div class="bg-white mb-5">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2">
+                    Guarantor Employer
+                </label>
+                <input wire:model.lazy="loanGuarantor.guarantor_employer" type="input"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                @error('loanGuarantor.guarantor_employer')
+                    <span class="text-red-500">
+                        {{ $message }}
+                    </span>
+                @enderror
+            </div>
+        </div>
+
+        <div class="bg-white mb-5">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2">
+                    Guarantor Employer No.
+                </label>
+                <input wire:model.lazy="loanGuarantor.guarantor_employer_number" type="input"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                @error('loanGuarantor.guarantor_employer_number')
+                    <span class="text-red-500">
+                        {{ $message }}
+                    </span>
+                @enderror
+            </div>
+        </div>
+
+        <div class="bg-white mb-5">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2">
+                    Form of Guarantee
+                </label>
+                <input wire:model.lazy="loanGuarantor.form_of_guarantee" type="input"
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                @error('loanGuarantor.form_of_guarantee')
+                    <span class="text-red-500">
+                        {{ $message }}
+                    </span>
+                @enderror
+            </div>
+        </div>
+
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">
                 <button wire:click="$emit('closeModal')" type="button"

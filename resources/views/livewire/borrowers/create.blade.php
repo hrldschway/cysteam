@@ -18,42 +18,6 @@
             </div>
 
             <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Mobile Number</label>
-                <input type="text"
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Mobile Number" wire:model.lazy="mobile_number">
-                @error('mobile_number') <span class="text-red-500">{{ $message }}</span>@enderror
-            </div>
-
-            <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Email</label>
-                <input type="text"
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Email (Optional)" wire:model.lazy="email">
-                @error('email') <span class="text-red-500">{{ $message }}</span>@enderror
-            </div>
-
-            <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Birthday</label>
-                <input type="date"
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Select Date" wire:model.lazy="date_of_birth">
-                @error('date_of_birth') <span class="text-red-500">{{ $message }}</span>@enderror
-            </div>
-
-            <div class="mb-4">
-                <label for="exampleFormControlInput1"
-                    class="block text-gray-700 text-sm font-bold mb-2">Landline Number</label>
-                <input type="text"
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                    id="exampleFormControlInput1" placeholder="Enter Landline Number(Optional)" wire:model.lazy="landline_number">
-                @error('landline_number') <span class="text-red-500">{{ $message }}</span>@enderror
-            </div>
-
-            <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2">
                     Working Status
                 </label>

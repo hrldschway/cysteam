@@ -54,7 +54,7 @@
                                                 <span class="text-muted"> Mobile Number</span>
                                             </td>
                                             <td>
-                                                {{ $borrower->mobile_number }}
+                                                {{ $borrower->customer->contact_number }}
                                             </td>
                                         </tr>
 
@@ -63,16 +63,7 @@
                                                 <span class="text-muted"> Email</span>
                                             </td>
                                             <td>
-                                                {{ $borrower->email }}
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Landline Number</span>
-                                            </td>
-                                            <td>
-                                                {{ $borrower->landline_number }}
+                                                {{ $borrower->customer->email }}
                                             </td>
                                         </tr>
 
@@ -81,7 +72,9 @@
                                                 <span class="text-muted"> Birthday</span>
                                             </td>
                                             <td>
-                                                {{ $borrower->date_of_birth }}
+                                                @if ($borrower->customer->date_of_birth)
+                                                    {{ Carbon\Carbon::parse($borrower->customer->date_of_birth)->format('F j, Y') }}
+                                                @endif
                                             </td>
                                         </tr>
 

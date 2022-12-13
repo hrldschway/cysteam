@@ -19,6 +19,7 @@ class LoanGuarantorForm extends ModalComponent
         return [
             'loanGuarantor.name' => ['required', function ($attr, $value, $fail) {
                 $alreadyUsed = LoanGuarantor::where('loan_id', $this->loanId)
+                    ->where('id', '!=', object_get($this->loanGuarantor, 'id'))
                     ->where('name', $value)->exists();
                 if ($alreadyUsed) {
                     $fail('The guarantor name is already used.');
@@ -28,7 +29,11 @@ class LoanGuarantorForm extends ModalComponent
             'loanGuarantor.city' => ['required'],
             'loanGuarantor.province' => ['required'],
             'loanGuarantor.contact_no' => ['required'],
-            'loanGuarantor.email' => ['nullable']
+            'loanGuarantor.email' => ['nullable'],
+            'loanGuarantor.relationship' => ['required'],
+            'loanGuarantor.guarantor_employer' => ['nullable'],
+            'loanGuarantor.guarantor_employer_number' => ['nullable'],
+            'loanGuarantor.form_of_guarantee' => ['required'],
         ];
     }
 
@@ -39,7 +44,9 @@ class LoanGuarantorForm extends ModalComponent
             'loanGuarantor.street.required' => 'Provide your street.',
             'loanGuarantor.city.required' => 'Provide your province.',
             'loanGuarantor.province.required' => 'Provide your province.',
-            'loanGuarantor.contact_no.required' => 'Provide your contact number.'
+            'loanGuarantor.contact_no.required' => 'Provide your contact number.',
+            'loanGuarantor.relationship.required' => 'Provide your relationship to the guarantor.',
+            'loanGuarantor.form_of_guarantee.required' => 'Provide your form of guarantee.',
         ];
     }
 

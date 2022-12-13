@@ -13,10 +13,6 @@ class Borrower extends Model
 
     protected $fillable = [
         'customer_id',
-        'mobile_number',
-        'email',
-        'landline_number',
-        'date_of_birth',
         'working_status',
         'description',
     ];

@@ -16,6 +16,10 @@ class LoanGuarantor extends Model
         'city',
         'province',
         'contact_no',
-        'email'
+        'email',
+        'relationship',
+        'guarantor_employer',
+        'gurantor_employer_number',
+        'form_of_guarantee'
     ];
 }

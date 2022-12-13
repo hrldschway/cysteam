@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Collateral;
+use App\Enums\RepaymentFrequencyEnum;
+use App\Models\Borrower;
 use App\Models\Loan;
-use Illuminate\Http\Request;
 
 class LoanController extends Controller
 {
@@ -31,5 +32,12 @@ class LoanController extends Controller
     public function collateral(Loan $loan, Collateral $collateral)
     {
         return view('collateral.show', compact('loan', 'collateral'));
+    }
+
+    public function createAmortization(Borrower $borrower, Loan $loan)
+    {
+        $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
+
+        return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);
     }
 }
