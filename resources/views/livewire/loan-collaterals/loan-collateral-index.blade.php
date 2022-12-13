@@ -69,7 +69,7 @@
                                                     style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('collaterals.show', $collateral->id) }}"
+                                                            <a href="{{ route('loans.collateral', [$loanId, $collateral->id]) }}"
                                                                 data-toggle="tooltip" title="View Collateral"
                                                                 class="navi-link">
                                                                 <span class="navi-icon"><i class="la la-eye"></i></span>
