@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Collateral;
 use App\Models\Loan;
 use Illuminate\Http\Request;
 
@@ -25,5 +26,10 @@ class LoanController extends Controller
     public function show(Loan $loan)
     {
         return view('loans.show', compact('loan'));
+    }
+
+    public function collateral(Loan $loan, Collateral $collateral)
+    {
+        return view('collateral.show', compact('loan', 'collateral'));
     }
 }
