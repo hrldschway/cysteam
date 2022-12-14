@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Livewire\LoanDisclosures;
+
+use App\Enums\LoanDeductionType;
+use App\Models\LoanDeduction;
+use App\Traits\CustomWithPagination;
+use BenSampo\Enum\Rules\EnumValue;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use Livewire\Component;
+
+class LoanDisclosureIndex extends Component
+{
+    use CustomWithPagination, LivewireAlert;
+
+    protected $pageName = 'loanDeductionPage';
+
+    protected $paginationTheme = 'bootstrap';
+
+    public $loanId;
+
+    public $loanDeduction;
+
+    public $loanDeductionTypes;
+
+    public $typeFilter;
+
+    protected function rules()
+    {
+        return [
+            'loanDeduction.amount' => ['bail', 'required'],
+            'loanDeduction.loan_deduction_type' => ['bail', 'required', new EnumValue(LoanDeductionType::class)]
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'loanDeduction.amount.required' => 'Provide the deduction amount.',
+            'loanDeduction.loan_deduction_type.required' => 'Select a deduction type.'
+        ];
+    }
+
+    protected function getLoanDeductions()
+    {
+        $loanDeductions = LoanDeduction::where('loan_id', $this->loanId);
+        if (in_array($this->typeFilter, LoanDeductionType::getValues())) {
+            $loanDeductions = $loanDeductions->where('loan_deduction_type', $this->typeFilter);
+        }
+        return $loanDeductions->orderByDesc('created_at')->paginate();
+    }
+
+    public function addLoanDeduction()
+    {
+        $this->validate();
+
+        $this->loanDeduction['loan_id'] = $this->loanId;
+        $loanDeduction = new LoanDeduction($this->loanDeduction);
+        $loanDeduction->save();
+
+        $this->reset('loanDeduction');
+        $this->dispatchBrowserEvent('reset-loan-deduction-select');
+    }
+
+    public function mount($loanId)
+    {
+        $this->loanId = $loanId;
+        $this->loanDeductionTypes = LoanDeductionType::getValues();
+    }
+
+    public function render()
+    {
+        $loanDeductions = $this->getLoanDeductions();
+        return view('livewire.loan-disclosures.loan-disclosure-index', compact('loanDeductions'));
+    }
+}
