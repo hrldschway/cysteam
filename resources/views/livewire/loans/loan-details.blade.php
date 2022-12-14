@@ -21,6 +21,11 @@
                         <a href="{{ route('loans.printNonNegotiablePromisoryNote') }}" class="btn btn-primary font-weight-bolder mr-2" target="_blank">
                             <i class="icon-xl la la-print"></i> Non-negotiable Promisory Note
                         </a>
+
+                        <a href="{{ route('loans.printCashReceipt') }}" class="btn btn-primary font-weight-bolder mr-2" target="_blank">
+                            <i class="icon-xl la la-print"></i> Cash Receipt
+                        </a>
+
                         <button class="btn btn-primary font-weight-bolder mr-2" wire:click="editLoan">
                             <i class="icon-xl la la-pencil"></i>
                         </button>
