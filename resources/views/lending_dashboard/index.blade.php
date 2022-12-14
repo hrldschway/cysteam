@@ -11,7 +11,7 @@
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">2</span>
+              <span class="font-weight-bold text-xl">{{ $totalBorrowers }}</span>
               <span class="font-weight-bold text-xl">-Total</span>
             </div>
             <div>
@@ -78,7 +78,7 @@
             </div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon2-writing text-primary icon-3x"></i>
+            <i class="flaticon-notepad text-primary icon-3x"></i>
           </div>
         </div>
       </div>
@@ -105,7 +105,7 @@
             </div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon2-writing text-primary icon-3x"></i>
+            <i class="flaticon-user-ok text-primary icon-3x"></i>
           </div>
         </div>
       </div>
@@ -123,7 +123,7 @@
             <div class="font-size-h3 font-weight-bolder">12,131</div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon2-supermarket text-success icon-3x"></i>
+            <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
           </div>
         </div>
       </div>
@@ -139,7 +139,7 @@
             <div class="font-size-h3 font-weight-bolder">12,123</div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon-tea-cup text-warning icon-3x"></i>
+            <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
           </div>
         </div>
       </div>
@@ -155,7 +155,7 @@
             <div class="font-size-h3 font-weight-bolder">131</div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon2-writing text-primary icon-3x"></i>
+            <i class="flaticon2-percentage text-primary icon-3x"></i>
           </div>
         </div>
       </div>
@@ -171,7 +171,7 @@
             <div class="font-size-h3 font-weight-bolder">0</div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon2-writing text-primary icon-3x"></i>
+            <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
           </div>
         </div>
       </div>
@@ -189,7 +189,7 @@
               <div class="font-size-h3 font-weight-bolder">0</div>
             </div>
             <div class="d-flex align-items-center">
-              <i class="flaticon2-supermarket text-success icon-3x"></i>
+              <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
             </div>
           </div>
         </div>
@@ -205,7 +205,7 @@
               <div class="font-size-h3 font-weight-bolder">0</div>
             </div>
             <div class="d-flex align-items-center">
-              <i class="flaticon-tea-cup text-warning icon-3x"></i>
+              <i class="flaticon-interface-4 text-warning icon-3x"></i>
             </div>
           </div>
         </div>
@@ -255,7 +255,7 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-              <i class="flaticon2-writing text-primary icon-3x"></i>
+              <i class="flaticon2-correct text-success icon-3x"></i>
             </div>
           </div>
         </div>
@@ -328,7 +328,7 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-              <i class="flaticon2-writing text-primary icon-3x"></i>
+              <i class="flaticon-information text-primary icon-3x"></i>
             </div>
           </div>
         </div>
@@ -353,7 +353,7 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-              <i class="flaticon2-writing text-primary icon-3x"></i>
+              <i class="flaticon-notes text-primary icon-3x"></i>
             </div>
           </div>
         </div>
