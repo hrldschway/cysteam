@@ -2,7 +2,9 @@
 
 namespace App\Http\Livewire\Loans;
 
+use App\Models\Collateral;
 use App\Models\Loan;
+use App\Models\LoanDeduction;
 use App\Models\LoanGuarantor;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -51,9 +53,41 @@ class LoanIndex extends Component
         ]);
     }
 
+    public function editLoan($loanId)
+    {
+        $this->alert('warning', 'Enter Loan Amount', [
+            'showConfirmButton' => true,
+            'position' => 'center',
+            'toast' => false,
+            'confirmButtonText' => 'Submit',
+            'onConfirmed' => 'saveLoan',
+            'input' => 'text',
+            'inputLabel' => 'Amount',
+            'inputValue' => object_get(Loan::find($loanId), 'amount'),
+            'inputValidator' => '(value) => new Promise((resolve) => ' .
+                '  resolve(' .
+                '    /^[+]?([.]\d+|\d+[.]?\d*)$/.test(value) ?' .
+                '    undefined : "Enter a valid amount."' .
+                '  )' .
+                ')',
+            'allowOutsideClick' => false,
+            'timer' => null,
+            'data' => ['loanId' => $loanId],
+        ]);
+    }
+
     public function saveLoan($data)
     {
-        $loan = new Loan([
+        $loan = Loan::firstOrNew([
+            'id' => Arr::get($data, 'data.loanId')
+        ]);
+
+        $messageStatus = 'Loan has been created.';
+        if ($loan->id) {
+            $messageStatus = 'Loan has been updated.';
+        }
+
+        $loan->fill([
             'borrower_id' => $this->borrowerId,
             'amount' => Arr::get($data, 'value')
         ]);
@@ -63,7 +97,7 @@ class LoanIndex extends Component
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => 'Loan has been created.',
+            'text' => $messageStatus,
         ]);
     }
 
@@ -87,7 +121,9 @@ class LoanIndex extends Component
     {
         $loan = Loan::find(Arr::get($data, 'data.loan'));
         if ($loan) {
+            LoanDeduction::where('loan_id', $loan->id)->delete();
             LoanGuarantor::where('loan_id', $loan->id)->delete();
+            Collateral::where('loan_id', $loan->id)->delete();
             $loan->delete();
             $this->alert('success', '', [
                 'position' => 'center',
