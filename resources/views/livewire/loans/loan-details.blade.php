@@ -12,12 +12,58 @@
             <!--begin::Card-->
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
-                    <div class="card-title">
+                    <div class="card-title w-100 d-flex justify-content-between">
                         <h3 class="card-label">
                             Loan Details
                         </h3>
+                        <div class="dropdown dropdown-inline">
+                            <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                <i class="ki ki-bold-more-ver"></i>
+                            </a>
+                
+                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                <ul class="navi navi-hover">
+                                    <li class="navi-item">
+                                        <a href="{{ route('loans.printNonNegotiablePromisoryNote') }}" target="_blank"
+                                            class="navi-link cursor-pointer" title="Print non-negotiable promissory note">
+                                            <span class="navi-icon mr-1"><i class="la la-print"></i></span>
+                                            <span class="navi-text">Print Non-negotiable Promissory Note</span>
+                                        </a>
+                                    </li>
+                                    <li class="navi-item">
+                                        <a href="{{ route('loans.printCashReceipt') }}" target="_blank"
+                                            class="navi-link cursor-pointer" title="Print cash receipt">
+                                            <span class="navi-icon mr-1"><i class="la la-print"></i></span>
+                                            <span class="navi-text">Print Cash Receipt</span>
+                                        </a>
+                                    </li>
+                                    <li class="navi-item">
+                                        <button wire:click="editLoan"
+                                            class="navi-link cursor-pointer" title="Edit loan">
+                                            <span class="navi-icon mr-1"><i class="la la-pencil"></i></span>
+                                            <span class="navi-text">Edit</span>
+                                        </button>
+                                    </li>
+                                    <li class="navi-item">
+                                        <button wire:click="confirmDeleteLoan"
+                                            class="navi-link cursor-pointer" title="Delete loan">
+                                            <span class="navi-icon mr-1"><i class="la la-trash"></i></span>
+                                            <span class="navi-text">Delete</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-toolbar">
+                    {{-- <div class="card-toolbar">
+                        <a href="{{ route('loans.printNonNegotiablePromisoryNote') }}" class="btn btn-primary font-weight-bolder mr-2" target="_blank">
+                            <i class="icon-xl la la-print"></i> Non-negotiable Promisory Note
+                        </a>
+
+                        <a href="{{ route('loans.printCashReceipt') }}" class="btn btn-primary font-weight-bolder mr-2" target="_blank">
+                            <i class="icon-xl la la-print"></i> Cash Receipt
+                        </a>
+
                         <button class="btn btn-primary font-weight-bolder mr-2" wire:click="editLoan">
                             <i class="icon-xl la la-pencil"></i>
                         </button>
@@ -25,7 +71,7 @@
                         <button class="btn btn-danger font-weight-bolder" wire:click="confirmDeleteLoan">
                             <i class="icon-xl la la-trash"></i>
                         </button>
-                    </div>
+                    </div> --}}
                 </div>
 
                 <div class="card-body">
