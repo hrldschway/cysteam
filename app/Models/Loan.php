@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\LoanPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Loan extends Model
 {
+    use LoanPresenter;
     use HasFactory;
 
     protected $fillable = [
@@ -19,13 +21,23 @@ class Loan extends Model
         return $this->belongsTo(Borrower::class);
     }
 
-    public function loanFile()
+    public function collaterals()
     {
-        return $this->belongsTo(LoanFile::class);
+        return $this->hasMany(Collateral::class);
+    }
+
+    public function loanFiles()
+    {
+        return $this->hasMany(LoanFile::class);
     }
 
     public function amortizationSchedules()
     {
         return $this->hasMany(AmortizationSchedule::class);
+    }
+
+    public function loanApplication()
+    {
+        return $this->hasOne(BorrowerApplication::class);
     }
 }

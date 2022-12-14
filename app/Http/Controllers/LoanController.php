@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Collateral;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Models\Borrower;
 use App\Models\Loan;
+use PDF;
 
 class LoanController extends Controller
 {
@@ -28,10 +30,29 @@ class LoanController extends Controller
         return view('loans.show', compact('loan'));
     }
 
+    public function collateral(Loan $loan, Collateral $collateral)
+    {
+        return view('collateral.show', compact('loan', 'collateral'));
+    }
+
     public function createAmortization(Borrower $borrower, Loan $loan)
     {
         $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
 
         return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);
+    }
+    
+    public function printDisclosureReceipt()
+    { 
+        $pdf = PDF::loadView('pdf.loan-disclosure-receipt')->setPaper('letter');
+
+        return $pdf->stream('disclosure-receipt.pdf');
+    }
+    
+    public function printAmortizationSchedule()
+    { 
+        $pdf = PDF::loadView('pdf.amortization-schedule')->setPaper('letter');
+
+        return $pdf->stream('amortization-schedule.pdf');
     }
 }

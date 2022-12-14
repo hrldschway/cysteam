@@ -2,6 +2,8 @@
 
 namespace App\Http\Livewire\Loans;
 
+use App\Enums\BorrowerApplicationState;
+use App\Models\BorrowerApplication;
 use App\Models\Loan;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -11,7 +13,7 @@ class LoanDetails extends Component
 {
     use LivewireAlert;
 
-    public $loanId;
+    public $loanId, $loanApplicationId;
 
     protected function getListeners()
     {
@@ -21,9 +23,14 @@ class LoanDetails extends Component
         ];
     }
 
-    protected function getLoan()
+    protected function getLoan(): ?Loan
     {
         return Loan::find($this->loanId);
+    }
+
+    protected function getLoanApplication(): ?BorrowerApplication
+    {
+        return BorrowerApplication::find($this->loanApplicationId);
     }
 
     public function editLoan()
@@ -85,14 +92,51 @@ class LoanDetails extends Component
         return redirect()->route('borrowers.show', $borrowerId);
     }
 
+    public function submitLoanApplication()
+    {
+        if ($loanApplication = BorrowerApplication::where('loan_id', $this->loanId)
+            ->where('state', '!=', BorrowerApplicationState::REJECTED)->first()
+        ) {
+            $this->alert('info', 'Loan already has an existing application.', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Redirecting you to application details.',
+            ]);
+        } else {
+            $loan = $this->getLoan();
+            $loanApplication = BorrowerApplication::firstOrNew([
+                'loan_id' => $this->loanId,
+                'requested_amount' => object_get($loan, 'amount'),
+            ]);
+            if ($loanApplication->state === BorrowerApplicationState::REJECTED) {
+                $loanApplication->state = BorrowerApplicationState::FOR_APPROVAL;
+            } else {
+                $loanApplication->state = BorrowerApplicationState::IN_PROGRESS;
+            }
+            $loanApplication->save();
+
+            $this->alert('success', 'The application was submitted.', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Redirecting you to application details.',
+            ]);
+            return redirect()->route('borrowers.borrowerApplications');
+        }
+    }
+
     public function mount($loanId)
     {
         $this->loanId = $loanId;
+        $this->loanApplicationId = BorrowerApplication::select('id')
+            ->where('loan_id', $this->loanId)->pluck('id')->first();
     }
 
     public function render()
     {
         $loan = $this->getLoan();
-        return view('livewire.loans.loan-details', compact('loan'));
+        $loanApplication = $this->getLoanApplication();
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication'));
     }
 }

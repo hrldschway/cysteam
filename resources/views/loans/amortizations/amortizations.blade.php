@@ -1,14 +1,33 @@
 <div class="card card-custom mb-10 mt-5">
     <div class="card-header flex-wrap">
-        <div class="card-title">
+        <div class="card-title w-100 d-flex justify-content-between">
             <h3 class="card-label">
                 Amortizations
             </h3>
-        </div>
-        <div class="card-toolbar">
-            <a class="btn btn-primary" href="{{ route('loans.createAmortization', [$loan->borrower->id, $loan->id]) }}">
-                <i class="icon-xl la la-plus"></i> Create Amortization
-            </a>
+            <div class="dropdown dropdown-inline">
+                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                    <i class="ki ki-bold-more-ver"></i>
+                </a>
+    
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                    <ul class="navi navi-hover">
+                        <li class="navi-item">
+                            <a href="{{ route('loans.createAmortization', [$loan->borrower->id, $loan->id]) }}" target="_blank"
+                                class="navi-link cursor-pointer" title="Edit claim">
+                                <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                <span class="navi-text">Create Amortization</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="{{ route('loans.printAmortizationSchedule') }}" target="_blank"
+                                class="navi-link cursor-pointer" title="Edit claim">
+                                <span class="navi-icon mr-1"><i class="la la-print"></i></span>
+                                <span class="navi-text">Print</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
 

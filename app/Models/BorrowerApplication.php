@@ -2,20 +2,22 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\BorrowerApplicationPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class BorrowerApplication extends Model
 {
+    use BorrowerApplicationPresenter;
     use HasFactory;
 
     protected $fillable = [
-        'borrower_id',
+        'loan_id',
         'requested_amount',
         'is_requirement_submitted',
         'is_requirement_reviewed',
         'is_recommended',
-		'recommendation_message',
+        'recommendation_message',
         'state',
         'approved_amount',
         'released_date',
@@ -32,17 +34,18 @@ class BorrowerApplication extends Model
     public function scopeSearchBorrowerApplications($query, $searchQuery = '')
     {
         return $query->where(function ($query) use ($searchQuery) {
-            $query->whereHas('borrower', function ($query) use ($searchQuery) {
-				$query->whereHas('customer', function ($query) use ($searchQuery) {
-					$query->where('company', 'LIKE','%' . $searchQuery . '%');
-				});
-			});
+            $query->whereHas('loan', function ($query) use ($searchQuery) {
+                $query->whereHas('borrower', function ($query) use ($searchQuery) {
+                    $query->whereHas('customer', function ($query) use ($searchQuery) {
+                        $query->where('company', 'LIKE', '%' . $searchQuery . '%');
+                    });
+                });
+            });
         });
     }
 
-    public function borrower()
+    public function loan()
     {
-        return $this->belongsTo(Borrower::class);
+        return $this->belongsTo(Loan::class);
     }
-
 }

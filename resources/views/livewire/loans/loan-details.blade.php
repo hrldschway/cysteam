@@ -1,6 +1,14 @@
 <div>
     <div class="row">
         <div class="col-12">
+            @if (!$loanApplication || $loanApplication->is_rejected)
+                <a wire:click="submitLoanApplication" class="btn btn-primary mb-2 float-right">
+                    <i class="icon-xl flaticon-list"></i>
+                    Submit Loan Application
+                </a>
+            @endif
+        </div>
+        <div class="col-12">
             <!--begin::Card-->
             <div class="card card-custom mb-10">
                 <div class="card-header flex-wrap">
