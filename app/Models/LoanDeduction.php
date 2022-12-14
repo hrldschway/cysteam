@@ -9,8 +9,16 @@ class LoanDeduction extends Model
 {
     use HasFactory;
 
-    public function loanDisclosure()
+    protected $table = 'loan_deduction';
+
+    protected $fillable = [
+        'loan_id',
+        'loan_deduction_type',
+        'amount'
+    ];
+
+    public function loan()
     {
-        return $this->belongsTo(LoanDisclosure::class);
+        return $this->belongsTo(Loan::class);
     }
 }

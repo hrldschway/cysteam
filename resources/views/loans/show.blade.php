@@ -9,7 +9,7 @@
         </a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('borrowers.show', $loan->borrower->id ) }}" class="text-primary">
+        <a href="{{ route('borrowers.show', $loan->borrower->id) }}" class="text-primary">
             {{ $loan->borrower->customer->name }}
         </a>
     </li>
@@ -24,7 +24,7 @@
     @livewire('loans.loan-details', ['loanId' => $loan->id], key('loan-details-' . $loan->id))
     @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
     @livewire('loan-guarantors.loan-guarantor-index', ['loanId' => $loan->id], key('loan-guarantors-' . $loan->id))
-    @include('loans.loan_disclosure')
+    @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
     @include('loans.amortizations.amortizations')
     @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
 @endsection

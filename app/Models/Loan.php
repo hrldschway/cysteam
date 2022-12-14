@@ -13,7 +13,9 @@ class Loan extends Model
 
     protected $fillable = [
         'borrower_id',
-        'amount'
+        'amount',
+        'net_proceeds',
+        'disclosure_received_by'
     ];
 
     public function borrower()
@@ -39,5 +41,10 @@ class Loan extends Model
     public function loanApplication()
     {
         return $this->hasOne(BorrowerApplication::class);
+    }
+
+    public function loanDeductions()
+    {
+        return $this->hasMany(LoanDeduction::class);
     }
 }

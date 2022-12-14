@@ -191,6 +191,7 @@ use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\LendingDashboardController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
@@ -1845,6 +1846,33 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('collateralTypes.')->group(function () {
         Route::get('collateral-types', [CollateralTypeController::class, 'index'])->name('index');
+    });
+
+    /**
+     * Routes for collateral
+     *
+     * @return route
+     */
+    Route::name('collaterals.')->group(function () {
+        Route::get('collaterals', [CollateralController::class, 'index'])->name('index');
+        Route::get('collaterals/create', [CollateralController::class, 'create'])->name('create');
+        Route::get('collaterals/edit/{collateral}', [CollateralController::class, 'edit'])->name('edit');
+        Route::get('collaterals/{collateral}', [CollateralController::class, 'show'])->name('show');
+
+        Route::post('collaterals', [CollateralController::class, 'store'])->name('store');
+
+        Route::put('collaterals/{collateral}', [CollateralController::class, 'update'])->name('update');
+
+        Route::delete('collaterals/{collateral}', [CollateralController::class, 'destroy'])->name('destroy');
+    });
+
+    /**
+     * Route for lending dashboard
+     * 
+     * @return route
+     */
+    Route::name('lendingDashboards.')->group(function () {
+        Route::get('lending-dahboards', [LendingDashboardController::class, 'index'])->name('index');
     });
 
     /**
