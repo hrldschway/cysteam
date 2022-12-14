@@ -1267,11 +1267,7 @@ menu-item-active
 
                 {{-- Lending --}}
                 @if (auth()->user()->hasAnyRole(['Super Admin']))
-<<<<<<< HEAD
                 <li class="menu-item menu-item-submenu @route(['borrowers.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*']) menu-item-active menu-item-open @endroute"
-=======
-                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'customerDivisions.*', 'loans.*', 'collateralTypes.*']) menu-item-active menu-item-open @endroute"
->>>>>>> develop
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Lending</span>
