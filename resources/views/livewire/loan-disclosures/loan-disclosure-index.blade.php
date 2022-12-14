@@ -106,9 +106,14 @@
                                             </span>
                                         </td>
                                         <td class="text-right">
-                                            <span class="text-xl">
+                                            <span class="text-xl mr-2">
                                                 @money($loanDeduction->amount ?? 0, 'PHP')
                                             </span>
+                                            <button wire:click="removeLoanDeduction({{ $loanDeduction->id }})"
+                                                data-toggle="tooltip" title="Remove Deduction"
+                                                class="btn btn-sm btn-icon btn-danger cursor-pointer">
+                                                <i class="la la-trash"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </tbody>
