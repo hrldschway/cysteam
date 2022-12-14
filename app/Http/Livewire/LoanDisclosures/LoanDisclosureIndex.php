@@ -29,7 +29,13 @@ class LoanDisclosureIndex extends Component
     {
         return [
             'loanDeduction.amount' => ['bail', 'required'],
-            'loanDeduction.loan_deduction_type' => ['bail', 'required', new EnumValue(LoanDeductionType::class)]
+            'loanDeduction.loan_deduction_type' => ['bail', 'required', new EnumValue(LoanDeductionType::class), function ($attr, $value, $fail) {
+                if ($loanDeductionTypeExist = LoanDeduction::where('loan_id', $this->loanId)
+                    ->where('loan_deduction_type', $value)->exists()
+                ) {
+                    $fail('The deduction type is already used. Select another or remove the existing deduction type first.');
+                }
+            }]
         ];
     }
 
@@ -60,6 +66,11 @@ class LoanDisclosureIndex extends Component
 
         $this->reset('loanDeduction');
         $this->dispatchBrowserEvent('reset-loan-deduction-select');
+    }
+
+    public function removeLoanDeduction(LoanDeduction $loanDeduction)
+    {
+        $loanDeduction->delete();
     }
 
     public function mount($loanId)
