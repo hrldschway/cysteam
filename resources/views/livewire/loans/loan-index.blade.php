@@ -10,7 +10,7 @@
 
                 <div class="card-toolbar">
                     <button class="btn btn-primary" wire:click="createLoan">
-                        <i class="icon-xl la la-plus"></i> Create Loan
+                        <i class="icon-sm la la-plus"></i> Create Loan
                     </button>
                 </div>
             </div>

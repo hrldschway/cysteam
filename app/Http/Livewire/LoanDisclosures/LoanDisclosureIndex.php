@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\LoanDisclosures;
 
 use App\Enums\LoanDeductionType;
+use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Traits\CustomWithPagination;
 use BenSampo\Enum\Rules\EnumValue;
@@ -19,6 +20,8 @@ class LoanDisclosureIndex extends Component
 
     public $loanId;
 
+    public $loan;
+
     public $loanDeduction;
 
     public $loanDeductionTypes;
@@ -28,6 +31,7 @@ class LoanDisclosureIndex extends Component
     protected function rules()
     {
         return [
+            'loan.disclosure_received_by' => ['bail', 'nullable'],
             'loanDeduction.amount' => ['bail', 'required'],
             'loanDeduction.loan_deduction_type' => ['bail', 'required', new EnumValue(LoanDeductionType::class), function ($attr, $value, $fail) {
                 if ($loanDeductionTypeExist = LoanDeduction::where('loan_id', $this->loanId)
@@ -47,6 +51,11 @@ class LoanDisclosureIndex extends Component
         ];
     }
 
+    protected function getLoan()
+    {
+        return Loan::find($this->loanId);
+    }
+
     protected function getLoanDeductions()
     {
         $loanDeductions = LoanDeduction::where('loan_id', $this->loanId);
@@ -64,6 +73,11 @@ class LoanDisclosureIndex extends Component
         $loanDeduction = new LoanDeduction($this->loanDeduction);
         $loanDeduction->save();
 
+        if ($loan = $this->getLoan()) {
+            $loan->net_proceeds = $loan->amount - $loan->total_deduction_amount;
+            $loan->save();
+        }
+
         $this->reset('loanDeduction');
         $this->dispatchBrowserEvent('reset-loan-deduction-select');
     }
@@ -73,9 +87,27 @@ class LoanDisclosureIndex extends Component
         $loanDeduction->delete();
     }
 
+    public function saveLoan()
+    {
+        $validatedData = $this->validate(
+            ['loan.disclosure_received_by' => ['bail', 'required']],
+            ['loan.disclosure_received_by.required' => 'Provide who will received the loan.']
+        );
+        $this->loan->fill($validatedData);
+        $this->loan->save();
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The loan receiver has been updated.',
+        ]);
+    }
+
     public function mount($loanId)
     {
         $this->loanId = $loanId;
+        $this->loan = $this->getLoan();
         $this->loanDeductionTypes = LoanDeductionType::getValues();
     }
 

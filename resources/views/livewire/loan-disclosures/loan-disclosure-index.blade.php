@@ -68,7 +68,7 @@
                                     </td>
                                     <td>
                                         <div class="my-2">
-                                            <input wire:model.lazy="loanDeduction.amount" type="text" autofocus
+                                            <input wire:model.lazy="loanDeduction.amount" type="text"
                                                 class="text-right appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                                             @error('loanDeduction.amount')
                                                 <span class="text-red-500">
@@ -134,7 +134,7 @@
                                     </td>
                                     <td style="width: 50%;">
                                         <span class="text-xl">
-                                            @money('100000' ?? 0, 'PHP')
+                                            @money($loan->net_proceeds ?? 0, 'PHP')
                                         </span>
                                     </td>
                                 </tr>
@@ -145,15 +145,26 @@
                                             Received By:
                                         </span>
                                     </td>
-                                    <td class="flex">
-                                        <input type="text"
-                                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                                        <span class="rounded-md ml-2">
-                                            <button
-                                                class="rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
-                                                <i class="fa fa-check text-white"></i>
-                                            </button>
-                                        </span>
+                                    <td class="flex flex-col">
+                                        <div class="d-flex">
+                                            <input wire:model="loan.disclosure_received_by" type="text"
+                                                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md d-block">
+
+                                            <span class="rounded-md ml-2 d-block">
+                                                <button wire:click="saveLoan" wire:loading.attr="disabled"
+                                                    class="rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
+                                                    <i class="fa fa-check text-white"></i>
+                                                </button>
+                                            </span>
+                                        </div>
+
+                                        <div class="d-block">
+                                            @error('loan.disclosure_received_by')
+                                                <span class="text-red-500 d-block">
+                                                    {{ $message }}
+                                                </span>
+                                            @enderror
+                                        </div>
                                     </td>
                                 </tr>
                             </tbody>
