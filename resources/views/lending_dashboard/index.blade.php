@@ -112,254 +112,69 @@
     </div>
   </div>
 </div>
-
-<div class="row mb-5">
-  <div class="col-xl-3">
-    <div class="card card-custom card-stretch">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div>
-            <div class="text-black-50 font-size-h6 font-weight-bold">Total Outstanding Open Loans</div>
-            <div class="font-size-h3 font-weight-bolder">12,131</div>
+@include('lending_dashboard.statistics')
+<div class="row">
+  <div class="col-xl-12">
+      <div class="card card-stretch gutter-b">
+          <div class="card-header align-items-center border-0 mt-4">
+              <h3 class="align-items-start flex-column">
+                  <span class="font-weight-bolder text-dark">Loans Released</span>
+              </h3>
           </div>
-          <div class="d-flex align-items-center">
-            <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
+          <div class="px-1">
+              <div id="loans_release_chart" style="height: 300px; width:auto;"></div>
           </div>
-        </div>
       </div>
-    </div>
-  </div>
-
-  <div class="col-xl-3">
-    <div class="card card-custom card-stretch">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div>
-            <div class="text-black-50 font-size-h6 font-weight-bold">Principal Outstanding Loans</div>
-            <div class="font-size-h3 font-weight-bolder">12,123</div>
-          </div>
-          <div class="d-flex align-items-center">
-            <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-xl-3">
-    <div class="card card-custom card-stretch">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div>
-            <div class="text-black-50 font-size-h6 font-weight-bold">Interest Outstanding Open Loans</div>
-            <div class="font-size-h3 font-weight-bolder">131</div>
-          </div>
-          <div class="d-flex align-items-center">
-            <i class="flaticon2-percentage text-primary icon-3x"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-xl-3">
-    <div class="card card-custom card-stretch">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <div>
-            <div class="text-black-50 font-size-h6 font-weight-bold">Fee Outstanding Open Loans</div>
-            <div class="font-size-h3 font-weight-bolder">0</div>
-          </div>
-          <div class="d-flex align-items-center">
-            <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
-<div class="row mb-5">
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-              <div class="text-black-50 font-size-h6 font-weight-bold">Penalty Outstanding Open Loans</div>
-              <div class="font-size-h3 font-weight-bolder">0</div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon-calendar-with-a-clock-time-tools text-primary icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-              <div class="text-black-50 font-size-h6 font-weight-bold">Processing Loans</div>
-              <div class="font-size-h3 font-weight-bolder">0</div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon-interface-4 text-warning icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-                <div>
-                    <div class="text-black-50 font-size-h6 font-weight-bold">Open Loans</div>
-                    <div>
-                      <span class="font-weight-bold text-xl">1</span>
-                      <span class="font-weight-bold text-xl">- Total</span>
-                    </div>
-                    <div>
-                      <span class="font-weight-bold text-xl">0</span>
-                      <span class="font-weight-bold text-xl">- Released this Month</span>
-                    </div>
-                </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon2-writing text-primary icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-                <div>
-                    <div class="text-black-50 font-size-h6 font-weight-bold">Fully Paid Loans</div>
-                    <div>
-                    <span class="font-weight-bold text-xl">1</span>
-                    <span class="font-weight-bold text-xl">- This Year</span>
-                    </div>
-                    <div>
-                    <span class="font-weight-bold text-xl">1</span>
-                    <span class="font-weight-bold text-xl">- This Month</span>
-                    </div>
-                </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon2-correct text-success icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-</div>
-
-<div class="row mb-5">
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-                <div class="text-black-50 font-size-h6 font-weight-bold">Default Loans</div>
-                <div>
-                    <span class="font-weight-bold text-xl">0</span>
-                    <span class="font-weight-bold text-xl">- This Year</span>
-                </div>
-                <div>
-                    <span class="font-weight-bold text-xl">0</span>
-                    <span class="font-weight-bold text-xl">- This Month</span>
-                </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon2-supermarket text-success icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-                <div class="text-black-50 font-size-h6 font-weight-bold">Denied Loans</div>
-                <div>
-                    <span class="font-weight-bold text-xl">0</span>
-                    <span class="font-weight-bold text-xl">- This Year</span>
-                </div>
-                <div>
-                    <span class="font-weight-bold text-xl">0</span>
-                    <span class="font-weight-bold text-xl">- This Month</span>
-                </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon-tea-cup text-warning icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-                <div>
-                    <div class="text-black-50 font-size-h6 font-weight-bold">Not Taken Up Loans</div>
-                    <div>
-                        <span class="font-weight-bold text-xl">0</span>
-                        <span class="font-weight-bold text-xl">- This Year</span>
-                    </div>
-                    <div>
-                        <span class="font-weight-bold text-xl">0</span>
-                        <span class="font-weight-bold text-xl">- This Month</span>
-                    </div>
-                </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon-information text-primary icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div class="col-xl-3">
-      <div class="card card-custom card-stretch">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-                <div>
-                    <div class="text-black-50 font-size-h6 font-weight-bold">Restructed Loans</div>
-                    <div>
-                        <span class="font-weight-bold text-xl">0</span>
-                        <span class="font-weight-bold text-xl">- Released This Year</span>
-                    </div>
-                    <div>
-                        <span class="font-weight-bold text-xl">0</span>
-                        <span class="font-weight-bold text-xl">- Released This Month</span>
-                    </div>
-                </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon-notes text-primary icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-</div>
-
-@include('lending_dashboard.charts')
 @endsection
+@push('scripts')
+    <script>
+        const chart3 = new Chartisan({
+        el: '#loans_release_chart',
+        url: "@chart('loans_release_chart')",
+        hooks: new ChartisanHooks()
+            .colors(['#34eb59', '#ff6961'])
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(52, 235, 89, .5)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(52, 235, 89, .5)'
+                        }])
+                    }
+                },
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(255, 105, 97, .9)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(255, 105, 97, .9)'
+                        }])
+                    }
+                },
+            ])
+            .axis(true)
+            .tooltip()
+            .legend()
+    });
+    </script>
+@endpush
