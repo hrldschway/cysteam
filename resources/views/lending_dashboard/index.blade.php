@@ -15,11 +15,11 @@
               <span class="font-weight-bold text-xl">-Total</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">2</span>
+              <span class="font-weight-bold text-xl">{{ $activeBorrowers }}</span>
               <span class="font-weight-bold text-xl">-Active</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">2</span>
+              <span class="font-weight-bold text-xl">{{ $fullyPaidBorrowers }}</span>
               <span class="font-weight-bold text-xl">-Fully Paid</span>
             </div>
           </div>
@@ -38,15 +38,15 @@
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">200,123</span>
+              <span class="font-weight-bold text-xl">@money($totalLoans ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- Total</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">200,123</span>
+              <span class="font-weight-bold text-xl">@money($totalLoansThisYear ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">200,123</span>
+              <span class="font-weight-bold text-xl">@money($totalLoansThisMonth ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Month</span>
             </div>
           </div>
@@ -65,15 +65,15 @@
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">0</span>
+              <span class="font-weight-bold text-xl">@money($totalLoanDeductions ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- Total</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">0</span>
+              <span class="font-weight-bold text-xl">@money($totalLoanDeductionThisYear ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">0</span>
+              <span class="font-weight-bold text-xl">@money($totalLoanDeductionThisMonth ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Month</span>
             </div>
           </div>
@@ -92,15 +92,15 @@
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">0</span>
+              <span class="font-weight-bold text-xl">{{ $newBorrowersThisYear }}</span>
               <span class="font-weight-bold text-xl">- This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">0</span>
+              <span class="font-weight-bold text-xl">{{ $newBorrowersLastThreeMonths }}</span>
               <span class="font-weight-bold text-xl">- Last 3 Months</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">0</span>
+              <span class="font-weight-bold text-xl"> {{ $newBorrowersThisMonth }}</span>
               <span class="font-weight-bold text-xl">- This Month</span>
             </div>
           </div>
