@@ -40,18 +40,13 @@
               </div>
             </div>
             <div class="row m-0">
-              <div class="col bg-light-dark px-6 py-8 rounded-xl mr-7">
+              <div class="col bg-light-dark px-6 py-8 rounded-xl">
                 <span class="text-dark font-weight-bold text-xl d-block my-2">
                   0
                 </span>
                 <a href="#" class="text-dark font-weight-bold text-md mt-2">Penalty Outstanding Open Loans</a>
               </div>
-              <div class="col bg-light-info px-6 py-8 rounded-xl">
-                <span class="text-info font-weight-bold text-xl d-block my-2">
-                  200,123
-                </span>
-                <a href="#" class="text-info font-weight-bold text-md mt-2">Total Net Proceeds</a>
-              </div>
+              <div class="col px-6 py-8"></div>
             </div>
           </div>
         <div class="resize-triggers"><div class="expand-trigger"><div style="width: 335px; height: 567px;"></div></div><div class="contract-trigger"></div></div></div>
@@ -304,6 +299,31 @@
                 </div>
               </div>
             </div>
+
+            <div class="border-top mb-3"></div>
+
+            <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div class="d-flex align-items-center mr-2">
+                      <div>
+                          <i class="flaticon-notes text-primary font-size-h5"></i>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Net Proceedings</span>
+                      </div>
+                  </div>
+                </div>
+        
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div class="d-flex align-items-center ml-5 mr-2">
+                      <div>
+                          <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-normal">Total</span>
+                      </div>
+                  </div>
+                  <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+                      250,000
+                  </div>
+                </div>
+              </div>
           </div>
         </div>
       </div>
