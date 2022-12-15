@@ -17,4 +17,24 @@ trait BorrowerPresenter
         }
         return 'No Customer';
     }
+
+    public function getAddressAttribute(): string
+    {
+        $customer = Customer::select('street', 'municipality_id', 'barangay_id')
+            ->where('id', $this->customer_id)->first();
+        
+        if ($customer->street || $customer->barangay || $customer->municipality) {
+            if ($customer->street && !$customer->barangay && !$customer->municipality) {
+                $customerStreet = $customer->street ? $customer->street : '';
+            } else {
+                $customerStreet = $customer->street ? $customer->street . ', ' : '';
+            }
+            $customerBarangay = $customer->barangay ? $customer->barangay->name . ', ' : '';
+            $customerMunicipality = $customer->municipality ? $customer->municipality->name : '';
+
+            return $customerStreet . $customerBarangay . $customerMunicipality;
+        }
+
+        return '';
+    }
 }
