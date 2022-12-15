@@ -57,9 +57,9 @@
                               <thead>
                                   <tr>
                                       <th>Customer</th>
-                                      <th class="text-center">Mobile Number</th>
-                                      <th class="text-center">Email</th>
-                                      <th class="text-center">Address</th>
+                                      <th>Mobile Number</th>
+                                      <th>Email</th>
+                                      <th>Address</th>
                                       <th></th>
                                   </tr>
                               </thead>
@@ -81,7 +81,7 @@
                                           </td>
   
                                           <td>
-                                            <div class="text-center">
+                                            <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $borrower->customer->mobile_number }}
                                                 </span>
@@ -89,7 +89,7 @@
                                           </td>
 
                                           <td>
-                                            <div class="text-center">
+                                            <div>
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $borrower->customer->email }}
                                                 </span>
@@ -97,10 +97,10 @@
                                          </td>
 
                                          <td>
-                                            <div class="text-center">
+                                            <div>
                                                 @if ($borrower->customer->municipality)
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $borrower->customer->municipality->name }}
+                                                        {{ $borrower->address }}
                                                     </span>
                                                 @endif
                                             </div>
