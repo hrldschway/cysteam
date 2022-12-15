@@ -19,11 +19,25 @@
             <div class="d-flex mb-9">
                 <!--begin: Pic-->
                 <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
-                    <div class="symbol symbol-50 symbol-lg-120">
+
+                    <!--begin:: Borrower Profile Pic Here-->
+                    {{-- <div class="symbol symbol-50 symbol-lg-120">
                         <img src="{{ asset('images/avatar.jpg') }}" alt="image">
-                    </div>
-                    <div class="symbol symbol-50 symbol-lg-120 symbol-primary d-none">
-                        <span class="font-size-h3 symbol-label font-weight-boldest">JM</span>
+                    </div>  --}}
+                    <!--begin:: Borrower Profile Pic Here-->
+
+                    <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
+                        <span class="font-size-h1 symbol-label font-weight-boldest">
+                            @php
+                                $words = explode(" ", $borrower->customer->personnel_name);
+                                $acronym = "";
+
+                                foreach ($words as $w) {
+                                    $acronym .= $w[0];
+                                }
+                            @endphp
+                            {{ $acronym }}
+                        </span>
                     </div>
                 </div>
                 <!--end::Pic-->
@@ -32,7 +46,10 @@
                     <!--begin::Title-->
                     <div class="d-flex justify-content-between flex-wrap mt-1">
                         <div class="d-flex mr-3">
-                            <a href="#" class="text-dark-75 text-hover-primary font-size-h5 font-weight-bold mr-3">{{ $borrower->name }}</a>
+                            <div class="d-flex flex-col">
+                                <a href="#" class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $borrower->customer->personnel_name }}</a>
+                                <a href="#" class="text-muted text-sm font-weight-bold">{{ $borrower->customer->company }}</a>
+                            </div>
                             <a href="#">
                                 <i class="flaticon2-correct text-success font-size-h5"></i>
                             </a>
@@ -43,6 +60,12 @@
                     <div class="d-flex flex-wrap justify-content-between mt-1">
                         <div class="d-flex flex-column flex-grow-1 pr-8">
                             <div class="d-flex flex-wrap mb-4">
+                                @if($borrower->working_status)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon-suitcase mr-2 font-size-lg"></i>
+                                        {{ $borrower->working_status }}
+                                    </a>
+                                @endif
                                 @if($borrower->customer->email)
                                     <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
                                         <i class="flaticon2-new-email mr-2 font-size-lg"></i>

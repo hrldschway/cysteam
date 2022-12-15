@@ -8,7 +8,7 @@
         </div>
     @endif
     <div class="card card-custom mb-10">
-        <div class="card-header flex-wrap">
+        <div class="card-header border-0 flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
                     Borrowers
@@ -16,7 +16,7 @@
             </div>
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-xl la la-plus text-white mr-2"></i>Create Borrower
+                    <i class="icon-md la la-plus text-white mr-2"></i>Create Borrower
                 </x-jet-button>
 
                 <x-jet-dialog-modal wire:model="isModal">
@@ -50,109 +50,120 @@
   
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-md-12 overflow-x-auto">
                         @if ($borrowers->isNotEmpty())
-                          <table
-                              class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                              <thead>
-                                  <tr>
-                                      <th>Customer</th>
-                                      <th>Mobile Number</th>
-                                      <th>Email</th>
-                                      <th>Address</th>
-                                      <th></th>
-                                  </tr>
-                              </thead>
-                              <tbody>
-                                  @foreach ($borrowers as $borrower)
-                                      <tr>
-                                          <td>
-                                              <div class="d-flex align-items-center">
-                                                  <div class="symbol symbol-50 symbol-light-success">
-                                                      <div class="symbol-label font-size-h5">
-                                                          {{ strToUpper(substr($borrower->customer->name, 0, 3)) }}</div>
-                                                  </div>
-                                                  <div class="ml-3">
-                                                      <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                          {{ $borrower->customer->name }}
-                                                      </span>
-                                                  </div>
-                                              </div>
-                                          </td>
-  
-                                          <td>
-                                            <div>
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $borrower->customer->mobile_number }}
+                            <table
+                                class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
+                                <thead>
+                                    <tr>
+                                        <th class="whitespace-no-wrap" style="padding-left: 13px !important; width: 20%">Name</th>
+                                        <th class="whitespace-no-wrap">Mobile Number</th>
+                                        <th class="whitespace-no-wrap">Working Status</th>
+                                        <th class="whitespace-no-wrap">Total Loan Amount</th>
+                                        <th class="whitespace-no-wrap">Total Payment</th>
+                                        <th class="whitespace-no-wrap">Total Balance</th>
+                                        <th class="whitespace-no-wrap"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($borrowers as $borrower)
+                                        <tr>
+                                            <td style="padding-left: 13px !important; width: 20%">
+                                                <span class="text-dark-75 line-height-sm d-block font-weight-bold">
+                                                    {{ $borrower->customer->personnel_name }}
                                                 </span>
-                                            </div>
-                                          </td>
-
-                                          <td>
-                                            <div>
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $borrower->customer->email }}
-                                                </span>
-                                            </div>
-                                         </td>
-
-                                         <td>
-                                            <div>
-                                                @if ($borrower->customer->municipality)
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $borrower->address }}
+                                            </td>
+    
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                        {{ $borrower->customer->contact_number }}
                                                     </span>
-                                                @endif
-                                            </div>
-                                         </td>
-  
-                                          <td class="text-right">
-                                              <div class="dropdown dropdown-inline">
-                                                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                    <i class="ki ki-bold-more-ver"></i>
-                                                </a>
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                                                    <ul class="navi navi-hover">
-                                                        <li class="navi-item">
-                                                                <a href="{{ route('borrowers.show', $borrower->id) }}" class="navi-link">
-                                                            
-                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                <span class="navi-text">View Details</span>
-                                                            </a>
-                                                        </li>
-
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('borrowers.edit', $borrower->id) }}" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                <span class="navi-text">Edit</span>
-                                                            </a>
-                                                        </li>
-
-                                                        <li class="navi-item">
-                                                            <a wire:click="confirm({{ $borrower->id }})"
-                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                <span class="navi-text">Delete</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
                                                 </div>
-                                             </div>
-                                          </td>
-                                      </tr>
-                                  @endforeach
-                              </tbody>
-                          </table>
-                          <div class="d-flex justify-content-center">
-                              {{ $borrowers->links() }}
-                          </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                        {{ $borrower->working_status }}
+                                                    </span>
+                                                    <span class="text-muted text-sm line-height-sm">
+                                                        {{ $borrower->customer->company }}
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                        @money($borrower->loan_amount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                        @money(0 ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                        @money(0 ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </td>
+    
+                                            <td class="text-right">
+                                                <div class="dropdown dropdown-inline">
+                                                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                        <i class="ki ki-bold-more-ver"></i>
+                                                    </a>
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                                        <ul class="navi navi-hover">
+                                                            <li class="navi-item">
+                                                                    <a href="{{ route('borrowers.show', $borrower->id) }}" class="navi-link">
+                                                                
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                    <span class="navi-text">View Details</span>
+                                                                </a>
+                                                            </li>
+
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('borrowers.edit', $borrower->id) }}" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                    <span class="navi-text">Edit</span>
+                                                                </a>
+                                                            </li>
+
+                                                            <li class="navi-item">
+                                                                <a wire:click="confirm({{ $borrower->id }})"
+                                                                    class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         @endif
+                        <div class="d-flex justify-content-center">
+                            {{ $borrowers->links() }}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-  </div>
+</div>
   
   @push('scripts')
   <script>
