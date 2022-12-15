@@ -8,7 +8,7 @@
         </div>
     @endif
     <div class="card card-custom mb-10">
-        <div class="card-header flex-wrap">
+        <div class="card-header border-0 flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
                     Borrowers
