@@ -2,7 +2,7 @@
     <div class="col-lg-6">
       <div class="card card-custom bg-gray-100 card-stretch gutter-b">
         <div class="card-header border-0 bg-danger py-5">
-          <h3 class="card-title font-weight-bolder text-white">Sales Stat</h3>
+          <h3 class="card-title font-weight-bolder text-white">Loans Statistics</h3>
         </div>
         <div class="card-body p-0 position-relative overflow-hidden">
           <div id="kt_mixed_widget_1_chart" class="card-rounded-bottom bg-danger" style="height: 50px; min-height: 50px;">
