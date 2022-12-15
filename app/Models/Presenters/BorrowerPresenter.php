@@ -3,6 +3,7 @@
 namespace App\Models\Presenters;
 
 use App\Models\Customer;
+use App\Models\Loan;
 
 trait BorrowerPresenter
 {
@@ -36,5 +37,10 @@ trait BorrowerPresenter
         }
 
         return '';
+    }
+
+    public function getLoanAmountAttribute()
+    {
+        return Loan::select('amount')->where('borrower_id', $this->id)->sum('amount');
     }
 }
