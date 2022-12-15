@@ -43,16 +43,26 @@
                     <div class="d-flex flex-wrap justify-content-between mt-1">
                         <div class="d-flex flex-column flex-grow-1 pr-8">
                             <div class="d-flex flex-wrap mb-4">
-                                <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
-                                <i class="flaticon2-new-email mr-2 font-size-lg"></i>{{ $borrower->customer->email }}</a>
-                                <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
-                                <i class="flaticon2-phone mr-2 font-size-lg"></i>{{ $borrower->customer->contact_number }}</a>
-                                <a href="#" class="text-dark-50 text-hover-primary font-weight-bold">
-                                <i class="flaticon2-placeholder mr-2 font-size-lg"></i>{{ $borrower->customer->municipality }}</a>
+                                @if($borrower->customer->email)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-new-email mr-2 font-size-lg"></i>
+                                        {{ $borrower->customer->email }}
+                                    </a>
+                                @endif
+                                @if($borrower->customer->contact_number)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-phone mr-2 font-size-lg"></i>
+                                        {{ $borrower->customer->contact_number }}
+                                    </a>
+                                @endif
+                                @if($borrower->customer->municipality || $borrower->customer->street || $borrower->customer->barangay)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold">
+                                        <i class="flaticon2-placeholder mr-2 font-size-lg"></i>
+                                        {{ $borrower->address }}
+                                    </a>
+                                @endif
                             </div>
-                            {{-- <span class="font-weight-bold text-dark-50">{{ $borrower->description }}</span> --}}
-                            <span class="font-weight-bold text-dark-50">I distinguish three main text objectives could be merely to inform people.</span>
-                            <span class="font-weight-bold text-dark-50">A second could be persuade people.You want people to bay objective</span>
+                            <span class="font-weight-bold text-dark-50">{{ $borrower->description }}</span>
                         </div>
                     </div>
                     <!--end::Content-->
@@ -125,101 +135,6 @@
             <!--begin::Items-->
         </div>
     </div>
-
-    {{-- <div class="row">
-        <div class="col-md-12">
-            <div class="card card-custom mb-10">
-                <div class="card-header flex-wrap">
-                    <div class="card-title">
-                        <h3 class="card-label">
-                            Borrower Details
-                        </h3>
-                    </div>
-                    <div class="card-toolbar">
-                        <!--begin::Button-->
-                        <a href="{{ route('borrowers.edit', $borrower->id) }}"
-                            class="btn btn-primary font-weight-bolder btn-sm">
-                            <i class="icon-xl la la-pencil" text-success mr-5></i>
-                        </a>
-                        <!--end::Button-->
-                    </div>
-                </div>
-
-                <div class="card-body">
-                    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <!--begin: Datatable-->
-                                <table
-                                    class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
-                                    <tbody>
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Borrowers Name</span>
-                                            </td>
-                                            <td>
-                                                {{ $borrower->customer->name }}
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Mobile Number</span>
-                                            </td>
-                                            <td>
-                                                {{ $borrower->customer->contact_number }}
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Email</span>
-                                            </td>
-                                            <td>
-                                                {{ $borrower->customer->email }}
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Birthday</span>
-                                            </td>
-                                            <td>
-                                                @if ($borrower->customer->date_of_birth)
-                                                    {{ Carbon\Carbon::parse($borrower->customer->date_of_birth)->format('F j, Y') }}
-                                                @endif
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Working Status</span>
-                                            </td>
-                                            <td>
-                                                {{ $borrower->working_status }}
-                                            </td>
-                                        </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted"> Description</span>
-                                            </td>
-                                            <td>
-                                                {{ $borrower->description }}
-                                            </td>
-                                        </tr>
-
-                                    </tbody>
-
-                                </table>
-                                <!--end: Datatable-->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--end::Card--> --}}
+    <!--end::Card-->
     @livewire('loans.loan-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-loans'))
 @endsection
