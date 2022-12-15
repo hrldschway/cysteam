@@ -6,6 +6,7 @@ use App\Models\Collateral;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanGuarantor;
+use App\Traits\CustomWithPagination;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -13,6 +14,12 @@ use Livewire\Component;
 class LoanIndex extends Component
 {
     use LivewireAlert;
+    
+    use CustomWithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    protected $pageName = 'loanPage';
 
     public $borrowerId;
 
@@ -20,8 +27,8 @@ class LoanIndex extends Component
 
     protected function getLoans()
     {
-        $loans = Loan::where('borrower_id', $this->borrowerId);
-        return $loans->paginate();
+        $loans = Loan::where('borrower_id', $this->borrowerId)->latest();
+        return $loans->paginate(3);
     }
 
     protected function getListeners()
