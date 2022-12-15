@@ -2,7 +2,7 @@
     <div class="col-lg-6">
       <div class="card card-custom bg-gray-100 card-stretch gutter-b">
         <div class="card-header border-0 bg-danger py-5">
-          <h3 class="card-title font-weight-bolder text-white">Loans Statistics</h3>
+          <h3 class="card-title font-weight-bolder text-white">Outstanding Open Loans Statistics</h3>
         </div>
         <div class="card-body p-0 position-relative overflow-hidden">
           <div id="kt_mixed_widget_1_chart" class="card-rounded-bottom bg-danger" style="height: 50px; min-height: 50px;">
@@ -74,7 +74,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $processingLoans }}
                 </div>
               </div>
             </div>
@@ -99,7 +99,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $openLoans }}
                 </div>
               </div>
       
@@ -111,7 +111,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $openLoansReleasedThisMonth}}
                 </div>
               </div>
             </div>
@@ -136,7 +136,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $fullyPaidLoansThisYear }}
                 </div>
               </div>
       
@@ -148,7 +148,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $fullyPaidLoansThisMonth }}
                 </div>
               </div>
             </div>
@@ -173,7 +173,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $defaultLoansThisYear }}
                 </div>
               </div>
       
@@ -185,7 +185,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $defaultLoansThisMonth }}
                 </div>
               </div>
             </div>
@@ -209,7 +209,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $deniedLoansThisYear }}
                 </div>
               </div>
       
@@ -221,7 +221,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $deniedLoansThisMonth }}
                 </div>
               </div>
             </div>
@@ -246,7 +246,7 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $notTakeUpLoansThisYear }}
                 </div>
               </div>
       
@@ -258,14 +258,14 @@
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $notTakeUpLoansThisMonth }}
                 </div>
               </div>
             </div>
     
-            <div class="border-top mb-3"></div>
+            {{-- <div class="border-top mb-3"></div> --}}
     
-            <div>
+            {{-- <div>
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <div class="d-flex align-items-center mr-2">
                     <div>
@@ -298,7 +298,7 @@
                     1
                 </div>
               </div>
-            </div>
+            </div> --}}
 
             <div class="border-top mb-3"></div>
 
@@ -307,7 +307,7 @@
                   <div class="d-flex align-items-center mr-2">
                       <div>
                           <i class="flaticon-notes text-success font-size-h5"></i>
-                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Net Proceedings</span>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Net Proceeds</span>
                       </div>
                   </div>
                 </div>
@@ -320,7 +320,7 @@
                       </div>
                   </div>
                   <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                      250,000
+                        @money($netProceedsThisYear ?? 0, 'PHP')
                   </div>
                 </div>
 
@@ -332,7 +332,7 @@
                         </div>
                     </div>
                     <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                        250,000
+                        @money($netProceedsThisMonth ?? 0, 'PHP')
                     </div>
                   </div>
               </div>
