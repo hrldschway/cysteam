@@ -85,6 +85,9 @@ class LoanDisclosureIndex extends Component
     public function removeLoanDeduction(LoanDeduction $loanDeduction)
     {
         $loanDeduction->delete();
+
+        $this->loan->net_proceeds = $this->loan->amount - $this->loan->total_deduction_amount;
+        $this->loan->save();
     }
 
     public function saveLoan()
