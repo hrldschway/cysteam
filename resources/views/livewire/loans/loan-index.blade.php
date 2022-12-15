@@ -9,7 +9,7 @@
                 </h3>
 
                 <div class="card-toolbar">
-                    <button class="btn btn-sm btn-primary" wire:click="createLoan">
+                    <button class="btn btn-sm btn-primary d-flex align-items-center" wire:click="createLoan">
                         <i class="icon-md la la-plus"></i> Create Loan
                     </button>
                 </div>
