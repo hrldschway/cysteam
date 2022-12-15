@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Loans;
 
+use App\Models\BorrowerApplication;
 use App\Models\Collateral;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
@@ -121,9 +122,10 @@ class LoanIndex extends Component
     {
         $loan = Loan::find(Arr::get($data, 'data.loan'));
         if ($loan) {
+            BorrowerApplication::where('loan_id', $loan->id)->delete();
+            Collateral::where('loan_id', $loan->id)->delete();
             LoanDeduction::where('loan_id', $loan->id)->delete();
             LoanGuarantor::where('loan_id', $loan->id)->delete();
-            Collateral::where('loan_id', $loan->id)->delete();
             $loan->delete();
             $this->alert('success', '', [
                 'position' => 'center',
