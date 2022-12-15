@@ -46,7 +46,7 @@
                 </span>
                 <a href="#" class="text-dark font-weight-bold text-md mt-2">Penalty Outstanding Open Loans</a>
               </div>
-              <div class="col px-6 py-8"></div>
+              <div class="col px-6 py-8 mr-7"></div>
             </div>
           </div>
         <div class="resize-triggers"><div class="expand-trigger"><div style="width: 335px; height: 567px;"></div></div><div class="contract-trigger"></div></div></div>
@@ -195,7 +195,7 @@
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <div class="d-flex align-items-center mr-2">
                     <div>
-                        <i class="flaticon-tea-cup text-warning font-size-h5"></i>
+                        <i class="flaticon-tea-cup text-danger font-size-h5"></i>
                         <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Denied Loans</span>
                     </div>
                 </div>
@@ -306,7 +306,7 @@
                 <div class="d-flex align-items-center justify-content-between mb-2">
                   <div class="d-flex align-items-center mr-2">
                       <div>
-                          <i class="flaticon-notes text-primary font-size-h5"></i>
+                          <i class="flaticon-notes text-success font-size-h5"></i>
                           <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Net Proceedings</span>
                       </div>
                   </div>
@@ -316,13 +316,25 @@
                   <div class="d-flex align-items-center ml-5 mr-2">
                       <div>
                           <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                          <span class="font-size-h6 text-dark-75 primary font-weight-normal">Total</span>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-normal">This Year</span>
                       </div>
                   </div>
                   <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
                       250,000
                   </div>
                 </div>
+
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center ml-5 mr-2">
+                        <div>
+                            <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                            <span class="font-size-h6 text-dark-75 primary font-weight-normal">This Month</span>
+                        </div>
+                    </div>
+                    <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+                        250,000
+                    </div>
+                  </div>
               </div>
           </div>
         </div>
