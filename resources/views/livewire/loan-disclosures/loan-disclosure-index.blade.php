@@ -13,7 +13,7 @@
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                     <ul class="navi navi-hover">
                         <li class="navi-item">
-                            <a href="{{ route('loans.printDisclosureReceipt') }}" target="_blank"
+                            <a href="{{ route('loans.printDisclosureReceipt', $loan->id) }}" target="_blank"
                                 class="navi-link cursor-pointer" title="Edit claim">
                                 <span class="navi-icon mr-1"><i class="la la-download"></i></span>
                                 <span class="navi-text">Download</span>
@@ -175,28 +175,26 @@
                         <table class="no-footer dtr-inline mt-5">
                             <tbody>
                                 <tr>
-                                    <td>
+                                    <td class="flex justify-between">
                                         <h4>
                                             Upload Document <a href="#" class="text-sm italic">(Download Form)</a>
                                         </h4>
                                     </td>
                                 </tr>
 
-                                <tr>
-                                    <td style="width: 50%;">
-                                        <a href="#" class="text-xl">Filename 1</a>
-                                    </td>
-                                </tr>
+                                @foreach ($loanFiles as $loanFile)
+                                    <tr>
+                                        <td style="width: 50%;">
+                                            <a href="{{ $loanFile->link }}" class="text-xl" target="_blank">
+                                                {{ $loanFile->filename }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
 
                                 <tr>
-                                    <td style="width: 50%;">
-                                        <a href="#" class="text-xl">Filename 2</a>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td style="width: 50%;">
-                                        <a href="#" class="text-xl">Filename 3</a>
+                                    <td>
+                                        @livewire('uploads.upload-care', ['sourceId' => $loan->id, 'sourceClass' => get_class($loan)], key('loan-upload-file-' . $loan->id))
                                     </td>
                                 </tr>
                             </tbody>
