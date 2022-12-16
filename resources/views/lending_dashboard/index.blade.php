@@ -65,11 +65,11 @@
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">{{ $totalBorrowers }}</span>
+              <span class="font-weight-bold text-xl">@money($totalLoanProcessingFeeThisYear ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">-This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">{{ $activeBorrowers }}</span>
+              <span class="font-weight-bold text-xl">@money($totalLoanProcessingFeeThisMonth ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">-This Month</span>
             </div>
           </div>
@@ -88,11 +88,11 @@
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">{{ $newBorrowersThisYear }}</span>
+              <span class="font-weight-bold text-xl">@money('0' ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl"> {{ $newBorrowersThisMonth }}</span>
+              <span class="font-weight-bold text-xl"> @money('0' ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Month</span>
             </div>
           </div>
