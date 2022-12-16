@@ -7,33 +7,6 @@
   <div class="col-xl-3">
     <div class="card card-custom card-stretch">
       <div class="card-body">
-        <div class="text-center text-black-50 font-size-h4 font-weight-bold">Borrowers</div>
-        <div class="d-flex justify-content-between">
-          <div>
-            <div>
-              <span class="font-weight-bold text-xl">{{ $totalBorrowers }}</span>
-              <span class="font-weight-bold text-xl">-Total</span>
-            </div>
-            <div>
-              <span class="font-weight-bold text-xl">{{ $activeBorrowers }}</span>
-              <span class="font-weight-bold text-xl">-Active</span>
-            </div>
-            <div>
-              <span class="font-weight-bold text-xl">{{ $fullyPaidBorrowers }}</span>
-              <span class="font-weight-bold text-xl">-Fully Paid</span>
-            </div>
-          </div>
-          <div class="d-flex align-items-center">
-            <i class="flaticon2-user text-success icon-3x"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-xl-3">
-    <div class="card card-custom card-stretch">
-      <div class="card-body">
         <div class="text-center text-black-50 font-size-h6 font-weight-bold">Principal Released</div>
         <div class="d-flex justify-content-between">
           <div>
@@ -61,7 +34,7 @@
   <div class="col-xl-3">
     <div class="card card-custom card-stretch">
       <div class="card-body">
-        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">Collection incl. Deductable Fees</div>
+        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">Collection</div>
         <div class="d-flex justify-content-between">
           <div>
             <div>
@@ -88,7 +61,30 @@
   <div class="col-xl-3">
     <div class="card card-custom card-stretch">
       <div class="card-body">
-        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">New Borrowers with First Loan</div>
+        <div class="text-center text-black-50 font-size-h4 font-weight-bold">Loan Processing Fee</div>
+        <div class="d-flex justify-content-between">
+          <div>
+            <div>
+              <span class="font-weight-bold text-xl">{{ $totalBorrowers }}</span>
+              <span class="font-weight-bold text-xl">-This Year</span>
+            </div>
+            <div>
+              <span class="font-weight-bold text-xl">{{ $activeBorrowers }}</span>
+              <span class="font-weight-bold text-xl">-This Month</span>
+            </div>
+          </div>
+          <div class="d-flex align-items-center">
+            <i class="flaticon-notepad text-success icon-3x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3">
+    <div class="card card-custom card-stretch">
+      <div class="card-body">
+        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">Penalty</div>
         <div class="d-flex justify-content-between">
           <div>
             <div>
@@ -96,16 +92,12 @@
               <span class="font-weight-bold text-xl">- This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">{{ $newBorrowersLastThreeMonths }}</span>
-              <span class="font-weight-bold text-xl">- Last 3 Months</span>
-            </div>
-            <div>
               <span class="font-weight-bold text-xl"> {{ $newBorrowersThisMonth }}</span>
               <span class="font-weight-bold text-xl">- This Month</span>
             </div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon-user-ok text-primary icon-3x"></i>
+            <i class="flaticon-notepad text-primary icon-3x"></i>
           </div>
         </div>
       </div>
