@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-
+@section('showDateFilter', true)
 @section('content')
 <div class="row mb-5">
   <div class="col-xl-3">
@@ -125,9 +125,9 @@
     <script>
         const chart3 = new Chartisan({
         el: '#loans_release_chart',
-        url: "@chart('loans_release_chart')",
+        url: "@chart('loans_release_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
-            .colors(['#34eb59', '#ff6961'])
+            .colors(['#1BC5BD'])
             .datasets([
                 {
                 type: 'line',
@@ -139,27 +139,10 @@
                         opacity: 0.8,
                         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
                             offset: 0,
-                            color: 'rgba(52, 235, 89, .5)'
+                            color: 'rgba(201,247,245, .9)'
                         }, {
                             offset: 1,
-                            color: 'rgba(52, 235, 89, .5)'
-                        }])
-                    }
-                },
-                {
-                type: 'line',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
-                areaStyle: {
-                        opacity: 0.8,
-                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-                            offset: 0,
-                            color: 'rgba(255, 105, 97, .9)'
-                        }, {
-                            offset: 1,
-                            color: 'rgba(255, 105, 97, .9)'
+                            color: 'rgba(201,247,245, .9)'
                         }])
                     }
                 },
