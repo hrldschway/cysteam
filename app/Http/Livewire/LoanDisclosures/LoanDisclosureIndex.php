@@ -3,11 +3,12 @@
 namespace App\Http\Livewire\LoanDisclosures;
 
 use App\Enums\LoanDeductionType;
+use App\Models\File;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
-use App\Models\LoanFile;
 use App\Traits\CustomWithPagination;
 use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Contracts\Pagination\Paginator;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -73,10 +74,10 @@ class LoanDisclosureIndex extends Component
         return $loanDeductions->orderByDesc('created_at')->paginate();
     }
 
-    protected function getLoanFiles()
+    protected function getFiles(): Paginator
     {
-        $loanFiles = LoanFile::where('loan_id', $this->loanId);
-        return $loanFiles->paginate();
+        $files = File::where('file_id', $this->loanId)->where('file_type', Loan::class);
+        return $files->paginate();
     }
 
     public function addLoanDeduction()
@@ -131,7 +132,7 @@ class LoanDisclosureIndex extends Component
     public function render()
     {
         $loanDeductions = $this->getLoanDeductions();
-        $loanFiles = $this->getLoanFiles();
+        $loanFiles = $this->getFiles();
         return view('livewire.loan-disclosures.loan-disclosure-index', compact('loanDeductions', 'loanFiles'));
     }
 }
