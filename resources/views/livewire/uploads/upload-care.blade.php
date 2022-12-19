@@ -14,5 +14,6 @@
     const widget = uploadcare.Widget("[role=uploadcare-uploader]");
     widget.onUploadComplete(fileInfo => {
         @this.uploadFileInfo(fileInfo);
+        widget.value(null);
     });
 </script>
