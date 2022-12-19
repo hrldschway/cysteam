@@ -4,9 +4,11 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Models\Loan;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class LoansReleaseChart extends BaseChart
 {
@@ -18,9 +20,37 @@ class LoansReleaseChart extends BaseChart
      */
     public function handler(Request $request): Chartisan
     {
+        $loans = Loan::query();
+
+        $startDate = Carbon::today();
+        $endDate = Carbon::today();
+        if ($request->start && $request->end) {
+            $startDate = Carbon::createFromFormat('Y-m-d', $request->start);
+            $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
+        }
+
+        $labels = [];
+        $totalLoans = [];
+
+        $loans = filterByDate($loans, 'created_at')->get()->groupBy(function ($date) {
+                return Carbon::parse($date->created_at)->format('M d');
+            });
+
+        while ($startDate->lte($endDate)) {
+            $labels[] = $startDate->copy()->format('M d');
+            $startDate->addDay();
+        }
+
+        foreach ($labels as $label) {
+            if (isset($loans[$label]) && $loans[$label]) {
+                $totalLoans[] = money($loans[$label]->sum('amount') ?? 0, 'PHP');
+            } else {
+                $totalLoans[] = money(0, 'PHP');
+            }
+        }
+
         return Chartisan::build()
-            ->labels(['First', 'Second'])
-            ->dataset('Sample', [1, 2])
-            ->dataset('Sample 2', [3, 2]);
+            ->labels($labels)
+            ->dataset('Total Loan Released', $totalLoans);
     }
 }
