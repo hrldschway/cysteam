@@ -185,8 +185,8 @@
                                 @foreach ($loanFiles as $loanFile)
                                     <tr>
                                         <td style="width: 50%;">
-                                            <a href="{{ $loanFile->link }}" class="text-xl" target="_blank">
-                                                {{ $loanFile->filename }}
+                                            <a href="{{ $loanFile->url }}" class="text-xl" target="_blank">
+                                                {{ $loanFile->name }}
                                             </a>
                                         </td>
                                     </tr>
@@ -194,7 +194,16 @@
 
                                 <tr>
                                     <td>
-                                        @livewire('uploads.upload-care', ['sourceId' => $loan->id, 'sourceClass' => get_class($loan)], key('loan-upload-file-' . $loan->id))
+                                        @livewire(
+                                            'uploads.upload-care',
+                                            [
+                                                'sourceId' => $loan->id,
+                                                'sourceClass' => get_class($loan),
+                                                'parentLivewireComponent' => 'loan-disclosures.loan-disclosure-index',
+                                                'parentListener' => 'refresh',
+                                            ],
+                                            key('loan-upload-file-' . $loan->id),
+                                        )
                                     </td>
                                 </tr>
                             </tbody>
