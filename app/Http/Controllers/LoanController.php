@@ -56,9 +56,9 @@ class LoanController extends Controller
         return $pdf->stream('amortization-schedule.pdf');
     }
     
-    public function printNonNegotiablePromisoryNote()
+    public function printNonNegotiablePromisoryNote(Loan $loan)
     { 
-        $pdf = PDF::loadView('pdf.non-negotiable-promisory-note')->setPaper('letter');
+        $pdf = PDF::loadView('pdf.non-negotiable-promisory-note', compact('loan'))->setPaper('letter');
 
         return $pdf->stream('amortization-schedule.pdf');
     }
