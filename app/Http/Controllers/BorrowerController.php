@@ -201,21 +201,6 @@ class BorrowerController extends Controller
 					$finalVat = $vat/count($groupedDateMonth);
 				}
 
-				// switch ($repaymentFrequency) {
-				// 	case RepaymentFrequencyEnum::DAILY:
-				// 		$finalInterest = $interest/count($groupedDateMonth);
-				// 		$finalVat = $vat/count($groupedDateMonth);
-				// 		break;
-				// 	case RepaymentFrequencyEnum::WEEKLY:
-				// 		$finalInterest = $interest/count($groupedDateMonth);
-				// 		$finalVat = $vat/count($groupedDateMonth);
-				// 		break;
-				// 	case RepaymentFrequencyEnum::BIMONTHLY:
-				// 		$finalInterest = $interest/count($groupedDateMonth);
-				// 		$finalVat = $vat/count($groupedDateMonth);
-				// 		break;
-				// }
-
 				$amortizations[] = [
 					"dueDate" => $amortizationScheduleDate,
 					"principalAmount" => number_format($principal, 3,  '.', ','),
