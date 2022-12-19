@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Riskihajar\Terbilang\Facades\Terbilang;
 
 if (!function_exists('getTax')) {
     function getTax()
@@ -197,5 +198,27 @@ if (!function_exists('getCompanyDetail')) {
         return CompanyDetail::select('content')
             ->where('type', $companyDetail)
             ->pluck('content')->first();
+    }
+}
+
+if (!function_exists('convertNumberToWords')) {
+    function convertNumberToWords($number)
+    {
+        $wholeNumber = strstr($number, '.') ? strstr($number, '.') : $number;
+        $wholeNumberToWords = Terbilang::make($number);
+        $decimalNumberToWords = Terbilang::make(substr(strrchr($number, '.'), 1));
+        
+        if ((int) $number <= 1) {
+            $wholeNumberToWords .= ' peso ';
+        } else {
+            $wholeNumberToWords .= ' pesos ';
+        }
+
+        if ($decimalNumberToWords) {
+            $decimalAmount = (int) substr(strrchr($number, '.'), 1);
+            $decimalNumberToWords = 'and ' . $decimalNumberToWords;
+            $decimalNumberToWords .= $decimalAmount > 1 ? ' centavos ' : ' centavo ';
+        }
+        return ucwords($wholeNumberToWords . $decimalNumberToWords . 'only');
     }
 }

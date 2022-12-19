@@ -24,7 +24,7 @@
                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                 <ul class="navi navi-hover">
                                     <li class="navi-item">
-                                        <a href="{{ route('loans.printNonNegotiablePromisoryNote') }}" target="_blank"
+                                        <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}" target="_blank"
                                             class="navi-link cursor-pointer" title="Print non-negotiable promissory note">
                                             <span class="navi-icon mr-1"><i class="la la-print"></i></span>
                                             <span class="navi-text">Print Non-negotiable Promissory Note</span>
@@ -55,23 +55,6 @@
                             </div>
                         </div>
                     </div>
-                    {{-- <div class="card-toolbar">
-                        <a href="{{ route('loans.printNonNegotiablePromisoryNote') }}" class="btn btn-primary font-weight-bolder mr-2" target="_blank">
-                            <i class="icon-xl la la-print"></i> Non-negotiable Promisory Note
-                        </a>
-
-                        <a href="{{ route('loans.printCashReceipt') }}" class="btn btn-primary font-weight-bolder mr-2" target="_blank">
-                            <i class="icon-xl la la-print"></i> Cash Receipt
-                        </a>
-
-                        <button class="btn btn-primary font-weight-bolder mr-2" wire:click="editLoan">
-                            <i class="icon-xl la la-pencil"></i>
-                        </button>
-
-                        <button class="btn btn-danger font-weight-bolder" wire:click="confirmDeleteLoan">
-                            <i class="icon-xl la la-trash"></i>
-                        </button>
-                    </div> --}}
                 </div>
 
                 <div class="card-body">
