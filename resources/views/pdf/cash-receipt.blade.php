@@ -266,7 +266,7 @@
                     Date: {{ date('F j, Y') }}
                 </td>
                 <td class="text-md font-normal text-center no-border">
-                    Time: 2:47PM
+                    Time: {{ date('h:m:s A') }}
                 </td>
                 <td class="text-md font-normal text-right no-border">
                     Receipt Number: 0001
@@ -278,17 +278,17 @@
         <tbody>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Loan Number:&nbsp; <span class="font-bold">LN01LRP0001</span>
+                    Loan Number:&nbsp; <span class="font-bold">{{ $loan->id }}</span>
                 </td>
             </tr>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Customer Name:&nbsp; <span class="font-bold">Herald Jude T. Magbanua</span>
+                    Customer Name:&nbsp; <span class="font-bold">{{ $loan->borrower->customer->personnel_name }}</span>
                 </td>
             </tr>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Amount Paid:&nbsp; <span class="font-bold">Three Thousand Six Hundred Seventy Two Pesos (P{{ number_format(3672, 2) }})</span>
+                    Amount Paid:&nbsp; <span class="font-bold">{{ convertNumberToWords(3672.12) }} (P{{ number_format(3672.12, 2) }})</span>
                 </td>
             </tr>
         </tbody>
