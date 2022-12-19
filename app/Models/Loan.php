@@ -30,7 +30,12 @@ class Loan extends Model
 
     public function files()
     {
-        return $this->morphMany(File::class, 'files');
+        return $this->morphMany(File::class, 'file');
+    }
+
+    public function loanFiles()
+    {
+        return $this->hasMany(LoanFile::class);
     }
 
     public function amortizationSchedules()
