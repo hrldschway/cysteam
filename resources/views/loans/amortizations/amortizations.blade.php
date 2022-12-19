@@ -19,7 +19,7 @@
                             </a>
                         </li>
                         <li class="navi-item">
-                            <a href="{{ route('loans.printAmortizationSchedule') }}" target="_blank"
+                            <a href="{{ route('loans.printAmortizationSchedule', $loan->id) }}" target="_blank"
                                 class="navi-link cursor-pointer" title="Edit claim">
                                 <span class="navi-icon mr-1"><i class="la la-print"></i></span>
                                 <span class="navi-text">Print</span>
