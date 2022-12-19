@@ -42,9 +42,9 @@ class LoanController extends Controller
         return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);
     }
     
-    public function printDisclosureReceipt()
+    public function printDisclosureReceipt(Loan $loan)
     { 
-        $pdf = PDF::loadView('pdf.loan-disclosure-receipt')->setPaper('letter');
+        $pdf = PDF::loadView('pdf.loan-disclosure-receipt', compact('loan'))->setPaper('letter');
 
         return $pdf->stream('disclosure-receipt.pdf');
     }
