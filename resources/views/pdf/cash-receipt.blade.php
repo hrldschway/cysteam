@@ -266,7 +266,7 @@
                     Date: {{ date('F j, Y') }}
                 </td>
                 <td class="text-md font-normal text-center no-border">
-                    Time: {{ date('h:i:s A') }}
+                    Time: {{ date('h:i A') }}
                 </td>
                 <td class="text-md font-normal text-right no-border">
                     Receipt Number: 0001
