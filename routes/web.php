@@ -1804,10 +1804,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('borrowers.')->group(function () {
         Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
         Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
-        Route::get('borrowers/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
+        Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
         Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
         Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
-
         Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
     });
 
