@@ -28,9 +28,9 @@ class Loan extends Model
         return $this->hasMany(Collateral::class);
     }
 
-    public function loanFiles()
+    public function files()
     {
-        return $this->hasMany(LoanFile::class);
+        return $this->morphMany(File::class, 'files');
     }
 
     public function amortizationSchedules()
