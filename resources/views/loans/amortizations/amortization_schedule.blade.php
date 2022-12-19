@@ -15,8 +15,6 @@
                     <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                         <thead>
                             <tr>
-                                <th>Year</th>
-                                <th>Month</th>
                                 <th>Due Date</th>
                                 <th>Principal</th>
                                 <th>Interest</th>
@@ -26,133 +24,8 @@
                             </tr>
                         </thead>
 
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        2022
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        December
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        {{ date('Y-m-d') }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(12345 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        5%
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        4
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(123456 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                                <td class="text-right">
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(1456 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        2022
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        December
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        {{ date('Y-m-d') }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(12345 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        5%
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        4
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(123456 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                                <td class="text-right">
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(1456 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        2022
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        December
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        {{ date('Y-m-d') }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(12345 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        5%
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        4
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(123456 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                                <td class="text-right">
-                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                        @money(1456 ?? 0, 'PHP')
-                                    </span>
-                                </td>
-                            </tr>
+                        <tbody class="amortizationSchedules">
+                            
                         </tbody>
                     </table>
                     {{-- @if(method_exists($collaterals, 'links'))

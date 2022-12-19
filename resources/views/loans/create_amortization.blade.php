@@ -34,27 +34,22 @@
             </div>
 
             <div class="card-body">
-                <form class="form-app-create" method="POST" action="#">
+                <div class="form-app-create">
                     @csrf
                     
                     <div class="form-group row">
-                        <label for="principal_amount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
+                        <label for="principalAmount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
                     
                         <div class="col-md-6">
-                            <input id="principal_amount" type="number" class="form-control @error('principal_amount') is-invalid @enderror" name="principal_amount" value="" placeholder="Enter principal amount" required autofocus>
-                    
-                            @error('principal_amount')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                             @enderror
+                            <input id="principalAmount" type="number" class="form-control field" value="" placeholder="Enter principal amount" required autofocus>
+                    		<span id="principalAmountError" class="invalid-feedback" role="alert"></span>
                         </div>
                     </div>
                     
                     <div class="form-group row">
                         <label for="borrower" class="col-md-4 col-form-label text-md-right">Interest:</label>
                         <div class="col-md-6">
-                            <select name="interest" class="form-control searchable-select" id="interest" data-placeholder="Select interest" required>
+                            <select class="form-control searchable-select field" id="interest" data-placeholder="Select interest">
                                 <option value=""></option>
                                 <option value="1">1%</option>
                                 <option value="2">2%</option>
@@ -62,12 +57,7 @@
                                 <option value="4">4%</option>
                                 <option value="5">5%</option>
                             </select>
-                
-                            @error('interest')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                			<span id="interestError" class="invalid-feedback" role="alert"> </span> 
                         </div>
                     </div>
 
@@ -75,13 +65,8 @@
                         <label for="first_due_date" class="col-md-4 col-form-label text-md-right">First Due Date:</label>
                     
                         <div class="col-md-6">
-                            <input id="first_due_date" type="date" class="form-control @error('first_due_date') is-invalid @enderror" name="first_due_date" value="" required autofocus>
-                    
-                            @error('first_due_date')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                             @enderror
+                            <input id="firstDueDate" type="date" class="form-control field" value="">
+                    		<span id="firstDueDateError" class="invalid-feedback" role="alert"></span>
                         </div> 
                     </div>
                     
@@ -90,27 +75,17 @@
                         
                         <div class="col-md-6 d-flex p-0">
                             <div class="col-md-6">
-                                <input id="terms" type="number" class="form-control @error('terms') is-invalid @enderror" name="terms" placeholder="Enter term" required autofocus>
-                        
-                                @error('terms')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                                <input id="terms" type="number" class="form-control field" placeholder="Enter number of term">
+								<span id="termsError" class="invalid-feedback" role="alert"></span>
                             </div>
                             
                             <div class="col-md-6">
-                                <select name="options" class="form-control searchable-select" id="options" data-placeholder="Select term" required>
+                                <select class="form-control searchable-select field" id="termsType" data-placeholder="Select term">
                                     <option value=""></option>
                                     <option value="Months">Months</option>
                                     <option value="Years">Years</option>
                                 </select>
-                        
-                                @error('options')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+								<span id="termsTypeError" class="invalid-feedback" role="alert"></span>
                             </div>
                         </div>
                     </div>
@@ -118,33 +93,30 @@
                     <div class="form-group row">
                         <label for="borrower" class="col-md-4 col-form-label text-md-right">Repayment Frequency:</label>
                         <div class="col-md-6">
-                            <select name="repayment_frequency" class="form-control searchable-select" id="repayment_frequency" data-placeholder="Select repayment frequency" required>
+                            <select class="form-control searchable-select field" id="repaymentFrequency" data-placeholder="Select repayment frequency">
                                 <option value=""></option>
                                 @foreach ($repaymentFrequencies as $repaymentFrequency)
                                     <option value="{{ $repaymentFrequency }}">{{ $repaymentFrequency }}</option>
                                 @endforeach
                             </select>
                 
-                            @error('repayment_frequency')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
+                            <span id="repaymentFrequencyError" class="invalid-feedback" role="alert"></span>
                         </div>
                     </div>
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                            <button class="btn btn-primary">
+                            <button class="btn btn-primary" id="btnGenerateAmortizationSchedule">
                                 Generate Amortization
                             </button>
                         </div>
                     </div>
 
-                </form>
+                </div>
             </div>
         </div>
         @include('loans.amortizations.amortization_schedule')
+		@include('loans.amortizations.js_script')
     </div>
 </div>
 
