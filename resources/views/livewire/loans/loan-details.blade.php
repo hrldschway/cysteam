@@ -31,7 +31,7 @@
                                         </a>
                                     </li>
                                     <li class="navi-item">
-                                        <a href="{{ route('loans.printCashReceipt') }}" target="_blank"
+                                        <a href="{{ route('loans.printCashReceipt', $loan->id) }}" target="_blank"
                                             class="navi-link cursor-pointer" title="Print cash receipt">
                                             <span class="navi-icon mr-1"><i class="la la-print"></i></span>
                                             <span class="navi-text">Print Cash Receipt</span>
