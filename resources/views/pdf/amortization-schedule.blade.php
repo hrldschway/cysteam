@@ -154,14 +154,14 @@
                     Customer Name:
                 </td>
                 <td class="text-md no-border">
-                    Herald Jude T. Magbanua
+                    {{ $loan->borrower->customer->personnel_name }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border">
                     Loan Number: 
                 </td>
                 <td class="text-md no-border text-right">
-                    123456789
+                    {{ $loan->id }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -169,14 +169,14 @@
                     Customer Number:
                 </td>
                 <td class="text-md no-border">
-                    2374982734
+                    {{ $loan->borrower->customer_id }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border">
                     Company: 
                 </td>
                 <td class="text-md no-border text-right">
-                    SprintyDigital
+                    {{ $loan->borrower->customer->company }}
                 </td>
             </tr> 
             <tr class="no-border">
@@ -184,14 +184,14 @@
                     Contact Number:
                 </td>
                 <td class="text-md no-border">
-                    09091948536
+                    {{ $loan->borrower->customer->contact_number }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border">
                     Address: 
                 </td>
                 <td class="text-md no-border text-right">
-                    Puerto Princesa City
+                    {{ $loan->borrower->address }}
                 </td>
             </tr>
         </tbody>
@@ -200,7 +200,7 @@
     <div class="mt-10 bt-1 bb-1 w-100 mb-2"></div>
     <div class="bt-1 bb-1 w-100"></div>
 
-    <table class="no-border">
+    {{-- <table class="no-border">
         <tbody>
             <tr class="no-border">
                 <td class="text-md no-border whitespace-nowrap">
@@ -347,17 +347,15 @@
     </table>
 
     <div class="mt-10 bt-1 bb-1 w-100 mb-2"></div>
-    <div class="bt-1 bb-1 w-100"></div>
+    <div class="bt-1 bb-1 w-100"></div> --}}
 
     <table>
         <thead>
-            <th colspan="3" class="text-lg font-bold">Period</th>
+            <th colspan="1" class="text-lg font-bold">Period</th>
             <th colspan="5" class="text-lg font-bold">Payments</th>
         </thead>
         <thead>
-            <th class="text-lg font-bold">Year</th>
-            <th class="text-lg font-bold">Month</th>
-            <th class="text-lg font-bold">Day</th>
+            <th class="text-lg font-bold">Due Date</th>
             <th class="text-lg font-bold">Principal</th>
             <th class="text-lg font-bold">Interest</th>
             <th class="text-lg font-bold">VAT</th>
@@ -365,448 +363,28 @@
             <th class="text-lg font-bold">Running Balance</th>
         </thead>
         <tbody>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
-            <tr>
-                <td class="text-md text-center">
-                    2022
-                </td>
-                <td class="text-md text-center">
-                    NOV
-                </td>
-                <td class="text-md text-center">
-                    12
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(27600, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(20000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(2400, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(50000, 2) }}
-                </td>
-                <td class="text-md text-right">
-                    {{ number_format(972400, 2) }}
-                </td>
-            </tr>
+            @foreach ($loan->amortizationSchedules as $amortizationSchedule)
+                <tr>
+                    <td class="text-md text-center">
+                        {{ date('F j, Y', strtotime($amortizationSchedule->due_date)) }}
+                    </td>
+                    <td class="text-md text-right">
+                        {{ number_format($amortizationSchedule->principal_amount, 2) }}
+                    </td>
+                    <td class="text-md text-right">
+                        {{ number_format($amortizationSchedule->interest, 2) }}
+                    </td>
+                    <td class="text-md text-right">
+                        {{ number_format($amortizationSchedule->vat, 2) }}
+                    </td>
+                    <td class="text-md text-right">
+                        {{ number_format($amortizationSchedule->total_payment, 2) }}
+                    </td>
+                    <td class="text-md text-right">
+                        {{ number_format($amortizationSchedule->running_balance, 2) }}
+                    </td>
+                </tr>
+            @endforeach
         </tbody>
     </table>
     <footer>
@@ -820,12 +398,12 @@
             </tr>
             <tr class="no-border">
                 <td class="no-border"></td>
-                <td class="text-lg font-bold no-border">Herald Jude T. Magbanua</td>
+                <td class="text-lg font-bold no-border">Juan A. Dela Cruz</td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
-                <td class="text-lg font-bold no-border">Herald Jude T. Magbanua</td>
+                <td class="text-lg font-bold no-border">{{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}</td>
             </tr>
         </table>
     </footer>

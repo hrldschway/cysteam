@@ -39,7 +39,7 @@
 
 		$.ajax({
 			method: "POST",
-			url: "/borrowers/6/loans/1/generate-amortizations",
+			url: "/borrowers/5/loans/11/generate-amortizations",
 			data: amortizationDataRequest,
 			beforeSend: (function() {
 				$('.amortizationSchedules').html('');
