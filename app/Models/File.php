@@ -12,6 +12,8 @@ class File extends Model
     protected $fillable = [
         'file_id',
         'file_type',
+        'source_id',
+        'source_type',
         'user_id',
         'name',
         'url',
