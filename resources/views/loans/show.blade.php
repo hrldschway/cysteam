@@ -25,6 +25,6 @@
     @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
     @livewire('loan-guarantors.loan-guarantor-index', ['loanId' => $loan->id], key('loan-guarantors-' . $loan->id))
     @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
-    @include('loans.amortizations.amortizations')
+    @livewire('loans.amortizations.amortizations-index', ['loanId' => $loan->id])
     @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
 @endsection
