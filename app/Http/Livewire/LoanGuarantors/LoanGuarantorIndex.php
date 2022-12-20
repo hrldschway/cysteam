@@ -43,7 +43,7 @@ class LoanGuarantorIndex extends Component
             $loanGuarantors = $loanGuarantors->where('name', 'LIKE', '%' . $this->search . '%');
         }
         $loanGuarantors = $loanGuarantors->orderBy('name');
-        return $loanGuarantors->paginate();
+        return $loanGuarantors->paginate(5);
     }
 
     public function refreshGuarantorList()
