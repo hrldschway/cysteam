@@ -35,7 +35,7 @@ class LoanCollateralIndex extends Component
         if (in_array($this->collateralType, CollateralTypeEnum::getValues())) {
             $collaterals = $collaterals->where('collateral_type', $this->collateralType);
         }
-        return $collaterals->paginate();
+        return $collaterals->paginate(5);
     }
 
     public function refresh()

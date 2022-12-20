@@ -122,7 +122,7 @@ class Loanfile extends Component
     {
         $loan = Loan::find($this->loanId);
         
-        $loanFiles = $loan->loanFiles()->paginate();
+        $loanFiles = $loan->loanFiles()->paginate(5);
        
         return view('livewire.loans.loanfile', compact('loanFiles'));
     }

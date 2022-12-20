@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10 mt-5">
+<div class="card card-custom mb-10">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -94,6 +94,10 @@
                     </div>
                 </div>
             </div>
+        @else
+            <h1 class="text-center">
+                There are currently no loan files.
+            </h1>
         @endif
     </div>
 </div>

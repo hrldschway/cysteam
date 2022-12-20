@@ -15,12 +15,19 @@ class LoanDetails extends Component
 
     public $loanId, $loanApplicationId;
 
+    public $loanTabDisplay;
+
     protected function getListeners()
     {
         return [
             'deleteLoan',
             'saveLoan'
         ];
+    }
+
+    public function changeTabDisplay($tabDisplay)
+    {
+        $this->loanTabDisplay = $tabDisplay;
     }
 
     protected function getLoan(): ?Loan
@@ -131,6 +138,7 @@ class LoanDetails extends Component
         $this->loanId = $loanId;
         $this->loanApplicationId = BorrowerApplication::select('id')
             ->where('loan_id', $this->loanId)->pluck('id')->first();
+        $this->loanTabDisplay = 'collaterals';
     }
 
     public function render()
