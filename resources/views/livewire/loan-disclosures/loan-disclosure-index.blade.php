@@ -30,7 +30,7 @@
             <div class="row">
                 <div class="col-6 border-right">
                     <div class="card card-custom mb-10 p-5">
-                        <table class="no-footer dtr-inline">
+                        <table class="dataTables_wrapper dt-bootstrap4 no-footer">
                             <tbody>
                                 <tr>
                                     <td style="width: 50%;">
@@ -172,7 +172,7 @@
 
                         <div class="border-top my-5"></div>
 
-                        <table class="no-footer dtr-inline mt-5">
+                        <table class="dataTables_wrapper dt-bootstrap4 no-footer">
                             <tbody>
                                 <tr>
                                     <td class="flex justify-between">
@@ -184,7 +184,7 @@
 
                                 @foreach ($loanFiles as $loanFile)
                                     <tr>
-                                        <td style="width: 50%;">
+                                        <td style="max-width: 100px; white-space: normal !important;">
                                             <a href="{{ $loanFile->url }}" class="text-xl" target="_blank">
                                                 {{ $loanFile->name }}
                                             </a>
@@ -197,10 +197,12 @@
                                         @livewire(
                                             'uploads.upload-care',
                                             [
-                                                'sourceId' => $loan->id,
-                                                'sourceClass' => get_class($loan),
+                                                'fileId' => $loan->id,
+                                                'fileType' => get_class($loan),
+                                                'sourceClass' => App\Models\LoanDeduction::class,
                                                 'parentLivewireComponent' => 'loan-disclosures.loan-disclosure-index',
                                                 'parentListener' => 'refresh',
+                                                'buttonLabel' => 'Add File',
                                             ],
                                             key('loan-upload-file-' . $loan->id),
                                         )
