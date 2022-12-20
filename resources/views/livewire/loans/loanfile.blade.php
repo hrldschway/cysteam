@@ -91,6 +91,12 @@
                     </div>
                 </div>
             </div>
+        @else
+            <div class="text-center">
+                <span class="h1">
+                    There are currently no files.
+                </span>
+            </div>
         @endif
     </div>
 </div>
