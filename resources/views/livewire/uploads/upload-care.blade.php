@@ -1,7 +1,9 @@
 <div class="w-full">
     @if ($uploadCarePublicKey)
-        <input type="hidden" role="uploadcare-uploader" data-public-key="{{ $uploadCarePublicKey }}"
-            data-tabs="file camera url facebook gdrive gphotos" data-btn-text="{{ $buttonLabel }}" />
+        <div wire:ignore>
+            <input type="hidden" role="uploadcare-uploader" data-public-key="{{ $uploadCarePublicKey }}"
+                data-tabs="file camera url facebook gdrive gphotos" data-btn-text="{{ $buttonLabel }}" />
+        </div>
     @else
         <span class="label label-primary label-inline font-weight-lighter my-2">
             Uploading is disabled. Please configure upload care.
