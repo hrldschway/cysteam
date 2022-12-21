@@ -32,8 +32,8 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th class="text-center">Filename</th>
-                                    <th class="text-center">link</th>
+                                    <th>Filename</th>
+                                    <th>link</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -41,10 +41,10 @@
                             <tbody>
                                 @foreach ($loanFiles as $loanFile)
                                     <tr>
-                                        <td class="text-center">
+                                        <td>
                                             {{ $loanFile->filename }}
                                         </td>
-                                        <td class="text-center">
+                                        <td>
                                             {{ $loanFile->link }}
                                         </td>
                                         <td class="text-right">
