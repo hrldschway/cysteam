@@ -5,7 +5,7 @@
           <h3 class="card-title font-weight-bolder text-white">Outstanding Open Loans Statistics</h3>
         </div>
         <div class="card-body p-0 position-relative overflow-hidden">
-          <div id="kt_mixed_widget_1_chart" class="card-rounded-bottom bg-danger" style="height: 50px; min-height: 50px;">
+          <div id="kt_mixed_widget_1_chart" class="card-rounded-bottom bg-danger" style="height: 75px; min-height: 75px;">
             <div id="apexcharts9hjo6uso" class="apexcharts-canvas apexcharts9hjo6uso apexcharts-theme-light" style="width: 334px; height: 200px;">
                 <div class="apexcharts-yaxistooltip-text"></div>
             </div>
@@ -189,8 +189,9 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="col-6">
+
+            <div class="border-top mb-3"></div>
+            
             <div>
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <div class="d-flex align-items-center mr-2">
@@ -225,11 +226,10 @@
                 </div>
               </div>
             </div>
-    
-            <div class="border-top mb-3"></div>
-    
+          </div>
+          <div class="col-6">
             <div>
-              <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="d-flex align-items-center justify-content-between mt-15 mb-2">
                 <div class="d-flex align-items-center mr-2">
                     <div>
                         <i class="flaticon-information text-primary font-size-h5"></i>
@@ -263,14 +263,14 @@
               </div>
             </div>
     
-            {{-- <div class="border-top mb-3"></div> --}}
+            <div class="border-top mb-3"></div>
     
-            {{-- <div>
+            <div>
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <div class="d-flex align-items-center mr-2">
                     <div>
-                        <i class="flaticon-notes text-primary font-size-h5"></i>
-                        <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Restructed Loans</span>
+                        <i class="flaticon2-user text-primary font-size-h5"></i>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Borrowers</span>
                     </div>
                 </div>
               </div>
@@ -279,11 +279,11 @@
                 <div class="d-flex align-items-center ml-5 mr-2">
                     <div>
                         <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">Released This Year</span>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">Total</span>
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $totalBorrowers }}
                 </div>
               </div>
       
@@ -291,51 +291,75 @@
                 <div class="d-flex align-items-center ml-5 mr-2">
                     <div>
                         <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">Released This Month</span>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">Active</span>
                     </div>
                 </div>
                 <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                    1
+                    {{ $activeBorrowers }}
                 </div>
               </div>
-            </div> --}}
+
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center ml-5 mr-2">
+                    <div>
+                        <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">Fully Paid</span>
+                    </div>
+                </div>
+                <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+                    {{ $fullyPaidBorrowers }}
+                </div>
+              </div>
+            </div>
 
             <div class="border-top mb-3"></div>
 
             <div>
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <div class="d-flex align-items-center mr-2">
-                      <div>
-                          <i class="flaticon-notes text-success font-size-h5"></i>
-                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Net Proceeds</span>
-                      </div>
-                  </div>
-                </div>
-        
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <div class="d-flex align-items-center ml-5 mr-2">
-                      <div>
-                          <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                          <span class="font-size-h6 text-dark-75 primary font-weight-normal">This Year</span>
-                      </div>
-                  </div>
-                  <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                        @money($netProceedsThisYear ?? 0, 'PHP')
-                  </div>
-                </div>
-
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <div class="d-flex align-items-center ml-5 mr-2">
-                        <div>
-                            <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                            <span class="font-size-h6 text-dark-75 primary font-weight-normal">This Month</span>
-                        </div>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center mr-2">
+                    <div>
+                        <i class="flaticon-user-ok text-primary font-size-h5"></i>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-bolder">New Borrowers with 1st Loan</span>
                     </div>
-                    <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
-                        @money($netProceedsThisMonth ?? 0, 'PHP')
-                    </div>
-                  </div>
+                </div>
               </div>
+      
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center ml-5 mr-2">
+                    <div>
+                        <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">This Year</span>
+                    </div>
+                </div>
+                <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+                    {{ $newBorrowersThisYear }}
+                </div>
+              </div>
+      
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center ml-5 mr-2">
+                    <div>
+                        <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">Last 3 Months</span>
+                    </div>
+                </div>
+                <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+                    {{ $newBorrowersLastThreeMonths }}
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center ml-5 mr-2">
+                    <div>
+                        <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-normal">This Month</span>
+                    </div>
+                </div>
+                <div class="label label-light label-inline font-weight-bold text-dark-50 py-4 px-3 font-size-h6">
+                    {{ $newBorrowersThisMonth }}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

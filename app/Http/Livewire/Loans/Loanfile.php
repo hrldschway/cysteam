@@ -38,7 +38,7 @@ class Loanfile extends Component
     {
         $files = File::where('file_id', $this->loanId)->where('file_type', Loan::class)
             ->whereNull('source_type');
-        return $files->paginate();
+        return $files->paginate(5);
     }
 
     public function updated($propertyName)

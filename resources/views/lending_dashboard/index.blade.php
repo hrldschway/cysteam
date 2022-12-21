@@ -1,36 +1,9 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-
+@section('showDateFilter', true)
 @section('content')
 <div class="row mb-5">
-  <div class="col-xl-3">
-    <div class="card card-custom card-stretch">
-      <div class="card-body">
-        <div class="text-center text-black-50 font-size-h4 font-weight-bold">Borrowers</div>
-        <div class="d-flex justify-content-between">
-          <div>
-            <div>
-              <span class="font-weight-bold text-xl">{{ $totalBorrowers }}</span>
-              <span class="font-weight-bold text-xl">-Total</span>
-            </div>
-            <div>
-              <span class="font-weight-bold text-xl">{{ $activeBorrowers }}</span>
-              <span class="font-weight-bold text-xl">-Active</span>
-            </div>
-            <div>
-              <span class="font-weight-bold text-xl">{{ $fullyPaidBorrowers }}</span>
-              <span class="font-weight-bold text-xl">-Fully Paid</span>
-            </div>
-          </div>
-          <div class="d-flex align-items-center">
-            <i class="flaticon2-user text-success icon-3x"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="col-xl-3">
     <div class="card card-custom card-stretch">
       <div class="card-body">
@@ -61,7 +34,7 @@
   <div class="col-xl-3">
     <div class="card card-custom card-stretch">
       <div class="card-body">
-        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">Collection incl. Deductable Fees</div>
+        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">Collection</div>
         <div class="d-flex justify-content-between">
           <div>
             <div>
@@ -88,24 +61,43 @@
   <div class="col-xl-3">
     <div class="card card-custom card-stretch">
       <div class="card-body">
-        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">New Borrowers with First Loan</div>
+        <div class="text-center text-black-50 font-size-h4 font-weight-bold">Loan Processing Fee</div>
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">{{ $newBorrowersThisYear }}</span>
+              <span class="font-weight-bold text-xl">@money($totalLoanProcessingFeeThisYear ?? 0, 'PHP')</span>
+              <span class="font-weight-bold text-xl">-This Year</span>
+            </div>
+            <div>
+              <span class="font-weight-bold text-xl">@money($totalLoanProcessingFeeThisMonth ?? 0, 'PHP')</span>
+              <span class="font-weight-bold text-xl">-This Month</span>
+            </div>
+          </div>
+          <div class="d-flex align-items-center">
+            <i class="flaticon-notepad text-success icon-3x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3">
+    <div class="card card-custom card-stretch">
+      <div class="card-body">
+        <div class=" text-center text-black-50 font-size-h6 font-weight-bold">Penalty</div>
+        <div class="d-flex justify-content-between">
+          <div>
+            <div>
+              <span class="font-weight-bold text-xl">@money('0' ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl">{{ $newBorrowersLastThreeMonths }}</span>
-              <span class="font-weight-bold text-xl">- Last 3 Months</span>
-            </div>
-            <div>
-              <span class="font-weight-bold text-xl"> {{ $newBorrowersThisMonth }}</span>
+              <span class="font-weight-bold text-xl"> @money('0' ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Month</span>
             </div>
           </div>
           <div class="d-flex align-items-center">
-            <i class="flaticon-user-ok text-primary icon-3x"></i>
+            <i class="flaticon-notepad text-primary icon-3x"></i>
           </div>
         </div>
       </div>
@@ -133,9 +125,9 @@
     <script>
         const chart3 = new Chartisan({
         el: '#loans_release_chart',
-        url: "@chart('loans_release_chart')",
+        url: "@chart('loans_release_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
-            .colors(['#34eb59', '#ff6961'])
+            .colors(['#1BC5BD'])
             .datasets([
                 {
                 type: 'line',
@@ -147,27 +139,10 @@
                         opacity: 0.8,
                         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
                             offset: 0,
-                            color: 'rgba(52, 235, 89, .5)'
+                            color: 'rgba(201,247,245, .9)'
                         }, {
                             offset: 1,
-                            color: 'rgba(52, 235, 89, .5)'
-                        }])
-                    }
-                },
-                {
-                type: 'line',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
-                areaStyle: {
-                        opacity: 0.8,
-                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-                            offset: 0,
-                            color: 'rgba(255, 105, 97, .9)'
-                        }, {
-                            offset: 1,
-                            color: 'rgba(255, 105, 97, .9)'
+                            color: 'rgba(201,247,245, .9)'
                         }])
                     }
                 },

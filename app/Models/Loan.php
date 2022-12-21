@@ -14,6 +14,14 @@ class Loan extends Model
     protected $fillable = [
         'borrower_id',
         'amount',
+		'total_interest',
+		'total_vat',
+		'total_amount',
+		'terms_type',
+		'terms',
+		'repayment_frequency',
+		'number_of_repayments',
+		'confirmed_amortization',
         'net_proceeds',
         'disclosure_received_by'
     ];

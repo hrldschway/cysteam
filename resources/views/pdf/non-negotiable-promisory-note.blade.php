@@ -258,33 +258,33 @@
     </div>
     <div class="w-100">
         <h1 class="text-lg font-normal float-left">PRINCIPAL BORROWER</h1>
-        <h1 class="float-right">LN01LRP01021</h1>
+        <h1 class="float-right">{{ $loan->id }}</h1>
     </div>
     <div class="w-100 mt-items">
-        <h1 class="text-md font-normal float-left">Loan Amount: <span class="ml-10 font-bold">PHP {{ number_format(30000, 2) }}</span></h1>
+        <h1 class="text-md font-normal float-left">Loan Amount: <span class="ml-10 font-bold">PHP {{ number_format($loan->amount, 2) }}</span></h1>
         <h1 class="text-md float-right font-normal">Date: <span class="ml-10 font-bold">{{ date('F j, Y') }}</span></h1>
     </div>
 
     <div class="w-100 mt-50">
         <div class="ml-50">
             <span class="text-md font-normal float-left">For the value received, I</span>
-            <span class="text-md font-bold float-right text-center text-underline w-500">HERALD JUDE T. MAGBANUA</span>
+            <span class="text-md font-bold float-right text-center text-underline w-500">{{ $loan->borrower->customer->personnel_name }}</span>
         </div>
         <div class="mt-20">
             <span class="text-md font-normal float-left">an employee of</span>
-            <span class="text-md font-bold float-right text-center text-underline w-600">SprintyDigital I.T Solutions</span>
+            <span class="text-md font-bold float-right text-center text-underline w-600">{{ $loan->borrower->customer->company }}</span>
         </div>
         <div class="mt-20">
             <span class="text-md font-normal float-left">and resident of</span>
             <span class="text-md ml-50 float-left font-bold text-center text-underline w-500">
-                PUROK BAGONG LIPUNAN, BGY. SAN MIGUEL, PPC
+                {{ $loan->borrower->address }}
             </span>
             <span class="text-md float-right font-normal">, promise to</span>
         </div>
         <div class="mt-20">
             <span class="text-md font-normal float-left">pay ISMLRP LENDING CORP. the sum of</span>
             <span class="text-md font-bold float-right text-center text-underline w-450">
-                THIRTY THOUSAND PESOS AND ZERO CENTAVO (P{{ number_format(30000, 2) }})
+                {{ convertNumberToWords($loan->amount) }} (P{{ number_format($loan->amount, 2) }})
             </span>
         </div>
         <div class="mt-20">
@@ -315,7 +315,7 @@
         </div>
         <div class="mt-20">
             <span class="text-md float-left">my employer,&nbsp;&nbsp;</span>
-            <span class="text-md float-left font-bold text-center text-underline">NELIMAR MAINTENANCE AND MANPOWER SERVICE</span>
+            <span class="text-md float-left font-bold text-center text-underline">{{ $loan->borrower->customer->company }}</span>
             <span class="text-md float-left">&nbsp;&nbsp;are being credited.</span>
         </div>
         <div class="mt-50">

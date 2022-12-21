@@ -106,6 +106,42 @@
         .mt-items {
             margin-top: 40px;
         }
+
+        .float-right {
+            float: right;
+        }
+
+        .float-left {
+            float: left;
+        }
+
+        .w-300 {
+            width: 300px;
+        }
+
+        .w-400 {
+            width: 400px;
+        }
+
+        .w-500 {
+            width: 400px;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .ml-20 {
+            margin-left: 20px;
+        }
+
+        .font-normal {
+            font: bold;
+        }
     </style>
 </head>
 
@@ -127,7 +163,7 @@
                                         Customer Number:
                                     </td>
                                     <td class="text-lg">
-                                        PSC01757
+                                        {{ $loan->borrower->customer->id }}
                                     </td>
                                     <td class="text-lg">
                                     </td>
@@ -153,7 +189,7 @@
                                         Loan Amount:
                                     </td>
                                     <td class="text-lg text-right">
-                                        PHP {{ number_format(100000, 2) }}
+                                        PHP {{ number_format($loan->amount , 2) }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -161,265 +197,29 @@
                                         Customer Name:
                                     </td>
                                     <td class="text-lg">
-                                        Archie Obando
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                    <td class="text-lg">
-                                        
+                                        {{ $loan->borrower->name }}
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td class="text-lg">
-                                        Loan Processing Fee:
-                                    </td>
-                                    <td class="text-lg">
-                                        PHP {{ number_format(1000, 2) }}
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-lg">
-                                        VAT:
-                                    </td>
-                                    <td class="text-lg">
-                                        PHP {{ number_format(120, 2) }}
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                    <td class="text-lg">
-
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-lg">
-                                        Insurance:
-                                    </td>
-                                    <td class="text-lg">
-                                        PHP {{ number_format(533.33, 2) }}
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-lg">
-                                        Notarial Fee:
-                                    </td>
-                                    <td class="text-lg">
-                                        PHP {{ number_format(0, 2) }}
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-lg">
-                                        Lawyer's Fee:
-                                    </td>
-                                    <td class="text-lg">
-                                        PHP {{ number_format(0, 2) }}
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-lg">
-                                       
-                                    </td>
-                                    <td class="text-lg">
-                                       
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                      
-                                    </td>
-                                    <td class="text-lg">
-                                        
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-lg">
-                                        Net Proceeds of Loan:
-                                    </td>
-                                    <td class="text-lg">
-                                        PHP {{ number_format(98346.67, 2) }}
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg">
-                                    </td>
-                                    <td class="text-lg text-right">
-                                        Received By:
-                                    </td>
-                                    <td class="text-lg text-right">
-                                        Archie Obando
-                                    </td>
-                                </tr>
+                                @foreach ($loan->loanDeductions as $loanDeduction)
+                                    <tr>
+                                        <td class="text-lg">
+                                            {{ $loanDeduction->loan_deduction_type }}
+                                        </td>
+                                        <td class="text-lg">
+                                            PHP {{ number_format($loanDeduction->amount, 2) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
                             </tbody>
                         </table>
+                        <div class="w-100 mt-20">
+                            <span class="text-lg w-300 float-left">
+                                Net Proceeds of Loan: PHP {{ number_format($loan->net_proceeds, 2) }}
+                            </span>
+                            <span class="text-lg w-300 float-right text-right">
+                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
