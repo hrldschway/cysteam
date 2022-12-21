@@ -58,9 +58,33 @@
                                                     </td>
 
                                                     <td>
-                                                        <span class="d-block font-weight-bold">
-                                                            {{ $loan->state }}
-                                                        </span>
+                                                        @switch($loan->state)
+                                                            @case(App\Enums\LoanState::PROCESSING)
+                                                                <div class="label label-lg label-light-warning label-inline">
+                                                                    {{ $loan->state }}
+                                                                </div>
+                                                                @break
+                                                            @case(App\Enums\LoanState::OPEN)
+                                                                <div class="label label-lg label-light-primary label-inline">
+                                                                    {{ $loan->state }}
+                                                                </div>
+                                                                @break
+                                                            @case(App\Enums\LoanState::FULLY_PAID)
+                                                                <div class="label label-lg label-light-success label-inline">
+                                                                    {{ $loan->state }}
+                                                                </div>
+                                                                @break
+                                                            @case(App\Enums\LoanState::DEFAULT)
+                                                                <div class="label label-lg label-light-info label-inline">
+                                                                    {{ $loan->state }}
+                                                                </div>
+                                                                @break
+                                                            @case(App\Enums\LoanState::NOT_TAKEN_UP)
+                                                                <div class="label label-lg label-light-danger label-inline">
+                                                                    {{ $loan->state }}
+                                                                </div>
+                                                                @break
+                                                        @endswitch
                                                     </td>
 
                                                     <td class="text-right">
