@@ -13,9 +13,13 @@ class LoanDetails extends Component
 {
     use LivewireAlert;
 
+    protected $queryString = [
+        'loanTabDisplay' => ['except' => 'collaterals']
+    ];
+
     public $loanId, $loanApplicationId;
 
-    public $loanTabDisplay;
+    public $loanTabDisplay = 'collaterals';
 
     protected function getListeners()
     {
@@ -138,7 +142,6 @@ class LoanDetails extends Component
         $this->loanId = $loanId;
         $this->loanApplicationId = BorrowerApplication::select('id')
             ->where('loan_id', $this->loanId)->pluck('id')->first();
-        $this->loanTabDisplay = 'collaterals';
     }
 
     public function render()
