@@ -76,7 +76,8 @@ class LoanDisclosureIndex extends Component
 
     protected function getFiles(): Paginator
     {
-        $files = File::where('file_id', $this->loanId)->where('file_type', Loan::class);
+        $files = File::where('file_id', $this->loanId)->where('file_type', Loan::class)
+            ->where('source_type', LoanDeduction::class);
         return $files->paginate();
     }
 
