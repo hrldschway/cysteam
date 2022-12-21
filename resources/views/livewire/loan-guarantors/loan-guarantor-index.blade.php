@@ -7,9 +7,9 @@
         </div>
 
         <div class="card-toolbar">
-            <button class="btn btn-primary"
+            <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'loan-guarantors.loan-guarantor-form', {{ json_encode(['loanId' => $loanId]) }})">
-                <i class="icon-xl la la-plus"></i> Add Guarantor
+                <i class="icon-md la la-plus"></i> Add Guarantor
             </button>
         </div>
     </div>
