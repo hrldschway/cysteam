@@ -53,32 +53,32 @@
                                 @foreach ($loanAmortizationSchedules as $amortizationSchedule)
                                     <tr>
                                         <td class="whitespace-no-wrap">
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                            <span class="text-dark-75 line-height-md d-block">
                                                 {{ date('F j, Y', strtotime($amortizationSchedule->due_date)) }}
                                             </span>
                                         </td>
                                         <td>
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                            <span class="text-dark-75 line-height-md d-block">
                                                 @money($amortizationSchedule->principal_amount ?? 0, 'PHP')
                                             </span>
                                         </td>
                                         <td>
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                            <span class="text-dark-75 line-height-md d-block">
                                                 {{ $amortizationSchedule->interest }}
                                             </span>
                                         </td>
                                         <td>
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                            <span class="text-dark-75 line-height-md d-block">
                                                 {{ $amortizationSchedule->vat }}
                                             </span>
                                         </td>
                                         <td>
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                            <span class="text-dark-75 line-height-md d-block">
                                                 @money($amortizationSchedule->total_payment ?? 0, 'PHP')
                                             </span>
                                         </td>
                                         <td class="text-right">
-                                            <span class="text-dark-75 line-height-md d-block pb-2">
+                                            <span class="text-dark-75 line-height-md d-block">
                                                 @money($amortizationSchedule->running_balance ?? 0, 'PHP')
                                             </span>
                                         </td>
