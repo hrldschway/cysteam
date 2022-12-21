@@ -10,7 +10,7 @@
     </li>
     <li class="breadcrumb-item">
         <a href="{{ route('borrowers.show', $loan->borrower->id) }}" class="text-primary">
-            {{ $loan->borrower->customer->name }}
+            {{ $loan->borrower->personnel_name ?? $loan->borrower->company }}
         </a>
     </li>
     <li class="breadcrumb-item">

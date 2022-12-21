@@ -57,15 +57,16 @@
                                 <tbody>
                                     @foreach ($borrowerApplications as $borrowerApplication)
                                         <tr>
-                                            <td class="whitespace-no-wrap">
+                                            <td class="whitespace-no-wrap line-height-md">
                                                 <a href="{{ route('borrowers.show', $borrowerApplication->loan->borrower_id) }}"
-                                                    class="text-primary line-height-sm d-block pb-2">
-                                                    {{ $borrowerApplication->customer }}
+                                                    class="text-primary line-height-sm d-block">
+                                                    {{ $borrowerApplication->personnel_name }}
                                                 </a>
+                                                <span class="text-sm text-muted">{{ $borrowerApplication->company }}</span>
                                             </td>
                                             <td class="whitespace-no-wrap">
                                                 @if ($borrowerApplication->requested_amount)
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <span class="text-dark-75 line-height-sm d-block">
                                                         @money($borrowerApplication->requested_amount ?? 0, 'PHP')
                                                     </span>
                                                 @else
@@ -77,7 +78,7 @@
                                                 @endif
                                             </td>
                                             <td class="whitespace-no-wrap">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                <span class="text-dark-75 line-height-sm d-block">
                                                     @if ($borrowerApplication->is_requirement_submitted == 1)
                                                         <span class="text-xl">&#x2705;</span>
                                                     @else
@@ -92,7 +93,7 @@
                                                 </span>
                                             </td>
                                             <td class="whitespace-no-wrap">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                <span class="text-dark-75 line-height-sm d-block">
                                                     @if ($borrowerApplication->is_requirement_reviewed == 1)
                                                         <span class="text-xl">&#x2705;</span>
                                                     @else
@@ -107,7 +108,7 @@
                                                 </span>
                                             </td>
                                             <td class="whitespace-no-wrap">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                <span class="text-dark-75 line-height-sm d-block">
                                                     @if ($borrowerApplication->is_recommended == 1)
                                                         <span class="text-xl mr-5">&#x2705;</span>
                                                         <button
@@ -128,28 +129,28 @@
                                             </td>
                                             <td class="whitespace-no-wrap">
                                                 @if ($borrowerApplication->state == 'In-progress')
-                                                    <span class="line-height-sm d-block pb-2 text-warning">
+                                                    <span class="line-height-sm d-block text-warning">
                                                         {{ $borrowerApplication->state }}
                                                     </span>
                                                 @elseif ($borrowerApplication->state == 'For Approval')
                                                     <button
                                                         wire:click.prefetch="openStateModal({{ $borrowerApplication->id }})"
-                                                        class="cursor-pointer line-height-sm d-block pb-2 badge badge-primary text-white">
+                                                        class="cursor-pointer line-height-sm d-block badge badge-primary text-white">
                                                         {{ $borrowerApplication->state }}
                                                     </button>
                                                 @elseif ($borrowerApplication->state == 'Approved')
-                                                    <span class="line-height-sm d-block pb-2 text-success">
+                                                    <span class="line-height-sm d-block text-success">
                                                         {{ $borrowerApplication->state }}
                                                     </span>
                                                 @elseif ($borrowerApplication->state == 'Rejected')
-                                                    <span class="line-height-sm d-block pb-2 text-danger">
+                                                    <span class="line-height-sm d-block text-danger">
                                                         {{ $borrowerApplication->state }}
                                                     </span>
                                                 @endif
                                             </td>
                                             <td class="whitespace-no-wrap">
                                                 @if ($borrowerApplication->approved_amount)
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    <span class="text-dark-75 line-height-sm d-block">
                                                         @money($borrowerApplication->approved_amount ?? 0, 'PHP')
                                                     </span>
                                                 @else
@@ -165,7 +166,7 @@
                                             <td class="whitespace-no-wrap">
                                                 @if ($borrowerApplication->approved_amount)
                                                     @if ($borrowerApplication->released_date)
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <span class="text-dark-75 line-height-sm d-block">
                                                             {{ $borrowerApplication->released_date ? date('F j, Y', strtotime($borrowerApplication->released_date)) : $borrowerApplication->released_date }}
                                                         </span>
                                                     @else
@@ -180,7 +181,7 @@
                                             <td class="whitespace-no-wrap text-right">
                                                 @if ($borrowerApplication->released_date)
                                                     @if ($borrowerApplication->received_date)
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        <span class="text-dark-75 line-height-sm d-block">
                                                             {{ $borrowerApplication->received_date ? date('F j, Y', strtotime($borrowerApplication->received_date)) : $borrowerApplication->received_date }}
                                                         </span>
                                                     @else
