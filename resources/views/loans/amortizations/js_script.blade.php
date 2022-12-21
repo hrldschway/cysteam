@@ -1,5 +1,8 @@
 @push('scripts')
 	<script type="text/javascript">
+	const test = "/borrowers/" + {{ $loan->borrower_id }} + "/loans/"
+				+ {{ $loan->id }} + "/generate-amortizations";
+		console.log('test: 0', test);
 	$(function(){
 		$('body').on('click', '#btnGenerateAmortizationSchedule', function() {
 			var createAmortizationData = {};
@@ -39,7 +42,8 @@
 
 		$.ajax({
 			method: "POST",
-			url: "/borrowers/5/loans/11/generate-amortizations",
+			url: "/borrowers/" + {{ $loan->borrower_id }} + "/loans/"
+				+ {{ $loan->id }} + "/generate-amortizations",
 			data: amortizationDataRequest,
 			beforeSend: (function() {
 				$('.amortizationSchedules').html('');
