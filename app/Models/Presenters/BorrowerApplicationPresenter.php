@@ -3,6 +3,7 @@
 namespace App\Models\Presenters;
 
 use App\Enums\BorrowerApplicationState;
+use App\Models\Borrower;
 
 trait BorrowerApplicationPresenter
 {
@@ -21,8 +22,17 @@ trait BorrowerApplicationPresenter
         return $this->state === BorrowerApplicationState::REJECTED;
     }
 
-    public function getCustomerAttribute(): string
+    public function getPersonnelNameAttribute(): string
     {
-        return $this->loan->select('borrower_id')->first()->customer;
+        $borrower = Borrower::find($this->loan->borrower_id);
+        
+        return $borrower->personnel_name;
+    }
+
+    public function getCompanyAttribute(): string
+    {
+        $borrower = Borrower::find($this->loan->borrower_id);
+        
+        return $borrower->company;
     }
 }
