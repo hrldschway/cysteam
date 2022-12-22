@@ -71,11 +71,11 @@ class LendingDashboardController extends Controller
 
         $totalLoansThisYear = Loan::whereYear('updated_at', Carbon::now()->year)->sum('amount');
 
-        $totalLoanDeductions = LoanDeduction::sum('amount');
+        $totalInterest = Loan::sum('total_interest');
 
-        $totalLoanDeductionThisMonth = LoanDeduction::whereMonth('updated_at', Carbon::now()->month)->sum('amount');
+        $totalInterestThisMonth = Loan::whereMonth('updated_at', Carbon::now()->month)->sum('total_interest');
 
-        $totalLoanDeductionThisYear = LoanDeduction::whereYear('updated_at', Carbon::now()->year)->sum('amount');
+        $totalInterestThisYear = Loan::whereYear('updated_at', Carbon::now()->year)->sum('total_interest');
 
         $loanProcessingFees = LoanDeduction::where('loan_deduction_type', LoanDeductionType::LOAN_PROCESSING);
 
@@ -83,17 +83,17 @@ class LendingDashboardController extends Controller
 
         $totalLoanProcessingFeeThisYear = $loanProcessingFees->whereYear('updated_at', Carbon::now()->year)->sum('amount');
 
-        $principalOutstandingOpenLoans = AmortizationSchedule::sum('principal_amount');
+        $principalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('amount');
 
-        $interestOutstandingOpenLoans = AmortizationSchedule::sum('interest');
+        $interestOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('total_interest');
 
-        $totalOutstandingOpenLoans = $principalOutstandingOpenLoans + $interestOutstandingOpenLoans;
+        $totalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('total_amount');
 
         return view('lending_dashboard.index', compact('totalBorrowers', 'processingLoans', 'deniedLoansThisMonth',  'deniedLoansThisYear', 'fullyPaidLoansThisYear', 
             'fullyPaidLoansThisMonth', 'defaultLoansThisMonth', 'defaultLoansThisYear', 'activeBorrowers', 'fullyPaidBorrowers',
             'netProceedsThisMonth', 'netProceedsThisYear', 'openLoans', 'openLoansReleasedThisMonth', 'newBorrowersThisMonth',
             'newBorrowersLastThreeMonths', 'newBorrowersThisYear', 'notTakeUpLoansThisMonth', 'notTakeUpLoansThisYear', 'totalLoans',
-            'totalLoansThisMonth', 'totalLoansThisYear', 'totalLoanDeductions', 'totalLoanDeductionThisMonth', 'totalLoanDeductionThisYear',
+            'totalLoansThisMonth', 'totalLoansThisYear', 'totalInterest', 'totalInterestThisMonth', 'totalInterestThisYear',
             'totalLoanProcessingFeeThisMonth', 'totalLoanProcessingFeeThisYear', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
             'totalOutstandingOpenLoans'));
     }
