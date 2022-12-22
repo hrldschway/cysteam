@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\BorrowerApplicationState;
 use App\Enums\LoanDeductionType;
 use App\Enums\LoanState;
+use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use App\Models\Loan;
@@ -82,11 +83,18 @@ class LendingDashboardController extends Controller
 
         $totalLoanProcessingFeeThisYear = $loanProcessingFees->whereYear('updated_at', Carbon::now()->year)->sum('amount');
 
+        $principalOutstandingOpenLoans = AmortizationSchedule::sum('principal_amount');
+
+        $interestOutstandingOpenLoans = AmortizationSchedule::sum('interest');
+
+        $totalOutstandingOpenLoans = $principalOutstandingOpenLoans + $interestOutstandingOpenLoans;
+
         return view('lending_dashboard.index', compact('totalBorrowers', 'processingLoans', 'deniedLoansThisMonth',  'deniedLoansThisYear', 'fullyPaidLoansThisYear', 
             'fullyPaidLoansThisMonth', 'defaultLoansThisMonth', 'defaultLoansThisYear', 'activeBorrowers', 'fullyPaidBorrowers',
             'netProceedsThisMonth', 'netProceedsThisYear', 'openLoans', 'openLoansReleasedThisMonth', 'newBorrowersThisMonth',
             'newBorrowersLastThreeMonths', 'newBorrowersThisYear', 'notTakeUpLoansThisMonth', 'notTakeUpLoansThisYear', 'totalLoans',
             'totalLoansThisMonth', 'totalLoansThisYear', 'totalLoanDeductions', 'totalLoanDeductionThisMonth', 'totalLoanDeductionThisYear',
-            'totalLoanProcessingFeeThisMonth', 'totalLoanProcessingFeeThisYear'));
+            'totalLoanProcessingFeeThisMonth', 'totalLoanProcessingFeeThisYear', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
+            'totalOutstandingOpenLoans'));
     }
 }
