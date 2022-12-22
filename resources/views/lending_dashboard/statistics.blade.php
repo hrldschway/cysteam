@@ -14,13 +14,13 @@
             <div class="row m-0">
               <div class="col bg-light-warning px-6 py-8 rounded-xl mr-7 mb-5">
                 <span class="text-warning font-weight-bold text-xl d-block my-2">
-                  0
+                  @money($totalOutstandingOpenLoans ?? 0, 'PHP')
                 </span>
                 <a href="#" class="text-warning font-weight-bold text-md">Total Outstanding Open Loans</a>
               </div>
               <div class="col bg-light-primary px-6 py-8 rounded-xl mb-5">
                 <span class="text-primary font-weight-bold text-xl d-block my-2">
-                  0
+                  @money($principalOutstandingOpenLoans ?? 0, 'PHP')
                 </span>
                 <a href="#" class="text-primary font-weight-bold text-md mt-2">Principal Outstanding Open Loans</a>
               </div>
@@ -28,7 +28,7 @@
             <div class="row m-0">
               <div class="col bg-light-danger px-6 py-8 rounded-xl mr-7 mb-5">
                 <span class="text-danger font-weight-bold text-xl d-block my-2">
-                  0
+                  @money($interestOutstandingOpenLoans ?? 0, 'PHP')
                 </span>
                 <a href="#" class="text-danger font-weight-bold text-md mt-2">Interest Outstanding Open Loans</a>
               </div>
