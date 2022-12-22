@@ -26,7 +26,7 @@ class AmortizationsIndex extends Component
     {
         $loan = Loan::find($this->loanId);
 
-        $loanAmortizationSchedules = $loan->amortizationSchedules()->paginate(10);
+        $loanAmortizationSchedules = $loan->amortizationSchedules()->paginate(9);
 
         return view('livewire.loans.amortizations.amortizations-index', compact('loan', 'loanAmortizationSchedules'));
     }
