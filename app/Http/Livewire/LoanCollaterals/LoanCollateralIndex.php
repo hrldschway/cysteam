@@ -31,11 +31,11 @@ class LoanCollateralIndex extends Component
 
     protected function getCollaterals()
     {
-        $collaterals = Collateral::where('loan_id', $this->loanId);
+        $collaterals = Collateral::where('loan_id', $this->loanId)->latest();
         if (in_array($this->collateralType, CollateralTypeEnum::getValues())) {
             $collaterals = $collaterals->where('collateral_type', $this->collateralType);
         }
-        return $collaterals->paginate(7);
+        return $collaterals->paginate(10);
     }
 
     public function refresh()

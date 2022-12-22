@@ -2,7 +2,9 @@
 
 namespace App\Models\Presenters;
 
+use App\Models\Borrower;
 use App\Models\Customer;
+use App\Models\File;
 use App\Models\Loan;
 
 trait BorrowerPresenter
@@ -45,7 +47,7 @@ trait BorrowerPresenter
     {
         $customer = Customer::select('street', 'municipality_id', 'barangay_id')
             ->where('id', $this->customer_id)->first();
-        
+
         if ($customer->street || $customer->barangay || $customer->municipality) {
             if ($customer->street && !$customer->barangay && !$customer->municipality) {
                 $customerStreet = $customer->street ? $customer->street : '';
@@ -64,5 +66,12 @@ trait BorrowerPresenter
     public function getLoanAmountAttribute()
     {
         return Loan::select('amount')->where('borrower_id', $this->id)->sum('amount');
+    }
+
+    public function getLoanFilesCountAttribute()
+    {
+        $loanIds = Loan::select('id')->where('borrower_id', $this->id)->pluck('id');
+        return File::where('file_type', Loan::class)
+            ->whereIn('file_id', $loanIds)->count();
     }
 }
