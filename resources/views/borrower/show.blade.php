@@ -138,7 +138,7 @@
                         <i class="flaticon-file-2 display-4 text-muted font-weight-bold"></i>
                     </span>
                     <div class="d-flex flex-column flex-lg-fill">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">73 Files</span>
+                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrower->loan_files_count }} Files</span>
                         <a href="#" class="text-primary font-weight-bolder">View</a>
                     </div>
                 </div>
