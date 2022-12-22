@@ -108,13 +108,13 @@ class DeductionController extends Controller
         $customers->select('id')
         ->selectRaw("CONCAT(
             IFNULL(company, ''),
-            IF(extension_name IS NULL, '',
-            CONCAT(' (', extension_name , ')')))
+            IF(personnel_name IS NULL, '',
+            CONCAT(' (', personnel_name , ')')))
             as text");
 
         if ($request->search) {
             $customers->where('company', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('extension_name', '%' . $request->search . '%');
+                ->orWhere('personnel_name', '%' . $request->search . '%');
         }
         
         $customers = $customers->paginate(5);

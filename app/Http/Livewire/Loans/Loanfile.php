@@ -2,13 +2,17 @@
 
 namespace App\Http\Livewire\Loans;
 
+use App\Models\File;
 use App\Models\Loan;
-use App\Models\LoanFile as ModelsLoanFile;
+use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Loanfile extends Component
 {
+    use LivewireAlert;
     use WithPagination;
 
     public $isModal = false;
@@ -17,100 +21,64 @@ class Loanfile extends Component
 
     public $loanFileId;
 
-    public $loan_id, $filename, $link;
-
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    protected function getListeners()
     {
         return [
-            'filename' => ['bail', 'required'],
-            'link' => ['bail', 'required']
+            'deleteFile',
+            'refresh' => '$refresh'
         ];
+    }
+
+    protected function getLoan(): Loan
+    {
+        return Loan::find($this->loanId);
+    }
+
+    protected function getFiles(): Paginator
+    {
+        $files = File::where('file_id', $this->loanId)->where('file_type', Loan::class)
+            ->whereNull('source_type');
+        return $files->paginate(5);
     }
 
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
     }
-    
+
     public function updatedSearch()
     {
         $this->resetPage();
     }
 
-    private function resetForm()
+    public function confirmDeleteFile(File $file)
     {
-        $this->reset([
-            'loan_id',
-            'filename',
-            'link',
-            'loanFileId',
-            'isButtonEnabled',
+        $this->alert('warning', 'Delete File', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'This cannot be undone. Continue?',
+            'confirmButtonText' => 'Delete',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteFile',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'data' => ['fileId' => $file->id]
         ]);
     }
 
-    public function openCreateModal()
+    public function deleteFile($data)
     {
-        $this->resetForm();
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($loanFileId)
-    {
-        $this->reset('isButtonEnabled');
-
-        $loanFile = ModelsLoanFile::find($loanFileId);
-        $this->loanFileId = $loanFileId;
-
-        $this->filename = $loanFile->filename;
-        $this->link = $loanFile->link;
-
-        $this->isModal = true;
-    }
-    
-    public function confirm($loanFileId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['loanFileId' => $loanFileId]);
-    }
-
-    public function confirmDelete($loanFileId)
-    {
-        session()->flash('message', 'Loan File was deleted!');
-
-        ModelsLoanFile::find($loanFileId)->delete();
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        if (!$this->isButtonEnabled) {
-            return;
+        if ($file = File::find(Arr::get($data, 'data.fileId'))) {
+            $file->delete();
         }
 
-        ModelsLoanFile::updateOrCreate(['id' => $this->loanFileId], [
-            'loan_id' => $this->loanId,
-            'filename' => $validated['filename'],
-            'link' => $validated['link']
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The file has been deleted.',
         ]);
-
-        session()->flash('message', $this->loanFileId ? 'Loan File was updated.' : 'Loan File was created.');
-        
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
-    }
-
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
     }
 
     public function mount($loanId)
@@ -120,10 +88,8 @@ class Loanfile extends Component
 
     public function render()
     {
-        $loan = Loan::find($this->loanId);
-        
-        $loanFiles = $loan->loanFiles()->paginate();
-       
-        return view('livewire.loans.loanfile', compact('loanFiles'));
+        $loan = $this->getLoan();
+        $files = $this->getFiles();
+        return view('livewire.loans.loanfile', compact('loan', 'files'));
     }
 }

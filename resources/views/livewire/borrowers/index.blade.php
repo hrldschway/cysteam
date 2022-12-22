@@ -70,7 +70,7 @@
                                         <tr>
                                             <td style="padding-left: 13px !important; width: 20%">
                                                 <span class="text-dark-75 line-height-sm d-block font-weight-bold">
-                                                    {{ $borrower->customer->personnel_name }}
+                                                    {{ $borrower->personnel_name }}
                                                 </span>
                                             </td>
     
@@ -88,7 +88,7 @@
                                                         {{ $borrower->working_status }}
                                                     </span>
                                                     <span class="text-muted text-sm line-height-sm">
-                                                        {{ $borrower->customer->company }}
+                                                        {{ $borrower->company }}
                                                     </span>
                                                 </div>
                                             </td>

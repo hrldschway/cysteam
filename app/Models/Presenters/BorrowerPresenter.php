@@ -19,6 +19,28 @@ trait BorrowerPresenter
         return 'No Customer';
     }
 
+    public function getPersonnelNameAttribute(): string
+    {
+        $customer = Customer::select('company', 'personnel_name', 'extension_name')
+            ->where('id', $this->customer_id)->first();
+
+        if ($customer) {
+            return $customer->personnel_name;
+        }
+        return 'No personnel name';
+    }
+
+    public function getCompanyAttribute(): string
+    {
+        $customer = Customer::select('company', 'personnel_name', 'extension_name')
+            ->where('id', $this->customer_id)->first();
+
+        if ($customer) {
+            return $customer->company;
+        }
+        return 'No company';
+    }
+
     public function getAddressAttribute(): string
     {
         $customer = Customer::select('street', 'municipality_id', 'barangay_id')

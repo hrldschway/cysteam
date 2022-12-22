@@ -13,7 +13,13 @@ class LoanDetails extends Component
 {
     use LivewireAlert;
 
+    protected $queryString = [
+        'loanTabDisplay' => ['except' => 'collaterals']
+    ];
+
     public $loanId, $loanApplicationId;
+
+    public $loanTabDisplay = 'collaterals';
 
     protected function getListeners()
     {
@@ -21,6 +27,11 @@ class LoanDetails extends Component
             'deleteLoan',
             'saveLoan'
         ];
+    }
+
+    public function changeTabDisplay($tabDisplay)
+    {
+        $this->loanTabDisplay = $tabDisplay;
     }
 
     protected function getLoan(): ?Loan

@@ -1,4 +1,4 @@
-<div class="card card-custom mb-10 mt-5">
+<div class="card card-custom">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -6,9 +6,9 @@
             </h3>
         </div>
         <div class="card-toolbar">
-            <button class="btn btn-primary"
+            <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'loan-collaterals.loan-collateral-form', {{ json_encode(['loanId' => $loanId]) }})">
-                <i class="icon-xl la la-plus"></i> Add Collateral
+                <i class="icon-md la la-plus"></i> Add Collateral
             </button>
         </div>
     </div>
@@ -33,28 +33,20 @@
                                 @foreach ($collaterals as $collateral)
                                     <tr>
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        @if ($collateral->is_others)
-                                                            {{ $collateral->collateral_type }} -
-                                                            ({{ $collateral->product_name }})
-                                                        @else
-                                                            {{ $collateral->collateral_type }}
-                                                        @endif
-                                                    </span>
-                                                </div>
-                                            </div>
+                                            <span class="text-dark-75 line-height-md d-block">
+                                                @if ($collateral->is_others)
+                                                    {{ $collateral->collateral_type }} -
+                                                    ({{ $collateral->product_name }})
+                                                @else
+                                                    {{ $collateral->collateral_type }}
+                                                @endif
+                                            </span>
                                         </td>
 
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-md d-block pb-2">
-                                                        @money($collateral->value ?? 0, 'PHP')
-                                                    </span>
-                                                </div>
-                                            </div>
+                                            <span class="text-dark-75 line-height-md d-block">
+                                                @money($collateral->value ?? 0, 'PHP')
+                                            </span>
                                         </td>
 
                                         <td class="text-right">
