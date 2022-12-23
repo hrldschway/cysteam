@@ -21,16 +21,16 @@
         </div>
     </div>
 
-    <div class="card-body">
+    <div class="card-body pt-0">
         @if ($files->isNotEmpty())
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
                         <table
-                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
                             <thead>
                                 <tr>
-                                    <th>
+                                    <th style="padding-left: 13px !important">
                                         Name
                                     </th>
                                     <th>
@@ -43,40 +43,29 @@
                             <tbody>
                                 @foreach ($files as $file)
                                     <tr>
-                                        <td>
-                                            {{ $file->name }}
+                                        <td style="padding-left: 13px !important">
+                                            <span class="text-dark-75 line-height-md d-block">
+                                                {{ $file->name }}
+                                            </span>
                                         </td>
                                         <td>
-                                            <a href="{{ $file->url }}" target="_blank">
-                                                {{ $file->url }}
-                                            </a>
+                                            <span class="text-dark-75 line-height-md d-block">
+                                                <a href="{{ $file->url }}" target="_blank">
+                                                    {{ $file->url }}
+                                                </a>
+                                            </span>
                                         </td>
                                         <td class="text-right">
-                                            <div class="dropdown dropdown-inline">
-                                                <a href="#"
-                                                    class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                    <i class="ki ki-bold-more-ver"></i>
-                                                </a>
-
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
-                                                    style="">
-                                                    <ul class="navi navi-hover">
-                                                        <li class="navi-item">
-                                                            <a wire:click="confirmDeleteFile({{ $file->id }})"
-                                                                class="btn-delete-employee-schedule navi-link"
-                                                                style="cursor: pointer">
-                                                                <span class="navi-icon">
-                                                                    <i class="la la-trash"></i>
-                                                                </span>
-                                                                <span class="navi-text">
-                                                                    Delete
-                                                                </span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
+                                            <a wire:click="confirmDeleteFile({{ $file->id }})"
+                                                class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
+                                                <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\General\Trash.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24"/>
+                                                        <path d="M6,8 L6,20.5 C6,21.3284271 6.67157288,22 7.5,22 L16.5,22 C17.3284271,22 18,21.3284271 18,20.5 L18,8 L6,8 Z" fill="#000000" fill-rule="nonzero"/>
+                                                        <path d="M14,4.5 L14,4 C14,3.44771525 13.5522847,3 13,3 L11,3 C10.4477153,3 10,3.44771525 10,4 L10,4.5 L5.5,4.5 C5.22385763,4.5 5,4.72385763 5,5 L5,5.5 C5,5.77614237 5.22385763,6 5.5,6 L18.5,6 C18.7761424,6 19,5.77614237 19,5.5 L19,5 C19,4.72385763 18.7761424,4.5 18.5,4.5 L14,4.5 Z" fill="#000000" opacity="0.3"/>
+                                                    </g>
+                                                </svg><!--end::Svg Icon--></span>
+                                            </a>
                                         </td>
                                     </tr>
                                 @endforeach
