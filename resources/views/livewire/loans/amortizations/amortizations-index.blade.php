@@ -31,28 +31,28 @@
         </div>
     </div>
 
-    <div class="card-body">
+    <div class="card-body pt-0">
         @if ($loanAmortizationSchedules->isNotEmpty())
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 overflow-x-auto">
                         <!--begin: Datatable-->
-                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
                             <thead>
                                 <tr>
-                                    <th>Due Date</th>
+                                    <th style="padding-left: 13px !important">Due Date</th>
                                     <th>Principal</th>
                                     <th>Interest</th>
                                     <th>VAT</th>
                                     <th class="whitespace-no-wrap">Total Payment</th>
-                                    <th class="text-right whitespace-no-wrap">Running Balance</th>
+                                    <th class="text-right whitespace-no-wrap" style="padding-right: 13px !important">Running Balance</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 @foreach ($loanAmortizationSchedules as $amortizationSchedule)
                                     <tr>
-                                        <td class="whitespace-no-wrap">
+                                        <td class="whitespace-no-wrap" style="padding-left: 13px !important">
                                             <span class="text-dark-75 line-height-md d-block">
                                                 {{ date('F j, Y', strtotime($amortizationSchedule->due_date)) }}
                                             </span>
@@ -77,7 +77,7 @@
                                                 @money($amortizationSchedule->total_payment ?? 0, 'PHP')
                                             </span>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-right" style="padding-right: 13px !important">
                                             <span class="text-dark-75 line-height-md d-block">
                                                 @money($amortizationSchedule->running_balance ?? 0, 'PHP')
                                             </span>
