@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\BorrowerApplication;
 
 use App\Enums\BorrowerApplicationState;
-use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,6 +12,18 @@ class Index extends Component
 	use WithPagination;
 
 	public $search;
+
+	public $filterByState = 'All';
+
+	public $filterByRequirementSubmitted = 'All';
+
+	public $filterByRequirementReviewed = 'All';
+
+	public $filterByRecommended = 'All';
+
+    public $startDateRange;
+
+    public $endDateRange;
 
 	public $borrowerApplicationId;
 
@@ -45,6 +56,12 @@ class Index extends Component
 	protected $queryString = [
 		'page' => ['except' => 1],
 		'search' => ['except' => ''],
+		'filterByState' => ['except' => 'All'],
+		'filterByRequirementSubmitted' => ['except' => 'All'],
+		'filterByRequirementReviewed' => ['except' => 'All'],
+		'filterByRecommended' => ['except' => 'All'],
+		'startDateRange' => ['except' => null],
+		'endDateRange' => ['except' => null],
 	];
 
 	protected function rules()
@@ -334,10 +351,48 @@ class Index extends Component
 		$this->closeReceivedDateModal();
 	}
 
+	public function filteredBorrowerApplications()
+	{
+		$borrowerApplications = BorrowerApplication::searchBorrowerApplications($this->search)
+			->when($this->filterByState != 'All', function ($query) {
+				$query->where('state', $this->filterByState);
+			})->when($this->filterByRequirementSubmitted != 'All', function ($query) {
+				$query->when($this->filterByRequirementSubmitted == 'isSubmitted', function ($query) {
+					$query->where('is_requirement_submitted', 1);
+				});
+				$query->when($this->filterByRequirementSubmitted == 'notSubmitted', function ($query) {
+					$query->where('is_requirement_submitted', 0);
+				});
+			})->when($this->filterByRequirementReviewed != 'All', function ($query) {
+				$query->when($this->filterByRequirementReviewed == 'isReviewed', function ($query) {
+					$query->where('is_requirement_reviewed', 1);
+				});
+				$query->when($this->filterByRequirementReviewed == 'notReviewed', function ($query) {
+					$query->where('is_requirement_reviewed', 0);
+				});
+			})->when($this->filterByRecommended != 'All', function ($query) {
+				$query->when($this->filterByRecommended == 'isRecommended', function ($query) {
+					$query->where('is_recommended', 1);
+				});
+				$query->when($this->filterByRecommended == 'notRecommended', function ($query) {
+					$query->where('is_recommended', 0);
+				});
+			});
+			if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
+				$borrowerApplications = $borrowerApplications
+					->whereBetween('released_date', [$this->startDateRange, $this->endDateRange]);
+			}
+
+
+		return $borrowerApplications->latest()->paginate();
+	}
+
 	public function render()
 	{
-		$borrowerApplications = BorrowerApplication::searchBorrowerApplications($this->search)->latest()->paginate();
+		$borrowerApplicationStates = BorrowerApplicationState::getValues();
 
-		return view('livewire.borrower-application.index', compact('borrowerApplications'));
+		$borrowerApplications = $this->filteredBorrowerApplications();
+
+		return view('livewire.borrower-application.index', compact('borrowerApplications', 'borrowerApplicationStates'));
 	}
 }
