@@ -37,7 +37,8 @@ class BorrowerApplication extends Model
             $query->whereHas('loan', function ($query) use ($searchQuery) {
                 $query->whereHas('borrower', function ($query) use ($searchQuery) {
                     $query->whereHas('customer', function ($query) use ($searchQuery) {
-                        $query->where('company', 'LIKE', '%' . $searchQuery . '%');
+                        $query->where('company', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%');
                     });
                 });
             });
