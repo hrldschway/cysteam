@@ -7,6 +7,13 @@
             </div>
         </div>
     @endif
+    <div class="row">
+        <div class="col-lg-12">
+            <a class="btn btn-primary m-2 float-right" href="{{ route('borrowers.export') }}">
+                <i class="icon-xl la la-download"></i> Export
+            </a>
+        </div>
+    </div>
     <div class="card card-custom mb-10">
         <div class="card-header border-0 flex-wrap">
             <div class="card-title">
