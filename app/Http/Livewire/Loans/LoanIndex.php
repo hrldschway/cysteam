@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Loans;
 
+use App\Enums\LoanState;
 use App\Models\BorrowerApplication;
 use App\Models\Collateral;
 use App\Models\Loan;
@@ -26,9 +27,18 @@ class LoanIndex extends Component
 
     public $search;
 
+    public $selectedState;
+
+    public $loanStates;
+
     protected function getLoans()
     {
         $loans = Loan::where('borrower_id', $this->borrowerId)->latest();
+
+        if (in_array($this->selectedState, LoanState::getValues())) {
+            $loans = $loans->where('state', $this->selectedState);
+        }
+
         return $loans->paginate(3);
     }
 
@@ -145,6 +155,7 @@ class LoanIndex extends Component
 
     public function mount($borrowerId)
     {
+        $this->loanStates = LoanState::getValues();
         $this->borrowerId = $borrowerId;
     }
 
