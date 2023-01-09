@@ -13,6 +13,7 @@ use DatePeriod;
 use DateInterval;
 use DateTime;
 use App\Enums\RepaymentFrequencyEnum;
+use App\Exports\BorrowerExport;
 
 class BorrowerController extends Controller
 {
@@ -247,4 +248,8 @@ class BorrowerController extends Controller
 
 		return $loanObject;
 	}
+
+	public function export() {
+        return new BorrowerExport();
+    }
 }
