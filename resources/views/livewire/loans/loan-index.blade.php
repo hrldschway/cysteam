@@ -1,12 +1,34 @@
 <div class="row">
     <div class="col-lg-9">
         <div class="card card-custom card-stretch gutter-b">
-            <div class="card-header border-0 pt-5 d-flex align-items center">
+            <div class="card-header border-0 pt-5 d-flex align-items-center">
                 <h3 class="card-title align-items-start flex-column">
                     <span class="card-label font-weight-bolder text-dark">
                         Loans
                     </span>
                 </h3>
+                <div class="col-lg-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedState" name="state" id="state"
+                                class="form-control searchable-select" style="width: 50%">
+                                <option value="All">
+                                    All
+                                </option>
+                                @foreach ($loanStates as $loanState)
+                                    <option value="{{ $loanState }}">
+                                        {{ $loanState }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">
+                                    Status
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="card-toolbar">
                     <button class="btn btn-sm btn-primary d-flex align-items-center" wire:click="createLoan">
@@ -247,3 +269,11 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#state').on('change', function(e) {
+            @this.set('selectedState', e.target.value);
+        });
+    </script>
+@endpush
