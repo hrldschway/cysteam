@@ -14,8 +14,13 @@
         </a>
     </li>
     <li class="breadcrumb-item">
+        <a href="{{ route('loans.show', $loan->id) }}" class="text-primary">
+            Loan Details
+        </a>
+    </li>
+    <li class="breadcrumb-item">
         <a class="text-muted">
-            Create Disclosure Statement and Acknowledgement
+            Update Disclosure Statement and Acknowledgement
         </a>
     </li>
 @endsection

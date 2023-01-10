@@ -1827,7 +1827,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/print', [LoanController::class, 'printDisclosureReceipt'])->name('printDisclosureReceipt');
         Route::get('loans/{loan}/non-negotiable-promisory-note/print', [LoanController::class, 'printNonNegotiablePromisoryNote'])->name('printNonNegotiablePromisoryNote');
         Route::get('borrowers/{borrower}/loans/{loan}/amortizations/create', [LoanController::class, 'createAmortization'])->name('createAmortization');
-        Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/create', [LoanController::class, 'createDisclosureReceipt'])->name('createDisclosureReceipt');
+        Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/update', [LoanController::class, 'createDisclosureReceipt'])->name('createDisclosureReceipt');
+        Route::get('loans/{loan}/loan-files', [LoanController::class, 'loanFiles'])->name('loanFiles');
         Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
         Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
         Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
