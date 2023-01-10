@@ -8,6 +8,7 @@ use App\Exports\AmortizationExport;
 use App\Exports\LoansExport;
 use App\Models\Borrower;
 use App\Models\Loan;
+use Illuminate\Http\Request;
 use PDF;
 
 class LoanController extends Controller
@@ -82,8 +83,8 @@ class LoanController extends Controller
         return view('loans.loan_disclosure', compact('loan'));
     }
 
-    public function loansExport(Borrower $borrower)
+    public function loansExport(Request $request, Borrower $borrower, $selectedState = 'All')
     {
-        return new LoansExport($borrower);
+        return new LoansExport($request, $borrower, $selectedState);
     }
 }
