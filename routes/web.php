@@ -1819,6 +1819,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('loans.')->group(function () {
         Route::get('loans', [LoanController::class, 'index'])->name('index');
         Route::get('loans/create', [LoanController::class, 'create'])->name('create');
+        Route::get('borrowers/{borrower}/loans/loansExport', [LoanController::class, 'loansExport'])->name('loansExport');
         Route::get('loans/{loan}/amortization-schedule/amortizationScheduleExport', [LoanController::class, 'amortizationScheduleExport'])->name('amortizationScheduleExport');
         Route::get('loans/{loan}/amortization-schedule/print', [LoanController::class, 'printAmortizationSchedule'])->name('printAmortizationSchedule');
         Route::get('loans/{loan}/cash-receipt/print', [LoanController::class, 'printCashReceipt'])->name('printCashReceipt');
