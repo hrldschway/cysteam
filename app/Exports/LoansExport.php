@@ -5,6 +5,7 @@ namespace App\Exports;
 use App\Models\Borrower;
 use App\Models\Loan;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -16,11 +17,17 @@ class LoansExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
 {
     use Exportable;
 
+    private Request $request;
+
+    private $selectedState;
+
     private $borrower;
 
-    public function __construct(Borrower $borrower)
+    public function __construct(Request $request, Borrower $borrower, $selectedState = 'All')
     {
+        $this->request = $request;
         $this->borrower = $borrower;
+        $this->selectedState = $selectedState;
         $this->fileName = $this->getExportFileName();
     }
 
@@ -42,7 +49,12 @@ class LoansExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
      */
     public function query()
     {
-        return Loan::query()->where('borrower_id', $this->borrower->id);
+        $selectedState = $this->request->selectedState;
+
+        return Loan::query()->where('borrower_id', $this->borrower->id)
+            ->when($selectedState != 'All', function ($query) use($selectedState) {
+                $query->where('state', $selectedState);
+            });
     }
 
     /**
