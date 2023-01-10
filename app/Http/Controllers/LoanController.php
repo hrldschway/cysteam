@@ -80,4 +80,9 @@ class LoanController extends Controller
     { 
         return view('loans.loan_disclosure', compact('loan'));
     }
+    
+    public function loanFiles(Loan $loan)
+    { 
+        return view('loans.loan_files', compact('loan'));
+    }
 }
