@@ -18,26 +18,33 @@
                     <!--begin::User-->
                     <div class="d-flex align-items-center">
     
-                        <!-- Todo: Borrower Profile Picture -->
-                            {{-- <div class="symbol symbol-60 symbol-xxl-100 mr-5 align-self-start align-self-xxl-center">
-                                <div class="symbol-label" style="background-image:url('assets/media/users/300_21.jpg')"></div>
-                                <i class="symbol-badge bg-success"></i>
-                            </div> --}}
-                        <!-- Todo: Borrower Profile Picture -->
-    
-                        <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
-                            <span class="text-lg symbol-label font-weight-boldest">
-                                @php
-                                    $words = explode(" ", $loan->borrower->personnel_name);
-                                    $acronym = "";
-    
-                                    foreach ($words as $w) {
-                                        $acronym .= $w[0];
-                                    }
-                                @endphp
-                                {{ $acronym }}
-                            </span>
-                        </div>
+                        @if($loan->borrower->image)
+                            <div class="symbol symbol-60 symbol-lg-60 mr-5" style="
+                                max-height: 60px;
+                                min-height: 60px;
+                                max-width: 60px;
+                                min-width: 60px;
+                                background-size: cover;
+                                background-position: center;
+                                background-repeat: no-repeat;">
+                                <img src="{{ $loan->borrower->image }}" alt="image">
+                            </div> 
+                        @else
+                            <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
+                                <span class="text-lg symbol-label font-weight-boldest">
+                                    @php
+                                        $words = explode(" ", $loan->borrower->personnel_name);
+                                        $acronym = "";
+
+                                        foreach ($words as $w) {
+                                            $acronym .= $w[0];
+                                        }
+                                    @endphp
+                                    {{ $acronym }}
+                                </span>
+                            </div>
+                        @endif
+
                         <div class="line-height-sm">
                             <a href="#" class="font-weight-bolder text-xl text-dark-75 text-hover-primary">{{ $loan->borrower->personnel_name }}</a>
                             <div class="text-muted">{{ $loan->borrower->company }}</div>
