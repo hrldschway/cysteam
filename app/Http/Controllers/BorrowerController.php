@@ -13,7 +13,10 @@ use DatePeriod;
 use DateInterval;
 use DateTime;
 use App\Enums\RepaymentFrequencyEnum;
+use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
+use Illuminate\Support\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BorrowerController extends Controller
 {
@@ -53,6 +56,14 @@ class BorrowerController extends Controller
 	public function borrowerApplications()
 	{
 		return view('borrower.borrower_application.borrower_application');
+	}
+
+	public function exportBorrowerApplications(Request $request)
+	{
+		return Excel::download(
+            (new BorrowerApplicationExport),
+            Carbon::today()->format('Y-m-d') . '-borrower-applications.xlsx'
+        );
 	}
 
 	public function generateAmortizations(Borrower $borrower, Loan $loan, Request $request)
