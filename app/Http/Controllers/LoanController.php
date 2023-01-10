@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Collateral;
 use App\Enums\RepaymentFrequencyEnum;
+use App\Exports\AmortizationExport;
 use App\Models\Borrower;
 use App\Models\Loan;
 use PDF;
@@ -68,6 +69,11 @@ class LoanController extends Controller
         $pdf = PDF::loadView('pdf.cash-receipt', compact('loan'))->setPaper('letter');
 
         return $pdf->stream('amortization-schedule.pdf');
+    }
+    
+    public function amortizationScheduleExport(Loan $loan)
+    {
+        return new AmortizationExport($loan);
     }
     
     public function createDisclosureReceipt(Loan $loan)
