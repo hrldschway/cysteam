@@ -27,17 +27,7 @@
             </div>
         </div>
     
-        <div class="card-body">
-            <div class="w-100">
-                <div class="form-group">
-                    <div class="input-group">
-                        <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
-                        <div class="input-group-append">
-                            <button class="btn btn-secondary" type="submit">Search</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="card-body pt-0">
             @if ($files->isNotEmpty())
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
