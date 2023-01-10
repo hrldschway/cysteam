@@ -9,28 +9,149 @@
     @endif
 
     <div class="card card-custom mb-10">
-        <div class="card-header flex-wrap">
+        <div class="card-header flex-wrap d-flex justify-content-between align-items-center">
             <div class="card-title">
                 <h3 class="card-label">
                     Borrower Applications
                 </h3>
             </div>
+            <div wire:ignore>
+                <span id="button">
+                    <svg id="solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="text-muted w-6 h-6">
+                        <path fill-rule="evenodd" d="M3.792 2.938A49.069 49.069 0 0112 2.25c2.797 0 5.54.236 8.209.688a1.857 1.857 0 011.541 1.836v1.044a3 3 0 01-.879 2.121l-6.182 6.182a1.5 1.5 0 00-.439 1.061v2.927a3 3 0 01-1.658 2.684l-1.757.878A.75.75 0 019.75 21v-5.818a1.5 1.5 0 00-.44-1.06L3.13 7.938a3 3 0 01-.879-2.121V4.774c0-.897.64-1.683 1.542-1.836z" clip-rule="evenodd" />
+                      </svg>
+                      
+                    <svg id="outline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="text-muted w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+                      </svg>
+                </span>
+            </div>
         </div>
 
-        <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <div class="form-group">
-                        <div class="input-group">
-                            <input wire:model="search" type="text" class="form-control"
-                                placeholder="Search for..." />
-                            <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
+        <div class="card-body pt-0">
+            <div id="filters" class="row justify-content-end mt-5">
+                <div class="w-100 d-flex justify-content-between align-items-center">
+                    <div class="col-md-4 d-flex">
+                        <div class="form-group w-100">
+                            <div class="input-group">
+                                <input wire:model="search" type="search" class="form-control"
+                                    placeholder="Search for..." />
+                                
+                                <div class="input-group-append">
+                                    <span class="input-group-text" type="submit">Search
+                                        <i class="la la-search"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex justify-content-center">
+                        <div wire:ignore>
+                            <div class="form-group w-100">
+                                <div class="input-group w-100 d-flex flex-nowrap">
+                                    <select wire:model="filterByState" name="status" id="state"
+                                        class="form-control searchable-select"> 
+                                        <option value="All">All</option>
+                                        @foreach ($borrowerApplicationStates as $borrowerApplicationState)
+                                            <option value="{{ $borrowerApplicationState }}">{{ $borrowerApplicationState }}</option>
+                                        @endforeach
+                                    </select>
+                                
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" type="submit">Filter By State
+                                            <i class="la la-filter"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex justify-content-end">
+                        <div wire:ignore>
+                            <div class="form-group">
+                                <a class="input-group d-flex align-items-center btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                                title="Select SOA daterange" data-placement="left">
+                                    <div class="form-control d-flex flex-nowrap">
+                                        <span class="text-muted font-size-base font-weight-bold mr-2"
+                                            id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                                        <span class="text-primary font-size-base font-weight-bolder mr-2"
+                                            id="kt_dashboard_daterangepicker_date">
+                                            @if (request()->start)
+                                                {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                                            @endif
+            
+                                            @if (request()->end)
+                                                {{ date('M j', strtotime(request()->end)) }}
+                                            @endif
+                                        </span>
+                                    </div>
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" type="submit">Release Date
+                                            <i class="la la-calendar"></i>
+                                        </span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-100 d-flex justify-content-between align-items-center">
+                    <div class="col-md-4 d-flex">
+                        <div wire:ignore>
+                            <div class="input-group w-100 d-flex flex-nowrap">
+                                <select wire:model="filterByRequirementSubmitted" name="isRequirementSubmitted" id="isRequirementSubmitted"
+                                    class="form-control searchable-select"> 
+                                    <option value="All">All</option>
+                                    <option value="isSubmitted">Submitted</option>
+                                    <option value="notSubmitted">Not Submitted</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text" type="submit">RQMT Submitted
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 d-flex justify-content-center">
+                        <div wire:ignore>
+                            <div class="input-group w-100 d-flex flex-nowrap">
+                                <select wire:model="filterByRequirementReviewed" name="isRequirementReviewed" id="isRequirementReviewed"
+                                    class="form-control searchable-select"> 
+                                    <option value="All">All</option>
+                                    <option value="isReviewed">Reviewed</option>
+                                    <option value="notReviewed">Not Reviewed</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text" type="submit">RQMT Reviewed
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 d-flex justify-content-end">
+                        <div wire:ignore>
+                            <div class="input-group w-100 d-flex flex-nowrap">
+                                <select wire:model="filterByRecommended" name="isRecommended" id="isRecommended"
+                                    class="form-control searchable-select"> 
+                                    <option value="All">All</option>
+                                    <option value="isRecommended">Recommended</option>
+                                    <option value="notRecommended">Not Recommended</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <span class="input-group-text" type="submit">Recommended
+                                        <i class="la la-filter"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+            
 
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
@@ -227,6 +348,101 @@
 </div>
 
 @push('scripts')
+    <script>
+        $('#state').on('change', function (e) {
+            @this.set('filterByState', e.target.value);
+        });
+
+        $('#isRequirementSubmitted').on('change', function (e) {
+            @this.set('filterByRequirementSubmitted', e.target.value);
+        });
+
+        $('#isRequirementReviewed').on('change', function (e) {
+            @this.set('filterByRequirementReviewed', e.target.value);
+        });
+
+        $('#isRecommended').on('change', function (e) {
+            @this.set('filterByRecommended', e.target.value);
+        });
+    </script>
+    <script>
+        var showFilter = false;
+        $('#solid').hide();
+        $('#filters').hide();
+        $('#button').on('click', function()
+        {
+            if(showFilter) {
+                showFilter = false;
+                $('#filters').hide();
+                $('#solid').hide();
+                $('#outline').show();
+            } else {
+                showFilter = true;
+                $('#filters').show();
+                $('#solid').show();
+                $('#outline').hide();
+            }
+            console.log('show filter', showFilter);
+        });
+    </script>
+    <script>
+        $(function() {
+            var start = moment("{{ request()->start ?? now() }}");
+            var end = moment("{{ request()->end ?? now() }}");
+            var startDate = "";
+            var endDate = "";
+
+            function cb(start, end, label) {
+                var title = '';
+                var range = '';
+
+                if ((end - start) < 100 || label == 'Today') {
+                    title = 'Today:';
+                    range = start.format('MMM D');
+                } else {
+                    range = start.format('MMM D') + ' - ' + end.format('MMM D');
+                }
+
+                $('#kt_dashboard_daterangepicker_date').html(range);
+                $('#kt_dashboard_daterangepicker_title').html(title);
+            }
+
+            $('#kt_dashboard_daterangepicker').daterangepicker({
+                startDate: start,
+                endDate: end,
+                opens: 'left',
+                buttonClasses: ['btn btn-default'],
+                applyClass: 'btn-small btn-primary',
+                cancelClass: 'btn-small',
+                format: 'YYYY-MM-DD',
+                separator: ' to ',
+                locale: {
+                    applyLabel: 'Submit',
+                    fromLabel: 'From',
+                    toLabel: 'To',
+                    customRangeLabel: 'Custom Range',
+                    monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                        'September', 'October', 'November', 'December'
+                    ],
+                    firstDay: 1
+                }
+            }, function(start, end, label) {
+                startDate = start;
+                endDate = end;
+                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                cb(start, end, '');
+            });
+
+            $(document).on('click', '.daterangepicker .applyBtn', function(e) {
+                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                if (!startDate) {
+                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                }
+            });
+        });
+    </script>
     <script>
         window.addEventListener('swal:confirm', event => {
             Swal.fire({

@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\LoanState;
+use App\Models\AmortizationSchedule;
 use App\Models\BorrowerApplication;
 use App\Models\Collateral;
 use App\Models\Loan;
@@ -16,7 +17,7 @@ use Livewire\Component;
 class LoanIndex extends Component
 {
     use LivewireAlert;
-    
+
     use CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -139,17 +140,26 @@ class LoanIndex extends Component
     {
         $loan = Loan::find(Arr::get($data, 'data.loan'));
         if ($loan) {
-            BorrowerApplication::where('loan_id', $loan->id)->delete();
-            Collateral::where('loan_id', $loan->id)->delete();
-            LoanDeduction::where('loan_id', $loan->id)->delete();
-            LoanGuarantor::where('loan_id', $loan->id)->delete();
-            $loan->delete();
-            $this->alert('success', '', [
-                'position' => 'center',
-                'timer' => 3000,
-                'toast' => false,
-                'text' => 'Loan has been deleted.',
-            ]);
+            if ($hasAmortizationSchedule = AmortizationSchedule::where('loan_id', $loan->id)->exists()) {
+                $this->alert('error', 'Cannot Delete Loan', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'The loan has amortization schedule.',
+                ]);
+            } else {
+                BorrowerApplication::where('loan_id', $loan->id)->delete();
+                Collateral::where('loan_id', $loan->id)->delete();
+                LoanDeduction::where('loan_id', $loan->id)->delete();
+                LoanGuarantor::where('loan_id', $loan->id)->delete();
+                $loan->delete();
+                $this->alert('success', '', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'Loan has been deleted.',
+                ]);
+            }
         }
     }
 

@@ -70,10 +70,14 @@ class LoanController extends Controller
 
         return $pdf->stream('amortization-schedule.pdf');
     }
-
+    
     public function amortizationScheduleExport(Loan $loan)
     {
         return new AmortizationExport($loan);
     }
-
+    
+    public function createDisclosureReceipt(Loan $loan)
+    { 
+        return view('loans.loan_disclosure', compact('loan'));
+    }
 }
