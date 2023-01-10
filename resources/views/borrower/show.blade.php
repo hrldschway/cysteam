@@ -147,7 +147,7 @@
                     </span>
                     <div class="d-flex flex-column flex-lg-fill">
                         <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrower->loan_files_count }} Files</span>
-                        <a href="#" class="text-primary font-weight-bolder">View</a>
+                        <a href="{{ route('borrowers.borrowerLoanFiles', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
                     </div>
                 </div>
                 <!--end::Item-->
