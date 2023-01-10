@@ -37,6 +37,7 @@ class Customer extends Model
         'tin',
         'payment_terms',
         'is_key_account',
+        'image'
     ];
 
     protected $attributes = [
@@ -375,5 +376,10 @@ class Customer extends Model
     public function borrowers()
     {
         return $this->hasMany(Borrower::class);
+    }
+
+    public function file()
+    {
+        return $this->morphOne(File::class, 'file');
     }
 }
