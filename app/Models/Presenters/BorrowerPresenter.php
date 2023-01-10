@@ -74,4 +74,11 @@ trait BorrowerPresenter
         return File::where('file_type', Loan::class)
             ->whereIn('file_id', $loanIds)->count();
     }
+
+    public function getImageAttribute()
+    {
+        $file = File::where('file_id', $this->customer_id)->where('file_type', Customer::class)->first();
+
+        return $file->url;
+    }
 }

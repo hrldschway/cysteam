@@ -20,25 +20,33 @@
                 <!--begin: Pic-->
                 <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
 
-                    <!--begin:: Borrower Profile Pic Here-->
-                    {{-- <div class="symbol symbol-50 symbol-lg-120">
-                        <img src="{{ asset('images/avatar.jpg') }}" alt="image">
-                    </div>  --}}
-                    <!--begin:: Borrower Profile Pic Here-->
+                    @if($borrower->image)
+                        <div class="symbol symbol-50 symbol-lg-120" style="
+                            max-height: 120px;
+                            min-height: 120px;
+                            max-width: 120px;
+                            min-width: 120px;
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;">
+                            <img src="{{ $borrower->image }}" alt="image">
+                        </div> 
+                    @else
+                        <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
+                            <span class="font-size-h1 symbol-label font-weight-boldest">
+                                @php
+                                    $words = explode(" ", $borrower->personnel_name);
+                                    $acronym = "";
 
-                    <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
-                        <span class="font-size-h1 symbol-label font-weight-boldest">
-                            @php
-                                $words = explode(" ", $borrower->personnel_name);
-                                $acronym = "";
-
-                                foreach ($words as $w) {
-                                    $acronym .= $w[0];
-                                }
-                            @endphp
-                            {{ $acronym }}
-                        </span>
-                    </div>
+                                    foreach ($words as $w) {
+                                        $acronym .= $w[0];
+                                    }
+                                @endphp
+                                {{ $acronym }}
+                            </span>
+                        </div>
+                    @endif
+                    
                 </div>
                 <!--end::Pic-->
                 <!--begin::Info-->
