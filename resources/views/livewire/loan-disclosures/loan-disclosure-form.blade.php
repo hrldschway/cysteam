@@ -1,4 +1,8 @@
-<div class="w-100 px-4">
+<div class="w-100">
+    <a href="{{ route('loans.show', [$loanId, 'loanTabDisplay' => 'disclosure-statement']) }}" class="btn btn-sm btn-primary mb-3">
+        <i class="flaticon2-left-arrow icon-sm"></i>
+        Back
+    </a>
     <div class="card card-custom">
         <div class="card-header flex-wrap">
             <div class="card-title w-100 d-flex justify-content-between align-items-center">
@@ -191,7 +195,7 @@
                                                     'fileId' => $loan->id,
                                                     'fileType' => get_class($loan),
                                                     'sourceClass' => App\Models\LoanDeduction::class,
-                                                    'parentLivewireComponent' => 'loan-disclosures.loan-disclosure-index',
+                                                    'parentLivewireComponent' => 'loan-disclosures.loan-disclosure-form',
                                                     'parentListener' => 'refresh',
                                                     'buttonLabel' => 'Add File',
                                                 ],
