@@ -30,10 +30,28 @@
                     </div>
                 </div>
 
-                <div class="card-toolbar">
-                    <button class="btn btn-sm btn-primary d-flex align-items-center" wire:click="createLoan">
-                        <i class="icon-md la la-plus"></i> Create Loan
-                    </button>
+                <div class="dropdown dropdown-inline">
+                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                        <i class="ki ki-bold-more-ver"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                        <ul class="navi navi-hover">
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" wire:click="createLoan">
+                                    <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                    <span class="navi-text">Create Loan</span>
+                                </a>
+                            </li>
+
+                            <li class="navi-item">
+                                <a href="{{ route('loans.loansExport', [$borrowerId, 'selectedState' => $selectedState]) }}" target="_blank"
+                                    class="navi-link cursor-pointer" title="Export">
+                                    <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
+                                    <span class="navi-text">Export File</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
