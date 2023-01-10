@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Collateral;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Exports\AmortizationExport;
+use App\Exports\LoansExport;
 use App\Models\Borrower;
 use App\Models\Loan;
 use PDF;
@@ -79,5 +80,10 @@ class LoanController extends Controller
     public function createDisclosureReceipt(Loan $loan)
     { 
         return view('loans.loan_disclosure', compact('loan'));
+    }
+
+    public function loansExport(Borrower $borrower)
+    {
+        return new LoansExport($borrower);
     }
 }
