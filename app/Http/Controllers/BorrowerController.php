@@ -263,4 +263,9 @@ class BorrowerController extends Controller
 	public function export() {
         return new BorrowerExport();
     }
+
+	public function borrowerLoanFiles(Borrower $borrower)
+	{
+		return view('borrower.borrower-loanfiles', compact('borrower'));
+	}
 }
