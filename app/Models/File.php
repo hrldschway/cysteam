@@ -21,6 +21,11 @@ class File extends Model
         'data'
     ];
 
+    public function scopeSearchFiles($query, $search = '')
+    {
+        return $query->where('name', 'LIKE', '%' . $search . '%');
+    }
+
     public function files()
     {
         $this->morphTo();
