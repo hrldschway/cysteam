@@ -21,16 +21,14 @@
                 <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
 
                     @if($borrower->image)
-                        <div class="symbol symbol-50 symbol-lg-120" style="
-                            max-height: 120px;
-                            min-height: 120px;
-                            max-width: 120px;
-                            min-width: 120px;
-                            background-size: cover;
-                            background-position: center;
-                            background-repeat: no-repeat;">
-                            <img src="{{ $borrower->image }}" alt="image">
-                        </div> 
+                        <a href="{{ $borrower->image }}" class="symbol symbol-50 symbol-lg-120" target="_blank">
+                            <img src="{{ $borrower->image }}" alt="image" style="
+                                max-height: 120px;
+                                min-height: 120px;
+                                max-width: 120px;
+                                min-width: 120px;
+                                object-fit: cover;">
+                        </a>
                     @else
                         <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
                             <span class="font-size-h1 symbol-label font-weight-boldest">
