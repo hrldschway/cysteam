@@ -22,7 +22,7 @@
                         {{ ucwords(Auth::user()->name) }}
                         @endauth
                     </span>
-                    @if(Auth::user()->file->url)
+                    @if(Auth::user()->file)
                         <img src="{{ Auth::user()->file->url }}" class="rounded mx-auto d-block img-thumbnail text-center" style="height: 35px; width: 35px; object-fit:fill">
                     @else
                         <span class="symbol symbol-lg-35 symbol-25 symbol-light-success">
