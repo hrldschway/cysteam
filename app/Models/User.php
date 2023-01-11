@@ -277,4 +277,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(LoanPenalty::class);
     }
+
+    public function file()
+    {
+        return $this->morphOne(File::class, 'file');
+    }
 }
