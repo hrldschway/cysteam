@@ -22,8 +22,8 @@
                         {{ ucwords(Auth::user()->name) }}
                         @endauth
                     </span>
-                    @if(Auth::user()->profilePhoto()->first())
-                        <img src="{{ Storage::url(Auth::user()->profilePhoto()->first()->id . '/conversions/thumbnail/' . Auth::user()->profilePhoto()->first()->file_name) }}" class="rounded mx-auto d-block img-thumbnail text-center" style="height: 35px">
+                    @if(Auth::user()->file->url)
+                        <img src="{{ Auth::user()->file->url }}" class="rounded mx-auto d-block img-thumbnail text-center" style="height: 35px; width: 35px; object-fit:fill">
                     @else
                         <span class="symbol symbol-lg-35 symbol-25 symbol-light-success">
                             <span class="symbol-label font-size-h5 font-weight-bold">
