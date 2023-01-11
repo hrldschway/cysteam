@@ -2,7 +2,6 @@
 
 namespace App\Models\Presenters;
 
-use App\Models\Borrower;
 use App\Models\Customer;
 use App\Models\File;
 use App\Models\Loan;
@@ -79,6 +78,10 @@ trait BorrowerPresenter
     {
         $file = File::where('file_id', $this->customer_id)->where('file_type', Customer::class)->first();
 
-        return $file->url;
+        if ($file) {
+            return $file->url;
+        }
+
+        return null;
     }
 }

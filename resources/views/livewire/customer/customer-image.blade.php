@@ -3,16 +3,14 @@
     @if($customer->file)
         <div class="d-flex flex-col align-items-center">
             <!--begin:: Borrower Profile Pic Here-->
-            <div class="symbol symbol-50 symbol-lg-120 mb-2" style="
-                max-height: 120px;
-                min-height: 120px;
-                max-width: 120px;
-                min-width: 120px;
-                background-size: cover;
-                background-position: center;
-                background-repeat: no-repeat;">
-                <img src="{{ $customer->file->url }}" alt="image">
-            </div> 
+            <a href="{{ $customer->file->url }}" target="_blank" class="symbol symbol-50 symbol-lg-120 mb-2">
+                <img src="{{ $customer->file->url }}" alt="image" style="
+                    max-height: 120px;
+                    min-height: 120px;
+                    max-width: 120px;
+                    min-width: 120px;
+                    object-fit: cover;">
+            </a> 
             <!--begin:: Borrower Profile Pic Here-->
 
             <a wire:click="confirmDeleteFile({{ $customer->file->id }})" class="btn btn-sm btn-danger d-flex align-items-center">
