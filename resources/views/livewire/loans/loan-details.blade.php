@@ -19,16 +19,14 @@
                     <div class="d-flex align-items-center">
     
                         @if($loan->borrower->image)
-                            <div class="symbol symbol-60 symbol-lg-60 mr-5" style="
+                            <a href="{{ $loan->borrower->image }}" target="_blank" class="symbol symbol-60 symbol-lg-60 mr-5">
+                                <img src="{{ $loan->borrower->image }}" alt="image" style="
                                 max-height: 60px;
                                 min-height: 60px;
                                 max-width: 60px;
                                 min-width: 60px;
-                                background-size: cover;
-                                background-position: center;
-                                background-repeat: no-repeat;">
-                                <img src="{{ $loan->borrower->image }}" alt="image">
-                            </div> 
+                                object-fit: cover;">
+                            </a> 
                         @else
                             <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
                                 <span class="text-lg symbol-label font-weight-boldest">
