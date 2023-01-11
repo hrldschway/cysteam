@@ -59,7 +59,7 @@
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
                                 <thead>
                                     <tr>
-                                        <th class="whitespace-no-wrap" style="padding-left: 13px !important; width: 20%">Name</th>
+                                        <th class="whitespace-no-wrap" style="padding-left: 13px !important; width: 25%">Name</th>
                                         <th class="whitespace-no-wrap">Mobile Number</th>
                                         <th class="whitespace-no-wrap">Working Status</th>
                                         <th class="whitespace-no-wrap">Total Loan Amount</th>
@@ -71,10 +71,37 @@
                                 <tbody>
                                     @foreach ($borrowers as $borrower)
                                         <tr>
-                                            <td style="padding-left: 13px !important; width: 20%">
-                                                <span class="text-dark-75 line-height-sm d-block font-weight-bold">
-                                                    {{ $borrower->personnel_name }}
-                                                </span>
+                                            <td style="padding-left: 13px !important; width: 25%">
+                                                <div class="d-flex align-items-center">
+                                                    @if($borrower->image)
+                                                        <a href="{{ $borrower->image }}" target="_blank" class="img-thumbnail mr-3">
+                                                            <img src="{{ $borrower->image }}" class="rounded-sm" alt="image" style="
+                                                                min-width: 40px;
+                                                                max-width:40px;
+                                                                min-height: 40px;
+                                                                max-height:40px;
+                                                                object-fit: cover;">
+                                                        </a> 
+                                                    @else
+                                                        <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                            <div class="symbol-label text-md">
+                                                                @php
+                                                                    $words = explode(" ", $borrower->personnel_name);
+                                                                    $acronym = "";
+                                
+                                                                    foreach ($words as $w) {
+                                                                        $acronym .= $w[0];
+                                                                    }
+                                                                @endphp
+                                                                {{ $acronym }}
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    
+                                                    <span class="text-dark-75 line-height-sm d-block font-weight-bold">
+                                                        {{ $borrower->personnel_name }}
+                                                    </span>
+                                                </div>
                                             </td>
     
                                             <td>
