@@ -18,6 +18,7 @@ class CreateLoanPenaltiesTable extends Migration
             $table->unsignedBigInteger('loan_id');
             $table->string('description');
             $table->decimal('amount', 16, 2);
+            $table->boolean('is_submitted')->default(0);
             $table->foreignId('user_id');
             $table->timestamps();
 
