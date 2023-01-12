@@ -2,7 +2,6 @@
 
 namespace App\Models\Presenters;
 
-use App\Models\Borrower;
 use App\Models\Customer;
 use App\Models\File;
 use App\Models\Loan;
@@ -73,5 +72,16 @@ trait BorrowerPresenter
         $loanIds = Loan::select('id')->where('borrower_id', $this->id)->pluck('id');
         return File::where('file_type', Loan::class)
             ->whereIn('file_id', $loanIds)->count();
+    }
+
+    public function getImageAttribute()
+    {
+        $file = File::where('file_id', $this->customer_id)->where('file_type', Customer::class)->first();
+
+        if ($file) {
+            return $file->url;
+        }
+
+        return null;
     }
 }

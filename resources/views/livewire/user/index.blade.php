@@ -67,18 +67,26 @@
                                 <tr>
                                     <td class="text-left">
                                         <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    @if($user)
-                                                        {{ strToUpper(substr($user->name, 0, 3)) }}
-                                                    @endif
-                                                </div>
-                                            </div>
                                             <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $user->name  }}
-                                                    </span>
+                                                @if ($user->file)
+                                                    <img src="{{ $user->file->url }}"
+                                                        class="img-thumbnail img-fluid text-center" style="height: 50px; width: 50px; object-fit:fill">
+                                                @else
+                                                    <div class="symbol symbol-50 symbol-light-success">
+                                                        <div class="symbol-label font-size-h5">
+                                                            {{ strToUpper(substr($user->name, 0, 3)) }}
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                                <div class="ml-3 d-flex">
+                                                    <div>
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            {{ $user->name }}
+                                                        </span>
+                                                        <span class="text-muted font-weight-bold">
+                                                            #{{ $user->id }}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

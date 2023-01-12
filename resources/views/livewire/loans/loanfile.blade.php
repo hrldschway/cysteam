@@ -7,17 +7,9 @@
         </div>
 
         <div class="card-toolbar">
-            @livewire(
-                'uploads.upload-care',
-                [
-                    'fileId' => $loan->id,
-                    'fileType' => get_class($loan),
-                    'parentLivewireComponent' => 'loans.loanfile',
-                    'parentListener' => 'refresh',
-                    'buttonLabel' => 'Add File',
-                ],
-                key('loan-upload-file-' . $loan->id),
-            )
+            <a href="{{ route('loans.loanFiles', $loan->id) }}" class="btn btn-sm btn-primary">
+                Add File
+            </a>
         </div>
     </div>
 

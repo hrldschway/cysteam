@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Collateral;
 use App\Enums\RepaymentFrequencyEnum;
+use App\Exports\AmortizationExport;
+use App\Exports\LoansExport;
 use App\Models\Borrower;
 use App\Models\Loan;
+use Illuminate\Http\Request;
 use PDF;
+use Illuminate\Support\Facades\Redirect;
 
 class LoanController extends Controller
 {
@@ -37,6 +41,11 @@ class LoanController extends Controller
 
     public function createAmortization(Borrower $borrower, Loan $loan)
     {
+		if ($loan->confirmed_amortization) {
+			session()->flash('status', "Amoritization schedule already generated");
+			return Redirect::back();
+		}
+
         $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
 
         return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);
@@ -68,5 +77,25 @@ class LoanController extends Controller
         $pdf = PDF::loadView('pdf.cash-receipt', compact('loan'))->setPaper('letter');
 
         return $pdf->stream('amortization-schedule.pdf');
+    }
+    
+    public function amortizationScheduleExport(Loan $loan)
+    {
+        return new AmortizationExport($loan);
+    }
+    
+    public function createDisclosureReceipt(Loan $loan)
+    { 
+        return view('loans.loan_disclosure', compact('loan'));
+    }
+    
+    public function loanFiles(Loan $loan)
+    { 
+        return view('loans.loan_files', compact('loan'));
+    }
+
+    public function loansExport(Request $request, Borrower $borrower, $selectedState = 'All')
+    {
+        return new LoansExport($request, $borrower, $selectedState);
     }
 }

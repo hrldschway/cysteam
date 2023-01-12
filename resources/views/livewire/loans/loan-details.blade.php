@@ -1,14 +1,12 @@
 
 <div>
     <div class="w-100 d-flex justify-content-end align-items-end px-4 mb-2">
-        
-    @if (!$loanApplication || $loanApplication->is_rejected)
-        <a wire:click="submitLoanApplication" class="btn btn-primary mb-2 float-right">
-            <i class="icon-xl flaticon-list"></i>
-            Submit Loan Application
-        </a>
-    @endif
-
+        @if (!$loanApplication || $loanApplication->is_rejected)
+            <a wire:click="submitLoanApplication" class="btn btn-primary mb-2 float-right">
+                <i class="icon-xl flaticon-list"></i>
+                Submit Loan Application
+            </a>
+        @endif
     </div>
     <div class="d-flex flex-row mb-7">
         <!--begin::Aside-->
@@ -20,26 +18,31 @@
                     <!--begin::User-->
                     <div class="d-flex align-items-center">
     
-                        <!-- Todo: Borrower Profile Picture -->
-                            {{-- <div class="symbol symbol-60 symbol-xxl-100 mr-5 align-self-start align-self-xxl-center">
-                                <div class="symbol-label" style="background-image:url('assets/media/users/300_21.jpg')"></div>
-                                <i class="symbol-badge bg-success"></i>
-                            </div> --}}
-                        <!-- Todo: Borrower Profile Picture -->
-    
-                        <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
-                            <span class="text-lg symbol-label font-weight-boldest">
-                                @php
-                                    $words = explode(" ", $loan->borrower->personnel_name);
-                                    $acronym = "";
-    
-                                    foreach ($words as $w) {
-                                        $acronym .= $w[0];
-                                    }
-                                @endphp
-                                {{ $acronym }}
-                            </span>
-                        </div>
+                        @if($loan->borrower->image)
+                            <a href="{{ $loan->borrower->image }}" target="_blank" class="symbol symbol-60 symbol-lg-60 mr-5">
+                                <img src="{{ $loan->borrower->image }}" alt="image" style="
+                                max-height: 60px;
+                                min-height: 60px;
+                                max-width: 60px;
+                                min-width: 60px;
+                                object-fit: cover;">
+                            </a> 
+                        @else
+                            <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
+                                <span class="text-lg symbol-label font-weight-boldest">
+                                    @php
+                                        $words = explode(" ", $loan->borrower->personnel_name);
+                                        $acronym = "";
+
+                                        foreach ($words as $w) {
+                                            $acronym .= $w[0];
+                                        }
+                                    @endphp
+                                    {{ $acronym }}
+                                </span>
+                            </div>
+                        @endif
+
                         <div class="line-height-sm">
                             <a href="#" class="font-weight-bolder text-xl text-dark-75 text-hover-primary">{{ $loan->borrower->personnel_name }}</a>
                             <div class="text-muted">{{ $loan->borrower->company }}</div>
@@ -185,6 +188,45 @@
                                 <span class="navi-text font-size-lg">Loan Files</span>
                             </a>
                         </div>
+                        <div class="navi-item mb-2">
+                            <a wire:click="changeTabDisplay('disclosure-statement')" class="navi-link py-4 @if ($loanTabDisplay == 'disclosure-statement') active @endif cursor-pointer">
+                                <span class="navi-icon mr-2">
+                                    <span class="svg-icon">
+                                        <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <polygon points="0 0 24 0 24 24 0 24"/>
+                                                <path d="M5.85714286,2 L13.7364114,2 C14.0910962,2 14.4343066,2.12568431 14.7051108,2.35473959 L19.4686994,6.3839416 C19.8056532,6.66894833 20,7.08787823 20,7.52920201 L20,20.0833333 C20,21.8738751 19.9795521,22 18.1428571,22 L5.85714286,22 C4.02044787,22 4,21.8738751 4,20.0833333 L4,3.91666667 C4,2.12612489 4.02044787,2 5.85714286,2 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
+                                                <path d="M14.5,12 C15.0522847,12 15.5,12.4477153 15.5,13 L15.5,16 C15.5,16.5522847 15.0522847,17 14.5,17 L9.5,17 C8.94771525,17 8.5,16.5522847 8.5,16 L8.5,13 C8.5,12.4477153 8.94771525,12 9.5,12 L9.5,11.5 C9.5,10.1192881 10.6192881,9 12,9 C13.3807119,9 14.5,10.1192881 14.5,11.5 L14.5,12 Z M12,10 C11.1715729,10 10.5,10.6715729 10.5,11.5 L10.5,12 L13.5,12 L13.5,11.5 C13.5,10.6715729 12.8284271,10 12,10 Z" fill="#000000"/>
+                                            </g>
+                                        </svg>
+                                        <!--end::Svg Icon-->
+                                    </span>
+                                </span>
+                                <span class="navi-text font-size-lg">Disclosure Statement and Acknowledgement</span>
+                            </a>
+                        </div>
+
+                        <div class="border-top my-4"></div>
+
+                        <div class="navi-item mb-2">
+                            <a wire:click="changeTabDisplay('penalties')" class="navi-link py-4 @if ($loanTabDisplay == 'penalties') active @endif cursor-pointer">
+                                <span class="navi-icon mr-2">
+                                    <span class="svg-icon">
+                                        <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <rect x="0" y="0" width="24" height="24"/>
+                                                    <circle fill="#000000" opacity="0.3" cx="12" cy="12" r="10"/>
+                                                    <rect fill="#000000" x="6" y="11" width="12" height="2" rx="1"/>
+                                                </g>
+                                        </svg>
+                                        <!--end::Svg Icon-->
+                                    </span>
+                                </span>
+                                <span class="navi-text font-size-lg">Penalties</span>
+                            </a>
+                        </div>
                     </div>
                     <!--end::Nav-->
                 </div>
@@ -205,16 +247,16 @@
                 @case('amortizations')
                     @livewire('loans.amortizations.amortizations-index', ['loanId' => $loan->id])  
                     @break
+                @case('disclosure-statement')
+                    @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
+                    @break 
                 @case('loan-files')
                     @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
                     @break 
+                @case('penalties')
+                    @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-penalties-' . $loan->id))
+                    @break 
             @endswitch
-        </div>
-    </div>
-    
-    <div class="row">
-        <div class="col-12">
-            @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
         </div>
     </div>
 </div>

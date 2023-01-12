@@ -200,34 +200,60 @@
                                     class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                     <thead>
                                         <tr>
-                                            <th class="whitespace-no-wrap">Borrower</th>
-                                            <th class="whitespace-no-wrap">Requested Amount</th>
-                                            <th class="whitespace-no-wrap"><span title="Requirement">RQMT</span>
+                                            <th class="text-left whitespace-no-wrap">Borrower</th>
+                                            <th class="text-left whitespace-no-wrap">Requested Amount</th>
+                                            <th class="text-left whitespace-no-wrap"><span title="Requirement">RQMT</span>
                                                 Submitted
                                             </th>
-                                            <th class="whitespace-no-wrap"><span title="Requirement">RQMT</span>
+                                            <th class="text-left whitespace-no-wrap"><span title="Requirement">RQMT</span>
                                                 Reviewed
                                             </th>
-                                            <th class="whitespace-no-wrap">Recommended</th>
-                                            <th class="whitespace-no-wrap">State</th>
-                                            <th class="whitespace-no-wrap">Approved Amount</th>
-                                            <th class="whitespace-no-wrap">Released Date</th>
-                                            <th class="whitespace-no-wrap text-right">Received Date</th>
+                                            <th class="text-left whitespace-no-wrap">Recommended</th>
+                                            <th class="text-left whitespace-no-wrap">State</th>
+                                            <th class="text-left whitespace-no-wrap">Approved Amount</th>
+                                            <th class="text-left whitespace-no-wrap">Released Date</th>
+                                            <th class="text-right whitespace-no-wrap text-right">Received Date</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
                                         @foreach ($borrowerApplications as $borrowerApplication)
                                             <tr>
-                                                <td class="whitespace-no-wrap line-height-md">
-                                                    <a href="{{ route('borrowers.show', $borrowerApplication->loan->borrower_id) }}"
-                                                        class="text-primary line-height-sm d-block">
-                                                        {{ $borrowerApplication->personnel_name }}
-                                                    </a>
-                                                    <span
-                                                        class="text-sm text-muted">{{ $borrowerApplication->company }}</span>
+                                                <td class="text-left whitespace-no-wrap line-height-md d-flex align-items-center">
+                                                    @if($borrowerApplication->loan->borrower->image)
+                                                    <a href="{{ $borrowerApplication->loan->borrower->image }}" target="_blank" class="img-thumbnail mr-3">
+                                                        <img src="{{ $borrowerApplication->loan->borrower->image }}" class="rounded-sm" alt="image" style="
+                                                            min-width: 40px;
+                                                            max-width:40px;
+                                                            min-height: 40px;
+                                                            max-height:40px;
+                                                            object-fit: cover;">
+                                                    </a> 
+                                                @else
+                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                        <div class="symbol-label text-md">
+                                                            @php
+                                                                $words = explode(" ", $borrowerApplication->loan->borrower->personnel_name);
+                                                                $acronym = "";
+                            
+                                                                foreach ($words as $w) {
+                                                                    $acronym .= $w[0];
+                                                                }
+                                                            @endphp
+                                                            {{ $acronym }}
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                                    <div>
+                                                        <a href="{{ route('borrowers.show', $borrowerApplication->loan->borrower_id) }}"
+                                                            class="text-primary line-height-sm d-block">
+                                                            {{ $borrowerApplication->personnel_name }}
+                                                        </a>
+                                                        <span
+                                                            class="text-sm text-muted">{{ $borrowerApplication->company }}</span>
+                                                    </div>
                                                 </td>
-                                                <td class="whitespace-no-wrap">
+                                                <td class="text-left whitespace-no-wrap">
                                                     @if ($borrowerApplication->requested_amount)
                                                         <span class="text-dark-75 line-height-sm d-block">
                                                             @money($borrowerApplication->requested_amount ?? 0, 'PHP')
@@ -240,7 +266,7 @@
                                                         </button>
                                                     @endif
                                                 </td>
-                                                <td class="whitespace-no-wrap">
+                                                <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         @if ($borrowerApplication->is_requirement_submitted == 1)
                                                             <span class="text-xl">&#x2705;</span>
@@ -255,7 +281,7 @@
                                                         @endif
                                                     </span>
                                                 </td>
-                                                <td class="whitespace-no-wrap">
+                                                <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         @if ($borrowerApplication->is_requirement_reviewed == 1)
                                                             <span class="text-xl">&#x2705;</span>
@@ -270,7 +296,7 @@
                                                         @endif
                                                     </span>
                                                 </td>
-                                                <td class="whitespace-no-wrap">
+                                                <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         @if ($borrowerApplication->is_recommended == 1)
                                                             <span class="text-xl mr-5">&#x2705;</span>
@@ -290,7 +316,7 @@
                                                         @endif
                                                     </span>
                                                 </td>
-                                                <td class="whitespace-no-wrap">
+                                                <td class="text-left whitespace-no-wrap">
                                                     @if ($borrowerApplication->state == 'In-progress')
                                                         <span class="line-height-sm d-block text-warning">
                                                             {{ $borrowerApplication->state }}
@@ -311,7 +337,7 @@
                                                         </span>
                                                     @endif
                                                 </td>
-                                                <td class="whitespace-no-wrap">
+                                                <td class="text-left whitespace-no-wrap">
                                                     @if ($borrowerApplication->approved_amount)
                                                         <span class="text-dark-75 line-height-sm d-block">
                                                             @money($borrowerApplication->approved_amount ?? 0, 'PHP')
@@ -326,7 +352,7 @@
                                                         @endif
                                                     @endif
                                                 </td>
-                                                <td class="whitespace-no-wrap">
+                                                <td class="text-left whitespace-no-wrap">
                                                     @if ($borrowerApplication->approved_amount)
                                                         @if ($borrowerApplication->released_date)
                                                             <span class="text-dark-75 line-height-sm d-block">
@@ -341,7 +367,7 @@
                                                         @endif
                                                     @endif
                                                 </td>
-                                                <td class="whitespace-no-wrap text-right">
+                                                <td class="text-right whitespace-no-wrap text-right">
                                                     @if ($borrowerApplication->released_date)
                                                         @if ($borrowerApplication->received_date)
                                                             <span class="text-dark-75 line-height-sm d-block">
