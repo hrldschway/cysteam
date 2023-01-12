@@ -40,6 +40,11 @@ class CollectionController extends Controller
         return view('collection.histories', compact('collection', 'collectionTransaction', 'histories'));
     }
 
+    public function collectionTransactions(Request $request)
+    {
+        return view('collection.collection-transactions');
+    }
+
     public function statementOfAccounts()
     {
         return view('collection.statement_of_accounts');
