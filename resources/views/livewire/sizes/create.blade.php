@@ -40,6 +40,44 @@
                     id="exampleFormControlInput1" placeholder="Enter Quantity" wire:model="quantity">
                 @error('quantity') <span class="text-red-500">{{ $message }}</span>@enderror
             </div>
+
+            <div class="d-flex justify-content-between">
+                <div class="mb-4" style="width: 48%">
+                    <label for="exampleFormControlInput1"
+                        class="block text-gray-700 text-sm font-bold mb-2">Width</label>
+                    <input wire:model="width" type="text"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                        id="exampleFormControlInput1" placeholder="Enter width">
+                    @error('width') <span class="text-red-500">{{ $message }}</span>@enderror
+                </div>
+                <div class="mb-4" style="width: 48%">
+                    <label for="exampleFormControlInput1"
+                        class="block text-gray-700 text-sm font-bold mb-2">Height</label>
+                    <input wire:model="height" type="text"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                        id="exampleFormControlInput1" placeholder="Enter height">
+                    @error('height') <span class="text-red-500">{{ $message }}</span>@enderror
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <div class="mb-4" style="width: 48%">
+                    <label for="exampleFormControlInput1"
+                        class="block text-gray-700 text-sm font-bold mb-2">Length</label>
+                    <input wire:model="length" type="text"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                        id="exampleFormControlInput1" placeholder="Enter length">
+                    @error('length') <span class="text-red-500">{{ $message }}</span>@enderror
+                </div>
+                <div class="mb-4" style="width: 48%">
+                    <label for="exampleFormControlInput1"
+                        class="block text-gray-700 text-sm font-bold mb-2">Weight</label>
+                    <input wire:model="weight" type="text"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                        id="exampleFormControlInput1" placeholder="Enter weight">
+                    @error('weight') <span class="text-red-500">{{ $message }}</span>@enderror
+                </div>
+            </div>
         </div>
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">
