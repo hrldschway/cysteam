@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\User;
+use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -82,22 +83,26 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
             'CUSTOMER',
             'SI/DR NUMBER',
             'SOURCE TYPE',
+            'AMOUNT',
             'BALANCE',
-            'DUE DATE'
+            'DUE DATE',
+            'DATE CREATED',
+            'REMARKS'
         ];
     }
 
     public function columnFormats(): array
     {
         return [
-            'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2
+            'D:E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2
         ];
     }
 
     public function styles(Worksheet $sheet)
     {
+        $sheet->getStyle('A1:H1')->getAlignment()->setHorizontal(Alignment::VERTICAL_CENTER);
         $sheet->getStyle('B:C')->getAlignment()->setHorizontal(Alignment::VERTICAL_CENTER);
-        $sheet->getStyle('E')->getAlignment()->setHorizontal(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('F:G')->getAlignment()->setHorizontal(Alignment::VERTICAL_CENTER);
     }
 
     public function map($collectionTransaction): array
@@ -123,8 +128,11 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
             object_get($collectionTransaction->collection->customer, 'name'),
             $referenceNumber,
             $transaction,
+            $collectionTransaction->amount,
             $collectionTransaction->balance,
-            date('F j, Y', strtotime($collectionTransaction->due_date_at)),
+            Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y'),
+            $collectionTransaction->created_at->format('F j, Y'),
+            $collectionTransaction->remarks
         ];
     }
 
