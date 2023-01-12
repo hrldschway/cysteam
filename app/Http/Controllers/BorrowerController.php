@@ -16,6 +16,10 @@ use App\Enums\RepaymentFrequencyEnum;
 use Illuminate\Support\Facades\DB;
 use App\Enums\CollectionTransactionType;
 use App\Traits\CollectionTrait;
+use App\Exports\BorrowerApplicationExport;
+use App\Exports\BorrowerExport;
+use Illuminate\Support\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BorrowerController extends Controller
 {
@@ -56,6 +60,14 @@ class BorrowerController extends Controller
 	public function borrowerApplications()
 	{
 		return view('borrower.borrower_application.borrower_application');
+	}
+
+	public function exportBorrowerApplications(Request $request)
+	{
+		return Excel::download(
+            (new BorrowerApplicationExport),
+            Carbon::today()->format('Y-m-d') . '-borrower-applications.xlsx'
+        );
 	}
 
 	public function generateAmortizations(Borrower $borrower, Loan $loan, Request $request)
@@ -259,5 +271,14 @@ class BorrowerController extends Controller
 		$loan->save();
 
 		return $loanObject;
+	}
+
+	public function export() {
+        return new BorrowerExport();
+    }
+
+	public function borrowerLoanFiles(Borrower $borrower)
+	{
+		return view('borrower.borrower-loanfiles', compact('borrower'));
 	}
 }

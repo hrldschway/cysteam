@@ -161,6 +161,50 @@
                                             </td>
                                         </tr>
 
+                                        @if($item->width)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Width</span>
+                                                </td>
+                                                <td>
+                                                    {{ $item->width }}
+                                                </td>
+                                            </tr>
+                                        @endif
+
+                                        @if($item->height)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Height</span>
+                                                </td>
+                                                <td>
+                                                    {{ $item->height }}
+                                                </td>
+                                            </tr>
+                                        @endif
+
+                                        @if($item->length)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Length</span>
+                                                </td>
+                                                <td>
+                                                    {{ $item->length }}
+                                                </td>
+                                            </tr>
+                                        @endif
+
+                                        @if($item->weight)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Weight</span>
+                                                </td>
+                                                <td>
+                                                    {{ $item->weight }}
+                                                </td>
+                                            </tr>
+                                        @endif
+
                                         @if ($item->is_prescribed)
                                             <tr>
                                                 <td style="width: 25%;">

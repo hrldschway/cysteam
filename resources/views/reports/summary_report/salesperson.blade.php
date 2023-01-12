@@ -22,9 +22,9 @@
                             @foreach ($users as $user)
                             <tr class="d-flex align-items-center justify-content-between">
                                 <td class="d-flex align-items-center p-1 border-bottom-0">
-                                    @if((method_exists($user, 'thumbnails') && $user->thumbnails()->isNotEmpty()))
-                                    <img src="{{ $user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center"
-                                        style="height: 30px">
+                                    @if ($user->file)
+                                        <img src="{{ $user->file->url }}"
+                                            class="img-thumbnail img-fluid text-center" style="height: 50px; width: 50px; object-fit:fill">
                                     @else
                                     <div class="symbol symbol-30 symbol-light-success">
                                         <div class="symbol-label">

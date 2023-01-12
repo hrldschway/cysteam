@@ -20,25 +20,31 @@
                 <!--begin: Pic-->
                 <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
 
-                    <!--begin:: Borrower Profile Pic Here-->
-                    {{-- <div class="symbol symbol-50 symbol-lg-120">
-                        <img src="{{ asset('images/avatar.jpg') }}" alt="image">
-                    </div>  --}}
-                    <!--begin:: Borrower Profile Pic Here-->
+                    @if($borrower->image)
+                        <a href="{{ $borrower->image }}" class="symbol symbol-50 symbol-lg-120" target="_blank">
+                            <img src="{{ $borrower->image }}" alt="image" style="
+                                max-height: 120px;
+                                min-height: 120px;
+                                max-width: 120px;
+                                min-width: 120px;
+                                object-fit: cover;">
+                        </a>
+                    @else
+                        <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
+                            <span class="font-size-h1 symbol-label font-weight-boldest">
+                                @php
+                                    $words = explode(" ", $borrower->personnel_name);
+                                    $acronym = "";
 
-                    <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
-                        <span class="font-size-h1 symbol-label font-weight-boldest">
-                            @php
-                                $words = explode(" ", $borrower->personnel_name);
-                                $acronym = "";
-
-                                foreach ($words as $w) {
-                                    $acronym .= $w[0];
-                                }
-                            @endphp
-                            {{ $acronym }}
-                        </span>
-                    </div>
+                                    foreach ($words as $w) {
+                                        $acronym .= $w[0];
+                                    }
+                                @endphp
+                                {{ $acronym }}
+                            </span>
+                        </div>
+                    @endif
+                    
                 </div>
                 <!--end::Pic-->
                 <!--begin::Info-->
@@ -138,8 +144,8 @@
                         <i class="flaticon-file-2 display-4 text-muted font-weight-bold"></i>
                     </span>
                     <div class="d-flex flex-column flex-lg-fill">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">73 Files</span>
-                        <a href="#" class="text-primary font-weight-bolder">View</a>
+                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrower->loan_files_count }} Files</span>
+                        <a href="{{ route('borrowers.borrowerLoanFiles', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
                     </div>
                 </div>
                 <!--end::Item-->

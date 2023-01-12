@@ -21,8 +21,8 @@
         <div class="d-flex align-items-center mt-5">
             <div class="symbol symbol-100 mr-5">
                 <div class="symbol-label" style="background-image:url(
-                    @if(Auth::user()->profilePhoto()->first()) 
-                        '{{ Storage::url(Auth::user()->profilePhoto()->first()->id . '/' . Auth::user()->profilePhoto()->first()->file_name) }}'
+                    @if(Auth::user()->file) 
+                        '{{ Auth::user()->file->url }}'
                     @else
                         '{{ asset('images/avatar.jpg') }}'
                     @endif)"></div>

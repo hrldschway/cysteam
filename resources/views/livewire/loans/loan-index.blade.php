@@ -1,17 +1,57 @@
 <div class="row">
     <div class="col-lg-9">
         <div class="card card-custom card-stretch gutter-b">
-            <div class="card-header border-0 pt-5 d-flex align-items center">
+            <div class="card-header border-0 pt-5 d-flex align-items-center">
                 <h3 class="card-title align-items-start flex-column">
                     <span class="card-label font-weight-bolder text-dark">
                         Loans
                     </span>
                 </h3>
+                <div class="col-lg-6">
+                    <div wire:ignore>
+                        <div class="input-group">
+                            <select wire:model="selectedState" name="state" id="state"
+                                class="form-control searchable-select" style="width: 50%">
+                                <option value="All">
+                                    All
+                                </option>
+                                @foreach ($loanStates as $loanState)
+                                    <option value="{{ $loanState }}">
+                                        {{ $loanState }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">
+                                    Status
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                <div class="card-toolbar">
-                    <button class="btn btn-sm btn-primary d-flex align-items-center" wire:click="createLoan">
-                        <i class="icon-md la la-plus"></i> Create Loan
-                    </button>
+                <div class="dropdown dropdown-inline">
+                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                        <i class="ki ki-bold-more-ver"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                        <ul class="navi navi-hover">
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" wire:click="createLoan">
+                                    <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                    <span class="navi-text">Create Loan</span>
+                                </a>
+                            </li>
+
+                            <li class="navi-item">
+                                <a href="{{ route('loans.loansExport', [$borrowerId, 'selectedState' => $selectedState]) }}" target="_blank"
+                                    class="navi-link cursor-pointer" title="Export">
+                                    <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
+                                    <span class="navi-text">Export File</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
@@ -106,16 +146,21 @@
                                                             </svg><!--end::Svg Icon--></span>
                                                         </a>
 
-                                                        <a wire:click="editLoan({{ $loan->id }})"
-                                                            class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
-                                                            <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                                    <rect x="0" y="0" width="24" height="24"/>
-                                                                    <path d="M12.2674799,18.2323597 L12.0084872,5.45852451 C12.0004303,5.06114792 12.1504154,4.6768183 12.4255037,4.38993949 L15.0030167,1.70195304 L17.5910752,4.40093695 C17.8599071,4.6812911 18.0095067,5.05499603 18.0083938,5.44341307 L17.9718262,18.2062508 C17.9694575,19.0329966 17.2985816,19.701953 16.4718324,19.701953 L13.7671717,19.701953 C12.9505952,19.701953 12.2840328,19.0487684 12.2674799,18.2323597 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.701953, 10.701953) rotate(-135.000000) translate(-14.701953, -10.701953) "/>
-                                                                    <path d="M12.9,2 C13.4522847,2 13.9,2.44771525 13.9,3 C13.9,3.55228475 13.4522847,4 12.9,4 L6,4 C4.8954305,4 4,4.8954305 4,6 L4,18 C4,19.1045695 4.8954305,20 6,20 L18,20 C19.1045695,20 20,19.1045695 20,18 L20,13 C20,12.4477153 20.4477153,12 21,12 C21.5522847,12 22,12.4477153 22,13 L22,18 C22,20.209139 20.209139,22 18,22 L6,22 C3.790861,22 2,20.209139 2,18 L2,6 C2,3.790861 3.790861,2 6,2 L12.9,2 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
-                                                                </g>
-                                                            </svg><!--end::Svg Icon--></span>
-                                                        </a>
+                                                        @if($loan->loanApplication)
+                                                            @if($loan->loanApplication->state == App\Enums\BorrowerApplicationState::IN_PROGRESS || 
+                                                                $loan->loanApplication->state == App\Enums\BorrowerApplicationState::REJECTED)
+                                                                <a wire:click="editLoan({{ $loan->id }})"
+                                                                    class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
+                                                                    <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                                            <rect x="0" y="0" width="24" height="24"/>
+                                                                            <path d="M12.2674799,18.2323597 L12.0084872,5.45852451 C12.0004303,5.06114792 12.1504154,4.6768183 12.4255037,4.38993949 L15.0030167,1.70195304 L17.5910752,4.40093695 C17.8599071,4.6812911 18.0095067,5.05499603 18.0083938,5.44341307 L17.9718262,18.2062508 C17.9694575,19.0329966 17.2985816,19.701953 16.4718324,19.701953 L13.7671717,19.701953 C12.9505952,19.701953 12.2840328,19.0487684 12.2674799,18.2323597 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.701953, 10.701953) rotate(-135.000000) translate(-14.701953, -10.701953) "/>
+                                                                            <path d="M12.9,2 C13.4522847,2 13.9,2.44771525 13.9,3 C13.9,3.55228475 13.4522847,4 12.9,4 L6,4 C4.8954305,4 4,4.8954305 4,6 L4,18 C4,19.1045695 4.8954305,20 6,20 L18,20 C19.1045695,20 20,19.1045695 20,18 L20,13 C20,12.4477153 20.4477153,12 21,12 C21.5522847,12 22,12.4477153 22,13 L22,18 C22,20.209139 20.209139,22 18,22 L6,22 C3.790861,22 2,20.209139 2,18 L2,6 C2,3.790861 3.790861,2 6,2 L12.9,2 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
+                                                                        </g>
+                                                                    </svg><!--end::Svg Icon--></span>
+                                                                </a>
+                                                            @endif
+                                                        @endif
 
                                                         <a wire:click="confirmDeleteLoan({{ $loan->id }})"
                                                             class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
@@ -143,13 +188,18 @@
                         </div>
                     </div>
                 @else
-                    <h1 class="text-center">
-                        @if ($search)
-                            No Loan Found
-                        @else
-                            There are currently no loans.
-                        @endif
-                    </h1>
+                    <div class="w-100 d-flex justify-content-center">
+                        <div class="d-flex flex-col align-items-center">
+                            <span class="svg-icon svg-icon-primary svg-icon-8x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                    <rect x="0" y="0" width="24" height="24"/>
+                                    <path d="M3.5,21 L20.5,21 C21.3284271,21 22,20.3284271 22,19.5 L22,8.5 C22,7.67157288 21.3284271,7 20.5,7 L10,7 L7.43933983,4.43933983 C7.15803526,4.15803526 6.77650439,4 6.37867966,4 L3.5,4 C2.67157288,4 2,4.67157288 2,5.5 L2,19.5 C2,20.3284271 2.67157288,21 3.5,21 Z" fill="#000000" opacity="0.3"/>
+                                    <path d="M10.5857864,14 L9.17157288,12.5857864 C8.78104858,12.1952621 8.78104858,11.5620972 9.17157288,11.1715729 C9.56209717,10.7810486 10.1952621,10.7810486 10.5857864,11.1715729 L12,12.5857864 L13.4142136,11.1715729 C13.8047379,10.7810486 14.4379028,10.7810486 14.8284271,11.1715729 C15.2189514,11.5620972 15.2189514,12.1952621 14.8284271,12.5857864 L13.4142136,14 L14.8284271,15.4142136 C15.2189514,15.8047379 15.2189514,16.4379028 14.8284271,16.8284271 C14.4379028,17.2189514 13.8047379,17.2189514 13.4142136,16.8284271 L12,15.4142136 L10.5857864,16.8284271 C10.1952621,17.2189514 9.56209717,17.2189514 9.17157288,16.8284271 C8.78104858,16.4379028 8.78104858,15.8047379 9.17157288,15.4142136 L10.5857864,14 Z" fill="#000000"/>
+                                </g>
+                            </svg><!--end::Svg Icon--></span>
+                            <span class="text-lg text-dark mt-5">There are currently no loans.</span>
+                        </div>
+                    </div>
                 @endif
             </div>
         </div>
@@ -249,3 +299,11 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#state').on('change', function(e) {
+            @this.set('selectedState', e.target.value);
+        });
+    </script>
+@endpush

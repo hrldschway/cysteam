@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class AddDimensionAndWeightColumnsToSizesTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::table('sizes', function (Blueprint $table) {
+            $table->decimal('width', 16,2)->nullable()->after('quantity');
+			$table->decimal('height', 16,2)->nullable()->after('width');
+            $table->decimal('length', 16,2)->nullable()->after('height');
+			$table->decimal('weight', 16,2)->nullable()->after('length');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('sizes', function (Blueprint $table) {
+            $table->dropColumn('width', 'height', 'length', 'weight');
+        });
+    }
+}

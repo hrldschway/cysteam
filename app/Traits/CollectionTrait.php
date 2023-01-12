@@ -12,6 +12,7 @@ use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Debt;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
 use App\Models\AmortizationSchedule;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,12 @@ trait CollectionTrait
                     $collectionTransaction->balance = $model->amount_due;
                     $collectionTransaction->due_date_at = $model->due_date_at;
                     $collectionTransaction->remarks = $model->remarks;
+                    $collectionTransaction->save();
+                    break;
+                
+                case LoanPenalty::class:
+                    $collectionTransaction->balance = $amount;
+                    $collectionTransaction->remarks = $model->description;
                     $collectionTransaction->save();
                     break;
 
