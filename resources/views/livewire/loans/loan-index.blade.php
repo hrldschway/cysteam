@@ -23,9 +23,10 @@
                                 <div class="table-responsive">
                                     <table class="table table-borderless table-vertical-center table-head-custom table-head-bg">
                                         <thead>
-                                            <th>Amount</th>
-                                            <th>Due Amount</th>
-                                            <th>Due Date</th>
+                                            <th>Principal Amount</th>
+                                            <th>Interest</th>
+                                            <th>Vat</th>
+											<th>Total</th>
                                             <th>Balance</th>
                                             <th>State</th>
                                             <th></th>
@@ -41,19 +42,25 @@
 
                                                     <td>
                                                         <span class="d-block font-weight-bold">
-                                                            @money(1000 ?? 0, 'PHP')
+                                                            @money($loan->total_interest ?? 0, 'PHP')
                                                         </span>
                                                     </td>
 
                                                     <td>
                                                         <span class="d-block font-weight-bold">
-                                                            {{ date('F j, Y', strtotime('2023-3-3')) }}
+                                                            @money($loan->total_vat ?? 0, 'PHP')
                                                         </span>
                                                     </td>
 
                                                     <td>
                                                         <span class="d-block font-weight-bold">
-                                                            @money(10000 ?? 0, 'PHP')
+                                                            @money($loan->total_amount ?? 0, 'PHP')
+                                                        </span>
+                                                    </td>
+
+													<td>
+                                                        <span class="d-block font-weight-bold">
+                                                            @money($loan->balance ?? 0, 'PHP')
                                                         </span>
                                                     </td>
 
