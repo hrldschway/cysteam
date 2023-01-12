@@ -272,6 +272,10 @@
                                                     <span>Debt</span>
                                                 @break
 
+                                                @case('App\Models\LoanPenalty')
+                                                    <span>Loan Penalty</span>
+                                                @break
+
                                                 @case('App\Models\Payment')
                                                     <span>Payment</span><br>
                                                     <span class="text-muted"> Payment to:
@@ -327,6 +331,10 @@
                                                         @money($collectionTransaction->amount ?? 0, 'PHP')
                                                     @break
 
+                                                    @case('App\Models\LoanPenalty')
+                                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+
                                                     @case('App\Models\Payment')
                                                         -@money($collectionTransaction->amount ?? 0, 'PHP')
 
@@ -364,6 +372,10 @@
                                                 @break
 
                                                 @case('App\Models\Debt')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                @break
+
+                                                @case('App\Models\LoanPenalty')
                                                     @money($collectionTransaction->balance ?? 0, 'PHP')
                                                 @break
 
@@ -474,7 +486,7 @@
                                                     </div>
                                                 @break
 
-                                                @case('App\Models\Debt')
+                                                @case('App\Models\Debt' || 'App\Models\LoanPenalty')
                                                     <div class="dropdown dropdown-inline">
                                                         <a href="#"
                                                             class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
