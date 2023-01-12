@@ -25,7 +25,8 @@ class Index extends Component
 
     public $sizeId ;
 
-    public $name, $unit_of_measurement, $quantity;
+    public $name, $unit_of_measurement, $quantity, 
+        $width, $height, $length, $weight;
 
     public $unitOfMeasurements;
 
@@ -34,7 +35,11 @@ class Index extends Component
         return [
             'name' => ['required'],
             'unit_of_measurement' => ['required', new EnumValue(UnitOfMeasurement::class)],
-            'quantity' => ['required', 'numeric']
+            'quantity' => ['required', 'numeric'],
+            'width' => ['nullable', 'numeric'],
+            'height' => ['nullable', 'numeric'],
+            'length' => ['nullable', 'numeric'],
+            'weight' => ['nullable', 'numeric'],
         ];
     }
 
@@ -48,6 +53,10 @@ class Index extends Component
         $this->name = '';
         $this->unit_of_measurement = '';
         $this->quantity = '';
+        $this->width = '';
+        $this->height = '';
+        $this->length = '';
+        $this->weight = '';
         $this->sizeId = '';
     }
 
@@ -58,7 +67,11 @@ class Index extends Component
         Size::updateOrCreate(['id' => $this->sizeId], [
             'name' => $this->name,
             'unit_of_measurement' => $this->unit_of_measurement,
-            'quantity' => $this->quantity
+            'quantity' => $this->quantity,
+            'width' => $this->width,
+            'height' => $this->height,
+            'length' => $this->length,
+            'weight' => $this->weight
         ]);
 
         session()->flash('message', $this->sizeId ? 'Size was updated.' : 'Size was created.');
@@ -88,6 +101,10 @@ class Index extends Component
         $this->name = $size->name;
         $this->unit_of_measurement = $size->unit_of_measurement;
         $this->quantity = $size->quantity;
+        $this->width = $size->width;
+        $this->height = $size->height;
+        $this->length = $size->length;
+        $this->weight = $size->weight;
 
         $this->isModal = true;
     }
