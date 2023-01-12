@@ -12,5 +12,5 @@
 @endsection
 
 @section('content')
-    @livewire('collection.statement-of-accounts')
+    @livewire('collection.collection-transactions')
 @endsection
