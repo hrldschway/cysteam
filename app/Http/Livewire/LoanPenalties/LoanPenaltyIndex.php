@@ -21,7 +21,7 @@ class LoanPenaltyIndex extends Component
 
     public $loanId;
 
-    public $penaltySubmitted = false;
+    public $penaltySubmitted;
 
     public function mount($loanId)
     {
@@ -55,16 +55,16 @@ class LoanPenaltyIndex extends Component
         ]);
     }
 
-    public function submitPenalty(LoanPenalty $loanPenalty)
+    public function submitPenalty($loanPenaltyId)
     {
         $statusMessage = 'Loan penalty was submitted to collection';
-        $loan = Loan::find($this->loanId);
 
-        $loanPenaltyTotalAmount = $loan->loanPenalties->sum('amount');
+        $loanPenalty = LoanPenalty::find($loanPenaltyId);
+        $loanPenalty->is_submitted = 1;
+        $loanPenalty->save();
 
-        $this->collectionTransaction($loanPenalty, $loan->borrower->customer, CollectionTransactionType::ADD(), $loanPenaltyTotalAmount);
+        $this->collectionTransaction($loanPenalty, $loanPenalty->loan->borrower->customer, CollectionTransactionType::ADD(), $loanPenalty->amount);
         
-        $this->penaltySubmitted = true;
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
@@ -73,9 +73,9 @@ class LoanPenaltyIndex extends Component
         ]);
     }
 
-    public function submit()
+    public function submit($loanPenaltyId)
     {
-        $this->dispatchBrowserEvent('swal:submit');
+        $this->dispatchBrowserEvent('swal:submit', ['loanPenaltyId' => $loanPenaltyId]);
     }
 
     public function deleteCollateral($data)
