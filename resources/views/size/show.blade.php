@@ -72,7 +72,59 @@
                                                 {{ $size->quantity }}
                                             </td>
                                         </tr>
-                                        {{-- Abbreviation --}}
+                                        {{-- Quantity --}}
+
+                                        {{-- Width --}}
+                                        @if($size->width)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted">Width</span>
+                                                </td>
+                                                <td>
+                                                    {{ $size->width }}
+                                                </td>
+                                            </tr>
+                                        @endif
+                                        {{-- Width --}}
+
+                                        {{-- Height --}}
+                                        @if($size->height)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted">Height</span>
+                                                </td>
+                                                <td>
+                                                    {{ $size->height }}
+                                                </td>
+                                            </tr>
+                                        @endif
+                                        {{-- Height --}}
+
+                                        {{-- Length --}}
+                                        @if($size->height)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted">Length</span>
+                                                </td>
+                                                <td>
+                                                    {{ $size->height }}
+                                                </td>
+                                            </tr>
+                                        @endif
+                                        {{-- Length --}}
+
+                                        {{-- Weight --}}
+                                        @if($size->weight)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted">Weight</span>
+                                                </td>
+                                                <td>
+                                                    {{ $size->weight }}
+                                                </td>
+                                            </tr>
+                                        @endif
+                                        {{-- Weight --}}
                                     </tbody>
 
                                 </table>
