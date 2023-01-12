@@ -19,7 +19,7 @@
         <div class="card-header d-flex flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Statement of Accounts
+                    Transactions
                 </h3>
             </div>
             <div class="card-toolbar">
@@ -136,8 +136,11 @@
                             <th>Customer</th>
                             <th>SI/DR Number</th>
                             <th>Source Type</th>
+                            <th>Amount</th>
                             <th>Balance</th>
                             <th>Due Date</th>
+                            <th>Date Created</th>
+                            <th>Remarks</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -168,7 +171,7 @@
                                 </td>
                                 <td>
                                     @switch($collectionTransaction->source_type)
-                                        @case('App\Models\Cart')
+                                        @case(App\Models\Cart::class)
                                             @if ($collectionTransaction->source->si_number)
                                                 <span>{{ $collectionTransaction->source->si_number }} </span>
                                             @elseif ($collectionTransaction->source->dr_number)
@@ -178,23 +181,34 @@
                                             @endif
                                         @break
 
-                                        @case('App\Models\Debt')
+                                        @case(App\Models\Debt::class)
                                             <span>Debt</span>
                                         @break
                                     @endswitch
                                 </td>
                                 <td>
-                                    @if ($collectionTransaction->source_type == 'App\Models\Cart')
+                                    @if ($collectionTransaction->source_type == App\Models\Cart::class)
                                         Cart
                                     @else
                                         Debt
                                     @endif
                                 </td>
-                                <td>@money($collectionTransaction->balance ?? 0, 'PHP')</td>
+                                <td>
+                                    @money($collectionTransaction->amount ?? 0, 'PHP')
+                                </td>
+                                <td>
+                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                </td>
                                 <td>
                                     @if ($collectionTransaction->due_date_at)
                                         {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
                                     @endif
+                                </td>
+                                <td>
+                                    {{ $collectionTransaction->created_at->format('F j, Y') }}
+                                </td>
+                                <td>
+                                    {{ $collectionTransaction->remarks }}
                                 </td>
                                 <td class="text-right">
                                     @switch($collectionTransaction->source_type)
