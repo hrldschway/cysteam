@@ -348,6 +348,7 @@
                                             <td>
                                                 {{ date_format($purchaseOrder->created_at, 'F j, Y H:i:s A') }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -357,6 +358,7 @@
                                             <td>
                                                 {{ date_format($purchaseOrder->updated_at, 'F j, Y H:i:s A') }}
                                             </td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                 </table>
