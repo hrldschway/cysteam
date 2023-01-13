@@ -74,6 +74,7 @@ trait CollectionTrait
                 case LoanPenalty::class:
                     $collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = $model->description;
+                    $collectionTransaction->extra_parameter = $model->loan->borrower->id;
                     $collectionTransaction->save();
                     break;
 

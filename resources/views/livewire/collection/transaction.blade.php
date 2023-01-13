@@ -377,21 +377,19 @@
                                             @switch($collectionTransaction->source_type)
                                                 @case('App\Models\Cart')
                                                     @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                                    @break
 
                                                 @case('App\Models\Debt')
                                                     @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                                    @break
 
-<<<<<<< HEAD
 												@case('App\Models\AmortizationSchedule')
-														@money($collectionTransaction->balance ?? 0, 'PHP')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
 													@break
-=======
+
                                                 @case('App\Models\LoanPenalty')
                                                     @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
->>>>>>> 3385d62b918caf114eba2e3106d007ae7d9296e8
+                                                    @break
 
                                                 @default
                                             @endswitch
@@ -499,6 +497,8 @@
 													</div>
 												</div>
 											@endif
+
+                                            @switch($collectionTransaction->source_type)
 
                                                 @case('App\Models\Debt' || 'App\Models\LoanPenalty')
                                                     <div class="dropdown dropdown-inline">
