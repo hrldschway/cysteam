@@ -16,7 +16,9 @@ class Trucking extends Model
         'details',
         'is_locked',
         'start_at',
-        'end_at'
+        'end_at',
+        'volume',
+        'weight'
     ];
 
     protected $appends = [

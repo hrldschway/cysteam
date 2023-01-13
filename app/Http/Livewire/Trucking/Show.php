@@ -7,6 +7,7 @@ use App\Traits\AttachTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Traits\GeneralInventorable;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 
 class Show extends Component
@@ -227,6 +228,32 @@ class Show extends Component
     public function mount($truckingId)
     {
         $this->truckingId = $truckingId;
+    }
+
+    public function calculateVolume()
+    {
+        $trucking = Trucking::find($this->truckingId);
+        $totalVolume = 0;
+
+        foreach ($trucking->truckingItems as $truckingItem) {
+            $totalVolume += round($truckingItem->sizes()->sum(DB::raw('length * width * height * total')), 3);
+        }
+
+        $trucking->volume = $totalVolume;
+        $trucking->save();
+    }
+
+    public function calculateWeight()
+    {
+        $trucking = Trucking::find($this->truckingId);
+        $totalWeight = 0;
+
+        foreach ($trucking->truckingItems as $truckingItem) {
+            $totalWeight += round($truckingItem->sizes()->sum(DB::raw('weight * total')));
+        }
+
+        $trucking->weight = $totalWeight;
+        $trucking->save();
     }
 
     public function render()
