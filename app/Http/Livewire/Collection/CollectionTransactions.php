@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Livewire\Collection;
+
+use App\Enums\CollectionPaymentStatus;
+use App\Models\Cart;
+use App\Models\CollectionTransaction;
+use App\Models\Customer;
+use App\Models\User;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+
+class CollectionTransactions extends Component
+{
+    use CustomWithPagination;
+
+    protected $pageName = 'collectionTransactionPage';
+    protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'page' => ['except' => 1],
+        'dueDateFilter' => ['except' => ''],
+        'receiptNo' => ['except' => '']
+    ];
+
+    public $selectedCustomer, $selectedCustomerText;
+    public $selectedSalesperson, $selectedSalespersonText, $selectedPaymentStatus;
+    public $dueDateFilter, $receiptNo, $startingDate, $endingDate;
+    public $salesPersons, $dueDateTypes, $paymentStatuses;
+
+    protected function getSalesPersons()
+    {
+        return DB::table('users')->select('id', 'name as text')->get();
+    }
+
+    protected function getCollectionTransactions()
+    {
+        $collectionTransactions = CollectionTransaction::query();
+        if (Customer::where('id', $this->selectedCustomer)->exists()) {
+            $collectionTransactions = $collectionTransactions->whereHas('collection', function ($query) {
+                $query->where('customer_id', $this->selectedCustomer);
+            });
+        }
+        $collectionTransactions = $collectionTransactions->whereHasMorph('source', [Cart::class], function ($query) {
+            if (User::where('id', $this->selectedSalesperson)->exists()) {
+                $query->whereHas('salesman', function ($query) {
+                    $query->where('name', $this->selectedSalesperson);
+                });
+            }
+            if ($this->receiptNo) {
+                $query->where(function ($query) {
+                    $query->where('si_number', 'LIKE', '%' . $this->receiptNo . '%')
+                        ->orWhere('dr_number', 'LIKE', '%' . $this->receiptNo . '%')
+                        ->orWhere('po_number', 'LIKE', '%' . $this->receiptNo . '%');
+                });
+            }
+        });
+        if ($this->dueDateTypes->has($this->dueDateFilter)) {
+            $collectionTransactions = $collectionTransactions->where('balance', '>', 0);
+            switch ($this->dueDateFilter) {
+                case 'upcoming':
+                    $collectionTransactions = $collectionTransactions->whereNotNull('due_date_at');
+                    break;
+                case 'no-due-date':
+                    $collectionTransactions = $collectionTransactions->whereNull('due_date_at');
+                    break;
+            }
+        }
+        if (in_array($this->selectedPaymentStatus, CollectionPaymentStatus::getValues())) {
+            switch ($this->selectedPaymentStatus) {
+                case CollectionPaymentStatus::FULLY_PAID:
+                    $collectionTransactions = $collectionTransactions->whereHas('payments')
+                        ->where('balance', 0);
+                    break;
+                case CollectionPaymentStatus::PARTIALLY_PAID:
+                    $collectionTransactions = $collectionTransactions->whereHas('payments')
+                        ->where('balance', '>', 0);
+                    break;
+                case CollectionPaymentStatus::UNPAID:
+                    $collectionTransactions = $collectionTransactions->whereDoesntHave('payments');
+            }
+        }
+        if (checkIfValidDate($this->startingDate) && checkIfValidDate($this->endingDate)) {
+            $collectionTransactions = $collectionTransactions->whereDate('due_date_at', '>=', $this->startingDate)
+                ->whereDate('due_date_at', '<=', $this->endingDate);
+        }
+        return $collectionTransactions->orderBy('due_date_at')
+            ->paginate(15, ['*'], 'collectionTransactionPage');
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updated()
+    {
+        $this->resetPage();
+    }
+
+    public function mount()
+    {
+        if ($selectedCustomer = Customer::where('id', $this->selectedCustomer)->first()) {
+            $this->selectedCustomerText = $selectedCustomer->name;
+        } else {
+            $this->selectedCustomer = 'all';
+            $this->selectedCustomerText = 'All';
+        }
+        $this->salesPersons = $this->getSalesPersons();
+        $this->dueDateTypes = collect(['all' => 'All', 'upcoming' => 'Due Date', 'no-due-date' => 'No Due Date']);
+        $this->paymentStatuses = collect(CollectionPaymentStatus::getValues())->prepend('All')->all();
+    }
+
+    public function render()
+    {
+        $collectionTransactions = $this->getCollectionTransactions();
+        $this->salesPersons = $this->getSalesPersons();
+        return view('livewire.collection.collection-transactions', compact('collectionTransactions'));
+    }
+}

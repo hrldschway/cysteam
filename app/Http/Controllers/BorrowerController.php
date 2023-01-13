@@ -13,6 +13,9 @@ use DatePeriod;
 use DateInterval;
 use DateTime;
 use App\Enums\RepaymentFrequencyEnum;
+use Illuminate\Support\Facades\DB;
+use App\Enums\CollectionTransactionType;
+use App\Traits\CollectionTrait;
 use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
 use Illuminate\Support\Carbon;
@@ -20,6 +23,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class BorrowerController extends Controller
 {
+	use CollectionTrait;
 	/**
 	 * Display a listing of the resource.
 	 *
@@ -78,6 +82,19 @@ class BorrowerController extends Controller
 		$amortizations = $this->getAmortizationSchedules($loan, $firstDueDate, $principalAmount, $termsType, $terms, $loanInterest, $repaymentFrequency);
 
 		echo json_encode($amortizations);
+	}
+
+	public function confirmedAmortizations(Borrower $borrower, Loan $loan, Request $request)
+	{
+		DB::transaction(function () use ($loan) { // Start the transaction 
+			$loan->confirmed_amortization = 1;
+			$loan->balance = $loan->amount;
+			$loan->save();
+			
+			foreach($loan->amortizationSchedules as $amortizationSchedule) {
+				$this->collectionTransaction($amortizationSchedule, $amortizationSchedule->loan->borrower->customer, CollectionTransactionType::ADD(), floatVal($amortizationSchedule->total_payment));
+			}
+		}); // End transaction
 	}
 
 	private function getAmortizationScheduleDates($firstDueDate, $terms, $repaymentFrequency)
@@ -165,10 +182,6 @@ class BorrowerController extends Controller
 
 	private function getAmortizationSchedules(Loan $loan, $firstDueDate, $principalAmount, $termsType, $terms, $loanInterest, $repaymentFrequency)
 	{
-		if ($loan->confirmed_amortization) {
-			return;
-		}
-
 		$amortizationScheduleDates = $this->getAmortizationScheduleDates($firstDueDate, $terms, $repaymentFrequency);
 		$numberOfRepayments = count($amortizationScheduleDates);
 

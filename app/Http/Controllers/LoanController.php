@@ -10,6 +10,7 @@ use App\Models\Borrower;
 use App\Models\Loan;
 use Illuminate\Http\Request;
 use PDF;
+use Illuminate\Support\Facades\Redirect;
 
 class LoanController extends Controller
 {
@@ -40,6 +41,11 @@ class LoanController extends Controller
 
     public function createAmortization(Borrower $borrower, Loan $loan)
     {
+		if ($loan->confirmed_amortization) {
+			session()->flash('status', "Amoritization schedule already generated");
+			return Redirect::back();
+		}
+
         $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
 
         return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);

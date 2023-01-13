@@ -410,8 +410,11 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('collections.')->group(function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
+        Route::get('collections/collection-transactions', [CollectionController::class, 'collectionTransactions'])->middleware('can:viewAny,' . Customer::class)->name('collectionTransactions');
         Route::get('collections/statement-of-accounts', [CollectionController::class, 'statementOfAccounts'])->middleware('can:viewAny,' . Customer::class)->name('statementOfAccounts');
         Route::get('collections/collection-groups', [CollectionController::class, 'renderCollectionGroups'])->name('renderCollectionGroups');
+        Route::get('collections/collection-transactions/customers', [CollectionController::class, 'customers'])->name('customers');
+        Route::get('collections/collection-transactions/export', [CollectionController::class, 'exportCollectionTransactions'])->middleware('can:viewAny,' . Customer::class)->name('exportCollectionTransactions');
         Route::get('collections/customers/{customer}/transactions', [CollectionController::class, 'transactions'])->middleware('can:view,customer')->name('transactions');
         Route::get('collections/customers/{customer}/collection-groups', [CollectionController::class, 'collectionGroups'])->middleware('can:view,customer')->name('collectionGroups');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
@@ -1807,6 +1810,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
         Route::get('borrowers/export', [BorrowerController::class, 'export'])->name('export');
         Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
+		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
         Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
         Route::get('borrowers/{borrower}/loan-files', [BorrowerController::class, 'borrowerLoanFiles'])->name('borrowerLoanFiles');
         Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');

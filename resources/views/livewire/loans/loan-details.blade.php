@@ -206,6 +206,27 @@
                                 <span class="navi-text font-size-lg">Disclosure Statement and Acknowledgement</span>
                             </a>
                         </div>
+
+                        <div class="border-top my-4"></div>
+
+                        <div class="navi-item mb-2">
+                            <a wire:click="changeTabDisplay('penalties')" class="navi-link py-4 @if ($loanTabDisplay == 'penalties') active @endif cursor-pointer">
+                                <span class="navi-icon mr-2">
+                                    <span class="svg-icon">
+                                        <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <rect x="0" y="0" width="24" height="24"/>
+                                                    <circle fill="#000000" opacity="0.3" cx="12" cy="12" r="10"/>
+                                                    <rect fill="#000000" x="6" y="11" width="12" height="2" rx="1"/>
+                                                </g>
+                                        </svg>
+                                        <!--end::Svg Icon-->
+                                    </span>
+                                </span>
+                                <span class="navi-text font-size-lg">Penalties</span>
+                            </a>
+                        </div>
                     </div>
                     <!--end::Nav-->
                 </div>
@@ -231,6 +252,9 @@
                     @break 
                 @case('loan-files')
                     @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
+                    @break 
+                @case('penalties')
+                    @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-penalties-' . $loan->id))
                     @break 
             @endswitch
         </div>
