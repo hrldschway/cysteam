@@ -331,8 +331,6 @@ class PurchaseOrderController extends Controller
             $totalVolume += round($purchaseOrderItem->sizes()->sum(DB::raw('length * width * height * total')), 3);
         }
 
-        dd($totalVolume);
-
         $purchaseOrder->volume = $totalVolume;
         $purchaseOrder->save();
 
@@ -346,8 +344,6 @@ class PurchaseOrderController extends Controller
         foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
             $totalWeight += round($purchaseOrderItem->sizes()->sum(DB::raw('weight * total')));
         }
-
-        dd($totalWeight);
 
         $purchaseOrder->weight = $totalWeight;
         $purchaseOrder->save();
