@@ -23,7 +23,9 @@ class PurchaseRequest extends Model
         'name',
         'description',
         'state',
-        'supplier_id'
+        'supplier_id',
+        'volume',
+        'weight'
     ];
 
     protected $appends = [
