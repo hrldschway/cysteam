@@ -701,6 +701,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('purchase-orders/delivery', [PurchaseOrderController::class, 'delivery'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('delivery');
         Route::get('purchase-orders/edit/{purchaseOrder}', [PurchaseOrderController::class, 'edit'])->middleware('can:update,purchaseOrder')->name('edit');
         Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('can:view,purchaseOrder')->name('show');
+        Route::get('purchase-orders/{purchaseOrder}/calculate-volume', [PurchaseOrderController::class, 'calculateVolume'])->middleware('can:view,purchaseOrder')->name('calculateVolume');
+        Route::get('purchase-orders/{purchaseOrder}/calculate-weight', [PurchaseOrderController::class, 'calculateWeight'])->middleware('can:view,purchaseOrder')->name('calculateWeight');
         Route::get('purchase-orders/{purchaseOrder}/refresh-discounts', [PurchaseOrderController::class, 'refreshDiscounts'])->middleware('can:view,purchaseOrder')->name('refreshDiscounts');
         Route::get('purchase-orders/{purchaseOrder}/purchase-order-report', [PurchaseOrderController::class, 'purchaseOrderReport'])->middleware('can:view,purchaseOrder')->name('purchaseOrderReport');
         Route::get('purchase-orders/{purchaseOrder}/material-receiving-report', [PurchaseOrderController::class, 'materialReceivingReport'])->middleware('can:view,purchaseOrder')->name('materialReceivingReport');

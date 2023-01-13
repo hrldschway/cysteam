@@ -17,6 +17,7 @@ use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use PDF;
 
@@ -320,5 +321,37 @@ class PurchaseOrderController extends Controller
             'receiptEntryInventoryWithoutVatAmount',
         ));
         return $pdf->stream($purchaseOrder->name . '_material_receiving_report_batch_' . $selectedBatchNumber . '.pdf');
+    }
+
+    public function calculateVolume(PurchaseOrder $purchaseOrder)
+    {
+        $totalVolume = 0;
+
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            $totalVolume += round($purchaseOrderItem->sizes()->sum(DB::raw('length * width * height * total')), 3);
+        }
+
+        dd($totalVolume);
+
+        $purchaseOrder->volume = $totalVolume;
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
+    }
+
+    public function calculateWeight(PurchaseOrder $purchaseOrder)
+    {
+        $totalWeight = 0;
+
+        foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem) {
+            $totalWeight += round($purchaseOrderItem->sizes()->sum(DB::raw('weight * total')));
+        }
+
+        dd($totalWeight);
+
+        $purchaseOrder->weight = $totalWeight;
+        $purchaseOrder->save();
+
+        return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
     }
 }

@@ -193,13 +193,15 @@
                                         </td>
                                             <td>
                                                 @if($purchaseRequest->volume)
-                                                    {{ $purchaseRequest->volume }}
+                                                    {{ number_format($purchaseRequest->volume, 2) }}
                                                 @endif
                                             </td>
                                         <td class="text-right">
-                                            <a href="{{ route('purchaseRequests.calculateVolume', $purchaseRequest->id) }}" class="btn btn-sm btn-primary">
-                                                Calculate Volume
-                                            </a>
+                                            @if($purchaseRequest->purchaseRequestItems->isNotEmpty())
+                                                <a href="{{ route('purchaseRequests.calculateVolume', $purchaseRequest->id) }}" class="btn btn-sm btn-primary">
+                                                    Calculate Volume
+                                                </a>
+                                            @endif
                                         </td>
                                     </tr>
                                     
@@ -209,13 +211,15 @@
                                         </td>
                                         <td>
                                             @if($purchaseRequest->weight)
-                                                {{ $purchaseRequest->weight }}
+                                            {{ number_format($purchaseRequest->weight, 2) }}
                                             @endif
                                         </td>
                                         <td class="text-right">
-                                            <a href="{{ route('purchaseRequests.calculateWeight', $purchaseRequest->id) }}" class="btn btn-sm btn-primary">
-                                                Calculate Weight
-                                            </a>
+                                            @if($purchaseRequest->purchaseRequestItems->isNotEmpty())
+                                                <a href="{{ route('purchaseRequests.calculateWeight', $purchaseRequest->id) }}" class="btn btn-sm btn-primary">
+                                                    Calculate Weight
+                                                </a>
+                                            @endif
                                         </td>
                                     </tr>
 

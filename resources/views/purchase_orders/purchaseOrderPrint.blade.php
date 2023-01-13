@@ -73,6 +73,8 @@
               <span class="text-left font-weight-bold text-xl">Company Name:</span>
               <span class="text-left font-weight-bold text-xl">Address:</span>
               <span class="text-left font-weight-bold text-xl">Phone Number:</span>
+              <span class="text-left font-weight-bold text-xl">Total Volume:</span>
+              <span class="text-left font-weight-bold text-xl">Total Weight:</span>
             </div>
 
             <div class="d-flex flex-col justify-content-between">
@@ -89,6 +91,16 @@
               <span class="text-left text-xl ml-5">
                 @if($purchaseOrder->supplier && $purchaseOrder->supplier->contacts)
                 {{ $purchaseOrder->supplier->contacts }}
+                @endif
+              </span>
+              <span class="text-left text-xl ml-5">
+                @if($purchaseOrder->volume)
+                  {{ number_format($purchaseOrder->volume, 2) }}
+                @endif
+              </span>
+              <span class="text-left text-xl ml-5">
+                @if($purchaseOrder->weight)
+                  {{ number_format($purchaseOrder->weight, 2) }}
                 @endif
               </span>
             </div>
