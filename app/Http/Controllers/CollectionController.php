@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\Collection\CollectionTransactions;
+use App\Exports\Collection\CollectionTransactionsExport;
 use App\Exports\CollectionOverviewExport;
 use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CollectionController extends Controller
 {
@@ -36,9 +40,24 @@ class CollectionController extends Controller
         return view('collection.histories', compact('collection', 'collectionTransaction', 'histories'));
     }
 
+    public function collectionTransactions(Request $request)
+    {
+        return view('collection.collection-transactions');
+    }
+
     public function statementOfAccounts()
     {
         return view('collection.statement_of_accounts');
+    }
+
+    public function exportCollectionTransactions(Request $request)
+    {
+        return Excel::download((new CollectionTransactionsExport)->forCustomer($request->customer)
+                ->forSalesperson($request->salesperson)->forPaymentStatus($request->paymentStatus)
+                ->forReceiptNo($request->receiptNo)->forDueDateFilter($request->dueDateFilter)
+                ->forStartingDate($request->startingDate)->forEndingDate($request->endingDate),
+            Carbon::today()->format('Y-m-d') . '-collection-transactions.xlsx'
+        );
     }
 
     public function exportStatementOfAccount(Request $request)
@@ -67,12 +86,41 @@ class CollectionController extends Controller
         if ($request->search) {
             $collectionGroups->where('name', 'LIKE', '%' . $request->search . '%');
         }
-        
+
         $collectionGroups = $collectionGroups->paginate(5);
 
         return response()->json([
             'results' => $collectionGroups->items(),
             'hasMorePages' => $collectionGroups->hasMorePages()
+        ]);
+    }
+
+
+    public function customers(Request $request)
+    {
+        $customerIds = Collection::select('customer_id')->pluck('customer_id');
+        $customers = Customer::select('id')
+            ->selectRaw(
+                "CONCAT(IFNULL(company, ''),
+                IF(personnel_name IS NULL, '',
+                CONCAT(' (', personnel_name , ')')))
+                as text"
+            )->whereIn('id', $customerIds);
+
+        if ($request->search) {
+            $customers->where('company', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('personnel_name', '%' . $request->search . '%');
+        }
+        $customers = $customers->paginate(5);
+
+        $items = $customers->items();
+        if ($request->page == 1) {
+            $items = collect($customers->items())->prepend(['id' => 'all', 'text' => 'All', 'selected' => true]);
+        }
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $customers->hasMorePages()
         ]);
     }
 }

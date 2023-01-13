@@ -6,9 +6,11 @@
     <li class="breadcrumb-item">
         <a class="text-muted">Overview</a>
     </li>
-    
+
     <li class="breadcrumb-item">
-        <a href="{{ route('collections.statementOfAccounts') }}" class="text-dark">Statement of Accounts</a>
+        <a href="{{ route('collections.collectionTransactions') }}" class="text-dark">
+            Transactions
+        </a>
     </li>
 @endsection
 
