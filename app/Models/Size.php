@@ -82,4 +82,9 @@ class Size extends Model
     {
         return $this->belongsToMany(ReturnItem::class)->withPivot('total')->withTimestamps();
     }
+
+    public function inventoryWithdrawalItems()
+    {
+        return $this->belongsToMany(InventoryWithdrawalItem::class)->withPivot('total')->withTimestamps();
+    }
 }
