@@ -20,13 +20,17 @@ class CollectionTransactions extends Component
     protected $queryString = [
         'page' => ['except' => 1],
         'dueDateFilter' => ['except' => ''],
+        'selectedPaymentStatus' => ['except' => ''],
         'receiptNo' => ['except' => '']
     ];
 
     public $selectedCustomer, $selectedCustomerText;
-    public $selectedSalesperson, $selectedSalespersonText, $selectedPaymentStatus;
-    public $dueDateFilter, $receiptNo, $startingDate, $endingDate;
-    public $salesPersons, $dueDateTypes, $paymentStatuses;
+    public $selectedSalesperson;
+    public $dueDateFilter, $dueDateTypes;
+    public $receiptNo, $startingDate, $endingDate;
+    public $selectedPaymentStatus, $paymentStatuses;
+    public $salesPersons;
+    public $filterToggle;
 
     protected function getSalesPersons()
     {
@@ -98,17 +102,26 @@ class CollectionTransactions extends Component
         $this->resetPage();
     }
 
+    public function toggleFilters()
+    {
+        $this->filterToggle = !$this->filterToggle;
+        if ($this->filterToggle) {
+            $this->dispatchBrowserEvent('render-filter-inputs');
+        }
+    }
+
     public function mount()
     {
+        $this->salesPersons = $this->getSalesPersons();
+        $this->dueDateTypes = collect(['all' => 'All', 'upcoming' => 'Due Date', 'no-due-date' => 'No Due Date']);
+        $this->paymentStatuses = collect(CollectionPaymentStatus::getValues())->prepend('All')->all();
+        $this->filterToggle = false;
         if ($selectedCustomer = Customer::where('id', $this->selectedCustomer)->first()) {
             $this->selectedCustomerText = $selectedCustomer->name;
         } else {
             $this->selectedCustomer = 'all';
             $this->selectedCustomerText = 'All';
         }
-        $this->salesPersons = $this->getSalesPersons();
-        $this->dueDateTypes = collect(['all' => 'All', 'upcoming' => 'Due Date', 'no-due-date' => 'No Due Date']);
-        $this->paymentStatuses = collect(CollectionPaymentStatus::getValues())->prepend('All')->all();
     }
 
     public function render()
