@@ -90,6 +90,7 @@
                                         <td>
                                             {{ $purchaseRequest->name }}
                                         </td>
+                                        <td></td>
                                     </tr>
                                     {{-- Name --}}
 
@@ -101,6 +102,7 @@
                                         <td>
                                             {{ $purchaseRequest->description }}
                                         </td>
+                                        <td></td>
                                     </tr>
                                     {{-- Description --}}
 
@@ -112,6 +114,7 @@
                                         <td>
                                             @money($purchaseRequest->total_amount ?? 0, 'PHP')
                                         </td>
+                                        <td></td>
                                     </tr>
                                     {{-- Description --}}
 
@@ -123,6 +126,7 @@
                                         <td>
                                             {{ date('F j, Y H:i:s A', strtotime($purchaseRequest->created_at)) }}
                                         </td>
+                                        <td></td>
                                     </tr>
                                     {{-- Date Created --}}
 
@@ -134,6 +138,7 @@
                                         <td>
                                             {{ date('F j, Y H:i:s A', strtotime($purchaseRequest->updated_at)) }}
                                         </td>
+                                        <td></td>
                                     </tr>
                                     {{-- Date Updated --}}
 
@@ -145,6 +150,7 @@
                                         <td>
                                             {{ $purchaseRequest->state }}
                                         </td>
+                                        <td></td>
                                     </tr>
                                     {{-- State --}}
 
@@ -159,6 +165,7 @@
                                                     {{ $purchaseRequest->supplier->name }}
                                                 </a>
                                             </td>
+                                            <td></td>
                                         </tr>
                                     @endif
                                     {{-- Supplier --}}
@@ -176,8 +183,41 @@
                                                     {{ $purchasePlanning->description }} ({{ Carbon\Carbon::parse($purchasePlanning->from_at)->format('F j, Y') . ' - ' . Carbon\Carbon::parse($purchasePlanning->to_at)->format('F j, Y') }})
                                                 </a>
                                             </td>
+                                            <td></td>
                                         </tr>
                                     @endif
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Volume</span>
+                                        </td>
+                                            <td>
+                                                @if($purchaseRequest->volume)
+                                                    {{ $purchaseRequest->volume }}
+                                                @endif
+                                            </td>
+                                        <td class="text-right">
+                                            <a href="{{ route('purchaseRequests.calculateVolume', $purchaseRequest->id) }}" class="btn btn-sm btn-primary">
+                                                Calculate Volume
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Weight</span>
+                                        </td>
+                                        <td>
+                                            @if($purchaseRequest->weight)
+                                                {{ $purchaseRequest->weight }}
+                                            @endif
+                                        </td>
+                                        <td class="text-right">
+                                            <a href="{{ route('purchaseRequests.calculateWeight', $purchaseRequest->id) }}" class="btn btn-sm btn-primary">
+                                                Calculate Weight
+                                            </a>
+                                        </td>
+                                    </tr>
 
                                 </tbody>
 
