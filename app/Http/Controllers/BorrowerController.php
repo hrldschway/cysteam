@@ -18,6 +18,8 @@ use App\Enums\CollectionTransactionType;
 use App\Traits\CollectionTrait;
 use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
+use App\Models\CollectionTransaction;
+use App\Models\LoanPenalty;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -34,9 +36,12 @@ class BorrowerController extends Controller
 		return view('borrower.index');
 	}
 
-	public function show(Borrower $borrower)
+	public function show(Borrower $borrower) 
 	{
-		return view('borrower.show', compact('borrower'));
+		$totalLoanPenaltiesAmount = CollectionTransaction::where('source_type', LoanPenalty::class)
+		->where('extra_parameter', $borrower->id)->sum('amount');
+
+		return view('borrower.show', compact('borrower', 'totalLoanPenaltiesAmount'));
 	}
 
 	public function edit(Borrower $borrower)
