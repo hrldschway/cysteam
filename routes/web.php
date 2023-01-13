@@ -191,6 +191,7 @@ use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\LendingDashboardController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MaterialReceivingReportController;
@@ -1276,6 +1277,13 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/create-inventory', [InventoryWithdrawalController::class, 'createInventory'])->middleware('can:create,' . InventoryWithdrawal::class)->name('createInventory');
         Route::post('inventory-withdrawals/{inventoryWithdrawal}/save-to-inventory', [InventoryWithdrawalController::class, 'storeInventory'])->middleware('can:create,' . InventoryWithdrawal::class)->name('storeInventory');
+    });
+
+    Route::name('inventoryWithdrawalItems.')->group(function () {
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/create', [InventoryWithdrawalItemController::class, 'create'])->name('create');
+        Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/edit/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'edit'])->name('edit');
+
+        Route::delete('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/{inventoryWithdrawalItem}', [InventoryWithdrawalItemController::class, 'destroy'])->name('destroy');
     });
 
     /**
