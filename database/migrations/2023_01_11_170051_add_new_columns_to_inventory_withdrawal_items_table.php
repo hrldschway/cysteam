@@ -14,9 +14,10 @@ class AddNewColumnsToInventoryWithdrawalItemsTable extends Migration
     public function up()
     {
         Schema::table('inventory_withdrawal_items', function (Blueprint $table) {
-            $table->decimal('price', 16, 2)->nullable()->after('quantity');
-            $table->decimal('amount', 16, 2)->nullable()->after('quantity');
-           
+            $table->decimal('cost', 16, 2)->nullable()->after('quantity');
+            $table->decimal('amount', 16, 2)->nullable()->after('cost');
+            $table->decimal('price', 16, 2)->nullable()->after('amount');
+            $table->decimal('sales', 16, 2)->nullable()->after('price');
         });
     }
 
@@ -28,7 +29,7 @@ class AddNewColumnsToInventoryWithdrawalItemsTable extends Migration
     public function down()
     {
         Schema::table('inventory_withdrawal_items', function (Blueprint $table) {
-            $table->dropColumn('price', 'amount');
+            $table->dropColumn('price', 'amount', 'sales', 'cost');
         });
     }
 }
