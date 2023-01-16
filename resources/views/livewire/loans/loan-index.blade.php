@@ -63,7 +63,7 @@
                                 <div class="table-responsive">
                                     <table class="table table-borderless table-vertical-center table-head-custom table-head-bg">
                                         <thead>
-                                            <th>Principal Amount</th>
+                                            <th class="whitespace-no-wrap">Principal Amount</th>
                                             <th>Interest</th>
                                             <th>Vat</th>
 											<th>Total</th>

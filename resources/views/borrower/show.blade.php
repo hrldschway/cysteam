@@ -60,6 +60,10 @@
                                 <i class="flaticon2-correct text-success font-size-h5"></i>
                             </a>
                         </div>
+                        <a href="{{ route('collections.transactions', $borrower->customer->id) }}" target="_blank" class="text-dark-75 text-hover-primary mr-lg-8 mr-5 mb-lg-0 mb-2">
+                            <u>View Satement of Account</u>
+                            <i class="fas fa-external-link-alt ml-1 icon-nm text-dark-75"></i>
+                        </a>
                     </div>
                     <!--end::Title-->
                     <!--begin::Content-->
