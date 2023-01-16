@@ -45,6 +45,17 @@
                     @endif
   
                     <div class="form-group row">
+                        {{-- Cost --}}
+                        <label for="cost" class="col-md-4 col-form-label text-md-right">Cost:</label>
+                        <div class="col-md-6">
+                            <span class="form-control border-0 text-right">
+                                @money($cost ?? 0, 'PHP')
+                            </span>
+                        </div>
+                        {{-- Cost --}}
+                    </div>
+
+                    <div class="form-group row">
                         {{-- Price --}}
                         <label for="price" class="col-md-4 col-form-label text-md-right">Price:</label>
                         <div class="col-md-6">
@@ -53,6 +64,15 @@
                             </span>
                         </div>
                         {{-- Price --}}
+  
+                        {{-- Price with Tax --}}
+                        <label for="priceWithTax" class="col-md-4 col-form-label text-md-right">Price with Tax:</label>
+                        <div class="col-md-6">
+                            <span class="form-control border-0 text-right">
+                                @money($priceWithTax ?? 0, 'PHP')
+                            </span>
+                        </div>
+                        {{-- Price with Tax --}}
                     </div>
   
                     {{-- Selected Sizes --}}
