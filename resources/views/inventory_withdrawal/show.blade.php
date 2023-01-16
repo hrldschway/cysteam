@@ -77,6 +77,24 @@
                                         {{ $inventoryWithdrawal->description }}
                                     </td>
                                 </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Total Cost</span>
+                                    </td>
+                                    <td>
+                                        @money($inventoryWithdrawal->total_amount ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Total Sales</span>
+                                    </td>
+                                    <td>
+                                        @money($inventoryWithdrawal->total_sales ?? 0, 'PHP')
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
