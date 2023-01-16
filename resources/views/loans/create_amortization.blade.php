@@ -36,12 +36,11 @@
             <div class="card-body">
                 <div class="form-app-create">
                     @csrf
-                    
                     <div class="form-group row">
                         <label for="principalAmount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
                     
                         <div class="col-md-6">
-                            <input id="principalAmount" type="number" class="form-control field" value="" placeholder="Enter principal amount" required autofocus>
+                            <input id="principalAmount" type="number" class="form-control field" disabled value="{{ $loan->amount }}" placeholder="Enter principal amount" required autofocus>
                     		<span id="principalAmountError" class="invalid-feedback" role="alert"></span>
                         </div>
                     </div>

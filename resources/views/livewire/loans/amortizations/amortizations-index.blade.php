@@ -4,38 +4,42 @@
             <h3 class="card-label">
                 Amortizations
             </h3>
-            <div class="dropdown dropdown-inline">
-                <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                    <i class="ki ki-bold-more-ver"></i>
-                </a>
-    
-                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                    <ul class="navi navi-hover">
-                        <li class="navi-item">
-                            <a href="{{ route('loans.createAmortization', [$loan->borrower->id, $loan->id]) }}" target="_blank"
-                                class="navi-link cursor-pointer" title="Edit claim">
-                                <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
-                                <span class="navi-text">Create Amortization</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="{{ route('loans.printAmortizationSchedule', $loan->id) }}" target="_blank"
-                                class="navi-link cursor-pointer" title="Edit claim">
-                                <span class="navi-icon mr-1"><i class="la la-print"></i></span>
-                                <span class="navi-text">Print</span>
-                            </a>
-                        </li>
 
-                        <li class="navi-item">
-                            <a href="{{ route('loans.amortizationScheduleExport', $loan->id) }}" target="_blank"
-                                class="navi-link cursor-pointer" title="Export">
-                                <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
-                                <span class="navi-text">Export File</span>
-                            </a>
-                        </li>
-                    </ul>
+            @if($loan->loanApplication && $loan->loanApplication->state == App\Enums\BorrowerApplicationState::APPROVED)
+                <div class="dropdown dropdown-inline">
+                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                        <i class="ki ki-bold-more-ver"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                        <ul class="navi navi-hover">
+                            <li class="navi-item">
+                                <a href="{{ route('loans.createAmortization', [$loan->borrower->id, $loan->id]) }}"
+                                    class="navi-link cursor-pointer" title="Edit claim">
+                                    <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                    <span class="navi-text">Create Amortization</span>
+                                </a>
+                            </li>
+                            @if($loanAmortizationSchedules->isNotEmpty())
+                                <li class="navi-item">
+                                    <a href="{{ route('loans.printAmortizationSchedule', $loan->id) }}"
+                                        class="navi-link cursor-pointer" title="Edit claim">
+                                        <span class="navi-icon mr-1"><i class="la la-print"></i></span>
+                                        <span class="navi-text">Print</span>
+                                    </a>
+                                </li>
+
+                                <li class="navi-item">
+                                    <a href="{{ route('loans.amortizationScheduleExport', $loan->id) }}" target="_blank"
+                                        class="navi-link cursor-pointer" title="Export">
+                                        <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
+                                        <span class="navi-text">Export File</span>
+                                    </a>
+                                </li>
+                            @endif
+                        </ul>
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
 

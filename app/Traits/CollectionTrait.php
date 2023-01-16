@@ -12,7 +12,9 @@ use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Debt;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
+use App\Models\AmortizationSchedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -68,6 +70,13 @@ trait CollectionTrait
                     $collectionTransaction->remarks = $model->remarks;
                     $collectionTransaction->save();
                     break;
+                
+                case LoanPenalty::class:
+                    $collectionTransaction->balance = $amount;
+                    $collectionTransaction->remarks = $model->description;
+                    $collectionTransaction->extra_parameter = $model->loan->borrower->id;
+                    $collectionTransaction->save();
+                    break;
 
                 case CancelTransaction::class:
                     $collectionTransaction->reference_id = $model->source_id;
@@ -86,6 +95,13 @@ trait CollectionTrait
                         : $reference->balance + $amount;
                     $reference->save();
                     break;
+
+				case AmortizationSchedule::class:
+					$collectionTransaction->balance = $amount;
+                    $collectionTransaction->remarks = 'Amortization schedule ' . $model->due_date;
+					$collectionTransaction->due_date_at = $model->due_date;
+                    $collectionTransaction->save();
+					break;
             }
 
             $this->updateCollection($collection);

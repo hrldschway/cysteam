@@ -1,8 +1,13 @@
 @push('scripts')
 	<script type="text/javascript">
-	const test = "/borrowers/" + {{ $loan->borrower_id }} + "/loans/"
-				+ {{ $loan->id }} + "/generate-amortizations";
-		console.log('test: 0', test);
+	const test = "/borrowers/" + {{ $loan->borrower_id }} + "/loans/" + {{ $loan->id }} + "/generate-amortizations";
+
+	$.ajaxSetup({
+		headers: {
+			'X-CSRF-TOKEN': $('meta[name="_token"]').attr('content')
+		}
+	});
+
 	$(function(){
 		$('body').on('click', '#btnGenerateAmortizationSchedule', function() {
 			var createAmortizationData = {};
@@ -31,15 +36,25 @@
 				}
 			});
 		})
+
+		$('body').on('click', '#btnConfirmAmortizationSchedule', function() {
+			$.ajax({
+				method: "POST",
+				url: "/borrowers/" + {{ $loan->borrower_id }} + "/loans/"
+					+ {{ $loan->id }} + "/generate-amortizations/confirmed",
+				data: [],
+				beforeSend: (function() {
+					$('#btnConfirmAmortizationSchedule').attr('disabled', 'true').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Confirming...');
+				})
+			})
+			.done(function( response ) {
+				$('#btnConfirmAmortizationSchedule').html('Confirmed')
+				window.location = "/loans/" + {{ $loan->id }};
+			});
+		});
 	});
 
 	function generateAmortizationSchedule(amortizationDataRequest) {
-		$.ajaxSetup({
-                  headers: {
-                      'X-CSRF-TOKEN': $('meta[name="_token"]').attr('content')
-                  }
-              });
-
 		$.ajax({
 			method: "POST",
 			url: "/borrowers/" + {{ $loan->borrower_id }} + "/loans/"
@@ -47,6 +62,7 @@
 			data: amortizationDataRequest,
 			beforeSend: (function() {
 				$('.amortizationSchedules').html('');
+				$('#btnGenerateAmortizationSchedule').attr('disabled', 'true').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Generating...');
 			})
 		})
 		.done(function( response ) {
@@ -55,12 +71,13 @@
 				$.each (responseObj.amortizations, function(index, item) {
 					$('.amortizationSchedules').append(amortizationScheduleTr(item));
 				});
+				$('.amortization-table').show();
+				$('#btnGenerateAmortizationSchedule').removeAttr('disabled').html('Generate Amortization')
 			}
 		});
 	}
 
 	function amortizationScheduleTr(data) {
-		console.log('data', data);
 		return `
 			<tr>
 				<td>

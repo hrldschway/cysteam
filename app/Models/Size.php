@@ -15,7 +15,11 @@ class Size extends Model
     protected $fillable = [
         'name',
         'unit_of_measurement',
-        'quantity'
+        'quantity',
+        'width',
+        'height',
+        'length',
+        'weight',
     ];
 
     protected $appends = [

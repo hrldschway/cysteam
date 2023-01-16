@@ -49,13 +49,13 @@
 			<div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
 				<div class="bg-white mb-5">
 					<div class="mb-4">
-						<label class="block text-gray-700 text-sm font-bold mb-2">Mark as requirement submitted</label>
-		
-						<label class="checkbox">
+						<label class="checkbox checkbox-square">
 							<input wire:model.lazy="is_requirement_submitted" type="hidden" id="is_requirement_submitted" name="is_requirement_submitted" value="0">
 							<input wire:model.lazy="is_requirement_submitted" type="checkbox" id="is_requirement_submitted" name="is_requirement_submitted" value="1">
 							<span class="mr-2"></span>
+							Mark as requirement submitted
 						</label>
+
 						@error('is_requirement_submitted') <span class="text-red-500">{{ $message }}</span>@enderror
 					</div>
 				</div>
@@ -92,12 +92,11 @@
 			<div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
 				<div class="bg-white mb-5">
 					<div class="mb-4">
-						<label class="block text-gray-700 text-sm font-bold mb-2">Mark as requirement reviewed</label>
-		
-						<label class="checkbox">
+						<label class="checkbox checkbox-square">
 							<input wire:model.lazy="is_requirement_reviewed" type="hidden" id="is_requirement_reviewed" name="is_requirement_reviewed" value="0">
 							<input wire:model.lazy="is_requirement_reviewed" type="checkbox" id="is_requirement_reviewed" name="is_requirement_reviewed" value="1">
 							<span class="mr-2"></span>
+							Mark as requirement reviewed
 						</label>
 						@error('is_requirement_reviewed') <span class="text-red-500">{{ $message }}</span>@enderror
 					</div>
@@ -135,12 +134,11 @@
 			<div class="inline-block align-bottom bg-white text-left overflow-hidden w-full sm:align-middle sm:max-w-lg sm:w-full">
 				<div class="bg-white mb-5">
 					<div class="mb-4">
-						<label class="block text-gray-700 text-sm font-bold mb-2">Mark as recommended</label>
-		
-						<label class="checkbox">
+						<label class="checkbox checkbox-square">
 							<input wire:model.lazy="is_recommended" type="hidden" id="is_recommended" name="is_recommended" value="0">
 							<input wire:model.lazy="is_recommended" type="checkbox" id="is_recommended" name="is_recommended" value="1">
 							<span class="mr-2"></span>
+							Mark as recommended
 						</label>
 						@error('is_recommended') <span class="text-red-500">{{ $message }}</span>@enderror
 					</div>

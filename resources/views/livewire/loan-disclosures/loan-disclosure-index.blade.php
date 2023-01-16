@@ -5,10 +5,12 @@
                 <h3 class="card-label">
                     Disclosure Statement & Acknowledgment
                 </h3>
-                
-                <a href="{{ route('loans.createDisclosureReceipt', $loan->id) }}" class="btn btn-sm btn-primary">
-                    <i class="icon-md la la-plus"></i> Add Disclosure Statement
-                </a>
+
+                @if($loan->loanApplication && $loan->loanApplication->state == App\Enums\BorrowerApplicationState::APPROVED)
+                    <a href="{{ route('loans.createDisclosureReceipt', $loan->id) }}" class="btn btn-sm btn-primary">
+                        <i class="icon-md la la-plus"></i> Add Disclosure Statement
+                    </a>
+                @endif
             </div>
 
         </div>

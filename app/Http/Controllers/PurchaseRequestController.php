@@ -6,6 +6,7 @@ use App\Enums\ChartOfAccountModule;
 use App\Enums\PurchaseOrderState;
 use App\Enums\PurchaseOrderItemState;
 use App\Enums\PurchaseRequestDateRange;
+use Illuminate\Support\Facades\DB;
 use App\Enums\PurchaseRequestState;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
@@ -272,5 +273,33 @@ class PurchaseRequestController extends Controller
         ]);
 
         return redirect()->route('purchaseRequests.show', compact('purchaseRequest'))->withStatus('Purchase request was rejected!');
+    }
+
+    public function calculateVolume(PurchaseRequest $purchaseRequest)
+    {
+        $totalVolume = 0;
+
+        foreach ($purchaseRequest->purchaseRequestItems as $purchaseRequestItem) {
+            $totalVolume += round($purchaseRequestItem->sizes()->sum(DB::raw('length * width * height * total')), 3);
+        }
+
+        $purchaseRequest->volume = $totalVolume;
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'));
+    }
+
+    public function calculateWeight(PurchaseRequest $purchaseRequest)
+    {
+        $totalWeight = 0;
+
+        foreach ($purchaseRequest->purchaseRequestItems as $purchaseRequestItem) {
+            $totalWeight += round($purchaseRequestItem->sizes()->sum(DB::raw('weight * total')));
+        }
+
+        $purchaseRequest->weight = $totalWeight;
+        $purchaseRequest->save();
+
+        return redirect()->route('purchaseRequests.show', compact('purchaseRequest'));
     }
 }

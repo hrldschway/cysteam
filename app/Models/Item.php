@@ -47,7 +47,11 @@ class Item extends Model
         'duration_before_expiration',
         'description',
         'is_available',
-        'item_type'
+        'item_type',
+        'width',
+        'height',
+        'length',
+        'weight'
     ];
 
     /**
