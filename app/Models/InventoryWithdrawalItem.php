@@ -18,6 +18,15 @@ class InventoryWithdrawalItem extends Model
         'amount'
     ];
 
+    protected $appends = [
+        'quantity_by_piece',
+    ];
+  
+    public function getQuantityByPieceAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
+    }
+
     public function getQuantityAttribute($value)
     {
         return AttributeAccessor::format_quantity($value);
