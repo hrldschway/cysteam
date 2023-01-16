@@ -1,17 +1,17 @@
 <div class="row">
     <div class="col-lg-9">
         <div class="card card-custom card-stretch gutter-b">
-            <div class="card-header border-0 pt-5 d-flex align-items-center">
+            <div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
                 <h3 class="card-title align-items-start flex-column">
                     <span class="card-label font-weight-bolder text-dark">
                         Loans
                     </span>
                 </h3>
-                <div class="col-lg-6">
+                <div class="d-flex align-items-center">
                     <div wire:ignore>
-                        <div class="input-group">
+                        <div class="input-group mr-5">
                             <select wire:model="selectedState" name="state" id="state"
-                                class="form-control searchable-select" style="width: 50%">
+                                class="form-control searchable-select" style="width: 200px">
                                 <option value="All">
                                     All
                                 </option>
@@ -28,29 +28,29 @@
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="dropdown dropdown-inline">
-                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                        <i class="ki ki-bold-more-ver"></i>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
-                        <ul class="navi navi-hover">
-                            <li class="navi-item">
-                                <a class="navi-link cursor-pointer" wire:click="createLoan">
-                                    <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
-                                    <span class="navi-text">Create Loan</span>
-                                </a>
-                            </li>
-
-                            <li class="navi-item">
-                                <a href="{{ route('loans.loansExport', [$borrowerId, 'selectedState' => $selectedState]) }}" target="_blank"
-                                    class="navi-link cursor-pointer" title="Export">
-                                    <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
-                                    <span class="navi-text">Export File</span>
-                                </a>
-                            </li>
-                        </ul>
+                    <div class="dropdown dropdown-inline">
+                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                            <i class="ki ki-bold-more-ver"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                            <ul class="navi navi-hover">
+                                <li class="navi-item">
+                                    <a class="navi-link cursor-pointer" wire:click="createLoan">
+                                        <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                        <span class="navi-text">Create Loan</span>
+                                    </a>
+                                </li>
+    
+                                <li class="navi-item">
+                                    <a href="{{ route('loans.loansExport', [$borrowerId, 'selectedState' => $selectedState]) }}" target="_blank"
+                                        class="navi-link cursor-pointer" title="Export">
+                                        <span class="navi-icon mr-1"><i class="la la-file-export"></i></span>
+                                        <span class="navi-text">Export File</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
