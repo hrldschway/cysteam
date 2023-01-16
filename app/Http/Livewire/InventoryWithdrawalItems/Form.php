@@ -21,6 +21,8 @@ class Form extends Component
 
     public $priceWithTax = 0;
 
+    public $cost = 0;
+
     public $quantityByPiece = 0;
 
     public $totalQuantity = 0;
@@ -38,7 +40,8 @@ class Form extends Component
     protected function rules()
     {
         return [
-            'price' => ['required'],
+            'cost' => ['required'],
+            'price' => ['required']
         ];
     }
 
@@ -78,7 +81,9 @@ class Form extends Component
         $inventoryWithdrawal = InventoryWithdrawal::find($this->inventoryWithdrawalId);
 
         if($item) {
-            $this->price = $item->purchase_price;
+            $this->cost = $item->purchase_price;
+            $this->price = $item->price;
+            $this->priceWithTax = $item->price_with_tax;
             $this->reset('selectedSizes');
 
             foreach($item->sizes as $size) {
@@ -91,7 +96,7 @@ class Form extends Component
             $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
 
         } else {
-            $this->reset(['price', 'sizes', 'totalQuantity']);
+            $this->reset(['price', 'priceWithTax', 'cost', 'sizes', 'totalQuantity']);
         }
     }
 
@@ -165,12 +170,15 @@ class Form extends Component
         $inventoryWithdrawalItem->inventory_withdrawal_id = $this->inventoryWithdrawalId;
         $this->selectedItem && $inventoryWithdrawalItem->item_id = $this->selectedItem;
         $inventoryWithdrawalItem->quantity = $this->totalQuantity;
-        $inventoryWithdrawalItem->price = $this->price;
-        $inventoryWithdrawalItem->amount = $this->price * $this->totalQuantity;
+        $inventoryWithdrawalItem->cost = $this->cost;
+        $inventoryWithdrawalItem->amount = $this->cost * $this->totalQuantity;
+        $inventoryWithdrawalItem->price = $this->priceWithTax;
+        $inventoryWithdrawalItem->sales = $this->priceWithTax * $this->totalQuantity;
         $inventoryWithdrawalItem->save();
 
         $inventoryWithdrawal = $inventoryWithdrawalItem->inventoryWithdrawal;
         $inventoryWithdrawal->total_amount = $inventoryWithdrawal->inventoryWithdrawalItems->sum('amount');
+        $inventoryWithdrawal->total_sales = $inventoryWithdrawal->inventoryWithdrawalItems->sum('sales');
         $inventoryWithdrawal->save();
 
         foreach($this->selectedSizes as $selectedSize) {
@@ -217,7 +225,9 @@ class Form extends Component
         if($this->inventoryWithdrawalItemId) {
             $inventoryWithdrawalItem = InventoryWithdrawalItem::find($this->inventoryWithdrawalItemId);
             $this->selectedItem = $inventoryWithdrawalItem->item_id;
+            $this->cost = $inventoryWithdrawalItem->cost;
             $this->price = $inventoryWithdrawalItem->price;
+            $this->priceWithTax = $inventoryWithdrawalItem->price_with_tax;
             $this->quantityByPiece = $inventoryWithdrawalItem->quantity_by_piece;
             $this->totalQuantity = $inventoryWithdrawalItem->quantity;
 
