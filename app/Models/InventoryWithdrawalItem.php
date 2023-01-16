@@ -15,12 +15,21 @@ class InventoryWithdrawalItem extends Model
         'inventory_withdrawal_id',
         'item_id',
         'quantity',
-        'amount'
+        'cost',
+        'amount',
+        'price',
+        'sales'
     ];
 
     protected $appends = [
         'quantity_by_piece',
+        'price_with_tax',
     ];
+
+    public function getPriceWithTaxAttribute()
+    {
+        return round(applyTax($this->price), 2);
+    }
   
     public function getQuantityByPieceAttribute()
     {
