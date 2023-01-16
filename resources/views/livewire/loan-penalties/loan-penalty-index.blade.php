@@ -9,12 +9,14 @@
             </div>
     
            
-        <div class="card-toolbar">
-            <button class="btn btn-sm btn-primary"
-                wire:click="$emit('openModal', 'loan-penalties.loan-penalty-form', {{ json_encode(['loanId' => $loanId]) }})">
-                <i class="icon-md la la-plus"></i> Add Penalty
-            </button>
-        </div>
+            @if($loan->loanApplication && $loan->loanApplication->state == App\Enums\BorrowerApplicationState::APPROVED)
+                <div class="card-toolbar">
+                    <button class="btn btn-sm btn-primary"
+                        wire:click="$emit('openModal', 'loan-penalties.loan-penalty-form', {{ json_encode(['loanId' => $loanId]) }})">
+                        <i class="icon-md la la-plus"></i> Add Penalty
+                    </button>
+                </div>
+            @endif
         </div>
     
         <div class="card-body pt-0">
