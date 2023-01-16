@@ -53,15 +53,6 @@
                             </span>
                         </div>
                         {{-- Price --}}
-  
-                        {{-- Price with Tax --}}
-                        <label for="priceWithTax" class="col-md-4 col-form-label text-md-right">Price with Tax:</label>
-                        <div class="col-md-6">
-                            <span class="form-control border-0 text-right">
-                                @money($priceWithTax ?? 0, 'PHP')
-                            </span>
-                        </div>
-                        {{-- Price with Tax --}}
                     </div>
   
                     {{-- Selected Sizes --}}
@@ -164,7 +155,18 @@
                             </span>
                         </div>
                         {{-- Total Quantity --}}
+
+                        {{-- Allowed Total Quantity --}}
+                        <label for="quantity" class="col-md-4 col-form-label text-md-right">Quantity in Inventory:</label>
+    
+                        <div class="col-md-6">
+                            <span class="form-control border-0 text-right">
+                                {{ $allowedTotalQuantity }}
+                            </span>
+                        </div>
+                        {{-- Allowed Total Quantity --}}
                     </div>
+                    
   
                     {{-- Error Message --}}
                     @if($errorMessage)
