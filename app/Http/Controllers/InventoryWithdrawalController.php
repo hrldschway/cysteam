@@ -111,39 +111,12 @@ class InventoryWithdrawalController extends Controller
         return new InventoryWithdrawalItemExport($inventoryWithdrawal);
     }
 
-    // public function items(Request $request)
-    // {
-    //     $items = Item::select('id', 'name as text')
-    //         ->where('name', 'LIKE', '%' . $request->search . '%')
-    //         ->whereHas('inventories');
-
-    //     $items = $items->orderBy('name')->simplePaginate(5);
-    //     return response()->json([
-    //         'results' => ItemResourceCollection::collection($items),
-    //         'hasMorePages' => $items->hasMorePages()
-    //     ]);
-    // }
-
     public function items(Request $request, InventoryWithdrawal $inventoryWithdrawal)
     {
         $inventoryWithdrawalItems = $inventoryWithdrawal->inventoryWithdrawalItems->pluck('item_id')->toArray();
-        // $supplier = Supplier::find($request->selectedSupplier);
-        // $category = Category::find($request->selectedCategory);
 
         $items = Item::select('id', 'name as text')
             ->where('name', 'LIKE', '%' . $request->search . '%');
-
-        // $items->whereNotIn('id', $inventoryWithdrawalItems)
-        //     ->when($supplier && !$category, function($query) use($supplier, $inventoryWithdrawalItems) {
-        //         $supplierItems = $supplier->supplierItems()
-        //             ->pluck('item_id')->diff($inventoryWithdrawalItems);
-        //         $query->whereIn('id', $supplierItems);
-        //     })->when($category && !$supplier, function($query) use($category) {
-        //         $query->where('category_id', $category->id);
-        //     })->when($category && $supplier, function($query) use($category, $supplier) {
-        //         $supplierItemIds = $supplier->supplierItems->pluck('item_id');
-        //         $query->whereIn('id', $supplierItemIds)->where('category_id', $category->id);
-        //     });
 
         $items = $items->orderBy('name')->simplePaginate(5);
         return response()->json([
