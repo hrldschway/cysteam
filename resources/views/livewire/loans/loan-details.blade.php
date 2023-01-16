@@ -69,6 +69,16 @@
                                     </div>
                                     @break
                                 @case(App\Enums\LoanState::NOT_TAKEN_UP)
+                                    <div class="label label-md label-light-secondary label-inline mt-2">
+                                        {{ $loan->state }}
+                                    </div>
+                                    @break
+                                @case(App\Enums\LoanState::APPROVED)
+                                    <div class="label label-md label-light-success label-inline mt-2">
+                                        {{ $loan->state }}
+                                    </div>
+                                    @break
+                                @case(App\Enums\LoanState::REJECTED)
                                     <div class="label label-md label-light-danger label-inline mt-2">
                                         {{ $loan->state }}
                                     </div>
