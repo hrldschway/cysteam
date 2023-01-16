@@ -15,6 +15,7 @@ class AddNewColumnTotalAmountToInventoryWithdrawalsTable extends Migration
     {
         Schema::table('inventory_withdrawals', function (Blueprint $table) {
             $table->decimal('total_amount', 16,2)->nullable()->after('description');
+            $table->decimal('total_sales', 16,2)->nullable()->after('total_amount');
         });
     }
 
@@ -26,7 +27,7 @@ class AddNewColumnTotalAmountToInventoryWithdrawalsTable extends Migration
     public function down()
     {
         Schema::table('inventory_withdrawals', function (Blueprint $table) {
-            $table->dropColumn('total_amount');
+            $table->dropColumn('total_amount', 'total_sales');
         });
     }
 }
