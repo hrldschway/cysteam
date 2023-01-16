@@ -150,13 +150,13 @@
                                             <td class="text-center">
                                                 @foreach($inventoryWithdrawalItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($inventoryWithdrawalItem->item->price_with_tax * $size->quantity ?? 0, 'PHP')
+                                                    @money($inventoryWithdrawalItem->price * $size->quantity ?? 0, 'PHP')
                                                 </span>
                                                 @endforeach
               
                                                 @if($inventoryWithdrawalItem->quantity_by_piece)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money($inventoryWithdrawalItem->item->price_with_tax ?? 0, 'PHP')
+                                                    @money($inventoryWithdrawalItem->price ?? 0, 'PHP')
                                                 </span>
                                                 @endif
                                             </td>
