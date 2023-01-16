@@ -15,7 +15,5 @@
 @endsection
 
 @section('content')
-
-    @livewire('inventory-withdrawal-items.form', ['inventoryWithdrawalId' => $inventoryWithdrawal->id, 'inventoryWithdrawalItem' => $inventoryWithdrawalItem->id], key($user->id))
-
+    @livewire('inventory-withdrawal-items.form', ['inventoryWithdrawalId' => $inventoryWithdrawal->id, 'inventoryWithdrawalItemId' => $inventoryWithdrawalItem->id], key($user->id))
 @endsection
