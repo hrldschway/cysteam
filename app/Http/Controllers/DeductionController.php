@@ -114,7 +114,7 @@ class DeductionController extends Controller
 
         if ($request->search) {
             $customers->where('company', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('personnel_name', '%' . $request->search . '%');
+                ->orWhere('personnel_name', 'LIKE', '%' . $request->search . '%');
         }
         
         $customers = $customers->paginate(5);
