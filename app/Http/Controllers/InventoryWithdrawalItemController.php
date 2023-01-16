@@ -24,6 +24,7 @@ class InventoryWithdrawalItemController extends Controller
         $inventoryWithdrawalItem->delete();
 
         $inventoryWithdrawal->total_amount = $inventoryWithdrawal->inventoryWithdrawalItems->sum('amount');
+        $inventoryWithdrawal->total_sales = $inventoryWithdrawal->inventoryWithdrawalItems->sum('sales');
         $inventoryWithdrawal->save();
 
         return redirect()->route('inventoryWithdrawals.show', $inventoryWithdrawal->id)->withStatus('Inventory Withdrawal Item was deleted!');
