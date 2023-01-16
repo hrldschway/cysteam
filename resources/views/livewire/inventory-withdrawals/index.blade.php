@@ -58,7 +58,7 @@
                                     <tr>
                                         <th>Employee</th>
                                         <th>Description</th>
-                                        <th>Total Amount</th>
+                                        <th>Total Cost</th>
                                         <th>Total Sales</th>
                                         <th></th>
                                     </tr>

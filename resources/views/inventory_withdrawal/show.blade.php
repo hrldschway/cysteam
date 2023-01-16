@@ -80,7 +80,7 @@
 
                                 <tr>
                                     <td style="width: 25%;">
-                                        <span class="text-muted">Total Amount</span>
+                                        <span class="text-muted">Total Cost</span>
                                     </td>
                                     <td>
                                         @money($inventoryWithdrawal->total_amount ?? 0, 'PHP')

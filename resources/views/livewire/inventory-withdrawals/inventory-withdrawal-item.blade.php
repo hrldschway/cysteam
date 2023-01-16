@@ -64,7 +64,7 @@
                                         <th class="text-center">Quantity</th>
                                         <th class="text-center">UOM</th>
                                         <th class="text-center">Cost</th>
-                                        <th class="text-center">Total Amount</th>
+                                        <th class="text-center">Total Cost</th>
                                         <th class="text-center">Price</th>
                                         <th class="text-center">Total Sales</th>
                                         <th></th>
