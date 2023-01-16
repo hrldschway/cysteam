@@ -21,25 +21,6 @@
                         <i class="icon-xl la la-receipt"></i> Export
                     </a>
                 </div>
-                
-                @if (!$inventoryWithdrawal->is_submitted)
-                    <div class="card-toolbar">
-                        <x-jet-button wire:click="openCreateModal">
-                            <i class="icon-xl la la-plus text-white mr-2"></i>Create Inventory Withdrawal Items
-                        </x-jet-button>
-        
-                        <x-jet-dialog-modal wire:model="isModal">
-                            <x-slot name="title">
-                                {{ $inventoryWithdrawalItemId ? 'Edit' : 'Create' }} Inventory Withdrawal Items
-                            </x-slot>
-        
-                            <x-slot name="content">
-                                @include('livewire.inventory-withdrawals.items-create')
-                            </x-slot>
-        
-                        </x-jet-dialog-modal>
-                    </div>
-                @endif
 
                 @if (!$inventoryWithdrawal->is_submitted)
                     <div class="card-toolbar">
@@ -81,6 +62,7 @@
                                     <tr>
                                         <th width="40%">Item</th>
                                         <th class="text-center">Quantity</th>
+                                        <th class="text-center">UOM</th>
                                         <th class="text-center">Cost</th>
                                         <th class="text-center">Total Amount</th>
                                         <th></th>
@@ -115,15 +97,46 @@
                                             </td>
     
                                             <td class="text-center">
-                                                <div>                                                
-                                                    {{ $inventoryWithdrawalItem->quantity }}
-                                                </div>
+                                                @foreach($inventoryWithdrawalItem->sizes as $size)
+                                                  <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                      {{ round($size->pivot->total, 3) }}
+                                                  </span>
+                                                @endforeach
+              
+                                                @if($inventoryWithdrawalItem->quantity_by_piece)
+                                                  <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                      {{ $inventoryWithdrawalItem->quantity_by_piece }}
+                                                  </span>
+                                                @endif
                                             </td>
-    
+              
                                             <td class="text-center">
-                                                <div>
+                                                @foreach($inventoryWithdrawalItem->sizes as $size)
+                                                <a href="{{ route('sizes.show', $size->id) }}"
+                                                    class="line-height-sm d-block pt-3 pb-3">
+                                                    {{ $size->unit_of_measurement }}
+                                                </a>
+                                                @endforeach
+              
+                                                @if($inventoryWithdrawalItem->quantity_by_piece)
+                                                <span class="line-height-sm d-block pt-3 pb-3">
+                                                    {{ App\Enums\UnitOfMeasurement::PIECE() }}
+                                                </span>
+                                                @endif
+                                            </td>
+
+                                            <td class="text-center">
+                                                @foreach($inventoryWithdrawalItem->sizes as $size)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                    @money($inventoryWithdrawalItem->item->purchase_price * $size->quantity ?? 0, 'PHP')
+                                                </span>
+                                                @endforeach
+              
+                                                @if($inventoryWithdrawalItem->quantity_by_piece)
+                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                                     @money($inventoryWithdrawalItem->item->purchase_price ?? 0, 'PHP')
-                                                </div>
+                                                </span>
+                                                @endif
                                             </td>
     
                                             <td class="text-center">
@@ -142,18 +155,21 @@
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                             <ul class="navi navi-hover">
                                                                 <li class="navi-item">
-                                                                    <a wire:click="openEditModal({{ $inventoryWithdrawalItem->id }})" class="navi-link">
+                                                                    <a href="{{ route('inventoryWithdrawalItems.edit', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id]) }}" class="navi-link">
                                                                         <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                                        <span class="navi-text">Edit </span>
+                                                                        <span class="navi-text">Edit</span>
                                                                     </a>
                                                                 </li>
         
                                                                 <li class="navi-item">
-                                                                    <a wire:click="confirmDeleteInventoryWithdrawalItem({{ $inventoryWithdrawalItem->id }})"
-                                                                        class="navi-link" style="cursor: pointer">
+                                                                    <form class="navi-link" action="{{ route('inventoryWithdrawalItems.destroy', [$inventoryWithdrawal->id, $inventoryWithdrawalItem->id]) }}" method="post">
+                                                                        @csrf
+                                                                        @method('DELETE')
+                                                                        <button class="btn-delete-bad-order-item">
                                                                         <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                         <span class="navi-text">Delete</span>
-                                                                    </a>
+                                                                        </button>
+                                                                    </form>
                                                                 </li>
                                                             </ul>
                                                         </div>
@@ -174,23 +190,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        window.addEventListener('swal:confirmDeleteInventoryWithdrawalItem', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, delete Inventory Withdrawal Item",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDelete(event.detail.inventoryWithdrawalItemId);
-                }
-            });
-        });
-    </script>
-@endpush
