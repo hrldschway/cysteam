@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\BorrowerApplication;
 
 use App\Enums\BorrowerApplicationState;
+use App\Enums\LoanState;
 use App\Models\BorrowerApplication;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -68,6 +69,8 @@ class Index extends Component
 	{
 		return [
 			'requested_amount' => ['bail', 'required', 'numeric'],
+			'is_requirement_submitted' => ['bail', 'required'],
+			'is_requirement_reviewed' => ['bail', 'required'],
 			'is_recommended' => ['bail', 'required'],
 			'recommendation_message' => ['bail', 'required'],
 			'state' => ['bail', 'required'],
@@ -122,6 +125,8 @@ class Index extends Component
 
 	public function saveRequirementSubmitted()
 	{
+		$this->validateOnly('is_requirement_submitted');
+
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
@@ -151,6 +156,8 @@ class Index extends Component
 
 	public function saveRequirementReviewed()
 	{
+		$this->validateOnly('is_requirement_reviewed');
+
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
 		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
@@ -243,6 +250,9 @@ class Index extends Component
 			'received_date' => null
 		]);
 
+		$borrowerApplication->loan->state = $this->state;
+		$borrowerApplication->loan->save();
+
 		$this->closeStateModal();
 	}
 
@@ -312,6 +322,9 @@ class Index extends Component
 			'released_date' => $this->released_date,
 			'received_date' => null
 		]);
+
+		$borrowerApplication->loan->state = LoanState::OPEN;
+		$borrowerApplication->loan->save();
 
 		$this->closeReleasedDateModal();
 	}
