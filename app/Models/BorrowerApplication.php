@@ -17,6 +17,7 @@ class BorrowerApplication extends Model
         'is_requirement_submitted',
         'is_requirement_reviewed',
         'is_recommended',
+        'recommended_amount',
         'recommendation_message',
         'state',
         'approved_amount',
