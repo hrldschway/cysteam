@@ -148,6 +148,8 @@ class LoanDetails extends Component
     {
         $loan = $this->getLoan();
         $loanApplication = $this->getLoanApplication();
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication'));
+        $nextDueDate = $loan->amortizationSchedules()->where('due_date', '>=', Date('Y-m-d'))->take(1)->first()->due_date;
+
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate'));
     }
 }
