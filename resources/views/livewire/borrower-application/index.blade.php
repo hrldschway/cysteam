@@ -305,6 +305,7 @@
                                                                 class="text-xl mr-5">
                                                                 <i class="la la-comment h-5 w-5"></i>
                                                             </button>
+                                                            @money($borrowerApplication->recommended_amount ?? 0, 'PHP')
                                                         @else
                                                             @if ($borrowerApplication->is_requirement_reviewed == 1)
                                                                 <button
