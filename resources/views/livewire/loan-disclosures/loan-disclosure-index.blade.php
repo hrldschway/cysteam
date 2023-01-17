@@ -7,9 +7,29 @@
                 </h3>
 
                 @if($loan->loanApplication && $loan->loanApplication->state == App\Enums\BorrowerApplicationState::APPROVED)
-                    <a href="{{ route('loans.createDisclosureReceipt', $loan->id) }}" class="btn btn-sm btn-primary">
-                        <i class="icon-md la la-plus"></i> Add Disclosure Statement
-                    </a>
+                    <div class="dropdown dropdown-inline">
+                        <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                            <i class="ki ki-bold-more-ver"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                            <ul class="navi navi-hover">
+                                <li class="navi-item">
+                                    <a href="{{ route('loans.createDisclosureReceipt', $loan->id) }}"
+                                        class="navi-link cursor-pointer" title="Edit claim">
+                                        <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
+                                        <span class="navi-text">Add Disclosure Statement</span>
+                                    </a>
+                                </li>
+                                <li class="navi-item">
+                                    <a href="{{ route('loans.printDisclosureReceipt', $loan->id) }}"
+                                        class="navi-link cursor-pointer" title="Edit claim" target="_blank">
+                                        <span class="navi-icon mr-1"><i class="la la-print"></i></span>
+                                        <span class="navi-text">Print</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 @endif
             </div>
 
