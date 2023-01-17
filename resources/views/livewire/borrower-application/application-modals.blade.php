@@ -145,6 +145,14 @@
 
 					@if ($is_recommended == 1)
 						<div class="mb-4">
+							<label class="block text-gray-700 text-sm font-bold mb-2">Recommended Amount</label>
+			
+							<input type="text" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+								placeholder="Enter recommended amount" wire:model.lazy="recommended_amount">
+							<i class="text-muted text-xs">Requested amount <span class="text-dark-75 font-weight-bold">@money($suggestedAmount ?? 0, 'PHP')</span></i>
+							@error('recommended_amount') <span class="text-red-500">{{ $message }}</span>@enderror
+						</div>
+						<div class="mb-4">
 							<label class="block text-gray-700 text-sm font-bold mb-2">Recommendation Message</label>
 			
 							<textarea wire:model.lazy="recommendation_message"
