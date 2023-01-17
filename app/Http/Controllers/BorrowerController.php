@@ -89,6 +89,20 @@ class BorrowerController extends Controller
 		echo json_encode($amortizations);
 	}
 
+	public function calculatorGenerateAmortizations(Request $request)
+	{
+		$principalAmount = $request->principalAmount;
+		$loanInterest = $request->interest;
+		$firstDueDate = $request->firstDueDate;
+		$termsType = $request->termsType; // Months | Years
+		$terms = ($request->termsType == 'Years') ? $request->terms * 12 : $request->terms;
+		$repaymentFrequency = $request->repaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
+
+		$amortizations = $this->getCalculatorAmortizationSchedules($firstDueDate, $principalAmount, $termsType, $terms, $loanInterest, $repaymentFrequency);
+
+		echo json_encode($amortizations);
+	}
+
 	public function confirmedAmortizations(Borrower $borrower, Loan $loan, Request $request)
 	{
 		DB::transaction(function () use ($loan) { // Start the transaction 
@@ -183,6 +197,75 @@ class BorrowerController extends Controller
 
 		// Return the array elements
 		return $array;
+	}
+
+	private function getCalculatorAmortizationSchedules($firstDueDate, $principalAmount, $termsType, $terms, $loanInterest, $repaymentFrequency)
+	{
+		$amortizationScheduleDates = $this->getAmortizationScheduleDates($firstDueDate, $terms, $repaymentFrequency);
+		$numberOfRepayments = count($amortizationScheduleDates);
+
+		$totalInterest = ($principalAmount * ($loanInterest / 100)) * $terms;
+		$totalVat = $totalInterest * 0.12; // Tax
+		$totalAmount = $principalAmount + $totalInterest + $totalVat;
+
+		$interest = $principalAmount * ($loanInterest / 100);
+
+		$amortizations = [];
+		if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
+			$principal = $principalAmount / $numberOfRepayments;
+		} else {
+			// Todo: fix computation for daily, weekly, bimonthly
+			$principal = $principalAmount / $terms;
+		}
+
+		$vat = $interest * 0.12; // Tax
+
+		$dueAmount = number_format((float)($principal + $interest + $vat), 2,  '.', '');
+
+		$groupedDateMonths = array();
+		foreach($amortizationScheduleDates as $amortizationScheduleDate)
+		{
+			$month = date('Y-m', strtotime($amortizationScheduleDate));
+			$groupedDateMonths[$month][] = $amortizationScheduleDate;
+		}
+
+		$runningBalance = $principalAmount;
+
+		foreach($groupedDateMonths as $groupedDateMonth) {
+			foreach ($groupedDateMonth as $amortizationScheduleDate) {
+				$runningBalance = number_format((float)$runningBalance - $principal, 2,  '.', '');
+				$finalInterest = $interest;
+				$finalVat = $vat;
+
+				if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
+					$finalInterest = $interest/count($groupedDateMonth);
+					$finalVat = $vat/count($groupedDateMonth);
+				}
+
+				$amortizations[] = [
+					"dueDate" => $amortizationScheduleDate,
+					"principalAmount" => number_format($principal, 3,  '.', ','),
+					"interest" => $finalInterest,
+					"vat" => $finalVat,
+					"totalDue" => number_format($dueAmount, 3,  '.', ','),
+					"runningBalance" => number_format($runningBalance, 3,  '.', ','),
+				];
+			}
+		}
+
+		$loanObject = [
+			"principalAmount" => $principalAmount,
+			"totalInterest" => $totalInterest,
+			"totalVatAmount" => $totalVat,
+			"totalAmount" => $totalAmount,
+			"termsType" => $termsType,
+			"terms" => $terms,
+			"repaymentFrequency" => $repaymentFrequency,
+			"numberOfRepayments" => $numberOfRepayments,
+			"amortizations" => $amortizations
+		];
+
+		return $loanObject;
 	}
 
 	private function getAmortizationSchedules(Loan $loan, $firstDueDate, $principalAmount, $termsType, $terms, $loanInterest, $repaymentFrequency)

@@ -115,7 +115,7 @@
             </div>
         </div>
         @include('loans.amortizations.amortization_schedule')
-		@include('loans.amortizations.js_script')
+		@include('loans.amortizations.js_script', ["endpointAmortizationUrl" => "/borrowers/$loan->borrower_id/loans/$loan->id/generate-amortizations"])
     </div>
 </div>
 

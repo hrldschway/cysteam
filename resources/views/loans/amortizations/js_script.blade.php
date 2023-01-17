@@ -1,7 +1,5 @@
 @push('scripts')
 	<script type="text/javascript">
-	const test = "/borrowers/" + {{ $loan->borrower_id }} + "/loans/" + {{ $loan->id }} + "/generate-amortizations";
-
 	$.ajaxSetup({
 		headers: {
 			'X-CSRF-TOKEN': $('meta[name="_token"]').attr('content')
@@ -37,11 +35,11 @@
 			});
 		})
 
+		@if(isset($loan) && $loan)
 		$('body').on('click', '#btnConfirmAmortizationSchedule', function() {
 			$.ajax({
 				method: "POST",
-				url: "/borrowers/" + {{ $loan->borrower_id }} + "/loans/"
-					+ {{ $loan->id }} + "/generate-amortizations/confirmed",
+				url: "/borrowers/" + {{ $loan->borrower_id }} + "/loans/" + {{ $loan->id }} + "/generate-amortizations/confirmed",
 				data: [],
 				beforeSend: (function() {
 					$('#btnConfirmAmortizationSchedule').attr('disabled', 'true').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Confirming...');
@@ -52,13 +50,13 @@
 				window.location = "/loans/" + {{ $loan->id }};
 			});
 		});
+		@endif
 	});
 
 	function generateAmortizationSchedule(amortizationDataRequest) {
 		$.ajax({
 			method: "POST",
-			url: "/borrowers/" + {{ $loan->borrower_id }} + "/loans/"
-				+ {{ $loan->id }} + "/generate-amortizations",
+			url: '{{$endpointAmortizationUrl }}',
 			data: amortizationDataRequest,
 			beforeSend: (function() {
 				$('.amortizationSchedules').html('');
