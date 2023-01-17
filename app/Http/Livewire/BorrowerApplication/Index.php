@@ -29,8 +29,8 @@ class Index extends Component
 	public $borrowerApplicationId;
 
 	public $requested_amount, $is_requirement_submitted,
-		$is_requirement_reviewed, $is_recommended, $recommendation_message,
-		$state, $approved_amount, $released_date, $received_date;
+		$is_requirement_reviewed, $is_recommended, $recommended_amount, 
+		$recommendation_message, $state, $approved_amount, $released_date, $received_date;
 
 	public $requestedAmountModal = false;
 
@@ -52,6 +52,8 @@ class Index extends Component
 
 	public $receivedDateModal = false;
 
+	public $suggestedAmount = 0;
+
 	protected $paginationTheme  = 'bootstrap';
 
 	protected $queryString = [
@@ -72,12 +74,22 @@ class Index extends Component
 			'is_requirement_submitted' => ['bail', 'required'],
 			'is_requirement_reviewed' => ['bail', 'required'],
 			'is_recommended' => ['bail', 'required'],
+			'recommended_amount' => ['bail', 'required', 'numeric'],
 			'recommendation_message' => ['bail', 'required'],
 			'state' => ['bail', 'required'],
 			'approved_amount' => ['bail', 'required', 'numeric'],
 			'released_date' => ['bail', 'required'],
 			'received_date' => ['bail', 'required']
 		];
+	}
+
+	public function validateMultiple($fields){
+		$validated = [];
+		foreach($fields as $field){
+			$validatedData = $this->validateOnly($field);
+			$validated[ key($validatedData) ] = current($validatedData);
+		}
+		return $validated;
 	}
 
 
@@ -178,6 +190,9 @@ class Index extends Component
 	public function openRecommendedModal($borrowerApplicationId)
 	{
 		$this->borrowerApplicationId = $borrowerApplicationId;
+		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
+		$this->suggestedAmount = $borrowerApplication->requested_amount;
+		
 		$this->recommendedModal = true;
 	}
 
@@ -188,7 +203,7 @@ class Index extends Component
 
 	public function saveRecommended()
 	{
-		$this->validateOnly('recommendation_message');
+		$this->validateMultiple(['recommended_amount', 'recommendation_message']);
 
 		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
 
@@ -198,6 +213,7 @@ class Index extends Component
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
 			'is_recommended' => $this->is_recommended,
+			'recommended_amount' => $this->recommended_amount,
 			'recommendation_message' => $this->recommendation_message,
 			'state' => BorrowerApplicationState::FOR_APPROVAL,
 			'released_date' => null,
@@ -244,6 +260,7 @@ class Index extends Component
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
 			'is_recommended' => $borrowerApplication->is_recommended,
+			'recommended_amount' => $borrowerApplication->recommended_amount,
 			'recommendation_message' => $borrowerApplication->recommendation_message,
 			'state' => $this->state,
 			'released_date' => null,
@@ -281,6 +298,7 @@ class Index extends Component
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
 			'is_recommended' => $borrowerApplication->is_recommended,
+			'recommended_amount' => $borrowerApplication->recommended_amount,
 			'recommendation_message' => $borrowerApplication->recommendation_message,
 			'state' => $borrowerApplication->state,
 			'approved_amount' => $this->approved_amount,
@@ -316,6 +334,7 @@ class Index extends Component
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
 			'is_recommended' => $borrowerApplication->is_recommended,
+			'recommended_amount' => $borrowerApplication->recommended_amount,
 			'recommendation_message' => $borrowerApplication->recommendation_message,
 			'state' => $borrowerApplication->state,
 			'approved_amount' => $borrowerApplication->approved_amount,
@@ -354,6 +373,7 @@ class Index extends Component
 			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
 			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
 			'is_recommended' => $borrowerApplication->is_recommended,
+			'recommended_amount' => $borrowerApplication->recommended_amount,
 			'recommendation_message' => $borrowerApplication->recommendation_message,
 			'state' => $borrowerApplication->state,
 			'approved_amount' => $borrowerApplication->approved_amount,
