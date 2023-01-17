@@ -197,7 +197,165 @@
                                         Customer Name:
                                     </td>
                                     <td class="text-lg">
-                                        {{ $loan->borrower->name }}
+                                        {{ $loan->borrower->personnel_name }}
+                                    </td>
+                                </tr>
+                                @foreach ($loan->loanDeductions as $loanDeduction)
+                                    <tr>
+                                        <td class="text-lg">
+                                            {{ $loanDeduction->loan_deduction_type }}
+                                        </td>
+                                        <td class="text-lg">
+                                            PHP {{ number_format($loanDeduction->amount, 2) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <div class="w-100 mt-20">
+                            <span class="text-lg w-300 float-left">
+                                Net Proceeds of Loan: PHP {{ number_format($loan->net_proceeds, 2) }}
+                            </span>
+                            <span class="text-lg w-300 float-right text-right">
+                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card card-custom mt-items">
+        <div class="card-body">
+            <div class="col-md-12 mb-10">
+                <h5 class="text-header text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                    Disclosure Statement and Acknowledgement Receipt
+                </h5>
+            </div>
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                            <tbody>
+                                <tr>
+                                    <td class="text-lg">
+                                        Customer Number:
+                                    </td>
+                                    <td class="text-lg">
+                                        {{ $loan->borrower->customer->id }}
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg text-right">
+                                        Loan Amount:
+                                    </td>
+                                    <td class="text-lg text-right">
+                                        PHP {{ number_format($loan->amount , 2) }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-lg">
+                                        Customer Name:
+                                    </td>
+                                    <td class="text-lg">
+                                        {{ $loan->borrower->personnel_name }}
+                                    </td>
+                                </tr>
+                                @foreach ($loan->loanDeductions as $loanDeduction)
+                                    <tr>
+                                        <td class="text-lg">
+                                            {{ $loanDeduction->loan_deduction_type }}
+                                        </td>
+                                        <td class="text-lg">
+                                            PHP {{ number_format($loanDeduction->amount, 2) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <div class="w-100 mt-20">
+                            <span class="text-lg w-300 float-left">
+                                Net Proceeds of Loan: PHP {{ number_format($loan->net_proceeds, 2) }}
+                            </span>
+                            <span class="text-lg w-300 float-right text-right">
+                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card card-custom mt-items">
+        <div class="card-body">
+            <div class="col-md-12 mb-10">
+                <h5 class="text-header text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
+                    Disclosure Statement and Acknowledgement Receipt
+                </h5>
+            </div>
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                            <tbody>
+                                <tr>
+                                    <td class="text-lg">
+                                        Customer Number:
+                                    </td>
+                                    <td class="text-lg">
+                                        {{ $loan->borrower->customer->id }}
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg">
+                                    </td>
+                                    <td class="text-lg text-right">
+                                        Loan Amount:
+                                    </td>
+                                    <td class="text-lg text-right">
+                                        PHP {{ number_format($loan->amount , 2) }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-lg">
+                                        Customer Name:
+                                    </td>
+                                    <td class="text-lg">
+                                        {{ $loan->borrower->personnel_name }}
                                     </td>
                                 </tr>
                                 @foreach ($loan->loanDeductions as $loanDeduction)
