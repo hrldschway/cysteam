@@ -50,6 +50,13 @@ class LoanController extends Controller
 
         return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);
     }
+
+	public function loanCalculator(Borrower $borrower, Loan $loan)
+    {
+        $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
+
+        return view('loans.loan_calculator', compact('repaymentFrequencies'));
+    }
     
     public function printDisclosureReceipt(Loan $loan)
     { 

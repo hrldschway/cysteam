@@ -50,9 +50,7 @@ menu-item-active
                     {{-- To do: to remove --}}
                     @if (ENV('MODULE_POS'))
                         @can('carts_access')
-                            <li class="menu-item menu-item-submenu @route('pos.*')
-menu-item-active
-@endroute"
+                            <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('pos.index') }}" class="menu-link">
                                     <span class="menu-text">POS</span>
@@ -65,9 +63,7 @@ menu-item-active
                     {{-- Bookings --}}
                     @if (ENV('BOOKING'))
                         @can('bookings_access')
-                            <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*'])
-menu-item-active
-@endroute"
+                            <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
                                     <span class="menu-text">Booking</span>
@@ -79,7 +75,7 @@ menu-item-active
 
                     {{-- Lending --}}
                 @if (ENV('LENDING'))
-                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Lending</span>
@@ -125,13 +121,29 @@ menu-item-active
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Applications</span>
+                                    <span class="menu-text">Borrower Applications</span>
                                 </a>
                             </li>
                         </ul>
                     </div>
 
-                    <div class="menu-submenu ">
+					<div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('loans.loanCalculator') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('loans.loanCalculator') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Loan Calculator</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {{-- Todo: Need to refine
+					 <div class="menu-submenu ">
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
                             <li class="menu-item menu-item-submenu @route('customerDivisions.*') menu-item-active @endroute"
@@ -144,7 +156,7 @@ menu-item-active
                                 </a>
                             </li>
                         </ul>
-                    </div>
+                    </div> --}}
                 </li>
                 @endif
                 {{-- Lending --}}
