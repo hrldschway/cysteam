@@ -85,9 +85,9 @@ menu-item-active
                     <div class="menu-submenu ">
                         <i class="menu-arrow"></i>
                         <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('lendingDashboards.index') menu-item-active @endroute"
+                            <li class="menu-item menu-item-submenu @route('lendingDashboards.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('lendingDashboards.index') }}" class="menu-link menu-toggle">
+                                <a href="{{ route('lendingDashboards.portfolio') }}" class="menu-link menu-toggle">
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
