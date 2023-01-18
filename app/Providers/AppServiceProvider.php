@@ -163,7 +163,8 @@ class AppServiceProvider extends ServiceProvider
             \App\Charts\PrincipalOutstandigOpenLoansChart::class,
             \App\Charts\TotalOustandingOpenLoansChart::class,
             \App\Charts\LoanReleasedVsCollectionChart::class,
-            \App\Charts\LoanPenaltyChart::class
+            \App\Charts\LoanReleasedComparisonChart::class,
+            \App\Charts\LoanPenaltyChart::class,
         ]);
 
         view()->share('stockAdjustmentTransactions', array_merge(['ALL' => 'All'], collect(StockAdjustmentTransaction::getKeys())->combine(StockAdjustmentTransaction::getValues())->toArray()));
