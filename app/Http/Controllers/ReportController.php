@@ -568,10 +568,10 @@ class ReportController extends Controller
             if ($filter == "range") {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
                     ->whereDate('receipt_date', '>=', $request->start)
-                    ->whereDate('receipt_date', '<=', $request->end)->withoutGlobalScope(CartItemReportScope::class)->get();
+                    ->whereDate('receipt_date', '<=', $request->end)->get();
             } else {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('receipt_date', now())->withoutGlobalScope(CartItemReportScope::class)->get();
+                    ->whereDate('receipt_date', now())->get();
             }
 
             $totalSales = 0;
