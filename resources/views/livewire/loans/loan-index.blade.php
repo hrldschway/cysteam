@@ -319,18 +319,21 @@
                         <div class="w-100 d-flex flex-col">
                             <span class="text-dark font-weight-bolder text-lg mb-2">Today</span>
                             <div class="d-flex flex-col rounded">
-                                <!--begin::Title-->
-                                <div class="d-flex flex-column flex-grow-1 mr-2">
-                                    <span target="_blank"
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 16, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <!--end::Title-->
+                                @if ($todayDueDates->isNotEmpty())
+                                    @foreach ($todayDueDates as $todayDueDate)
+                                        <div class="d-flex flex-column flex-grow-1 mr-2">
+                                            <span class="font-weight-bolder text-dark-75 text-md">
+                                                {{ date('F j, Y', strtotime($todayDueDate->due_date_at)) }}
+                                            </span>
+                                            <span
+                                                class="text-dark-50 text-sm">
+                                                {{ $todayDueDate->remarks }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <span class="text-dark-75 text-md">No due dates for this month.</span>
+                                @endif
                             </div>
                         </div>
             
@@ -339,38 +342,21 @@
                         <div class="w-100 d-flex flex-col">
                             <span class="text-dark font-weight-bolder text-lg mb-2">This Week</span>
                             <div class="d-flex flex-col rounded">
-                                <!--begin::Title-->
-                                <div class="d-flex flex-column flex-grow-1 mr-2">
-                                    <span
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 16, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <div class="d-flex flex-column flex-grow-1 mr-2 mb-2">
-                                    <span
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 18, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <div class="d-flex flex-column flex-grow-1 mr-2">
-                                    <span
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 20, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <!--end::Title-->
+                                @if ($thisWeekDueDates->isNotEmpty())
+                                    @foreach ($thisWeekDueDates as $thisWeekDueDate)
+                                        <div class="d-flex flex-column flex-grow-1 mr-2">
+                                            <span class="font-weight-bolder text-dark-75 text-md">
+                                                {{ date('F j, Y', strtotime($thisWeekDueDate->due_date_at)) }}
+                                            </span>
+                                            <span
+                                                class="text-dark-50 text-sm">
+                                                {{ $thisWeekDueDate->remarks }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <span class="text-dark-75 text-md">No due dates for this month.</span>
+                                @endif
                             </div>
                         </div>
             
@@ -379,48 +365,21 @@
                         <div class="w-100 d-flex flex-col">
                             <span class="text-dark font-weight-bolder text-lg mb-2">This Month</span>
                             <div class="d-flex flex-col rounded">
-                                <!--begin::Title-->
-                                <div class="d-flex flex-column flex-grow-1 mr-2 mb-2">
-                                    <span
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 16, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <div class="d-flex flex-column flex-grow-1 mr-2 mb-2">
-                                    <span
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 18, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <div class="d-flex flex-column flex-grow-1 mr-2 mb-2">
-                                    <span
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 20, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <div class="d-flex flex-column flex-grow-1 mr-2">
-                                    <span
-                                        class="font-weight-bolder text-dark-75 text-md">
-                                        January 30, 2022
-                                    </span>
-                                    <span
-                                        class="text-dark-50 text-sm">
-                                        For testing only.
-                                    </span>
-                                </div>
-                                <!--end::Title-->
+                                @if ($thisMonthDueDates->isNotEmpty())
+                                    @foreach ($thisMonthDueDates as $thisMonthDueDate)
+                                        <div class="d-flex flex-column flex-grow-1 mr-2">
+                                            <span class="font-weight-bolder text-dark-75 text-md">
+                                                {{ date('F j, Y', strtotime($thisMonthDueDate->due_date_at)) }}
+                                            </span>
+                                            <span
+                                                class="text-dark-50 text-sm">
+                                                {{ $thisMonthDueDate->remarks }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <span class="text-dark-75 text-md">No due dates for this month.</span>
+                                @endif
                             </div>
                         </div>
                     </div>
