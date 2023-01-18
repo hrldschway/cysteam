@@ -23,11 +23,6 @@ class Collection extends Model
         'last_payment_at'
     ];
 
-    protected static function booted()
-    {
-        static::addGlobalScope(new CartReportScope);
-    }
-
     public function customer()
     {
         return $this->belongsTo(Customer::class);
