@@ -65,4 +65,9 @@ class Loan extends Model
     {
         return $this->hasMany(LoanPenalty::class);
     }
+
+    public function loanSetting()
+    {
+        return $this->hasOne(LoanSetting::class);
+    }
 }
