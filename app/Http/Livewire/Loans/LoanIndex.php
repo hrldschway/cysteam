@@ -11,6 +11,7 @@ use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanGuarantor;
 use App\Models\LoanPenalty;
+use App\Models\LoanSetting;
 use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -43,7 +44,7 @@ class LoanIndex extends Component
             $loans = $loans->where('state', $this->selectedState);
         }
 
-        return $loans->paginate(3);
+        return $loans->paginate(5);
     }
 
     protected function getListeners()
@@ -116,6 +117,12 @@ class LoanIndex extends Component
             'amount' => Arr::get($data, 'value')
         ]);
         $loan->save();
+
+        $loanSetting = new LoanSetting();
+        $loanSetting->loan_id = $loan->id;
+        $loanSetting->is_automated_penalty = 1;
+        $loanSetting->penalty_percentage = 1;
+        $loanSetting->save();
 
         $this->alert('success', '', [
             'position' => 'center',
