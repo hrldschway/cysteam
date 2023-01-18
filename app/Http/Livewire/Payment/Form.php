@@ -32,7 +32,6 @@ class Form extends Component
     {
         return [
             'payment.amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
-            'payment.amount_to_words' => ['required'],
             'payment.business_style' => ['nullable'],
             'payment.date' => ['required'],
             'payment.payment_for' => ['required'],
@@ -104,6 +103,7 @@ class Form extends Component
         $this->payment->collection_transaction_id = $collectionTransaction->id;
         $this->payment->customer_id = $customer->id;
         $this->payment->user_id = auth()->user()->id;
+        $this->payment->amount_to_words = convertNumberToWords($this->payment->amount);
         $this->payment->save();
 
         if (count($this->selectedWalletTransactions) > 0) {
