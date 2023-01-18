@@ -2,11 +2,13 @@
 
 namespace App\Exports;
 
+use App\Models\AmortizationSchedule;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
 use App\Models\Debt;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
@@ -73,7 +75,7 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
     {
         return [
             'Customer',
-            'Extension Name',
+            'Name',
             'Transaction',
             'Reference Number',
             'Collection Group',
@@ -91,6 +93,11 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
 
     public function map($collectionTransaction): array
     {
+        $transaction = null;
+        $referenceNumber = null;
+        $collectionGroup = null;
+        $amount = 0;
+        $balance = 0;
         switch ($collectionTransaction->source_type) {
             case Cart::class:
                 $transaction = 'Cart(' . $collectionTransaction->id . ')';
@@ -122,11 +129,25 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
                 $source = $this->getSource($reference->source_type);
                 $referenceNumber = 'Payment to ' . $source . "(" . $collectionTransaction->reference_id . ")";
                 break;
+
+            case LoanPenalty::class:
+                $transaction = 'Loan Penalty';
+                $collectionGroup = object_get($collectionTransaction->collectionGroup, 'name');
+                $amount = $collectionTransaction->amount;
+                $balance = $collectionTransaction->balance;
+                break;
+
+            case AmortizationSchedule::class:
+                $transaction = 'Amortization Schedule';
+                $collectionGroup = object_get($collectionTransaction->collectionGroup, 'name');
+                $amount = $collectionTransaction->amount;
+                $balance = $collectionTransaction->balance;
+                break;
         }
 
         return [
             $this->collection->customer->company,
-            $this->collection->customer->extension_name ? $this->collection->customer->extension_name : ' ',
+            $this->collection->customer->personnel_name ? $this->collection->customer->personnel_name : ' ',
             $transaction,
             $referenceNumber,
             $collectionGroup,
