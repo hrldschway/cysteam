@@ -11,8 +11,8 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <div>
-                <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
-                <span class="font-weight-bold text-xl">- Total</span>
+                <span class="font-weight-bold text-gray-500 text-xl">Total -</span>
+                <span class="font-weight-bold text-blue-500  text-xl">@money($totalLoanReleases ?? 0, 'PHP')</span>
               </div>
             </div>
             <div class="d-flex align-items-center">
@@ -30,24 +30,24 @@
           <div class="d-flex justify-content-between">
             <div>
               <div>
-                <span class="font-weight-bold text-xl">Principal -</span>
-                <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-gray-500 text-xl">Principal -</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money('100000' ?? 0, 'PHP')</span>
               </div>
               <div>
-                <span class="font-weight-bold text-xl">Interest -</span>
-                <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-gray-500 text-xl">Interest -</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money('3000' ?? 0, 'PHP')</span>
               </div>
               <div>
-                <span class="font-weight-bold text-xl">Processing Fee -</span>
-                <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-gray-500 text-xl">Processing Fee -</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money('1000' ?? 0, 'PHP')</span>
               </div>
               <div>
-                <span class="font-weight-bold text-xl">Penalty -</span>
-                <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-gray-500 text-xl">Penalty -</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money('350' ?? 0, 'PHP')</span>
               </div>
               <div>
-                <span class="font-weight-bold text-xl">Vat -</span>
-                <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-gray-500 text-xl">Vat -</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money('360' ?? 0, 'PHP')</span>
               </div>
             </div>
             <div class="d-flex align-items-center">
@@ -65,24 +65,24 @@
           <div class="d-flex justify-content-between">
             <div>
                 <div>
-                  <span class="font-weight-bold text-xl">Total -</span>
-                  <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-gray-500 text-xl">Total -</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalOutstandingOpenLoans ?? 0, 'PHP')</span>
                 </div>
                 <div>
-                  <span class="font-weight-bold text-xl">Principal -</span>
-                  <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-gray-500 text-xl">Principal -</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($principalOutstandingOpenLoans ?? 0, 'PHP')</span>
                 </div>
                 <div>
-                  <span class="font-weight-bold text-xl">Interest -</span>
-                  <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-gray-500 text-xl">Interest -</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($interestOutstandingOpenLoans ?? 0, 'PHP')</span>
                 </div>
                 <div>
-                  <span class="font-weight-bold text-xl">Penalty -</span>
-                  <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-gray-500 text-xl">Penalty -</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money('10000' ?? 0, 'PHP')</span>
                 </div>
                 <div>
-                  <span class="font-weight-bold text-xl">Others -</span>
-                  <span class="font-weight-bold text-xl">@money('10000' ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-gray-500 text-xl">Others -</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money('0' ?? 0, 'PHP')</span>
                 </div>
               </div>
             <div class="d-flex align-items-center">
@@ -92,5 +92,70 @@
         </div>
       </div>
     </div>
+</div>
+
+<div class="row">
+  <div class="col-xl-12">
+      <div class="card card-stretch gutter-b">
+          <div class="card-header align-items-center border-0 mt-4">
+              <h3 class="align-items-start flex-column">
+                  <span class="font-weight-bolder text-dark">Loans Released This Month vs Last Month</span>
+              </h3>
+          </div>
+          <div class="px-1">
+              <div id="loan_released_comparison_chart" style="height: 300px; width:auto;"></div>
+          </div>
+      </div>
   </div>
+</div>
 @endsection
+
+@push('script')
+<script>
+  const chart = new Chartisan({
+        el: '#loan_released_comparison_chart',
+        url: "@chart('loan_released_comparison_chart')",
+        hooks: new ChartisanHooks()
+            .colors(['#008CA0', '#FF7F00'])
+            .datasets([
+                {
+                type: 'bar',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(0,140,160, .5)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(0,140,160, .5)'
+                        }])
+                    }
+                },
+                {
+                type: 'bar',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(255,127,0, .9)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(255,127,0, .9)'
+                        }])
+                    }
+                },
+            ])
+            .axis(true)
+            .tooltip()
+            .legend()
+    });
+</script>
+@endpush
