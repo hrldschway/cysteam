@@ -58,11 +58,13 @@ class LoanIndex extends Component
     {
         $this->alert('warning', 'Enter Loan Amount', [
             'showConfirmButton' => true,
+            'showCancelButton' => true,
             'position' => 'center',
             'toast' => false,
             'confirmButtonText' => 'Submit',
             'onConfirmed' => 'saveLoan',
             'input' => 'text',
+            'reverseButtons' => true,
             'inputLabel' => 'Amount',
             'inputValidator' => '(value) => new Promise((resolve) => ' .
                 '  resolve(' .
