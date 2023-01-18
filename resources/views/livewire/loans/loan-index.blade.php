@@ -332,7 +332,7 @@
                                         </div>
                                     @endforeach
                                 @else
-                                    <span class="text-dark-75 text-md">No due dates for this month.</span>
+                                    <span class="text-dark-75 text-md">No due dates for this day.</span>
                                 @endif
                             </div>
                         </div>
@@ -355,7 +355,7 @@
                                         </div>
                                     @endforeach
                                 @else
-                                    <span class="text-dark-75 text-md">No due dates for this month.</span>
+                                    <span class="text-dark-75 text-md">No due dates for this week.</span>
                                 @endif
                             </div>
                         </div>
