@@ -15,10 +15,12 @@ use DateTime;
 use App\Enums\RepaymentFrequencyEnum;
 use Illuminate\Support\Facades\DB;
 use App\Enums\CollectionTransactionType;
+use App\Enums\LoanDeductionType;
 use App\Traits\CollectionTrait;
 use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
 use App\Models\CollectionTransaction;
+use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
@@ -106,8 +108,30 @@ class BorrowerController extends Controller
 	public function confirmedAmortizations(Borrower $borrower, Loan $loan, Request $request)
 	{
 		DB::transaction(function () use ($loan) { // Start the transaction 
+			$loanProcessingFee = $loan->amount * .01;
+			$numberOfTerms = $loan->terms;
+
+			$loanDeduction = new LoanDeduction();
+			$loanDeduction->loan_id = $loan->id;
+			$loanDeduction->loan_deduction_type = LoanDeductionType::LOAN_PROCESSING;
+			$loanDeduction->amount = $loanProcessingFee;
+			$loanDeduction->save();
+			
+			$loanDeduction = new LoanDeduction();
+			$loanDeduction->loan_id = $loan->id;
+			$loanDeduction->loan_deduction_type = LoanDeductionType::VAT;
+			$loanDeduction->amount = $loanProcessingFee * env('TAX');
+			$loanDeduction->save();
+
+			$loanDeduction = new LoanDeduction();
+			$loanDeduction->loan_id = $loan->id;
+			$loanDeduction->loan_deduction_type = LoanDeductionType::INSURANCE;
+			$loanDeduction->amount = $loan->amount / 1000 * 6.14/12 * $numberOfTerms;
+			$loanDeduction->save();
+
 			$loan->confirmed_amortization = 1;
 			$loan->balance = $loan->amount;
+			$loan->net_proceeds = $loan->amount - $loan->total_deduction_amount;
 			$loan->save();
 			
 			foreach($loan->amortizationSchedules as $amortizationSchedule) {

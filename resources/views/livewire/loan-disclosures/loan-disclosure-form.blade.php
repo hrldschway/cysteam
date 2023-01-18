@@ -163,48 +163,6 @@
                                     </tr>
                                 </tbody>
                             </table>
-
-                            <div class="border-top my-5"></div>
-
-                            <table class="no-footer dtr-inline mt-5">
-                                <tbody>
-                                    <tr>
-                                        <td class="flex justify-between">
-                                            <h4>
-                                                Upload Document <a href="#" class="text-sm italic">(Download
-                                                    Form)</a>
-                                            </h4>
-                                        </td>
-                                    </tr>
-
-                                    @foreach ($loanFiles as $loanFile)
-                                        <tr>
-                                            <td style="width: 50%;">
-                                                <a href="{{ $loanFile->url }}" class="text-xl" target="_blank">
-                                                    {{ $loanFile->name }}
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-
-                                    <tr>
-                                        <td>
-                                            @livewire(
-                                                'uploads.upload-care',
-                                                [
-                                                    'fileId' => $loan->id,
-                                                    'fileType' => get_class($loan),
-                                                    'sourceClass' => App\Models\LoanDeduction::class,
-                                                    'parentLivewireComponent' => 'loan-disclosures.loan-disclosure-form',
-                                                    'parentListener' => 'refresh',
-                                                    'buttonLabel' => 'Add File',
-                                                ],
-                                                key('loan-upload-file-' . $loan->id),
-                                            )
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
                         </div>
                     </div>
                 </div>
