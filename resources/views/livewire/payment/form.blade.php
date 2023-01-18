@@ -100,22 +100,6 @@
                         </div>
                         {{-- Amount --}}
 
-                        {{-- Amount to words --}}
-                        <div class="form-group row">
-                            <label for="amount_to_words" class="col-md-4 col-form-label text-md-right">Amount to words:</label>
-                            <div class="col-md-6">
-                                <input wire:model.lazy="payment.amount_to_words" type="text" id="amount_to_words" 
-                                    class="form-control" placeholder="Amount to words" autocomplete="off" autofocus>
-
-                                @error('payment.amount_to_words')
-                                    <span class="text-red-500">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                        {{-- Amount to words --}}
-
                         {{-- Business Style --}}
                         <div class="form-group row">
                             <label for="business_style" class="col-md-4 col-form-label text-md-right">Business Style:</label>
