@@ -1896,7 +1896,8 @@ Route::group(['middleware' => ['auth']], function () {
      * @return route
      */
     Route::name('lendingDashboards.')->group(function () {
-        Route::get('lending-dahboards', [LendingDashboardController::class, 'index'])->name('index');
+        Route::get('lending-dahboard', [LendingDashboardController::class, 'index'])->name('index');
+        Route::get('portfolio', [LendingDashboardController::class, 'portfolio'])->name('portfolio');
     });
 
     /**
