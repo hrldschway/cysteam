@@ -107,16 +107,18 @@
                             <!--end::Body-->
                         </div>
                     </div>
-                    <div class="d-flex flex-col">
-                        <div class="bg-light-secondary py-3 px-6 rounded-md">
-                            <!--begin::Body-->
-                            <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
-                                <span class="font-weight-bold text-secondary font-size-sm">Due Date</span>
+                    @if($nextDueDate)
+                        <div class="d-flex flex-col">
+                            <div class="bg-light-secondary py-3 px-6 rounded-md">
+                                <!--begin::Body-->
+                                <div class="d-flex flex-col">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
+                                    <span class="font-weight-bold text-secondary font-size-sm">Due Date</span>
+                                </div>
+                                <!--end::Body-->
                             </div>
-                            <!--end::Body-->
                         </div>
-                    </div>
+                    @endif
                     <!--end::Contact-->
                     <div class="border-top my-4"></div>
                     <!--begin::Nav-->
