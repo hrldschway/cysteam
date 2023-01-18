@@ -34,7 +34,7 @@
 	</div>
 	<div class="w-100 d-flex justify-content-end align-items-center">
 		<span class="text-dark d-flex mr-5">
-			Submit to  <b> {{ $loan->borrower->customer->name }} </b>  Statement of Account.
+			Submit to&nbsp;<b> {{ $loan->borrower->personnel_name }}</b>&nbsp;Statement of Account.
 		</span>
 		<button id="btnConfirmAmortizationSchedule" class="btn btn-primary">Confirm</button>
 	</div>
