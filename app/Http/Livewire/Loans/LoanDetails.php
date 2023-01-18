@@ -25,8 +25,14 @@ class LoanDetails extends Component
     {
         return [
             'deleteLoan',
+            'refreshLoan',
             'saveLoan'
         ];
+    }
+
+    public function refreshLoan()
+    {
+        $refresh;
     }
 
     public function changeTabDisplay($tabDisplay)
