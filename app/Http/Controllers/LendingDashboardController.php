@@ -97,4 +97,9 @@ class LendingDashboardController extends Controller
             'totalLoanProcessingFeeThisMonth', 'totalLoanProcessingFeeThisYear', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
             'totalOutstandingOpenLoans'));
     }
+
+    public function portfolio(Request $request)
+    {
+        return view('lending_dashboard.portfolio');
+    }
 }
