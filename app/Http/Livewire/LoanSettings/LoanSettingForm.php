@@ -22,7 +22,7 @@ class LoanSettingForm extends ModalComponent
     {
         return [
             'loanSetting.is_automated_penalty' => ['bail', 'boolean'],
-            'loanSetting.penalty_percentage' => ['bail', 'numeric', 'min:1']
+            'loanSetting.penalty_percentage' => ['bail', 'numeric', 'min:0.01']
         ];
     }
 
@@ -35,7 +35,7 @@ class LoanSettingForm extends ModalComponent
     public function saveSettings()
     {
         $this->validate();
-        
+
         $statusMessage = 'Loan settings updated.';
 
         $this->loanSetting->loan_id = $this->loanId;
