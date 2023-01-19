@@ -4,7 +4,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Penalties
+                    Charges
                 </h3>
             </div>
     
@@ -13,7 +13,7 @@
                 <div class="card-toolbar">
                     <button class="btn btn-sm btn-primary"
                         wire:click="$emit('openModal', 'loan-penalties.loan-penalty-form', {{ json_encode(['loanId' => $loanId]) }})">
-                        <i class="icon-md la la-plus"></i> Add Penalty
+                        <i class="icon-md la la-plus"></i> Add Charge
                     </button>
                 </div>
             @endif
@@ -117,7 +117,7 @@
                                 <path d="M10.5857864,14 L9.17157288,12.5857864 C8.78104858,12.1952621 8.78104858,11.5620972 9.17157288,11.1715729 C9.56209717,10.7810486 10.1952621,10.7810486 10.5857864,11.1715729 L12,12.5857864 L13.4142136,11.1715729 C13.8047379,10.7810486 14.4379028,10.7810486 14.8284271,11.1715729 C15.2189514,11.5620972 15.2189514,12.1952621 14.8284271,12.5857864 L13.4142136,14 L14.8284271,15.4142136 C15.2189514,15.8047379 15.2189514,16.4379028 14.8284271,16.8284271 C14.4379028,17.2189514 13.8047379,17.2189514 13.4142136,16.8284271 L12,15.4142136 L10.5857864,16.8284271 C10.1952621,17.2189514 9.56209717,17.2189514 9.17157288,16.8284271 C8.78104858,16.4379028 8.78104858,15.8047379 9.17157288,15.4142136 L10.5857864,14 Z" fill="#000000"/>
                             </g>
                         </svg><!--end::Svg Icon--></span>
-                        <span class="text-lg text-dark mt-5">There are currently no loan penalties.</span>
+                        <span class="text-lg text-dark mt-5">There are currently no loan charges.</span>
                     </div>
                 </div>
             @endif
