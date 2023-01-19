@@ -88,11 +88,11 @@
         <div class="d-flex justify-content-between">
           <div>
             <div>
-              <span class="font-weight-bold text-xl">@money('0' ?? 0, 'PHP')</span>
+              <span class="font-weight-bold text-xl">@money($penaltyThisYear?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Year</span>
             </div>
             <div>
-              <span class="font-weight-bold text-xl"> @money('0' ?? 0, 'PHP')</span>
+              <span class="font-weight-bold text-xl"> @money($penaltyThisMonth ?? 0, 'PHP')</span>
               <span class="font-weight-bold text-xl">- This Month</span>
             </div>
           </div>
