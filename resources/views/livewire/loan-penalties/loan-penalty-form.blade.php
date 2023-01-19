@@ -13,6 +13,23 @@
     </div>
 
     <div class="card-body">
+        <div class="mb-4">
+            <label for="exampleFormControlInput1"
+                class="block text-gray-700 text-sm font-bold mb-2">Charge Type</label>
+            <div wire:ignore>
+                <select wire:model.lazy="loanPenalty.charge_type" id="charge-type" class="form-control searchable-select">
+                    @foreach ($chargeTypes as $chargeType)
+                        <option value=""></option>
+                        <option value="{{ $chargeType }}">
+                            {{ ucwords($chargeType) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            @error('loanPenalty.charge_type')
+                <span class="text-red-500">{{ $message }}</span>
+            @enderror
+        </div>
         
         <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-2">
@@ -62,3 +79,27 @@
         </div>
     </div>
 </div>
+
+
+<script>
+    $(document).ready(function() {
+        renderCollateralTypeSelect();
+    });
+
+    function renderCollateralTypeSelect() {
+        $('#charge-type').select2({
+            placeholder: 'Select a charge type.',
+            width: "100%",
+            // disabled: @this.loanPenalty.id ? true : false,
+        });
+
+        let selected = $("<option selected='selected'></option>")
+            .val(@this.loanPenalty.charge_type)
+            .text("{{ Str::upper($loanPenalty->charge_type) }}");
+        $("#charge-type").append(selected).trigger('change');
+
+        $('#charge-type').on('change', function(e) {
+            @this.set('loanPenalty.charge_type', e.target.value);
+        });
+    }
+</script>
