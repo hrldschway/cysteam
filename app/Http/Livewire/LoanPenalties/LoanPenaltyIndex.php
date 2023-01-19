@@ -32,9 +32,11 @@ class LoanPenaltyIndex extends Component
     {
         return [
             'refresh',
-            'deleteCollateral'
+            'deletePenalty'
         ];
-    }public function refresh()
+    }
+    
+    public function refresh()
     {
         $refresh;
     }
@@ -45,9 +47,9 @@ class LoanPenaltyIndex extends Component
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => 'Remove Collateral?',
+            'text' => 'Remove Penalty?',
             'showConfirmButton' => true,
-            'onConfirmed' => 'deleteCollateral',
+            'onConfirmed' => 'deletePenalty',
             'showCancelButton' => true,
             'onDismissed' => '',
             'confirmButtonText' => 'Remove',
@@ -78,7 +80,7 @@ class LoanPenaltyIndex extends Component
         $this->dispatchBrowserEvent('swal:submit', ['loanPenaltyId' => $loanPenaltyId]);
     }
 
-    public function deleteCollateral($data)
+    public function deletePenalty($data)
     {
         if ($loanPenalty = LoanPenalty::find(Arr::get($data, 'data.loanPenalty'))) {
             $loanPenalty->delete();
@@ -86,7 +88,7 @@ class LoanPenaltyIndex extends Component
                 'position' => 'center',
                 'timer' => 3000,
                 'toast' => false,
-                'text' => 'The collateral has been removed.',
+                'text' => 'The Penalty has been removed.',
             ]);
         }
     }
