@@ -32,7 +32,7 @@ class LoanIndex extends Component
 
     public $search;
 
-    public $selectedState;
+    public $selectedState = 'All';
 
     public $loanStates;
 
