@@ -109,8 +109,10 @@ class LendingDashboardController extends Controller
 
         $totalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('amount');
 
+        $totalPenalty = LoanPenalty::where('is_submitted', 1)->sum('amount');
 
-        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 'totalOutstandingOpenLoans'));
+
+        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 'totalOutstandingOpenLoans', 'totalPenalty'));
     }
 
     public function accountsOverview(Request $request)

@@ -78,7 +78,7 @@
                 </div>
                 <div>
                   <span class="font-weight-bold text-gray-500 text-xl">Penalty -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money('10000' ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalPenalty ?? 0, 'PHP')</span>
                 </div>
                 <div>
                   <span class="font-weight-bold text-gray-500 text-xl">Others -</span>
