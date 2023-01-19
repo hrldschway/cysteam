@@ -29,6 +29,9 @@
                                 <thead>
                                     <tr>
                                         <th style="padding-left: 13px !important">
+                                            Charge Type
+                                        </th>
+                                        <th>
                                             Description
                                         </th>
                                         <th>
@@ -42,6 +45,11 @@
                                     @foreach ($loanPenalties as $loanPenalty)
                                         <tr>
                                             <td style="padding-left: 13px !important">
+                                                <span class="text-dark-75 line-height-md d-block">
+                                                    {{ $loanPenalty->charge_type }}
+                                                </span>
+                                            </td>
+                                            <td>
                                                 <span class="text-dark-75 line-height-md d-block">
                                                     {{ $loanPenalty->description }}
                                                 </span>
