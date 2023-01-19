@@ -2,13 +2,11 @@
 
 namespace App\Http\Livewire\LoanSettings;
 
-use App\Models\Loan;
 use App\Models\LoanSetting;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use LivewireUI\Modal\ModalComponent;
 
-class LoanSettingForm extends ModalComponent
+class LoanSettingForm extends Component
 {
     use LivewireAlert;
 
@@ -40,8 +38,7 @@ class LoanSettingForm extends ModalComponent
 
         $this->loanSetting->loan_id = $this->loanId;
         $this->loanSetting->save();
-        
-        $this->closeModal();
+
         $this->emitTo('loans.loan-details', 'refreshLoan');
         $this->alert('success', '', [
             'position' => 'center',
