@@ -74,7 +74,7 @@
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
-                        @livewire('customer.customer-image', ['customerId' => $customer->id])
+                        @livewire('upload-image.upload-image', ['imageId' => $customer->id, 'model' => App\Models\Customer::class])
                         <div class="col-sm-12">
                             <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
