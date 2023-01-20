@@ -150,6 +150,21 @@
   </div>
 </div>
 
+<div class="row">
+  <div class="col-xl-12">
+      <div class="card card-stretch gutter-b">
+          <div class="card-header align-items-center border-0 mt-4">
+              <h3 class="align-items-start flex-column">
+                  <span class="font-weight-bolder text-dark">Loan Penalty</span>
+              </h3>
+          </div>
+          <div class="px-1">
+              <div id="loan_penalty_chart" style="height: 300px; width:auto;"></div>
+          </div>
+      </div>
+  </div>
+</div>
+
 @endsection
 @push('scripts')
     <script>
@@ -231,6 +246,35 @@
     const chart3 = new Chartisan({
         el: '#loan_collection_chart',
         url: "@chart('loan_collection_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#008DA0'])
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(0,141,160, .9)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(0,141,160, .9)'
+                        }])
+                    }
+                },
+            ])
+            .axis(true)
+            .tooltip()
+            .legend()
+    });
+
+    const chart4 = new Chartisan({
+        el: '#loan_penalty_chart',
+        url: "@chart('loan_penalty_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
         hooks: new ChartisanHooks()
             .colors(['#008DA0'])
             .datasets([
