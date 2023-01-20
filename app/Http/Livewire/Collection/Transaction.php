@@ -297,7 +297,7 @@ class Transaction extends Component
             })
             ->when($this->selectedFilter == 'unpaid', function ($query) {
                 $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
-            })->orderByDesc('id')->get();
+            })->orderByDesc('id')->paginate();
 
         return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups'));
     }

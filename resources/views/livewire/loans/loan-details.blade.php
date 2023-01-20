@@ -101,7 +101,7 @@
                         <div class="bg-light-danger py-3 px-6 rounded-md">
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($loan->amount - $loan->total_deduction_amount ?? 0, 'PHP')</span>
+                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($loan->net_proceeds ?? $loan->amount - $loan->total_deduction_amount, 'PHP')</span>
                                 <span class="font-weight-bold text-danger font-size-sm">Running Balance</span>
                             </div>
                             <!--end::Body-->
@@ -240,14 +240,7 @@
                         </div>
 
                         <div class="navi-item mb-2">
-                            <a 
-                                @if($loan->loanSetting)
-                                    wire:click="$emit('openModal', 'loan-settings.loan-setting-form', {{ json_encode(['loanId' => $loanId, 'loanSettingId' => $loan->loanSetting->id]) }})"
-                                @else
-                                    wire:click="$emit('openModal', 'loan-settings.loan-setting-form', {{ json_encode(['loanId' => $loanId]) }})"
-                                @endif
-                                
-                                class="navi-link py-4 cursor-pointer">
+                            <a wire:click="changeTabDisplay('settings')" class="navi-link py-4 @if ($loanTabDisplay == 'settings') active @endif cursor-pointer">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -291,6 +284,9 @@
                     @break 
                 @case('penalties')
                     @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-penalties-' . $loan->id))
+                    @break 
+                @case('settings')
+                    @livewire('loan-settings.loan-setting-form', ['loanId' => $loan->id, 'loanSettingId' => $loan->loanSetting->id], key('loan-settings-' . $loan->id))
                     @break 
             @endswitch
         </div>

@@ -11,6 +11,7 @@ class LoanPenalty extends Model
 
     protected $fillable = [
         'loan_id',
+        'charge_type',
         'description',
         'amount',
         'user_id'

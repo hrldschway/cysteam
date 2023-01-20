@@ -2,8 +2,8 @@
 
 namespace App\Http\Livewire\LoanPenalties;
 
+use App\Enums\ChargeType;
 use App\Models\LoanPenalty;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
@@ -20,6 +20,7 @@ class LoanPenaltyForm extends ModalComponent
     {
         return [
             'loanPenalty.id' => ['bail', 'nullable'],
+            'loanPenalty.charge_type' => ['bail', 'required'],
             'loanPenalty.description' => ['bail', 'required'],
             'loanPenalty.amount' => ['bail', 'required', 'numeric'],
         ];
@@ -50,6 +51,7 @@ class LoanPenaltyForm extends ModalComponent
         }
         
         $this->loanPenalty->loan_id = $this->loanId;
+        $this->loanPenalty->charge_type = $this->loanPenalty->charge_type;
         $this->loanPenalty->description = $this->loanPenalty->description;
         $this->loanPenalty->amount = $this->loanPenalty->amount;
         $this->loanPenalty->user_id = Auth::user()->id;
@@ -69,6 +71,8 @@ class LoanPenaltyForm extends ModalComponent
 
     public function render()
     {
-        return view('livewire.loan-penalties.loan-penalty-form');
+        $chargeTypes = ChargeType::getValues();
+
+        return view('livewire.loan-penalties.loan-penalty-form', compact('chargeTypes'));
     }
 }

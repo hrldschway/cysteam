@@ -273,7 +273,7 @@
                                                 @break
 
                                                 @case('App\Models\LoanPenalty')
-                                                    <span>Loan Penalty</span>
+                                                    <span>Loan Charges</span>
                                                 @break
 
                                                 @case('App\Models\Payment')
@@ -340,17 +340,18 @@
                                                     @break
 
                                                     @case('App\Models\Payment')
-                                                        -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                            <span class="whitespace-no-wrap">-@money($collectionTransaction->amount ?? 0, 'PHP')</span>
 
-                                                        @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
-                                                            <button
-                                                                onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
-                                                                wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
-                                                                class="ml-1">
-                                                                <i
-                                                                    class="las la-external-link-square-alt text-primary icon-lg"></i>
-                                                            </button>
-                                                        @endif
+                                                            @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
+                                                            <!-- Todo: Improve payment modal -->
+                                                                <button
+                                                                    onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
+                                                                    wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
+                                                                    class="ml-1">
+                                                                    <i
+                                                                        class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                                </button>
+                                                            @endif
                                                     @break
 
                                                     @case('App\Models\CancelTransaction')
@@ -380,6 +381,10 @@
                                                     @break
 
                                                 @case('App\Models\Debt')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                    @break
+
+                                                @case('App\Models\Payment')
                                                     @money($collectionTransaction->balance ?? 0, 'PHP')
                                                     @break
 
@@ -619,6 +624,11 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        @if(method_exists($collectionTransactions, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $collectionTransactions->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
