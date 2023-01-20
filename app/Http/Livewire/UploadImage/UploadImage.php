@@ -1,19 +1,22 @@
 <?php
 
-namespace App\Http\Livewire\User;
+namespace App\Http\Livewire\UploadImage;
 
+use App\Models\CompanyDetail;
+use App\Models\Customer;
 use App\Models\File;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
-class UserImage extends Component
+class UploadImage extends Component
 {
     use LivewireAlert;
 
-    public $userId;
+    public $imageId, $model;
 
     protected function getListeners()
     {
@@ -25,21 +28,15 @@ class UserImage extends Component
 
     protected function getFiles(): Paginator
     {
-        $file = File::where('file_id', $this->userId)->where('file_type', User::class)
+        $file = File::where('file_id', $this->imageId)->where('file_type', $this->model)
             ->whereNull('source_type')->first();
         return $file;
     }
 
-    public function mount($userId)
+    public function mount($imageId, $model)
     {
-        $this->userId = $userId;
-    }
-
-    public function saveImage($userId)
-    {
-        $user = User::find($userId);
-        $user->image = $user->file->url;
-        $user->save();
+        $this->imageId = $imageId;
+        $this->model = $model;
     }
 
     public function confirmDeleteFile(File $file)
@@ -51,8 +48,9 @@ class UserImage extends Component
             'text' => 'Are you sure you want to do this. Continue?',
             'confirmButtonText' => 'Remove',
             'showConfirmButton' => true,
-            'onConfirmed' => 'deleteFile',
             'showCancelButton' => true,
+            'reverseButtons' => true,
+            'onConfirmed' => 'deleteFile',
             'onDismissed' => '',
             'data' => ['fileId' => $file->id]
         ]);
@@ -72,10 +70,30 @@ class UserImage extends Component
         ]);
     }
 
+    public function getImageName()
+    { 
+        $image = $this->model::find($this->imageId);
+        
+        switch ($this->model) {
+            case Customer::class:
+                $imageName = $image->personnel_name;
+                break;
+            case User::class:
+                $imageName = $image->name;
+                break;
+            case CompanyDetail::class:
+                $imageName = $image->name;
+                break;
+        }
+        
+        return $imageName;
+    }
+
     public function render()
     {
-        $user = User::find($this->userId);
+        $image = $this->model::find($this->imageId);
+        $imageName = $this->getImageName();
 
-        return view('livewire.user.user-image', compact('user'));
+        return view('livewire.upload-image.upload-image', compact('image', 'imageName'));
     }
 }

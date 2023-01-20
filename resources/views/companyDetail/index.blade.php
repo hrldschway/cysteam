@@ -23,30 +23,8 @@
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
-                    @php $companyLogo = App\Models\CompanyDetail::where('type', App\Enums\CompanyDetailType::LOGO())->first() @endphp
-                    @if($companyLogo && $companyLogo->content)
-                        <img src="{{ $companyLogo->content }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
-
-                        <div class="col-4 offset-4 d-flex justify-content-center">
-                            <a href="{{ route('companyDetails.edit', [$companyLogo->id, Str::slug(App\Enums\CompanyDetailType::LOGO())]) }}" class="btn btn-sm btn-primary mr-4">
-                                <i class="icon-xl la la-pencil"></i>
-                            </a>
-
-                            <form class="d-inline" action="{{ route('companyDetails.destroy', $companyLogo->id) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger">
-                                    <i class="icon-xl la la-trash"></i>
-                                </button>
-                            </form>
-                        </div>
-                    @else
-                        <img src="{{ asset('images/avatar.jpg') }}" class="rounded mb-4 mx-auto d-block img-thumbnail text-center" style="width: 300px">
-
-                        <div class="col-4 offset-4 d-flex justify-content-around">
-                            <a href="{{ route('companyDetails.create', Str::slug(App\Enums\CompanyDetailType::LOGO())) }}" class="btn btn-sm btn-primary"><i class="icon-xl la la-plus"></i>Upload</a>
-                        </div>
-                    @endif
+                    @php $name = App\Models\CompanyDetail::where('type', App\Enums\CompanyDetailType::NAME())->first() @endphp
+                    @livewire('upload-image.upload-image', ['imageId' => $name->id, 'model' => App\Models\CompanyDetail::class])
                     <!--begin: Datatable-->
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
                         <tbody>

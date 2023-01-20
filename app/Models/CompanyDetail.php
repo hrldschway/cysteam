@@ -28,4 +28,9 @@ class CompanyDetail extends Model
     {
         return $this->morphOne(Payable::class, 'partner');
     }
+    
+    public function file()
+    {
+        return $this->morphOne(File::class, 'file');
+    }
 }
