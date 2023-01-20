@@ -65,7 +65,9 @@ class InventoryWithdrawalItemExport implements FromQuery, Responsable, ShouldAut
             'Item',
             'Quantity',
             'Cost',
-            'Total Amount',
+            'Total Cost',
+            'Price',
+            'Total Sales'
         ];
     }
 
@@ -79,14 +81,13 @@ class InventoryWithdrawalItemExport implements FromQuery, Responsable, ShouldAut
         $brand = $inventoryWithdrawalItem->item->brand ? ' (' . $inventoryWithdrawalItem->item->brand->name . ')' : '';
         $item = $inventoryWithdrawalItem->item->name . $brand;
 
-        $purchasePrice =  round($inventoryWithdrawalItem->item->purchase_price, 2 );
-        $totalAmount = $inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->purchase_price;
-
         return [
             $item,
             $inventoryWithdrawalItem->quantity,
-            $purchasePrice ? $purchasePrice : '0',
-            $totalAmount ? $totalAmount : '0'
+            $inventoryWithdrawalItem->cost,
+            $inventoryWithdrawalItem->amount,
+            $inventoryWithdrawalItem->price,
+            $inventoryWithdrawalItem->sales,
         ];
     }
 }

@@ -56,7 +56,9 @@
                             <th class="text-left">Item </th>
                             <th class="text-center">Quantity</th>
                             <th class="text-center">Cost</th>
-                            <th class="text-right">Total Amount</th>
+                            <th class="text-center">Total Cost</th>
+                            <th class="text-center">Price</th>
+                            <th class="text-right">Total Sales</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -69,10 +71,16 @@
                                         {{ $inventoryWithdrawalItem->quantity }}
                                     </td>
                                     <td class="text-center text-xl p-0">
-                                        @money($inventoryWithdrawalItem->item->purchase_price ?? 0, 'PHP')
+                                        @money($inventoryWithdrawalItem->cost ?? 0, 'PHP')
+                                    </td>
+                                    <td class="text-center text-xl p-0">
+                                        @money($inventoryWithdrawalItem->amount ?? 0, 'PHP')
+                                    </td>
+                                    <td class="text-center text-xl p-0">
+                                        @money($inventoryWithdrawalItem->price ?? 0, 'PHP')
                                     </td>
                                     <td class="text-right text-xl p-0">
-                                        @money($inventoryWithdrawalItem->quantity * $inventoryWithdrawalItem->item->purchase_price ?? 0, 'PHP')
+                                        @money($inventoryWithdrawalItem->sales ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             @endforeach
