@@ -31,4 +31,9 @@ class Borrower extends Model
     {
         return $this->hasMany(Loan::class);
     }
+
+    public function collectionTransactions()
+    {
+        return $this->hasMany(CollectionTransaction::class);
+    }
 }
