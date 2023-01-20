@@ -221,7 +221,7 @@
                         <div class="border-top my-4"></div>
 
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('penalties')" class="navi-link py-4 @if ($loanTabDisplay == 'penalties') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('charges')" class="navi-link py-4 @if ($loanTabDisplay == 'charges') active @endif cursor-pointer">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -235,7 +235,7 @@
                                         <!--end::Svg Icon-->
                                     </span>
                                 </span>
-                                <span class="navi-text font-size-lg">Penalties</span>
+                                <span class="navi-text font-size-lg">Charges</span>
                             </a>
                         </div>
 
@@ -282,8 +282,8 @@
                 @case('loan-files')
                     @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
                     @break 
-                @case('penalties')
-                    @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-penalties-' . $loan->id))
+                @case('charges')
+                    @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-charges-' . $loan->id))
                     @break 
                 @case('settings')
                     @livewire('loan-settings.loan-setting-form', ['loanId' => $loan->id, 'loanSettingId' => $loan->loanSetting ? $loan->loanSetting->id : null], key('loan-settings-' . $loan->id))
