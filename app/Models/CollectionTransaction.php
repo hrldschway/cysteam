@@ -20,6 +20,8 @@ class CollectionTransaction extends Model
     protected $fillable = [
         'collection_id',
         'collection_group_id',
+        'borrower_id',
+        'loan_id',
         'source_id',
         'source_type',
         'amount',
@@ -42,6 +44,16 @@ class CollectionTransaction extends Model
     public function collectionGroup()
     {
         return $this->belongsTo(CollectionGroup::class);
+    }
+
+    public function borrower()
+    {
+        return $this->belongsTo(Borrower::class);
+    }
+
+    public function loan()
+    {
+        return $this->belongsTo(Loan::class);
     }
 
     public function source()
