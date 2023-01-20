@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BorrowerApplicationState;
+use App\Enums\ChargeType;
 use App\Enums\LoanDeductionType;
 use App\Enums\LoanState;
 use App\Models\AmortizationSchedule;
@@ -117,10 +118,12 @@ class LendingDashboardController extends Controller
 
         $totalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('amount');
 
-        $totalPenalty = LoanPenalty::where('is_submitted', 1)->sum('amount');
+        $totalPenalty = LoanPenalty::where('charge_type', ChargeType::PENALTY)->where('is_submitted', 1)->sum('amount');
+
+        $totalOthers = LoanPenalty::where('charge_type', ChargeType::OTHERS)->where('is_submitted', 1)->sum('amount');
 
 
-        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 'totalOutstandingOpenLoans', 'totalPenalty'));
+        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 'totalOutstandingOpenLoans', 'totalPenalty', 'totalOthers'));
     }
 
     public function accountsOverview(Request $request)
