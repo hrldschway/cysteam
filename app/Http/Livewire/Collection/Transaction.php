@@ -58,6 +58,7 @@ class Transaction extends Component
     {
         return [
             'updateRemarks' => '$refresh',
+            'updateDueDate' => '$refresh',
         ];
     }
 
