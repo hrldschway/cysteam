@@ -286,7 +286,7 @@
                     @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-penalties-' . $loan->id))
                     @break 
                 @case('settings')
-                    @livewire('loan-settings.loan-setting-form', ['loanId' => $loan->id, 'loanSettingId' => $loan->loanSetting->id], key('loan-settings-' . $loan->id))
+                    @livewire('loan-settings.loan-setting-form', ['loanId' => $loan->id, 'loanSettingId' => $loan->loanSetting ? $loan->loanSetting->id : null], key('loan-settings-' . $loan->id))
                     @break 
             @endswitch
         </div>
