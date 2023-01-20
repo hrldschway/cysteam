@@ -6,10 +6,10 @@ use BenSampo\Enum\Enum;
 
 /**
  * @method static static PENALTY()
- * @method static static OTHERS()
+ * @method static static CHARGES()
  */
 final class ChargeType extends Enum
 {
     const PENALTY   =   'Penalty';
-    const OTHERS    =   'Others';
+    const CHARGES    =   'Charges';
 }
