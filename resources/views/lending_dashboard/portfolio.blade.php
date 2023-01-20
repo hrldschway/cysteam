@@ -93,26 +93,26 @@
       </div>
     </div>
 </div>
-
-<div class="row">
-  <div class="col-xl-12">
-      <div class="card card-stretch gutter-b">
-          <div class="card-header align-items-center border-0 mt-4">
-              <h3 class="align-items-start flex-column">
-                  <span class="font-weight-bolder text-dark">Loans Released This Month vs Last Month</span>
-              </h3>
-          </div>
-          <div class="px-1">
-              <div id="loan_released_comparison_chart" style="height: 300px; width:auto;"></div>
-          </div>
-      </div>
+  
+  <div class="row">
+    <div class="col-xl-12">
+        <div class="card card-stretch gutter-b">
+            <div class="card-header align-items-center border-0 mt-4">
+                <h3 class="align-items-start flex-column">
+                    <span class="font-weight-bolder text-dark">Loans Released This Month vs Last Month</span>
+                </h3>
+            </div>
+            <div class="px-1">
+                <div id="loan_released_comparison_chart" style="height: 300px; width:auto;"></div>
+            </div>
+        </div>
+    </div>
   </div>
-</div>
 @endsection
 
-@push('script')
-<script>
-  const chart = new Chartisan({
+@push('scripts')
+    <script>
+    const chart5 = new Chartisan({
         el: '#loan_released_comparison_chart',
         url: "@chart('loan_released_comparison_chart')",
         hooks: new ChartisanHooks()
@@ -157,5 +157,5 @@
             .tooltip()
             .legend()
     });
-</script>
+    </script>
 @endpush
