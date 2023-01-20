@@ -273,7 +273,7 @@
                                                 @break
 
                                                 @case('App\Models\LoanPenalty')
-                                                    <span>Loan Charges</span>
+                                                    <span>Loan&nbsp;{{ $collectionTransaction->extra_parameter }}</span>
                                                 @break
 
                                                 @case('App\Models\Payment')
