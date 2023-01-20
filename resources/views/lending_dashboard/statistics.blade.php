@@ -34,7 +34,7 @@
               </div>
               <div class="col bg-light-success px-6 py-8 rounded-xl mb-5">
                 <span class="text-success font-weight-bold text-xl d-block my-2">
-                  0
+                  @money($feeOutsdandingOpenLoans ?? 0, 'PHP')
                 </span>
                 <a href="#" class="text-success font-weight-bold text-md mt-2">Fees Outstanding Open Loans</a>
               </div>
