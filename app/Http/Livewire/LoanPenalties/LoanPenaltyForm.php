@@ -45,6 +45,7 @@ class LoanPenaltyForm extends ModalComponent
     {
         $this->validate();
 
+        $vat = $this->loanPenalty->amount * env('TAX');
         $statusMessage = 'Penalty has been created.';
         if ($this->loanPenalty->id) {
             $statusMessage = 'Penalty has been updated.';
@@ -53,7 +54,7 @@ class LoanPenaltyForm extends ModalComponent
         $this->loanPenalty->loan_id = $this->loanId;
         $this->loanPenalty->charge_type = $this->loanPenalty->charge_type;
         $this->loanPenalty->description = $this->loanPenalty->description;
-        $this->loanPenalty->amount = $this->loanPenalty->amount;
+        $this->loanPenalty->amount = $this->loanPenalty->amount + $vat;
         $this->loanPenalty->user_id = Auth::user()->id;
         $this->loanPenalty->save();
 
