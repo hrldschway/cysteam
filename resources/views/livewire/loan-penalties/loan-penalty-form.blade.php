@@ -54,12 +54,15 @@
 
             <input wire:model.lazy="loanPenalty.amount" type="text"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-
-            @error('loanPenalty.amount')
-                <span class="text-red-500">
-                    {{ $message }}
-                </span>
-            @enderror
+            <div class="d-flex flex-col">
+                <i class="text-dark-50 text-xs mt-1">12% VAT will be automatically added to the amount.</i>
+    
+                @error('loanPenalty.amount')
+                    <span class="text-red-500">
+                        {{ $message }}
+                    </span>
+                @enderror
+            </div>
         </div>
 
         <div class="bg-white-50 flex justify-end">
