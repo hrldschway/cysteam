@@ -82,7 +82,7 @@
                 </div>
                 <div>
                   <span class="font-weight-bold text-gray-500 text-xl">Others -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalOthers ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalCharges ?? 0, 'PHP')</span>
                 </div>
               </div>
             <div class="d-flex align-items-center">

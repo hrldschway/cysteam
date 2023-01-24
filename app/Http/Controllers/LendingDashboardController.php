@@ -120,10 +120,10 @@ class LendingDashboardController extends Controller
 
         $totalPenalty = LoanPenalty::where('charge_type', ChargeType::PENALTY)->where('is_submitted', 1)->sum('amount');
 
-        $totalOthers = LoanPenalty::where('charge_type', ChargeType::OTHERS)->where('is_submitted', 1)->sum('amount');
+        $totalCharges = LoanPenalty::where('charge_type', ChargeType::CHARGES)->where('is_submitted', 1)->sum('amount');
 
 
-        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 'totalOutstandingOpenLoans', 'totalPenalty', 'totalOthers'));
+        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges'));
     }
 
     public function accountsOverview(Request $request)
