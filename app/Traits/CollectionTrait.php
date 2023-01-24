@@ -61,6 +61,12 @@ trait CollectionTrait
                     $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
                     $parentCollectionTransaction->save();
 
+                    if ($parentCollectionTransaction->source_type = AmortizationSchedule::class || 
+                        $parentCollectionTransaction->source_type = LoanPenalty::class) {
+                        $collectionTransaction->borrower_id = $parentCollectionTransaction->borrower_id;
+                        $collectionTransaction->loan_id = $parentCollectionTransaction->loan_id;
+                    }
+
                     $collectionTransaction->save();
                     
                     break;
@@ -72,9 +78,11 @@ trait CollectionTrait
                     break;
                 
                 case LoanPenalty::class:
+                    $collectionTransaction->borrower_id = $model->loan->borrower_id;
+                    $collectionTransaction->loan_id = $model->loan->id;
                     $collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = $model->description;
-                    $collectionTransaction->extra_parameter = $model->loan->borrower->id;
+                    $collectionTransaction->extra_parameter = $model->charge_type;
                     $collectionTransaction->save();
                     break;
 
@@ -97,6 +105,8 @@ trait CollectionTrait
                     break;
 
 				case AmortizationSchedule::class:
+                    $collectionTransaction->borrower_id = $model->loan->borrower_id;
+                    $collectionTransaction->loan_id = $model->loan->id;
 					$collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = 'Amortization schedule ' . $model->due_date;
 					$collectionTransaction->due_date_at = $model->due_date;

@@ -309,78 +309,78 @@
                     </div>
                 </div>
             </div>
-            
-            <div class="w-100 d-flex justify-content-end">
-                <div class="w-100 bg-white rounded d-flex justify-content-end p-5">
+
+            <div class="card card-custom gutter-b">
+                <div class="card-header border-0 pt-5">
+                    <h5 class="card-title font-weight-bolder">
+                        Due Dates
+                    </h5>
+                </div>
+                <div class="card-body d-flex flex-column pt-0">
                     <div class="w-100 d-flex flex-col">
-                        <h5 class="card-label">
-                            Due Dates
-                        </h5>
-                        <div class="w-100 d-flex flex-col">
-                            <span class="text-dark font-weight-bolder text-lg mb-2">Today</span>
-                            <div class="d-flex flex-col rounded">
-                                @if ($todayDueDates->isNotEmpty())
-                                    @foreach ($todayDueDates as $todayDueDate)
-                                        <div class="d-flex flex-column flex-grow-1 mr-2">
-                                            <span class="font-weight-bolder text-dark-75 text-md">
-                                                {{ date('F j, Y', strtotime($todayDueDate->due_date_at)) }}
-                                            </span>
-                                            <span
-                                                class="text-dark-50 text-sm">
-                                                {{ $todayDueDate->remarks }}
-                                            </span>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <span class="text-dark-75 text-md">No due dates for this day.</span>
-                                @endif
-                            </div>
+                        <span class="text-dark-50 font-weight-bolder text-lg mb-2">Today</span>
+                        <div class="d-flex flex-col rounded">
+                            @if ($todayDueDates->isNotEmpty())
+                                @foreach ($todayDueDates as $todayDueDate)
+                                    <div class="d-flex flex-column line-height-md flex-grow-1 mr-2 mb-2">
+                                        <span class="font-weight-bolder text-dark-75 text-md">
+                                            {{ date('F j, Y', strtotime($todayDueDate->due_date_at)) }}
+                                        </span>
+                                        <span
+                                            class="text-dark-50 text-sm">
+                                            {{ $todayDueDate->remarks }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            @else
+                                <span class="text-dark-75 text-md">No due dates for this day.</span>
+                            @endif
                         </div>
-            
-                        <div class="border-top my-3"></div>
-            
-                        <div class="w-100 d-flex flex-col">
-                            <span class="text-dark font-weight-bolder text-lg mb-2">This Week</span>
-                            <div class="d-flex flex-col rounded">
-                                @if ($thisWeekDueDates->isNotEmpty())
-                                    @foreach ($thisWeekDueDates as $thisWeekDueDate)
-                                        <div class="d-flex flex-column flex-grow-1 mr-2">
-                                            <span class="font-weight-bolder text-dark-75 text-md">
-                                                {{ date('F j, Y', strtotime($thisWeekDueDate->due_date_at)) }}
-                                            </span>
-                                            <span
-                                                class="text-dark-50 text-sm">
-                                                {{ $thisWeekDueDate->remarks }}
-                                            </span>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <span class="text-dark-75 text-md">No due dates for this week.</span>
-                                @endif
-                            </div>
-                        </div>
-            
-                        <div class="border-top my-3"></div>
+                    </div>
         
-                        <div class="w-100 d-flex flex-col">
-                            <span class="text-dark font-weight-bolder text-lg mb-2">This Month</span>
-                            <div class="d-flex flex-col rounded">
-                                @if ($thisMonthDueDates->isNotEmpty())
-                                    @foreach ($thisMonthDueDates as $thisMonthDueDate)
-                                        <div class="d-flex flex-column flex-grow-1 mr-2">
-                                            <span class="font-weight-bolder text-dark-75 text-md">
-                                                {{ date('F j, Y', strtotime($thisMonthDueDate->due_date_at)) }}
-                                            </span>
-                                            <span
-                                                class="text-dark-50 text-sm">
-                                                {{ $thisMonthDueDate->remarks }}
-                                            </span>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <span class="text-dark-75 text-md">No due dates for this month.</span>
-                                @endif
-                            </div>
+                    <div class="border-top mb-3 mt-1"></div>
+        
+                    <div class="w-100 d-flex flex-col">
+                        <span class="text-dark-50 font-weight-bolder text-lg mb-2">This Week</span>
+                        <div class="d-flex flex-col rounded">
+                            @if ($thisWeekDueDates->isNotEmpty())
+                                @foreach ($thisWeekDueDates as $thisWeekDueDate)
+                                    <div class="d-flex flex-column line-height-md flex-grow-1 mr-2 mb-2">
+                                        <span class="font-weight-bolder text-dark-75 text-md">
+                                            {{ date('F j, Y', strtotime($thisWeekDueDate->due_date_at)) }}
+                                        </span>
+                                        <span
+                                            class="text-dark-50 text-sm">
+                                            {{ $thisWeekDueDate->remarks }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            @else
+                                <span class="text-dark-75 text-md">No due dates for this week.</span>
+                            @endif
+                        </div>
+                    </div>
+        
+                    <div class="border-top mb-3 mt-1"></div>
+    
+                    <div class="w-100 d-flex flex-col">
+                        <span class="text-dark-50 font-weight-bolder text-lg mb-2">This Month</span>
+                        <div class="d-flex flex-col rounded">
+                            @if ($thisMonthDueDates->isNotEmpty())
+                                @foreach ($thisMonthDueDates as $thisMonthDueDate)
+                                    <div class="d-flex flex-column line-height-md flex-grow-1 mr-2 mb-2">
+                                        <span class="font-weight-bolder text-dark-75 text-md">
+                                            {{ date('F j, Y', strtotime($thisMonthDueDate->due_date_at)) }}
+                                        </span>
+                                        <span
+                                            class="text-dark-50 text-sm">
+                                            {{ $thisMonthDueDate->remarks }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            @else
+                                <span class="text-dark-75 text-md">No due dates for this month.</span>
+                            @endif
                         </div>
                     </div>
                 </div>

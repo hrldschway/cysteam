@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Loans;
 
 use App\Enums\LoanState;
 use App\Models\AmortizationSchedule;
+use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use App\Models\Collateral;
 use App\Models\CollectionTransaction;
@@ -184,20 +185,20 @@ class LoanIndex extends Component
     public function render()
     {
         $loans = $this->getLoans();
-
-        $todayDueDates = CollectionTransaction::where('extra_parameter', $this->borrowerId)
-            ->where('due_date_at', Carbon::now()->format('Y-m-d'))->where('source_type', AmortizationSchedule::class)
-                ->orWhere('source_type', LoanPenalty::class)
-                    ->whereNotNull('due_date_at')->get();
         
-        $thisWeekDueDates = CollectionTransaction::where('extra_parameter', $this->borrowerId)
-            ->whereBetween('due_date_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-                ->where('source_type', AmortizationSchedule::class)->orWhere('source_type', LoanPenalty::class)
-                    ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
+        $borrower = Borrower::find($this->borrowerId);
 
-        $thisMonthDueDates = CollectionTransaction::where('extra_parameter', $this->borrowerId)
-            ->whereMonth('due_date_at', Carbon::now()->month)
-                ->where('source_type', AmortizationSchedule::class)->orWhere('source_type', LoanPenalty::class)
+        $todayDueDates = $borrower->collectionTransactions()
+            ->where('due_date_at', Carbon::now()->format('Y-m-d'))
+                        ->whereNotNull('due_date_at')->get();
+        
+        $thisWeekDueDates = $borrower->collectionTransactions()
+            ->whereBetween('due_date_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
+                ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
+                        ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
+
+        $thisMonthDueDates = CollectionTransaction::where('borrower_id', $this->borrowerId)
+            ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
                     ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
 
         return view('livewire.loans.loan-index', 
