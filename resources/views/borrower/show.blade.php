@@ -1,0 +1,175 @@
+@extends('layouts.admin')
+
+@section('title', 'Show Borrower')
+
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a href="{{ route('borrowers.index') }}" class="text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a class="text-muted">Borrower Details</a>
+    </li>
+@endsection
+
+@section('content')
+
+    <div class="card card-custom gutter-b">
+        <div class="card-body">
+            <!--begin::Details-->
+            <div class="d-flex mb-9">
+                <!--begin: Pic-->
+                <div class="flex-shrink-0 mr-7 mt-lg-0 mt-3">
+
+                    @if($borrower->image)
+                        <a href="{{ $borrower->image }}" class="symbol symbol-50 symbol-lg-120" target="_blank">
+                            <img src="{{ $borrower->image }}" alt="image" style="
+                                max-height: 120px;
+                                min-height: 120px;
+                                max-width: 120px;
+                                min-width: 120px;
+                                object-fit: cover;">
+                        </a>
+                    @else
+                        <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
+                            <span class="font-size-h1 symbol-label font-weight-boldest">
+                                @php
+                                    $words = explode(" ", $borrower->personnel_name);
+                                    $acronym = "";
+
+                                    foreach ($words as $w) {
+                                        $acronym .= $w[0];
+                                    }
+                                @endphp
+                                {{ $acronym }}
+                            </span>
+                        </div>
+                    @endif
+                    
+                </div>
+                <!--end::Pic-->
+                <!--begin::Info-->
+                <div class="flex-grow-1">
+                    <!--begin::Title-->
+                    <div class="d-flex justify-content-between flex-wrap mt-1">
+                        <div class="d-flex mr-3">
+                            <div class="d-flex flex-col">
+                                <a href="#" class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $borrower->personnel_name }}</a>
+                                <a href="#" class="text-muted text-sm font-weight-bold">{{ $borrower->company }}</a>
+                            </div>
+                            <a href="#">
+                                <i class="flaticon2-correct text-success font-size-h5"></i>
+                            </a>
+                        </div>
+                        @if($borrower->collectionTransactions->isNotEmpty())
+                            <a href="{{ route('collections.transactions', $borrower->customer->id) }}" target="_blank" class="text-dark-75 text-hover-primary mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                <u>View Satement of Account</u>
+                                <i class="fas fa-external-link-alt ml-1 icon-nm text-dark-75"></i>
+                            </a>
+                        @endif
+                    </div>
+                    <!--end::Title-->
+                    <!--begin::Content-->
+                    <div class="d-flex flex-wrap justify-content-between mt-1">
+                        <div class="d-flex flex-column flex-grow-1 pr-8">
+                            <div class="d-flex flex-wrap mb-4">
+                                @if($borrower->working_status)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon-suitcase mr-2 font-size-lg"></i>
+                                        {{ $borrower->working_status }}
+                                    </a>
+                                @endif
+                                @if($borrower->customer->email)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-new-email mr-2 font-size-lg"></i>
+                                        {{ $borrower->customer->email }}
+                                    </a>
+                                @endif
+                                @if($borrower->customer->contact_number)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-phone mr-2 font-size-lg"></i>
+                                        {{ $borrower->customer->contact_number }}
+                                    </a>
+                                @endif
+                                @if($borrower->customer->municipality || $borrower->customer->street || $borrower->customer->barangay)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold">
+                                        <i class="flaticon2-placeholder mr-2 font-size-lg"></i>
+                                        {{ $borrower->address }}
+                                    </a>
+                                @endif
+                            </div>
+                            <span class="font-weight-bold text-dark-50">{{ $borrower->description }}</span>
+                        </div>
+                    </div>
+                    <!--end::Content-->
+                </div>
+                <!--end::Info-->
+            </div>
+            <!--end::Details-->
+            <div class="separator separator-solid"></div>
+            <!--begin::Items-->
+            <div class="d-flex align-items-center flex-wrap mt-8">
+                <!--begin::Item-->
+                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                    <span class="mr-4">
+                        <i class="flaticon-piggy-bank display-4 text-muted font-weight-bold"></i>
+                    </span>
+                    <div class="d-flex flex-column text-dark-75">
+                        <span class="font-weight-bolder font-size-sm">Total Loan</span>
+                        <span class="font-weight-bolder font-size-h5">
+                        <span class="text-dark-50 font-weight-bold">@money($borrower->loans()->sum('amount'), 'PHP')
+                    </div>
+                </div>
+                <!--end::Item-->
+                <!--begin::Item-->
+                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                    <span class="mr-4">
+                        <i class="flaticon-confetti display-4 text-muted font-weight-bold"></i>
+                    </span>
+                    <div class="d-flex flex-column text-dark-75">
+                        <span class="font-weight-bolder font-size-sm">Total Interest</span>
+                        <span class="font-weight-bolder font-size-h5">
+                        <span class="text-dark-50 font-weight-bold">@money($borrower->loans->sum('total_interest'), 'PHP')
+                    </div>
+                </div>
+                <!--end::Item-->
+                <!--begin::Item-->
+                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                    <span class="mr-4">
+                        <i class="flaticon-pie-chart display-4 text-muted font-weight-bold"></i>
+                    </span>
+                    <div class="d-flex flex-column text-dark-75">
+                        <span class="font-weight-bolder font-size-sm">Total Penalties</span>
+                        <span class="font-weight-bolder font-size-h5">
+                        <span class="text-dark-50 font-weight-bold">@money($totalLoanPenaltiesAmount, 'PHP')
+                    </div>
+                </div>
+                <!--end::Item-->
+                <!--begin::Item-->
+                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                    <span class="mr-4">
+                        <i class="flaticon-file-2 display-4 text-muted font-weight-bold"></i>
+                    </span>
+                    <div class="d-flex flex-column flex-lg-fill">
+                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrower->loan_files_count }} Files</span>
+                        <a href="{{ route('borrowers.borrowerLoanFiles', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
+                    </div>
+                </div>
+                <!--end::Item-->
+                <!--begin::Item-->
+                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                    <span class="mr-4">
+                        <i class="flaticon-chat-1 display-4 text-muted font-weight-bold"></i>
+                    </span>
+                    <div class="d-flex flex-column">
+                        <span class="text-dark-75 font-weight-bolder font-size-sm">648 Comments</span>
+                        <a href="#" class="text-primary font-weight-bolder">View</a>
+                    </div>
+                </div>
+                <!--end::Item-->
+            </div>
+            <!--begin::Items-->
+        </div>
+    </div>
+    <!--end::Card-->
+    @livewire('loans.loan-index', ['borrowerId' => $borrower->id], key('borrower-' . $borrower->id . '-loans'))
+@endsection

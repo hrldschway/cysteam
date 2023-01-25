@@ -37,6 +37,7 @@
         "optix/media": "^0.5.0",
         "pamitvn/consoletvs-charts": "^7.3",
         "phpoffice/phpspreadsheet": "^1.15",
+        "riskihajar/terbilang": "^1.2",
         "sentry/sentry-laravel": "^2.7",
         "spatie/laravel-permission": "^5.1",
         "wire-elements/modal": "1.0"

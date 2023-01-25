@@ -58,6 +58,8 @@
                                     <tr>
                                         <th>Employee</th>
                                         <th>Description</th>
+                                        <th>Total Cost</th>
+                                        <th>Total Sales</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -90,6 +92,26 @@
                                             </div>
                                         </td>
 
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($inventoryWithdrawal->total_amount ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($inventoryWithdrawal->total_sales ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        
                                         <td class="text-right">
                                             <div class="dropdown dropdown-inline">
                                                 <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

@@ -59,6 +59,10 @@
                                     <th>Name</th>
                                     <th class="text-center">Unit Of Measurement</th>
                                     <th class="text-center">Quantity</th>
+                                    <th class="text-center">Width</th>
+                                    <th class="text-center">Height</th>
+                                    <th class="text-center">Length</th>
+                                    <th class="text-center">Weight</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -102,6 +106,54 @@
                                                 </span>
                                             </div>
                                         </div>
+                                    </td>
+
+                                    <td>
+                                        @if($size->width)
+                                            <div class="text-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $size->width }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($size->height)
+                                            <div class="text-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $size->height }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($size->length)
+                                            <div class="text-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $size->length }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($size->weight)
+                                            <div class="text-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $size->weight }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endif
                                     </td>
 
                                     <td class="text-right">

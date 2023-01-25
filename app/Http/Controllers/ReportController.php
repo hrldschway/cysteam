@@ -62,7 +62,7 @@ class ReportController extends Controller
     }
     
     public function splitReceipt(Cart $cart)
-    {
+    { 
         $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
 
         $receiptItems = $receipt->receiptItems;

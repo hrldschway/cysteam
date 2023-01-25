@@ -50,9 +50,7 @@ menu-item-active
                     {{-- To do: to remove --}}
                     @if (ENV('MODULE_POS'))
                         @can('carts_access')
-                            <li class="menu-item menu-item-submenu @route('pos.*')
-menu-item-active
-@endroute"
+                            <li class="menu-item menu-item-submenu @route('pos.*') menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('pos.index') }}" class="menu-link">
                                     <span class="menu-text">POS</span>
@@ -65,9 +63,7 @@ menu-item-active
                     {{-- Bookings --}}
                     @if (ENV('BOOKING'))
                         @can('bookings_access')
-                            <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*'])
-menu-item-active
-@endroute"
+                            <li class="menu-item menu-item-submenu @route(['bookings.*', 'bookingItems.*']) menu-item-active @endroute"
                                 aria-haspopup="true" data-menu-toggle="hover">
                                 <a href="{{ route('bookings.index') }}" class="menu-link menu-toggle">
                                     <span class="menu-text">Booking</span>
@@ -76,6 +72,94 @@ menu-item-active
                         @endcan
                     @endif
                     {{-- Bookings --}}
+
+                    {{-- Lending --}}
+                @if (ENV('LENDING'))
+                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*']) menu-item-active menu-item-open @endroute"
+                    aria-haspopup="true" data-menu-toggle="hover">
+                    <a href="javascript:;" class="menu-link menu-toggle">
+                        <span class="menu-text">Lending</span>
+                        <i class="menu-arrow"></i>
+                    </a>
+
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('lendingDashboards.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('lendingDashboards.portfolio') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Dashboard</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('borrowers.index') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('borrowers.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Borrower Overview</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+					<div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('borrowers.borrowerApplications') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('borrowers.borrowerApplications') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Borrower Applications</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+					<div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('loans.loanCalculator') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('loans.loanCalculator') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Loan Calculator</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {{-- Todo: Need to refine
+					 <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('customerDivisions.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('customerDivisions.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Division Overview</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div> --}}
+                </li>
+                @endif
+                {{-- Lending --}}
 
                     {{-- Inventory --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Accountant']))

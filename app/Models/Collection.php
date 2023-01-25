@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Scopes\CartReportScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;

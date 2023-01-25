@@ -300,6 +300,7 @@
                                             <td class="font-weight-bolder">
                                                 {{ $trucking->id }}
                                             </td>
+                                            <td></td>
                                         </tr>
                                         <tr>
                                             <td style="width: 25%;">
@@ -308,6 +309,7 @@
                                             <td>
                                                 {{ $trucking->name }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -317,6 +319,7 @@
                                             <td>
                                                 {{ $trucking->details }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -325,6 +328,43 @@
                                             </td>
                                             <td>
                                                 {{ $trucking->truckingItems()->count() }}
+                                            </td>
+                                            <td></td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Total Volume</span>
+                                            </td>
+                                                <td>
+                                                    @if($trucking->volume)
+                                                        {{ number_format($trucking->volume, 2) }}
+                                                    @endif
+                                                </td>
+                                            <td class="text-right">
+                                                @if($trucking->truckingItems->isNotEmpty())
+                                                    <a wire:click="calculateVolume()" class="btn btn-sm btn-primary">
+                                                        Calculate Volume
+                                                    </a>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Total Weight</span>
+                                            </td>
+                                            <td>
+                                                @if($trucking->weight)
+                                                    {{ number_format($trucking->weight, 2) }}
+                                                @endif
+                                            </td>
+                                            <td class="text-right">
+                                                @if($trucking->truckingItems->isNotEmpty())
+                                                    <a wire:click="calculateWeight()" class="btn btn-sm btn-primary">
+                                                        Calculate Weight
+                                                    </a>
+                                                @endif
                                             </td>
                                         </tr>
 
@@ -335,6 +375,7 @@
                                             <td>
                                                 {{ Carbon\Carbon::parse($trucking->start_at)->format('F j, Y') }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -344,6 +385,7 @@
                                             <td>
                                                 {{ Carbon\Carbon::parse($trucking->end_at)->format('F j, Y') }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                     </tbody>

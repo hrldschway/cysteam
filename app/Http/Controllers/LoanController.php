@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Collateral;
+use App\Enums\RepaymentFrequencyEnum;
+use App\Exports\AmortizationExport;
+use App\Exports\LoansExport;
+use App\Models\Borrower;
+use App\Models\Loan;
+use Illuminate\Http\Request;
+use PDF;
+use Illuminate\Support\Facades\Redirect;
+
+class LoanController extends Controller
+{
+    public function index()
+    {
+        return view('loans.index');
+    }
+
+    public function create()
+    {
+        return view('loans.create');
+    }
+
+    public function edit(Loan $loan)
+    {
+        return view('loans.edit', compact('loan'));
+    }
+
+    public function show(Loan $loan)
+    {
+        return view('loans.show', compact('loan'));
+    }
+
+    public function collateral(Loan $loan, Collateral $collateral)
+    {
+        return view('collateral.show', compact('loan', 'collateral'));
+    }
+
+    public function createAmortization(Borrower $borrower, Loan $loan)
+    {
+		if ($loan->confirmed_amortization) {
+			session()->flash('status', "Amoritization schedule already generated");
+			return Redirect::back();
+		}
+
+        $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
+
+        return view('loans.create_amortization', compact('repaymentFrequencies', 'loan'), [$borrower->id, $loan->id]);
+    }
+
+	public function loanCalculator(Borrower $borrower, Loan $loan)
+    {
+        $repaymentFrequencies = RepaymentFrequencyEnum::getValues();
+
+        return view('loans.loan_calculator', compact('repaymentFrequencies'));
+    }
+    
+    public function printDisclosureReceipt(Loan $loan)
+    { 
+        $pdf = PDF::loadView('pdf.loan-disclosure-receipt', compact('loan'))->setPaper('letter');
+
+        return $pdf->stream('disclosure-receipt.pdf');
+    }
+    
+    public function printAmortizationSchedule(Loan $loan)
+    { 
+        $pdf = PDF::loadView('pdf.amortization-schedule', compact('loan'))->setPaper('letter');
+
+        return $pdf->stream('amortization-schedule.pdf');
+    }
+    
+    public function printNonNegotiablePromisoryNote(Loan $loan)
+    { 
+        $pdf = PDF::loadView('pdf.non-negotiable-promisory-note', compact('loan'))->setPaper('letter');
+
+        return $pdf->stream('amortization-schedule.pdf');
+    }
+    
+    public function printCashReceipt(Loan $loan)
+    { 
+        $pdf = PDF::loadView('pdf.cash-receipt', compact('loan'))->setPaper('letter');
+
+        return $pdf->stream('amortization-schedule.pdf');
+    }
+    
+    public function amortizationScheduleExport(Loan $loan)
+    {
+        return new AmortizationExport($loan);
+    }
+    
+    public function createDisclosureReceipt(Loan $loan)
+    { 
+        return view('loans.loan_disclosure', compact('loan'));
+    }
+    
+    public function loanFiles(Loan $loan)
+    { 
+        return view('loans.loan_files', compact('loan'));
+    }
+
+    public function loansExport(Request $request, Borrower $borrower, $selectedState = 'All')
+    {
+        return new LoansExport($request, $borrower, $selectedState);
+    }
+}

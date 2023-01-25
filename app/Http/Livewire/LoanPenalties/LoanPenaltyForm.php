@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Livewire\LoanPenalties;
+
+use App\Enums\ChargeType;
+use App\Models\LoanPenalty;
+use Illuminate\Support\Facades\Auth;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use LivewireUI\Modal\ModalComponent;
+
+class LoanPenaltyForm extends ModalComponent
+{
+    use LivewireAlert;
+
+    public $loanId;
+
+    public $loanPenalty;
+
+    protected function rules()
+    {
+        return [
+            'loanPenalty.id' => ['bail', 'nullable'],
+            'loanPenalty.charge_type' => ['bail', 'required'],
+            'loanPenalty.description' => ['bail', 'required'],
+            'loanPenalty.amount' => ['bail', 'required', 'numeric'],
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'loanPenalty.description.required' => 'Description field is required',
+            'loanPenalty.amount.required' => 'Amount field is required.',
+            'loanPenalty.amount.numeric' => 'Provide a valid amount.',
+        ];
+    }
+
+    public function mount($loanId, $loanPenaltyId = null)
+    {
+        $this->loanId = $loanId;
+        $this->loanPenalty = LoanPenalty::findOrNew($loanPenaltyId);
+    }
+
+    public function saveLoanPenalty()
+    {
+        $this->validate();
+
+        $vat = $this->loanPenalty->amount * env('TAX');
+        $statusMessage = 'Penalty has been created.';
+        if ($this->loanPenalty->id) {
+            $statusMessage = 'Penalty has been updated.';
+        }
+        
+        $this->loanPenalty->loan_id = $this->loanId;
+        $this->loanPenalty->charge_type = $this->loanPenalty->charge_type;
+        $this->loanPenalty->description = $this->loanPenalty->description;
+        $this->loanPenalty->amount = $this->loanPenalty->amount + $vat;
+        $this->loanPenalty->user_id = Auth::user()->id;
+        $this->loanPenalty->save();
+
+        $this->closeModal();
+        $this->emitTo('loan-penalties.loan-penalty-index', 'refresh');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $statusMessage,
+        ]);
+    }
+
+
+
+    public function render()
+    {
+        $chargeTypes = ChargeType::getValues();
+
+        return view('livewire.loan-penalties.loan-penalty-form', compact('chargeTypes'));
+    }
+}

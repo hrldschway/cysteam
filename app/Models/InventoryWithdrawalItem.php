@@ -14,8 +14,27 @@ class InventoryWithdrawalItem extends Model
     protected $fillable = [
         'inventory_withdrawal_id',
         'item_id',
-        'quantity'
+        'quantity',
+        'cost',
+        'amount',
+        'price',
+        'sales'
     ];
+
+    protected $appends = [
+        'quantity_by_piece',
+        'price_with_tax',
+    ];
+
+    public function getPriceWithTaxAttribute()
+    {
+        return round(applyTax($this->price), 2);
+    }
+  
+    public function getQuantityByPieceAttribute()
+    {
+        return AttributeAccessor::getPieceQuantity($this->sizes, $this);
+    }
 
     public function getQuantityAttribute($value)
     {
@@ -35,5 +54,10 @@ class InventoryWithdrawalItem extends Model
     public function generalInventory()
     {
         return $this->morphOne(GeneralInventory::class, 'source');
+    }
+
+    public function sizes()
+    {
+        return $this->belongsToMany(Size::class)->withPivot('total')->withTimestamps();
     }
 }

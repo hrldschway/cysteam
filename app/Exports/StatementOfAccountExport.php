@@ -31,7 +31,8 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
 
     public function query()
     {
-        $collectionTransactions = CollectionTransaction::whereNotNull('due_date_at')
+        $collectionTransactions = CollectionTransaction::searchCollectionTransactions($this->request->search)
+            ->whereNotNull('due_date_at')
             ->whereHasMorph('source', [Cart::class, Debt::class])
             ->when($this->request->salesPerson != 'All', function ($query) {
                 $query->whereHasMorph('source', [Cart::class], function ($query) {
@@ -41,12 +42,12 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
                 });
             });
 
-            if (checkIfValidDate($this->request->startDate) && checkIfValidDate($this->request->endDate)) {
-                $collectionTransactions = $collectionTransactions->whereBetween(
-                    'created_at',
-                    [$this->request->startDate, $this->request->endDate]
-                );
-            }
+        if (checkIfValidDate($this->request->startDate) && checkIfValidDate($this->request->endDate)) {
+            $collectionTransactions = $collectionTransactions->whereBetween(
+                'created_at',
+                [$this->request->startDate, $this->request->endDate]
+            );
+        }
 
         $collectionTransactions = $collectionTransactions->where('balance', '>', 0)
             ->orderBy('due_date_at');
@@ -117,7 +118,7 @@ class StatementOfAccountExport implements FromQuery, Responsable, WithHeadings, 
         }
 
         return [
-            $collectionTransaction->collection->customer->name,
+            object_get($collectionTransaction->collection->customer, 'name'),
             $referenceNumber,
             $transaction,
             $collectionTransaction->balance,

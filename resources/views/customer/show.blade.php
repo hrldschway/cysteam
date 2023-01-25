@@ -74,6 +74,7 @@
             <div class="card-body">
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
+                        @livewire('upload-image.upload-image', ['imageId' => $customer->id, 'model' => App\Models\Customer::class])
                         <div class="col-sm-12">
                             <!--begin: Datatable-->
                             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline text-left border-bottom">
@@ -170,13 +171,24 @@
                                     </tr>
 
                                     <tr>
-                                        <td style="width: 25%;">
+                                       <td style="width: 25%;">
                                             <span class="text-muted"> Email</span>
                                         </td>
                                         <td>
                                             {{ $customer->email }}
                                         </td>
-                                    </tr>
+                                    </tr> 
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                             <span class="text-muted"> Birthday</span>
+                                         </td>
+                                         <td>
+                                            @if ($customer->date_of_birth)
+                                                {{ Carbon\Carbon::parse($customer->date_of_birth)->format('F j, Y') }}
+                                            @endif
+                                         </td>
+                                     </tr> 
 
                                     <tr>
                                         <td style="width: 25%;">

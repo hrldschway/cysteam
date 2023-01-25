@@ -40,9 +40,9 @@
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center">
-                                            @if((method_exists($user, 'thumbnails') && $user->thumbnails()->isNotEmpty()))
-                                                <img src="{{ $user->thumbnails()->first()->thumbnail_url }}"
-                                                    class="img-thumbnail text-center" style="height: 50px">
+                                            @if ($user->file)
+                                                <img src="{{ $user->file->url }}"
+                                                    class="img-thumbnail img-fluid text-center" style="height: 50px; width: 50px; object-fit:fill">
                                             @else
                                                 <div class="symbol symbol-50 symbol-light-success">
                                                     <div class="symbol-label font-user-h5">

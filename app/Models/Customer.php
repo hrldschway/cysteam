@@ -29,6 +29,7 @@ class Customer extends Model
         'credit_limit',
         'details',
         'email',
+        'date_of_birth',
         'extension_name',
         'mode_of_payment',
         'personnel_name',
@@ -36,6 +37,7 @@ class Customer extends Model
         'tin',
         'payment_terms',
         'is_key_account',
+        'image'
     ];
 
     protected $attributes = [
@@ -369,5 +371,15 @@ class Customer extends Model
     public function customerDiscounts()
     {
         return $this->hasMany(CustomerDiscount::class);
+    }
+
+    public function borrowers()
+    {
+        return $this->hasMany(Borrower::class);
+    }
+
+    public function file()
+    {
+        return $this->morphOne(File::class, 'file');
     }
 }

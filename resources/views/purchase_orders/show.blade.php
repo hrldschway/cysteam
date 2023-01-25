@@ -119,6 +119,7 @@
                                             <td>
                                                 {{ $purchaseOrder->purchase_order_no }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -128,6 +129,7 @@
                                             <td>
                                                 {{ $purchaseOrder->name }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -137,6 +139,7 @@
                                             <td>
                                                 {{ $purchaseOrder->description }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -146,6 +149,7 @@
                                             <td>
                                                 @money($purchaseOrder->total_ordered_amount ?? 0, 'PHP')
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -159,6 +163,7 @@
                                                     @money(0 ?? 0, 'PHP')
                                                 @endif
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -172,6 +177,7 @@
                                                     @money(0 ?? 0, 'PHP')
                                                 @endif
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -181,6 +187,7 @@
                                             <td>
                                                 {{ $purchaseOrder->state }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -190,6 +197,7 @@
                                             <td>
                                                 {{ $purchaseOrder->terms }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -199,6 +207,7 @@
                                             <td>
                                                 {{ $purchaseOrder->mode_of_payment }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         @if ($purchaseOrder->mode_of_payment == App\Enums\PurchaseOrderModeOfPayment::CHECK())
@@ -209,6 +218,7 @@
                                                 <td>
                                                     {{ $purchaseOrder->bank }}
                                                 </td>
+                                                <td></td>
                                             </tr>
 
                                             <tr>
@@ -218,6 +228,7 @@
                                                 <td>
                                                     {{ $purchaseOrder->check_number }}
                                                 </td>
+                                                <td></td>
                                             </tr>
                                         @endif
 
@@ -232,6 +243,7 @@
                                                     <i class="la la-remove text-danger"></i>
                                                 @endif
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         @if ($purchaseOrder->due_date_at)
@@ -242,6 +254,7 @@
                                                 <td>
                                                     {{ $purchaseOrder->due_date_at->diffForHumans() }}
                                                 </td>
+                                                <td></td>
                                             </tr>
                                         @endif
 
@@ -253,6 +266,7 @@
                                                 <td>
                                                     {{ $purchaseOrder->expected_delivery_at->diffForHumans() }}
                                                 </td>
+                                                <td></td>
                                             </tr>
                                         @endif
 
@@ -265,6 +279,7 @@
                                                     <a
                                                         href="{{ route('suppliers.show', $purchaseOrder->supplier->id) }}">{{ $purchaseOrder->supplier->name }}</a>
                                                 </td>
+                                                <td></td>
                                             </tr>
                                         @endisset
 
@@ -277,6 +292,7 @@
                                                     <a
                                                         href="{{ route('purchaseRequests.show', $purchaseOrder->purchaseRequest->id) }}">{{ $purchaseOrder->purchaseRequest->name }}</a>
                                                 </td>
+                                                <td></td>
                                             </tr>
                                         @endisset
 
@@ -289,8 +305,41 @@
                                                     <a
                                                         href="{{ route('chartOfAccounts.show', $purchaseOrder->chartOfAccount->id) }}">{{ $purchaseOrder->chartOfAccount->name }}</a>
                                                 </td>
+                                                <td></td>
                                             </tr>
                                         @endisset
+
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Total Volume</span>
+                                            </td>
+                                                <td>
+                                                    @if($purchaseOrder->volume)
+                                                        {{ number_format($purchaseOrder->volume, 2) }}
+                                                    @endif
+                                                </td>
+                                            <td class="text-right">
+                                                <a href="{{ route('purchaseOrders.calculateVolume', $purchaseOrder->id) }}" class="btn btn-sm btn-primary">
+                                                    Calculate Volume
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted"> Total Weight</span>
+                                            </td>
+                                            <td>
+                                                @if($purchaseOrder->weight)
+                                                    {{ number_format($purchaseOrder->weight, 2) }}
+                                                @endif
+                                            </td>
+                                            <td class="text-right">
+                                                <a href="{{ route('purchaseOrders.calculateWeight', $purchaseOrder->id) }}" class="btn btn-sm btn-primary">
+                                                    Calculate Weight
+                                                </a>
+                                            </td>
+                                        </tr>
 
                                         <tr>
                                             <td style="width: 25%;">
@@ -299,6 +348,7 @@
                                             <td>
                                                 {{ date_format($purchaseOrder->created_at, 'F j, Y H:i:s A') }}
                                             </td>
+                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -308,6 +358,7 @@
                                             <td>
                                                 {{ date_format($purchaseOrder->updated_at, 'F j, Y H:i:s A') }}
                                             </td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                 </table>

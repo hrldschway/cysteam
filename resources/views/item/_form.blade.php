@@ -196,6 +196,70 @@
 </div>
 {{-- Unit Of Measurement --}}
 
+{{-- Width --}}
+<div class="form-group row">
+    <label for="width" class="col-md-4 col-form-label text-md-right">Width:</label>
+    <div class="col-md-6">
+        <input id="width" type="number" class="form-control @error('width') is-invalid @enderror" 
+            name="width" value="{{ old('width', $item->width ?? null) }}" 
+            placeholder="Width" required>
+        @error('width')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Width --}}
+
+{{-- Height --}}
+<div class="form-group row">
+    <label for="height" class="col-md-4 col-form-label text-md-right">Height:</label>
+    <div class="col-md-6">
+        <input id="height" type="number" class="form-control @error('height') is-invalid @enderror" 
+            name="height" value="{{ old('height', $item->height ?? null) }}" 
+            placeholder="Height" required>
+        @error('height')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Height --}}
+
+{{-- Length --}}
+<div class="form-group row">
+    <label for="length" class="col-md-4 col-form-label text-md-right">Length:</label>
+    <div class="col-md-6">
+        <input id="length" type="number" class="form-control @error('length') is-invalid @enderror" 
+            name="length" value="{{ old('length', $item->length ?? null) }}" 
+            placeholder="Length" required>
+        @error('length')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Length --}}
+
+{{-- Weight --}}
+<div class="form-group row">
+    <label for="weight" class="col-md-4 col-form-label text-md-right">Weight:</label>
+    <div class="col-md-6">
+        <input id="weight" type="number" class="form-control @error('weight') is-invalid @enderror" 
+            name="weight" value="{{ old('weight', $item->weight ?? null) }}" 
+            placeholder="Weight" required>
+        @error('weight')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Weight --}}
+
 {{-- Category --}}
 <div class="form-group row">
     <label for="category_id" class="col-md-4 col-form-label text-md-right">Category:</label>

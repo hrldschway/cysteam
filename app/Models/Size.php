@@ -15,7 +15,11 @@ class Size extends Model
     protected $fillable = [
         'name',
         'unit_of_measurement',
-        'quantity'
+        'quantity',
+        'width',
+        'height',
+        'length',
+        'weight',
     ];
 
     protected $appends = [
@@ -81,5 +85,10 @@ class Size extends Model
     public function returnItems()
     {
         return $this->belongsToMany(ReturnItem::class)->withPivot('total')->withTimestamps();
+    }
+
+    public function inventoryWithdrawalItems()
+    {
+        return $this->belongsToMany(InventoryWithdrawalItem::class)->withPivot('total')->withTimestamps();
     }
 }
