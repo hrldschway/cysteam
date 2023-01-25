@@ -14,6 +14,7 @@ use App\Traits\GeneralInventorable;
 use BenSampo\Enum\Rules\EnumValue;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\DefaultValueBinder;
@@ -21,7 +22,7 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BeginningInventory extends DefaultValueBinder implements ToModel, WithHeadingRow, WithValidation
+class BeginningInventory extends DefaultValueBinder implements ToModel, WithCalculatedFormulas, WithHeadingRow, WithValidation
 {
     use Importable, GeneralInventorable;
 
@@ -59,14 +60,14 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
         ];
 
         $item = Item::firstOrNew($attributesToCheck);
-        $item->category_id = object_get($category, 'id', null);
-        $item->section_id = object_get($section, 'id', null);
+        $item->category_id = object_get($category, 'id');
+        $item->section_id = object_get($section, 'id');
         $item->name = $row['item'];
         $item->item_code = $row['item_code'];
         $item->box_code = $row['box_code'];
         $item->package_code = $row['package_code'];
-        $item->price = $row['price'];
-        $item->costing_method = $row['costing_method'];
+        $item->price = $row['price'] ?? 0;
+        $item->costing_method = $row['costing_method'] ?? CostingMethod::FIFO;
         $item->save();
 
         return $item;
@@ -111,7 +112,7 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithHead
         return $inventory;
     }
 
-    public function rules(): array 
+    public function rules(): array
     {
         return [
             "*.id" => ['nullable'],
