@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Payment;
 
+use App\Enums\PaymentAmountType;
 use App\Enums\PaymentType;
 use App\Enums\WalletTransactionType;
 use App\Models\Collection;
@@ -168,9 +169,10 @@ class Form extends Component
         $collection = Collection::find($this->collectionId);
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
         $paymentTypes = PaymentType::getValues();
+        $paymentAmountTypes = PaymentAmountType::getValues();
 
         $wallet = $collection->customer->wallet;
 
-        return view('livewire.payment.form', compact('collection', 'collectionTransaction', 'paymentTypes', 'wallet'));
+        return view('livewire.payment.form', compact('collection', 'collectionTransaction', 'paymentTypes', 'wallet', 'paymentAmountTypes'));
     }
 }
