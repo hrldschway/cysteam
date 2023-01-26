@@ -98,10 +98,32 @@
                                 @enderror
                             </div>
                         </div>
-                        {{-- Amount --}}
+                        {{-- Amount --}}    
+
+                        @if($collectionTransaction->source_type == 'App\Models\AmortizationSchedule')
+                            <div class="form-group row">
+                                <div class="col-md-12">
+                                    @foreach ($paymentAmountTypes as $paymentAmountType)
+                                    <div class="d-flex mb-2">
+                                        <label for="payment_type" class="col-md-4 col-form-label text-md-right">{{ $paymentAmountType }}:</label>
+                                        <input type="text" wire:model.lazy="payment.amount" id="amount" 
+                                        class="form-control col-md-6" placeholder="Amount" autocomplete="off" autofocus> 
+                                    </div>
+                                    @endforeach
+                                </div>
+                                
+                                <div class="col-md-6 offset-md-4">
+                                    @error('payment.payment_type')
+                                        <span class="text-red-500">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+                        @endIf
 
                         {{-- Business Style --}}
-                        <div class="form-group row">
+                        {{-- <div class="form-group row">
                             <label for="business_style" class="col-md-4 col-form-label text-md-right">Business Style:</label>
                             <div class="col-md-6">
                                 <input wire:model.lazy="payment.business_style" type="text" id="business_style"
@@ -113,7 +135,7 @@
                                     </span>
                                 @enderror
                             </div>
-                        </div>
+                        </div> --}}
                         {{-- Business Style --}}
 
                         {{-- Date --}}
