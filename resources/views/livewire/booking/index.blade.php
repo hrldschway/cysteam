@@ -103,6 +103,7 @@
                                     <th>Status</th>
                                     <th>Salesperson</th>
                                     <th>Trucking</th>
+                                    <th>Total Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -166,6 +167,13 @@
                                             </div>
                                         </div>
                                         @endif
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($booking->total_payment ?? 0, 'PHP')
+                                            </span>
+                                        </div>
                                     </td>
 
                                     <td class="text-right">
