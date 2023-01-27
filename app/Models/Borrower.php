@@ -22,6 +22,11 @@ class Borrower extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function borrowerGroups()
+    {
+        return $this->belongsToMany(BorrowerGroup::class)->withTimestamps();
+    }
+
     public function collaterals()
     {
         return $this->hasMany(Collateral::class);
