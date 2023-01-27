@@ -373,9 +373,9 @@ class Customer extends Model
         return $this->hasMany(CustomerDiscount::class);
     }
 
-    public function borrowers()
+    public function borrower()
     {
-        return $this->hasMany(Borrower::class);
+        return $this->hasOne(Borrower::class);
     }
 
     public function file()

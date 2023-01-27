@@ -75,7 +75,7 @@ menu-item-active
 
                     {{-- Lending --}}
                 @if (ENV('LENDING'))
-                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*', 'borrowerGroups.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Lending</span>
@@ -122,6 +122,21 @@ menu-item-active
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Borrower Applications</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('borrowerGroups.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('borrowerGroups.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Borrower Groups</span>
                                 </a>
                             </li>
                         </ul>

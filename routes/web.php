@@ -82,6 +82,7 @@ use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\BorrowerController;
+use App\Http\Controllers\BorrowerGroupController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -1811,6 +1812,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
     });
 
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('borrowerGroups.')->group(function () {
+        Route::get('borrower-groups', [BorrowerGroupController::class, 'index'])->name('index');
+        Route::get('borrower-groups/{borrowerGroup}', [BorrowerGroupController::class, 'show'])->name('show');
+    });
+
 	/**
 	 * Route for borrowers
 	 * 
@@ -1819,6 +1830,7 @@ Route::group(['middleware' => ['auth']], function () {
 	Route::name('borrowers.')->group(function () {
 		Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
 		Route::get('borrowers/export', [BorrowerController::class, 'export'])->name('export');
+        Route::get('borrowers/borrowers', [BorrowerController::class, 'borrowers'])->name('borrowers');
 		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
 		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
 		Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
