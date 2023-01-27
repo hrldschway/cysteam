@@ -98,6 +98,42 @@
                         </div>
                     @endif
 
+                    {{-- SI Number --}}
+                    @if($booking->si_number)
+                        <div class="form-group row">
+                            <label for="si_number" class="col-md-4 col-form-label text-md-right">SI Number:</label>
+
+                            <div class="col-md-6">
+                                <input wire:model.lazy="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" value="{{ old('si_number', $booking->si_number ?? null) }}"  placeholder="SI Number">
+
+                                @error('si_number')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                    @endif
+                    {{-- SI Number --}}
+
+                    {{-- DR Number --}}
+                    @if($booking->dr_number)
+                        <div class="form-group row">
+                            <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR Number:</label>
+
+                            <div class="col-md-6">
+                                <input wire:model.lazy="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" value="{{ old('dr_number', $booking->dr_number ?? null) }}"  placeholder="DR Number">
+
+                                @error('dr_number')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                    @endif
+                    {{-- DR Number --}}
+
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                             <button wire:loading.attr="disabled" wire:target="save" type="submit"
