@@ -17,12 +17,6 @@ class Index extends Component
 
     public $endDateRange;
 
-    public function mount()
-    {
-        $this->startDateRange = date('Y-m-d');
-        $this->endDateRange = date('Y-m-d');
-    }
-
     public function updatedSearch()
     {
         $this->resetPage();
@@ -46,9 +40,9 @@ class Index extends Component
     public function render()
     {
         $disbursements = Disbursement::searchDisbursements($this->search)
-            ->whereDate('disburse_at', '>=' , $this->startDateRange)
-                ->whereDate('disburse_at', '<=' , $this->endDateRange)
-                    ->orderByDesc('created_at')->paginate(15);
+            ->when($this->startDateRange && $this->endDateRange, function ($query) {
+                $query->whereBetween('disburse_at', [$this->startDateRange, $this->endDateRange]);
+            })->orderByDesc('created_at')->paginate(15);
 
         return view('livewire.disbursement.index', compact('disbursements'));
     }
