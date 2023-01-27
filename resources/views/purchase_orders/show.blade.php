@@ -124,7 +124,7 @@
 
                                         <tr>
                                             <td style="width: 25%;">
-                                                <span class="text-muted"> Name</span>
+                                                <span class="text-muted"> Purchase Request No.</span>
                                             </td>
                                             <td>
                                                 {{ $purchaseOrder->name }}
