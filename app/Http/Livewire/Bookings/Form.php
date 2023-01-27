@@ -19,7 +19,7 @@ class Form extends Component
 
     public $selectedCustomer;
 
-    public $truckingId;
+    public $truckingId, $siNumber, $drNumber;
 
     public $bookingModule;
 
@@ -113,6 +113,16 @@ class Form extends Component
 
         $booking->customer_id = $this->selectedCustomer;
 
+        $booking->si_number = $this->siNumber;
+
+        $booking->dr_number = $this->drNumber;
+
+        $booking->cart->si_number = $this->siNumber;
+
+        $booking->cart->dr_number = $this->drNumber;
+
+        $booking->cart->save();
+
         $this->useTrucking && $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
 
         $booking->booking_module = $this->bookingModule;
@@ -133,6 +143,10 @@ class Form extends Component
         $this->bookingId = $booking;
 
         $booking = $this->getBooking();
+
+        $this->drNumber = $booking->dr_number;
+
+        $this->siNumber = $booking->si_number;
 
         $this->selectedCustomer = object_get($booking, 'customer_id', request()->customerId);
 
