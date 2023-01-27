@@ -10,6 +10,7 @@ use App\Enums\PurchaseOrderState;
 use App\Enums\ReceiptDetailType;
 use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\CompanyDetail;
+use App\Models\File;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseRequest;
@@ -227,7 +228,7 @@ class PurchaseOrderController extends Controller
 
     public function purchaseOrderPrint(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
     {
-        $companyLogo = CompanyDetail::where('type', CompanyDetailType::LOGO())->first();
+        $companyLogo = File::where('file_type', CompanyDetail::class)->where('file_id', 1)->first();
         $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
         $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
         $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
