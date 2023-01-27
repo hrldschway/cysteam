@@ -82,6 +82,9 @@ class PurchaseRequestController extends Controller
         $purchaseRequest = new PurchaseRequest($request->validated());
         $purchaseRequest->user_id = object_get(auth()->user(), 'id');
         $purchaseRequest->state = PurchaseRequestState::getValue('IN_PROGRESS');
+        $purchaseRequest->name = 'PR';
+        $purchaseRequest->save();
+        $purchaseRequest->name = 'PR' . '-' . str_pad($purchaseRequest->id, 6, '0', STR_PAD_LEFT);
         $purchaseRequest->save();
 
         if ($request->purchase_planning_id) {
