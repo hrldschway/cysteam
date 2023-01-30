@@ -144,9 +144,10 @@ class Form extends Component
 
         $booking = $this->getBooking();
 
-        $this->drNumber = $booking->dr_number;
-
-        $this->siNumber = $booking->si_number;
+        if ($booking) {
+            $this->siNumber = $booking->si_number;
+            $this->drNumber = $booking->dr_number;
+        }
 
         $this->selectedCustomer = object_get($booking, 'customer_id', request()->customerId);
 
