@@ -42,7 +42,7 @@ class CollectionController extends Controller
 
     public function collectionTransactions(Request $request)
     {
-        return view('collection.collection-transactions');
+        return view('collection.statement_of_accounts');
     }
 
     public function statementOfAccounts()
