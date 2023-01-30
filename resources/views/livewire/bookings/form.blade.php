@@ -1,3 +1,4 @@
+
 <div class="row">
     <div class="col-md-8">
         <div class="card">
@@ -45,6 +46,25 @@
                         </a>
                     </div>
                     {{-- Customer --}}
+                    
+                    {{-- Salesman --}}
+                    <div class="form-group row">
+                        <label for="customer" class="col-md-4 col-form-label text-md-right">Salesman:</label>
+                        <div class="col-md-6">
+                            <div wire:ignore>
+                                <select wire:model.lazy="selectedSalesman" name="salesman" id="salesman">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+
+                            @error('selectedSalesman')
+                                <span class="text-danger" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                    {{-- Salesman --}}
 
                     {{-- Use Trucking --}}
                     @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
@@ -199,9 +219,18 @@
     <script>
         $(document).ready(function() {
             renderCustomersSelect();
+            renderSalesmanSelect();
 
             $('#customer').on('change', function(e) {
                 @this.set('selectedCustomer', e.target.value);
+            });
+
+            $('#salesman').on('change', function(e) {
+                @this.set('selectedSalesman', e.target.value);
+            });
+
+            window.addEventListener('render-salesman-select', function($event) {
+                renderSalesmanSelect($event.detail.salesmanId);
             });
         });
 
@@ -235,6 +264,38 @@
                 .val("{{ $selectedCustomer }}")
                 .text("{{ object_get(App\Models\Customer::find($selectedCustomer), 'name', null) }}");
             $("#customer").append($newOption).trigger('change');
+        }
+
+        function renderSalesmanSelect(salesmanId = null) {
+            $('#salesman').html('').select2({
+                placeholder: 'Select a salesman.',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('bookings.salesmen') }}",
+                    delay: 250,
+                    data: function(params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function(data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            var $newOption = $("<option selected='selected'></option>")
+                .val(@this.selectedSalesman)
+                .text(@this.selectedSalesmanText);
+            $("#salesman").append($newOption).trigger('change');
         }
     </script>
 @endpush
