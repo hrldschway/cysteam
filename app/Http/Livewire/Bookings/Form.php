@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Bookings;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\Cart;
 use App\Models\Trucking;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -117,17 +118,18 @@ class Form extends Component
 
         $booking->dr_number = $this->drNumber;
 
-        $booking->cart->si_number = $this->siNumber;
-
-        $booking->cart->dr_number = $this->drNumber;
-
-        $booking->cart->save();
-
         $this->useTrucking && $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
 
         $booking->booking_module = $this->bookingModule;
 
         $booking->save();
+
+        if (isset($booking->cart) && $booking->cart) {
+            $cart = Cart::find($booking->cart->id);
+            $cart->si_number = $this->siNumber;
+            $cart->dr_number = $this->drNumber;
+            $cart->save();
+        }
 
         if ($this->bookingId) {
             session()->flash('status', 'The booking was updated.');
@@ -144,7 +146,7 @@ class Form extends Component
 
         $booking = $this->getBooking();
 
-        if ($booking) {
+        if (isset($booking->cart) && $booking->cart) {
             $this->siNumber = $booking->si_number;
             $this->drNumber = $booking->dr_number;
         }
