@@ -99,7 +99,7 @@
                     @endif
 
                     {{-- SI Number --}}
-                    @if($booking->si_number)
+                    @if($siNumber)
                         <div class="form-group row">
                             <label for="si_number" class="col-md-4 col-form-label text-md-right">SI Number:</label>
 
@@ -117,7 +117,7 @@
                     {{-- SI Number --}}
 
                     {{-- DR Number --}}
-                    @if($booking->dr_number)
+                    @if($drNumber)
                         <div class="form-group row">
                             <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR Number:</label>
 
