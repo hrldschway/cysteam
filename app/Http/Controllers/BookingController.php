@@ -87,10 +87,6 @@ class BookingController extends Controller
      */
     public function edit(Booking $booking)
     {
-        if ($booking->cart) {
-            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
-        }
-
         $customers = Customer::all('id', 'personnel_name', 'extension_name', 'company');
 
         return view('booking.edit', compact('booking', 'customers'));

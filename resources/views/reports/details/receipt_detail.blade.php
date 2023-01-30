@@ -48,6 +48,28 @@
                             @endcan
                         @endif
 
+                        @if($cart->si_number)
+                            <li class="navi-item">
+                                <a href="{{ route('bookings.edit', $cart->booking_id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-pen"></i>
+                                    </span>
+                                    <span class="navi-text">Update SI No.</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @if($cart->dr_number)
+                            <li class="navi-item">
+                                <a href="{{ route('bookings.edit', $cart->booking_id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-pen"></i>
+                                    </span>
+                                    <span class="navi-text">Update DR No.</span>
+                                </a>
+                            </li>
+                        @endif
+
                         @if (empty($cart->po_number))
                             @can('carts_edit')
                                 <li class="navi-item">
