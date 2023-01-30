@@ -282,4 +282,9 @@ class User extends Authenticatable
     {
         return $this->morphOne(File::class, 'file');
     }
+
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
+    }
 }
