@@ -134,11 +134,13 @@
                                     </td>
                                     <td>
                                         @if ($booking->is_done == 0)
-                                        <span
-                                            class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px">In-progress</span>
+                                            <span class="font-weight-bolder label label-md label-light-danger label-inline p-2 min-w-45px whitespace-no-wrap">
+                                                In-progress
+                                            </span>
                                         @else
-                                        <span
-                                            class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Completed</span>
+                                            <span class="font-weight-bolder label label-md label-light-success label-inline p-2 min-w-45px whitespace-no-wrap">
+                                                Completed
+                                            </span>
                                         @endif
                                     </td>
 

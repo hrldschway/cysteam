@@ -5,7 +5,7 @@
                 <td style="width: 25%;">
                     <span class="text-muted"> Salesman</span>
                 </td>
-                <td class="d-flex justify-content-between">
+                <td class="d-flex justify-content-between align-items-center">
                     @if($customer->salesman)
                     <a href="{{ route('users.show', $customer->salesman->id) }}">
                         {{ $customer->salesman->name }}

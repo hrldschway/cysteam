@@ -5,7 +5,9 @@ namespace App\Http\Livewire\Bookings;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Cart;
+use App\Models\Customer;
 use App\Models\Trucking;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -19,6 +21,8 @@ class Form extends Component
     public $bookingId;
 
     public $selectedCustomer;
+
+    public $selectedSalesman, $selectedSalesmanText;
 
     public $truckingId, $siNumber, $drNumber;
 
@@ -41,6 +45,7 @@ class Form extends Component
     {
         return [
             'selectedCustomer' => ['required', 'exists:customers,id'],
+            'selectedSalesman' => ['bail', 'nullable'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -114,6 +119,8 @@ class Form extends Component
 
         $booking->customer_id = $this->selectedCustomer;
 
+        $booking->salesman_id = $this->selectedSalesman;
+
         $booking->si_number = $this->siNumber;
 
         $booking->dr_number = $this->drNumber;
@@ -160,6 +167,17 @@ class Form extends Component
         }
 
         $this->truckingId = object_get($booking, 'trucking_id', null);
+    }
+
+    public function updatedSelectedCustomer($value)
+    {
+        $customer = Customer::find($value);
+
+        if (isset($customer->salesman) && $customer->salesman) {
+            $this->selectedSalesman = object_get(Customer::select('salesman_id')->find($value), 'salesman_id');
+            $this->dispatchBrowserEvent('render-salesman-select', ['salesmanId' => $this->selectedSalesman]);
+            $this->selectedSalesmanText = object_get(User::select('name')->find($this->selectedSalesman), 'name');
+        }
     }
 
     public function render()
