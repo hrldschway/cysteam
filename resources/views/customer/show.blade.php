@@ -308,10 +308,14 @@
                                             @endif
                                         </td>
                                     </tr>
+                                    
+                                    <tr>
+                                    </tr>
                                 </tbody>
 
                             </table>
                             <!--end: Datatable-->
+                            @livewire('customer.salesman.button', ['customerId' => $customer->id])
                         </div>
                     </div>
                 </div>
