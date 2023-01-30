@@ -45,6 +45,7 @@ class Form extends Component
     {
         return [
             'selectedCustomer' => ['required', 'exists:customers,id'],
+            'selectedSalesman' => ['bail', 'nullable'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -170,9 +171,13 @@ class Form extends Component
 
     public function updatedSelectedCustomer($value)
     {
-        $this->selectedSalesman = object_get(Customer::select('salesman_id')->find($value), 'salesman_id');
-        $this->dispatchBrowserEvent('render-salesman-select', ['salesmanId' => $this->selectedSalesman]);
-        $this->selectedSalesmanText = object_get(User::select('name')->find($this->selectedSalesman), 'name');
+        $customer = Customer::find($value);
+
+        if (isset($customer->salesman) && $customer->salesman) {
+            $this->selectedSalesman = object_get(Customer::select('salesman_id')->find($value), 'salesman_id');
+            $this->dispatchBrowserEvent('render-salesman-select', ['salesmanId' => $this->selectedSalesman]);
+            $this->selectedSalesmanText = object_get(User::select('name')->find($this->selectedSalesman), 'name');
+        }
     }
 
     public function render()
