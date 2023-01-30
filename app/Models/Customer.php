@@ -19,6 +19,7 @@ class Customer extends Model
      * @var array
      */
     protected $fillable = [
+        'salesman_id',
         'barangay_id',
         'document_id',
         'customer_category_id',
@@ -381,5 +382,10 @@ class Customer extends Model
     public function file()
     {
         return $this->morphOne(File::class, 'file');
+    }
+
+    public function salesman()
+    {
+        return $this->belongsTo(User::class);
     }
 }
