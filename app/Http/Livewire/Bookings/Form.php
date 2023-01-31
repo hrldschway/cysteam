@@ -167,6 +167,9 @@ class Form extends Component
 
         if ($booking) {
             $this->bookingModule = $booking->booking_module;
+            $this->selectedSalesman = $booking->salesman_id;
+            $this->selectedSalesmanText = $booking->salesman->name;
+            $this->deliveryDate = $booking->delivery_date ?? null;
         } else {
             $this->bookingModule = request()->bookingModule ? ucwords(request()->bookingModule) : 'Booking';
         }
