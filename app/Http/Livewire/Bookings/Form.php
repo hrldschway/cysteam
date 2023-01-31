@@ -24,6 +24,8 @@ class Form extends Component
 
     public $selectedSalesman, $selectedSalesmanText;
 
+    public $deliveryDate;
+
     public $truckingId, $siNumber, $drNumber;
 
     public $bookingModule;
@@ -46,6 +48,7 @@ class Form extends Component
         return [
             'selectedCustomer' => ['required', 'exists:customers,id'],
             'selectedSalesman' => ['bail', 'nullable'],
+            'deliveryDate' => ['bail', 'nullable', 'date'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -120,6 +123,8 @@ class Form extends Component
         $booking->customer_id = $this->selectedCustomer;
 
         $booking->salesman_id = $this->selectedSalesman;
+
+        $booking->delivery_date = date('Y-m-d', strtotime($this->deliveryDate));
 
         $booking->si_number = $this->siNumber;
 
