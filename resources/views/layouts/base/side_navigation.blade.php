@@ -1374,8 +1374,8 @@ menu-item-active
                     {{-- User --}}
                     @can('users_access')
                         <li class="menu-item menu-item-submenu @route('users.*')
-menu-item-active
-@endroute"
+                            menu-item-active
+                            @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="{{ route('users.index') }}" class="menu-link menu-toggle">
                                 <span class="menu-text">User</span>
@@ -1432,8 +1432,8 @@ menu-item-active
                                 {{-- Company Details --}}
                                 @can('company_details_access')
                                     <li class="menu-item menu-item-submenu @route('companyDetails.*')
-menu-item-active
-@endroute"
+                                        menu-item-active
+                                        @endroute"
                                         aria-haspopup="true" data-menu-toggle="hover">
                                         <a href="{{ route('companyDetails.index') }}" class="menu-link menu-toggle">
                                             <i class="menu-bullet menu-bullet-line">
@@ -1444,6 +1444,20 @@ menu-item-active
                                     </li>
                                 @endcan
                                 {{-- Company Details --}}
+
+                                {{-- Areas --}}
+                                <li class="menu-item menu-item-submenu @route('areas.*')
+                                    menu-item-active
+                                    @endroute"
+                                    aria-haspopup="true" data-menu-toggle="hover">
+                                    <a href="{{ route('areas.index') }}" class="menu-link menu-toggle">
+                                        <i class="menu-bullet menu-bullet-line">
+                                            <span></span>
+                                        </i>
+                                        <span class="menu-text">Areas</span>
+                                    </a>
+                                </li>
+                                {{-- Areas --}}
                             </ul>
                         </div>
                     </li>
