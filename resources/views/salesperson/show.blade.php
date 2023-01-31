@@ -51,4 +51,6 @@
         </div>
     </div>
 </div>
+
+@livewire('salespersons.customers.index', ['salespersonId' => $salesperson->id])
 @endsection
