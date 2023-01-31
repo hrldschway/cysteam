@@ -202,6 +202,7 @@ use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseQuotationItemController;
+use App\Http\Controllers\SalespersonController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
@@ -1067,6 +1068,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('areas.')->group(function () {
         Route::get('areas', [AreaController::class, 'index'])->name('index');
         Route::get('areas/{area}', [AreaController::class, 'show'])->name('show');
+    });
+
+    Route::name('salespersons.')->group(function () {
+        Route::get('salespersons', [SalespersonController::class, 'index'])->name('index');
+        Route::get('salespersons/{salesperson}', [SalespersonController::class, 'show'])->name('show');
     });
 
     Route::name('bookings.')->group(function () {
