@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Salesperson extends Model
 {
     public $table = 'salespersons';
-    
+
     use HasFactory;
 
     protected $fillable = [
@@ -26,5 +26,10 @@ class Salesperson extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function customers()
+    {
+        return $this->belongsToMany(Customer::class)->withTimestamps();
     }
 }
