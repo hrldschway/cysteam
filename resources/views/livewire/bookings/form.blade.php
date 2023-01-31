@@ -66,6 +66,27 @@
                     </div>
                     {{-- Salesman --}}
 
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label text-md-right">Delivery Date:</label>
+                    
+                        <div class="col-md-6">
+                            <div class="input-group date">
+                                <input wire:model.lazy="deliveryDate" id="delivery-date" type="text" class="form-control datepicker @error('deliveryDate') is-invalid @enderror" name="deliveryDate"  readonly placeholder="Select date (OPTIONAL)"/>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-calendar-check-o"></i>
+                                    </span>
+                                </div>
+                    
+                                @error('deliveryDate')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Use Trucking --}}
                     @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
                         <div class="form-group row">
@@ -268,7 +289,7 @@
 
         function renderSalesmanSelect(salesmanId = null) {
             $('#salesman').html('').select2({
-                placeholder: 'Select a salesman.',
+                placeholder: 'Select a salesman (OPTIONAL)',
                 width: "100%",
                 ajax: {
                     url: "{{ route('bookings.salesmen') }}",
@@ -296,6 +317,34 @@
                 .val(@this.selectedSalesman)
                 .text(@this.selectedSalesmanText);
             $("#salesman").append($newOption).trigger('change');
+        }
+    </script>
+    <script>
+        $(document).ready(function() {
+            renderDatePicker();
+    
+            window.addEventListener('render-datepicker', event => {
+                renderDatePicker();
+            });
+        });
+    
+        function renderDatePicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    orientation: "top left",
+                    templates: arrows
+                });
+            });
+    
+            $('#delivery-date').on('change', function(e) {
+                @this.set('deliveryDate', e.target.value);
+            });
         }
     </script>
 @endpush
