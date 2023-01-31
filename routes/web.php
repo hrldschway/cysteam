@@ -77,6 +77,7 @@ use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppDiscountController;
+use App\Http\Controllers\AreaController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
@@ -1061,6 +1062,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'update'])->middleware('can:update,supplierDiscount')->name('update');
 
         Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'destroy'])->middleware('can:delete,supplierDiscount')->name('destroy');
+    });
+
+    Route::name('areas.')->group(function () {
+        Route::get('areas', [AreaController::class, 'index'])->name('index');
+        Route::get('areas/{area}', [AreaController::class, 'show'])->name('show');
     });
 
     Route::name('bookings.')->group(function () {
