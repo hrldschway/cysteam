@@ -24,6 +24,8 @@ class Form extends Component
 
     public $selectedSalesman, $selectedSalesmanText;
 
+    public $deliveryDate;
+
     public $truckingId, $siNumber, $drNumber;
 
     public $bookingModule;
@@ -46,6 +48,7 @@ class Form extends Component
         return [
             'selectedCustomer' => ['required', 'exists:customers,id'],
             'selectedSalesman' => ['bail', 'nullable'],
+            'deliveryDate' => ['bail', 'nullable', 'date'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -121,6 +124,8 @@ class Form extends Component
 
         $booking->salesman_id = $this->selectedSalesman;
 
+        $booking->delivery_date = date('Y-m-d', strtotime($this->deliveryDate));
+
         $booking->si_number = $this->siNumber;
 
         $booking->dr_number = $this->drNumber;
@@ -162,6 +167,9 @@ class Form extends Component
 
         if ($booking) {
             $this->bookingModule = $booking->booking_module;
+            $this->selectedSalesman = $booking->salesman_id;
+            $this->selectedSalesmanText = $booking->salesman->name;
+            $this->deliveryDate = $booking->delivery_date ?? null;
         } else {
             $this->bookingModule = request()->bookingModule ? ucwords(request()->bookingModule) : 'Booking';
         }
