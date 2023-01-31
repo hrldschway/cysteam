@@ -93,6 +93,10 @@ trait Cartable
             $cart->receipt_date = $booking->receipt_date;
         }
 
+        if ($booking->delivery_date) {
+            $cart->delivery_date = $booking->delivery_date;
+        }
+
         $cart->save();
 
         $this->convertBookingItemToCartItem($booking, $cart);
