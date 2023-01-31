@@ -158,6 +158,17 @@
                                     </td>
                                 </tr>
 
+                                @if($booking->delivery_date)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Delivery Date</span>
+                                        </td>
+                                        <td>
+                                            {{ date('F j, Y', strtotime($booking->delivery_date)) }}
+                                        </td>
+                                    </tr>
+                                @endif
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Date Created</span>
