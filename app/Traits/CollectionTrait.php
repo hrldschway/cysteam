@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CollectionTransactionType;
+use App\Enums\PaymentAmountType;
 use App\Enums\PaymentTerms;
 use App\Models\AdjustmentRequest;
 use App\Models\CancelTransaction;
@@ -34,6 +35,7 @@ trait CollectionTrait
             $collectionTransaction->amount = $amount;
             $collectionTransaction->balance = $amount;
             $collectionTransaction->type = $type;
+            // $collectionTransaction->paymentAmountType = $paymentAmountType;
 
             switch ($collectionTransaction->source_type) {
                 case Cart::class:
