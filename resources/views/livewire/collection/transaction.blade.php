@@ -517,11 +517,11 @@
                                                             style="">
                                                             <ul class="navi navi-hover">
                                                                 <li class="navi-item">
-                                                                    <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}"
+                                                                    <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
                                                                         class="navi-link">
                                                                         <span class="navi-icon"><i
                                                                                 class="la la-credit-card"></i></span>
-                                                                        <span class="navi-text">Make Payment</span>
+                                                                        <span class="navi-text">Make Repayment</span>
                                                                     </a>
                                                                 </li>
                                                                 
