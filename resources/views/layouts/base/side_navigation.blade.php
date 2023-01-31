@@ -1111,6 +1111,58 @@ menu-item-active
                     @endif
                     {{-- Partners --}}
 
+                    {{-- Salespersons --}}
+                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
+                        <li class="menu-item menu-item-submenu @route([
+                            'salespersons.*'
+                        ])
+                        menu-item-active menu-item-open
+                        @endroute"
+                            aria-haspopup="true" data-menu-toggle="hover">
+                            <a href="javascript:;" class="menu-link menu-toggle">
+                                <span class="menu-text">Salespersons</span>
+                                <i class="menu-arrow"></i>
+                            </a>
+
+                            <div class="menu-submenu ">
+                                <ul class="menu-subnav">
+                                    <i class="menu-arrow"></i>
+                                    @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
+                                        {{-- Manage Salespersons --}}
+                                        <li class="menu-item menu-item-submenu 
+                                        @route(['salespersons.*']) menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('salespersons.index') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Manage Salespersons</span>
+                                            </a>
+                                        </li>
+                                        {{-- Manage Salespersons --}}
+                                    @endif
+
+                                    {{-- Overview --}}
+                                    <li class="menu-item menu-item-submenu @route([
+                                        'salespersons.*',
+                                    ])
+                                    menu-item-active
+                                    @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('salespersons.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Overview</span>
+                                        </a>
+                                    </li>
+                                    {{-- Overview --}}
+                                </ul>
+                            </div>
+                        </li>
+                    @endif
+                    {{-- Salespersons --}}
+
                     <li class="menu-item menu-item-submenu @route('payrolls.*')
 menu-item-active
 @endroute"

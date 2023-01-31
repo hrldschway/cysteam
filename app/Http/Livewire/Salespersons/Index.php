@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Livewire\Salespersons;
+
+use App\Models\Salesperson;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class Index extends Component
+{
+    use WithPagination;
+    use LivewireAlert;
+
+    public $search;
+
+    protected $queryString = [
+        'page' => ['except' => 1],
+        'search' => ['except' => ''],
+    ];
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function getListeners()
+    {
+        return [
+            'refresh',
+            'deleteSalesperson'
+        ];
+    }
+
+    public function refresh()
+    {
+        $refresh;
+    }
+
+    public function confirm(Salesperson $salesperson)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Delete Salesperson?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'reverseButtons' => true,
+            'onConfirmed' => 'deleteSalesperson',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'data' => ['salesperson' => $salesperson->id]
+        ]);
+    }
+
+    public function deleteSalesperson($data)
+    {
+        if ($salesperson = Salesperson::find(Arr::get($data, 'data.salesperson'))) {
+            $salesperson->delete();
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The salesperson has been deleted.',
+            ]);
+        }
+    }
+
+    public function render()
+    {
+        $salespersons = Salesperson::searchSalespersons($this->search)->latest()->paginate();
+
+        return view('livewire.salespersons.index', compact('salespersons'));
+    }
+}

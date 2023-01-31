@@ -287,4 +287,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Customer::class);
     }
+
+    public function salespersons()
+    {
+        return $this->hasMany(Salesperson::class);
+    }
 }

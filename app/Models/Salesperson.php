@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Salesperson extends Model
+{
+    public $table = 'salespersons';
+    
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'description'
+    ];
+
+    public function scopeSearchSalespersons($query, $search = '')
+    {
+        return $query->whereHas('user', function($query) use($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%');
+                });
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+}
