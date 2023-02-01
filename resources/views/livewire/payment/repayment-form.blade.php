@@ -33,6 +33,14 @@
                     <form wire:submit.prevent="savePayment">
                         @csrf
 
+                        @if (session()->has('message'))
+                            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    <span class="text-md">{{ session('message') }}</span>
+                                </div>
+                            </div>
+                        @endif
                         {{-- Principal Amount --}}
                         <div class="form-group row">
                             <label for="principal_amount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
@@ -157,12 +165,8 @@
     
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                <button wire:click.prevent="savePayment(true)" type="button" class="btn btn-primary mr-3">
-                                    Create and redirect to Receipt
-                                </button>
-    
-                                <button type="submit" class="btn btn-primary btn-app-create">
-                                    Create
+                                <button wire:click.prevent="savePayment" type="button" class="btn btn-primary mr-3">
+                                    Pay
                                 </button>
                             </div>
                         </div>
