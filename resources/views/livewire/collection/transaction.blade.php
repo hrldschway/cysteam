@@ -517,11 +517,11 @@
                                                             style="">
                                                             <ul class="navi navi-hover">
                                                                 <li class="navi-item">
-                                                                    <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}"
+                                                                    <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
                                                                         class="navi-link">
                                                                         <span class="navi-icon"><i
                                                                                 class="la la-credit-card"></i></span>
-                                                                        <span class="navi-text">Make Payment</span>
+                                                                        <span class="navi-text">Make Repayment</span>
                                                                     </a>
                                                                 </li>
                                                                 
@@ -559,6 +559,15 @@
                                                                             <span class="navi-text">Attach Collection Group</span>
                                                                         </a>
                                                                     @endif
+                                                                </li>
+
+                                                                <li class="navi-item">
+                                                                    <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}"
+                                                                        class="navi-link">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-history"></i></span>
+                                                                        <span class="navi-text">History</span>
+                                                                    </a>
                                                                 </li>
 
                                                                 @if ($collectionTransaction->balance > 0)

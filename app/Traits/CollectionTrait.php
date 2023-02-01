@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CollectionTransactionType;
+use App\Enums\PaymentAmountType;
 use App\Enums\PaymentTerms;
 use App\Models\AdjustmentRequest;
 use App\Models\CancelTransaction;
@@ -21,9 +22,9 @@ use Illuminate\Support\Carbon;
 
 trait CollectionTrait
 {
-    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null)
+    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null, $remarks = '')
     {
-        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at) {
+        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at, $remarks) {
             $collection = $this->getCollection($customer);
             $amount = $amount <> 0 ? $amount : $model->amount;
 
@@ -34,6 +35,7 @@ trait CollectionTrait
             $collectionTransaction->amount = $amount;
             $collectionTransaction->balance = $amount;
             $collectionTransaction->type = $type;
+            $collectionTransaction->remarks = $remarks;
 
             switch ($collectionTransaction->source_type) {
                 case Cart::class:
@@ -57,6 +59,9 @@ trait CollectionTrait
                     $collection->last_payment_at = now();
 
                     $parentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
+
+					$collectionTransaction->balance = $parentCollectionTransaction->balance;
+					
                     $parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
                     $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
                     $parentCollectionTransaction->save();

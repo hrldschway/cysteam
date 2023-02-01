@@ -996,6 +996,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('payments.')->group(function () {
         Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->middleware('can:create,' . Payment::class)->name('create');
+        Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/repayment', [PaymentController::class, 'repayment'])->name('repayment');
         Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->middleware('can:view,payment')->name('receipt');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transactions'])->middleware('can:view,payment')->name('transaction');
         Route::post('collections/{collection}/collection-transactions/{collectionTransaction}/payment', [PaymentController::class, 'store'])->middleware('can:create,' . Payment::class)->name('store');
