@@ -145,11 +145,11 @@
                                     </td>
 
                                     <td>
-                                        @if($booking->salesman)
+                                        @if($booking->salesperson)
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $booking->salesman->name }}
+                                                        {{ $booking->salesperson->user->name }}
                                                 </span>
                                             </div>
                                         </div>
