@@ -22,9 +22,9 @@ use Illuminate\Support\Carbon;
 
 trait CollectionTrait
 {
-    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null)
+    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null, $remarks = '')
     {
-        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at) {
+        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at, $remarks) {
             $collection = $this->getCollection($customer);
             $amount = $amount <> 0 ? $amount : $model->amount;
 
@@ -35,7 +35,7 @@ trait CollectionTrait
             $collectionTransaction->amount = $amount;
             $collectionTransaction->balance = $amount;
             $collectionTransaction->type = $type;
-            // $collectionTransaction->paymentAmountType = $paymentAmountType;
+            $collectionTransaction->remarks = $remarks;
 
             switch ($collectionTransaction->source_type) {
                 case Cart::class:
