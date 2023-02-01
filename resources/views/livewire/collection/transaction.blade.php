@@ -505,7 +505,7 @@
 
                                             @switch($collectionTransaction->source_type)
 
-                                                @case('App\Models\LoanPenalty' || 'App\Models\AmortizationSchedule')
+                                                @case('App\Models\AmortizationSchedule')
                                                     <div class="dropdown dropdown-inline">
                                                         <a href="#"
                                                             class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
@@ -586,7 +586,7 @@
                                                     </div>
                                                 @break
 
-                                                @case('App\Models\Debt')
+                                                @case('App\Models\LoanPenalty' || 'App\Models\Debt')
                                                     <div class="dropdown dropdown-inline">
                                                         <a href="#"
                                                             class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
