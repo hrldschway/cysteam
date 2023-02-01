@@ -27,4 +27,29 @@ class SalespersonController extends Controller
     {
         return view('salesperson.show', compact('salesperson'));
     }
+
+    public function dashboard(Salesperson $salesperson)
+    {
+        return view('salesperson.details.dashboard', compact('salesperson'));
+    }
+
+    public function customers(Salesperson $salesperson)
+    {
+        return view('salesperson.details.customers', compact('salesperson'));
+    }
+
+    public function sales(Salesperson $salesperson)
+    {
+        return view('salesperson.details.sales', compact('salesperson'));
+    }
+
+    public function receivables(Salesperson $salesperson)
+    {
+        return view('salesperson.details.receivables', compact('salesperson'));
+    }
+
+    public function collections(Salesperson $salesperson)
+    {
+        return view('salesperson.details.collections', compact('salesperson'));
+    }
 }
