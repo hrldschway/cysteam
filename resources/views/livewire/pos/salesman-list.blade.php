@@ -11,17 +11,17 @@
     <div class="card-body p-0">
         <div wire:ignore class="p-5">
             <div class="form-group d-flex flex-row justify-content-center">
-                <select id="salesman_id" class="col-md-10" name="salesman_id">
-                    @if (!$model->salesman_id)
+                <select id="salesperson_id" class="col-md-10" name="salesperson_id">
+                    @if (!$model->salesperson_id)
                         <option value=""></option>
                     @endif
 
-                    @foreach ($salespersons as $user)
-                        <option value="{{ $user->id }}" 
-                            @if ($user->id == $model->salesman_id) selected @endif 
-                            @if(request()->salesmanId && request()->salesmanId == $user->id) selected @endif
+                    @foreach ($salespersons as $salesperson)
+                        <option value="{{ $salesperson->id }}" 
+                            @if ($salesperson->id == $model->salesperson_id) selected @endif 
+                            @if(request()->salespersonId && request()->salespersonId == $salesperson->id) selected @endif
                             >
-                                {{ $user->name }}
+                                {{ $salesperson->user->name }}
                         </option>
                     @endforeach
                 </select>
@@ -42,7 +42,7 @@
         });
 
         $(document).ready(function() {
-            $('#salesman_id').select2({
+            $('#salesperson_id').select2({
                 placeholder: 'Select salesman.',
                 width: 'resolve',
                 allowClear: true,
@@ -51,7 +51,7 @@
             });
         });
 
-        $('#salesman_id').on('change', function (e) {
+        $('#salesperson_id').on('change', function (e) {
             @this.set('salesmanId', e.target.value);
         });
     </script>
