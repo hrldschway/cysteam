@@ -45,22 +45,20 @@ class RepaymentForm extends Component
         $this->validateOnly($propertyName);
     }
 
-    public function savePayment($isToSoa = false)
+    public function savePayment()
     {
         $this->validate();
 
-        if (!$this->principal_amount) {
-            $this->addError('principal_amount', "The amount field is required.");
-            return;
+        if (!$this->principal_amount && !$this->interest_amount && !$this->vat_amount) {
+           
+            return  session()->flash('message', 'The amount field is required.');
         }
 
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
            
         $this->payment($collectionTransaction);
 
-        return $isToSoa
-            ? redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id)
-            : redirect()->route('payments.receipt', [$collectionTransaction->customer->id, $this->payment->id]);
+        return redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id);
     }
 
     private function payment($collectionTransaction){
@@ -89,7 +87,7 @@ class RepaymentForm extends Component
             $principalAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_PRINCIPAL;
             $principalAmountPayment->save();
 
-            $this->collectionTransaction($principalAmountPayment, $principalAmountPayment->customer, CollectionTransactionType::PAYMENT(), $principalAmountPayment->amount);
+            $this->collectionTransaction($principalAmountPayment, $principalAmountPayment->customer, CollectionTransactionType::PAYMENT(), $principalAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_PRINCIPAL());
         }
 
         if ($this->vat_amount > 0) {
@@ -103,7 +101,7 @@ class RepaymentForm extends Component
             $vatAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_VAT;
             $vatAmountPayment->save();
 
-            $this->collectionTransaction($vatAmountPayment, $vatAmountPayment->customer, CollectionTransactionType::PAYMENT(), $vatAmountPayment->amount);
+            $this->collectionTransaction($vatAmountPayment, $vatAmountPayment->customer, CollectionTransactionType::PAYMENT(), $vatAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_VAT());
         }
 
         if ($this->interest_amount > 0) {
@@ -117,7 +115,7 @@ class RepaymentForm extends Component
             $interestAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_INTEREST;
             $interestAmountPayment->save();
 
-            $this->collectionTransaction($interestAmountPayment , $interestAmountPayment->customer, CollectionTransactionType::PAYMENT(), $interestAmountPayment->amount);
+            $this->collectionTransaction($interestAmountPayment , $interestAmountPayment->customer, CollectionTransactionType::PAYMENT(), $interestAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_INTEREST());
         }
     }
 
