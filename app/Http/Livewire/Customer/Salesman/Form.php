@@ -12,13 +12,13 @@ class Form extends ModalComponent
 
     public $customer;
 
-    public $salesman_id;
+    public $salesperson_id;
 
-    public $selectedSalesman;
+    public $selectedSalesperson;
 
     protected function rules()
     {
-        return ['selectedSalesman' => ['bail', 'required']];
+        return ['selectedSalesperson' => ['bail', 'required']];
     }
 
     public function mount($customerId)
@@ -26,9 +26,9 @@ class Form extends ModalComponent
         $this->customer = Customer::find($customerId);
     }
 
-    public function attachSalesman()
+    public function attachSalesperson()
     {
-        $this->customer->salesman_id = $this->selectedSalesman;
+        $this->customer->salesperson_id = $this->selectedSalesperson;
         $this->customer->save();
 
         $this->closeModal();
@@ -38,7 +38,7 @@ class Form extends ModalComponent
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => 'The salesman has been created.',
+            'text' => 'The salesperson has been created.',
         ]);
     }
     
