@@ -49,6 +49,11 @@ class RepaymentForm extends Component
     {
         $this->validate();
 
+        if (!$this->principal_amount) {
+            $this->addError('principal_amount', "The amount field is required.");
+            return;
+        }
+
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
            
         $this->payment($collectionTransaction);
