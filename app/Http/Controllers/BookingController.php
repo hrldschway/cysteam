@@ -14,6 +14,7 @@ use App\Models\Customer;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemVariant;
+use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -195,6 +196,27 @@ class BookingController extends Controller
         return response()->json([
             'results' => $salesmen->items(),
             'hasMorePages' => $salesmen->hasMorePages()
+        ]);
+    }
+
+    public function salespersons(Request $request)
+    {
+        $salespersons = DB::table('salespersons')
+                  ->join('users', 'salespersons.user_id', '=', 'users.id')
+                  ->selectRaw('salespersons.*, CONCAT(users.name) as text')
+                  ->get();
+
+        if ($request->search) {
+            $salespersons->whereHas('user', function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            });
+        }
+        
+        $salespersons = $salespersons->paginate(5);
+
+        return response()->json([
+            'results' => $salespersons->items(),
+            'hasMorePages' => $salespersons->hasMorePages()
         ]);
     }
 
