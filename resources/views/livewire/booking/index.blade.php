@@ -103,6 +103,7 @@
                                     <th>Status</th>
                                     <th>Salesperson</th>
                                     <th>Trucking</th>
+                                    <th>Total Amount</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -133,11 +134,13 @@
                                     </td>
                                     <td>
                                         @if ($booking->is_done == 0)
-                                        <span
-                                            class="font-weight-bolder label label-sm label-light-danger label-inline p-2 min-w-45px">In-progress</span>
+                                            <span class="font-weight-bolder label label-md label-light-danger label-inline p-2 min-w-45px whitespace-no-wrap">
+                                                In-progress
+                                            </span>
                                         @else
-                                        <span
-                                            class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Completed</span>
+                                            <span class="font-weight-bolder label label-md label-light-success label-inline p-2 min-w-45px whitespace-no-wrap">
+                                                Completed
+                                            </span>
                                         @endif
                                     </td>
 
@@ -166,6 +169,13 @@
                                             </div>
                                         </div>
                                         @endif
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($booking->total_payment ?? 0, 'PHP')
+                                            </span>
+                                        </div>
                                     </td>
 
                                     <td class="text-right">

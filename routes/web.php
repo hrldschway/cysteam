@@ -77,11 +77,13 @@ use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppDiscountController;
+use App\Http\Controllers\AreaController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\BorrowerController;
+use App\Http\Controllers\BorrowerGroupController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -200,6 +202,7 @@ use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseQuotationItemController;
+use App\Http\Controllers\SalespersonController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
@@ -1063,10 +1066,21 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'destroy'])->middleware('can:delete,supplierDiscount')->name('destroy');
     });
 
+    Route::name('areas.')->group(function () {
+        Route::get('areas', [AreaController::class, 'index'])->name('index');
+        Route::get('areas/{area}', [AreaController::class, 'show'])->name('show');
+    });
+
+    Route::name('salespersons.')->group(function () {
+        Route::get('salespersons', [SalespersonController::class, 'index'])->name('index');
+        Route::get('salespersons/{salesperson}', [SalespersonController::class, 'show'])->name('show');
+    });
+
     Route::name('bookings.')->group(function () {
         Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,' . Booking::class)->name('index');
         Route::get('bookings/create', [BookingController::class, 'create'])->middleware('can:create,' . Booking::class)->name('create');
         Route::get('bookings/customers', [BookingController::class, 'customers'])->middleware('can:create,' . Booking::class)->name('customers');
+        Route::get('bookings/salesmen', [BookingController::class, 'salesmen'])->middleware('can:create,' . Booking::class)->name('salesmen');
         Route::get('bookings/item-variants', [BookingController::class, 'itemVariants'])->middleware('can:create,' . Booking::class)->name('itemVariants');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->middleware('can:update,booking')->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->middleware('can:view,booking')->name('show');
@@ -1812,6 +1826,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
     });
 
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('borrowerGroups.')->group(function () {
+        Route::get('borrower-groups', [BorrowerGroupController::class, 'index'])->name('index');
+        Route::get('borrower-groups/{borrowerGroup}', [BorrowerGroupController::class, 'show'])->name('show');
+    });
+
 	/**
 	 * Route for borrowers
 	 * 
@@ -1820,6 +1844,7 @@ Route::group(['middleware' => ['auth']], function () {
 	Route::name('borrowers.')->group(function () {
 		Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
 		Route::get('borrowers/export', [BorrowerController::class, 'export'])->name('export');
+        Route::get('borrowers/borrowers', [BorrowerController::class, 'borrowers'])->name('borrowers');
 		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
 		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
 		Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');

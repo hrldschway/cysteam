@@ -177,25 +177,27 @@
                             @foreach ($collectionTransactions as $collectionTransaction)
                                 <tr>
                                     <td>
-                                        <div class="d-flex flex-column">
-                                            <a
-                                                href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
-                                                @if (!$collectionTransaction->collection->customer->company)
-                                                    {{ $collectionTransaction->collection->customer->personnel_name }}
+                                        @if($collectionTransaction->collection->customer)
+                                            <div class="d-flex flex-column">
+                                                <a
+                                                    href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
+                                                    @if (!$collectionTransaction->collection->customer->company)
+                                                        {{ $collectionTransaction->collection->customer->personnel_name }}
+                                                    @else
+                                                        {{ $collectionTransaction->collection->customer->company }}
+                                                    @endif
+                                                </a>
+                                                @if (env('DISTRIBUTOR_POS'))
+                                                    <span class="text-muted">
+                                                        {{ $collectionTransaction->collection->customer->extension_name }}
+                                                    </span>
                                                 @else
-                                                    {{ $collectionTransaction->collection->customer->company }}
+                                                    <span class="text-muted">
+                                                        {{ $collectionTransaction->collection->customer->personnel_name }}
+                                                    </span>
                                                 @endif
-                                            </a>
-                                            @if (env('DISTRIBUTOR_POS'))
-                                                <span class="text-muted">
-                                                    {{ $collectionTransaction->collection->customer->extension_name }}
-                                                </span>
-                                            @else
-                                                <span class="text-muted">
-                                                    {{ $collectionTransaction->collection->customer->personnel_name }}
-                                                </span>
-                                            @endif
-                                        </div>
+                                            </div>
+                                        @endif
                                     </td>
                                     <td>
                                         @switch($collectionTransaction->source_type)

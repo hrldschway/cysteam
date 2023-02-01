@@ -19,6 +19,7 @@ class Customer extends Model
      * @var array
      */
     protected $fillable = [
+        'salesman_id',
         'barangay_id',
         'document_id',
         'customer_category_id',
@@ -373,13 +374,23 @@ class Customer extends Model
         return $this->hasMany(CustomerDiscount::class);
     }
 
-    public function borrowers()
+    public function borrower()
     {
-        return $this->hasMany(Borrower::class);
+        return $this->hasOne(Borrower::class);
     }
 
     public function file()
     {
         return $this->morphOne(File::class, 'file');
+    }
+
+    public function salesman()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function salespersons()
+    {
+        return $this->belongsToMany(Salesperson::class)->withTimestamps();
     }
 }

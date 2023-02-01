@@ -23,7 +23,7 @@
       <!-- begin: Invoice-->
       <div class="d-flex align-items-center justify-content-between printme">
         <div style="height: 200px; width: 200px">
-          <img src="@if($companyLogo && $companyLogo->content){{ $companyLogo->content }}@endif">
+          <img src="@if($companyLogo){{ $companyLogo->url }}@endif">
         </div>
         <div>
           <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">Purchase Order</h1>
@@ -52,7 +52,7 @@
           <div class=" d-flex justify-content-between">
             <div class="d-flex flex-col justify-content-between">
               <span class="text-left font-weight-bold text-xl">Purchase Order No:</span>
-              <span class="text-left font-weight-bold text-xl">Name:</span>
+              <span class="text-left font-weight-bold text-xl">Purchase Request No:</span>
               <span class="text-left font-weight-bold text-xl">Terms:</span>
             </div>
 
@@ -94,14 +94,10 @@
                 @endif
               </span>
               <span class="text-left text-xl ml-5">
-                @if($purchaseOrder->volume)
-                  {{ number_format($purchaseOrder->volume, 2) }}
-                @endif
+                {{ $purchaseOrder->volume ? number_format($purchaseOrder->volume, 2) : '-' }}
               </span>
               <span class="text-left text-xl ml-5">
-                @if($purchaseOrder->weight)
-                  {{ number_format($purchaseOrder->weight, 2) }}
-                @endif
+                {{ $purchaseOrder->weight ? number_format($purchaseOrder->weight, 2) : '-' }}
               </span>
             </div>
           </div>
@@ -111,20 +107,20 @@
         <table class="table">
           <thead>
             <tr>
-              <th class="text-center">Quantity</th>
-              <th class="text-center">UOM</th>
-              <th class="text-center">Description</th>
-              <th class="text-center">Unit Price</th>
-              <th class="text-center">Discount Rate</th>
-              <th class="text-center">Discount</th>
-              <th class="text-center">Discounted Price</th>
-              <th class="text-center">Amount</th>
+              <th>Quantity</th>
+              <th>UOM</th>
+              <th>Description</th>
+              <th>Unit Price</th>
+              <th>Discount Rate</th>
+              <th>Discount</th>
+              <th>Discounted Price</th>
+              <th class="text-right">Amount</th>
             </tr>
           </thead>
           <tbody>
             @foreach ($purchaseOrder->purchaseOrderItems as $purchaseOrderItem)
             <tr>
-              <td class="text-center">
+              <td>
                   @foreach($purchaseOrderItem->sizes as $size)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                         {{ round(object_get($size->pivot, 'total', 0), 3) }}
@@ -154,30 +150,28 @@
 
               <td>
                   <div class="d-flex align-items-center">
-                    <div class="ml-3">
-                      <span class="text-dark-75 line-height-sm d-block pb-1 
-                        @if (!$purchaseOrderItem->item->brand)
-                          pt-3
-                        @endif">
-                          {{ $purchaseOrderItem->item->name }}
-                        </a>
-                      </span>
-                      @if($purchaseOrderItem->item->brand)
+                    <span class="text-dark-75 line-height-sm d-block pb-1 
+                      @if (!$purchaseOrderItem->item->brand)
+                        pt-3
+                      @endif">
+                        {{ $purchaseOrderItem->item->name }}
+                      </a>
+                    </span>
+                    @if($purchaseOrderItem->item->brand)
                       <span class="label label-sm label-light-gray label-inline text-truncate">
                         {{ object_get($purchaseOrderItem->item->brand, 'name', null) }}
                       </span>
-                      @endif
-                    </div>
+                    @endif
                   </div>
               </td>
 
-              <td class="text-center">
+              <td>
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money($purchaseOrderItem->price ?? 0, 'PHP')
                   </span>
               </td>
 
-              <td class="text-center">
+              <td>
                   @php
                       $discountedPrice = $purchaseOrderItem->price;
                       if (isset($purchaseOrderItem->supplierItem->supplierItemDiscounts)) {
@@ -195,19 +189,19 @@
                   @endphp
               </td>
 
-              <td class="text-center">
+              <td>
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money( $purchaseOrderItem->discount ?? 0, 'PHP')
                   </span>
               </td>
 
-              <td class="text-center">
+              <td>
                   <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                       @money($purchaseOrderItem->discounted_price ?? 0, 'PHP')
                   </span>
               </td>
 
-              <td class="text-center">
+              <td class="text-right">
                   @foreach($purchaseOrderItem->sizes as $size)
                       <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                         @money(($purchaseOrderItem->discounted_unit_price * $size->total_quantity) ?? 0, 'PHP')

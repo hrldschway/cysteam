@@ -1,3 +1,4 @@
+
 <div class="row">
     <div class="col-md-8">
         <div class="card">
@@ -45,6 +46,46 @@
                         </a>
                     </div>
                     {{-- Customer --}}
+                    
+                    {{-- Salesman --}}
+                    <div class="form-group row">
+                        <label for="customer" class="col-md-4 col-form-label text-md-right">Salesman:</label>
+                        <div class="col-md-6">
+                            <div wire:ignore>
+                                <select wire:model.lazy="selectedSalesman" name="salesman" id="salesman">
+                                    <option value=""></option>
+                                </select>
+                            </div>
+
+                            @error('selectedSalesman')
+                                <span class="text-danger" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                    {{-- Salesman --}}
+
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label text-md-right">Delivery Date:</label>
+                    
+                        <div class="col-md-6">
+                            <div class="input-group date">
+                                <input wire:model.lazy="deliveryDate" id="delivery-date" type="text" class="form-control datepicker @error('deliveryDate') is-invalid @enderror" name="deliveryDate"  readonly placeholder="Select date (OPTIONAL)"/>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-calendar-check-o"></i>
+                                    </span>
+                                </div>
+                    
+                                @error('deliveryDate')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
 
                     {{-- Use Trucking --}}
                     @if ($bookingModule == 'Booking' || (isset($booking) && $booking->booking_module == 'Booking'))
@@ -97,6 +138,44 @@
                             </div>
                         </div>
                     @endif
+
+                    {{-- SI Number --}}
+                    @if($siNumber)
+                    <div class="form-group row">
+                        <label for="si_number" class="col-md-4 col-form-label text-md-right">SI Number:</label>
+
+                        <div class="col-md-6">
+                            <input wire:model.lazy="siNumber" id="si_number" type="text" class="form-control @error('si_number') is-invalid @enderror" name="si_number" value="{{ old('si_number', $booking->si_number ?? null) }}"  placeholder="SI Number">
+
+                            @error('si_number')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                    @endif
+                    {{-- SI Number --}}
+
+                    {{-- DR Number --}}
+                    @if($drNumber)
+                    <div class="form-group row">
+                        <label for="dr_number" class="col-md-4 col-form-label text-md-right">DR Number:</label>
+
+                        <div class="col-md-6">
+                            <input wire:model.lazy="drNumber" id="dr_number" type="text" class="form-control @error('dr_number') is-invalid @enderror" name="dr_number" value="{{ old('dr_number', $booking->dr_number ?? null) }}"  placeholder="DR Number">
+
+                            @error('dr_number')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                    @endif
+                    {{-- DR Number --}}
+
+                    
 
                     <div class="form-group row mb-0">
                         <div class="col-md-6 offset-md-4 d-flex justify-content-end">
@@ -161,9 +240,18 @@
     <script>
         $(document).ready(function() {
             renderCustomersSelect();
+            renderSalesmanSelect();
 
             $('#customer').on('change', function(e) {
                 @this.set('selectedCustomer', e.target.value);
+            });
+
+            $('#salesman').on('change', function(e) {
+                @this.set('selectedSalesman', e.target.value);
+            });
+
+            window.addEventListener('render-salesman-select', function($event) {
+                renderSalesmanSelect($event.detail.salesmanId);
             });
         });
 
@@ -197,6 +285,66 @@
                 .val("{{ $selectedCustomer }}")
                 .text("{{ object_get(App\Models\Customer::find($selectedCustomer), 'name', null) }}");
             $("#customer").append($newOption).trigger('change');
+        }
+
+        function renderSalesmanSelect(salesmanId = null) {
+            $('#salesman').html('').select2({
+                placeholder: 'Select a salesman (OPTIONAL)',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('bookings.salesmen') }}",
+                    delay: 250,
+                    data: function(params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function(data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            var $newOption = $("<option selected='selected'></option>")
+                .val(@this.selectedSalesman)
+                .text(@this.selectedSalesmanText);
+            $("#salesman").append($newOption).trigger('change');
+        }
+    </script>
+    <script>
+        $(document).ready(function() {
+            renderDatePicker();
+    
+            window.addEventListener('render-datepicker', event => {
+                renderDatePicker();
+            });
+        });
+    
+        function renderDatePicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    orientation: "top left",
+                    templates: arrows
+                });
+            });
+    
+            $('#delivery-date').on('change', function(e) {
+                @this.set('deliveryDate', e.target.value);
+            });
         }
     </script>
 @endpush

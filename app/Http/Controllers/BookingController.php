@@ -15,6 +15,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemVariant;
 use App\Models\Supplier;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -87,10 +88,6 @@ class BookingController extends Controller
      */
     public function edit(Booking $booking)
     {
-        if ($booking->cart) {
-            return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
-        }
-
         $customers = Customer::all('id', 'personnel_name', 'extension_name', 'company');
 
         return view('booking.edit', compact('booking', 'customers'));
@@ -179,6 +176,25 @@ class BookingController extends Controller
         return response()->json([
             'results' => CustomerResource::collection($customers),
             'hasMorePages' => $customers->hasMorePages()
+        ]);
+    }
+
+    public function salesmen(Request $request)
+    {
+        $salesmen = User::query();
+
+        $salesmen->select('id')
+        ->selectRaw('name as text');
+
+        if ($request->search) {
+            $salesmen->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $salesmen = $salesmen->paginate(5);
+
+        return response()->json([
+            'results' => $salesmen->items(),
+            'hasMorePages' => $salesmen->hasMorePages()
         ]);
     }
 

@@ -43,11 +43,10 @@
                         class="btn btn-primary font-weight-bolder" target="_blank" data-toggle="tooltip" title="View Receipt">
                         <i class="icon-xl fas fa-receipt ml-1"></i>
                     </a>
-                @else
                     <a href="{{ route('bookings.edit', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
-                        <i class="icon-xl la la-pencil" text-success mr-5></i>
+                        <i class="icon-xl la la-pencil"></i>
                     </a>
-
+                @else
                     <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
                         @csrf
                         @method('DELETE')
@@ -76,6 +75,28 @@
                                         </a>
                                     </td>
                                 </tr>
+
+                                @if($booking->si_number)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">SI No.</span>
+                                        </td>
+                                        <td>
+                                            {{ $booking->si_number }}
+                                        </td>
+                                    </tr>
+                                @endif
+
+                                @if($booking->dr_number)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">DR No.</span>
+                                        </td>
+                                        <td>
+                                            {{ $booking->dr_number }}
+                                        </td>
+                                    </tr>
+                                @endif
 
                                 @if($booking->trucking)
                                     <tr>
@@ -136,6 +157,17 @@
                                         {{ $totalBookingItems }}
                                     </td>
                                 </tr>
+
+                                @if($booking->delivery_date)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Delivery Date</span>
+                                        </td>
+                                        <td>
+                                            {{ date('F j, Y', strtotime($booking->delivery_date)) }}
+                                        </td>
+                                    </tr>
+                                @endif
 
                                 <tr>
                                     <td style="width: 25%;">

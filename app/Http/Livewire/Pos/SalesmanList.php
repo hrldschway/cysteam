@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Pos;
 
+use App\Models\Booking;
 use App\Models\User;
 use Livewire\Component;
 
@@ -39,6 +40,11 @@ class SalesmanList extends Component
         $this->modelId = $modelId;
         $this->modelName = $modelName;
         request()->salesmanId && $this->salesmanId = request()->salesmanId;
+
+        $booking = Booking::find($this->modelId);
+        if ($booking->salesman) {
+            request()->salesmanId && $this->salesmanId = $booking->salesman_id;
+        }
     }
 
     public function render()

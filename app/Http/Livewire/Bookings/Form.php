@@ -4,7 +4,10 @@ namespace App\Http\Livewire\Bookings;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\Cart;
+use App\Models\Customer;
 use App\Models\Trucking;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -19,7 +22,11 @@ class Form extends Component
 
     public $selectedCustomer;
 
-    public $truckingId;
+    public $selectedSalesman, $selectedSalesmanText;
+
+    public $deliveryDate;
+
+    public $truckingId, $siNumber, $drNumber;
 
     public $bookingModule;
 
@@ -40,6 +47,8 @@ class Form extends Component
     {
         return [
             'selectedCustomer' => ['required', 'exists:customers,id'],
+            'selectedSalesman' => ['bail', 'nullable'],
+            'deliveryDate' => ['bail', 'nullable', 'date'],
             'truckingId' => [
                 'bail',
                 'nullable',
@@ -113,11 +122,26 @@ class Form extends Component
 
         $booking->customer_id = $this->selectedCustomer;
 
+        $booking->salesman_id = $this->selectedSalesman;
+
+        $booking->delivery_date = date('Y-m-d', strtotime($this->deliveryDate));
+
+        $booking->si_number = $this->siNumber;
+
+        $booking->dr_number = $this->drNumber;
+
         $this->useTrucking && $booking->trucking_id = $this->truckingId ? $this->truckingId : null;
 
         $booking->booking_module = $this->bookingModule;
 
         $booking->save();
+
+        if (isset($booking->cart) && $booking->cart) {
+            $cart = Cart::find($booking->cart->id);
+            $cart->si_number = $this->siNumber;
+            $cart->dr_number = $this->drNumber;
+            $cart->save();
+        }
 
         if ($this->bookingId) {
             session()->flash('status', 'The booking was updated.');
@@ -134,15 +158,36 @@ class Form extends Component
 
         $booking = $this->getBooking();
 
+        if (isset($booking->cart) && $booking->cart) {
+            $this->siNumber = $booking->si_number;
+            $this->drNumber = $booking->dr_number;
+        }
+
         $this->selectedCustomer = object_get($booking, 'customer_id', request()->customerId);
 
         if ($booking) {
             $this->bookingModule = $booking->booking_module;
+            if ($booking->salesman) {
+                $this->selectedSalesman = $booking->salesman_id;
+                $this->selectedSalesmanText = $booking->salesman->name;
+            }
+            $this->deliveryDate = $booking->delivery_date ?? null;
         } else {
             $this->bookingModule = request()->bookingModule ? ucwords(request()->bookingModule) : 'Booking';
         }
 
         $this->truckingId = object_get($booking, 'trucking_id', null);
+    }
+
+    public function updatedSelectedCustomer($value)
+    {
+        $customer = Customer::find($value);
+
+        if (isset($customer->salesman) && $customer->salesman) {
+            $this->selectedSalesman = object_get(Customer::select('salesman_id')->find($value), 'salesman_id');
+            $this->dispatchBrowserEvent('render-salesman-select', ['salesmanId' => $this->selectedSalesman]);
+            $this->selectedSalesmanText = object_get(User::select('name')->find($this->selectedSalesman), 'name');
+        }
     }
 
     public function render()
