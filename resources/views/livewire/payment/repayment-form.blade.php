@@ -35,12 +35,12 @@
 
                         {{-- Principal Amount --}}
                         <div class="form-group row">
-                            <label for="amount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
+                            <label for="principal_amount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
                             <div class="col-md-6">
-                                <input type="text" wire:model.lazy="payment.amount" id="amount" 
+                                <input type="text" wire:model.lazy="principal_amount" id="principal_amount" 
                                     class="form-control" placeholder="{{ $amortizationSchedule->principal_amount }}" autocomplete="off" autofocus>
 
-                                @error('payment.amount')
+                                @error('principal_amount')
                                     <span class="text-red-500">
                                         <strong>{{ $message }}</strong>
                                     </span>
@@ -51,12 +51,12 @@
 
                         {{-- Interest Amount --}}
                         <div class="form-group row">
-                            <label for="amount" class="col-md-4 col-form-label text-md-right">Interest Amount:</label>
+                            <label for="interest_amount" class="col-md-4 col-form-label text-md-right">Interest Amount:</label>
                             <div class="col-md-6">
-                                <input type="text" wire:model.lazy="payment.amount" id="amount" 
+                                <input type="text" wire:model.lazy="interest_amount" id="interest_amount" 
                                     class="form-control" placeholder="{{ $amortizationSchedule->interest }}" autocomplete="off" autofocus>
 
-                                @error('payment.amount')
+                                @error('interest_amount')
                                     <span class="text-red-500">
                                         <strong>{{ $message }}</strong>
                                     </span>
@@ -67,12 +67,12 @@
 
                         {{-- Vat Amount --}}
                         <div class="form-group row">
-                            <label for="amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
+                            <label for="vat_amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
                             <div class="col-md-6">
-                                <input type="text" wire:model.lazy="payment.amount" id="amount" 
+                                <input type="text" wire:model.lazy="vat_amount" id="vat_amount" 
                                     class="form-control" placeholder="{{ $amortizationSchedule->vat }}" autocomplete="off" autofocus>
 
-                                @error('payment.amount')
+                                @error('vat_amount')
                                     <span class="text-red-500">
                                         <strong>{{ $message }}</strong>
                                     </span>
