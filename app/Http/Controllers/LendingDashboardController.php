@@ -6,12 +6,14 @@ use App\Enums\BorrowerApplicationState;
 use App\Enums\ChargeType;
 use App\Enums\LoanDeductionType;
 use App\Enums\LoanState;
+use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
+use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -122,8 +124,20 @@ class LendingDashboardController extends Controller
 
         $totalCharges = LoanPenalty::where('charge_type', ChargeType::CHARGES)->where('is_submitted', 1)->sum('amount');
 
+        $totalPrincipalAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
 
-        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges'));
+        $totalInterestAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+
+        $totalVatAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+
+        $totalProcessingFee = LoanDeduction::where('loan_deduction_type', LoanDeductionType::LOAN_PROCESSING)->sum('amount');
+
+        $totalPenaltyCollected = Payment::whereHas('collectionTransaction', function ($query){
+            $query->where('source_type', 'App\Models\LoanPenalty');
+        })->sum('amount');
+
+        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 
+            'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 'totalPenaltyCollected'));
     }
 
     public function accountsOverview(Request $request)
