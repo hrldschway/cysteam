@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Payment;
 
 use App\Enums\CollectionTransactionType;
+use App\Enums\PaymentAmountType;
 use App\Enums\PaymentType;
 use App\Models\AmortizationSchedule;
 use App\Models\Collection;
@@ -18,7 +19,9 @@ class RepaymentForm extends Component
     public $collectionId, $collectionTransactionId;
     public Payment $payment;
     
-    public $amount = 0;
+    public $principal_amount;
+    public $interest_amount;
+    public $vat_amount;
     public $remainingAmount;
     
 
@@ -30,7 +33,10 @@ class RepaymentForm extends Component
             'payment.payment_type' => ['required'],
             'payment.bank'  => ['nullable'],
             'payment.check_number' => ['nullable'],
-            'payment.payment_amount_type' => ['nullable']
+            'payment.payment_amount_type' => ['nullable'],
+            'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
+            'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
+            'vat_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
         ];
     }
 
@@ -54,27 +60,60 @@ class RepaymentForm extends Component
 
     private function payment($collectionTransaction){
         $inputAmount = $this->payment->amount ? $this->payment->amount : 0;
-        $amount = $inputAmount + $this->walletAmount;
+        $amount = $inputAmount;
         $balance = $collectionTransaction->balance;
 
         $this->payment->amount = $amount;
-
-        if ($this->walletAmount > $balance) {
-            $this->payment->amount = $balance + $inputAmount;
-        }
 
         if ($this->payment->amount >= $balance) {
             $this->payment->amount = $balance;
             $this->payment->is_full = true;
         }
 
-        $this->payment->collection_transaction_id = $collectionTransaction->id;
-        $this->payment->customer_id = $collectionTransaction->customer->id;
-        $this->payment->user_id = auth()->user()->id;
-        $this->payment->amount_to_words = convertNumberToWords($this->payment->amount);
-        $this->payment->save();
+        $collection = Collection::find($this->collectionId);
+        $customer = $collection->customer;
 
-        $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount);
+        if ($this->principal_amount > 0) {
+            $principalAmountPayment = new Payment();
+            $principalAmountPayment->collection_transaction_id = $collectionTransaction->id;
+            $principalAmountPayment->customer_id = $customer->id;
+            $principalAmountPayment->user_id = auth()->user()->id;
+            $principalAmountPayment->date = $this->payment->date;
+            $principalAmountPayment->amount = $this->principal_amount;
+            $principalAmountPayment->amount_to_words = convertNumberToWords($principalAmountPayment->amount);
+            $principalAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_PRINCIPAL;
+            $principalAmountPayment->save();
+
+            $this->collectionTransaction($principalAmountPayment, $principalAmountPayment->customer, CollectionTransactionType::PAYMENT(), $principalAmountPayment->amount);
+        }
+
+        if ($this->vat_amount > 0) {
+            $vatAmountPayment = new Payment();
+            $vatAmountPayment->collection_transaction_id = $collectionTransaction->id;
+            $vatAmountPayment->customer_id = $customer->id;
+            $vatAmountPayment->user_id = auth()->user()->id;
+            $vatAmountPayment->date = $this->payment->date;
+            $vatAmountPayment->amount = $this->vat_amount;
+            $vatAmountPayment->amount_to_words = convertNumberToWords($vatAmountPayment->amount);
+            $vatAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_VAT;
+            $vatAmountPayment->save();
+
+            $this->collectionTransaction($vatAmountPayment, $vatAmountPayment->customer, CollectionTransactionType::PAYMENT(), $vatAmountPayment->amount);
+        }
+
+        if ($this->interest_amount > 0) {
+            $interestAmountPayment = new Payment();
+            $interestAmountPayment->collection_transaction_id = $collectionTransaction->id;
+            $interestAmountPayment->customer_id = $customer->id;
+            $interestAmountPayment->user_id = auth()->user()->id;
+            $interestAmountPayment->date = $this->payment->date;
+            $interestAmountPayment->amount = $this->interest_amount;
+            $interestAmountPayment->amount_to_words = convertNumberToWords($interestAmountPayment->amount);
+            $interestAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_INTEREST;
+            $interestAmountPayment->save();
+
+            $this->collectionTransaction($interestAmountPayment , $interestAmountPayment->customer, CollectionTransactionType::PAYMENT(), $interestAmountPayment->amount);
+        }
     }
 
     public function mount($collectionId, $collectionTransactionId)
