@@ -47,24 +47,24 @@
                     </div>
                     {{-- Customer --}}
                     
-                    {{-- Salesman --}}
+                    {{-- Salesperson --}}
                     <div class="form-group row">
-                        <label for="customer" class="col-md-4 col-form-label text-md-right">Salesman:</label>
+                        <label for="customer" class="col-md-4 col-form-label text-md-right">Salesperson:</label>
                         <div class="col-md-6">
                             <div wire:ignore>
-                                <select wire:model.lazy="selectedSalesman" name="salesman" id="salesman">
+                                <select wire:model.lazy="selectedSalesperson" name="salesperson" id="salesperson">
                                     <option value=""></option>
                                 </select>
                             </div>
 
-                            @error('selectedSalesman')
+                            @error('selectedSalesperson')
                                 <span class="text-danger" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
                         </div>
                     </div>
-                    {{-- Salesman --}}
+                    {{-- Salesperson --}}
 
                     <div class="form-group row">
                         <label class="col-md-4 col-form-label text-md-right">Delivery Date:</label>
@@ -240,18 +240,18 @@
     <script>
         $(document).ready(function() {
             renderCustomersSelect();
-            renderSalesmanSelect();
+            renderSalespersonSelect();
 
             $('#customer').on('change', function(e) {
                 @this.set('selectedCustomer', e.target.value);
             });
 
-            $('#salesman').on('change', function(e) {
-                @this.set('selectedSalesman', e.target.value);
+            $('#salesperson').on('change', function(e) {
+                @this.set('selectedSalesperson', e.target.value);
             });
 
-            window.addEventListener('render-salesman-select', function($event) {
-                renderSalesmanSelect($event.detail.salesmanId);
+            window.addEventListener('render-salesperson-select', function($event) {
+                renderSalespersonSelect($event.detail.salespersonId);
             });
         });
 
@@ -287,12 +287,12 @@
             $("#customer").append($newOption).trigger('change');
         }
 
-        function renderSalesmanSelect(salesmanId = null) {
-            $('#salesman').html('').select2({
-                placeholder: 'Select a salesman (OPTIONAL)',
+        function renderSalespersonSelect(salespersonId = null) {
+            $('#salesperson').html('').select2({
+                placeholder: 'Select a salesperson (OPTIONAL)',
                 width: "100%",
                 ajax: {
-                    url: "{{ route('bookings.salesmen') }}",
+                    url: "{{ route('bookings.salespersons') }}",
                     delay: 250,
                     data: function(params) {
                         var query = {
@@ -314,9 +314,9 @@
             });
 
             var $newOption = $("<option selected='selected'></option>")
-                .val(@this.selectedSalesman)
-                .text(@this.selectedSalesmanText);
-            $("#salesman").append($newOption).trigger('change');
+                .val(@this.selectedSalesperson)
+                .text(@this.selectedSalespersonText);
+            $("#salesperson").append($newOption).trigger('change');
         }
     </script>
     <script>

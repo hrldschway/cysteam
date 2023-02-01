@@ -49,7 +49,7 @@ trait Cartable
         $cart->user_id = auth()->user()->id;
         $cart->customer_id = $booking->customer_id;
         $cart->trucking_id = $booking->trucking_id;
-        $cart->salesman_id = $booking->salesman_id;
+        $cart->salesperson_id = $booking->salesperson_id;
         $cart->booking_id = $booking->id;
         $cart->payment_type = ($transactionType == CartPaymentType::CASH
             || $transactionType == CartPaymentType::CHEQUE)

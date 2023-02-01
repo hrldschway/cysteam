@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Cart;
 use App\Models\Customer;
+use App\Models\Salesperson;
 use App\Models\Trucking;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class Form extends Component
 
     public $selectedCustomer;
 
-    public $selectedSalesman, $selectedSalesmanText;
+    public $selectedSalesperson, $selectedSalespersonText;
 
     public $deliveryDate;
 
@@ -47,7 +48,7 @@ class Form extends Component
     {
         return [
             'selectedCustomer' => ['required', 'exists:customers,id'],
-            'selectedSalesman' => ['bail', 'nullable'],
+            'selectedSalesperson' => ['bail', 'nullable'],
             'deliveryDate' => ['bail', 'nullable', 'date'],
             'truckingId' => [
                 'bail',
@@ -122,7 +123,7 @@ class Form extends Component
 
         $booking->customer_id = $this->selectedCustomer;
 
-        $booking->salesman_id = $this->selectedSalesman;
+        $booking->salesperson_id = $this->selectedSalesperson;
 
         $booking->delivery_date = date('Y-m-d', strtotime($this->deliveryDate));
 
@@ -168,8 +169,8 @@ class Form extends Component
         if ($booking) {
             $this->bookingModule = $booking->booking_module;
             if ($booking->salesman) {
-                $this->selectedSalesman = $booking->salesman_id;
-                $this->selectedSalesmanText = $booking->salesman->name;
+                $this->selectedSalesperson = $booking->salesperson_id;
+                $this->selectedSalespersonText = $booking->salesman->name;
             }
             $this->deliveryDate = $booking->delivery_date ?? null;
         } else {
@@ -183,10 +184,11 @@ class Form extends Component
     {
         $customer = Customer::find($value);
 
-        if (isset($customer->salesman) && $customer->salesman) {
-            $this->selectedSalesman = object_get(Customer::select('salesman_id')->find($value), 'salesman_id');
-            $this->dispatchBrowserEvent('render-salesman-select', ['salesmanId' => $this->selectedSalesman]);
-            $this->selectedSalesmanText = object_get(User::select('name')->find($this->selectedSalesman), 'name');
+        if (isset($customer->salesperson) && $customer->salesperson) {
+            $this->selectedSalesperson = object_get(Customer::select('salesperson_id')->find($value), 'salesperson_id');
+            $this->dispatchBrowserEvent('render-salesperson-select', ['salespersonId' => $this->selectedSalesperson]);
+            $salesperson = Salesperson::find($this->selectedSalesperson);
+            $this->selectedSalespersonText = object_get($salesperson, 'user.name');
         }
     }
 

@@ -32,4 +32,14 @@ class Salesperson extends Model
     {
         return $this->belongsToMany(Customer::class)->withTimestamps();
     }
+
+    public function carts()
+    {
+        return $this->hasMany(Cart::class);
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
 }

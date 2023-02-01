@@ -27,14 +27,14 @@ class Button extends Component
 
     public function detach()
     {
-        $this->customer->salesman_id = null;
+        $this->customer->salesperson_id = null;
         $this->customer->save(); 
 
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => 'The salesman has been detached.',
+            'text' => 'The salesperson has been detached.',
         ]);
     }
 
