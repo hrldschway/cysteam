@@ -19,6 +19,7 @@ class Customer extends Model
      * @var array
      */
     protected $fillable = [
+        'salesperson_id',
         'salesman_id',
         'barangay_id',
         'document_id',
@@ -392,5 +393,10 @@ class Customer extends Model
     public function salespersons()
     {
         return $this->belongsToMany(Salesperson::class)->withTimestamps();
+    }
+
+    public function salesperson()
+    {
+        return $this->belongsTo(Salesperson::class);
     }
 }
