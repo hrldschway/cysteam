@@ -59,6 +59,9 @@ trait CollectionTrait
                     $collection->last_payment_at = now();
 
                     $parentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
+
+					$collectionTransaction->balance = $parentCollectionTransaction->balance;
+					
                     $parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
                     $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
                     $parentCollectionTransaction->save();
