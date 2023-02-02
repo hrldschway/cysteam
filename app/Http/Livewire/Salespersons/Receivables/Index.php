@@ -53,8 +53,12 @@ class Index extends Component
 
     public function render()
     {
-        $collectionGroups = CollectionGroup::whereHas('customer', function ($query) {
-            $query->whereHas('salespersons');
+        $collectionGroups = CollectionGroup::whereHas('collectionTransactions', function ($query) {
+            $query->whereHas('collection', function ($query) {
+                $query->whereHas('customer', function ($query) {
+                    $query->whereHas('salespersons');
+                });
+            });
         })->get();
 
         $collectionTransactions = $this->getSalespersonCollectionTransactions();
