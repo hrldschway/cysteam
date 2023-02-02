@@ -35,6 +35,13 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        
+        <li class="menu-item">
+            <a href="{{ route('salespersons.performance', $salesperson->id) }}" class="menu-link">
+                <span class="menu-text">Performance</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->

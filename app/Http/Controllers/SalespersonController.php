@@ -52,4 +52,9 @@ class SalespersonController extends Controller
     {
         return view('salesperson.details.collections', compact('salesperson'));
     }
+
+    public function performance(Salesperson $salesperson)
+    {
+        return view('salesperson.details.performance', compact('salesperson'));
+    }
 }
