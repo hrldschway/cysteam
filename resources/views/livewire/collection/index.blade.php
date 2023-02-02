@@ -10,7 +10,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Collections
+                    Receivables
                 </h3>
             </div>
             <div class="card-toolbar d-flex justify-content-end align-items-center col-md-6">
@@ -35,76 +35,76 @@
         </div>
 
         <div class="card-body">
-            <div class="form-group w-100">
-                <div class="input-group">
-                    <input wire:model="search" type="text" class="form-control" placeholder="Search for..." />
-                    <div class="input-group-append">
-                        <button class="btn btn-secondary" type="submit">Search</button>
+            <div class="w-100">
+                <div class="form-group mb-3">
+                    <div class="input-group">
+                        <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="card-body">
-                @if ($collections->isNotEmpty())
-                    <table
-                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                        <thead>
+            @if ($collections->isNotEmpty())
+                <table
+                    class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Balance</th>
+                            <th>Last Payment</th>
+                            <th>Last Payment At</th>
+                            <th>Credit Limit</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach ($collections as $collection)
                             <tr>
-                                <th>Customer</th>
-                                <th>Balance</th>
-                                <th>Last Payment</th>
-                                <th>Last Payment At</th>
-                                <th>Credit Limit</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach ($collections as $collection)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex flex-column">
-                                            <a href="{{ route('customers.show', $collection->customer->id) }}">
-                                                @if (!$collection->customer->company)
-                                                    {{ $collection->customer->personnel_name }}
-                                                @else
-                                                    {{ $collection->customer->company }}
-                                                @endif
-                                            </a>
-                                            @if (env('DISTRIBUTOR_POS'))
-                                                <span
-                                                    class="text-muted">{{ $collection->customer->extension_name }}</span>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <a href="{{ route('customers.show', $collection->customer->id) }}">
+                                            @if (!$collection->customer->company)
+                                                {{ $collection->customer->personnel_name }}
                                             @else
-                                                <span
-                                                    class="text-muted">{{ $collection->customer->personnel_name }}</span>
+                                                {{ $collection->customer->company }}
                                             @endif
-                                        </div>
-                                    </td>
-                                    <td> @money($collection->balance ?? 0, 'PHP') </td>
-                                    <td> @money($collection->last_payment ?? 0, 'PHP') </td>
-                                    <td title="{{ $collection->last_payment_at ?? '' }}">
-                                        {{ isset($collection->last_payment_at) ? Carbon\Carbon::parse($collection->last_payment_at)->diffForHumans() : '' }}
-                                    </td>
-                                    <td> @money($collection->customer->credit_limit ?? 0, 'PHP') </td>
-                                    <td class="text-right">
-                                        <a href="{{ route('collections.transactions', $collection->customer->id) }}"
-                                            class="btn btn-sm btn-clean btn-icon">
-                                            <i class="la la-eye"></i>
                                         </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                                        @if (env('DISTRIBUTOR_POS'))
+                                            <span
+                                                class="text-muted">{{ $collection->customer->extension_name }}</span>
+                                        @else
+                                            <span
+                                                class="text-muted">{{ $collection->customer->personnel_name }}</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td> @money($collection->balance ?? 0, 'PHP') </td>
+                                <td> @money($collection->last_payment ?? 0, 'PHP') </td>
+                                <td title="{{ $collection->last_payment_at ?? '' }}">
+                                    {{ isset($collection->last_payment_at) ? Carbon\Carbon::parse($collection->last_payment_at)->diffForHumans() : '' }}
+                                </td>
+                                <td> @money($collection->customer->credit_limit ?? 0, 'PHP') </td>
+                                <td class="text-right">
+                                    <a href="{{ route('collections.transactions', $collection->customer->id) }}"
+                                        class="btn btn-sm btn-clean btn-icon">
+                                        <i class="la la-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
 
-                    @if (method_exists($collections, 'links'))
-                        <div class="d-flex justify-content-center">
-                            {{ $collections->links() }}
-                        </div>
-                    @endif
-                @else
-                    @include('collection.empty')
+                @if (method_exists($collections, 'links'))
+                    <div class="d-flex justify-content-center">
+                        {{ $collections->links() }}
+                    </div>
                 @endif
-            </div>
+            @else
+                @include('collection.empty')
+            @endif
         </div>
     </div>
 </div>
