@@ -12,5 +12,5 @@
 @endsection
 
 @section('content')
-    Collections
+    @livewire('salespersons.collections.index', ['salespersonId' => $salesperson->id])
 @endsection
