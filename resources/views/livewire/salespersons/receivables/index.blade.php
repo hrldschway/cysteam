@@ -1,0 +1,380 @@
+<div>
+    <div class="card card-custom mb-10">
+        <div class="card-header flex-wrap">
+            <div class="card-title d-flex justify-content-between">
+                <h3 class="card-label">
+                    Transactions
+                </h3>
+            </div>
+            <div class="card-toolbar d-flex justify-content-end align-items-center col-md-8 px-0">
+                <div class="col-md-12 d-flex align-items-center justify-content-end px-0">
+                    <div wire:ignore>
+                        <div class="input-group mr-5">
+                            <select
+                            wire:model="selectedCollectionGroup" name="collectionGroupFilter" id="collectionGroupFilter"
+                                class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach ($collectionGroups as $collectionGroup)
+                                    <option value="{{ $collectionGroup->id }}">{{ $collectionGroup->name }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Collection Group
+                                    <i class="la la-filter"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div wire:ignore>
+                        <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                            title="Select SOA daterange" data-placement="left">
+                            <span class="text-muted font-size-base font-weight-bold"
+                                id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                            <span class="text-primary font-size-base font-weight-bolder"
+                                id="kt_dashboard_daterangepicker_date">
+                                @if (request()->start)
+                                    {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                                @endif
+
+                                @if (request()->end)
+                                    {{ date('M j', strtotime(request()->end)) }}
+                                @endif
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                <div class="row">
+                    <div class="w-100">
+                        <div class="form-group mb-0">
+                            <div class="input-group">
+                                <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <!--begin: Datatable-->
+                        <table
+                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Transaction</th>
+                                    <th>Group</th>
+                                    <th>Amount</th>
+                                    <th>Balance</th>
+                                    <th>Due Date At</th>
+                                    <th>Remarks</th>
+                                    <th>Created At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($collectionTransactions as $collectionTransaction)
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                <a class="text-primary text-md font-weight-bolder"
+                                                    href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
+                                                    @if (!$collectionTransaction->collection->customer->company)
+                                                        {{ $collectionTransaction->collection->customer->personnel_name }}
+                                                    @else
+                                                        {{ $collectionTransaction->collection->customer->company }}
+                                                    @endif
+                                                </a>
+                                                @if (env('DISTRIBUTOR_POS'))
+                                                    <span
+                                                        class="text-muted text-sm">{{ $collectionTransaction->collection->customer->extension_name }}</span>
+                                                @else
+                                                    <span
+                                                        class="text-muted text-sm">{{ $collectionTransaction->collection->customer->personnel_name }}</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @switch($collectionTransaction->source_type)
+                                                @case('App\Models\Cart')
+                                                    <span> Cart </span>
+                                                    <br>
+                                                    @if ($collectionTransaction->source->si_number)
+                                                        <span class="text-info"> SI No.:
+                                                            {{ $collectionTransaction->source->si_number }} </span>
+                                                    @elseif ($collectionTransaction->source->dr_number)
+                                                        <span class="text-info"> DR No.:
+                                                            {{ $collectionTransaction->source->dr_number }} </span>
+                                                    @else
+                                                        <span class="text-info"> Ref No.:
+                                                            {{ $collectionTransaction->source->reference_number }} </span>
+                                                    @endif
+                                                @break
+
+                                                @case('App\Models\Debt')
+                                                    <span>Debt</span>
+                                                @break
+
+                                                @case('App\Models\LoanPenalty')
+                                                    <span>Loan&nbsp;{{ $collectionTransaction->extra_parameter }}</span>
+                                                @break
+
+                                                @case('App\Models\Payment')
+                                                    <span>Payment</span><br>
+                                                    <span class="text-muted"> Payment to:
+                                                        @if ($collectionTransaction->reference)
+                                                            <a
+                                                                href="{{ route('collections.histories', [$collectionTransaction->collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                        @endif
+                                                    </span>
+                                                @break
+
+                                                @case('App\Models\CancelTransaction')
+                                                    <span>Cancelled</span><br>
+                                                    <span class="text-muted"> Cancelled:
+                                                        @if ($collectionTransaction->reference)
+                                                            <a
+                                                                href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                        @endif
+                                                    </span>
+                                                @break
+
+                                                @case('App\Models\AdjustmentRequest')
+                                                    <span>
+                                                        @if ($collectionTransaction->type == 'debit_adjustment')
+                                                            Debit Memo
+                                                        @else
+                                                            Credit Memo
+                                                        @endif
+                                                    </span><br>
+                                                    <span class="text-muted"> Adjusted:
+                                                        @if ($collectionTransaction->reference)
+                                                            <a
+                                                                href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                        @endif
+                                                    </span>
+                                                @break
+
+												@case('App\Models\AmortizationSchedule')
+                                                    <span>Amortization Schedule</span>
+                                                @break
+
+                                                @default
+                                            @endswitch
+                                        </td>
+                                        <td>
+                                            @if ($collectionTransaction->collectionGroup)
+                                                <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @switch($collectionTransaction->source_type)
+                                                    @case('App\Models\Cart')
+                                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+
+                                                    @case('App\Models\Debt')
+                                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+
+                                                    @case('App\Models\LoanPenalty')
+                                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+
+                                                    @case('App\Models\Payment')
+                                                            <span class="whitespace-no-wrap">-@money($collectionTransaction->amount ?? 0, 'PHP')</span>
+
+                                                            @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
+                                                            <!-- Todo: Improve payment modal -->
+                                                                <button
+                                                                    onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
+                                                                    wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
+                                                                    class="ml-1">
+                                                                    <i
+                                                                        class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                                </button>
+                                                            @endif
+                                                    @break
+
+                                                    @case('App\Models\CancelTransaction')
+                                                        -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                    @break
+
+                                                    @case('App\Models\AdjustmentRequest')
+                                                        @if ($collectionTransaction->type == 'debit_adjustment')
+                                                            @money($collectionTransaction->amount ?? 0, 'PHP')
+                                                        @else
+                                                            -@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                        @endif
+                                                    @break
+
+													@case('App\Models\AmortizationSchedule')
+														@money($collectionTransaction->amount ?? 0, 'PHP')
+													@break
+
+                                                    @default
+                                                @endswitch
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @switch($collectionTransaction->source_type)
+                                                @case('App\Models\Cart')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                    @break
+
+                                                @case('App\Models\Debt')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                    @break
+
+                                                @case('App\Models\Payment')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                    @break
+
+												@case('App\Models\AmortizationSchedule')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+													@break
+
+                                                @case('App\Models\LoanPenalty')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                    @break
+
+                                                @default
+                                            @endswitch
+                                        </td>
+                                        <td>
+                                            @if ($collectionTransaction->due_date_at)
+                                                {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }}
+                                            @endif
+                                        </td>
+                                        <td>
+                                            {{ $collectionTransaction->remarks }}
+                                        </td>
+                                        <td> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        @if(method_exists($collectionTransactions, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $collectionTransactions->links() }}
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+@push('scripts')
+    <script>
+        $('#filter').on('change', function(e) {
+            @this.set('selectedFilter', e.target.value);
+        });
+    </script>
+    <script>
+        $('#collectionGroupFilter').on('change', function (e) {
+            @this.set('selectedCollectionGroup', e.target.value);
+        });
+    </script>
+
+    <script>
+        window.addEventListener('swal:confirm', event => {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Cancel Transaction!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Confirm!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmCancel(event.detail.customerId, event.detail.collectionTransactionId);
+                }
+            });
+        });
+    </script>
+
+    <script>
+    window.addEventListener('swal:confirmDetach', event => {
+        Swal.fire({
+            title: "Detach Collection Group!",
+            text: "Are you sure you want to do this?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Confirm!",
+            cancelButtonText: "Cancel!",
+            reverseButtons: true
+        }).then(function(result) {
+            if (result.value) {
+                @this.confirmDetach(event.detail.collectionTransactionId);
+            }
+        });
+    });
+    </script>
+    <script>
+        $(function() {
+            var start = moment("{{ request()->start ?? now() }}");
+            var end = moment("{{ request()->end ?? now() }}");
+            var startDate = "";
+            var endDate = "";
+
+            function cb(start, end, label) {
+                var title = '';
+                var range = '';
+
+                if ((end - start) < 100 || label == 'Today') {
+                    title = 'Today:';
+                    range = start.format('MMM D');
+                } else {
+                    range = start.format('MMM D') + ' - ' + end.format('MMM D');
+                }
+
+                $('#kt_dashboard_daterangepicker_date').html(range);
+                $('#kt_dashboard_daterangepicker_title').html(title);
+            }
+
+            $('#kt_dashboard_daterangepicker').daterangepicker({
+                startDate: start,
+                endDate: end,
+                opens: 'left',
+                buttonClasses: ['btn btn-default'],
+                applyClass: 'btn-small btn-primary',
+                cancelClass: 'btn-small',
+                format: 'YYYY-MM-DD',
+                separator: ' to ',
+                locale: {
+                    applyLabel: 'Submit',
+                    fromLabel: 'From',
+                    toLabel: 'To',
+                    customRangeLabel: 'Custom Range',
+                    monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                        'September', 'October', 'November', 'December'
+                    ],
+                    firstDay: 1
+                }
+            }, function(start, end, label) {
+                startDate = start;
+                endDate = end;
+                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                cb(start, end, '');
+            });
+
+            $(document).on('click', '.daterangepicker .applyBtn', function(e) {
+                @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
+                @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+                if (!startDate) {
+                    @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                }
+            });
+        });
+    </script>
+@endpush

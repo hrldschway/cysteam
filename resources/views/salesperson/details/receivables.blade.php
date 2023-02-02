@@ -12,5 +12,5 @@
 @endsection
 
 @section('content')
-    Receivables
+    @livewire('salespersons.receivables.index', ['salespersonId' => $salesperson->id])
 @endsection
