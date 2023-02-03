@@ -9,6 +9,7 @@ use App\Enums\PaymentTerms;
 use App\Models\AdjustmentRequest;
 use App\Models\CancelTransaction;
 use App\Models\Cart;
+use App\Models\Loan;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
@@ -74,6 +75,15 @@ trait CollectionTrait
 
                     $collectionTransaction->save();
                     
+					// Update loan balance if payment is made for loan
+					if (is_int($collectionTransaction->loan_id) && is_int($collectionTransaction->borrower_id) &&
+						$collectionTransaction->loan_id > 0 && $collectionTransaction->borrower_id > 0) {
+						$loan = Loan::find($parentCollectionTransaction->loan_id);
+						if ($loan->balance > 0) {
+							$loan->balance = ($amount > $loan->balance) ? 0 : $loan->balance - $amount;
+							$loan->save();
+						}
+					}
                     break;
                 case Debt::class:
                     $collectionTransaction->balance = $model->amount_due;
