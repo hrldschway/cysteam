@@ -26,6 +26,10 @@ class Customer extends Model
         'customer_category_id',
         'municipality_id',
         'sub_inventory_id',
+        'name',
+        'first_name',
+        'middle_name',
+        'last_name',
         'company',
         'contact_number',
         'credit_limit',
@@ -52,13 +56,13 @@ class Customer extends Model
      * @var array
      */
     protected $appends = [
-        'name',
+        'customer_name',
         'total_collection',
         'outstanding_balance',
         'last_payment_transaction',
     ];
 
-    public function getNameAttribute()
+    public function getCustomerNameAttribute()
     {
         $appendedName = $this->personnel_name
             ? ' (' . $this->personnel_name . ')'
@@ -208,11 +212,12 @@ class Customer extends Model
     {
         return $query->where(function ($query) use ($searchQuery) {
             $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('contact_number', $searchQuery)
-                ->orWhere('email', $searchQuery);
+                ->orWhere('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
+                                ->orWhere('contact_number', 'LIKE', '%' . $searchQuery . '%')
+                                    ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
         });
     }
 
