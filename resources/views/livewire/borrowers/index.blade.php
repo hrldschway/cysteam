@@ -117,9 +117,11 @@
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         {{ $borrower->working_status }}
                                                     </span>
-                                                    <span class="text-muted text-sm line-height-sm">
-                                                        {{ $borrower->company }}
-                                                    </span>
+                                                    @if($borrower->company)
+                                                        <span class="text-muted text-sm line-height-sm">
+                                                            {{ $borrower->company }}
+                                                        </span>
+                                                    @endif
                                                 </div>
                                             </td>
 
