@@ -18,7 +18,9 @@ use App\Models\CustomerCategory;
 use App\Models\Municipality;
 use App\Enums\PaymentTerms;
 use App\Exports\CustomerTransactionExport;
+use App\Models\BorrowerGroup;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
@@ -79,6 +81,27 @@ class CustomerController extends Controller
     public function store(CustomerRequest $request)
     {
         $customer = new Customer($request->validated());
+
+        if (env('LENDING')) {
+            $middleName = $request->middle_name ? $request->middle_name . ' ' : '';
+            $fullName = $request->first_name . ' ' . $middleName . $request->last_name;
+            $customer->name = $fullName;
+
+            $companyExists = DB::table('borrower_groups')
+                ->where('title', $request->company)
+                ->exists();
+
+            if (!$companyExists) {
+                $borrowerGroup = new BorrowerGroup();
+                $borrowerGroup->title = $request->company;
+                $borrowerGroup->save();
+            }
+        } else {
+            if (!env('RETAIL')) {
+                $extensionName = $request->extension_name ? ' ' . '(' . $request->extension_name . ')' : '';
+                $customer->name = $request->company . $extensionName;
+            }
+        }
 
         $customer->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
 
