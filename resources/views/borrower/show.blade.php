@@ -33,7 +33,7 @@
                         <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
                             <span class="font-size-h1 symbol-label font-weight-boldest">
                                 @php
-                                    $words = explode(" ", $borrower->personnel_name);
+                                    $words = explode(" ", $borrower->name);
                                     $acronym = "";
 
                                     foreach ($words as $w) {
@@ -53,7 +53,7 @@
                     <div class="d-flex justify-content-between flex-wrap mt-1">
                         <div class="d-flex mr-3">
                             <div class="d-flex flex-col">
-                                <a href="#" class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $borrower->personnel_name }}</a>
+                                <a href="#" class="text-dark-75 text-hover-primary line-height-sm font-size-h5 font-weight-bold mr-3">{{ $borrower->name }}</a>
                                 <a href="#" class="text-muted text-sm font-weight-bold">{{ $borrower->company }}</a>
                             </div>
                             <a href="#">
