@@ -653,7 +653,7 @@ menu-item-active menu-item-open
 @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
-                                <span class="menu-text">Collections</span>
+                                <span class="menu-text">Receivables</span>
                                 <i class="menu-arrow"></i>
                             </a>
 
