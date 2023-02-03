@@ -86,11 +86,11 @@
                                                         <div class="symbol symbol-50 symbol-light-success mr-3">
                                                             <div class="symbol-label text-md">
                                                                 @php
-                                                                    $words = explode(" ", $borrower->personnel_name);
+                                                                    $words = explode(" ", $borrower->name);
                                                                     $acronym = "";
                                 
                                                                     foreach ($words as $w) {
-                                                                        $acronym .= $w[0];
+                                                                        $acronym .= $w[0] ?? '';
                                                                     }
                                                                 @endphp
                                                                 {{ $acronym }}
@@ -99,7 +99,7 @@
                                                     @endif
                                                     
                                                     <span class="text-dark-75 line-height-sm d-block font-weight-bold">
-                                                        {{ $borrower->personnel_name }}
+                                                        {{ $borrower->name }}
                                                     </span>
                                                 </div>
                                             </td>

@@ -14,12 +14,12 @@ class LoanDetails extends Component
     use LivewireAlert;
 
     protected $queryString = [
-        'loanTabDisplay' => ['except' => 'collaterals']
+        'loanTabDisplay' => ['except' => 'amortizations']
     ];
 
     public $loanId, $loanApplicationId;
 
-    public $loanTabDisplay = 'collaterals';
+    public $loanTabDisplay = 'amortizations';
 
     protected function getListeners()
     {
