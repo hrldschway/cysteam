@@ -17,25 +17,80 @@ class CustomerRequest extends FormRequest
      */
     public function rules()
     {
-        return [
-            'barangay_id' => ['bail', 'nullable', 'exists:barangays,id'],
-            'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
-            'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
-            'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id'],
-            'company' => ['bail', 'required'],
-            'contact_number' => ['bail', 'nullable', 'digits_between:11,13'],
-            'credit_limit' => ['bail', 'nullable', 'numeric'],
-            'details' => ['bail', 'nullable'],
-            'email' => ['bail', 'email', 'nullable'],
-            'date_of_birth' => ['date', 'nullable'],
-            'extension_name' => ['bail', 'nullable'],
-            'mode_of_payment' => ['bail', 'required'],
-            'personnel_name' => ['bail', 'required'],
-            'street' => ['bail', 'nullable'],
-            'tin' => ['bail', 'nullable'],
-            'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
-            'is_key_account' => ['bail', 'required']
-        ];
+        switch (1) {
+            case env('LENDING'):
+                return [
+                    'first_name' => ['bail', 'required'],
+                    'middle_name' => ['bail', 'nullable'],
+                    'last_name' => ['bail', 'required'],
+                    'company' => ['bail', 'nullable'],
+                    'personnel_name' => ['bail', 'nullable'],
+                    'barangay_id' => ['bail', 'nullable', 'exists:barangays,id'],
+                    'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
+                    'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
+                    'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id'],
+                    'contact_number' => ['bail', 'nullable', 'digits_between:11,13'],
+                    'credit_limit' => ['bail', 'nullable', 'numeric'],
+                    'details' => ['bail', 'nullable'],
+                    'email' => ['bail', 'email', 'nullable'],
+                    'date_of_birth' => ['date', 'nullable'],
+                    'extension_name' => ['bail', 'nullable'],
+                    'mode_of_payment' => ['bail', 'required'],
+                    'street' => ['bail', 'nullable'],
+                    'tin' => ['bail', 'nullable'],
+                    'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
+                    'is_key_account' => ['bail', 'required']
+                ];
+                break;
+
+            case env('RETAIL'):
+                return [
+                    'name' => ['bail', 'required'],
+                    'company' => ['bail', 'required'],
+                    'first_name' => ['bail', 'nullable'],
+                    'middle_name' => ['bail', 'nullable'],
+                    'last_name' => ['bail', 'nullable'],
+                    'personnel_name' => ['bail', 'nullable'],
+                    'barangay_id' => ['bail', 'nullable', 'exists:barangays,id'],
+                    'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
+                    'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
+                    'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id'],
+                    'contact_number' => ['bail', 'nullable', 'digits_between:11,13'],
+                    'credit_limit' => ['bail', 'nullable', 'numeric'],
+                    'details' => ['bail', 'nullable'],
+                    'email' => ['bail', 'email', 'nullable'],
+                    'date_of_birth' => ['date', 'nullable'],
+                    'extension_name' => ['bail', 'nullable'],
+                    'mode_of_payment' => ['bail', 'required'],
+                    'street' => ['bail', 'nullable'],
+                    'tin' => ['bail', 'nullable'],
+                    'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
+                    'is_key_account' => ['bail', 'required']
+                ];
+                break;
+            
+            default:
+                return [
+                    'company' => ['bail', 'required'],
+                    'personnel_name' => ['bail', 'required'],
+                    'barangay_id' => ['bail', 'nullable', 'exists:barangays,id'],
+                    'customer_category_id' => ['bail', 'nullable', 'exists:customer_categories,id'],
+                    'municipality_id' => ['bail', 'nullable', 'exists:municipalities,id'],
+                    'sub_inventory_id' => ['nullable', 'exists:sub_inventories,id'],
+                    'contact_number' => ['bail', 'nullable', 'digits_between:11,13'],
+                    'credit_limit' => ['bail', 'nullable', 'numeric'],
+                    'details' => ['bail', 'nullable'],
+                    'email' => ['bail', 'email', 'nullable'],
+                    'date_of_birth' => ['date', 'nullable'],
+                    'extension_name' => ['bail', 'nullable'],
+                    'mode_of_payment' => ['bail', 'required'],
+                    'street' => ['bail', 'nullable'],
+                    'tin' => ['bail', 'nullable'],
+                    'payment_terms' => ['bail', 'required', new EnumValue(PaymentTerms::class)],
+                    'is_key_account' => ['bail', 'required']
+                ];
+                break;
+        }
     }
 
     public function messages()
