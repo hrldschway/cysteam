@@ -20,7 +20,7 @@ class LoanCollectionChart extends BaseChart
      */
     public function handler(Request $request): Chartisan
     {
-        $collections = CollectionTransaction::where('source_type', Payment::class);
+        $collections = CollectionTransaction::where('source_type', 'App\Models\Payment')->whereHas('loan');
 
         $startDate = Carbon::today();
         $endDate = Carbon::today();
