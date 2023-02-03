@@ -65,7 +65,7 @@
                                                     <div class="symbol symbol-50 symbol-light-success mr-3">
                                                         <div class="symbol-label text-md">
                                                             @php
-                                                                $words = explode(" ", $borrower->personnel_name);
+                                                                $words = explode(" ", $borrower->name);
                                                                 $acronym = "";
                             
                                                                 foreach ($words as $w) {
@@ -78,7 +78,7 @@
                                                 @endif
                                                 
                                                 <a href="{{ route('borrowers.show', $borrower->id) }}" target="_blank" class="d-flex flex-col line-height-md d-block font-weight-bold">
-                                                    <span class="text-primary text-md">{{ $borrower->personnel_name }}</span>
+                                                    <span class="text-primary text-md">{{ $borrower->name }}</span>
                                                     <span class="text-muted text-sm">{{ $borrower->company }}</span>
                                                 </a>
                                             </div>
