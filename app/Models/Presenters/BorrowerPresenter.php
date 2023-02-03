@@ -25,9 +25,8 @@ trait BorrowerPresenter
             ->where('id', $this->customer_id)->first();
 
         if ($customer) {
-            return $customer->company;
+            return $customer->company ?? '';
         }
-        return 'No company';
     }
 
     public function getAddressAttribute(): string
