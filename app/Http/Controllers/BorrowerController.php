@@ -398,11 +398,11 @@ class BorrowerController extends Controller
     {
         $customers = Customer::whereHas('borrower');
 
-		$customers->select('id')->selectRaw('personnel_name as text');
+		$customers->select('id')->selectRaw('name as text');
 
         if ($request->search) {
-			$customers->where('company', 'LIKE', '%' . $request->search . '%')
-			->orWhere('personnel_name', 'LIKE', '%' . $request->search . '%');
+			$customers->where('name', 'LIKE', '%' . $request->search . '%')
+			->orWhere('company', 'LIKE', '%' . $request->search . '%');
         }
         
         $customers = $customers->paginate(5);
