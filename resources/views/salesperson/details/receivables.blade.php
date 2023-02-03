@@ -9,6 +9,9 @@
     <li class="breadcrumb-item">
         <a href="{{ route('salespersons.show', $salesperson->id) }}" class="text-muted">{{ $salesperson->user->name }}</a>
     </li>
+    <li class="breadcrumb-item">
+        <span class="text-muted">Receivables</span>
+    </li>
 @endsection
 
 @section('content')
