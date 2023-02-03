@@ -4,8 +4,9 @@ namespace App\Http\Livewire\Borrowers;
 
 use App\Enums\WorkingStatus;
 use App\Models\Borrower;
+use App\Models\BorrowerGroup;
+use App\Models\Customer;
 use BenSampo\Enum\Rules\EnumValue;
-use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -97,12 +98,26 @@ class Index extends Component
             return;
         }
 
-        $borrower = Borrower::updateOrCreate(['id' => $this->borrowerId],[
-            
-            'customer_id' => $validated['customer_id'],
-            'working_status' => $validated['working_status'],
-            'description' => $validated['description'],
-        ]);
+        $borrower = Borrower::updateOrCreate(['id' => $this->borrowerId],
+            [
+                'customer_id' => $validated['customer_id'],
+                'working_status' => $validated['working_status'],
+                'description' => $validated['description'],
+            ]
+        );
+
+        $customer = Customer::find($borrower->customer_id);
+
+        if ($customer->company) {
+            $borrowerGroup = BorrowerGroup::where('title', $customer->company)->first();
+
+            if ($borrowerGroup) {
+                $borrower->borrowerGroups()->attach($borrowerGroup->id);
+                $borrower->save();
+            }
+        }
+
+
 
         $borrower->save();
 
