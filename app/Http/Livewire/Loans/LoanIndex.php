@@ -59,6 +59,7 @@ class LoanIndex extends Component
     public function createLoan()
     {
         $this->alert('warning', 'Enter Loan Amount', [
+            'icon' => false,
             'showConfirmButton' => true,
             'showCancelButton' => true,
             'position' => 'center',
