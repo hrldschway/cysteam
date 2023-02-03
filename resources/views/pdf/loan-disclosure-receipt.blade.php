@@ -197,7 +197,7 @@
                                         Customer Name:
                                     </td>
                                     <td class="text-lg">
-                                        {{ $loan->borrower->personnel_name }}
+                                        {{ $loan->borrower->name }}
                                     </td>
                                 </tr>
                                 @foreach ($loan->loanDeductions as $loanDeduction)
@@ -217,7 +217,7 @@
                                 Net Proceeds of Loan: PHP {{ number_format($loan->net_proceeds, 2) }}
                             </span>
                             <span class="text-lg w-300 float-right text-right">
-                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}
+                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->name }}
                             </span>
                         </div>
                     </div>
@@ -276,7 +276,7 @@
                                         Customer Name:
                                     </td>
                                     <td class="text-lg">
-                                        {{ $loan->borrower->personnel_name }}
+                                        {{ $loan->borrower->name }}
                                     </td>
                                 </tr>
                                 @foreach ($loan->loanDeductions as $loanDeduction)
@@ -296,7 +296,7 @@
                                 Net Proceeds of Loan: PHP {{ number_format($loan->net_proceeds, 2) }}
                             </span>
                             <span class="text-lg w-300 float-right text-right">
-                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}
+                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->name }}
                             </span>
                         </div>
                     </div>
@@ -355,7 +355,7 @@
                                         Customer Name:
                                     </td>
                                     <td class="text-lg">
-                                        {{ $loan->borrower->personnel_name }}
+                                        {{ $loan->borrower->name }}
                                     </td>
                                 </tr>
                                 @foreach ($loan->loanDeductions as $loanDeduction)
@@ -375,7 +375,7 @@
                                 Net Proceeds of Loan: PHP {{ number_format($loan->net_proceeds, 2) }}
                             </span>
                             <span class="text-lg w-300 float-right text-right">
-                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}
+                                Received By: {{ $loan->disclosure_received_by ?? $loan->borrower->customer->name }}
                             </span>
                         </div>
                     </div>
