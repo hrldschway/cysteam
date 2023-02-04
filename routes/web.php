@@ -1884,6 +1884,8 @@ Route::group(['middleware' => ['auth']], function () {
 		Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
 		Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
 		Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
+
+		Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
 	});
 
     /**
