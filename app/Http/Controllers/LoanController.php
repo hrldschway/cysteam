@@ -7,6 +7,7 @@ use App\Enums\RepaymentFrequencyEnum;
 use App\Exports\AmortizationExport;
 use App\Exports\LoansExport;
 use App\Models\Borrower;
+use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use Illuminate\Http\Request;
 use PDF;
@@ -105,4 +106,10 @@ class LoanController extends Controller
     {
         return new LoansExport($request, $borrower, $selectedState);
     }
+
+	public function borrowerPaymentProgressChart(Borrower $borrower){
+		$collectionTransactions = CollectionTransaction::where('borrower_id', $borrower->id)
+			->where('source_type', 'App\Models\Payment')->get();
+		return round(($collectionTransactions->sum('amount')/$borrower->loans->sum('total_amount')) * 100);
+	}
 }
