@@ -10,6 +10,13 @@
                         @endif
                     </h3>
                 </div>
+                @if ($viewMode)
+                    <div class="card-toolbar">
+                        <a wire:click="editRecommendation" class="btn btn-primary btn">
+                            <i class="icon la la-pencil"></i> Edit
+                        </a>
+                    </div>
+                @endif
             </div>
 
             <div class="card-body">
