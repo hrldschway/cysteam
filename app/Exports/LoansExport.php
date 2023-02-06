@@ -38,7 +38,7 @@ class LoansExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
 
     protected function getBorrowerLoanName()
     {
-        $borrowerName = $this->borrower->personnel_name;
+        $borrowerName = $this->borrower->name;
         return Str::upper($borrowerName . ' Loans');
     }
 

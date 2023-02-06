@@ -54,7 +54,7 @@ trait FirestoreTrait
 
         $discounts = [];
 
-        $queryName = strtolower(trim($customer->name));
+        $queryName = strtolower(trim($customer->customer_name));
 
         foreach ($customer->customerDiscounts as $customerDiscount) {
             array_push($discounts, [

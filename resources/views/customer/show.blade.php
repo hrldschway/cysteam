@@ -81,10 +81,21 @@
                                 <tbody>
                                     <tr>
                                         <td style="width: 25%;">
+                                            <span class="text-muted"> Name</span>
+                                        </td>
+                                        <td>
+                                            {{ $customer->name }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
                                             <span class="text-muted"> Company</span>
                                         </td>
                                         <td>
-                                            {{ $customer->company }}
+                                            @if($customer->company)
+                                                {{ $customer->company }}
+                                            @endif
                                         </td>
                                     </tr>
 
@@ -93,7 +104,9 @@
                                             <span class="text-muted"> Personnel Name</span>
                                         </td>
                                         <td>
-                                            {{ $customer->personnel_name }}
+                                            @if($customer->personne_name)
+                                                {{ $customer->personne_name }}
+                                            @endif
                                         </td>
                                     </tr>
 

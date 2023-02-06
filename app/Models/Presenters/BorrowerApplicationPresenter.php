@@ -26,7 +26,7 @@ trait BorrowerApplicationPresenter
     {
         $borrower = Borrower::find($this->loan->borrower_id);
         
-        return $borrower->personnel_name;
+        return $borrower->name;
     }
 
     public function getCompanyAttribute(): string
