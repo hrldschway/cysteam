@@ -1,13 +1,16 @@
 <!--begin::Header Menu-->
-<div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
+<div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default d-flex align-items-center">
+    <h5 class="text-dark font-weight-bold mb-0 mr-5">Customers</h5>
     <ul class="menu-nav">
         @can('adjustments_access')
-            <li class="menu-item">
-                <a href="{{ route('adjustments.index') }}" class="menu-link active">
-                    <span class="menu-text">Adjustment</span>
-                    <i class="menu-arrow"></i>
-                </a>
-            </li>
+            @if(!env('LENDING'))
+                <li class="menu-item">
+                    <a href="{{ route('adjustments.index') }}" class="menu-link active">
+                        <span class="menu-text">Adjustment</span>
+                        <i class="menu-arrow"></i>
+                    </a>
+                </li>
+            @endif
         @endcan
 
         @can('customer_categories_access')
@@ -20,12 +23,14 @@
         @endcan
         
         @can('deductions_access')
-            <li class="menu-item">
-                <a href="{{ route('deductions.index') }}" class="menu-link active">
-                    <span class="menu-text">Deduction</span>
-                    <i class="menu-arrow"></i>
-                </a>
-            </li>
+            @if(!env('LENDING'))
+                <li class="menu-item">
+                    <a href="{{ route('deductions.index') }}" class="menu-link active">
+                        <span class="menu-text">Deduction</span>
+                        <i class="menu-arrow"></i>
+                    </a>
+                </li>
+            @endif
         @endcan
 
         @can('municipalities_access')
