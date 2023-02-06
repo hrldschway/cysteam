@@ -674,6 +674,8 @@
                         }
                     }
                 });
+                $('#recommendation-message-textarea-summernote')
+                    .summernote('editor.pasteHTML', event.detail.recommendationMessage);
 
                 $('button.note-btn.btn.btn-light.btn-sm').click(function() {
                     $("div.modal-backdrop.show").remove();
