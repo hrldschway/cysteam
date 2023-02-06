@@ -15,7 +15,7 @@ class Recommendation extends ModalComponent
     public $borrowerApplicationId;
     public bool $viewMode;
     public $isRecommended;
-    public $recommendationAmount, $recommendationMessage;
+    public $suggestedAmount, $recommendationAmount, $recommendationMessage;
 
     protected function rules()
     {
@@ -92,6 +92,7 @@ class Recommendation extends ModalComponent
         if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
             $this->isRecommended = $borrowerApplication->is_recommended;
             $this->recommendationMessage = $borrowerApplication->recommendation_message;
+            $this->suggestedAmount = $borrowerApplication->requested_amount;
         }
     }
 
