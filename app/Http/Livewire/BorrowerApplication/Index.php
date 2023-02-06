@@ -156,7 +156,7 @@ class Index extends Component
 				->where('id', $borrowerApplicationId)->pluck('approved_amount')->first(),
 			'inputValidator' => '(value) => new Promise((resolve) => ' .
 				'  resolve(' .
-				'    /^[1-9]\d*(((,\d{3}){1})?(\.\d{0,2})?)$/.test(value) ?' .
+				'    (/^[1-9]\d*(((,\d{3}){1})?(\.\d{0,2})?)$/.test(value) && value > 0) ?' .
 				'    undefined : "Please enter a valid amount."' .
 				'  )' .
 				')',
