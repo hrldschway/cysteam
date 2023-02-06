@@ -6,6 +6,7 @@ namespace App\Charts;
 
 use App\Enums\CartState;
 use App\Models\Cart;
+use App\Models\Salesperson;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -33,7 +34,15 @@ class SalesBySalesperson extends BaseChart
 
     public function handler(Request $request): Chartisan
     {
-        dd($request->salesperson);
+        // dd($request->salesperson);
+
+        // $salesperson = Salesperson::find($request->salespersonId);
+
+        // $salesperson = Salesperson::findOrFail($request->salesperson->id);
+        // if ($request->salespersonId) {
+        //     $salesperson = Salesperson::findOrFail($request->salesperson->id);
+        // }
+
         $carts = Cart::query();
 
         $startDate = Carbon::today();
@@ -69,24 +78,25 @@ class SalesBySalesperson extends BaseChart
             }
 
             $carts = filterByDateTime($carts, 'receipt_date');
-            $carts = $carts->where('state', CartState::COMPLETED)->get()
+            $carts = $carts->where('state', CartState::COMPLETED)->where('salesperson_id', $request->salesperson)
+                ->get()
                 ->groupBy(function ($date) use ($totalHours) {
                     if ($totalHours > 6) return Carbon::parse($date->receipt_date)->format('H');
                     return Carbon::parse($date->receipt_date)->roundMinutes(30)->format('h:i A');
                 });
 
-            foreach ($labels as $label) {
-                $currentHour = $totalHours > 6 ? Carbon::parse($label)->format('H')
-                    : Carbon::createFromFormat('h:i A', $label)->format('h:i A');
-                $grossSales[] = isset($carts[$currentHour]) ? $carts[$currentHour]->sum('total_sales') : 0;
-            }
-
-            return Chartisan::build()
-                ->labels($labels)
-                ->dataset('Gross Sales', $grossSales);
+                foreach ($labels as $label) {
+                    $currentHour = $totalHours > 6 ? Carbon::parse($label)->format('H')
+                        : Carbon::createFromFormat('h:i A', $label)->format('h:i A');
+                    $grossSales[] = isset($carts[$currentHour]) ? $carts[$currentHour]->sum('total_sales') : 0;
+                }
+    
+                return Chartisan::build()
+                    ->labels($labels)
+                    ->dataset('Gross Sales', $grossSales);
         }
 
-        $carts = filterByDateTime($carts, 'receipt_date')->where('state', CartState::COMPLETED)
+        $carts = filterByDateTime($carts, 'receipt_date')->where('state', CartState::COMPLETED)->where('salesperson_id', $request->salesperson)
             ->get()->groupBy(function ($date) {
                 return Carbon::parse($date->receipt_date)->format('M d');
             });
@@ -99,10 +109,8 @@ class SalesBySalesperson extends BaseChart
         foreach ($labels as $label) {
             if (isset($carts[$label]) && $carts[$label]) {
                 $grossSales[] = money($carts[$label]->sum('total_sales') ?? 0, 'PHP');
-                $costOfSales[] = money($carts[$label]->sum('cost_of_sales') ?? 0, 'PHP');
             } else {
                 $grossSales[] = money(0, 'PHP');
-                $costOfSales[] = money(0, 'PHP');
             }
         }
 
