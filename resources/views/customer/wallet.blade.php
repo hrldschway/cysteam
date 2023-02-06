@@ -39,7 +39,7 @@
                                             <span class="text-muted"> Customer</span>
                                         </td>
                                         <td>
-                                            {{ $customer->name }}
+                                            {{ $customer->customer_name }}
                                         </td>
                                     </tr>
 

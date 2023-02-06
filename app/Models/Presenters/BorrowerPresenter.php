@@ -10,25 +10,9 @@ trait BorrowerPresenter
 {
     public function getNameAttribute(): string
     {
-        $customer = Customer::select('company', 'personnel_name', 'extension_name')
+        $customer = Customer::select('name')
             ->where('id', $this->customer_id)->first();
-
-        if ($customer) {
-            return $customer->company . ' (' .
-                (env('DISTRIBUTOR_POS') == 1 ? $customer->extension_name : $customer->personnel_name) . ')';
-        }
-        return 'No Customer';
-    }
-
-    public function getPersonnelNameAttribute(): string
-    {
-        $customer = Customer::select('company', 'personnel_name', 'extension_name')
-            ->where('id', $this->customer_id)->first();
-
-        if ($customer) {
-            return $customer->personnel_name;
-        }
-        return 'No personnel name';
+        return object_get($customer, 'name', 'No Customer');
     }
 
     public function getCompanyAttribute(): string
@@ -37,9 +21,8 @@ trait BorrowerPresenter
             ->where('id', $this->customer_id)->first();
 
         if ($customer) {
-            return $customer->company;
+            return $customer->company ?? '';
         }
-        return 'No company';
     }
 
     public function getAddressAttribute(): string

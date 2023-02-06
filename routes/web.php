@@ -1852,6 +1852,7 @@ Route::group(['middleware' => ['auth']], function () {
 		Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
 		Route::get('borrowers/export', [BorrowerController::class, 'export'])->name('export');
         Route::get('borrowers/borrowers', [BorrowerController::class, 'borrowers'])->name('borrowers');
+        Route::get('borrowers/customers', [BorrowerController::class, 'customers'])->name('customers');
 		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
 		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
 		Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
@@ -1884,6 +1885,8 @@ Route::group(['middleware' => ['auth']], function () {
 		Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
 		Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
 		Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
+
+		Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
 	});
 
     /**

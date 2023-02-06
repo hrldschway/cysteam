@@ -250,7 +250,7 @@
                                                         <div class="symbol symbol-50 symbol-light-success mr-3">
                                                             <div class="symbol-label text-md">
                                                                 @php
-                                                                    $words = explode(' ', $borrowerApplication->loan->borrower->personnel_name);
+                                                                    $words = explode(' ', $borrowerApplication->loan->borrower->name);
                                                                     $acronym = '';
                                                                     
                                                                     foreach ($words as $w) {
