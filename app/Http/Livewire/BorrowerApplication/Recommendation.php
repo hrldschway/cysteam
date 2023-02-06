@@ -21,8 +21,16 @@ class Recommendation extends ModalComponent
     {
         return [
             'isRecommended' => ['required', 'boolean'],
-            'recommendationAmount' => ['nullable', 'numeric'],
-            'recommendationMessage' => ['nullable'],
+            'recommendationAmount' => ['required_if:isRecommended,' . true, 'numeric'],
+            'recommendationMessage' => ['required_if:isRecommended,' . true],
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'recommendationAmount.required_if' => 'Fill out the recommended amount.',
+            'recommendationMessage.required_if' => 'Fill out the recommendation message.'
         ];
     }
 
@@ -57,6 +65,7 @@ class Recommendation extends ModalComponent
 
     public function saveRecommendation()
     {
+        $this->validate();
         if ($borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId)) {
             $borrowerApplication->is_recommended = $this->isRecommended;
             $borrowerApplication->recommended_amount = $this->recommendationAmount;
