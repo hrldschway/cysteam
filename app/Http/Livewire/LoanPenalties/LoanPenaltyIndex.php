@@ -83,7 +83,7 @@ class LoanPenaltyIndex extends Component
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'title' => 'Remove Penalty?',
+            'title' => 'Remove Charge?',
             'text' => 'Are you sure you want to do this?',
             'showConfirmButton' => true,
             'onConfirmed' => 'deletePenalty',
