@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Livewire\BorrowerApplication;
+
+use App\Enums\BorrowerApplicationState;
+use App\Models\BorrowerApplication;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use LivewireUI\Modal\ModalComponent;
+
+class Recommendation extends ModalComponent
+{
+    use LivewireAlert;
+
+    public $borrowerApplicationId;
+    public bool $viewMode;
+    public $isRecommended;
+    public $recommendationAmount, $recommendationMessage;
+
+    protected function rules()
+    {
+        return [
+            'isRecommended' => ['required', 'boolean'],
+            'recommendationAmount' => ['nullable', 'numeric'],
+            'recommendationMessage' => ['nullable'],
+        ];
+    }
+
+    public static function modalMaxWidth(): string
+    {
+        return '4xl';
+    }
+
+    public function getListeners()
+    {
+        return [
+            'setRecommendationMessage',
+            'refreshRecommendation'
+        ];
+    }
+
+    public function refreshRecommendation()
+    {
+        $this->emitTo('borrower-application.index', 'refreshBorrowerApplications');
+        $refresh;
+    }
+
+    public function updatedIsRecommended($value)
+    {
+        $this->dispatchBrowserEvent('recommendation-message-textarea');
+    }
+
+    public function setRecommendationMessage($data)
+    {
+        $this->recommendationMessage = Arr::get($data, 'recommendationMessage');
+    }
+
+    public function saveRecommendation()
+    {
+        if ($borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId)) {
+            $borrowerApplication->is_recommended = $this->isRecommended;
+            $borrowerApplication->recommended_amount = $this->recommendationAmount;
+            $borrowerApplication->recommendation_message = $this->recommendationMessage;
+            $borrowerApplication->state = BorrowerApplicationState::FOR_APPROVAL;
+            $borrowerApplication->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Recommendation has been created.',
+            ]);
+
+            $this->closeModal();
+            $this->refreshRecommendation();
+        }
+    }
+
+    public function mount($borrowerApplicationId, $viewMode = false)
+    {
+        $this->borrowerApplicationId = $borrowerApplicationId;
+        $this->viewMode = $viewMode;
+        if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
+            $this->isRecommended = $borrowerApplication->is_recommended;
+            $this->recommendationMessage = $borrowerApplication->recommendation_message;
+        }
+    }
+
+    public function render()
+    {
+        return view('livewire.borrower-application.recommendation');
+    }
+}
