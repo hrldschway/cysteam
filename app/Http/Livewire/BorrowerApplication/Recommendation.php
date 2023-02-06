@@ -21,7 +21,7 @@ class Recommendation extends ModalComponent
     {
         return [
             'isRecommended' => ['required', 'boolean'],
-            'recommendationAmount' => ['required_if:isRecommended,' . true, 'numeric'],
+            'recommendationAmount' => ['required_if:isRecommended,' . true, 'numeric', 'gt:0'],
             'recommendationMessage' => ['required_if:isRecommended,' . true],
         ];
     }
@@ -30,6 +30,7 @@ class Recommendation extends ModalComponent
     {
         return [
             'recommendationAmount.required_if' => 'Fill out the recommended amount.',
+            'recommendationAmount.gt' => 'Please enter a valid amount.',
             'recommendationMessage.required_if' => 'Fill out the recommendation message.'
         ];
     }
