@@ -12,6 +12,7 @@
     <li class="breadcrumb-item">
         <span class="text-muted">Dashboard</span>
     </li>
+@section('showDateFilter', true)
 @endsection
 
 @section('content')
@@ -39,8 +40,9 @@
     <script>
         const chart = new Chartisan({
             el: '#sales_by_salesperson',
-            url: "@chart('sales_by_salesperson')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}" + 
-                "&startTime={{ request()->startTime }}&endTime={{ request()->endTime }}" + "{{ request()->salesperson }}",
+            url: "@chart('sales_by_salesperson')" + "?salespersonId={{ request()->salesperson }}" 
+            + "?start={{ request()->input('start') }} &end={{ request()->input('end') }}" 
+            + "&startTime={{ request()->startTime }} &endTime={{ request()->endTime }}",
             hooks: new ChartisanHooks()
                 .colors(['#34eb59', '#ff6961'])
                 .datasets([
@@ -58,23 +60,6 @@
                             }, {
                                 offset: 1,
                                 color: 'rgba(52, 235, 89, .5)'
-                            }])
-                        }
-                    },
-                    {
-                    type: 'line',
-                    smooth: false,
-                    lineStyle: { width: 2 },
-                    symbolSize: 7,
-                    animationEasing: 'cubicInOut',
-                    areaStyle: {
-                            opacity: 0.8,
-                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-                                offset: 0,
-                                color: 'rgba(255, 105, 97, .9)'
-                            }, {
-                                offset: 1,
-                                color: 'rgba(255, 105, 97, .9)'
                             }])
                         }
                     },
