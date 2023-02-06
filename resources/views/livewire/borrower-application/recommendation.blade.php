@@ -58,23 +58,24 @@
                                     <input type="text"
                                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md text-right"
                                         placeholder="Enter recommended amount" wire:model.lazy="recommendationAmount">
-                                    <span class="text-muted text-xs">
-                                        Requested amount: @money($suggestedAmount ?? 0, 'PHP')
-                                    </span>
                                     @error('recommendationAmount')
                                         <span class="text-red-500">
                                             {{ $message }}
                                         </span>
                                     @enderror
+                                    <span class="d-flex d-block text-muted text-xs">
+                                        Requested amount: @money($suggestedAmount ?? 0, 'PHP')
+                                    </span>
                                 </div>
 
-                                <div class="mb-4" wire:ignore>
+                                <div class="mb-4">
                                     <label class="block text-gray-700 text-sm font-bold mb-2">
                                         Recommendation Message:
                                     </label>
 
-                                    <textarea class="summernote" id="recommendation-message-textarea-summernote">
-                                </textarea>
+                                    <div wire:ignore>
+                                        <textarea class="summernote" id="recommendation-message-textarea-summernote"></textarea>
+                                    </div>
 
                                     @error('recommendationMessage')
                                         <span class="text-red-500">
