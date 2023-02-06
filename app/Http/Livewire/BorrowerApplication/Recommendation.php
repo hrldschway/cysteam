@@ -64,6 +64,15 @@ class Recommendation extends ModalComponent
         $this->recommendationMessage = Arr::get($data, 'recommendationMessage');
     }
 
+    public function editRecommendation()
+    {
+        $this->viewMode = false;
+        if ($borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId)) {
+            $this->recommendationAmount = $borrowerApplication->recommended_amount;
+            $this->dispatchBrowserEvent('recommendation-message-textarea', ['recommendationMessage' => $borrowerApplication->recommendation_message]);
+        }
+    }
+
     public function saveRecommendation()
     {
         $this->validate();
