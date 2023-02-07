@@ -4,7 +4,7 @@
     <ul class="menu-nav ">
         <li class="menu-item menu-item-active">
             <a href="{{ route('lendingDashboards.lendingDashboard') }}" class="menu-link">
-                <span class="menu-text">Overall</span>
+                <span class="menu-text">Detailed View</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
