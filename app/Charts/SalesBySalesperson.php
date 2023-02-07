@@ -78,9 +78,8 @@ class SalesBySalesperson extends BaseChart
             }
 
             $carts = filterByDateTime($carts, 'receipt_date');
-            $carts = $carts->where('state', CartState::COMPLETED)->where('salesperson_id', $request->salesperson)
-                ->get()
-                ->groupBy(function ($date) use ($totalHours) {
+            $carts = $carts->where('state', CartState::COMPLETED)->where('salesperson_id', $request->salesperson)->get()
+                    ->groupBy(function ($date) use ($totalHours) {
                     if ($totalHours > 6) return Carbon::parse($date->receipt_date)->format('H');
                     return Carbon::parse($date->receipt_date)->roundMinutes(30)->format('h:i A');
                 });
