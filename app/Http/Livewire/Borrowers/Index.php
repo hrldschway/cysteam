@@ -35,10 +35,31 @@ class Index extends Component
     protected function rules()
     {
         return [
-            'customer_id' => ['required'],
+            'customer_id' => ['bail', 'required', function ($attribute, $value, $fail) {
+                if ($this->checkIfExistsInPivotTable($value)) {
+                    $fail('The customer already has a borrower profile.');
+                }
+            }],
             'working_status' => ['bail', 'required', new EnumValue(WorkingStatus::class)],
-            'description' => ['nullable']
+            'description' => ['bail', 'nullable']
         ];
+    }
+
+    public function checkIfExistsInPivotTable($customerId)
+    {
+        return Borrower::where('customer_id', $customerId)->exists();
+    } 
+    
+    public function updatedCustomerId()
+    {
+        $this->validate(['customer_id' => [
+                function ($attribute, $value, $fail) {
+                    if ($this->checkIfExistsInPivotTable($value)) {
+                        $fail('The customer already has a borrower profile.');
+                    }
+                }
+            ]
+        ]);
     }
 
     protected $validationAttributes = [
