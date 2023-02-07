@@ -262,7 +262,7 @@
                                                         </div>
                                                     @endif
                                                     <div>
-                                                        <a href="{{ route('borrowers.show', $borrowerApplication->loan->borrower_id) }}"
+                                                        <a href="{{ route('loans.show', $borrowerApplication->loan_id) }}"
                                                             class="text-primary line-height-sm d-block">
                                                             {{ $borrowerApplication->personnel_name }}
                                                         </a>
