@@ -93,6 +93,10 @@ class LendingDashboardController extends Controller
 
         $totalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('total_amount');
 
+        $totalPenaltyOutstandingOpenLoans = LoanPenalty::whereHas('loan', function ($query){
+            $query->where('state', LoanState::OPEN);
+        })->where('charge_type', ChargeType::PENALTY)->sum('amount');
+
         $penaltyThisMonth = LoanPenalty::whereMonth('created_at', Carbon::now()->month)->where('is_submitted', 1)->sum('amount');
 
         $penaltyThisYear = LoanPenalty::whereYear('created_at', Carbon::now()->year)->where('is_submitted', 1)->sum('amount');
@@ -107,7 +111,7 @@ class LendingDashboardController extends Controller
             'newBorrowersLastThreeMonths', 'newBorrowersThisYear', 'notTakeUpLoansThisMonth', 'notTakeUpLoansThisYear', 'totalLoans',
             'totalLoansThisMonth', 'totalLoansThisYear', 'totalInterest', 'totalInterestThisMonth', 'totalInterestThisYear',
             'totalLoanProcessingFeeThisMonth', 'totalLoanProcessingFeeThisYear', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
-            'totalOutstandingOpenLoans', 'penaltyThisMonth', 'penaltyThisYear', 'feeOutsdandingOpenLoans'));
+            'totalOutstandingOpenLoans', 'penaltyThisMonth', 'penaltyThisYear', 'feeOutsdandingOpenLoans', 'totalPenaltyOutstandingOpenLoans'));
     }
 
     public function portfolio(Request $request)
