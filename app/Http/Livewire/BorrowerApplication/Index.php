@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\BorrowerApplication;
 
 use App\Enums\BorrowerApplicationState;
+use App\Enums\LoanState;
 use App\Models\BorrowerApplication;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -214,6 +215,11 @@ class Index extends Component
 		if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
 			$borrowerApplication->released_date = Carbon::parse($releaseDate)->format('Y-m-d');
 			$borrowerApplication->save();
+
+			if ($loan = $borrowerApplication->loan) {
+				$loan->state = LoanState::OPEN;
+				$loan->save();
+			}
 		}
 	}
 
