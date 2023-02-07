@@ -20,9 +20,9 @@ class Recommendation extends ModalComponent
     protected function rules()
     {
         return [
-            'isRecommended' => ['required', 'boolean'],
-            'recommendationAmount' => ['required_if:isRecommended,' . true, 'numeric', 'gt:0'],
-            'recommendationMessage' => ['required_if:isRecommended,' . true],
+            'isRecommended' => ['bail', 'required', 'boolean'],
+            'recommendationAmount' => ['bail', 'required_if:isRecommended,' . 1, 'nullable', 'numeric', 'gt:0'],
+            'recommendationMessage' => ['bail', 'required_if:isRecommended,' . 1],
         ];
     }
 
@@ -80,7 +80,9 @@ class Recommendation extends ModalComponent
             $borrowerApplication->is_recommended = $this->isRecommended;
             $borrowerApplication->recommended_amount = $this->recommendationAmount;
             $borrowerApplication->recommendation_message = $this->recommendationMessage;
-            $borrowerApplication->state = BorrowerApplicationState::FOR_APPROVAL;
+            if ($borrowerApplication->state == BorrowerApplicationState::IN_PROGRESS) {
+                $borrowerApplication->state = BorrowerApplicationState::FOR_APPROVAL;
+            }
             $borrowerApplication->save();
 
             $this->alert('success', '', [
