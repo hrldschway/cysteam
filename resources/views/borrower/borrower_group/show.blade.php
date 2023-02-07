@@ -3,12 +3,12 @@
 @section('title', 'Borrower Group')
 
 @section('breadcrumb-items')
-  <li class="breadcrumb-item">
-      <a href="{{ route('borrowerGroups.index') }}" class="text-muted hover:text-primary">Overview</a>
-  </li>
-  <li class="breadcrumb-item">
-      <a class="text-muted">Details</a>
-  </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('borrowerGroups.index') }}" class="text-muted hover:text-primary">Overview</a>
+    </li>
+    <li class="breadcrumb-item">
+        <span class="text-muted">Details</span>
+    </li>
 @endsection
 
 @section('content')

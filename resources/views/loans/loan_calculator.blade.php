@@ -4,10 +4,7 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('collaterals.index') }}" class="text-primary">Lending</a>
-    </li>
-    <li class="breadcrumb-item">
-        Loan Calculator
+        <span class="text-muted">Loan Calculator</span>
     </li>
 @endsection
 
