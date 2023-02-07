@@ -63,7 +63,7 @@
                                     </label>
 
                                     <input type="text"
-                                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md text-right"
+                                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                                         placeholder="Enter recommended amount" wire:model.lazy="recommendationAmount">
                                     @error('recommendationAmount')
                                         <span class="text-red-500">
