@@ -2,6 +2,13 @@
 
 @section('title', 'Dashboard')
 @section('showDateFilter', true)
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-muted">
+            Portfolio
+        </a>
+    </li>
+@endsection
 @section('content')
 <div class="row mb-5">
     <div class="col-xl-4">
