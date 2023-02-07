@@ -672,7 +672,18 @@
                                     "#recommendation-message-textarea-summernote")
                                 .summernote("code"))
                         }
-                    }
+                    },
+                    toolbar: [
+                        ['style', ['style']],
+                        ['style', ['bold', 'italic', 'underline', 'clear']],
+                        ['fontname', ['fontname']],
+                        ['fontsize', ['fontsize']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['height', ['height']],
+                        ['table', ['table']],
+                        ['view', ['fullscreen']]
+                    ],
                 });
                 $('#recommendation-message-textarea-summernote')
                     .summernote('editor.pasteHTML', event.detail.recommendationMessage);
