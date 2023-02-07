@@ -3,14 +3,17 @@
 namespace App\Http\Livewire\BorrowerApplication;
 
 use App\Enums\BorrowerApplicationState;
-use App\Enums\LoanState;
 use App\Models\BorrowerApplication;
+use Carbon\Carbon;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-	use WithPagination;
+	use LivewireAlert, WithPagination;
 
 	public $search;
 
@@ -22,37 +25,9 @@ class Index extends Component
 
 	public $filterByRecommended = 'All';
 
-    public $startDateRange;
+	public $startDateRange;
 
-    public $endDateRange;
-
-	public $borrowerApplicationId;
-
-	public $requested_amount, $is_requirement_submitted,
-		$is_requirement_reviewed, $is_recommended, $recommended_amount, 
-		$recommendation_message, $state, $approved_amount, $released_date, $received_date;
-
-	public $requestedAmountModal = false;
-
-	public $requirementSubmittedModal = false;
-
-	public $requirementReviewedModal = false;
-
-	public $recommendedModal = false;
-
-	public $recommendationMessageModal = false;
-
-	public $recommendationMessage = '';
-
-	public $stateModal = false;
-
-	public $approvedAmountModal = false;
-
-	public $releasedDateModal = false;
-
-	public $receivedDateModal = false;
-
-	public $suggestedAmount = 0;
+	public $endDateRange;
 
 	protected $paginationTheme  = 'bootstrap';
 
@@ -83,305 +58,171 @@ class Index extends Component
 		];
 	}
 
-	public function validateMultiple($fields){
-		$validated = [];
-		foreach($fields as $field){
-			$validatedData = $this->validateOnly($field);
-			$validated[ key($validatedData) ] = current($validatedData);
+	protected function getListeners()
+	{
+		return [
+			'refreshBorrowerApplications',
+			'setBorrowerApplicationAttribute',
+			'saveBorrowerApplicationState',
+			'saveBorrowerApplicationApprovedAmount',
+			'saveBorrowerApplicationReleaseDate'
+		];
+	}
+
+	public function refreshBorrowerApplications()
+	{
+		$this->render();
+	}
+
+	public function openRequirementSubmitted(int $borrowerApplicationId)
+	{
+		$this->alert('info', 'Are Requirements Submitted?', [
+			'showConfirmButton' => true,
+			'showCancelButton' => true,
+			'position' => 'center',
+			'toast' => false,
+			'confirmButtonText' => 'Yes',
+			'onConfirmed' => 'setBorrowerApplicationAttribute',
+			'reverseButtons' => true,
+			'allowOutsideClick' => false,
+			'timer' => null,
+			'data' => [
+				'borrowerApplicationId' => $borrowerApplicationId,
+				'attributeName' => 'is_requirement_submitted',
+				'attributeValue' => true
+			]
+		]);
+	}
+
+	public function openRequirementReviewed(int $borrowerApplicationId)
+	{
+		$this->alert('info', 'Are Requirements Reviewed?', [
+			'showConfirmButton' => true,
+			'showCancelButton' => true,
+			'position' => 'center',
+			'toast' => false,
+			'confirmButtonText' => 'Yes',
+			'onConfirmed' => 'setBorrowerApplicationAttribute',
+			'reverseButtons' => true,
+			'allowOutsideClick' => false,
+			'timer' => null,
+			'data' => [
+				'borrowerApplicationId' => $borrowerApplicationId,
+				'attributeName' => 'is_requirement_reviewed',
+				'attributeValue' => true
+			]
+		]);
+	}
+
+	public function setRecommendationMessage($recommendationMessage)
+	{
+		$this->emitTo('borrower-application.recommendation', 'setRecommendationMessage', ['recommendationMessage' => $recommendationMessage]);
+	}
+
+	public function openState(int $borrowerApplicationId)
+	{
+		$this->alert('info', 'Select State', [
+			'showConfirmButton' => true,
+			'showCancelButton' => true,
+			'position' => 'center',
+			'toast' => false,
+			'confirmButtonText' => 'Save',
+			'onConfirmed' => 'saveBorrowerApplicationState',
+			'input' => 'select',
+			'reverseButtons' => true,
+			'inputOptions' => [
+				BorrowerApplicationState::APPROVED => BorrowerApplicationState::APPROVED,
+				BorrowerApplicationState::REJECTED => BorrowerApplicationState::REJECTED
+			],
+			'inputPlaceholder' => 'Select state.',
+			'allowOutsideClick' => false,
+			'timer' => null,
+			'data' => ['borrowerApplicationId' => $borrowerApplicationId]
+		]);
+	}
+
+	public function openApprovedAmount(int $borrowerApplicationId)
+	{
+		$this->alert('info', 'Approved Amount', [
+			'showConfirmButton' => true,
+			'showCancelButton' => true,
+			'position' => 'center',
+			'toast' => false,
+			'confirmButtonText' => 'Save',
+			'onConfirmed' => 'saveBorrowerApplicationApprovedAmount',
+			'reverseButtons' => true,
+			'input' => 'text',
+			'inputValue' => $approvedAmount = BorrowerApplication::select('approved_amount')
+				->where('id', $borrowerApplicationId)->pluck('approved_amount')->first(),
+			'inputValidator' => '(value) => new Promise((resolve) => ' .
+				'  resolve(' .
+				'    (/^[1-9]\d*(((,\d{3}){1})?(\.\d{0,2})?)$/.test(value) && value > 0) ?' .
+				'    undefined : "Please enter a valid amount."' .
+				'  )' .
+				')',
+			'inputPlaceholder' => 'Enter amount.',
+			'allowOutsideClick' => false,
+			'timer' => null,
+			'data' => ['borrowerApplicationId' => $borrowerApplicationId]
+		]);
+	}
+
+	public function openReleaseDate(int $borrowerApplicationId)
+	{
+		$this->dispatchBrowserEvent('release-date-input-field', compact('borrowerApplicationId'));
+	}
+
+	public function openReceiveDate(int $borrowerApplicationId)
+	{
+		$this->dispatchBrowserEvent('receive-date-input-field', compact('borrowerApplicationId'));
+	}
+
+	public function setBorrowerApplicationAttribute($data)
+	{
+		if ($borrowerApplication = BorrowerApplication::find(Arr::get($data, 'data.borrowerApplicationId'))) {
+			$borrowerApplication->{Arr::get($data, 'data.attributeName')} = Arr::get($data, 'data.attributeValue');
+			$borrowerApplication->save();
 		}
-		return $validated;
 	}
 
-
-	// Requested Amount
-	public function openRequestedAmount($borrowerApplicationId)
+	public function saveBorrowerApplicationState($data)
 	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$this->requestedAmountModal = true;
+		if ($borrowerApplication = BorrowerApplication::find(Arr::get($data, 'data.borrowerApplicationId'))) {
+			$borrowerApplication->state = Arr::get($data, 'value');
+			$borrowerApplication->save();
+
+			$borrowerApplication->loan->state = Arr::get($data, 'value');
+			$borrowerApplication->loan->save();
+		}
 	}
 
-	public function closeRequestedAmount()
+	public function saveBorrowerApplicationApprovedAmount($data)
 	{
-		$this->requestedAmountModal = false;
+		if ($borrowerApplication = BorrowerApplication::find(Arr::get($data, 'data.borrowerApplicationId'))) {
+			$borrowerApplication->approved_amount = Str::replace(',', '', Arr::get($data, 'value'));
+			$borrowerApplication->save();
+
+			if ($loan = $borrowerApplication->loan) {
+				$loan->amount = Str::replace(',', '', Arr::get($data, 'value'));
+				$loan->save();
+			}
+		}
 	}
 
-	public function saveRequestedAmount()
+	public function saveBorrowerApplicationReleaseDate(int $borrowerApplicationId, $releaseDate)
 	{
-		$this->validateOnly('requested_amount');
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'state' => BorrowerApplicationState::IN_PROGRESS,
-			'requested_amount' => $this->requested_amount,
-			'released_date' => null,
-			'received_date' => null
-		]);
-
-		$this->closeRequestedAmount();
+		if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
+			$borrowerApplication->released_date = Carbon::parse($releaseDate)->format('Y-m-d');
+			$borrowerApplication->save();
+		}
 	}
 
-
-	// Requirement Subbmited
-	public function openRequirementSubmittedModal($borrowerApplicationId)
+	public function saveBorrowerApplicationReceiveDate(int $borrowerApplicationId, $receivedDate)
 	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$this->requirementSubmittedModal = true;
-	}
-
-	public function closeRequirementSubmittedModal()
-	{
-		$this->requirementSubmittedModal = false;
-	}
-
-	public function saveRequirementSubmitted()
-	{
-		$this->validateOnly('is_requirement_submitted');
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'requested_amount' => $borrowerApplication->requested_amount,
-			'is_requirement_submitted' => $this->is_requirement_submitted,
-			'state' => $borrowerApplication->state,
-			'released_date' => null,
-			'received_date' => null
-		]);
-
-		$this->closeRequirementSubmittedModal();
-	}
-
-
-	// Requirement Reviewed
-	public function openRequirementReviewedModal($borrowerApplicationId)
-	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$this->requirementReviewedModal = true;
-	}
-
-	public function closeRequirementReviewedModal()
-	{
-		$this->requirementReviewedModal = false;
-	}
-
-	public function saveRequirementReviewed()
-	{
-		$this->validateOnly('is_requirement_reviewed');
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'requested_amount' => $borrowerApplication->requested_amount,
-			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
-			'is_requirement_reviewed' => $this->is_requirement_reviewed,
-			'state' => $borrowerApplication->state,
-			'released_date' => null,
-			'received_date' => null
-		]);
-
-		$this->closeRequirementReviewedModal();
-	}
-
-
-	// Recommended
-	public function openRecommendedModal($borrowerApplicationId)
-	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-		$this->suggestedAmount = $borrowerApplication->requested_amount;
-		
-		$this->recommendedModal = true;
-	}
-
-	public function closeRecommendedModal()
-	{
-		$this->recommendedModal = false;
-	}
-
-	public function saveRecommended()
-	{
-		$this->validateMultiple(['recommended_amount', 'recommendation_message']);
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'requested_amount' => $borrowerApplication->requested_amount,
-			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
-			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
-			'is_recommended' => $this->is_recommended,
-			'recommended_amount' => $this->recommended_amount,
-			'recommendation_message' => $this->recommendation_message,
-			'state' => BorrowerApplicationState::FOR_APPROVAL,
-			'released_date' => null,
-			'received_date' => null
-		]);
-
-		$this->closeRecommendedModal();
-	}
-
-	public function openRecommendationMessage($borrowerApplicationId)
-	{
-		$borrowerApplication = BorrowerApplication::find($borrowerApplicationId);
-		$this->recommendationMessage = $borrowerApplication->recommendation_message;
-		$this->recommendationMessageModal = true;
-	}
-
-	public function closeRecommendationModal()
-	{
-		$this->recommendationMessageModal = false;
-	}
-
-
-	// State
-	public function openStateModal($borrowerApplicationId)
-	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$this->stateModal = true;
-	}
-
-	public function closeStateModal()
-	{
-		$this->stateModal = false;
-	}
-
-	public function saveState()
-	{
-		$this->validateOnly('state');
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'requested_amount' => $borrowerApplication->requested_amount,
-			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
-			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
-			'is_recommended' => $borrowerApplication->is_recommended,
-			'recommended_amount' => $borrowerApplication->recommended_amount,
-			'recommendation_message' => $borrowerApplication->recommendation_message,
-			'state' => $this->state,
-			'released_date' => null,
-			'received_date' => null
-		]);
-
-		$borrowerApplication->loan->state = $this->state;
-		$borrowerApplication->loan->save();
-
-		$this->closeStateModal();
-	}
-
-
-	// Approved Amount
-	public function openApprovedAmountModal($borrowerApplicationId)
-	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$this->approvedAmountModal = true;
-	}
-
-	public function closeApprovedAmountModal()
-	{
-		$this->approvedAmountModal = false;
-	}
-
-	public function saveApprovedAmount()
-	{
-		$this->validateOnly('approved_amount');
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'requested_amount' => $borrowerApplication->requested_amount,
-			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
-			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
-			'is_recommended' => $borrowerApplication->is_recommended,
-			'recommended_amount' => $borrowerApplication->recommended_amount,
-			'recommendation_message' => $borrowerApplication->recommendation_message,
-			'state' => $borrowerApplication->state,
-			'approved_amount' => $this->approved_amount,
-			'released_date' => null,
-			'received_date' => null
-		]);
-
-		$this->closeApprovedAmountModal();
-	}
-
-
-	// Released Date
-	public function openReleasedDateModal($borrowerApplicationId)
-	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$this->releasedDateModal = true;
-	}
-
-	public function closeReleasedDateModal()
-	{
-		$this->releasedDateModal = false;
-	}
-
-	public function saveReleasedDate()
-	{
-		$this->validateOnly('released_date');
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'requested_amount' => $borrowerApplication->requested_amount,
-			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
-			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
-			'is_recommended' => $borrowerApplication->is_recommended,
-			'recommended_amount' => $borrowerApplication->recommended_amount,
-			'recommendation_message' => $borrowerApplication->recommendation_message,
-			'state' => $borrowerApplication->state,
-			'approved_amount' => $borrowerApplication->approved_amount,
-			'released_date' => $this->released_date,
-			'received_date' => null
-		]);
-
-		$borrowerApplication->loan->state = LoanState::OPEN;
-		$borrowerApplication->loan->save();
-
-		$this->closeReleasedDateModal();
-	}
-
-
-	// Received Date
-	public function openReceivedDateModal($borrowerApplicationId)
-	{
-		$this->borrowerApplicationId = $borrowerApplicationId;
-		$this->receivedDateModal = true;
-	}
-
-	public function closeReceivedDateModal()
-	{
-		$this->receivedDateModal = false;
-	}
-
-	public function saveReceivedDate()
-	{
-		$this->validateOnly('received_date');
-
-		$borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId);
-
-		BorrowerApplication::updateOrCreate(['id' => $borrowerApplication->id], [
-			'loan_id' => $borrowerApplication->loan_id,
-			'requested_amount' => $borrowerApplication->requested_amount,
-			'is_requirement_submitted' => $borrowerApplication->is_requirement_submitted,
-			'is_requirement_reviewed' => $borrowerApplication->is_requirement_reviewed,
-			'is_recommended' => $borrowerApplication->is_recommended,
-			'recommended_amount' => $borrowerApplication->recommended_amount,
-			'recommendation_message' => $borrowerApplication->recommendation_message,
-			'state' => $borrowerApplication->state,
-			'approved_amount' => $borrowerApplication->approved_amount,
-			'released_date' => $borrowerApplication->released_date,
-			'received_date' => $this->received_date
-		]);
-
-		$this->closeReceivedDateModal();
+		if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
+			$borrowerApplication->received_date = Carbon::parse($receivedDate)->format('Y-m-d');
+			$borrowerApplication->save();
+		}
 	}
 
 	public function filteredBorrowerApplications()
@@ -411,11 +252,10 @@ class Index extends Component
 					$query->where('is_recommended', 0);
 				});
 			});
-			if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
-				$borrowerApplications = $borrowerApplications
-					->whereBetween('released_date', [$this->startDateRange, $this->endDateRange]);
-			}
-
+		if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
+			$borrowerApplications = $borrowerApplications
+				->whereBetween('released_date', [$this->startDateRange, $this->endDateRange]);
+		}
 
 		return $borrowerApplications->latest()->paginate();
 	}

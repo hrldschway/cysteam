@@ -12,11 +12,7 @@ trait BorrowerPresenter
     {
         $customer = Customer::select('name')
             ->where('id', $this->customer_id)->first();
-
-        if ($customer) {
-            return $customer->name;
-        }
-        return 'No Customer';
+        return object_get($customer, 'name', 'No Customer');
     }
 
     public function getCompanyAttribute(): string

@@ -75,8 +75,8 @@
                                         placeholder="Search for..." />
 
                                     <div class="input-group-append">
-                                        <span class="input-group-text" type="submit">Search
-                                            <i class="la la-search"></i>
+                                        <span class="input-group-text">
+                                            Search <i class="la la-search"></i>
                                         </span>
                                     </div>
                                 </div>
@@ -96,8 +96,8 @@
                                         </select>
 
                                         <div class="input-group-append">
-                                            <span class="input-group-text" type="submit">Filter By State
-                                                <i class="la la-filter"></i>
+                                            <span class="input-group-text" type="submit">
+                                                Filter By State <i class="la la-filter"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -125,8 +125,8 @@
                                             </span>
                                         </div>
                                         <div class="input-group-append">
-                                            <span class="input-group-text" type="submit">Release Date
-                                                <i class="la la-calendar"></i>
+                                            <span class="input-group-text" type="submit">
+                                                Release Date <i class="la la-calendar"></i>
                                             </span>
                                         </div>
                                     </a>
@@ -145,8 +145,8 @@
                                         <option value="notSubmitted">Not Submitted</option>
                                     </select>
                                     <div class="input-group-append">
-                                        <span class="input-group-text" type="submit">RQMT Submitted
-                                            <i class="la la-filter"></i>
+                                        <span class="input-group-text" type="submit">
+                                            RQMT Submitted <i class="la la-filter"></i>
                                         </span>
                                     </div>
                                 </div>
@@ -191,7 +191,6 @@
                     </div>
                 </div>
 
-
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-md-12 overflow-x-auto">
@@ -200,50 +199,68 @@
                                     class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                     <thead>
                                         <tr>
-                                            <th class="text-left whitespace-no-wrap">Borrower</th>
-                                            <th class="text-left whitespace-no-wrap">Requested Amount</th>
-                                            <th class="text-left whitespace-no-wrap"><span title="Requirement">RQMT</span>
-                                                Submitted
+                                            <th class="text-left whitespace-no-wrap">
+                                                Borrower
                                             </th>
-                                            <th class="text-left whitespace-no-wrap"><span title="Requirement">RQMT</span>
-                                                Reviewed
+                                            <th class="text-left whitespace-no-wrap">
+                                                Requested Amount
                                             </th>
-                                            <th class="text-left whitespace-no-wrap">Recommended</th>
-                                            <th class="text-left whitespace-no-wrap">State</th>
-                                            <th class="text-left whitespace-no-wrap">Approved Amount</th>
-                                            <th class="text-left whitespace-no-wrap">Released Date</th>
-                                            <th class="text-right whitespace-no-wrap text-right">Received Date</th>
+                                            <th class="text-left whitespace-no-wrap">
+                                                RQMT Reviewed
+                                            </th>
+                                            <th class="text-left whitespace-no-wrap">
+                                                RQMT Reviewed
+                                            </th>
+                                            <th class="text-left whitespace-no-wrap">
+                                                Recommended
+                                            </th>
+                                            <th class="text-left whitespace-no-wrap">
+                                                State
+                                            </th>
+                                            <th class="text-left whitespace-no-wrap">
+                                                Approved Amount
+                                            </th>
+                                            <th class="text-left whitespace-no-wrap">
+                                                Released Date
+                                            </th>
+                                            <th class="text-right whitespace-no-wrap text-right">
+                                                Received Date
+                                            </th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
                                         @foreach ($borrowerApplications as $borrowerApplication)
                                             <tr>
-                                                <td class="text-left whitespace-no-wrap line-height-md d-flex align-items-center">
-                                                    @if($borrowerApplication->loan->borrower->image)
-                                                    <a href="{{ $borrowerApplication->loan->borrower->image }}" target="_blank" class="img-thumbnail mr-3">
-                                                        <img src="{{ $borrowerApplication->loan->borrower->image }}" class="rounded-sm" alt="image" style="
+                                                <td
+                                                    class="text-left whitespace-no-wrap line-height-md d-flex align-items-center">
+                                                    @if ($borrowerApplication->loan->borrower->image)
+                                                        <a href="{{ $borrowerApplication->loan->borrower->image }}"
+                                                            target="_blank" class="img-thumbnail mr-3">
+                                                            <img src="{{ $borrowerApplication->loan->borrower->image }}"
+                                                                class="rounded-sm" alt="image"
+                                                                style="
                                                             min-width: 40px;
                                                             max-width:40px;
                                                             min-height: 40px;
                                                             max-height:40px;
                                                             object-fit: cover;">
-                                                    </a> 
-                                                @else
-                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                        <div class="symbol-label text-md">
-                                                            @php
-                                                                $words = explode(" ", $borrowerApplication->loan->borrower->name);
-                                                                $acronym = "";
-                            
-                                                                foreach ($words as $w) {
-                                                                    $acronym .= $w[0];
-                                                                }
-                                                            @endphp
-                                                            {{ $acronym }}
+                                                        </a>
+                                                    @else
+                                                        <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                            <div class="symbol-label text-md">
+                                                                @php
+                                                                    $words = explode(' ', $borrowerApplication->loan->borrower->name);
+                                                                    $acronym = '';
+                                                                    
+                                                                    foreach ($words as $w) {
+                                                                        $acronym .= $w[0];
+                                                                    }
+                                                                @endphp
+                                                                {{ $acronym }}
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                @endif
+                                                    @endif
                                                     <div>
                                                         <a href="{{ route('borrowers.show', $borrowerApplication->loan->borrower_id) }}"
                                                             class="text-primary line-height-sm d-block">
@@ -253,6 +270,7 @@
                                                             class="text-sm text-muted">{{ $borrowerApplication->company }}</span>
                                                     </div>
                                                 </td>
+
                                                 <td class="text-left whitespace-no-wrap">
                                                     @if ($borrowerApplication->requested_amount)
                                                         <span class="text-dark-75 line-height-sm d-block">
@@ -266,14 +284,15 @@
                                                         </button>
                                                     @endif
                                                 </td>
+
                                                 <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
-                                                        @if ($borrowerApplication->is_requirement_submitted == 1)
+                                                        @if ($borrowerApplication->is_requirement_submitted)
                                                             <span class="text-xl">&#x2705;</span>
                                                         @else
                                                             @if ($borrowerApplication->requested_amount)
                                                                 <span
-                                                                    wire:click="openRequirementSubmittedModal({{ $borrowerApplication->id }})"
+                                                                    wire:click="openRequirementSubmitted({{ $borrowerApplication->id }})"
                                                                     class="text-2xl cursor-pointer">
                                                                     &#x274F;
                                                                 </span>
@@ -281,14 +300,15 @@
                                                         @endif
                                                     </span>
                                                 </td>
+
                                                 <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
-                                                        @if ($borrowerApplication->is_requirement_reviewed == 1)
+                                                        @if ($borrowerApplication->is_requirement_reviewed)
                                                             <span class="text-xl">&#x2705;</span>
                                                         @else
-                                                            @if ($borrowerApplication->is_requirement_submitted == 1)
+                                                            @if ($borrowerApplication->is_requirement_submitted)
                                                                 <span
-                                                                    wire:click="openRequirementReviewedModal({{ $borrowerApplication->id }})"
+                                                                    wire:click="openRequirementReviewed({{ $borrowerApplication->id }})"
                                                                     class="text-2xl cursor-pointer">
                                                                     &#x274F;
                                                                 </span>
@@ -296,20 +316,23 @@
                                                         @endif
                                                     </span>
                                                 </td>
+
                                                 <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
-                                                        @if ($borrowerApplication->is_recommended == 1)
-                                                            <span class="text-xl mr-5">&#x2705;</span>
+                                                        @if ($borrowerApplication->is_recommended)
+                                                            <span class="text-xl mr-5">
+                                                                &#x2705;
+                                                            </span>
                                                             <button
-                                                                wire:click="openRecommendationMessage({{ $borrowerApplication->id }})"
-                                                                class="text-xl mr-5">
+                                                                wire:click="$emit('openModal', 'borrower-application.recommendation', {{ json_encode(['borrowerApplicationId' => $borrowerApplication->id, 'viewMode' => true]) }})"
+                                                                class="text-2xl cursor-pointer">
                                                                 <i class="la la-comment h-5 w-5"></i>
                                                             </button>
                                                             @money($borrowerApplication->recommended_amount ?? 0, 'PHP')
                                                         @else
-                                                            @if ($borrowerApplication->is_requirement_reviewed == 1)
+                                                            @if ($borrowerApplication->is_requirement_reviewed)
                                                                 <button
-                                                                    wire:click="openRecommendedModal({{ $borrowerApplication->id }})"
+                                                                    wire:click="$emit('openModal', 'borrower-application.recommendation', {{ json_encode(['borrowerApplicationId' => $borrowerApplication->id]) }})"
                                                                     class="text-2xl cursor-pointer">
                                                                     &#x274F;
                                                                 </button>
@@ -324,7 +347,7 @@
                                                         </span>
                                                     @elseif ($borrowerApplication->state == 'For Approval')
                                                         <button
-                                                            wire:click.prefetch="openStateModal({{ $borrowerApplication->id }})"
+                                                            wire:click.prefetch="openState({{ $borrowerApplication->id }})"
                                                             class="cursor-pointer line-height-sm d-block badge badge-primary text-white">
                                                             {{ $borrowerApplication->state }}
                                                         </button>
@@ -346,14 +369,14 @@
                                                     @else
                                                         @if ($borrowerApplication->state == 'Approved')
                                                             <button
-                                                                wire:click="openApprovedAmountModal({{ $borrowerApplication->id }})"
-                                                                class="btn btn-sm btn-primary">
+                                                                wire:click.prefetch="openApprovedAmount({{ $borrowerApplication->id }})"
+                                                                class="cursor-pointer line-height-sm d-block badge badge-primary text-white">
                                                                 Enter Amount
                                                             </button>
                                                         @endif
                                                     @endif
                                                 </td>
-                                                <td class="text-left whitespace-no-wrap">
+                                                <td class="text-center whitespace-no-wrap">
                                                     @if ($borrowerApplication->approved_amount)
                                                         @if ($borrowerApplication->released_date)
                                                             <span class="text-dark-75 line-height-sm d-block">
@@ -361,7 +384,7 @@
                                                             </span>
                                                         @else
                                                             <button
-                                                                wire:click="openReleasedDateModal({{ $borrowerApplication->id }})"
+                                                                wire:click="openReleaseDate({{ $borrowerApplication->id }})"
                                                                 class="text-xl mr-5">
                                                                 <i class="la la-calendar h-5 w-5"></i>
                                                             </button>
@@ -376,7 +399,7 @@
                                                             </span>
                                                         @else
                                                             <button
-                                                                wire:click="openReceivedDateModal({{ $borrowerApplication->id }})"
+                                                                wire:click="openReceiveDate({{ $borrowerApplication->id }})"
                                                                 class="text-xl mr-5">
                                                                 <i class="la la-calendar h-5 w-5"></i>
                                                             </button>
@@ -384,7 +407,6 @@
                                                     @endif
                                                 </td>
                                             </tr>
-                                            @include('livewire.borrower-application.application-modals')
                                         @endforeach
                                     </tbody>
                                 </table>
@@ -392,8 +414,7 @@
                                 <div class="w-100 d-flex justify-content-center">
                                     <div class="d-flex flex-col align-items-center">
                                         <span class="svg-icon svg-icon-primary svg-icon-8x">
-                                            <!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg
-                                                xmlns="http://www.w3.org/2000/svg"
+                                            <svg xmlns="http://www.w3.org/2000/svg"
                                                 xmlns:xlink="http://www.w3.org/1999/xlink" width="24px"
                                                 height="24px" viewBox="0 0 24 24" version="1.1">
                                                 <g stroke="none" stroke-width="1" fill="none"
@@ -445,6 +466,104 @@
 
         $('#isRecommended').on('change', function(e) {
             @this.set('filterByRecommended', e.target.value);
+        });
+
+        window.addEventListener('release-date-input-field', function(event) {
+            Swal.fire({
+                title: 'Release Date',
+                icon: 'question',
+                type: 'question',
+                html: '<input id="release-datepicker" placeholder="Enter released date." readonly class="swal2-input">',
+                customClass: 'swal2-overflow',
+                confirmButtonText: 'Save',
+                cancelButtonText: 'Cancel',
+                showCancelButton: true,
+                showCloseButton: true,
+                reverseButtons: true,
+                onOpen: function() {
+                    const arrows = {
+                        leftArrow: '<i class="la la-angle-left"></i>',
+                        rightArrow: '<i class="la la-angle-right"></i>'
+                    }
+                    $('#release-datepicker').datepicker({
+                        autoclose: true,
+                        clearBtn: true,
+                        todayHighlight: true,
+                        orientation: "top left",
+                        templates: arrows,
+                        format: {
+                            toDisplay: function(date, format, language) {
+                                const d = new Date(date);
+                                return d.toLocaleString('en-US', {
+                                    month: 'long',
+                                    day: 'numeric',
+                                    year: 'numeric'
+                                });
+                            },
+                            toValue: function(date, format, language) {
+                                const d = new Date(date);
+                                return new Date(d);
+                            }
+                        }
+                    });
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    @this.saveBorrowerApplicationReleaseDate(
+                        event.detail.borrowerApplicationId,
+                        $('#release-datepicker').val()
+                    );
+                }
+            });
+        });
+
+        window.addEventListener('receive-date-input-field', function(event) {
+            Swal.fire({
+                title: 'Received Date',
+                icon: 'question',
+                type: 'question',
+                html: '<input id="receive-datepicker" placeholder="Enter received date." readonly class="swal2-input">',
+                customClass: 'swal2-overflow',
+                confirmButtonText: 'Save',
+                cancelButtonText: 'Cancel',
+                showCancelButton: true,
+                showCloseButton: true,
+                reverseButtons: true,
+                onOpen: function() {
+                    const arrows = {
+                        leftArrow: '<i class="la la-angle-left"></i>',
+                        rightArrow: '<i class="la la-angle-right"></i>'
+                    }
+                    $('#receive-datepicker').datepicker({
+                        autoclose: true,
+                        clearBtn: true,
+                        todayHighlight: true,
+                        orientation: "top left",
+                        templates: arrows,
+                        format: {
+                            toDisplay: function(date, format, language) {
+                                const d = new Date(date);
+                                return d.toLocaleString('en-US', {
+                                    month: 'long',
+                                    day: 'numeric',
+                                    year: 'numeric'
+                                });
+                            },
+                            toValue: function(date, format, language) {
+                                const d = new Date(date);
+                                return new Date(d);
+                            }
+                        }
+                    });
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    @this.saveBorrowerApplicationReceiveDate(
+                        event.detail.borrowerApplicationId,
+                        $('#receive-datepicker').val()
+                    );
+                }
+            });
         });
     </script>
     <script>
@@ -538,6 +657,29 @@
                 if (result.value) {
                     @this.confirmDelete(event.detail.brandId);
                 }
+            });
+        });
+    </script>
+
+    <script>
+        $(document).ready(function(e) {
+            window.addEventListener('recommendation-message-textarea', event => {
+                $('#recommendation-message-textarea-summernote').summernote({
+                    height: 200,
+                    callbacks: {
+                        onChange: function(e) {
+                            @this.setRecommendationMessage($(
+                                    "#recommendation-message-textarea-summernote")
+                                .summernote("code"))
+                        }
+                    }
+                });
+                $('#recommendation-message-textarea-summernote')
+                    .summernote('editor.pasteHTML', event.detail.recommendationMessage);
+
+                $('button.note-btn.btn.btn-light.btn-sm').click(function() {
+                    $("div.modal-backdrop.show").remove();
+                });
             });
         });
     </script>
