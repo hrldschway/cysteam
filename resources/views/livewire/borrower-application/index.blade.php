@@ -429,10 +429,10 @@
                                                         fill="#000000" />
                                                 </g>
                                             </svg>
-                                            <!--end::Svg Icon-->
                                         </span>
-                                        <span class="text-lg text-dark mt-5">There are currently no borrower
-                                            applications.</span>
+                                        <span class="text-lg text-dark mt-5">
+                                            There are currently no borrower applications.
+                                        </span>
                                     </div>
                                 </div>
                             @endif
@@ -582,7 +582,6 @@
                 $('#solid').show();
                 $('#outline').hide();
             }
-            console.log('show filter', showFilter);
         });
     </script>
     <script>
@@ -640,57 +639,6 @@
                 if (!startDate) {
                     @this.set('endDateRange', start.format('YYYY-MM-DD'));
                 }
-            });
-        });
-    </script>
-    <script>
-        window.addEventListener('swal:confirm', event => {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, delete brand!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then(function(result) {
-                if (result.value) {
-                    @this.confirmDelete(event.detail.brandId);
-                }
-            });
-        });
-    </script>
-
-    <script>
-        $(document).ready(function(e) {
-            window.addEventListener('recommendation-message-textarea', event => {
-                $('#recommendation-message-textarea-summernote').summernote({
-                    height: 200,
-                    callbacks: {
-                        onChange: function(e) {
-                            @this.setRecommendationMessage($(
-                                    "#recommendation-message-textarea-summernote")
-                                .summernote("code"))
-                        }
-                    },
-                    toolbar: [
-                        ['style', ['style']],
-                        ['style', ['bold', 'italic', 'underline', 'clear']],
-                        ['fontname', ['fontname']],
-                        ['fontsize', ['fontsize']],
-                        ['color', ['color']],
-                        ['para', ['ul', 'ol', 'paragraph']],
-                        ['height', ['height']],
-                        ['table', ['table']],
-                        ['view', ['fullscreen']]
-                    ],
-                });
-                $('#recommendation-message-textarea-summernote')
-                    .summernote('editor.pasteHTML', event.detail.recommendationMessage);
-
-                $('button.note-btn.btn.btn-light.btn-sm').click(function() {
-                    $("div.modal-backdrop.show").remove();
-                });
             });
         });
     </script>
