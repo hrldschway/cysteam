@@ -20,18 +20,16 @@ class Recommendation extends ModalComponent
     protected function rules()
     {
         return [
-            'isRecommended' => ['bail', 'required', 'boolean'],
-            'recommendationAmount' => ['bail', 'required_if:isRecommended,' . 1, 'nullable', 'numeric', 'gt:0'],
-            'recommendationMessage' => ['bail', 'required_if:isRecommended,' . 1],
+            'recommendationAmount' => ['bail', 'nullable', 'numeric'],
+            'recommendationMessage' => ['bail', 'required'],
         ];
     }
 
     protected function messages()
     {
         return [
-            'recommendationAmount.required_if' => 'Fill out the recommended amount.',
-            'recommendationAmount.gt' => 'Please enter a valid amount.',
-            'recommendationMessage.required_if' => 'Fill out the recommendation message.'
+            'recommendationAmount.numeric' => 'Fill out the recommended amount.',
+            'recommendationMessage.required' => 'Fill out the recommendation message.'
         ];
     }
 
@@ -54,11 +52,6 @@ class Recommendation extends ModalComponent
         $refresh;
     }
 
-    public function updatedIsRecommended($value)
-    {
-        $this->dispatchBrowserEvent('recommendation-message-textarea');
-    }
-
     public function setRecommendationMessage($data)
     {
         $this->recommendationMessage = Arr::get($data, 'recommendationMessage');
@@ -67,10 +60,7 @@ class Recommendation extends ModalComponent
     public function editRecommendation()
     {
         $this->viewMode = false;
-        if ($borrowerApplication = BorrowerApplication::find($this->borrowerApplicationId)) {
-            $this->recommendationAmount = $borrowerApplication->recommended_amount;
-            $this->dispatchBrowserEvent('recommendation-message-textarea', ['recommendationMessage' => $borrowerApplication->recommendation_message]);
-        }
+        $this->dispatchBrowserEvent('render-recommendation-message-textarea');
     }
 
     public function saveRecommendation()
@@ -101,8 +91,9 @@ class Recommendation extends ModalComponent
     {
         $this->borrowerApplicationId = $borrowerApplicationId;
         $this->viewMode = $viewMode;
+        $this->isRecommended = true;
         if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
-            $this->isRecommended = $borrowerApplication->is_recommended;
+            $this->recommendationAmount = $borrowerApplication->recommended_amount;
             $this->recommendationMessage = $borrowerApplication->recommendation_message;
             $this->suggestedAmount = $borrowerApplication->requested_amount;
         }
