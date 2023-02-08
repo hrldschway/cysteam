@@ -127,6 +127,7 @@ class LoanDisclosureForm extends Component
     {
         $this->loanId = $loanId;
         $this->loan = $this->getLoan();
+        $this->loan->disclosure_received_by = $this->loan->disclosure_received_by;
         $this->loanDeductionTypes = LoanDeductionType::getValues();
     }
 
