@@ -24,15 +24,11 @@ trait BorrowerApplicationPresenter
 
     public function getPersonnelNameAttribute(): string
     {
-        $borrower = Borrower::find($this->loan->borrower_id);
-        
-        return $borrower->name;
+        return $this->loan->borrower->name;
     }
 
     public function getCompanyAttribute(): string
     {
-        $borrower = Borrower::find($this->loan->borrower_id);
-        
-        return $borrower->company;
+        return $this->loan->borrower->company ?? '';
     }
 }

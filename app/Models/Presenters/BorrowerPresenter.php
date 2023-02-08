@@ -17,7 +17,7 @@ trait BorrowerPresenter
 
     public function getCompanyAttribute(): string
     {
-        $customer = Customer::select('company', 'personnel_name', 'extension_name')
+        $customer = Customer::select('company')
             ->where('id', $this->customer_id)->first();
 
         if ($customer) {

@@ -129,12 +129,50 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <a href="{{ route('customers.show', $collection->customer->id) }}">
-                                            @if (!$collection->customer->company)
-                                                {{ $collection->customer->personnel_name }}
-                                            @else
-                                                {{ $collection->customer->company }}
-                                            @endif
+                                        <a class="d-flex flex-col" href="{{ route('customers.show', $collection->customer->id) }}">
+                                            @switch(1)
+                                                @case(env('LENDING'))
+                                                    <span class="text-md font-weight-bolder">
+                                                        {{ $collection->customer->name }}
+                                                    </span>
+                                                    @if($collection->customer->company)
+                                                        <span class="text-sm text-muted">
+                                                            {{ $collection->customer->company }}
+                                                        </span>
+                                                    @endif
+                                                    @break
+                                                @case(env('RETAIL'))
+                                                    <span class="text-md font-weight-bolder">
+                                                        {{ $collection->customer->name }}
+                                                    </span>
+                                                    @if($collection->customer->company)
+                                                        <span class="text-sm text-muted">
+                                                            {{ $collection->customer->company }}
+                                                        </span>
+                                                    @endif
+                                                    @break
+                                                @default
+                                                    @if (env('DISTRIBUTOR_POS'))
+                                                        <span class="text-md font-weight-bolder">
+                                                            {{ $collection->customer->company }}
+                                                        </span>
+                                                        @if($collection->customer->extension_name)
+                                                            <span class="text-sm text-muted">
+                                                                {{ $collection->customer->extension_name }}
+                                                            </span>
+                                                        @endif
+                                                    @else
+                                                        <span class="text-md font-weight-bolder">
+                                                            {{ $collection->customer->personnel_name }}
+                                                        </span>
+                                                        @if($collection->customer->company)
+                                                            <span class="text-sm text-muted">
+                                                                {{ $collection->customer->company }}
+                                                            </span>
+                                                        @endif
+
+                                                    @endif
+                                            @endswitch
                                         </a>
                                     </td>
                                 </tr>

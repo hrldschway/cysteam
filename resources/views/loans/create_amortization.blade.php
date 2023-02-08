@@ -4,20 +4,20 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('collaterals.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('borrowers.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('borrowers.show', $loan->borrower->id ) }}" class="text-primary">
+        <a href="{{ route('borrowers.show', $loan->borrower->id ) }}" class="text-muted">
             {{ $loan->borrower->name ?? $loan->borrower->company }}
         </a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('loans.show', $loan->id ) }}" class="text-primary">
+        <a href="{{ route('loans.show', $loan->id ) }}" class="text-muted">
             Loan Details
         </a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Create Amortization</a>
+        <span class="text-muted">Create Amortization</span>
     </li>
 @endsection
 
