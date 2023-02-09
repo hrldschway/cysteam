@@ -246,7 +246,8 @@
                                 <option value="All">All</option>
                                 <option value="payment">Payment</option>
                                 <option value="unpaid">Unpaid</option>
-                                <option value="paid">Paid</option>
+                                <option value="paid">Fully Paid</option>
+                                <option value='partiallyPaid'>Partially Paid</option>
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Filter
@@ -298,7 +299,7 @@
                             </thead>
                             <tbody>
                                 @foreach ($collectionTransactions as $collectionTransaction)
-                                    <tr @if ($collectionTransaction->balance <= 0) class="table-success" @endif>
+                                    <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
                                         <td>
                                             @switch($collectionTransaction->source_type)
                                                 @case('App\Models\Cart')
