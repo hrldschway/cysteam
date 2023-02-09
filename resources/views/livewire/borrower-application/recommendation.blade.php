@@ -41,56 +41,39 @@
 
                         <div class="bg-white mb-5">
                             <div class="mb-4">
-                                <label class="checkbox checkbox-square">
-                                    <input wire:model="isRecommended" type="hidden" id="isRecommended"
-                                        name="isRecommended" value="0">
-                                    <input wire:model="isRecommended" type="checkbox" id="isRecommended"
-                                        name="isRecommended" value="1">
-                                    <span class="mr-2"></span>
-                                    Mark as recommended
+                                <label class="block text-gray-700 text-sm font-bold mb-2">
+                                    Recommended Amount:
                                 </label>
-                                @error('isRecommended')
+
+                                <input type="text"
+                                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                                    placeholder="Enter recommended amount" wire:model.lazy="recommendationAmount"
+                                    autofocus>
+                                @error('recommendationAmount')
+                                    <span class="text-red-500">
+                                        {{ $message }}
+                                    </span>
+                                @enderror
+                                <span class="d-flex d-block text-muted text-xs">
+                                    Requested amount: @money($suggestedAmount ?? 0, 'PHP')
+                                </span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-bold mb-2">
+                                    Recommendation Message:
+                                </label>
+
+                                <div wire:ignore>
+                                    <div class="summernote" id="recommendation-message-textarea-summernote"></div>
+                                </div>
+
+                                @error('recommendationMessage')
                                     <span class="text-red-500">
                                         {{ $message }}
                                     </span>
                                 @enderror
                             </div>
-
-                            @if ($isRecommended)
-                                <div class="mb-4">
-                                    <label class="block text-gray-700 text-sm font-bold mb-2">
-                                        Recommended Amount:
-                                    </label>
-
-                                    <input type="text"
-                                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                                        placeholder="Enter recommended amount" wire:model.lazy="recommendationAmount">
-                                    @error('recommendationAmount')
-                                        <span class="text-red-500">
-                                            {{ $message }}
-                                        </span>
-                                    @enderror
-                                    <span class="d-flex d-block text-muted text-xs">
-                                        Requested amount: @money($suggestedAmount ?? 0, 'PHP')
-                                    </span>
-                                </div>
-
-                                <div class="mb-4">
-                                    <label class="block text-gray-700 text-sm font-bold mb-2">
-                                        Recommendation Message:
-                                    </label>
-
-                                    <div wire:ignore>
-                                        <textarea class="summernote" id="recommendation-message-textarea-summernote"></textarea>
-                                    </div>
-
-                                    @error('recommendationMessage')
-                                        <span class="text-red-500">
-                                            {{ $message }}
-                                        </span>
-                                    @enderror
-                                </div>
-                            @endif
                         </div>
 
                         <div class="bg-white-50 flex justify-end">
@@ -114,3 +97,39 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function(event) {
+        renderRecommendationMessageTextarea();
+
+        window.addEventListener('render-recommendation-message-textarea', function(event) {
+            renderRecommendationMessageTextarea();
+        });
+
+        function renderRecommendationMessageTextarea() {
+            $('#recommendation-message-textarea-summernote').summernote({
+                height: 200,
+                callbacks: {
+                    onChange: function(event) {
+                        @this.set('recommendationMessage', $(
+                                "#recommendation-message-textarea-summernote")
+                            .summernote("code"))
+                    }
+                },
+                toolbar: [
+                    ['style', ['style']],
+                    ['style', ['bold', 'italic', 'underline', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['height', ['height']],
+                    ['table', ['table']],
+                    ['view', ['fullscreen']]
+                ],
+            });
+            $('#recommendation-message-textarea-summernote')
+                .summernote('editor.pasteHTML', @this.get('recommendationMessage'));
+        }
+    });
+</script>

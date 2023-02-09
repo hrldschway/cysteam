@@ -63,6 +63,7 @@ class Index extends Component
 	{
 		return [
 			'refreshBorrowerApplications',
+			'saveBorrowerApplicationRequestedAmount',
 			'setBorrowerApplicationAttribute',
 			'saveBorrowerApplicationState',
 			'saveBorrowerApplicationApprovedAmount',
@@ -73,6 +74,32 @@ class Index extends Component
 	public function refreshBorrowerApplications()
 	{
 		$this->render();
+	}
+
+	public function openRequestedAmount(int $borrowerApplicationId)
+	{
+		$this->alert('info', 'Requested Amount', [
+			'showConfirmButton' => true,
+			'showCancelButton' => true,
+			'position' => 'center',
+			'toast' => false,
+			'confirmButtonText' => 'Save',
+			'onConfirmed' => 'saveBorrowerApplicationRequestedAmount',
+			'reverseButtons' => true,
+			'input' => 'text',
+			'inputValue' => $requestedAmount = BorrowerApplication::select('requested_amount')
+				->where('id', $borrowerApplicationId)->pluck('requested_amount')->first(),
+			'inputValidator' => '(value) => new Promise((resolve) => ' .
+				'  resolve(' .
+				'    (/^[1-9]\d*(((,\d{3}){1})?(\.\d{0,2})?)$/.test(value) && value > 0) ?' .
+				'    undefined : "Please enter a valid amount."' .
+				'  )' .
+				')',
+			'inputPlaceholder' => 'Enter requested amount.',
+			'allowOutsideClick' => false,
+			'timer' => null,
+			'data' => ['borrowerApplicationId' => $borrowerApplicationId]
+		]);
 	}
 
 	public function openRequirementSubmitted(int $borrowerApplicationId)
@@ -115,11 +142,6 @@ class Index extends Component
 		]);
 	}
 
-	public function setRecommendationMessage($recommendationMessage)
-	{
-		$this->emitTo('borrower-application.recommendation', 'setRecommendationMessage', ['recommendationMessage' => $recommendationMessage]);
-	}
-
 	public function openState(int $borrowerApplicationId)
 	{
 		$this->alert('info', 'Select State', [
@@ -157,7 +179,7 @@ class Index extends Component
 				->where('id', $borrowerApplicationId)->pluck('approved_amount')->first(),
 			'inputValidator' => '(value) => new Promise((resolve) => ' .
 				'  resolve(' .
-				'    (/^[1-9]\d*(((,\d{3}){1})?(\.\d{0,2})?)$/.test(value) && value > 0) ?' .
+				'    (/^[1-9]\d*(((,\d{3}){1})?(\.\d{0,2})?)$/.test(value) && value >= 0) ?' .
 				'    undefined : "Please enter a valid amount."' .
 				'  )' .
 				')',
@@ -176,6 +198,14 @@ class Index extends Component
 	public function openReceiveDate(int $borrowerApplicationId)
 	{
 		$this->dispatchBrowserEvent('receive-date-input-field', compact('borrowerApplicationId'));
+	}
+
+	public function saveBorrowerApplicationRequestedAmount($data)
+	{
+		if ($borrowerApplication = BorrowerApplication::find(Arr::get($data, 'data.borrowerApplicationId'))) {
+			$borrowerApplication->requested_amount = Str::replace(',', '', Arr::get($data, 'value'));
+			$borrowerApplication->save();
+		}
 	}
 
 	public function setBorrowerApplicationAttribute($data)
