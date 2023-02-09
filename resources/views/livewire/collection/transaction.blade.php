@@ -185,6 +185,15 @@
                                         @money($collection->balance ?? 0, 'PHP')
                                     </td>
                                 </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Total Amount Paid</span>
+                                    </td>
+                                    <td>
+                                        @money($totalAmountPaid ?? 0, 'PHP')
+                                    </td>
+                                </tr>
                             </tbody>
 
                         </table>
@@ -237,6 +246,7 @@
                                 <option value="All">All</option>
                                 <option value="payment">Payment</option>
                                 <option value="unpaid">Unpaid</option>
+                                <option value="paid">Paid</option>
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text" type="submit">Filter
@@ -288,7 +298,7 @@
                             </thead>
                             <tbody>
                                 @foreach ($collectionTransactions as $collectionTransaction)
-                                    <tr>
+                                    <tr @if ($collectionTransaction->balance <= 0) class="table-success" @endif>
                                         <td>
                                             @switch($collectionTransaction->source_type)
                                                 @case('App\Models\Cart')

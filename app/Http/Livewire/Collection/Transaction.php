@@ -282,6 +282,8 @@ class Transaction extends Component
 
         // $collectionTransactions = $this->getCollectionTransactions();
 
+        $totalAmountPaid = $collection->collectionTransactions->where('source_type', Payment::class)->sum('amount');
+
         $customer = Customer::find($this->customerId);
 
         $collectionGroups = $customer->collectionGroups()->get();
@@ -298,8 +300,10 @@ class Transaction extends Component
             })
             ->when($this->selectedFilter == 'unpaid', function ($query) {
                 $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
+            })->when($this->selectedFilter == 'paid', function ($query) {
+                $query->where('balance', '==', 0);
             })->orderByDesc('id')->paginate();
 
-        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups'));
+        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups', 'totalAmountPaid'));
     }
 }
