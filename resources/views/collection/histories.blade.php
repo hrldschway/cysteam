@@ -66,6 +66,10 @@
                                                 <span>Debt</span>
                                             @break
 
+                                            @case('App\Models\AmortizationSchedule')
+                                                <span>{{ $collectionTransaction->remarks }}</span>
+                                            @break
+
                                             @default
                                         @endswitch
                                     </td>
@@ -86,6 +90,15 @@
                                     </td>
                                     <td>
                                         @money($collectionTransaction->balance ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Total Amount Paid</span>
+                                    </td>
+                                    <td>
+                                        @money($totalAmountPaid ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             </tbody>
