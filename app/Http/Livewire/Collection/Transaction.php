@@ -302,6 +302,8 @@ class Transaction extends Component
                 $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
             })->when($this->selectedFilter == 'paid', function ($query) {
                 $query->where('balance', '==', 0);
+            })->when($this->selectedFilter == 'partiallyPaid', function ($query) {
+                $query->whereHas('payments')->where('balance', '>', 0);
             })->orderByDesc('id')->paginate();
 
         return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups', 'totalAmountPaid'));
