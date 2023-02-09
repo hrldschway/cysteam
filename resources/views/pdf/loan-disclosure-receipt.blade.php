@@ -229,7 +229,11 @@
                             @foreach ($loan->loanDeductions as $loanDeduction)
                                 <tr>
                                     <td class="text-lg">
-                                        {{ $loanDeduction->loan_deduction_type }}
+                                        @if($loanDeduction->loan_deduction_type == App\Enums\LoanDeductionType::OTHERS)
+                                            {{ $loanDeduction->description }}
+                                        @else
+                                            {{ $loanDeduction->loan_deduction_type }}
+                                        @endif
                                     </td>
                                     <td class="text-lg">
                                         PHP {{ number_format($loanDeduction->amount, 2) }}
@@ -313,7 +317,11 @@
                             @foreach ($loan->loanDeductions as $loanDeduction)
                                 <tr>
                                     <td class="text-lg">
-                                        {{ $loanDeduction->loan_deduction_type }}
+                                        @if($loanDeduction->loan_deduction_type == App\Enums\LoanDeductionType::OTHERS)
+                                            {{ $loanDeduction->description }}
+                                        @else
+                                            {{ $loanDeduction->loan_deduction_type }}
+                                        @endif
                                     </td>
                                     <td class="text-lg">
                                         PHP {{ number_format($loanDeduction->amount, 2) }}
@@ -397,7 +405,11 @@
                             @foreach ($loan->loanDeductions as $loanDeduction)
                                 <tr>
                                     <td class="text-lg">
-                                        {{ $loanDeduction->loan_deduction_type }}
+                                        @if($loanDeduction->loan_deduction_type == App\Enums\LoanDeductionType::OTHERS)
+                                            {{ $loanDeduction->description }}
+                                        @else
+                                            {{ $loanDeduction->loan_deduction_type }}
+                                        @endif
                                     </td>
                                     <td class="text-lg">
                                         PHP {{ number_format($loanDeduction->amount, 2) }}
