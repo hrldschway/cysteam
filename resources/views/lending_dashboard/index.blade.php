@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-@section('showDateFilter', true)
+@section('showDateFilterWithYear', true)
 @section('content')
 <div class="row mb-5">
   <div class="col-xl-3">

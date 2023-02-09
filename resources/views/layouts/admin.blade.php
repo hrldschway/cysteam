@@ -109,6 +109,9 @@
                             @hasSection('showDateFilterNoTime')
                                 <x-date-filter-no-time :filter="request()->filter" />
                             @endif
+                            @hasSection('showDateFilterWithYear')
+                                <x-date-filter-with-year :filter="request()->filter" />
+                            @endif
 
                         </div>
                     </div>
