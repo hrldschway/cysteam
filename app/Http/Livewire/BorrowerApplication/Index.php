@@ -192,12 +192,16 @@ class Index extends Component
 
 	public function openReleaseDate(int $borrowerApplicationId)
 	{
-		$this->dispatchBrowserEvent('release-date-input-field', compact('borrowerApplicationId'));
+		$borrowerApplication = BorrowerApplication::select('id', 'received_date', 'released_date')
+			->where('id', $borrowerApplicationId)->first();
+		$this->dispatchBrowserEvent('release-date-input-field', compact('borrowerApplication'));
 	}
 
 	public function openReceiveDate(int $borrowerApplicationId)
 	{
-		$this->dispatchBrowserEvent('receive-date-input-field', compact('borrowerApplicationId'));
+		$borrowerApplication = BorrowerApplication::select('id', 'received_date', 'released_date')
+			->where('id', $borrowerApplicationId)->first();
+		$this->dispatchBrowserEvent('receive-date-input-field', compact('borrowerApplication'));
 	}
 
 	public function saveBorrowerApplicationRequestedAmount($data)
