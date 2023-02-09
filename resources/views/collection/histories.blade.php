@@ -4,14 +4,19 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('collections.index') }}" class="text-primary">
+        <a href="{{ route('collections.index') }}" class="text-muted">
             Overview
         </a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">
-            Transactions
+        <a href="{{ route('collections.transactions', $collection->customer->id) }}" class="text-muted">
+            Transaction
         </a>
+    </li>
+    <li class="breadcrumb-item">
+        <span class="text-muted">
+            Histories
+        </span>
     </li>
 @endsection
 
@@ -70,6 +75,10 @@
                                                 <span>{{ $collectionTransaction->remarks }}</span>
                                             @break
 
+                                            @case('App\Models\LoanPenalty')
+                                                <span>Loan&nbsp;{{ $collectionTransaction->extra_parameter }}</span>
+                                            @break
+
                                             @default
                                         @endswitch
                                     </td>
@@ -121,10 +130,17 @@
 
             @if ($collectionTransaction->balance > 0)
                 <div class="card-toolbar">
-                    <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}"
-                        class="btn btn-sm btn-primary" title="Make payment">
-                        <i class="la la-money-bill"></i> Make payment
-                    </a>
+                    @if($collectionTransaction->source_type == 'App\Models\AmortizationSchedule')
+                        <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
+                            class="btn btn-sm btn-primary" title="Make payment">
+                            <i class="la la-money-bill"></i> Make Repayment
+                        </a>
+                    @else
+                        <a href="{{ route('payments.create', [$collection->id, $collectionTransaction->id]) }}"
+                            class="btn btn-sm btn-primary" title="Make payment">
+                            <i class="la la-money-bill"></i> Make payment
+                        </a>
+                    @endif
                 </div>
             @endif
         </div>

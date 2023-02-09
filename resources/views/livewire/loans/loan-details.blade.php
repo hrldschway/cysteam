@@ -43,46 +43,52 @@
                         @endif
 
                         <div class="line-height-sm">
-                            <a href="#" class="font-weight-bolder text-xl text-dark-75 text-hover-primary">{{ $loan->borrower->name }}</a>
-                            <div class="text-muted">{{ $loan->borrower->company }}</div>
-                            
-                            @switch($loan->state)
-                                @case(App\Enums\LoanState::PROCESSING)
-                                    <div class="label label-md label-light-warning label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::OPEN)
-                                    <div class="label label-md label-light-primary label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::FULLY_PAID)
-                                    <div class="label label-md label-light-success label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::DEFAULT)
-                                    <div class="label label-md label-light-info label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::NOT_TAKEN_UP)
-                                    <div class="label label-md label-light-secondary label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::APPROVED)
-                                    <div class="label label-md label-light-success label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::REJECTED)
-                                    <div class="label label-md label-light-danger label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                            @endswitch
+                            <div class="d-flex flex-col">
+                                <span class="font-weight-bolder text-xl text-dark-75">{{ $loan->borrower->name }}</span>
+                                <span class="text-muted">{{ $loan->borrower->company }}</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                @if($loan->loan_number)
+                                    <span class="label label-md label-lignt-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
+                                @endif
+                                @switch($loan->state)
+                                    @case(App\Enums\LoanState::PROCESSING)
+                                        <div class="label label-md label-light-warning label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::OPEN)
+                                        <div class="label label-md label-light-primary label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::FULLY_PAID)
+                                        <div class="label label-md label-light-success label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::DEFAULT)
+                                        <div class="label label-md label-light-info label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::NOT_TAKEN_UP)
+                                        <div class="label label-md label-light-secondary label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::APPROVED)
+                                        <div class="label label-md label-light-success label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::REJECTED)
+                                        <div class="label label-md label-light-danger label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                @endswitch
+                            </div>
                         </div>
                     </div>
                     <!--end::User-->
