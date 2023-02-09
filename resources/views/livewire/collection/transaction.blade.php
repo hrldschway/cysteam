@@ -686,6 +686,15 @@
                                                                     @endif
                                                                 </li>
 
+                                                                <li class="navi-item">
+                                                                    <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}"
+                                                                        class="navi-link">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-history"></i></span>
+                                                                        <span class="navi-text">History</span>
+                                                                    </a>
+                                                                </li>
+
                                                                 @if ($collectionTransaction->balance > 0)
                                                                     <li class="navi-item">
                                                                         <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')"

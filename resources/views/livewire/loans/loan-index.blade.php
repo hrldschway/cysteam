@@ -64,6 +64,7 @@
                                     <div class="table-responsive">
                                         <table class="table table-borderless table-vertical-center table-head-custom table-head-bg">
                                             <thead>
+                                                <th class="whitespace-no-wrap">Loan No.</th>
                                                 <th class="whitespace-no-wrap">Principal Amount</th>
                                                 <th>Interest</th>
                                                 <th>Vat</th>
@@ -75,6 +76,13 @@
                                             <tbody>
                                                 @foreach ($loans as $loan)
                                                     <tr>
+                                                        <td>
+                                                            @if($loan->loan_number)
+                                                                <span class="d-block font-weight-bold whitespace-no-wrap">
+                                                                    {{ $loan->loan_number }}
+                                                                </span>
+                                                            @endif
+                                                        </td>
                                                         <td>
                                                             <span class="d-block font-weight-bold">
                                                                 @money($loan->amount ?? 0, 'PHP')
