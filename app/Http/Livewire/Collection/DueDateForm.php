@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Collection;
 
 use App\Models\CollectionTransaction;
+use Carbon\Carbon;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use LivewireUI\Modal\ModalComponent;
@@ -52,12 +53,18 @@ class DueDateForm extends ModalComponent
         return $model;
     }
 
+    public function updatedDueDateAt()
+    {
+        $this->dispatchBrowserEvent('render-datepicker');
+    }
+
     public function mount($collectionTransactionId = null)
     {
         $this->collectionTransactionId = $collectionTransactionId;
 
         $model = $this->getModel();
-        $this->due_date_at = $model->due_date_at;
+        $this->due_date_at = $model->due_date_at ? 
+            Carbon::parse($model->due_date_at)->format('m/d/Y') : null;
     }
 
     public function render()
