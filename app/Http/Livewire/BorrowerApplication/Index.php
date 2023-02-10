@@ -7,7 +7,9 @@ use App\Enums\LoanState;
 use App\Models\BorrowerApplication;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -69,6 +71,20 @@ class Index extends Component
 			'saveBorrowerApplicationApprovedAmount',
 			'saveBorrowerApplicationReleaseDate'
 		];
+	}
+
+	public function validateBorrowerApplicationReleaseDate(int $borrowerApplicationId, $attributes = [])
+	{
+		$borrowerApplication = BorrowerApplication::select('id', 'loan_id', 'released_date')
+			->where('id', $borrowerApplicationId)->first();
+		$validator = Validator::make($attributes, [
+			'loanNumber' => [Rule::requiredIf(!object_get($borrowerApplication, 'released_date')), 'unique:loans,loan_number,' . object_get($borrowerApplication, 'loan_id')],
+			'releasedDate' => ['required']
+		], [
+			'loanNumber.required' => 'Fill out the loan number.',
+			'releasedDate.required' => 'Fill out the release date.'
+		]);
+		return $validator->errors()->first();
 	}
 
 	public function refreshBorrowerApplications()
@@ -157,6 +173,12 @@ class Index extends Component
 				BorrowerApplicationState::APPROVED => BorrowerApplicationState::APPROVED,
 				BorrowerApplicationState::REJECTED => BorrowerApplicationState::REJECTED
 			],
+			'inputValidator' => '(value) => new Promise((resolve) => ' .
+				'  resolve(' .
+				'    value ?' .
+				'    undefined : "Please select a state."' .
+				'  )' .
+				')',
 			'inputPlaceholder' => 'Select state.',
 			'allowOutsideClick' => false,
 			'timer' => null,
@@ -192,12 +214,16 @@ class Index extends Component
 
 	public function openReleaseDate(int $borrowerApplicationId)
 	{
-		$this->dispatchBrowserEvent('release-date-input-field', compact('borrowerApplicationId'));
+		$borrowerApplication = BorrowerApplication::select('id', 'received_date', 'released_date')
+			->where('id', $borrowerApplicationId)->first();
+		$this->dispatchBrowserEvent('release-date-input-field', compact('borrowerApplication'));
 	}
 
 	public function openReceiveDate(int $borrowerApplicationId)
 	{
-		$this->dispatchBrowserEvent('receive-date-input-field', compact('borrowerApplicationId'));
+		$borrowerApplication = BorrowerApplication::select('id', 'received_date', 'released_date')
+			->where('id', $borrowerApplicationId)->first();
+		$this->dispatchBrowserEvent('receive-date-input-field', compact('borrowerApplication'));
 	}
 
 	public function saveBorrowerApplicationRequestedAmount($data)
@@ -240,14 +266,18 @@ class Index extends Component
 		}
 	}
 
-	public function saveBorrowerApplicationReleaseDate(int $borrowerApplicationId, $releaseDate)
+	public function saveBorrowerApplicationReleaseDate(int $borrowerApplicationId, $attributes = [])
 	{
 		if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
-			$borrowerApplication->released_date = Carbon::parse($releaseDate)->format('Y-m-d');
+			$editMode = $borrowerApplication->released_date ? true : false;
+			$borrowerApplication->released_date = Carbon::parse(Arr::get($attributes, 'releasedDate'))->format('Y-m-d');
 			$borrowerApplication->save();
 
 			if ($loan = $borrowerApplication->loan) {
 				$loan->state = LoanState::OPEN;
+				if (!$editMode) {
+					$loan->loan_number = Arr::get($attributes, 'loanNumber');
+				}
 				$loan->save();
 			}
 		}

@@ -3,12 +3,14 @@
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                <span class="text-md">{{ session('message') }}</span>
+                <span class="text-md">
+                    {{ session('message') }}
+                </span>
             </div>
         </div>
     @endif
 
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
+    <div class="card-toolbar text-right m-2 d-flex flex-col justify-content-start">
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline mb-2">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
@@ -320,15 +322,14 @@
                                                 <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         @if ($borrowerApplication->is_recommended)
-                                                            <span class="text-xl mr-5">
-                                                                &#x2705;
+                                                            <span class="mr-2">
+                                                                @money($borrowerApplication->recommended_amount ?? 0, 'PHP')
                                                             </span>
                                                             <button
                                                                 wire:click="$emit('openModal', 'borrower-application.recommendation', {{ json_encode(['borrowerApplicationId' => $borrowerApplication->id, 'viewMode' => true]) }})"
                                                                 class="text-2xl cursor-pointer">
                                                                 <i class="la la-comment h-5 w-5"></i>
                                                             </button>
-                                                            @money($borrowerApplication->recommended_amount ?? 0, 'PHP')
                                                         @else
                                                             @if ($borrowerApplication->is_requirement_reviewed)
                                                                 <button
@@ -341,70 +342,98 @@
                                                     </span>
                                                 </td>
                                                 <td class="text-left whitespace-no-wrap">
-                                                    @if ($borrowerApplication->state == 'In-progress')
-                                                        <span class="line-height-sm d-block text-warning">
-                                                            {{ $borrowerApplication->state }}
-                                                        </span>
-                                                    @elseif ($borrowerApplication->state == 'For Approval')
-                                                        <button
-                                                            wire:click.prefetch="openState({{ $borrowerApplication->id }})"
-                                                            class="cursor-pointer line-height-sm d-block badge badge-primary text-white">
-                                                            {{ $borrowerApplication->state }}
-                                                        </button>
-                                                    @elseif ($borrowerApplication->state == 'Approved')
-                                                        <span class="line-height-sm d-block text-success">
-                                                            {{ $borrowerApplication->state }}
-                                                        </span>
-                                                    @elseif ($borrowerApplication->state == 'Rejected')
-                                                        <span class="line-height-sm d-block text-danger">
-                                                            {{ $borrowerApplication->state }}
-                                                        </span>
-                                                    @endif
+                                                    @switch($borrowerApplication->state)
+                                                        @case(App\Enums\BorrowerApplicationState::IN_PROGRESS)
+                                                            <span class="line-height-sm d-block text-warning">
+                                                                {{ $borrowerApplication->state }}
+                                                            </span>
+                                                        @break
+
+                                                        @case(App\Enums\BorrowerApplicationState::FOR_APPROVAL)
+                                                            <button
+                                                                wire:click.prefetch="openState({{ $borrowerApplication->id }})"
+                                                                class="cursor-pointer line-height-sm d-block badge badge-primary text-white">
+                                                                {{ $borrowerApplication->state }}
+                                                            </button>
+                                                        @break
+
+                                                        @case(App\Enums\BorrowerApplicationState::APPROVED)
+                                                            <span class="line-height-sm d-block text-success">
+                                                                {{ $borrowerApplication->state }}
+                                                            </span>
+                                                        @break
+
+                                                        @case(App\Enums\BorrowerApplicationState::REJECTED)
+                                                            <span class="line-height-sm d-block text-danger">
+                                                                {{ $borrowerApplication->state }}
+                                                            </span>
+                                                        @break
+                                                    @endswitch
                                                 </td>
                                                 <td class="text-left whitespace-no-wrap">
-                                                    @if ($borrowerApplication->approved_amount)
-                                                        <span class="text-dark-75 line-height-sm d-block">
-                                                            @money($borrowerApplication->approved_amount ?? 0, 'PHP')
-                                                        </span>
-                                                    @else
-                                                        @if ($borrowerApplication->state == 'Approved')
-                                                            <button
-                                                                wire:click.prefetch="openApprovedAmount({{ $borrowerApplication->id }})"
-                                                                class="cursor-pointer line-height-sm d-block badge badge-primary text-white">
-                                                                Enter Amount
-                                                            </button>
+                                                    <div class="d-flex justify-content-around">
+                                                        @if ($borrowerApplication->approved_amount)
+                                                            <span class="mr-2">
+                                                                @money($borrowerApplication->approved_amount ?? 0, 'PHP')
+                                                            </span>
+                                                            @if (!$borrowerApplication->released_date)
+                                                                <button
+                                                                    wire:click="openApprovedAmount({{ $borrowerApplication->id }})">
+                                                                    <i class="la la-pencil h-5 w-5"></i>
+                                                                </button>
+                                                            @endif
+                                                        @else
+                                                            @if ($borrowerApplication->is_approved)
+                                                                <button
+                                                                    wire:click.prefetch="openApprovedAmount({{ $borrowerApplication->id }})"
+                                                                    class="cursor-pointer line-height-sm d-block badge badge-primary text-white">
+                                                                    Enter Amount
+                                                                </button>
+                                                            @endif
                                                         @endif
-                                                    @endif
+                                                    </div>
                                                 </td>
                                                 <td class="text-center whitespace-no-wrap">
                                                     @if ($borrowerApplication->approved_amount)
                                                         @if ($borrowerApplication->released_date)
-                                                            <span class="text-dark-75 line-height-sm d-block">
+                                                            <span class="mr-2">
                                                                 {{ $borrowerApplication->released_date ? date('F j, Y', strtotime($borrowerApplication->released_date)) : $borrowerApplication->released_date }}
                                                             </span>
+                                                            <button
+                                                                wire:click="openReleaseDate({{ $borrowerApplication->id }})"
+                                                                class="text-xl">
+                                                                <i class="la la-calendar h-5 w-5"></i>
+                                                            </button>
                                                         @else
                                                             <button
                                                                 wire:click="openReleaseDate({{ $borrowerApplication->id }})"
-                                                                class="text-xl mr-5">
+                                                                class="text-xl">
                                                                 <i class="la la-calendar h-5 w-5"></i>
                                                             </button>
                                                         @endif
                                                     @endif
                                                 </td>
                                                 <td class="text-right whitespace-no-wrap text-right">
-                                                    @if ($borrowerApplication->released_date)
-                                                        @if ($borrowerApplication->received_date)
-                                                            <span class="text-dark-75 line-height-sm d-block">
-                                                                {{ $borrowerApplication->received_date ? date('F j, Y', strtotime($borrowerApplication->received_date)) : $borrowerApplication->received_date }}
-                                                            </span>
-                                                        @else
-                                                            <button
-                                                                wire:click="openReceiveDate({{ $borrowerApplication->id }})"
-                                                                class="text-xl mr-5">
-                                                                <i class="la la-calendar h-5 w-5"></i>
-                                                            </button>
+                                                    <div class="d-flex justify-content-around">
+                                                        @if ($borrowerApplication->released_date)
+                                                            @if ($borrowerApplication->received_date)
+                                                                <span class="mr-2">
+                                                                    {{ $borrowerApplication->received_date ? date('F j, Y', strtotime($borrowerApplication->received_date)) : $borrowerApplication->received_date }}
+                                                                </span>
+                                                                <button
+                                                                    wire:click="openReceiveDate({{ $borrowerApplication->id }})"
+                                                                    class="text-xl line-height-sm">
+                                                                    <i class="la la-calendar h-5 w-5"></i>
+                                                                </button>
+                                                            @else
+                                                                <button
+                                                                    wire:click="openReceiveDate({{ $borrowerApplication->id }})"
+                                                                    class="text-xl">
+                                                                    <i class="la la-calendar h-5 w-5"></i>
+                                                                </button>
+                                                            @endif
                                                         @endif
-                                                    @endif
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -473,22 +502,25 @@
                 title: 'Release Date',
                 icon: 'question',
                 type: 'question',
-                html: '<input id="release-datepicker" placeholder="Enter released date." readonly class="swal2-input">',
+                html: (event.detail.borrowerApplication.released_date ? '' :
+                        '<input id="loan-number-input" placeholder="Enter loan number." class="swal2-input">'
+                    ) +
+                    '<input id="release-datepicker" placeholder="Enter released date." readonly class="swal2-input">',
                 customClass: 'swal2-overflow',
                 confirmButtonText: 'Save',
                 cancelButtonText: 'Cancel',
                 showCancelButton: true,
-                showCloseButton: true,
                 reverseButtons: true,
                 onOpen: function() {
+                    $('#loan-number-input').focus();
                     const arrows = {
                         leftArrow: '<i class="la la-angle-left"></i>',
                         rightArrow: '<i class="la la-angle-right"></i>'
-                    }
+                    };
                     $('#release-datepicker').datepicker({
                         autoclose: true,
                         clearBtn: true,
-                        todayHighlight: true,
+                        endDate: event.detail.borrowerApplication?.received_date,
                         orientation: "top left",
                         templates: arrows,
                         format: {
@@ -506,12 +538,38 @@
                             }
                         }
                     });
-                }
+                    if (event.detail.borrowerApplication?.released_date) {
+                        $('#release-datepicker').datepicker('setUTCDate', new Date(event.detail
+                            .borrowerApplication.released_date));
+                    }
+                },
+                preConfirm: function() {
+                    return new Promise((resolve, reject) => {
+                        const borrowerApplicationId = event.detail.borrowerApplication.id;
+                        @this.validateBorrowerApplicationReleaseDate(
+                            borrowerApplicationId, {
+                                'loanNumber': $('#loan-number-input').val(),
+                                'releasedDate': $('#release-datepicker').val()
+                            }).then(validationMessage => {
+                            if (validationMessage) {
+                                swal.showValidationMessage(validationMessage);
+                                Swal.enableButtons();
+                            } else {
+                                swal.resetValidationMessage();
+                                resolve({
+                                    'loanNumber': $('#loan-number-input').val(),
+                                    'releasedDate': $('#release-datepicker')
+                                        .val()
+                                });
+                            }
+                        });
+                    });
+                },
             }).then(function(result) {
                 if (result.value) {
                     @this.saveBorrowerApplicationReleaseDate(
-                        event.detail.borrowerApplicationId,
-                        $('#release-datepicker').val()
+                        event.detail.borrowerApplication.id,
+                        result.value
                     );
                 }
             });
@@ -537,8 +595,10 @@
                     $('#receive-datepicker').datepicker({
                         autoclose: true,
                         clearBtn: true,
-                        todayHighlight: true,
+                        todayHighlight: event.detail.borrowerApplication?.received_date ?
+                            false : true,
                         orientation: "top left",
+                        startDate: event.detail.borrowerApplication?.released_date,
                         templates: arrows,
                         format: {
                             toDisplay: function(date, format, language) {
@@ -555,11 +615,15 @@
                             }
                         }
                     });
+                    if (event.detail.borrowerApplication?.received_date) {
+                        $('#receive-datepicker').datepicker('setUTCDate',
+                            new Date(event.detail.borrowerApplication.received_date));
+                    }
                 }
             }).then(function(result) {
                 if (result.value) {
                     @this.saveBorrowerApplicationReceiveDate(
-                        event.detail.borrowerApplicationId,
+                        event.detail.borrowerApplication.id,
                         $('#receive-datepicker').val()
                     );
                 }
