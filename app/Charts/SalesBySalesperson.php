@@ -34,15 +34,6 @@ class SalesBySalesperson extends BaseChart
 
     public function handler(Request $request): Chartisan
     {
-        // dd($request->salesperson);
-
-        // $salesperson = Salesperson::find($request->salespersonId);
-
-        // $salesperson = Salesperson::findOrFail($request->salesperson->id);
-        // if ($request->salespersonId) {
-        //     $salesperson = Salesperson::findOrFail($request->salesperson->id);
-        // }
-
         $carts = Cart::query();
 
         $startDate = Carbon::today();
