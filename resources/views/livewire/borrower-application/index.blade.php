@@ -3,12 +3,14 @@
         <div class="alert alert-success alert-styled-left alert-dismissible">
             <div>
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                <span class="text-md">{{ session('message') }}</span>
+                <span class="text-md">
+                    {{ session('message') }}
+                </span>
             </div>
         </div>
     @endif
 
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
+    <div class="card-toolbar text-right m-2 d-flex flex-col justify-content-start">
         <div class="card-toolbar">
             <div class="dropdown dropdown-inline mb-2">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
@@ -320,15 +322,14 @@
                                                 <td class="text-left whitespace-no-wrap">
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         @if ($borrowerApplication->is_recommended)
-                                                            <span class="text-xl mr-5">
-                                                                &#x2705;
+                                                            <span class="mr-2">
+                                                                @money($borrowerApplication->recommended_amount ?? 0, 'PHP')
                                                             </span>
                                                             <button
                                                                 wire:click="$emit('openModal', 'borrower-application.recommendation', {{ json_encode(['borrowerApplicationId' => $borrowerApplication->id, 'viewMode' => true]) }})"
                                                                 class="text-2xl cursor-pointer">
                                                                 <i class="la la-comment h-5 w-5"></i>
                                                             </button>
-                                                            @money($borrowerApplication->recommended_amount ?? 0, 'PHP')
                                                         @else
                                                             @if ($borrowerApplication->is_requirement_reviewed)
                                                                 <button
@@ -372,9 +373,15 @@
                                                 <td class="text-left whitespace-no-wrap">
                                                     <div class="d-flex justify-content-around">
                                                         @if ($borrowerApplication->approved_amount)
-                                                            <span class="text-dark-75 line-height-sm d-block">
+                                                            <span class="mr-2">
                                                                 @money($borrowerApplication->approved_amount ?? 0, 'PHP')
                                                             </span>
+                                                            @if (!$borrowerApplication->released_date)
+                                                                <button
+                                                                    wire:click="openApprovedAmount({{ $borrowerApplication->id }})">
+                                                                    <i class="la la-pencil h-5 w-5"></i>
+                                                                </button>
+                                                            @endif
                                                         @else
                                                             @if ($borrowerApplication->is_approved)
                                                                 <button
@@ -495,24 +502,25 @@
                 title: 'Release Date',
                 icon: 'question',
                 type: 'question',
-                html: '<input id="release-datepicker" placeholder="Enter released date." readonly class="swal2-input">',
+                html: (event.detail.borrowerApplication.released_date ? '' :
+                        '<input id="loan-number-input" placeholder="Enter loan number." class="swal2-input">'
+                    ) +
+                    '<input id="release-datepicker" placeholder="Enter released date." readonly class="swal2-input">',
                 customClass: 'swal2-overflow',
                 confirmButtonText: 'Save',
                 cancelButtonText: 'Cancel',
                 showCancelButton: true,
-                showCloseButton: true,
                 reverseButtons: true,
                 onOpen: function() {
+                    $('#loan-number-input').focus();
                     const arrows = {
                         leftArrow: '<i class="la la-angle-left"></i>',
                         rightArrow: '<i class="la la-angle-right"></i>'
-                    }
+                    };
                     $('#release-datepicker').datepicker({
                         autoclose: true,
                         clearBtn: true,
                         endDate: event.detail.borrowerApplication?.received_date,
-                        todayHighlight: event.detail.borrowerApplication?.released_date ?
-                            false : true,
                         orientation: "top left",
                         templates: arrows,
                         format: {
@@ -531,15 +539,37 @@
                         }
                     });
                     if (event.detail.borrowerApplication?.released_date) {
-                        $('#release-datepicker').datepicker('setUTCDate',
-                            new Date(event.detail.borrowerApplication.released_date));
+                        $('#release-datepicker').datepicker('setUTCDate', new Date(event.detail
+                            .borrowerApplication.released_date));
                     }
-                }
+                },
+                preConfirm: function() {
+                    return new Promise((resolve, reject) => {
+                        const borrowerApplicationId = event.detail.borrowerApplication.id;
+                        @this.validateBorrowerApplicationReleaseDate(
+                            borrowerApplicationId, {
+                                'loanNumber': $('#loan-number-input').val(),
+                                'releasedDate': $('#release-datepicker').val()
+                            }).then(validationMessage => {
+                            if (validationMessage) {
+                                swal.showValidationMessage(validationMessage);
+                                Swal.enableButtons();
+                            } else {
+                                swal.resetValidationMessage();
+                                resolve({
+                                    'loanNumber': $('#loan-number-input').val(),
+                                    'releasedDate': $('#release-datepicker')
+                                        .val()
+                                });
+                            }
+                        });
+                    });
+                },
             }).then(function(result) {
                 if (result.value) {
                     @this.saveBorrowerApplicationReleaseDate(
                         event.detail.borrowerApplication.id,
-                        $('#release-datepicker').val()
+                        result.value
                     );
                 }
             });
