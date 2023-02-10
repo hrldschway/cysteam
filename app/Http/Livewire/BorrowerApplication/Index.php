@@ -5,6 +5,8 @@ namespace App\Http\Livewire\BorrowerApplication;
 use App\Enums\BorrowerApplicationState;
 use App\Enums\LoanState;
 use App\Models\BorrowerApplication;
+use App\Models\CollectionGroup;
+use App\Models\Customer;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -279,6 +281,15 @@ class Index extends Component
 					$loan->loan_number = Arr::get($attributes, 'loanNumber');
 				}
 				$loan->save();
+			}
+
+			if ($loan->loan_number) {
+				$customer = Customer::find($loan->borrower->customer->id);
+				
+				$collectionGroup = new CollectionGroup();
+				$collectionGroup->customer_id = $customer->id;
+				$collectionGroup->name = $loan->loan_number;
+				$collectionGroup->save();
 			}
 		}
 	}
