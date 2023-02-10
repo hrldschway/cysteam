@@ -9,6 +9,7 @@ use App\Models\LoanDeduction;
 use App\Traits\CustomWithPagination;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -30,11 +31,14 @@ class LoanDisclosureForm extends Component
 
     public $typeFilter;
 
+    public $showDescription = false;
+
     protected function rules()
     {
         return [
             'loan.disclosure_received_by' => ['bail', 'nullable'],
             'loanDeduction.amount' => ['bail', 'required'],
+            'loanDeduction.description' => ['bail', 'required_if:loanDeduction.loan_deduction_type,' . LoanDeductionType::OTHERS],
             'loanDeduction.loan_deduction_type' => ['bail', 'required', new EnumValue(LoanDeductionType::class), function ($attr, $value, $fail) {
                 if ($loanDeductionTypeExist = LoanDeduction::where('loan_id', $this->loanId)
                     ->where('loan_deduction_type', $value)->exists()
@@ -53,10 +57,20 @@ class LoanDisclosureForm extends Component
         ];
     }
 
+    public function updatedLoanDeductionLoanDeductionType($value)
+    {
+        if ($value === LoanDeductionType::OTHERS) {
+            $this->showDescription = true;
+        } else {
+            $this->showDescription = false;
+        }
+    }
+
     protected function getListeners()
     {
         return [
-            'refresh' => '$refresh'
+            'refresh' => '$refresh',
+            'removeLoanDeduction'
         ];
     }
 
@@ -88,6 +102,8 @@ class LoanDisclosureForm extends Component
         $this->loanDeduction['loan_id'] = $this->loanId;
         $loanDeduction = new LoanDeduction($this->loanDeduction);
         $loanDeduction->save();
+        
+        $this->showDescription = false;
 
         if ($loan = $this->getLoan()) {
             $loan->net_proceeds = $loan->amount - $loan->total_deduction_amount;
@@ -96,14 +112,47 @@ class LoanDisclosureForm extends Component
 
         $this->reset('loanDeduction');
         $this->dispatchBrowserEvent('reset-loan-deduction-select');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The loan deduction has been created.',
+        ]);
     }
 
-    public function removeLoanDeduction(LoanDeduction $loanDeduction)
+    public function confirmDelete(LoanDeduction $loanDeduction)
     {
-        $loanDeduction->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Remove Loan Deduction?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'removeLoanDeduction',
+            'reverseButtons' => true,
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Remove',
+            'data' => ['loanDeduction' => $loanDeduction->id]
+        ]);
+    }
 
-        $this->loan->net_proceeds = $this->loan->amount - $this->loan->total_deduction_amount;
-        $this->loan->save();
+    public function removeLoanDeduction($data)
+    {
+        if ($loanDeduction = LoanDeduction::find(Arr::get($data, 'data.loanDeduction'))) {
+
+            $loanDeduction->delete();
+    
+            $this->loan->net_proceeds = $this->loan->amount - $this->loan->total_deduction_amount;
+            $this->loan->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The loan deduction has been removed.',
+            ]);
+        }
     }
 
     public function saveLoan()

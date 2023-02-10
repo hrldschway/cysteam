@@ -174,7 +174,7 @@
 
                     <tbody>
                         @foreach ($collectionTransactions as $collectionTransaction)
-                            <tr>
+                            <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
                                 <td>
                                     @if($collectionTransaction->collection->customer)
                                         <div class="d-flex flex-column">

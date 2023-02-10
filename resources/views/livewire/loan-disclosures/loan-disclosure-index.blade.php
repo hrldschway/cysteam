@@ -43,10 +43,18 @@
                         <div class="d-flex align-items-center mb-3 rounded">
                             <!--begin::Title-->
                             <div class="d-flex flex-column flex-grow-1 mr-2">
-                                <span
-                                    class="font-weight-bolder text-dark-75 text-md">@money($loanDeduction->amount ?? 0, 'PHP')</span>
-                                <span
-                                    class="text-muted text-sm font-weight-bold">{{ $loanDeduction->loan_deduction_type }}</span>
+                                <span class="font-weight-bolder text-dark-75 text-md">
+                                    @money($loanDeduction->amount ?? 0, 'PHP')
+                                </span>
+                                @if ($loanDeduction->loan_deduction_type == App\Enums\LoanDeductionType::OTHERS)
+                                    <span class="text-muted text-sm font-weight-bold">
+                                        {{ $loanDeduction->description }}
+                                    </span>
+                                @else
+                                    <span class="text-muted text-sm font-weight-bold">
+                                        {{ $loanDeduction->loan_deduction_type }}
+                                    </span>
+                                @endif
                             </div>
                             <!--end::Title-->
                             <!--begin::Lable-->

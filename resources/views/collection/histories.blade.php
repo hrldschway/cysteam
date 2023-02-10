@@ -72,7 +72,7 @@
                                             @break
 
                                             @case('App\Models\AmortizationSchedule')
-                                                <span>Amortization Schedule</span>
+                                                <span>{{ $collectionTransaction->remarks }}</span>
                                             @break
 
                                             @case('App\Models\LoanPenalty')
@@ -99,6 +99,15 @@
                                     </td>
                                     <td>
                                         @money($collectionTransaction->balance ?? 0, 'PHP')
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted"> Total Amount Paid</span>
+                                    </td>
+                                    <td>
+                                        @money($totalAmountPaid ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             </tbody>

@@ -53,11 +53,26 @@
                                         <span class="text-red-500">{{ $message }}</span>
                                     @enderror
                                 </div>
+                                @if($showDescription)
+                                    <div class="mb-4">
+                                        <label for="exampleFormControlInput1"
+                                            class="block text-gray-700 text-sm font-bold mb-2">Description</label>
+                                        <div class="my-2">
+                                            <input wire:model.lazy="loanDeduction.description" type="text" placeholder="Describe the loan deduction type"
+                                                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                                            @error('loanDeduction.description')
+                                                <span class="text-red-500">
+                                                    {{ $message }}
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                @endif
                                 <div class="mb-4">
                                     <label for="exampleFormControlInput1"
                                         class="block text-gray-700 text-sm font-bold mb-2">Amount</label>
                                     <div class="my-2">
-                                        <input wire:model.lazy="loanDeduction.amount" type="text"
+                                        <input wire:model.lazy="loanDeduction.amount" type="number" placeholder="Enter amount"
                                             class="text-right appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                                         @error('loanDeduction.amount')
                                             <span class="text-red-500">
@@ -80,14 +95,22 @@
                                     <div class="d-flex align-items-center mb-3 rounded">
                                         <!--begin::Title-->
                                         <div class="d-flex flex-column flex-grow-1 mr-2">
-                                            <span
-                                                class="font-weight-bolder text-dark-75 text-md">@money($loanDeduction->amount ?? 0, 'PHP')</span>
-                                            <span
-                                                class="text-muted text-sm font-weight-bold">{{ $loanDeduction->loan_deduction_type }}</span>
+                                            <span class="font-weight-bolder text-dark-75 text-md">
+                                                @money($loanDeduction->amount ?? 0, 'PHP')
+                                            </span>
+                                            @if ($loanDeduction->loan_deduction_type == App\Enums\LoanDeductionType::OTHERS)
+                                                <span class="text-muted text-sm font-weight-bold">
+                                                    {{ $loanDeduction->description }}
+                                                </span>
+                                            @else
+                                                <span class="text-muted text-sm font-weight-bold">
+                                                    {{ $loanDeduction->loan_deduction_type }}
+                                                </span>
+                                            @endif
                                         </div>
                                         <!--end::Title-->
                                         <!--begin::Lable-->
-                                        <a wire:click="removeLoanDeduction({{ $loanDeduction->id }})"
+                                        <a wire:click="confirmDelete({{ $loanDeduction->id }})"
                                             class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
                                             <span class="svg-icon svg-icon-danger svg-icon-sm">
                                                 <!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\General\Trash.svg--><svg
