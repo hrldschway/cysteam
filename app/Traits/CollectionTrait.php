@@ -17,6 +17,7 @@ use App\Models\Debt;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
 use App\Models\AmortizationSchedule;
+use App\Models\CollectionGroup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -98,6 +99,14 @@ trait CollectionTrait
                     $collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = $model->description;
                     $collectionTransaction->extra_parameter = $model->charge_type;
+
+                    $loan = Loan::find($model->loan->id);
+
+                    if ($loan->loan_number) {
+                        $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
+                        $collectionTransaction->collection_group_id = $collectionGroup->id;
+                    }
+                    
                     $collectionTransaction->save();
                     break;
 
@@ -125,6 +134,14 @@ trait CollectionTrait
 					$collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = 'Amortization schedule ' . $model->due_date;
 					$collectionTransaction->due_date_at = $model->due_date;
+
+                    $loan = Loan::find($model->loan->id);
+
+                    if ($loan->loan_number) {
+                        $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
+                        $collectionTransaction->collection_group_id = $collectionGroup->id;
+                    }
+
                     $collectionTransaction->save();
 					break;
             }
