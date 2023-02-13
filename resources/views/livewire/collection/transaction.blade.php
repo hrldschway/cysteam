@@ -563,14 +563,16 @@
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                             style="">
                                                             <ul class="navi navi-hover">
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
-                                                                        class="navi-link">
-                                                                        <span class="navi-icon"><i
-                                                                                class="la la-credit-card"></i></span>
-                                                                        <span class="navi-text">Make Repayment</span>
-                                                                    </a>
-                                                                </li>
+                                                                @if ($collectionTransaction->balance > 0)
+                                                                    <li class="navi-item">
+                                                                        <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
+                                                                            class="navi-link">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-credit-card"></i></span>
+                                                                            <span class="navi-text">Make Repayment</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
                                                                 
                                                                 <li class="navi-item">
                                                                     <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="navi-link cursor-pointer">
