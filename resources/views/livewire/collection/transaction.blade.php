@@ -128,7 +128,7 @@
                                             Customer
                                         </span>
                                     </td>
-                                    <td>
+                                    <td class="align-top">
                                         <a class="d-flex flex-col" href="{{ route('customers.show', $collection->customer->id) }}">
                                             @switch(1)
                                                 @case(env('LENDING'))
@@ -181,7 +181,7 @@
                                     <td style="width: 25%;">
                                         <span class="text-muted"> Balance</span>
                                     </td>
-                                    <td>
+                                    <td class="align-top">
                                         @money($collection->balance ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -190,7 +190,7 @@
                                     <td style="width: 25%;">
                                         <span class="text-muted"> Total Amount Paid</span>
                                     </td>
-                                    <td>
+                                    <td class="align-top">
                                         @money($totalAmountPaid ?? 0, 'PHP')
                                     </td>
                                 </tr>
@@ -300,7 +300,7 @@
                             <tbody>
                                 @foreach ($collectionTransactions as $collectionTransaction)
                                     <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
-                                        <td>
+                                        <td class="align-top">
                                             @switch($collectionTransaction->source_type)
                                                 @case('App\Models\Cart')
                                                     <span> Cart </span>
@@ -368,12 +368,12 @@
                                                 @default
                                             @endswitch
                                         </td>
-                                        <td>
+                                        <td class="align-top">
                                             @if ($collectionTransaction->collectionGroup)
                                                 <span class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
                                             @endif
                                         </td>
-                                        <td>
+                                        <td class="align-top">
                                             <div class="d-flex align-items-center">
                                                 @switch($collectionTransaction->source_type)
                                                     @case('App\Models\Cart')
@@ -416,14 +416,33 @@
                                                     @break
 
 													@case('App\Models\AmortizationSchedule')
-														@money($collectionTransaction->amount ?? 0, 'PHP')
+                                                        @php
+                                                            $amortizationSchedule = App\Models\AmortizationSchedule::find($collectionTransaction->source_id);
+                                                        @endphp
+                                                        <div class="d-flex flex-col">
+                                                            <span class="text-dark-75 mb-1">@money($collectionTransaction->amount ?? 0, 'PHP')</span>
+                                                            <div class="d-flex flex-col bg-gray-100 p-2 rounded-sm">
+                                                                <div class="d-flex flex-col mb-1 line-height-sm">
+                                                                    <span class="text-dark-50 text-xs whitespace-no-wrap">Principal Amount</span>
+                                                                    <span class="text-dark-75 text-xs">@money($amortizationSchedule->principal_amount ?? 0, 'PHP')</span>
+                                                                </div>
+                                                                <div class="d-flex flex-col mb-1 line-height-sm">
+                                                                    <span class="text-dark-50 text-xs">Interest:</span>
+                                                                    <span class="text-dark-75 text-xs">@money($amortizationSchedule->interest ?? 0, 'PHP')</span>
+                                                                </div>
+                                                                <div class="d-flex flex-col mb-1 line-height-sm">
+                                                                    <span class="text-dark-50 text-xs">VAT:</span>
+                                                                    <span class="text-dark-75 text-xs">@money($amortizationSchedule->vat ?? 0, 'PHP')</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
 													@break
 
                                                     @default
                                                 @endswitch
                                             </div>
                                         </td>
-                                        <td>
+                                        <td class="align-top">
                                             @switch($collectionTransaction->source_type)
                                                 @case('App\Models\Cart')
                                                     @money($collectionTransaction->balance ?? 0, 'PHP')
@@ -448,17 +467,17 @@
                                                 @default
                                             @endswitch
                                         </td>
-                                        <td>
+                                        <td class="align-top">
                                             @if ($collectionTransaction->due_date_at)
                                                 {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }}
                                             @endif
                                         </td>
-                                        <td>
+                                        <td class="align-top">
                                             {{ $collectionTransaction->remarks }}
                                         </td>
-                                        <td> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }}
+                                        <td class="align-top"> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }}
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-right align-top">
                                             @switch($collectionTransaction->source_type)
                                                 @case('App\Models\Cart')
                                                     <div class="dropdown dropdown-inline">
