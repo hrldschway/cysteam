@@ -10,6 +10,7 @@ use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
+use Carbon\Carbon;
 use Livewire\Component;
 
 class RepaymentForm extends Component
@@ -81,7 +82,7 @@ class RepaymentForm extends Component
             $principalAmountPayment->collection_transaction_id = $collectionTransaction->id;
             $principalAmountPayment->customer_id = $customer->id;
             $principalAmountPayment->user_id = auth()->user()->id;
-            $principalAmountPayment->date = $this->payment->date;
+            $principalAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
             $principalAmountPayment->amount = $this->principal_amount;
             $principalAmountPayment->amount_to_words = convertNumberToWords($principalAmountPayment->amount);
             $principalAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_PRINCIPAL;
@@ -95,7 +96,7 @@ class RepaymentForm extends Component
             $vatAmountPayment->collection_transaction_id = $collectionTransaction->id;
             $vatAmountPayment->customer_id = $customer->id;
             $vatAmountPayment->user_id = auth()->user()->id;
-            $vatAmountPayment->date = $this->payment->date;
+            $vatAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');;
             $vatAmountPayment->amount = $this->vat_amount;
             $vatAmountPayment->amount_to_words = convertNumberToWords($vatAmountPayment->amount);
             $vatAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_VAT;
@@ -109,7 +110,7 @@ class RepaymentForm extends Component
             $interestAmountPayment->collection_transaction_id = $collectionTransaction->id;
             $interestAmountPayment->customer_id = $customer->id;
             $interestAmountPayment->user_id = auth()->user()->id;
-            $interestAmountPayment->date = $this->payment->date;
+            $interestAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');;
             $interestAmountPayment->amount = $this->interest_amount;
             $interestAmountPayment->amount_to_words = convertNumberToWords($interestAmountPayment->amount);
             $interestAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_INTEREST;
