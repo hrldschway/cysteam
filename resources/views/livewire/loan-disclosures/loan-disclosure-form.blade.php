@@ -7,7 +7,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title w-100 d-flex justify-content-between align-items-center">
                 <h3 class="card-label">
-                    Disclosure Statement & Acknowledgment Receipt
+                    Manage Disclosure Statement & Acknowledgment Receipt
                 </h3>
                 <div class="dropdown dropdown-inline">
                     <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown"
