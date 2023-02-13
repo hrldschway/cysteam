@@ -61,11 +61,12 @@ trait InventoryCountDiscrepancyTrait
                     );
                 } elseif ($actualInventoryQuantity > $selectedItemInventoryQuantity) {
                     $discrepancyQuantity = ($actualInventoryQuantity - $selectedItemInventoryQuantity);
+                    $oldInventory = $item->inventories()->latest()->first();
 
                     $inventory = new Inventory();
                     $inventory->item_id = $item->id;
                     $inventory->user_id = auth()->user()->id;
-                    $inventory->purchase_price = 0;
+                    $inventory->purchase_price = $oldInventory->purchase_price;
 
                     if ($item->inventories->isNotEmpty()) {
                         $existingInventory = $item->inventories()->where('purchase_price', '!=', 0)
