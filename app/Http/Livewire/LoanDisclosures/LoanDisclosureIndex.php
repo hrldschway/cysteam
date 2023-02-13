@@ -9,6 +9,7 @@ use App\Models\LoanDeduction;
 use App\Traits\CustomWithPagination;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -56,7 +57,8 @@ class LoanDisclosureIndex extends Component
     protected function getListeners()
     {
         return [
-            'refresh' => '$refresh'
+            'refresh' => '$refresh',
+            'removeLoanDeduction'
         ];
     }
 
@@ -98,12 +100,38 @@ class LoanDisclosureIndex extends Component
         $this->dispatchBrowserEvent('reset-loan-deduction-select');
     }
 
-    public function removeLoanDeduction(LoanDeduction $loanDeduction)
+    public function confirmDeleteDeduction(LoanDeduction $loanDeduction)
     {
-        $loanDeduction->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Remove Deduction?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'removeLoanDeduction',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Remove',
+            'reverseButtons' => true,
+            'data' => ['loanDeduction' => $loanDeduction->id]
+        ]);
+    }
 
-        $this->loan->net_proceeds = $this->loan->amount - $this->loan->total_deduction_amount;
-        $this->loan->save();
+    public function removeLoanDeduction($data)
+    {
+        if ($loanDeduction = LoanDeduction::find(Arr::get($data, 'data.loanDeduction'))) {
+            $loanDeduction->delete();
+            $this->loan->net_proceeds = $this->loan->amount - $this->loan->total_deduction_amount;
+            $this->loan->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The deduction has been removed.',
+            ]);
+        }
     }
 
     public function saveLoan()
