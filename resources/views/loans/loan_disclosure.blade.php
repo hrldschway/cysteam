@@ -20,7 +20,7 @@
     </li>
     <li class="breadcrumb-item">
         <span class="text-muted">
-            Update Disclosure Statement and Acknowledgement
+            Manage Disclosure Statement and Acknowledgement
         </span>
     </li>
 @endsection
