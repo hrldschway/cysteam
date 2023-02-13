@@ -49,7 +49,7 @@
                             </div>
                             <div class="d-flex align-items-center">
                                 @if($loan->loan_number)
-                                    <span class="label label-md label-lignt-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
+                                    <span class="label label-md label-light-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
                                 @endif
                                 @switch($loan->state)
                                     @case(App\Enums\LoanState::PROCESSING)
