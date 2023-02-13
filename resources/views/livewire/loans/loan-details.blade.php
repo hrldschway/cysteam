@@ -119,7 +119,7 @@
                                 <!--begin::Body-->
                                 <div class="d-flex flex-col">
                                     <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
-                                    <span class="font-weight-bold text-secondary font-size-sm">Due Date</span>
+                                    <span class="font-weight-bold text-secondary font-size-sm">Amortization Due Date</span>
                                 </div>
                                 <!--end::Body-->
                             </div>
