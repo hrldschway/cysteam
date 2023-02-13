@@ -249,7 +249,12 @@
                         <div class="d-flex flex-col rounded">
                             @if ($todayDueDates->isNotEmpty())
                                 @foreach ($todayDueDates as $todayDueDate)
-                                    <div class="d-flex flex-column line-height-md flex-grow-1 mr-2 mb-2">
+                                    <div class="d-flex flex-col align-items-start line-height-md flex-grow-1 mb-2">
+                                        @if ($todayDueDate->loan->loan_number)
+                                            <span class="label label-md label-light-dark label-inline font-weight-bolder whitespace-no-wrap">
+                                                {{ $todayDueDate->loan->loan_number }}
+                                            </span>
+                                        @endif
                                         <span class="font-weight-bolder text-dark-75 text-md">
                                             {{ date('F j, Y', strtotime($todayDueDate->due_date_at)) }}
                                         </span>
@@ -272,7 +277,12 @@
                         <div class="d-flex flex-col rounded">
                             @if ($thisWeekDueDates->isNotEmpty())
                                 @foreach ($thisWeekDueDates as $thisWeekDueDate)
-                                    <div class="d-flex flex-column line-height-md flex-grow-1 mr-2 mb-2">
+                                    <div class="d-flex flex-col align-items-start line-height-md flex-grow-1 mb-2">
+                                        @if ($thisWeekDueDate->loan->loan_number)
+                                            <span class="label label-md label-light-dark label-inline font-weight-bolder whitespace-no-wrap">
+                                                {{ $thisWeekDueDate->loan->loan_number }}
+                                            </span>
+                                        @endif
                                         <span class="font-weight-bolder text-dark-75 text-md">
                                             {{ date('F j, Y', strtotime($thisWeekDueDate->due_date_at)) }}
                                         </span>
@@ -295,7 +305,12 @@
                         <div class="d-flex flex-col rounded">
                             @if ($thisMonthDueDates->isNotEmpty())
                                 @foreach ($thisMonthDueDates as $thisMonthDueDate)
-                                    <div class="d-flex flex-column line-height-md flex-grow-1 mr-2 mb-2">
+                                    <div class="d-flex flex-col align-items-start line-height-md flex-grow-1 mb-2">
+                                        @if ($thisMonthDueDate->loan->loan_number)
+                                            <span class="label label-md label-light-dark label-inline font-weight-bolder whitespace-no-wrap">
+                                                {{ $thisMonthDueDate->loan->loan_number }}
+                                            </span>
+                                        @endif
                                         <span class="font-weight-bolder text-dark-75 text-md">
                                             {{ date('F j, Y', strtotime($thisMonthDueDate->due_date_at)) }}
                                         </span>
