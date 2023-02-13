@@ -13,7 +13,7 @@
                         </label>
     
                         <div class="input-group date">
-                            <input wire:model.lazy="due_date_at" type="text"
+                            <input wire:model.lazy="due_date_at" type="text" id="dueDateAt"
                                 class="form-control datepicker" name="due_date_at" readonly
                                 placeholder="Select date" />
                             <div class="input-group-append">
@@ -79,7 +79,7 @@
             });
         });
 
-        $('#firstDueDate').on('change', function(e) {
+        $('#dueDateAt').on('change', function(e) {
             @this.set('due_date_at', e.target.value);
         });
     }
