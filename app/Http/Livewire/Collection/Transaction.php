@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Collection;
 use App\Enums\DocumentHistoryTypeEnum;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
+use App\Models\AmortizationSchedule;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\DocumentHistory;
@@ -167,12 +168,20 @@ class Transaction extends Component
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
 
         if ($this->collectionGroupId != null) {
+
             $paymentCollectionTransactions = CollectionTransaction::where('source_type', 'app\Models\Payment')
                 ->where('reference_id', $this->collectionTransactionId)->get();
             foreach ($paymentCollectionTransactions as $paymentCollectionTransaction) {
                 $paymentCollectionTransaction->collection_group_id = $this->collectionGroupId;
                 $paymentCollectionTransaction->save();
             }
+
+            $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
+            foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
+                $loanCollectionTransaction->collection_group_id = $this->collectionGroupId;
+                $loanCollectionTransaction->save();
+            }
+
             $collectionTransaction->collection_group_id = $this->collectionGroupId;
             $collectionTransaction->save();
         }
@@ -195,6 +204,13 @@ class Transaction extends Component
                 $paymentCollectionTransaction->collection_group_id = null;
                 $paymentCollectionTransaction->save();
             }
+
+            $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
+            foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
+                $loanCollectionTransaction->collection_group_id = null;
+                $loanCollectionTransaction->save();
+            }
+
             $collectionTransaction->collection_group_id = null;
             $collectionTransaction->save();
         }

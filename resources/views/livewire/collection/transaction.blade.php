@@ -370,7 +370,7 @@
                                         </td>
                                         <td>
                                             @if ($collectionTransaction->collectionGroup)
-                                                <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                                <span class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
                                             @endif
                                         </td>
                                         <td>
