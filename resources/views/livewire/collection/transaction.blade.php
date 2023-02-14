@@ -256,6 +256,20 @@
                             </div>
                         </div>
                     </div>
+
+                    <div wire:ignore>
+                        <div class="input-group mr-5">
+                            <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                                <option value="all">All</option>
+                                <option value="desc">Newest</option>
+                                <option value="asc">Oldest</option>
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
                     <div wire:ignore>
                         <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
                             title="Select SOA daterange" data-placement="left">
@@ -798,6 +812,11 @@
     <script>
         $('#filter').on('change', function(e) {
             @this.set('selectedFilter', e.target.value);
+        });
+    </script>
+    <script>
+        $('#sort').on('change', function (e) {
+            @this.set('sortBy', e.target.value);
         });
     </script>
     <script>
