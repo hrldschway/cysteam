@@ -80,9 +80,9 @@ class LoanController extends Controller
         return $pdf->stream('amortization-schedule.pdf');
     }
     
-    public function printCashReceipt(Loan $loan)
+    public function printCashReceipt(CollectionTransaction $collectionTransaction, Loan $loan)
     { 
-        $pdf = PDF::loadView('pdf.cash-receipt', compact('loan'))->setPaper('letter');
+        $pdf = PDF::loadView('pdf.cash-receipt', compact('collectionTransaction', 'loan'))->setPaper('letter');
 
         return $pdf->stream('amortization-schedule.pdf');
     }
