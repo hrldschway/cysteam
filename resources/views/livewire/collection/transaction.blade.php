@@ -687,6 +687,16 @@
                                                                         <span class="navi-text">Make Payment</span>
                                                                     </a>
                                                                 </li>
+                                                                @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                                                    <li class="navi-item">
+                                                                        <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan->id]) }}"
+                                                                            class="navi-link">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-receipt"></i></span>
+                                                                            <span class="navi-text">View Cash Receipt</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
                                                                 <li class="navi-item">
                                                                     {{-- Todo: View details of debt --}}
                                                                     <a href="" class="navi-link">
@@ -784,6 +794,16 @@
                                                                         <span class="navi-text">View Receipts</span>
                                                                     </a>
                                                                 </li>
+                                                                @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                                                    <li class="navi-item">
+                                                                        <a href="{{ route('loans.printCashReceipt', $collectionTransaction->loan->id) }}"
+                                                                            class="navi-link">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-receipt"></i></span>
+                                                                            <span class="navi-text">View Cash Receipt</span>
+                                                                        </a>
+                                                                    </li>
+                                                                @endif
                                                             </ul>
                                                         </div>
                                                     </div>
