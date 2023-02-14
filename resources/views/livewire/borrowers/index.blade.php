@@ -98,9 +98,9 @@
                                                         </div>
                                                     @endif
                                                     
-                                                    <span class="text-dark-75 line-height-sm d-block font-weight-bold">
+                                                    <a href="{{ route('customers.show', $borrower->customer->id) }}" class="text-primary line-height-sm d-block font-weight-bold">
                                                         {{ $borrower->name }}
-                                                    </span>
+                                                    </a>
                                                 </div>
                                             </td>
     
@@ -118,9 +118,12 @@
                                                         {{ $borrower->working_status }}
                                                     </span>
                                                     @if($borrower->company)
-                                                        <span class="text-muted text-sm line-height-sm">
+                                                        @php
+                                                            $borrowerGroup = App\Models\BorrowerGroup::where('title', $borrower->company)->first();
+                                                        @endphp
+                                                        <a href="{{ route('borrowerGroups.show', $borrowerGroup->id) }}" class="text-muted hover:text-primary text-sm line-height-sm">
                                                             {{ $borrower->company }}
-                                                        </span>
+                                                        </a>
                                                     @endif
                                                 </div>
                                             </td>
