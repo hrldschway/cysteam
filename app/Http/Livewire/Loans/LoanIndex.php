@@ -118,6 +118,7 @@ class LoanIndex extends Component
             'borrower_id' => $this->borrowerId,
             'amount' => Arr::get($data, 'value')
         ]);
+        $loan->disclosure_received_by = $loan->borrower->name;
         $loan->save();
 
         $loanSetting = new LoanSetting();

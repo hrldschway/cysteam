@@ -14,6 +14,7 @@ class LoanDeduction extends Model
     protected $fillable = [
         'loan_id',
         'loan_deduction_type',
+        'description',
         'amount'
     ];
 

@@ -8,14 +8,52 @@
                 
                 <div class="card-body">
                     {{-- Customer --}}
-                    <div class="form-group row">
+                    <div class="form-group row d-flex align-items-center">
                         <label for="name" class="col-md-4 col-form-label text-md-right">Customer:</label>
-                        <a href="{{ route('customers.show', $collection->customer->id) }}" class="col-md-4 col-form-label">
-                            @if (!$collection->customer->company)
-                                {{ $collection->customer->personnel_name }}
-                            @else
-                                {{ $collection->customer->company }}
-                            @endif
+                        <a href="{{ route('customers.show', $collection->customer->id) }}" class="col-md-4 col-form-label d-flex flex-col">
+                            @switch(1)
+                                @case(env('LENDING'))
+                                    <span class="text-md font-weight-bolder">
+                                        {{ $collection->customer->name }}
+                                    </span>
+                                    @if($collection->customer->company)
+                                        <span class="text-sm text-muted">
+                                            {{ $collection->customer->company }}
+                                        </span>
+                                    @endif
+                                    @break
+                                @case(env('RETAIL'))
+                                    <span class="text-md font-weight-bolder">
+                                        {{ $collection->customer->name }}
+                                    </span>
+                                    @if($collection->customer->company)
+                                        <span class="text-sm text-muted">
+                                            {{ $collection->customer->company }}
+                                        </span>
+                                    @endif
+                                    @break
+                                @default
+                                    @if (env('DISTRIBUTOR_POS'))
+                                        <span class="text-md font-weight-bolder">
+                                            {{ $collection->customer->company }}
+                                        </span>
+                                        @if($collection->customer->extension_name)
+                                            <span class="text-sm text-muted">
+                                                {{ $collection->customer->extension_name }}
+                                            </span>
+                                        @endif
+                                    @else
+                                        <span class="text-md font-weight-bolder">
+                                            {{ $collection->customer->personnel_name }}
+                                        </span>
+                                        @if($collection->customer->company)
+                                            <span class="text-sm text-muted">
+                                                {{ $collection->customer->company }}
+                                            </span>
+                                        @endif
+
+                                    @endif
+                            @endswitch
                         </a>
                     </div>
                     {{-- Customer --}}
@@ -46,7 +84,8 @@
                             <label for="principal_amount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
                             <div class="col-md-6">
                                 <input type="text" wire:model.lazy="principal_amount" id="principal_amount" 
-                                    class="form-control" placeholder="{{ $amortizationSchedule->principal_amount }}" autocomplete="off" autofocus>
+                                    class="form-control" placeholder="Enter principal amount" autocomplete="off" autofocus>
+                                    <span class="text-muted text-xs">@money($amortizationSchedule->principal_amount ?? 0, 'PHP')</span>
 
                                 @error('principal_amount')
                                     <span class="text-red-500">
@@ -62,7 +101,8 @@
                             <label for="interest_amount" class="col-md-4 col-form-label text-md-right">Interest Amount:</label>
                             <div class="col-md-6">
                                 <input type="text" wire:model.lazy="interest_amount" id="interest_amount" 
-                                    class="form-control" placeholder="{{ $amortizationSchedule->interest }}" autocomplete="off" autofocus>
+                                    class="form-control" placeholder="Enter interest amount" autocomplete="off" autofocus>
+                                    <span class="text-muted text-xs">@money($amortizationSchedule->interest ?? 0, 'PHP')</span>
 
                                 @error('interest_amount')
                                     <span class="text-red-500">
@@ -78,7 +118,8 @@
                             <label for="vat_amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
                             <div class="col-md-6">
                                 <input type="text" wire:model.lazy="vat_amount" id="vat_amount" 
-                                    class="form-control" placeholder="{{ $amortizationSchedule->vat }}" autocomplete="off" autofocus>
+                                    class="form-control" placeholder="Enter VAT amount" autocomplete="off" autofocus>
+                                    <span class="text-muted text-xs">@money($amortizationSchedule->vat ?? 0, 'PHP')</span>
 
                                 @error('vat_amount')
                                     <span class="text-red-500">
@@ -91,18 +132,26 @@
 
                         {{-- Date --}}
                         <div class="form-group row">
-                            <label class="col-md-4 col-form-label text-md-right">Date:</label>
+                            <label for="paymentDate" class="col-md-4 col-form-label text-md-right">
+                                Date:
+                            </label>
+    
                             <div class="col-md-6">
-                                <div class="input-group date">
-                                    <input wire:model.lazy="payment.date" type="date"
-                                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-
-                                    @error('payment.date')
-                                        <span class="text-red-500">
-                                            <strong>{{ $message }}</strong>
+                                <div wire:ignore class="input-group date">
+                                    <input id="paymentDate" type="text"
+                                        class="form-control datepicker field" name="date" readonly
+                                        placeholder="Select date" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">
+                                            <i class="la la-calendar-check-o"></i>
                                         </span>
-                                    @enderror
+                                    </div>
                                 </div>
+                                @error('payment.date')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
                         </div>
                         {{-- Date --}}
@@ -176,4 +225,33 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        renderDatePicker();
+
+        // window.addEventListener('render-datepicker', event => {
+        //     renderDatePicker();
+        // });
+    });
+
+    function renderDatePicker() {
+        var arrows;
+        arrows = {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+        $(function() {
+            $('.datepicker').datepicker({
+                todayHighlight: true,
+                orientation: "top left",
+                templates: arrows
+            });
+        });
+
+        $('#paymentDate').on('change', function(e) {
+            @this.set('payment.date', e.target.value);
+        });
+    }
+</script>
   

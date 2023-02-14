@@ -15,7 +15,7 @@
 			$(".field").each(function() {
 				let fieldLength = $(this).val().trim().length;
 				if(fieldLength <= 0) {
-					$('#'+$(this).attr('id')+'Error').html('Fields required');
+					$('#'+$(this).attr('id')+'Error').html('Field\'s required');
 					$(this).parents('.form-group').find('.invalid-feedback').show();
 					isMissingField = false;
 				}
@@ -54,6 +54,7 @@
 	});
 
 	function generateAmortizationSchedule(amortizationDataRequest) {
+		amortizationDataRequest.firstDueDate = moment(amortizationDataRequest.firstDueDate).format('YYYY-MM-DD');
 		$.ajax({
 			method: "POST",
 			url: '{{$endpointAmortizationUrl }}',

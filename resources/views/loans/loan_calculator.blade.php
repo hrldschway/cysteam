@@ -48,12 +48,23 @@
                     </div>
 
                     <div class="form-group row">
-                        <label for="first_due_date" class="col-md-4 col-form-label text-md-right">First Due Date:</label>
-                    
+                        <label for="firstDueDate" class="col-md-4 col-form-label text-md-right">
+                            First Due Date:
+                        </label>
+
                         <div class="col-md-6">
-                            <input id="firstDueDate" type="date" class="form-control field" value="">
-                    		<span id="firstDueDateError" class="invalid-feedback" role="alert"></span>
-                        </div> 
+                            <div class="input-group date">
+                                <input id="firstDueDate" type="text"
+                                    class="form-control datepicker field" name="due_date" readonly
+                                    placeholder="Select date" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text">
+                                        <i class="la la-calendar-check-o"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <span id="firstDueDateError" class="invalid-feedback" role="alert"></span>
+                        </div>
                     </div>
                     
                     <div class="form-group row">

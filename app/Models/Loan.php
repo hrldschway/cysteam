@@ -13,6 +13,7 @@ class Loan extends Model
 
     protected $fillable = [
         'borrower_id',
+        'loan_number',
         'amount',
 		'total_interest',
 		'total_vat',

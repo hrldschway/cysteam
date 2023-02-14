@@ -87,7 +87,7 @@ class Form extends Component
 
         return $isToSoa
             ? redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id)
-            : redirect()->route('payments.receipt', [$collectionTransaction->customer->id, $this->payment->id]);
+            : redirect()->route('payments.receipt', [$collectionTransaction->collection->customer->id, $this->payment->id]);
     }
 
     private function payment($collectionTransaction){
