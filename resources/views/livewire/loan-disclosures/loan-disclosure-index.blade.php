@@ -27,6 +27,13 @@
                                         <span class="navi-text">Print</span>
                                     </a>
                                 </li>
+                                <li class="navi-item">
+                                    <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}"
+                                        class="navi-link cursor-pointer" title="Edit claim" target="_blank">
+                                        <span class="navi-icon mr-1"><i class="la la-print"></i></span>
+                                        <span class="navi-text">Non-negotiable Promissory Note Print</span>
+                                    </a>
+                                </li>
                             </ul>
                         </div>
                     </div>
