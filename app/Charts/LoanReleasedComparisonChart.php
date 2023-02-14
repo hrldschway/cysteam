@@ -27,7 +27,8 @@ class LoanReleasedComparisonChart extends BaseChart
         $lastMonthSales = Loan::whereMonth('created_at', $lastMonth)->sum('amount');
 
         return Chartisan::build()
-            ->labels(['This Month', 'Last Month'])
-            ->dataset('Loan Released', [$thisMonthSales, $lastMonthSales]);
+            ->labels(['Loan Released'])
+            ->dataset('Last Month', [$lastMonthSales])
+            ->dataset('This Month', [$thisMonthSales]);
     }
 }
