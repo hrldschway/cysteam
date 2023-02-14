@@ -107,7 +107,7 @@
                         <div class="bg-light-danger py-3 px-6 rounded-md">
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($loan->net_proceeds ?? $loan->amount - $loan->total_deduction_amount, 'PHP')</span>
+                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
                                 <span class="font-weight-bold text-danger font-size-sm">Running Balance</span>
                             </div>
                             <!--end::Body-->
