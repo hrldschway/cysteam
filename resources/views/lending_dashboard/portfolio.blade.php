@@ -123,7 +123,7 @@
         el: '#loan_released_comparison_chart',
         url: "@chart('loan_released_comparison_chart')",
         hooks: new ChartisanHooks()
-            .colors(['#008CA0', '#FF7F00'])
+            .colors(['#A2CFF6', '#09375F'])
             .datasets([
                 {
                 type: 'bar',
@@ -152,10 +152,10 @@
                         opacity: 0.8,
                         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
                             offset: 0,
-                            color: 'rgba(255,127,0, .9)'
+                            color: 'rgba(9,55,95, .9)'
                         }, {
                             offset: 1,
-                            color: 'rgba(255,127,0, .9)'
+                            color: 'rgba(9,55,95, .9)'
                         }])
                     }
                 },
