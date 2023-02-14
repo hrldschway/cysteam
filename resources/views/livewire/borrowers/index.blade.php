@@ -121,9 +121,11 @@
                                                         @php
                                                             $borrowerGroup = App\Models\BorrowerGroup::where('title', $borrower->company)->first();
                                                         @endphp
-                                                        <a href="{{ route('borrowerGroups.show', $borrowerGroup->id) }}" class="text-muted hover:text-primary text-sm line-height-sm">
-                                                            {{ $borrower->company }}
-                                                        </a>
+                                                        @if($borrowerGroup)
+                                                            <a href="{{ route('borrowerGroups.show', $borrowerGroup->id) }}" class="text-muted hover:text-primary text-sm line-height-sm">
+                                                                {{ $borrower->company }}
+                                                            </a>
+                                                        @endif
                                                     @endif
                                                 </div>
                                             </td>
