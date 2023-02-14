@@ -29,6 +29,8 @@ class Transaction extends Component
 
     public $selectedCollectionGroup = 'All';
 
+    public $sortBy = 'all';
+
     public $startDateRange;
 
     public $endDateRange;
@@ -320,6 +322,8 @@ class Transaction extends Component
                 $query->where('balance', '==', 0);
             })->when($this->selectedFilter == 'partiallyPaid', function ($query) {
                 $query->whereHas('payments')->where('balance', '>', 0);
+            })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
+                $query->orderBy('due_date_at', $this->sortBy);
             })->orderByDesc('id')->paginate();
 
         return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups', 'totalAmountPaid'));
