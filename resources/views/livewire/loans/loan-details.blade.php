@@ -113,26 +113,28 @@
                             <!--end::Body-->
                         </div>
                     </div>
-                    <div class="d-flex justify-content-between pb-5">
-                        <div class="bg-light-secondary py-3 rounded-md col-md-7 mr-5">
-                            <!--begin::Body-->
-                            <div class="d-flex flex-col line-height-md mb-2">
-                                <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
-                                <span class="font-weight-bold text-dark-50 font-size-xs">Interest</span>
+                    @if($loan->total_interest > 0 && $loan->total_vat > 0 && $loan->terms > 0)
+                        <div class="d-flex justify-content-between pb-5">
+                            <div class="bg-light-secondary py-3 rounded-md col-md-7 mr-5">
+                                <!--begin::Body-->
+                                <div class="d-flex flex-col line-height-md mb-2">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
+                                    <span class="font-weight-bold text-dark-50 font-size-xs">Interest</span>
+                                </div>
+                                <div class="d-flex flex-col line-height-md">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
+                                    <span class="font-weight-bold text-dark-50 font-size-xs">VAT</span>
+                                </div>
+                                <!--end::Body-->
                             </div>
-                            <div class="d-flex flex-col line-height-md">
-                                <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
-                                <span class="font-weight-bold text-dark-50 font-size-xs">VAT</span>
+                            <div class="w-100 d-flex justify-content-center align-items-center bg-light-warning rounded-md">
+                                <div class="d-flex flex-col align-items-center line-height-md">
+                                    <span class="card-title font-weight-bolder text-warning font-size-h1 mb-0 d-block">{{ floatval($loan->terms) }}</span>
+                                    <span class="font-weight-bold text-warning font-size-xs">Terms</span>
+                                </div>
                             </div>
-                            <!--end::Body-->
                         </div>
-                        <div class="w-100 d-flex justify-content-center align-items-center bg-light-warning rounded-md">
-                            <div class="d-flex flex-col align-items-center line-height-md">
-                                <span class="card-title font-weight-bolder text-warning font-size-h1 mb-0 d-block">{{ floatval($loan->terms) }}</span>
-                                <span class="font-weight-bold text-warning font-size-xs">Terms</span>
-                            </div>
-                        </div>
-                    </div>
+                    @endif
                     @if($nextDueDate)
                         <div class="d-flex flex-col">
                             <div class="bg-light-info py-3 px-6 rounded-md">
