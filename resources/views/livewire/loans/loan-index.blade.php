@@ -126,7 +126,7 @@
                                                                     </div>
                                                                     @break
                                                                 @case(App\Enums\LoanState::FULLY_PAID)
-                                                                    <div class="label label-lg label-light-success label-inline">
+                                                                    <div class="label label-lg label-light-success label-inline whitespace-no-wrap">
                                                                         {{ $loan->state }}
                                                                     </div>
                                                                     @break
@@ -136,7 +136,7 @@
                                                                     </div>
                                                                     @break
                                                                 @case(App\Enums\LoanState::NOT_TAKEN_UP)
-                                                                    <div class="label label-lg label-light-secondary label-inline">
+                                                                    <div class="label label-lg label-light-secondary label-inline whitespace-no-wrap">
                                                                         {{ $loan->state }}
                                                                     </div>
                                                                     @break
