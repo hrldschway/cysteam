@@ -21,10 +21,10 @@
   <div class="card card-custom">
     <div class="card-body">
       <!-- begin: Invoice-->
-      <div class="d-flex align-items-center justify-content-between printme">
-        <div style="height: 200px; width: 200px">
-          <img src="@if($companyLogo){{ $companyLogo->url }}@endif">
-        </div>
+      <div class="d-flex align-items-center justify-content-between printme mb-5">
+        @if ($companyLogo)
+            <img src="{{ $companyLogo }}" style="height: 100px; width: auto">
+        @endif
         <div>
           <h1 class="text-center" style="font-weight: 600; letter-spacing: 2px">Purchase Order</h1>
         </div>
