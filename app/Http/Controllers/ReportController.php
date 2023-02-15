@@ -29,6 +29,7 @@ use App\Models\CompanyDetail;
 use App\Models\Customer;
 use App\Models\Expense;
 use App\Models\ExpenseDistribution;
+use App\Models\File;
 use App\Models\Item;
 use App\Models\User;
 use App\Models\Label;
@@ -57,8 +58,10 @@ class ReportController extends Controller
     public function receiptDetail(Cart $cart)
     {
         $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
+
+        $receiptLogo = File::where('file_type', CompanyDetail::class)->first()->url;
 		
-        return view('reports.details.receipt_detail', compact('cart', 'receipt'));
+        return view('reports.details.receipt_detail', compact('cart', 'receipt', 'receiptLogo'));
     }
     
     public function splitReceipt(Cart $cart)
