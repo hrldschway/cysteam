@@ -180,7 +180,7 @@
                   <div class="d-flex align-items-center mr-2">
                       <div>
                           <i class="flaticon-tea-cup text-danger font-size-h5"></i>
-                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Denied Loans</span>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Rejected Loans</span>
                       </div>
                   </div>
                 </div>
