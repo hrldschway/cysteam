@@ -112,7 +112,9 @@
                             @hasSection('showDateFilterWithYear')
                                 <x-date-filter-with-year :filter="request()->filter" />
                             @endif
-
+                            @hasSection('showDateFilterOnly')
+                                <x-date-filter-only :filter="request()->filter" />
+                            @endif
                         </div>
                     </div>
                     <!--end::Subheader-->
