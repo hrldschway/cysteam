@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-@section('showDateFilter', true)
+@section('showDateFilterWithYear', true)
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
         <a class="text-muted">
