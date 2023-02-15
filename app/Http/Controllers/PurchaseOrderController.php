@@ -228,7 +228,7 @@ class PurchaseOrderController extends Controller
 
     public function purchaseOrderPrint(PurchaseOrder $purchaseOrder, PurchaseOrderItem $purchaseOrderItem)
     {
-        $companyLogo = File::where('file_type', CompanyDetail::class)->where('file_id', 1)->first();
+        $companyLogo = File::where('file_type', CompanyDetail::class)->first()->url;
         $companyAddress = CompanyDetail::where('type', CompanyDetailType::ADDRESS())->first();
         $companyTelNo = CompanyDetail::where('type', CompanyDetailType::TELEPHONE_NO())->first();
         $companyMobileNo = CompanyDetail::where('type', CompanyDetailType::MOBILE_NO())->first();
