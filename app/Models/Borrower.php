@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Presenters\BorrowerPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class Borrower extends Model
 {
@@ -40,5 +41,27 @@ class Borrower extends Model
     public function collectionTransactions()
     {
         return $this->hasMany(CollectionTransaction::class);
+    }
+
+    public function scopeFilterByDate($query, $filter = null)
+    {
+        switch ($filter) {
+            case "today":
+                $query->whereDate('created_at', Carbon::now());
+                break;
+            case "range":
+                $query->whereDate('created_at', '>=', request()->start)
+                    ->whereDate('created_at', '<=', request()->end);
+                break;
+            case "currentMonth":
+                $query->whereMonth('created_at', Carbon::now()->month);
+                break;
+            case "thisYear":
+                $query->whereYear('created_at', Carbon::now()->year);
+                break;
+            default:
+                $query->whereMonth('created_at', Carbon::now()->month);
+                break;
+        }
     }
 }
