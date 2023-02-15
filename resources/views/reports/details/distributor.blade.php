@@ -4,8 +4,8 @@
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
             <div class="col-xl-4">
-                @if (companyDetails('LOGO'))
-                    <img src="{{ companyDetails('LOGO') }}" style="height: 150px; width: auto">
+                @if ($receiptLogo)
+                    <img src="{{ $receiptLogo }}" style="height: 100px; width: auto">
                 @endif
             </div>
             <div class="col-xl-4">
