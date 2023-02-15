@@ -258,7 +258,7 @@
     </div>
     <div class="w-100">
         <h1 class="text-lg font-normal float-left">PRINCIPAL BORROWER</h1>
-        <h1 class="float-right">{{ $loan->id }}</h1>
+        <h1 class="float-right">{{ $loan->loan_number }}</h1>
     </div>
     <div class="w-100 mt-items">
         <h1 class="text-md font-normal float-left">Loan Amount: <span class="ml-10 font-bold">PHP {{ number_format($loan->amount, 2) }}</span></h1>
@@ -268,21 +268,21 @@
     <div class="w-100 mt-50">
         <div class="ml-50">
             <span class="text-md font-normal float-left">For the value received, I</span>
-            <span class="text-md font-bold float-right text-center text-underline w-500">{{ $loan->borrower->customer->personnel_name }}</span>
+            <span class="text-md font-bold float-right text-center text-underline w-500">{{ $loan->borrower->name }}</span>
         </div>
         <div class="mt-20">
             <span class="text-md font-normal float-left">an employee of</span>
-            <span class="text-md font-bold float-right text-center text-underline w-600">{{ $loan->borrower->customer->company }}</span>
+            <span class="text-md font-bold float-right text-center text-underline w-600">{{ $loan->borrower->company ? $loan->borrower->company : 'N/A' }}</span>
         </div>
         <div class="mt-20">
             <span class="text-md font-normal float-left">and resident of</span>
             <span class="text-md ml-50 float-left font-bold text-center text-underline w-500">
-                {{ $loan->borrower->address }}
+                {{ $loan->borrower->address != '' ? $loan->borrower->address : 'N/A' }}
             </span>
             <span class="text-md float-right font-normal">, promise to</span>
         </div>
         <div class="mt-20">
-            <span class="text-md font-normal float-left">pay ISMLRP LENDING CORP. the sum of</span>
+            <span class="text-md font-normal float-left">pay {{ companyDetails('Name') }}. the sum of</span>
             <span class="text-md font-bold float-right text-center text-underline w-450">
                 {{ convertNumberToWords($loan->amount) }} (P{{ number_format($loan->amount, 2) }})
             </span>
@@ -315,7 +315,7 @@
         </div>
         <div class="mt-20">
             <span class="text-md float-left">my employer,&nbsp;&nbsp;</span>
-            <span class="text-md float-left font-bold text-center text-underline">{{ $loan->borrower->customer->company }}</span>
+            <span class="text-md float-left font-bold text-center text-underline">{{ $loan->borrower->company ? $loan->borrower->company : 'N/A' }}</span>
             <span class="text-md float-left">&nbsp;&nbsp;are being credited.</span>
         </div>
         <div class="mt-50">
@@ -344,7 +344,7 @@
         </div>
         <div class="mt-60">
             <span class="text-md float-left">
-                6. I hereby agree to deposit at least <span class="font-bold">FIVE HUNDRED PESOS (P{{ number_format(500, 2) }})
+                6. I hereby agree to deposit at least <span class="font-bold">{{ companyDetails('LOAN_SECURITY_DEPOSIT') }}
                 each month as loan security deposit.</span>
             </span>
         </div>
@@ -352,7 +352,7 @@
             <span class="text-md float-left">
                 I do hereby grant &nbsp;
             </span>
-            <span class="font-bold float-left text-underline">MYLA SITJAR</span>
+            <span class="font-bold float-left text-underline">{{ companyDetails('Manager') }}</span>
             <span class="text-md float-left">
                 , the full power
                 and authority to collect and receive and give acquittance for the 
@@ -369,8 +369,8 @@
         <span class="text-md">Conforme:</span>
     </div>
     <div>
-        <span class="text-md ml-75 font-bold float-left text-center text-underline w-250">RONA L. GONZAGA</span>
-        <span class="text-md ml-75 font-bold float-right text-center w-250">ISMLRP LENDING CORP</span>
+        <span class="text-md ml-75 font-bold float-left text-center text-underline w-250">{{ $loan->borrower->name }}</span>
+        <span class="text-md ml-75 font-bold float-right text-center w-250">{{ companyDetails('Name') }}</span>
     </div>
     <div class="mt-20">
         <span class="text-md ml-75 float-left text-center w-250">Signature Over Printed Name</span>
