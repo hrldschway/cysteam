@@ -7,6 +7,7 @@ use App\Enums\LoanState;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionGroup;
 use App\Models\Customer;
+use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -14,11 +15,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-	use LivewireAlert, WithPagination;
+	use LivewireAlert, CustomWithPagination;
 
 	public $search;
 
@@ -33,6 +33,8 @@ class Index extends Component
 	public $startDateRange;
 
 	public $endDateRange;
+
+    public $filterToggle;
 
 	protected $paginationTheme  = 'bootstrap';
 
@@ -214,6 +216,14 @@ class Index extends Component
 		]);
 	}
 
+    public function toggleFilters()
+    {
+        $this->filterToggle = !$this->filterToggle;
+        if ($this->filterToggle) {
+			$this->dispatchBrowserEvent('render-filter-inputs');
+        }
+    }
+
 	public function openReleaseDate(int $borrowerApplicationId)
 	{
 		$borrowerApplication = BorrowerApplication::select('id', 'received_date', 'released_date')
@@ -335,6 +345,11 @@ class Index extends Component
 		}
 
 		return $borrowerApplications->latest()->paginate();
+	}
+
+	public function mount()
+	{
+		$this->filterToggle = false;
 	}
 
 	public function render()

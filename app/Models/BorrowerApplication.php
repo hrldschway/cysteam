@@ -42,7 +42,8 @@ class BorrowerApplication extends Model
                             $query->whereNull('company')->orWhere('personnel_name', '=', null);
                         } else {
                             $query->where('company', 'LIKE', '%' . $searchQuery . '%')
-                                ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%');
+                                ->orWhere('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                                ->orWhere('name', 'LIKE', '%' . $searchQuery . '%');
                         }
                     });
                 });
