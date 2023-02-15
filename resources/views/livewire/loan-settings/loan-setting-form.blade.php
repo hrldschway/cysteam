@@ -21,7 +21,7 @@
             </div>
         </div>
         <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-bold mb-2">
+            <label class="block text-gray-700 text-sm font-bold mb-1">
                 Penalty Percentage:
             </label>
 
@@ -35,6 +35,23 @@
             @enderror
         </div>
 
+        @if($loan->state == App\Enums\LoanState::OPEN || $loan->state == App\Enums\LoanState::DEFAULT)
+            <div class="mb-4">
+                <label for="exampleFormControlInput1"
+                    class="block text-gray-700 text-sm font-bold mb-1">Loan State</label>
+                <div wire:ignore>
+                    <select wire:model.lazy="settingLoanState" id="loan-state" class="form-control searchable-select">
+                        @foreach ($loanStates as $loanState)
+                            <option value="{{ $loanState }}">{{ $loanState }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @error('settingLoanState')
+                    <span class="text-red-500">{{ $message }}</span>
+                @enderror
+            </div>
+        @endif
+
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md w-auto">
                 <button wire:click.prevent="saveSettings({{ $loan->loanSetting->id ?? null }})" wire:loading.attr="disabled" type="button"
@@ -45,3 +62,20 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        renderLoanStateSelect();
+    });
+
+    function renderLoanStateSelect() {
+        $('#loan-state').select2({
+            placeholder: 'Select a charge type.',
+            width: "100%",
+        });
+
+        $('#loan-state').on('change', function(e) {
+            @this.set('settingLoanState', e.target.value);
+        });
+    }
+</script>
