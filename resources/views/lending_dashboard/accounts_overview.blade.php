@@ -1,7 +1,14 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-@section('showDateFilter', true)
+@section('showDateFilterWithYear', true)
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-muted">
+            Accounts Overview
+        </a>
+    </li>
+@endsection
 @section('content')
 <div class="row mb-5">
     <div class="col-xl-4">
@@ -173,7 +180,7 @@
                   <div class="d-flex align-items-center mr-2">
                       <div>
                           <i class="flaticon-tea-cup text-danger font-size-h5"></i>
-                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Denied Loans</span>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Rejected Loans</span>
                       </div>
                   </div>
                 </div>

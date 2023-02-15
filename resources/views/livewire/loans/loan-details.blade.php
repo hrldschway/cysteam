@@ -43,46 +43,52 @@
                         @endif
 
                         <div class="line-height-sm">
-                            <a href="#" class="font-weight-bolder text-xl text-dark-75 text-hover-primary">{{ $loan->borrower->name }}</a>
-                            <div class="text-muted">{{ $loan->borrower->company }}</div>
-                            
-                            @switch($loan->state)
-                                @case(App\Enums\LoanState::PROCESSING)
-                                    <div class="label label-md label-light-warning label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::OPEN)
-                                    <div class="label label-md label-light-primary label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::FULLY_PAID)
-                                    <div class="label label-md label-light-success label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::DEFAULT)
-                                    <div class="label label-md label-light-info label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::NOT_TAKEN_UP)
-                                    <div class="label label-md label-light-secondary label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::APPROVED)
-                                    <div class="label label-md label-light-success label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::REJECTED)
-                                    <div class="label label-md label-light-danger label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                            @endswitch
+                            <div class="d-flex flex-col">
+                                <span class="font-weight-bolder text-xl text-dark-75">{{ $loan->borrower->name }}</span>
+                                <span class="text-muted">{{ $loan->borrower->company }}</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                @if($loan->loan_number)
+                                    <span class="label label-md label-light-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
+                                @endif
+                                @switch($loan->state)
+                                    @case(App\Enums\LoanState::PROCESSING)
+                                        <div class="label label-md label-light-warning label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::OPEN)
+                                        <div class="label label-md label-light-primary label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::FULLY_PAID)
+                                        <div class="label label-md label-light-success label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::DEFAULT)
+                                        <div class="label label-md label-light-info label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::NOT_TAKEN_UP)
+                                        <div class="label label-md label-light-secondary label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::APPROVED)
+                                        <div class="label label-md label-light-success label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::REJECTED)
+                                        <div class="label label-md label-light-danger label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                @endswitch
+                            </div>
                         </div>
                     </div>
                     <!--end::User-->
@@ -92,16 +98,38 @@
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
                                 <span class="card-title font-weight-bolder text-success font-size-h2 mb-0 d-block">@money($loan->amount, 'PHP')</span>
-                                <span class="font-weight-bold text-success font-size-sm">Loan Amount</span>
+                                <span class="font-weight-bold text-success font-size-sm">Principal Amount</span>
                             </div>
                             <!--end::Body-->
                         </div>
                     </div>
+                    @if($loan->total_interest > 0 && $loan->total_vat > 0 && $loan->terms > 0)
+                        <div class="d-flex justify-content-between pb-5">
+                            <div class="bg-light-secondary py-3 rounded-md col-md-7 mr-5">
+                                <!--begin::Body-->
+                                <div class="d-flex flex-col line-height-md mb-2">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
+                                    <span class="font-weight-bold text-dark-50 font-size-xs">Interest</span>
+                                </div>
+                                <div class="d-flex flex-col line-height-md">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
+                                    <span class="font-weight-bold text-dark-50 font-size-xs">VAT</span>
+                                </div>
+                                <!--end::Body-->
+                            </div>
+                            <div class="w-100 d-flex justify-content-center align-items-center bg-light-warning rounded-md">
+                                <div class="d-flex flex-col align-items-center line-height-md">
+                                    <span class="card-title font-weight-bolder text-warning font-size-h1 mb-0 d-block">{{ floatval($loan->terms) }}</span>
+                                    <span class="font-weight-bold text-warning font-size-xs">Months</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                     <div class="d-flex flex-col pb-5">
                         <div class="bg-light-danger py-3 px-6 rounded-md">
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($loan->net_proceeds ?? $loan->amount - $loan->total_deduction_amount, 'PHP')</span>
+                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
                                 <span class="font-weight-bold text-danger font-size-sm">Running Balance</span>
                             </div>
                             <!--end::Body-->
@@ -109,11 +137,11 @@
                     </div>
                     @if($nextDueDate)
                         <div class="d-flex flex-col">
-                            <div class="bg-light-secondary py-3 px-6 rounded-md">
+                            <div class="bg-light-info py-3 px-6 rounded-md">
                                 <!--begin::Body-->
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
-                                    <span class="font-weight-bold text-secondary font-size-sm">Due Date</span>
+                                    <span class="card-title font-weight-bolder text-info font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
+                                    <span class="font-weight-bold text-info font-size-sm">Amortization Due Date</span>
                                 </div>
                                 <!--end::Body-->
                             </div>

@@ -6,12 +6,6 @@
     <li class="breadcrumb-item">
         <a class="text-muted">Overview</a>
     </li>
-
-    <li class="breadcrumb-item">
-        <a href="{{ route('collections.collectionTransactions') }}" class="text-dark">
-            Transactions
-        </a>
-    </li>
 @endsection
 
 @section('content')

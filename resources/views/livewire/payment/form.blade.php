@@ -208,11 +208,11 @@
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                                 <button wire:click.prevent="savePayment(true)" type="button" class="btn btn-primary mr-3">
-                                    Create and redirect to Receipt
+                                    Create 
                                 </button>
     
                                 <button type="submit" class="btn btn-primary btn-app-create">
-                                    Create
+                                    Create and redirect to Receipt
                                 </button>
                             </div>
                         </div>

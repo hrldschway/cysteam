@@ -32,7 +32,8 @@ class LoanPenaltyIndex extends Component
     {
         return [
             'refresh',
-            'deletePenalty'
+            'deletePenalty',
+            'submitPenalty'
         ];
     }
     
@@ -41,27 +42,11 @@ class LoanPenaltyIndex extends Component
         $refresh;
     }
 
-    public function confirmDeletePenalty(LoanPenalty $loanPenalty)
-    {
-        $this->alert('warning', '', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => 'Remove Penalty?',
-            'showConfirmButton' => true,
-            'onConfirmed' => 'deletePenalty',
-            'showCancelButton' => true,
-            'onDismissed' => '',
-            'confirmButtonText' => 'Remove',
-            'data' => ['loanPenalty' => $loanPenalty->id]
-        ]);
-    }
-
-    public function submitPenalty($loanPenaltyId)
+    public function submitPenalty($data)
     {
         $statusMessage = 'Loan penalty was submitted to collection';
 
-        $loanPenalty = LoanPenalty::find($loanPenaltyId);
+        $loanPenalty = LoanPenalty::find(Arr::get($data, 'data.loanPenalty'));
         $loanPenalty->is_submitted = 1;
         $loanPenalty->save();
 
@@ -75,9 +60,39 @@ class LoanPenaltyIndex extends Component
         ]);
     }
 
-    public function submit($loanPenaltyId)
+    public function submit(LoanPenalty $loanPenalty)
     {
-        $this->dispatchBrowserEvent('swal:submit', ['loanPenaltyId' => $loanPenaltyId]);
+        $this->alert('warning', 'Submit Charge?', [
+            'text' => 'Once you submit, you won\'t be able to revert this!',
+            'showConfirmButton' => true,
+            'showCancelButton' => true,
+            'position' => 'center',
+            'toast' => false,
+            'confirmButtonText' => 'Submit',
+            'onConfirmed' => 'submitPenalty',
+            'reverseButtons' => true,
+            'allowOutsideClick' => false,
+            'timer' => null,
+            'data' => ['loanPenalty' => $loanPenalty->id]
+        ]);
+    }
+
+    public function confirmDeletePenalty(LoanPenalty $loanPenalty)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Remove Charge?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deletePenalty',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Remove',
+            'reverseButtons' => true,
+            'data' => ['loanPenalty' => $loanPenalty->id]
+        ]);
     }
 
     public function deletePenalty($data)

@@ -57,19 +57,21 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
         }
 
         return Customer::selectRaw('customers.id, customers.company, 
-                customers.personnel_name, customers.extension_name, 
+                customers.personnel_name, customers.extension_name, municipalities.name as municipality, customer_categories.category as category,
                 sum(receipt_items.total_amount) as total_gross_sales')
             ->join('receipts', function ($query) {
                 $query->on('receipts.customer_id', '=', 'customers.id')
                     ->where('is_first_receipt', true);
-            })->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
+            })->leftJoin('municipalities', 'customers.municipality_id', 'municipalities.id')
+            ->leftJoin('customer_categories', 'customers.customer_category_id', 'customer_categories.id')
+            ->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
             ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
             ->join('suppliers', 'suppliers.id' , '=', 'supplier_items.supplier_id')
 			->join('users', 'users.id', '=', 'suppliers.user_id')
             ->where('users.id', Auth::user()->id)
             ->whereDate('receipts.created_at', '>=', $startDate)
             ->whereDate('receipts.created_at', '<=', $endDate)
-            ->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
+            ->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name', 'municipalities.name', 'customer_categories.category')
             ->orderBy('customers.company');
     }
 
@@ -105,6 +107,8 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             'Company',
             'Personnel Name',
             'Extension Name',
+            'Municipality',
+            'Customer Category',
             'Total Sales',
         ];
     }
@@ -121,6 +125,8 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             $customer->company,
             $customer->personnel_name,
             $customer->extension_name,
+            $customer->municipality,
+            $customer->category,
             round($customer->total_gross_sales, 2)
         ];
     }

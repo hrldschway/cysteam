@@ -3,9 +3,9 @@
 @section('title', 'Borrower')
 
 @section('breadcrumb-items')
-  <li class="breadcrumb-item">
-      <a class="text-muted">Overview</a>
-  </li>
+    <li class="breadcrumb-item">
+        <span class="text-muted">Overview</span>
+    </li>
 @endsection
 
 @section('content')

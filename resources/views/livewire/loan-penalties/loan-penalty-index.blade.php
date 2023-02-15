@@ -124,23 +124,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-<script>
-    window.addEventListener('swal:submit', event => {
-        Swal.fire({
-            title: "Are you sure?",
-            text: "Once you submit, you won't be able to revert this!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit penalty.",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true
-        }).then(function(result) {
-            if (result.value) {
-                @this.submitPenalty(event.detail.loanPenaltyId);
-            }
-        });
-    });
-</script>
-@endpush

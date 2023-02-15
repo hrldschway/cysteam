@@ -6,7 +6,7 @@
                     Disclosure Statement & Acknowledgment
                 </h3>
 
-                @if($loan->loanApplication && $loan->loanApplication->state == App\Enums\BorrowerApplicationState::APPROVED)
+                @if($loan->amortizationSchedules->isNotEmpty())
                     <div class="dropdown dropdown-inline">
                         <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                             <i class="ki ki-bold-more-ver"></i>
@@ -17,7 +17,7 @@
                                     <a href="{{ route('loans.createDisclosureReceipt', $loan->id) }}"
                                         class="navi-link cursor-pointer" title="Edit claim">
                                         <span class="navi-icon mr-1"><i class="la la-plus"></i></span>
-                                        <span class="navi-text">Add Disclosure Statement</span>
+                                        <span class="navi-text">Manage Disclosure Statement</span>
                                     </a>
                                 </li>
                                 <li class="navi-item">
@@ -25,6 +25,13 @@
                                         class="navi-link cursor-pointer" title="Edit claim" target="_blank">
                                         <span class="navi-icon mr-1"><i class="la la-print"></i></span>
                                         <span class="navi-text">Print</span>
+                                    </a>
+                                </li>
+                                <li class="navi-item">
+                                    <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}"
+                                        class="navi-link cursor-pointer" title="Edit claim" target="_blank">
+                                        <span class="navi-icon mr-1"><i class="la la-print"></i></span>
+                                        <span class="navi-text">Non-negotiable Promissory Note Print</span>
                                     </a>
                                 </li>
                             </ul>
@@ -43,14 +50,22 @@
                         <div class="d-flex align-items-center mb-3 rounded">
                             <!--begin::Title-->
                             <div class="d-flex flex-column flex-grow-1 mr-2">
-                                <span
-                                    class="font-weight-bolder text-dark-75 text-md">@money($loanDeduction->amount ?? 0, 'PHP')</span>
-                                <span
-                                    class="text-muted text-sm font-weight-bold">{{ $loanDeduction->loan_deduction_type }}</span>
+                                <span class="font-weight-bolder text-dark-75 text-md">
+                                    @money($loanDeduction->amount ?? 0, 'PHP')
+                                </span>
+                                @if ($loanDeduction->loan_deduction_type == App\Enums\LoanDeductionType::OTHERS)
+                                    <span class="text-muted text-sm font-weight-bold">
+                                        {{ $loanDeduction->description }}
+                                    </span>
+                                @else
+                                    <span class="text-muted text-sm font-weight-bold">
+                                        {{ $loanDeduction->loan_deduction_type }}
+                                    </span>
+                                @endif
                             </div>
                             <!--end::Title-->
                             <!--begin::Lable-->
-                            <a wire:click="removeLoanDeduction({{ $loanDeduction->id }})"
+                            <a wire:click="confirmDeleteDeduction({{ $loanDeduction->id }})"
                                 class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
                                 <span class="svg-icon svg-icon-danger svg-icon-sm">
                                     <!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\General\Trash.svg--><svg

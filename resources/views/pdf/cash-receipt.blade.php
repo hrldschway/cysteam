@@ -212,6 +212,14 @@
             margin-top: 20px;
         }
 
+        .mt-30 {
+            margin-top: 30px;
+        }
+
+        .mt-40 {
+            margin-top: 40px;
+        }
+
         .mt-80 {
             margin-top: 80px;
         }
@@ -278,17 +286,23 @@
         <tbody>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Loan Number:&nbsp; <span class="font-bold">{{ $loan->id }}</span>
+                    Loan Number:&nbsp; <span class="font-bold">{{ $loan->loan_number }}</span>
                 </td>
             </tr>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Customer Name:&nbsp; <span class="font-bold">{{ $loan->borrower->customer->personnel_name }}</span>
+                    Customer Name:&nbsp; <span class="font-bold">{{ $loan->borrower->name }}</span>
                 </td>
             </tr>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Amount Paid:&nbsp; <span class="font-bold">{{ convertNumberToWords(3672.12) }} (P{{ number_format(3672.12, 2) }})</span>
+                    @php
+                        // dd($loan->id);
+                        $amountPaid = App\Models\Payment::whereHas('collectionTransaction', function ($query) {
+                            $query->where('loan_id', 30);
+                        })->sum('amount');
+                    @endphp
+                    Amount Paid:&nbsp; <span class="font-bold">{{ convertNumberToWords($amountPaid) }} (P{{ number_format($amountPaid, 2) }})</span>
                 </td>
             </tr>
         </tbody>
@@ -310,7 +324,7 @@
                     Principal
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(30000, 2) }}
+                    {{ number_format($loan->amount, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
                     {{ number_format(3000, 2) }}
@@ -375,7 +389,24 @@
             </tr>
         </tbody>
     </table>
-    <div class="mt-20">
+    <div class="mt-20" style="border-bottom: 1px dashed #000; margin-bottom: 20px"></div>
+    <span class="text-lg font-bold" style="margin-top: 20px">Transaction Type</span>
+    <table class="no-border">
+        <tbody>
+            <tr class="no-border">
+                <td class="text-md font-normal text-center no-border" style="width: 33.33%">
+                    Over the counter
+                </td>
+                <td class="text-md font-normal text-center no-border" style="width: 33.33%">
+                    Check
+                </td>
+                <td class="text-md font-normal text-center no-border" style="width: 33.33%">
+                    ATM
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="mt-40">
         <div>
             <span class="float-left">Certified Correct:&nbsp;</span>
             <span class="float-left text-underline w-200">&nbsp;</span>
