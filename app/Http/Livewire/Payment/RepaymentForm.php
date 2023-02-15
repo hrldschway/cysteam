@@ -3,11 +3,13 @@
 namespace App\Http\Livewire\Payment;
 
 use App\Enums\CollectionTransactionType;
+use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Enums\PaymentType;
 use App\Models\AmortizationSchedule;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\Loan;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
@@ -117,6 +119,15 @@ class RepaymentForm extends Component
             $interestAmountPayment->save();
 
             $this->collectionTransaction($interestAmountPayment , $interestAmountPayment->customer, CollectionTransactionType::PAYMENT(), $interestAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_INTEREST());
+        }
+
+        $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
+            ->where('source_type', '!=', Payment::class)->get();
+
+        if ($transactions->sum('balance') == 0) {
+            $loan = Loan::find($collectionTransaction->loan->id);
+            $loan->state = LoanState::FULLY_PAID;
+            $loan->save();
         }
     }
 
