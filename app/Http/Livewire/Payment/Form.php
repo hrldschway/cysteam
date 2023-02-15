@@ -3,10 +3,12 @@
 namespace App\Http\Livewire\Payment;
 
 use App\Enums\CollectionTransactionType;
+use App\Enums\LoanState;
 use App\Enums\PaymentType;
 use App\Enums\WalletTransactionType;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\Loan;
 use App\Models\Payment;
 use App\Models\PaymentAmountDetail;
 use App\Models\WalletTransaction;
@@ -84,6 +86,15 @@ class Form extends Component
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
            
         $this->payment($collectionTransaction);
+
+        $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
+            ->where('source_type', '!=', Payment::class)->get();
+
+        if ($transactions->sum('balance') == 0) {
+            $loan = Loan::find($collectionTransaction->loan->id);
+            $loan->state = LoanState::FULLY_PAID;
+            $loan->save();
+        }
 
         return $isToSoa
             ? redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id)
