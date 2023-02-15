@@ -148,15 +148,17 @@ class LendingDashboardController extends Controller
 
     public function accountsOverview(Request $request)
     {
-        $totalAccount = Borrower::count();
+        $filter = $request->filter;
+
+        $totalAccount = Borrower::filterByDate($filter)->count();
 
         $totalActiveAccount = Borrower::whereHas('loans', function ($query) use ($request) {
             $query->where('state', LoanState::OPEN);
-        })->count();
+        })->filterByDate($filter)->count();
 
         $totalClosedAccount = Borrower::whereHas('loans', function ($query) use ($request) {
             $query->where('state', LoanState::FULLY_PAID);
-        })->count();
+        })->filterByDate($filter)->count();
 
         $newBorrowersThisMonth = Borrower::wherehas('loans', function ($query){
             $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
