@@ -69,6 +69,8 @@ class RepaymentForm extends Component
         $amount = $inputAmount;
         $balance = $collectionTransaction->balance;
 
+        $transactionCode = $collectionTransaction->source_id . rand(1,999999) . time() . Auth()->user()->id;
+
         $this->payment->amount = $amount;
 
         if ($this->payment->amount >= $balance) {
@@ -90,7 +92,7 @@ class RepaymentForm extends Component
             $principalAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_PRINCIPAL;
             $principalAmountPayment->save();
 
-            $this->collectionTransaction($principalAmountPayment, $principalAmountPayment->customer, CollectionTransactionType::PAYMENT(), $principalAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_PRINCIPAL());
+            $this->collectionTransaction($principalAmountPayment, $principalAmountPayment->customer, CollectionTransactionType::PAYMENT(), $principalAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_PRINCIPAL(), $transactionCode);
         }
 
         if ($this->vat_amount > 0) {
@@ -104,7 +106,7 @@ class RepaymentForm extends Component
             $vatAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_VAT;
             $vatAmountPayment->save();
 
-            $this->collectionTransaction($vatAmountPayment, $vatAmountPayment->customer, CollectionTransactionType::PAYMENT(), $vatAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_VAT());
+            $this->collectionTransaction($vatAmountPayment, $vatAmountPayment->customer, CollectionTransactionType::PAYMENT(), $vatAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_VAT(), $transactionCode);
         }
 
         if ($this->interest_amount > 0) {
@@ -118,7 +120,7 @@ class RepaymentForm extends Component
             $interestAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_INTEREST;
             $interestAmountPayment->save();
 
-            $this->collectionTransaction($interestAmountPayment , $interestAmountPayment->customer, CollectionTransactionType::PAYMENT(), $interestAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_INTEREST());
+            $this->collectionTransaction($interestAmountPayment , $interestAmountPayment->customer, CollectionTransactionType::PAYMENT(), $interestAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_INTEREST(), $transactionCode);
         }
 
         $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
