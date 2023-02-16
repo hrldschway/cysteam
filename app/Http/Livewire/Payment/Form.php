@@ -14,6 +14,7 @@ use App\Models\PaymentAmountDetail;
 use App\Models\WalletTransaction;
 use App\Traits\CollectionTrait;
 use App\Traits\WalletTrait;
+use Carbon\Carbon;
 use Livewire\Component;
 
 class Form extends Component
@@ -123,6 +124,7 @@ class Form extends Component
         $this->payment->collection_transaction_id = $collectionTransaction->id;
         $this->payment->customer_id = $customer->id;
         $this->payment->user_id = auth()->user()->id;
+        $this->payment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
         $this->payment->amount_to_words = convertNumberToWords($this->payment->amount);
         $this->payment->save();
 
