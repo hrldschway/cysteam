@@ -152,7 +152,7 @@
                     <!--begin::Nav-->
                     <div class="navi navi-bold navi-hover navi-active navi-link-rounded">
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('amortizations')" class="navi-link py-4  @if ($loanTabDisplay == 'amortizations') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('amortizations')" class="navi-link py-4  @if ($loanTabDisplay == 'amortizations') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
@@ -170,7 +170,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('collaterals')" class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('collaterals')" class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
@@ -189,7 +189,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('guarantors')" class="navi-link py-4 @if ($loanTabDisplay == 'guarantors') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('guarantors')" class="navi-link py-4 @if ($loanTabDisplay == 'guarantors') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -207,7 +207,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('loan-files')" class="navi-link py-4 @if ($loanTabDisplay == 'loan-files') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('loan-files')" class="navi-link py-4 @if ($loanTabDisplay == 'loan-files') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -228,7 +228,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('disclosure-statement')" class="navi-link py-4 @if ($loanTabDisplay == 'disclosure-statement') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('disclosure-statement')" class="navi-link py-4 @if ($loanTabDisplay == 'disclosure-statement') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -267,7 +267,7 @@
                         <div class="border-top my-4"></div>
 
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('charges')" class="navi-link py-4 @if ($loanTabDisplay == 'charges') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('charges')" id="scrollButton" class="navi-link py-4 @if ($loanTabDisplay == 'charges') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -286,7 +286,7 @@
                         </div>
 
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('settings')" class="navi-link py-4 @if ($loanTabDisplay == 'settings') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('settings')" class="navi-link py-4 @if ($loanTabDisplay == 'settings') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -311,7 +311,7 @@
         </div>
         <!--end::Aside-->
     
-        <div class="flex-row-fluid col-lg-8">
+        <div class="flex-row-fluid col-lg-8" id="rightTab">
             @switch($loanTabDisplay)
                 @case('collaterals')
                     @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
@@ -338,3 +338,39 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function(){
+        // Add smooth scrolling to all links
+        $("#button").on('click', function(event) {
+
+            // Make sure this.hash has a value before overriding default behavior
+            if (this.hash !== "") {
+            // Prevent default anchor click behavior
+            event.preventDefault();
+
+            // Store hash
+            var hash = this.hash;
+
+            // Using jQuery's animate() method to add smooth page scroll
+            // The optional number (800) specifies the number of milliseconds it takes to scroll to the specified area
+            $('html, body').animate({
+                scrollTop: $(hash).offset().top
+            }, 800, function(){
+
+                // Add hash (#) to URL when done scrolling (default click behavior)
+                window.location.hash = hash;
+            });
+            } // End if
+        });
+    });
+    $(document).scroll(function(){
+        var scroll_pos = $(window).scrollTop()
+        if(scroll_pos > 10){
+            $('.scrollButton').click(function(){
+                $("html, body").scrollTop(0).animate();
+            });
+
+        }
+    });
+</script>
