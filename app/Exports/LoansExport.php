@@ -65,6 +65,7 @@ class LoansExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
     public function headings(): array
     {
         return [
+            'Loan No.',
             'Amount',
             'Total Interest',
             'Total Vat',
@@ -85,6 +86,7 @@ class LoansExport implements FromQuery, Responsable, WithHeadings, WithMapping, 
     public function map($loan): array
     {
         return [
+            $loan->loan_number,
             $loan->amount,
             $loan->total_interest,
             $loan->total_vat,
