@@ -40,9 +40,8 @@
     <script>
         const chart = new Chartisan({
             el: '#sales_by_salesperson',
-            url: "@chart('sales_by_salesperson')" + "?salespersonId={{ request()->salesperson }}" 
-            + "?start={{ request()->input('start') }} &end={{ request()->input('end') }}" 
-            + "&startTime={{ request()->startTime }} &endTime={{ request()->endTime }}",
+            url: "@chart('sales_by_salesperson')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}" + 
+            "&startTime={{ request()->startTime }}&endTime={{ request()->endTime }}" + "&salespersonId={{ $salesperson->id }}",
             hooks: new ChartisanHooks()
                 .colors(['#34eb59', '#ff6961'])
                 .datasets([
