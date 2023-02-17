@@ -6,7 +6,7 @@
 	<script>
 		$.ajax({
 		type: "POST",
-		url: "/loans/chart/borrower-payment-progress-chart/borrowers/7",
+		url: "/loans/chart/borrower-payment-progress-chart/borrowers/{{ $borrowerId }}",
 		data: { 
 				_token: $('input[name="_token"]').val()
 			}

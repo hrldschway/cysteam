@@ -73,6 +73,11 @@ class Loan extends Model
         return $this->hasOne(LoanSetting::class);
     }
 
+    public function loanPromissoryNote()
+    {
+        return $this->hasOne(LoanPromissoryNote::class);
+    }
+
     public function collectionTransactions()
     {
         return $this->hasMany(CollectionTransaction::class);

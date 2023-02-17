@@ -114,19 +114,62 @@
                                         <div class="d-flex align-items-center">
                                             <div class="symbol symbol-50 symbol-light-success">
                                                 <div class="symbol-label font-size-h5">
+                                                    @if ($booking->customer)
                                                     {{ strToUpper(substr($booking->customer->company, 0, 3)) }}
+                                                    @endif
                                                 </div>
                                             </div>
                                             <div class="ml-3">
-                                                <a @if($booking->customer)
-                                                    href="{{ route('customers.show', $booking->customer->id) }}" @endif
-                                                    class="line-height-sm pb-2">
-                                                    {{ object_get($booking->customer, 'name', null) }}
-                                                    <span class="text-muted font-weight-bold"> #{{ $booking->id }} </span>
-                                                    @if ($booking->booking_module == 'Quotation')
-                                                        <label class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Quotation</label>
-                                                    @endif
+                                                @if ($booking->customer)
+                                                <a class="d-flex flex-col" href="{{ route('customers.show', $booking->customer->id) }}">
+                                                    @switch(1)
+                                                        @case(env('LENDING'))
+                                                            <span class="text-md font-weight-bolder">
+                                                                {{ $booking->customer->name }}
+                                                            </span>
+                                                            @if($booking->customer->company)
+                                                                <span class="text-sm text-muted">
+                                                                    {{ $booking->customer->company }}
+                                                                </span>
+                                                            @endif
+                                                            @break
+                                                        @case(env('RETAIL'))
+                                                            <span class="text-md font-weight-bolder">
+                                                                {{ $booking->customer->name }}
+                                                            </span>
+                                                            @if($booking->customer->company)
+                                                                <span class="text-sm text-muted">
+                                                                    {{ $booking->customer->company }}
+                                                                </span>
+                                                            @endif
+                                                            @break
+                                                        @default
+                                                            @if (env('DISTRIBUTOR_POS'))
+                                                                <span class="text-md font-weight-bolder">
+                                                                    {{ $booking->customer->company }}
+                                                                </span>
+                                                                @if($booking->customer->extension_name)
+                                                                    <span class="text-sm text-muted">
+                                                                        {{ $booking->customer->extension_name }}
+                                                                    </span>
+                                                                @endif
+                                                            @else
+                                                                <span class="text-md font-weight-bolder">
+                                                                    {{ $booking->customer->personnel_name }}
+                                                                </span>
+                                                                @if($booking->customer->company)
+                                                                    <span class="text-sm text-muted">
+                                                                        {{ $booking->customer->company }}
+                                                                    </span>
+                                                                @endif
+
+                                                            @endif
+                                                    @endswitch
                                                 </a>
+                                                @endif
+                                                @if ($booking->booking_module == 'Quotation')
+                                                    <label class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Quotation</label>
+                                                @endif
                                                 <span class="d-block text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
     
                                             </div>

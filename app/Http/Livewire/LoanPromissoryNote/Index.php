@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Livewire\LoanPromissoryNote;
+
+use App\Models\Loan;
+use App\Models\LoanPromissoryNote;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+use Livewire\Component;
+
+class Index extends Component
+{
+    use LivewireAlert;
+
+    protected $paginationTheme = 'bootstrap';
+
+    protected $pageName = 'promissoryNotePage';
+
+    public $loan;
+
+    public LoanPromissoryNote $loanPromissoryNote;
+
+    public $loanPromissoryNoteTerms;
+
+    protected function rules()
+    {
+        return [
+            'loanPromissoryNoteTerms' => ['bail', 'required']
+        ];
+    }
+
+    public function getListeners()
+    {
+        return [
+            'refreshLoan' => '$refresh',
+            'removePromissoryNote'
+        ];
+    }
+
+    public function mount($loanId, $loanPromissoryNoteId = null)
+    {
+        $this->loan = Loan::find($loanId);
+        $this->loanPromissoryNote = LoanPromissoryNote::findOrNew($loanPromissoryNoteId);
+        $this->loanPromissoryNoteTerms = $this->loan->loanPromissoryNote->message ?? null;
+    }
+
+    public function savePromissoryNote()
+    {
+        $this->validate();
+        
+        $statusMessage = 'Redirecting to promissory note print.';
+
+        $this->loanPromissoryNote->loan_id = $this->loan->id;
+        $this->loanPromissoryNote->message = $this->loanPromissoryNoteTerms;
+        $this->loanPromissoryNote->save();
+
+        $this->emitTo('loans.loan-details', 'refreshLoan');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Prmomissory note terms has been created.',
+            'text' => $statusMessage,
+        ]);
+
+        return redirect()->route('loans.printNonNegotiablePromisoryNote', $this->loan->id);
+    }
+
+    public function confirmRemovePromissoryNote(LoanPromissoryNote $loanPromissoryNote)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Remove Promissory Note?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'removePromissoryNote',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Remove',
+            'reverseButtons' => true,
+            'data' => ['loanPromissoryNote' => $loanPromissoryNote->id]
+        ]);
+    }
+
+    public function removePromissoryNote($data)
+    {
+        if ($loanPromissoryNote = LoanPromissoryNote::find(Arr::get($data, 'data.loanPromissoryNote'))) {
+            $loanPromissoryNote->delete();
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The Promissory Note terms has been removed.',
+            ]);
+        }
+    }
+    
+    public function render()
+    {
+        return view('livewire.loan-promissory-note.index');
+    }
+}

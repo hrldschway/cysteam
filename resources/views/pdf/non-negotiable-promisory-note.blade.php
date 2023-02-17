@@ -295,59 +295,67 @@
         <div class="mt-20">
             <span class="text-md float-left">two percent (2%) per month, subject to the following terms and conditions:</span>
         </div>
-        <div class="mt-60">
-            <span class="text-md float-left">
-                1. For the payment of all installments or amounts 
-                due and demandable under this Promissory Note, I hereby
-                assign my ATM
-            </span>
-        </div>
-        <div class="mt-20">
-            <span class="text-md float-left">Card Number</span>
-            <span class="text-md float-left font-bold float-right text-center text-underline w-400 ml-25">&nbsp;</span>
-            <span class="text-md float-left ml-25">&nbsp;under Savings Account Number</span>
-        </div>
-        <div class="mt-20">
-            <span class="text-md float-left font-bold text-center text-underline w-235">&nbsp;</span>
-            <span class="text-md float-left">with</span>
-            <span class="text-md float-left font-bold text-center text-underline w-235">&nbsp;</span>
-            <span class="text-md float-left ml-25">where my salaries and wages from</span>
-        </div>
-        <div class="mt-20">
-            <span class="text-md float-left">my employer,&nbsp;&nbsp;</span>
-            <span class="text-md float-left font-bold text-center text-underline">{{ $loan->borrower->company ? $loan->borrower->company : 'N/A' }}</span>
-            <span class="text-md float-left">&nbsp;&nbsp;are being credited.</span>
-        </div>
-        <div class="mt-50">
-            <span class="text-md float-left">
-                2. Penalty of One Percent (1%) every 15 days or a total of Two Percent (2%)
-                per month based on the principal amount will be applied in case payments are not
-                made on the due dates;
-            </span>
-        </div>
-        <div class="mt-60">
-            <span class="text-md float-left">
-                3. Payments made for interests, penalties and processing fee are subject for 12% VAT;
-            </span>
-        </div>
-        <div class="mt-50">
-            <span class="text-md float-left">
-                4. Upon release and signing of this agreement, the borrower shall pay One Percent (1%)
-                of the principal as processing fee;
-            </span>
-        </div>
-        <div class="mt-50">
-            <span class="text-md float-left">
-                5. In case of seperation from my present employer and failure to be continue my obligation,
-                I agree that any amount due in this Promissory Note shall become due and demandable;
-            </span>
-        </div>
-        <div class="mt-60">
-            <span class="text-md float-left">
-                6. I hereby agree to deposit at least <span class="font-bold">{{ companyDetails('LOAN_SECURITY_DEPOSIT') }}
-                each month as loan security deposit.</span>
-            </span>
-        </div>
+        @if($loan->loanPromissoryNote)
+            <div class="mt-60">
+                <span class="text-md">
+                    {!! nl2br($loan->loanPromissoryNote->message) !!}
+                </span>
+            </div>
+        @else
+            <div class="mt-60">
+                <span class="text-md float-left">
+                    1. For the payment of all installments or amounts 
+                    due and demandable under this Promissory Note, I hereby
+                    assign my ATM
+                </span>
+            </div>
+            <div class="mt-20">
+                <span class="text-md float-left">Card Number</span>
+                <span class="text-md float-left font-bold float-right text-center text-underline w-400 ml-25">&nbsp;</span>
+                <span class="text-md float-left ml-25">&nbsp;under Savings Account Number</span>
+            </div>
+            <div class="mt-20">
+                <span class="text-md float-left font-bold text-center text-underline w-235">&nbsp;</span>
+                <span class="text-md float-left">with</span>
+                <span class="text-md float-left font-bold text-center text-underline w-235">&nbsp;</span>
+                <span class="text-md float-left ml-25">where my salaries and wages from</span>
+            </div>
+            <div class="mt-20">
+                <span class="text-md float-left">my employer,&nbsp;&nbsp;</span>
+                <span class="text-md float-left font-bold text-center text-underline">{{ $loan->borrower->company ? $loan->borrower->company : 'N/A' }}</span>
+                <span class="text-md float-left">&nbsp;&nbsp;are being credited.</span>
+            </div>
+            <div class="mt-50">
+                <span class="text-md float-left">
+                    2. Penalty of One Percent (1%) every 15 days or a total of Two Percent (2%)
+                    per month based on the principal amount will be applied in case payments are not
+                    made on the due dates;
+                </span>
+            </div>
+            <div class="mt-60">
+                <span class="text-md float-left">
+                    3. Payments made for interests, penalties and processing fee are subject for 12% VAT;
+                </span>
+            </div>
+            <div class="mt-50">
+                <span class="text-md float-left">
+                    4. Upon release and signing of this agreement, the borrower shall pay One Percent (1%)
+                    of the principal as processing fee;
+                </span>
+            </div>
+            <div class="mt-50">
+                <span class="text-md float-left">
+                    5. In case of seperation from my present employer and failure to be continue my obligation,
+                    I agree that any amount due in this Promissory Note shall become due and demandable;
+                </span>
+            </div>
+            <div class="mt-60">
+                <span class="text-md float-left">
+                    6. I hereby agree to deposit at least <span class="font-bold">{{ companyDetails('LOAN_SECURITY_DEPOSIT') }}
+                    each month as loan security deposit.</span>
+                </span>
+            </div>
+        @endif
         <div class="mt-80">
             <span class="text-md float-left">
                 I do hereby grant &nbsp;
@@ -355,12 +363,12 @@
             <span class="font-bold float-left text-underline">{{ companyDetails('Manager') }}</span>
             <span class="text-md float-left">
                 , the full power
-                and authority to collect and receive and give acquittance for the 
+                and authority to collect and receive and give acquittance for the same or any 
             </span>
         </div>
         <div class="mt-20">
             <span class="text-md float-left">
-                same or any part thereof,
+                part thereof,
                 in my name or otherwise.
             </span>
         </div>

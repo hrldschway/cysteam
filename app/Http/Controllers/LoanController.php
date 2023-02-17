@@ -110,6 +110,7 @@ class LoanController extends Controller
 	public function borrowerPaymentProgressChart(Borrower $borrower){
 		$collectionTransactions = CollectionTransaction::where('borrower_id', $borrower->id)
 			->where('source_type', 'App\Models\Payment')->get();
-		return round(($collectionTransactions->sum('amount')/$borrower->loans->sum('total_amount')) * 100);
+
+		return $collectionTransactions->sum('amount') > 0 ? round(($collectionTransactions->sum('amount')/$borrower->loans->where('confirmed_amortization', 1)->sum('total_amount')) * 100) : 0;
 	}
 }
