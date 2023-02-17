@@ -68,14 +68,14 @@ class BorrowerExport implements FromQuery, Responsable, WithHeadings, WithMappin
 
         return [
             $borrower->id,
-            $borrower->personnel_name,
+            $borrower->name,
             $borrower->customer->contact_number,
             $borrower->customer->email,
             $address,
             $borrower->working_status,
             $borrower->loan_amount,
-            '0',
-            '0'
+            $borrower->loans->sum('total_amount'),
+            $borrower->loans->sum('balance') 
 
         ];
     }

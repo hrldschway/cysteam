@@ -30,7 +30,7 @@
                             <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
                                 <span class="text-lg symbol-label font-weight-boldest">
                                     @php
-                                        $words = explode(" ", $loan->borrower->personnel_name);
+                                        $words = explode(" ", $loan->borrower->name);
                                         $acronym = "";
 
                                         foreach ($words as $w) {
@@ -43,46 +43,52 @@
                         @endif
 
                         <div class="line-height-sm">
-                            <a href="#" class="font-weight-bolder text-xl text-dark-75 text-hover-primary">{{ $loan->borrower->personnel_name }}</a>
-                            <div class="text-muted">{{ $loan->borrower->company }}</div>
-                            
-                            @switch($loan->state)
-                                @case(App\Enums\LoanState::PROCESSING)
-                                    <div class="label label-md label-light-warning label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::OPEN)
-                                    <div class="label label-md label-light-primary label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::FULLY_PAID)
-                                    <div class="label label-md label-light-success label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::DEFAULT)
-                                    <div class="label label-md label-light-info label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::NOT_TAKEN_UP)
-                                    <div class="label label-md label-light-secondary label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::APPROVED)
-                                    <div class="label label-md label-light-success label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                                @case(App\Enums\LoanState::REJECTED)
-                                    <div class="label label-md label-light-danger label-inline mt-2">
-                                        {{ $loan->state }}
-                                    </div>
-                                    @break
-                            @endswitch
+                            <div class="d-flex flex-col">
+                                <span class="font-weight-bolder text-xl text-dark-75">{{ $loan->borrower->name }}</span>
+                                <span class="text-muted">{{ $loan->borrower->company }}</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                @if($loan->loan_number)
+                                    <span class="label label-md label-light-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
+                                @endif
+                                @switch($loan->state)
+                                    @case(App\Enums\LoanState::PROCESSING)
+                                        <div class="label label-md label-light-warning label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::OPEN)
+                                        <div class="label label-md label-light-primary label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::FULLY_PAID)
+                                        <div class="label label-md label-light-success label-inline mt-2 whitespace-no-wrap">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::DEFAULT)
+                                        <div class="label label-md label-light-info label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::NOT_TAKEN_UP)
+                                        <div class="label label-md label-light-secondary label-inline mt-2 whitespace-no-wrap">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::APPROVED)
+                                        <div class="label label-md label-light-success label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                    @case(App\Enums\LoanState::REJECTED)
+                                        <div class="label label-md label-light-danger label-inline mt-2">
+                                            {{ $loan->state }}
+                                        </div>
+                                        @break
+                                @endswitch
+                            </div>
                         </div>
                     </div>
                     <!--end::User-->
@@ -92,16 +98,38 @@
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
                                 <span class="card-title font-weight-bolder text-success font-size-h2 mb-0 d-block">@money($loan->amount, 'PHP')</span>
-                                <span class="font-weight-bold text-success font-size-sm">Loan Amount</span>
+                                <span class="font-weight-bold text-success font-size-sm">Principal Amount</span>
                             </div>
                             <!--end::Body-->
                         </div>
                     </div>
+                    @if($loan->total_interest > 0 && $loan->total_vat > 0 && $loan->terms > 0)
+                        <div class="d-flex justify-content-between pb-5">
+                            <div class="bg-light-secondary py-3 rounded-md col-md-7 mr-5">
+                                <!--begin::Body-->
+                                <div class="d-flex flex-col line-height-md mb-2">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
+                                    <span class="font-weight-bold text-dark-50 font-size-xs">Interest</span>
+                                </div>
+                                <div class="d-flex flex-col line-height-md">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
+                                    <span class="font-weight-bold text-dark-50 font-size-xs">VAT</span>
+                                </div>
+                                <!--end::Body-->
+                            </div>
+                            <div class="w-100 d-flex justify-content-center align-items-center bg-light-warning rounded-md">
+                                <div class="d-flex flex-col align-items-center line-height-md">
+                                    <span class="card-title font-weight-bolder text-warning font-size-h1 mb-0 d-block">{{ floatval($loan->terms) }}</span>
+                                    <span class="font-weight-bold text-warning font-size-xs">Months</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                     <div class="d-flex flex-col pb-5">
                         <div class="bg-light-danger py-3 px-6 rounded-md">
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($loan->net_proceeds ?? $loan->amount - $loan->total_deduction_amount, 'PHP')</span>
+                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
                                 <span class="font-weight-bold text-danger font-size-sm">Running Balance</span>
                             </div>
                             <!--end::Body-->
@@ -109,11 +137,11 @@
                     </div>
                     @if($nextDueDate)
                         <div class="d-flex flex-col">
-                            <div class="bg-light-secondary py-3 px-6 rounded-md">
+                            <div class="bg-light-info py-3 px-6 rounded-md">
                                 <!--begin::Body-->
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
-                                    <span class="font-weight-bold text-secondary font-size-sm">Due Date</span>
+                                    <span class="card-title font-weight-bolder text-info font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
+                                    <span class="font-weight-bold text-info font-size-sm">Amortization Due Date</span>
                                 </div>
                                 <!--end::Body-->
                             </div>
@@ -124,7 +152,25 @@
                     <!--begin::Nav-->
                     <div class="navi navi-bold navi-hover navi-active navi-link-rounded">
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('collaterals')" class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('amortizations')" class="navi-link py-4  @if ($loanTabDisplay == 'amortizations') active @endif cursor-pointer scrollButton">
+                                <span class="navi-icon mr-2">
+                                    <span class="svg-icon">
+                                        <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <rect x="0" y="0" width="24" height="24"/>
+                                                <path d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z" fill="#000000" opacity="0.3" transform="translate(11.500000, 12.000000) rotate(-345.000000) translate(-11.500000, -12.000000) "/>
+                                                <path d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z M11.5,14 C12.6045695,14 13.5,13.1045695 13.5,12 C13.5,10.8954305 12.6045695,10 11.5,10 C10.3954305,10 9.5,10.8954305 9.5,12 C9.5,13.1045695 10.3954305,14 11.5,14 Z" fill="#000000"/>
+                                            </g>
+                                        </svg>
+                                        <!--end::Svg Icon-->
+                                    </span>
+                                </span>
+                                <span class="navi-text font-size-lg">Amortizations</span>
+                            </a>
+                        </div>
+                        <div class="navi-item mb-2">
+                            <a wire:click="changeTabDisplay('collaterals')" class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
@@ -143,7 +189,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('guarantors')" class="navi-link py-4 @if ($loanTabDisplay == 'guarantors') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('guarantors')" class="navi-link py-4 @if ($loanTabDisplay == 'guarantors') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -161,25 +207,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('amortizations')" class="navi-link py-4  @if ($loanTabDisplay == 'amortizations') active @endif cursor-pointer">
-                                <span class="navi-icon mr-2">
-                                    <span class="svg-icon">
-                                        <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <rect x="0" y="0" width="24" height="24"/>
-                                                <path d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z" fill="#000000" opacity="0.3" transform="translate(11.500000, 12.000000) rotate(-345.000000) translate(-11.500000, -12.000000) "/>
-                                                <path d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z M11.5,14 C12.6045695,14 13.5,13.1045695 13.5,12 C13.5,10.8954305 12.6045695,10 11.5,10 C10.3954305,10 9.5,10.8954305 9.5,12 C9.5,13.1045695 10.3954305,14 11.5,14 Z" fill="#000000"/>
-                                            </g>
-                                        </svg>
-                                        <!--end::Svg Icon-->
-                                    </span>
-                                </span>
-                                <span class="navi-text font-size-lg">Amortizations</span>
-                            </a>
-                        </div>
-                        <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('loan-files')" class="navi-link py-4 @if ($loanTabDisplay == 'loan-files') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('loan-files')" class="navi-link py-4 @if ($loanTabDisplay == 'loan-files') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -200,7 +228,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('disclosure-statement')" class="navi-link py-4 @if ($loanTabDisplay == 'disclosure-statement') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('disclosure-statement')" class="navi-link py-4 @if ($loanTabDisplay == 'disclosure-statement') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -217,11 +245,29 @@
                                 <span class="navi-text font-size-lg">Disclosure Statement and Acknowledgement</span>
                             </a>
                         </div>
+                        <div class="navi-item mb-2">
+                            <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}" target="_blank" class="navi-link py-4 cursor-pointer">
+                                <span class="navi-icon mr-2">
+                                    <span class="svg-icon">
+                                        <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <rect x="0" y="0" width="24" height="24"/>
+                                                <path d="M16,17 L16,21 C16,21.5522847 15.5522847,22 15,22 L9,22 C8.44771525,22 8,21.5522847 8,21 L8,17 L5,17 C3.8954305,17 3,16.1045695 3,15 L3,8 C3,6.8954305 3.8954305,6 5,6 L19,6 C20.1045695,6 21,6.8954305 21,8 L21,15 C21,16.1045695 20.1045695,17 19,17 L16,17 Z M17.5,11 C18.3284271,11 19,10.3284271 19,9.5 C19,8.67157288 18.3284271,8 17.5,8 C16.6715729,8 16,8.67157288 16,9.5 C16,10.3284271 16.6715729,11 17.5,11 Z M10,14 L10,20 L14,20 L14,14 L10,14 Z" fill="#000000"/>
+                                                <rect fill="#000000" opacity="0.3" x="8" y="2" width="8" height="2" rx="1"/>
+                                            </g>
+                                        </svg>
+                                        <!--end::Svg Icon-->
+                                    </span>
+                                </span>
+                                <span class="navi-text font-size-lg">Non-negotiable Promissory Note</span>
+                            </a>
+                        </div>
 
                         <div class="border-top my-4"></div>
 
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('charges')" class="navi-link py-4 @if ($loanTabDisplay == 'charges') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('charges')" id="scrollButton" class="navi-link py-4 @if ($loanTabDisplay == 'charges') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -240,7 +286,7 @@
                         </div>
 
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('settings')" class="navi-link py-4 @if ($loanTabDisplay == 'settings') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('settings')" class="navi-link py-4 @if ($loanTabDisplay == 'settings') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -265,7 +311,7 @@
         </div>
         <!--end::Aside-->
     
-        <div class="flex-row-fluid col-lg-8">
+        <div class="flex-row-fluid col-lg-8" id="rightTab">
             @switch($loanTabDisplay)
                 @case('collaterals')
                     @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
@@ -292,3 +338,39 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function(){
+        // Add smooth scrolling to all links
+        $("#button").on('click', function(event) {
+
+            // Make sure this.hash has a value before overriding default behavior
+            if (this.hash !== "") {
+            // Prevent default anchor click behavior
+            event.preventDefault();
+
+            // Store hash
+            var hash = this.hash;
+
+            // Using jQuery's animate() method to add smooth page scroll
+            // The optional number (800) specifies the number of milliseconds it takes to scroll to the specified area
+            $('html, body').animate({
+                scrollTop: $(hash).offset().top
+            }, 800, function(){
+
+                // Add hash (#) to URL when done scrolling (default click behavior)
+                window.location.hash = hash;
+            });
+            } // End if
+        });
+    });
+    $(document).scroll(function(){
+        var scroll_pos = $(window).scrollTop()
+        if(scroll_pos > 10){
+            $('.scrollButton').click(function(){
+                $("html, body").scrollTop(0).animate();
+            });
+
+        }
+    });
+</script>

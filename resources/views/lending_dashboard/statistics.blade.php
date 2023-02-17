@@ -42,7 +42,7 @@
             <div class="row m-0">
               <div class="col bg-light-dark px-6 py-8 rounded-xl">
                 <span class="text-dark font-weight-bold text-xl d-block my-2">
-                  0
+                  @money($totalPenaltyOutstandingOpenLoans ?? 0, 'PHP')
                 </span>
                 <a href="#" class="text-dark font-weight-bold text-md mt-2">Penalty Outstanding Open Loans</a>
               </div>
@@ -197,7 +197,7 @@
                 <div class="d-flex align-items-center mr-2">
                     <div>
                         <i class="flaticon-tea-cup text-danger font-size-h5"></i>
-                        <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Denied Loans</span>
+                        <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Rejected Loans</span>
                     </div>
                 </div>
               </div>

@@ -13,8 +13,8 @@ class PaymentObserver
 
     public function created(Payment $payment)
     {
-        if ($payment->customer) {
-            $this->collectionTransaction($payment, $payment->customer, CollectionTransactionType::PAYMENT(), $payment->amount);
-        }
+        // if ($payment->customer) {
+        //     $this->collectionTransaction($payment, $payment->customer, CollectionTransactionType::PAYMENT(), $payment->amount);
+        // }
     }
 }

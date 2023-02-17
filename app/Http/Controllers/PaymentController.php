@@ -85,4 +85,11 @@ class PaymentController extends Controller
     {
         return view('payment.transaction', compact('customer'));
     }
+
+    public function repayment(Collection $collection, CollectionTransaction $collectionTransaction)
+    {
+        $paymentTypes = PaymentType::getValues();
+
+        return view('payment.repayment', compact('collection', 'collectionTransaction', 'paymentTypes'));
+    }
 }

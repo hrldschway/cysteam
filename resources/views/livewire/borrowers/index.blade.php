@@ -86,11 +86,11 @@
                                                         <div class="symbol symbol-50 symbol-light-success mr-3">
                                                             <div class="symbol-label text-md">
                                                                 @php
-                                                                    $words = explode(" ", $borrower->personnel_name);
+                                                                    $words = explode(" ", $borrower->name);
                                                                     $acronym = "";
                                 
                                                                     foreach ($words as $w) {
-                                                                        $acronym .= $w[0];
+                                                                        $acronym .= $w[0] ?? '';
                                                                     }
                                                                 @endphp
                                                                 {{ $acronym }}
@@ -98,9 +98,9 @@
                                                         </div>
                                                     @endif
                                                     
-                                                    <span class="text-dark-75 line-height-sm d-block font-weight-bold">
-                                                        {{ $borrower->personnel_name }}
-                                                    </span>
+                                                    <a href="{{ route('customers.show', $borrower->customer->id) }}" class="text-primary line-height-sm d-block font-weight-bold">
+                                                        {{ $borrower->name }}
+                                                    </a>
                                                 </div>
                                             </td>
     
@@ -117,9 +117,16 @@
                                                     <span class="text-dark-75 line-height-sm d-block">
                                                         {{ $borrower->working_status }}
                                                     </span>
-                                                    <span class="text-muted text-sm line-height-sm">
-                                                        {{ $borrower->company }}
-                                                    </span>
+                                                    @if($borrower->company)
+                                                        @php
+                                                            $borrowerGroup = App\Models\BorrowerGroup::where('title', $borrower->company)->first();
+                                                        @endphp
+                                                        @if($borrowerGroup)
+                                                            <a href="{{ route('borrowerGroups.show', $borrowerGroup->id) }}" class="text-muted hover:text-primary text-sm line-height-sm">
+                                                                {{ $borrower->company }}
+                                                            </a>
+                                                        @endif
+                                                    @endif
                                                 </div>
                                             </td>
 
@@ -134,7 +141,7 @@
                                             <td>
                                                 <div>
                                                     <span class="text-dark-75 line-height-sm d-block">
-                                                        @money(0 ?? 0, 'PHP')
+                                                        @money($borrower->loans->sum('total_amount') ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </td>
@@ -142,7 +149,7 @@
                                             <td>
                                                 <div>
                                                     <span class="text-dark-75 line-height-sm d-block">
-                                                        @money(0 ?? 0, 'PHP')
+                                                        @money($borrower->loans->sum('balance') ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </td>
@@ -187,7 +194,7 @@
                         @else
                             <div class="w-100 d-flex justify-content-center">
                                 <div class="d-flex flex-col align-items-center">
-                                    <span class="svg-icon svg-icon-primary svg-icon-8x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                    <span class="svg-icon svg-icon-primary svg-icon-8x"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                         <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                             <rect x="0" y="0" width="24" height="24"/>
                                             <path d="M3.5,21 L20.5,21 C21.3284271,21 22,20.3284271 22,19.5 L22,8.5 C22,7.67157288 21.3284271,7 20.5,7 L10,7 L7.43933983,4.43933983 C7.15803526,4.15803526 6.77650439,4 6.37867966,4 L3.5,4 C2.67157288,4 2,4.67157288 2,5.5 L2,19.5 C2,20.3284271 2.67157288,21 3.5,21 Z" fill="#000000" opacity="0.3"/>

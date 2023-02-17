@@ -517,6 +517,9 @@ class CartController extends Controller
     {
         $this->validateCart($request, $cart);
 
+        $cart->booking->salesman_id = $cart->salesman_id;
+        $cart->booking->save();
+
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Salesman was attached!');
     }
 

@@ -39,7 +39,7 @@ class AmortizationExport implements FromQuery, Responsable, WithHeadings, WithMa
 
     protected function getBorrowerLoanName()
     {
-        $borrowerName = $this->loan->borrower->personnel_name;
+        $borrowerName = $this->loan->borrower->name;
         return Str::upper($borrowerName . 'Loan Amortization Schedule');
     }
 

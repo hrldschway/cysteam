@@ -29,7 +29,10 @@ class CollectionTransaction extends Model
         'due_date_at',
         'type',
         'reference_id',
-        'balance'
+        'balance',
+        'extra_parameter',
+        'transaction_code',
+        'payment_type'
     ];
 
     protected $dates = [

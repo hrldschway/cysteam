@@ -1,0 +1,257 @@
+<div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Make Repayment</h3>
+                </div>
+                
+                <div class="card-body">
+                    {{-- Customer --}}
+                    <div class="form-group row d-flex align-items-center">
+                        <label for="name" class="col-md-4 col-form-label text-md-right">Customer:</label>
+                        <a href="{{ route('customers.show', $collection->customer->id) }}" class="col-md-4 col-form-label d-flex flex-col">
+                            @switch(1)
+                                @case(env('LENDING'))
+                                    <span class="text-md font-weight-bolder">
+                                        {{ $collection->customer->name }}
+                                    </span>
+                                    @if($collection->customer->company)
+                                        <span class="text-sm text-muted">
+                                            {{ $collection->customer->company }}
+                                        </span>
+                                    @endif
+                                    @break
+                                @case(env('RETAIL'))
+                                    <span class="text-md font-weight-bolder">
+                                        {{ $collection->customer->name }}
+                                    </span>
+                                    @if($collection->customer->company)
+                                        <span class="text-sm text-muted">
+                                            {{ $collection->customer->company }}
+                                        </span>
+                                    @endif
+                                    @break
+                                @default
+                                    @if (env('DISTRIBUTOR_POS'))
+                                        <span class="text-md font-weight-bolder">
+                                            {{ $collection->customer->company }}
+                                        </span>
+                                        @if($collection->customer->extension_name)
+                                            <span class="text-sm text-muted">
+                                                {{ $collection->customer->extension_name }}
+                                            </span>
+                                        @endif
+                                    @else
+                                        <span class="text-md font-weight-bolder">
+                                            {{ $collection->customer->personnel_name }}
+                                        </span>
+                                        @if($collection->customer->company)
+                                            <span class="text-sm text-muted">
+                                                {{ $collection->customer->company }}
+                                            </span>
+                                        @endif
+
+                                    @endif
+                            @endswitch
+                        </a>
+                    </div>
+                    {{-- Customer --}}
+    
+                    {{-- Outstanding Balance --}}
+                    <div class="form-group row">
+                        <label for="balance" class="col-md-4 col-form-label text-md-right">Balance:</label>
+                        
+                        <span class="col-md-6 col-form-label">
+                            @money($collectionTransaction->balance ?? 0, 'PHP')
+                        </span>
+                    </div>
+                    {{-- Outstanding Balance --}}
+                    
+                    <form wire:submit.prevent="savePayment">
+                        @csrf
+
+                        @if (session()->has('message'))
+                            <div class="alert alert-danger alert-styled-left alert-dismissible">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                    <span class="text-md">{{ session('message') }}</span>
+                                </div>
+                            </div>
+                        @endif
+                        {{-- Principal Amount --}}
+                        <div class="form-group row">
+                            <label for="principal_amount" class="col-md-4 col-form-label text-md-right">Principal Amount:</label>
+                            <div class="col-md-6">
+                                <input type="text" wire:model.lazy="principal_amount" id="principal_amount" 
+                                    class="form-control" placeholder="Enter principal amount" autocomplete="off" autofocus>
+                                    <span class="text-muted text-xs">@money($amortizationSchedule->principal_amount ?? 0, 'PHP')</span>
+
+                                @error('principal_amount')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Principal Amount --}}
+
+                        {{-- Interest Amount --}}
+                        <div class="form-group row">
+                            <label for="interest_amount" class="col-md-4 col-form-label text-md-right">Interest Amount:</label>
+                            <div class="col-md-6">
+                                <input type="text" wire:model.lazy="interest_amount" id="interest_amount" 
+                                    class="form-control" placeholder="Enter interest amount" autocomplete="off" autofocus>
+                                    <span class="text-muted text-xs">@money($amortizationSchedule->interest ?? 0, 'PHP')</span>
+
+                                @error('interest_amount')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Interest Amount --}}
+
+                        {{-- Vat Amount --}}
+                        <div class="form-group row">
+                            <label for="vat_amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
+                            <div class="col-md-6">
+                                <input type="text" wire:model.lazy="vat_amount" id="vat_amount" 
+                                    class="form-control" placeholder="Enter VAT amount" autocomplete="off" autofocus>
+                                    <span class="text-muted text-xs">@money($amortizationSchedule->vat ?? 0, 'PHP')</span>
+
+                                @error('vat_amount')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Vat Amount --}}
+
+                        {{-- Date --}}
+                        <div class="form-group row">
+                            <label for="paymentDate" class="col-md-4 col-form-label text-md-right">
+                                Date:
+                            </label>
+    
+                            <div class="col-md-6">
+                                <div wire:ignore class="input-group date">
+                                    <input id="paymentDate" type="text"
+                                        class="form-control datepicker field" name="date" readonly
+                                        placeholder="Select date" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">
+                                            <i class="la la-calendar-check-o"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                @error('payment.date')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Date --}}
+
+                        {{-- Payment Type --}}
+                        <div class="form-group row">
+                            <label for="payment_type" class="col-md-4 col-form-label text-md-right">Payment Type:</label>
+                            <div class="col-md-6 radio-inline">
+                                @foreach ($paymentTypes as $paymentType)
+                                    <label class="radio">
+                                        <input wire:model="payment.payment_type" type="radio"
+                                            id="payment_type" value="{{ $paymentType }}"/>
+                                        <span></span>
+                                        {{ $paymentType }}
+                                    </label>
+                                @endforeach
+                            </div>
+                            
+                            <div class="col-md-6 offset-md-4">
+                                @error('payment.payment_type')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Payment Type --}}
+
+                        {{-- Bank --}}
+                        <div class="form-group row">
+                            <label for="bank" class="col-md-4 col-form-label text-md-right">Bank:</label>
+                            <div class="col-md-6">
+                                <input wire:model.lazy="payment.bank" type="text" id="bank"
+                                    class="form-control" placeholder="Bank" autocomplete="off" autofocus>
+
+                                @error('payment.bank')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Bank --}}
+
+                        {{-- Check Number --}}
+                        <div class="form-group row">
+                            <label for="check_number" class="col-md-4 col-form-label text-md-right">Check Number:</label>
+                            <div class="col-md-6">
+                                <input wire:model.lazy="payment.check_number" type="text" id="check_number" 
+                                    class="form-control" placeholder="Check Number" autocomplete="off" autofocus>
+
+                                @error('payment.check_number')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Check Number --}}
+    
+                        <div class="form-group row mb-0">
+                            <div class="col-md-6 offset-md-4 d-flex justify-content-end">
+                                <button wire:click.prevent="savePayment" type="button" class="btn btn-primary mr-3">
+                                    Pay
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        renderDatePicker();
+
+        // window.addEventListener('render-datepicker', event => {
+        //     renderDatePicker();
+        // });
+    });
+
+    function renderDatePicker() {
+        var arrows;
+        arrows = {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+        $(function() {
+            $('.datepicker').datepicker({
+                todayHighlight: true,
+                orientation: "top left",
+                templates: arrows
+            });
+        });
+
+        $('#paymentDate').on('change', function(e) {
+            @this.set('payment.date', e.target.value);
+        });
+    }
+</script>
+  

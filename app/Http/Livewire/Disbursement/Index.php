@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\Disbursement;
 
 use App\Models\Disbursement;
-use App\Models\PettyCash;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,12 +16,6 @@ class Index extends Component
     public $startDateRange;
 
     public $endDateRange;
-
-    public function mount()
-    {
-        $this->startDateRange = date('Y-m-d');
-        $this->endDateRange = date('Y-m-d');
-    }
 
     public function updatedSearch()
     {
@@ -47,9 +40,9 @@ class Index extends Component
     public function render()
     {
         $disbursements = Disbursement::searchDisbursements($this->search)
-            ->whereDate('created_at', '>=' , $this->startDateRange)
-                ->whereDate('created_at', '<=' , $this->endDateRange)
-                    ->orderByDesc('created_at')->paginate(15);
+            ->when($this->startDateRange && $this->endDateRange, function ($query) {
+                $query->whereBetween('disburse_at', [$this->startDateRange, $this->endDateRange]);
+            })->orderByDesc('created_at')->paginate(15);
 
         return view('livewire.disbursement.index', compact('disbursements'));
     }

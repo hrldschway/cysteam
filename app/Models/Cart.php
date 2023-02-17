@@ -25,8 +25,10 @@ class Cart extends Model
         'si_number',
         'driver_id',
         'due_date_at',
+        'delivery_date',
         'dr_number',
         'salesman_id',
+        'salesperson_id',
         'receipt_date',
         'po_number',
         'description',
@@ -254,5 +256,10 @@ class Cart extends Model
     public function paymentAmountDetails()
     {
         return $this->morphMany(PaymentAmountDetail::class, 'source');
+    }
+
+    public function salesperson()
+    {
+        return $this->belongsTo(Salesperson::class);
     }
 }

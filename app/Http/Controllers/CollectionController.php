@@ -37,12 +37,14 @@ class CollectionController extends Controller
     {
         $histories = CollectionTransaction::where('reference_id', $collectionTransaction->id)->get();
 
-        return view('collection.histories', compact('collection', 'collectionTransaction', 'histories'));
+        $totalAmountPaid = $histories->sum('amount');
+
+        return view('collection.histories', compact('collection', 'collectionTransaction', 'histories', 'totalAmountPaid'));
     }
 
     public function collectionTransactions(Request $request)
     {
-        return view('collection.collection-transactions');
+        return view('collection.statement_of_accounts');
     }
 
     public function statementOfAccounts()

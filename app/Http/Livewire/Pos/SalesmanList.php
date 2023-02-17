@@ -2,7 +2,8 @@
 
 namespace App\Http\Livewire\Pos;
 
-use App\Models\User;
+use App\Models\Booking;
+use App\Models\Salesperson;
 use Livewire\Component;
 
 class SalesmanList extends Component
@@ -13,20 +14,20 @@ class SalesmanList extends Component
 
     public $search;
     
-    public $salesmanId = null;
+    public $salespersonId = null;
 
-    public function updatedSalesmanId($value)
+    public function updatedSalespersonId($value)
     {
         $model = ("App\\Models\\{$this->modelName}")::find($this->modelId);
 
-        if(User::whereId($value)->exists()) {
-            $model->salesman_id = $value;
+        if(Salesperson::whereId($value)->exists()) {
+            $model->salesperson_id = $value;
             $model->save();
     
             $this->emit('attachSalesman', 'Salesman was attached to ' 
                 . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($model))) . '.');
         } else {
-            $model->salesman_id = null;
+            $model->salesperson_id = null;
             $model->save();
             
             $this->emit('attachSalesman', 'Salesman was detached to ' 
@@ -38,23 +39,25 @@ class SalesmanList extends Component
     {
         $this->modelId = $modelId;
         $this->modelName = $modelName;
-        request()->salesmanId && $this->salesmanId = request()->salesmanId;
+        request()->salespersonId && $this->salespersonId = request()->salespersonId;
+
+        $booking = Booking::find($this->modelId);
+        if ($booking->salesman) {
+            request()->salespersonId && $this->salespersonId = $booking->salesperson_id;
+        }
     }
 
     public function render()
     {
         $model = ("App\\Models\\{$this->modelName}")::find($this->modelId); 
 
-        if(User::whereId($this->salesmanId)->exists()) {
-            $model->salesman_id = $this->salesmanId;
+        if(Salesperson::whereId($this->salespersonId)->exists()) {
+            $model->salesperson_id = $this->salespersonId;
             $model->save();
         }
-
-        $salespersons = User::select('id', 'name')->when($this->search, function($query) {
-                $query->where('name', 'LIKE', '%' . $this->search . '%');
-            })->whereHas('roles', function ($query) {
-                $query->where('name', '!=', 'Super Admin');
-            })->orWhereDoesntHave('roles')->orderBy('name')->get();
+        $salespersons = Salesperson::whereHas('user', function ($query) {
+            $query->where('name', 'LIKE', '%' . $this->search . '%')->select('name');
+        })->get();
 
         return view('livewire.pos.salesman-list', compact('model', 'salespersons'));
     }

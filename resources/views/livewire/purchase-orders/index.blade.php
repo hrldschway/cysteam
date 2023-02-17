@@ -93,13 +93,8 @@
                         <tbody>
                             @foreach($purchaseOrders as $purchaseOrder)
                             <tr class="po-row">
-                                <td>
+                                <td class="whitespace-no-wrap">
                                     <div class="d-flex align-items-center">
-                                        <div class="symbol symbol-50 symbol-light-success">
-                                            <div class="symbol-label font-size-h5">
-                                                {{ strToUpper(substr($purchaseOrder->name, 0, 3)) }}
-                                            </div>
-                                        </div>
                                         <div class="ml-3">
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $purchaseOrder->name }}

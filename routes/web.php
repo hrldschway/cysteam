@@ -77,11 +77,13 @@ use App\Http\Controllers\AdjustmentRequestItemController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppDiscountController;
+use App\Http\Controllers\AreaController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
 use App\Http\Controllers\BorrowerController;
+use App\Http\Controllers\BorrowerGroupController;
 use App\Http\Controllers\SummaryReportController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\CollectionTransactionController;
@@ -200,6 +202,7 @@ use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseQuotationItemController;
+use App\Http\Controllers\SalespersonController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
@@ -993,6 +996,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('payments.')->group(function () {
         Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->middleware('can:create,' . Payment::class)->name('create');
+        Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/repayment', [PaymentController::class, 'repayment'])->name('repayment');
         Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->middleware('can:view,payment')->name('receipt');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transactions'])->middleware('can:view,payment')->name('transaction');
         Route::post('collections/{collection}/collection-transactions/{collectionTransaction}/payment', [PaymentController::class, 'store'])->middleware('can:create,' . Payment::class)->name('store');
@@ -1062,10 +1066,28 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('suppliers/{supplier}/supplier-discounts/{supplierDiscount}', [SupplierDiscountController::class, 'destroy'])->middleware('can:delete,supplierDiscount')->name('destroy');
     });
 
+    Route::name('areas.')->group(function () {
+        Route::get('areas', [AreaController::class, 'index'])->name('index');
+        Route::get('areas/{area}', [AreaController::class, 'show'])->name('show');
+    });
+
+    Route::name('salespersons.')->group(function () {
+        Route::get('salespersons', [SalespersonController::class, 'index'])->name('index');
+        Route::get('salespersons/{salesperson}', [SalespersonController::class, 'show'])->name('show');
+        Route::get('salespersons/{salesperson}/dashboard', [SalespersonController::class, 'dashboard'])->name('dashboard');
+        Route::get('salespersons/{salesperson}/customers', [SalespersonController::class, 'customers'])->name('customers');
+        Route::get('salespersons/{salesperson}/sales', [SalespersonController::class, 'sales'])->name('sales');
+        Route::get('salespersons/{salesperson}/receivables', [SalespersonController::class, 'receivables'])->name('receivables');
+        Route::get('salespersons/{salesperson}/collections', [SalespersonController::class, 'collections'])->name('collections');
+        Route::get('salespersons/{salesperson}/performance', [SalespersonController::class, 'performance'])->name('performance');
+    });
+
     Route::name('bookings.')->group(function () {
         Route::get('bookings', [BookingController::class, 'index'])->middleware('can:viewAny,' . Booking::class)->name('index');
         Route::get('bookings/create', [BookingController::class, 'create'])->middleware('can:create,' . Booking::class)->name('create');
         Route::get('bookings/customers', [BookingController::class, 'customers'])->middleware('can:create,' . Booking::class)->name('customers');
+        Route::get('bookings/salesmen', [BookingController::class, 'salesmen'])->middleware('can:create,' . Booking::class)->name('salesmen');
+        Route::get('bookings/salespersons', [BookingController::class, 'salespersons'])->middleware('can:create,' . Booking::class)->name('salespersons');
         Route::get('bookings/item-variants', [BookingController::class, 'itemVariants'])->middleware('can:create,' . Booking::class)->name('itemVariants');
         Route::get('bookings/edit/{booking}', [BookingController::class, 'edit'])->middleware('can:update,booking')->name('edit');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->middleware('can:view,booking')->name('show');
@@ -1811,6 +1833,16 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('tasks/{task}', [TaskController::class, 'show'])->name('show');
     });
 
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('borrowerGroups.')->group(function () {
+        Route::get('borrower-groups', [BorrowerGroupController::class, 'index'])->name('index');
+        Route::get('borrower-groups/{borrowerGroup}', [BorrowerGroupController::class, 'show'])->name('show');
+    });
+
 	/**
 	 * Route for borrowers
 	 * 
@@ -1819,6 +1851,8 @@ Route::group(['middleware' => ['auth']], function () {
 	Route::name('borrowers.')->group(function () {
 		Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
 		Route::get('borrowers/export', [BorrowerController::class, 'export'])->name('export');
+        Route::get('borrowers/borrowers', [BorrowerController::class, 'borrowers'])->name('borrowers');
+        Route::get('borrowers/customers', [BorrowerController::class, 'customers'])->name('customers');
 		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
 		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
 		Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
@@ -1842,7 +1876,7 @@ Route::group(['middleware' => ['auth']], function () {
 		Route::get('borrowers/{borrower}/loans/loansExport', [LoanController::class, 'loansExport'])->name('loansExport');
 		Route::get('loans/{loan}/amortization-schedule/amortizationScheduleExport', [LoanController::class, 'amortizationScheduleExport'])->name('amortizationScheduleExport');
 		Route::get('loans/{loan}/amortization-schedule/print', [LoanController::class, 'printAmortizationSchedule'])->name('printAmortizationSchedule');
-		Route::get('loans/{loan}/cash-receipt/print', [LoanController::class, 'printCashReceipt'])->name('printCashReceipt');
+		Route::get('collection-transactions/{collectionTransaction}/loans/{loan}/cash-receipt/print', [LoanController::class, 'printCashReceipt'])->name('printCashReceipt');
 		Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/print', [LoanController::class, 'printDisclosureReceipt'])->name('printDisclosureReceipt');
 		Route::get('loans/{loan}/non-negotiable-promisory-note/print', [LoanController::class, 'printNonNegotiablePromisoryNote'])->name('printNonNegotiablePromisoryNote');
 		Route::get('borrowers/{borrower}/loans/{loan}/amortizations/create', [LoanController::class, 'createAmortization'])->name('createAmortization');
@@ -1851,6 +1885,8 @@ Route::group(['middleware' => ['auth']], function () {
 		Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
 		Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
 		Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
+
+		Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
 	});
 
     /**

@@ -2,12 +2,8 @@
 
 namespace App\Http\Livewire\UploadImage;
 
-use App\Models\CompanyDetail;
-use App\Models\Customer;
 use App\Models\File;
-use App\Models\User;
 use Illuminate\Contracts\Pagination\Paginator;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -74,19 +70,7 @@ class UploadImage extends Component
     { 
         $image = $this->model::find($this->imageId);
         
-        switch ($this->model) {
-            case Customer::class:
-                $imageName = $image->personnel_name;
-                break;
-            case User::class:
-                $imageName = $image->name;
-                break;
-            case CompanyDetail::class:
-                $imageName = $image->name;
-                break;
-        }
-        
-        return $imageName;
+        return $image->name;
     }
 
     public function render()

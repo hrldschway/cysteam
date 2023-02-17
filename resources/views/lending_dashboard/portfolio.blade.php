@@ -1,7 +1,14 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-@section('showDateFilter', true)
+@section('showDateFilterWithYear', true)
+@section('breadcrumb-items')
+    <li class="breadcrumb-item">
+        <a class="text-muted">
+            Portfolio
+        </a>
+    </li>
+@endsection
 @section('content')
 <div class="row mb-5">
     <div class="col-xl-4">
@@ -31,23 +38,23 @@
             <div>
               <div>
                 <span class="font-weight-bold text-gray-500 text-xl">Principal -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money('100000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money($totalPrincipalAmount ?? 0, 'PHP')</span>
               </div>
               <div>
                 <span class="font-weight-bold text-gray-500 text-xl">Interest -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money('3000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money($totalInterestAmount ?? 0, 'PHP')</span>
               </div>
               <div>
                 <span class="font-weight-bold text-gray-500 text-xl">Processing Fee -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money('1000' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money($totalProcessingFee ?? 0, 'PHP')</span>
               </div>
               <div>
                 <span class="font-weight-bold text-gray-500 text-xl">Penalty -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money('350' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money($totalPenaltyCollected ?? 0, 'PHP')</span>
               </div>
               <div>
                 <span class="font-weight-bold text-gray-500 text-xl">Vat -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money('360' ?? 0, 'PHP')</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money($totalVatAmount ?? 0, 'PHP')</span>
               </div>
             </div>
             <div class="d-flex align-items-center">
@@ -82,7 +89,7 @@
                 </div>
                 <div>
                   <span class="font-weight-bold text-gray-500 text-xl">Others -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money('0' ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalCharges ?? 0, 'PHP')</span>
                 </div>
               </div>
             <div class="d-flex align-items-center">
@@ -116,7 +123,7 @@
         el: '#loan_released_comparison_chart',
         url: "@chart('loan_released_comparison_chart')",
         hooks: new ChartisanHooks()
-            .colors(['#008CA0', '#FF7F00'])
+            .colors(['#A2CFF6', '#09375F'])
             .datasets([
                 {
                 type: 'bar',
@@ -145,10 +152,10 @@
                         opacity: 0.8,
                         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
                             offset: 0,
-                            color: 'rgba(255,127,0, .9)'
+                            color: 'rgba(9,55,95, .9)'
                         }, {
                             offset: 1,
-                            color: 'rgba(255,127,0, .9)'
+                            color: 'rgba(9,55,95, .9)'
                         }])
                     }
                 },

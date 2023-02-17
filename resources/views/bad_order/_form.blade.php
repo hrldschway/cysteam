@@ -5,7 +5,7 @@
       <select name="customer_id" class="form-control searchable-select" id="customer_id" data-placeholder="Select customer" required>
           <option value=""></option>
           @foreach ($customers as $customer)
-              <option value="{{ $customer->id }}" {{ (isset($badOrder) && $badOrder->customer_id == $customer->id ? 'selected' : null) }}>{{ ucwords($customer->name) }}</option>
+              <option value="{{ $customer->id }}" {{ (isset($badOrder) && $badOrder->customer_id == $customer->id ? 'selected' : null) }}>{{ ucwords($customer->customer_name) }}</option>
           @endforeach
       </select>
 

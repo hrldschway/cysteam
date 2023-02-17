@@ -25,7 +25,7 @@ class LoanReleasedVsCollectionChart extends BaseChart
     {
         $loans = Loan::query();
 
-        $collections = CollectionTransaction::where('source_type', Payment::class);
+        $collections = CollectionTransaction::whereHas('loan')->where('source_type', 'App\Models\Payment');
 
         $startDate = Carbon::today();
         $endDate = Carbon::today();
@@ -54,7 +54,7 @@ class LoanReleasedVsCollectionChart extends BaseChart
         foreach ($labels as $label) {
             if (isset($loans[$label]) && $loans[$label]) {
                 $totalReleased[] = money($loans[$label]->sum('amount') ?? 0, 'PHP');
-                // $totalCollections[] = money($collections[$label]->sum('amount') ?? 0, 'PHP');
+                $totalCollections[] = money($collections[$label]->sum('amount') ?? 0, 'PHP');
             } else {
                 $totalReleased[] = money(0, 'PHP');
                 $totalCollections[] = money(0, 'PHP');

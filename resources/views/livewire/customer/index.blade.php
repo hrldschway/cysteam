@@ -104,9 +104,14 @@
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    @if(env('LENDING'))
+                                        <th>Name</th>
+                                    @endif
                                     <th>Company</th>
-                                    <th>Personnel Name</th>
-                                    <th>Extension Name</th>
+                                    @if(!env('LENDING'))
+                                        <th>Personnel Name</th>
+                                        <th>Extension Name</th>
+                                    @endif
                                     <th>Category</th>
                                     <th>City/Muncipality</th>
                                     <th>Contact No.</th>
@@ -118,6 +123,13 @@
                             <tbody>
                                 @foreach($customers as $customer)
                                 <tr>
+                                    @if(env('LENDING'))
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block">
+                                                {{ $customer->name }}
+                                            </span>
+                                        </td>
+                                    @endif
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
@@ -131,25 +143,27 @@
                                         </div>
                                     </td>
 
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $customer->personnel_name }}
-                                                </span>
+                                    @if(!env('LENDING'))
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $customer->personnel_name }}
+                                                    </span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
+                                        </td>
 
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ml-3">
-                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                    {{ $customer->extension_name }}
-                                                </span>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ $customer->extension_name }}
+                                                    </span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
+                                        </td>   
+                                    @endif
 
                                     <td>
                                         @if($customer->customerCategory)

@@ -66,14 +66,15 @@
                                     <th>Particulars</th>
                                     <th>Mode of Payment</th>
                                     <th>Amount</th>
-                                    <th></th>
+                                    <th>Disburse At</th>
+                                    <th class="text-right">Date Created</th>
                                 </tr>
                             </thead>
     
                             <tbody>
                                 @foreach($disbursements as $disbursement)
                                 <tr>
-                                    <td style="width: 30%">
+                                    <td style="width: 25%">
                                         @if ($disbursement->partner_type == 'App\Models\Employee')
                                             <a href="{{ route('employees.show', $disbursement->partner_id) }}">
                                                 <span class="line-height-sm d-block pb-2">
@@ -126,6 +127,16 @@
                                     <td>
                                         <span class="text-right">
                                             @money($disbursement->amount ?? 0, 'PHP')
+                                        </span>
+                                    </td>
+                                    <td class="whitespace-no-wrap">
+                                        <span>
+                                            {{ date('F j, Y', strtotime($disbursement->disburse_at)) }}
+                                        </span>
+                                    </td>
+                                    <td class="text-right whitespace-no-wrap">
+                                        <span class="text-right">
+                                            {{ date('F j, Y', strtotime($disbursement->created_at)) }}
                                         </span>
                                     </td>
                                 </tr>

@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Collection;
 use App\Enums\DocumentHistoryTypeEnum;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
+use App\Models\AmortizationSchedule;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\DocumentHistory;
@@ -27,6 +28,8 @@ class Transaction extends Component
     public $selectedFilter = 'All';
 
     public $selectedCollectionGroup = 'All';
+
+    public $sortBy = 'all';
 
     public $startDateRange;
 
@@ -167,12 +170,20 @@ class Transaction extends Component
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
 
         if ($this->collectionGroupId != null) {
+
             $paymentCollectionTransactions = CollectionTransaction::where('source_type', 'app\Models\Payment')
                 ->where('reference_id', $this->collectionTransactionId)->get();
             foreach ($paymentCollectionTransactions as $paymentCollectionTransaction) {
                 $paymentCollectionTransaction->collection_group_id = $this->collectionGroupId;
                 $paymentCollectionTransaction->save();
             }
+
+            $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
+            foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
+                $loanCollectionTransaction->collection_group_id = $this->collectionGroupId;
+                $loanCollectionTransaction->save();
+            }
+
             $collectionTransaction->collection_group_id = $this->collectionGroupId;
             $collectionTransaction->save();
         }
@@ -195,6 +206,13 @@ class Transaction extends Component
                 $paymentCollectionTransaction->collection_group_id = null;
                 $paymentCollectionTransaction->save();
             }
+
+            $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
+            foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
+                $loanCollectionTransaction->collection_group_id = null;
+                $loanCollectionTransaction->save();
+            }
+
             $collectionTransaction->collection_group_id = null;
             $collectionTransaction->save();
         }
@@ -282,6 +300,8 @@ class Transaction extends Component
 
         // $collectionTransactions = $this->getCollectionTransactions();
 
+        $totalAmountPaid = $collection->collectionTransactions->where('source_type', Payment::class)->sum('amount');
+
         $customer = Customer::find($this->customerId);
 
         $collectionGroups = $customer->collectionGroups()->get();
@@ -298,8 +318,14 @@ class Transaction extends Component
             })
             ->when($this->selectedFilter == 'unpaid', function ($query) {
                 $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
+            })->when($this->selectedFilter == 'paid', function ($query) {
+                $query->where('balance', '==', 0);
+            })->when($this->selectedFilter == 'partiallyPaid', function ($query) {
+                $query->whereHas('payments')->where('balance', '>', 0);
+            })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
+                $query->orderBy('due_date_at', $this->sortBy);
             })->orderByDesc('id')->paginate();
 
-        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups'));
+        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups', 'totalAmountPaid'));
     }
 }

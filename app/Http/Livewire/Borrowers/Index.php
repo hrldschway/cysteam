@@ -4,8 +4,9 @@ namespace App\Http\Livewire\Borrowers;
 
 use App\Enums\WorkingStatus;
 use App\Models\Borrower;
+use App\Models\BorrowerGroup;
+use App\Models\Customer;
 use BenSampo\Enum\Rules\EnumValue;
-use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -34,10 +35,31 @@ class Index extends Component
     protected function rules()
     {
         return [
-            'customer_id' => ['required'],
+            'customer_id' => ['bail', 'required', function ($attribute, $value, $fail) {
+                if ($this->checkIfExistsInPivotTable($value)) {
+                    $fail('The customer already has a borrower profile.');
+                }
+            }],
             'working_status' => ['bail', 'required', new EnumValue(WorkingStatus::class)],
-            'description' => ['nullable']
+            'description' => ['bail', 'nullable']
         ];
+    }
+
+    public function checkIfExistsInPivotTable($customerId)
+    {
+        return Borrower::where('customer_id', $customerId)->exists();
+    } 
+    
+    public function updatedCustomerId()
+    {
+        $this->validate(['customer_id' => [
+                function ($attribute, $value, $fail) {
+                    if ($this->checkIfExistsInPivotTable($value)) {
+                        $fail('The customer already has a borrower profile.');
+                    }
+                }
+            ]
+        ]);
     }
 
     protected $validationAttributes = [
@@ -97,12 +119,26 @@ class Index extends Component
             return;
         }
 
-        $borrower = Borrower::updateOrCreate(['id' => $this->borrowerId],[
-            
-            'customer_id' => $validated['customer_id'],
-            'working_status' => $validated['working_status'],
-            'description' => $validated['description'],
-        ]);
+        $borrower = Borrower::updateOrCreate(['id' => $this->borrowerId],
+            [
+                'customer_id' => $validated['customer_id'],
+                'working_status' => $validated['working_status'],
+                'description' => $validated['description'],
+            ]
+        );
+
+        $customer = Customer::find($borrower->customer_id);
+
+        if ($customer->company) {
+            $borrowerGroup = BorrowerGroup::where('title', $customer->company)->first();
+
+            if ($borrowerGroup) {
+                $borrower->borrowerGroups()->attach($borrowerGroup->id);
+                $borrower->save();
+            }
+        }
+
+
 
         $borrower->save();
 

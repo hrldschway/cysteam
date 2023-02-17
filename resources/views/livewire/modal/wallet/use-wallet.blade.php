@@ -3,7 +3,7 @@
         <div class="card-header d-flex">
             <div class="card-title">
                 <h3 class="card-label">
-                    {{ $customer->name }}'s Wallet
+                    {{ $customer->customer_name }}'s Wallet
                 </h3>
             </div>
 

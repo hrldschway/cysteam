@@ -393,4 +393,47 @@ class BorrowerController extends Controller
 	{
 		return view('borrower.borrower-loanfiles', compact('borrower'));
 	}
+
+	public function borrowers(Request $request)
+    {
+        $customers = Customer::whereHas('borrower');
+
+		$customers->select('id')->selectRaw('name as text');
+
+        if ($request->search) {
+			$customers->where('name', 'LIKE', '%' . $request->search . '%')
+			->orWhere('company', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $customers = $customers->paginate(5);
+
+        return response()->json([
+            'results' => $customers->items(),
+            'hasMorePages' => $customers->hasMorePages()
+        ]);
+    }
+
+	public function customers(Request $request)
+    {
+        $customers = Customer::query();
+
+        $customers->select('id')
+        ->selectRaw("CONCAT(
+            IFNULL(name, ''),
+            IF(company IS NULL, '',
+            CONCAT(' (', company , ')')))
+            as text");
+
+        if ($request->search) {
+            $customers->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('company', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $customers = $customers->paginate(5);
+
+        return response()->json([
+            'results' => $customers->items(),
+            'hasMorePages' => $customers->hasMorePages()
+        ]);
+    }
 }

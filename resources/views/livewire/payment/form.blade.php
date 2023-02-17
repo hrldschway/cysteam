@@ -98,10 +98,9 @@
                                 @enderror
                             </div>
                         </div>
-                        {{-- Amount --}}
 
                         {{-- Business Style --}}
-                        <div class="form-group row">
+                        {{-- <div class="form-group row">
                             <label for="business_style" class="col-md-4 col-form-label text-md-right">Business Style:</label>
                             <div class="col-md-6">
                                 <input wire:model.lazy="payment.business_style" type="text" id="business_style"
@@ -113,23 +112,31 @@
                                     </span>
                                 @enderror
                             </div>
-                        </div>
+                        </div> --}}
                         {{-- Business Style --}}
 
                         {{-- Date --}}
                         <div class="form-group row">
-                            <label class="col-md-4 col-form-label text-md-right">Date:</label>
+                            <label for="paymentDate" class="col-md-4 col-form-label text-md-right">
+                                Date:
+                            </label>
+    
                             <div class="col-md-6">
-                                <div class="input-group date">
-                                    <input wire:model.lazy="payment.date" type="date"
-                                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-
-                                    @error('payment.date')
-                                        <span class="text-red-500">
-                                            <strong>{{ $message }}</strong>
+                                <div wire:ignore class="input-group date">
+                                    <input id="paymentDate" type="text"
+                                        class="form-control datepicker field" name="date" readonly
+                                        placeholder="Select date" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">
+                                            <i class="la la-calendar-check-o"></i>
                                         </span>
-                                    @enderror
+                                    </div>
                                 </div>
+                                @error('payment.date')
+                                    <span class="text-red-500">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
                         </div>
                         {{-- Date --}}
@@ -209,11 +216,11 @@
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                                 <button wire:click.prevent="savePayment(true)" type="button" class="btn btn-primary mr-3">
-                                    Create and redirect to Receipt
+                                    Create 
                                 </button>
     
                                 <button type="submit" class="btn btn-primary btn-app-create">
-                                    Create
+                                    Create and redirect to Receipt
                                 </button>
                             </div>
                         </div>
@@ -241,6 +248,27 @@
 @push('scripts')
   <script>
     $(document).ready(function () {
+        renderDatePicker();
+
+        function renderDatePicker() {
+            var arrows;
+            arrows = {
+                leftArrow: '<i class="la la-angle-left"></i>',
+                rightArrow: '<i class="la la-angle-right"></i>'
+            }
+            $(function() {
+                $('.datepicker').datepicker({
+                    todayHighlight: true,
+                    orientation: "top left",
+                    templates: arrows
+                });
+            });
+
+            $('#paymentDate').on('change', function(e) {
+                @this.set('payment.date', e.target.value);
+            });
+        }
+
         $("#toggle").change(function () {
             if (this.checked) {
                 @this.set('isUseWallet', true);

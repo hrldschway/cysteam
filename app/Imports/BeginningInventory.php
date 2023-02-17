@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Enums\CostingMethod;
 use App\Enums\GeneralInventoryType;
 use App\Enums\InventoryState;
+use App\Enums\ItemType;
 use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -68,6 +69,7 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithCalc
         $item->package_code = $row['package_code'];
         $item->price = $row['price'] ?? 0;
         $item->costing_method = $row['costing_method'] ?? CostingMethod::FIFO;
+        $item->item_type = $row['item_type'] ?? ItemType::GOODS;
         $item->save();
 
         return $item;

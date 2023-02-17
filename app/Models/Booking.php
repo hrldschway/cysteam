@@ -16,6 +16,8 @@ class Booking extends Model
         'document_id',
         'booking_module',
         'salesman_id',
+        'salesperson_id',
+        'delivery_date'
     ];
 
     protected $appends = [
@@ -143,5 +145,10 @@ class Booking extends Model
     public function salesman()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function salesperson()
+    {
+        return $this->belongsTo(Salesperson::class);
     }
 }

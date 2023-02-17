@@ -4,8 +4,7 @@
     <div class=" container-fluid  d-flex align-items-stretch justify-content-between">
         <!--begin::Left Header Menu Wrapper-->
         <div class="header-menu-wrapper header-menu-wrapper-left" id="kt_header_menu_wrapper">
-            <?php $top_page_menu = Request()->segment(1) ? Request()->segment(1) : 'dashboard'; ?>
-            @includeIf('layouts.base.top_pages_menu.' . $top_page_menu)
+            @include('layouts.base.admin_switch_menu')
         </div>
         <!--end::Header Menu Wrapper-->
 

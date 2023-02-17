@@ -2,6 +2,8 @@
 
 namespace App\Http\Livewire\LoanSettings;
 
+use App\Enums\LoanState;
+use App\Models\Loan;
 use App\Models\LoanSetting;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -13,6 +15,10 @@ class LoanSettingForm extends Component
     public $loanId, $loanSettingId;
 
     public $loanSetting;
+
+    public $settingLoanState;
+
+    public $loan;
 
     public $is_automated_penalty, $penalty_percentage;
 
@@ -27,6 +33,8 @@ class LoanSettingForm extends Component
     public function mount($loanId, $loanSettingId = null)
     {
         $this->loanId = $loanId;
+        $this->loan = Loan::find($this->loanId);
+        $this->settingLoanState = $this->loan->state;
         $this->loanSetting = LoanSetting::findOrNew($loanSettingId);
     }
 
@@ -39,6 +47,9 @@ class LoanSettingForm extends Component
         $this->loanSetting->loan_id = $this->loanId;
         $this->loanSetting->save();
 
+        $this->loan->state = $this->settingLoanState;
+        $this->loan->save();
+
         $this->emitTo('loans.loan-details', 'refreshLoan');
         $this->alert('success', '', [
             'position' => 'center',
@@ -50,6 +61,8 @@ class LoanSettingForm extends Component
 
     public function render()
     {
-        return view('livewire.loan-settings.loan-setting-form');
+        $loanStates = [LoanState::OPEN, LoanState::DEFAULT];
+
+        return view('livewire.loan-settings.loan-setting-form', compact('loanStates'));
     }
 }

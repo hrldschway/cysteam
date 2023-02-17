@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Salesperson;
+use Illuminate\Http\Request;
+
+class SalespersonController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return view('salesperson.index');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Salesperson $salesperson)
+    {
+        return view('salesperson.show', compact('salesperson'));
+    }
+
+    public function dashboard(Salesperson $salesperson)
+    {
+        return view('salesperson.details.dashboard', compact('salesperson'));
+    }
+
+    public function customers(Salesperson $salesperson)
+    {
+        return view('salesperson.details.customers', compact('salesperson'));
+    }
+
+    public function sales(Salesperson $salesperson)
+    {
+        return view('salesperson.details.sales', compact('salesperson'));
+    }
+
+    public function receivables(Salesperson $salesperson)
+    {
+        return view('salesperson.details.receivables', compact('salesperson'));
+    }
+
+    public function collections(Salesperson $salesperson)
+    {
+        return view('salesperson.details.collections', compact('salesperson'));
+    }
+
+    public function performance(Salesperson $salesperson)
+    {
+        return view('salesperson.details.performance', compact('salesperson'));
+    }
+}

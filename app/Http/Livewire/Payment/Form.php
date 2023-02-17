@@ -2,15 +2,19 @@
 
 namespace App\Http\Livewire\Payment;
 
+use App\Enums\CollectionTransactionType;
+use App\Enums\LoanState;
 use App\Enums\PaymentType;
 use App\Enums\WalletTransactionType;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\Loan;
 use App\Models\Payment;
 use App\Models\PaymentAmountDetail;
 use App\Models\WalletTransaction;
 use App\Traits\CollectionTrait;
 use App\Traits\WalletTrait;
+use Carbon\Carbon;
 use Livewire\Component;
 
 class Form extends Component
@@ -25,7 +29,7 @@ class Form extends Component
     public $selectedWalletTransactions = [];
     public $remainingAmount;
     public $isUseWallet = false;
-
+    
     protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
 
     protected function rules()
@@ -37,7 +41,7 @@ class Form extends Component
             'payment.payment_for' => ['required'],
             'payment.payment_type' => ['required'],
             'payment.bank'  => ['nullable'],
-            'payment.check_number' => ['nullable'],
+            'payment.check_number' => ['nullable']
         ];
     }
 
@@ -81,7 +85,24 @@ class Form extends Component
         }
 
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
+           
+        $this->payment($collectionTransaction);
 
+        $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
+            ->where('source_type', '!=', Payment::class)->get();
+
+        if ($transactions->sum('balance') == 0) {
+            $loan = Loan::find($collectionTransaction->loan->id);
+            $loan->state = LoanState::FULLY_PAID;
+            $loan->save();
+        }
+
+        return $isToSoa
+            ? redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id)
+            : redirect()->route('payments.receipt', [$collectionTransaction->collection->customer->id, $this->payment->id]);
+    }
+
+    private function payment($collectionTransaction){
         $inputAmount = $this->payment->amount ? $this->payment->amount : 0;
         $amount = $inputAmount + $this->walletAmount;
         $balance = $collectionTransaction->balance;
@@ -103,8 +124,11 @@ class Form extends Component
         $this->payment->collection_transaction_id = $collectionTransaction->id;
         $this->payment->customer_id = $customer->id;
         $this->payment->user_id = auth()->user()->id;
+        $this->payment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
         $this->payment->amount_to_words = convertNumberToWords($this->payment->amount);
         $this->payment->save();
+
+        $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount);
 
         if (count($this->selectedWalletTransactions) > 0) {
             $walletTransactions = WalletTransaction::whereIn('id', $this->selectedWalletTransactions)->orderBy('amount')->get();
@@ -137,7 +161,7 @@ class Form extends Component
                 $remainingBalance -= $paymentAmountDetail->wallet_amount;
                 $usedInputAmount = 0;
                 
-                $this->transaction($this->payment, $customer, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
+                $this->transaction($this->payment, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
             }
         } else {
             $paymentAmountDetail = new PaymentAmountDetail();
@@ -146,10 +170,6 @@ class Form extends Component
             $paymentAmountDetail->input_amount = $inputAmount;
             $paymentAmountDetail->save();
         }
-
-        return $isToSoa
-            ? redirect()->route('collections.transactions', $collection->customer->id)
-            : redirect()->route('payments.receipt', [$customer->id, $this->payment->id]);
     }
 
     public function mount($collectionId, $collectionTransactionId)

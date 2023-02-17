@@ -204,12 +204,24 @@
             margin-top: 30px
         }
 
+        .mt-15 {
+            margin-top: 15px;
+        }
+
         .mt-10 {
             margin-top: 10px;
         }
 
         .mt-20 {
             margin-top: 20px;
+        }
+
+        .mt-30 {
+            margin-top: 30px;
+        }
+
+        .mt-40 {
+            margin-top: 40px;
         }
 
         .mt-80 {
@@ -256,10 +268,39 @@
 </head>
 
 <body>
+    @php
+        $paymentTransactons = App\Models\CollectionTransaction::where('transaction_code', $collectionTransaction->transaction_code)->get();
+        $payment = App\Models\Payment::find($collectionTransaction->source_id);
+        $sourceTransaction = App\Models\CollectionTransaction::find($payment->collection_transaction_id);
+        $amortizationSchedules = App\Models\AmortizationSchedule::where('loan_id', $collectionTransaction->loan->id)->get();
+        $amortizationSchedule = App\Models\AmortizationSchedule::find($sourceTransaction->source_id);
+        
+        $totalPrincipalPaymentAmount = App\Models\CollectionTransaction::where('payment_type', App\Enums\PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->where('loan_id', $collectionTransaction->loan->id)->sum('amount');
+        
+        $totalInterestPaymentAmount = App\Models\CollectionTransaction::where('payment_type', App\Enums\PaymentAmountType::LENDING_LOAN_INTEREST)
+            ->where('loan_id', $collectionTransaction->loan->id)->sum('amount');
+        
+        $totalVatPaymentAmount = App\Models\CollectionTransaction::where('payment_type', App\Enums\PaymentAmountType::LENDING_LOAN_VAT)
+            ->where('loan_id', $collectionTransaction->loan->id)->sum('amount');
+
+        $principalPaymentAmount = App\Models\Payment::where('payment_amount_type', App\Enums\PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->where('collection_transaction_id', $sourceTransaction->id)->first()->amount;
+
+        $interestPaymentAmount = App\Models\Payment::where('payment_amount_type', App\Enums\PaymentAmountType::LENDING_LOAN_INTEREST)
+            ->where('collection_transaction_id', $sourceTransaction->id)->first()->amount;
+
+        $vatPaymentAmount = App\Models\Payment::where('payment_amount_type', App\Enums\PaymentAmountType::LENDING_LOAN_VAT)
+            ->where('collection_transaction_id', $sourceTransaction->id)->first()->amount;
+            
+        $runningBalance = App\Models\CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
+            ->where('source_type', '!=', 'App\Models\Payment')
+                ->where('balance', '>', 0)->sum('balance');
+    @endphp
     <div class="w-100 text-center" style="line-height: 12px">
         <h1 class="text-xl font-bold">CASH RECEIPT</h1>
     </div>
-    <table class="no-border mt-20">
+    <table class="no-border mt-15">
         <tbody>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
@@ -274,21 +315,21 @@
             </tr>
         </tbody>
     </table>
-    <table class="no-border mt-20">
+    <table class="no-border mt-10">
         <tbody>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Loan Number:&nbsp; <span class="font-bold">{{ $loan->id }}</span>
+                    Loan Number:&nbsp; <span class="font-bold">{{ $loan->loan_number }}</span>
                 </td>
             </tr>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Customer Name:&nbsp; <span class="font-bold">{{ $loan->borrower->customer->personnel_name }}</span>
+                    Customer Name:&nbsp; <span class="font-bold">{{ $loan->borrower->name }}</span>
                 </td>
             </tr>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Amount Paid:&nbsp; <span class="font-bold">{{ convertNumberToWords(3672.12) }} (P{{ number_format(3672.12, 2) }})</span>
+                    Amount Paid:&nbsp; <span class="font-bold">{{ convertNumberToWords($paymentTransactons->sum('amount')) }} (P{{ number_format($paymentTransactons->sum('amount'), 2) }})</span>
                 </td>
             </tr>
         </tbody>
@@ -310,16 +351,16 @@
                     Principal
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(30000, 2) }}
+                    {{ number_format($loan->amount, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(3000, 2) }}
+                    {{ number_format($amortizationSchedule->principal_amount, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(3000, 2) }}
+                    {{ number_format($principalPaymentAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format(27000, 2) }}
+                    {{ number_format($loan->amount - $totalPrincipalPaymentAmount, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -327,16 +368,16 @@
                     Interest
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(6000, 2) }}
+                    {{ number_format($amortizationSchedules->sum('interest'), 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(600, 2) }}
+                    {{ number_format($amortizationSchedule->interest, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(600, 2) }}
+                    {{ number_format($interestPaymentAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format(5400, 2) }}
+                    {{ number_format($amortizationSchedules->sum('interest') - $totalInterestPaymentAmount, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -361,21 +402,211 @@
                     VAT
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(720, 2) }}
+                    {{ number_format($amortizationSchedules->sum('vat'), 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(72, 2) }}
+                    {{ number_format($amortizationSchedule->interest, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format(72, 2) }}
+                    {{ number_format($vatPaymentAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format(648, 2) }}
+                    {{ number_format($amortizationSchedules->sum('vat') - $totalVatPaymentAmount, 2) }}
                 </td>
             </tr>
         </tbody>
     </table>
-    <div class="mt-20">
+    <div class="mt-10" style="border-bottom: 1px dashed #000; margin-bottom: 20px"></div>
+    <span class="text-lg font-bold mt-20">Transaction Type</span>
+    <table class="no-border">
+        <tbody>
+            <tr class="no-border">
+                <td class="text-md font-normal no-border text-center" style="width: 33.33%;">
+                    <div style="border: 1px solid #000; margin-left: 100px; height: 13px; width: 13px;">
+                    </div>
+                </td>
+                <td class="text-md font-normal no-border text-left" style="width: 33.33%;">
+                    Over the counter
+                </td>
+                <td class="text-md font-normal no-border text-center" style="width: 33.33%;">
+                    <div style="border: 1px solid #000; margin-left: 100px; height: 13px; width: 13px;">
+                    </div>
+                </td>
+                <td class="text-md font-normal no-border text-left" style="width: 33.33%">
+                    Check
+                </td>
+                <td class="text-md font-normal no-border text-right" style="width: 33.33%;">
+                    <div style="border: 1px solid #000; margin-left: 100px; height: 13px; width: 13px;">
+                    </div>
+                </td>
+                <td class="text-md font-normal no-border text-left" style="width: 33.33%">
+                    ATM
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="mt-30">
+        <div>
+            <span class="float-left">Certified Correct:&nbsp;</span>
+            <span class="float-left text-underline w-200">&nbsp;</span>
+            <span class="float-right text-underline w-200">&nbsp;</span>
+            <span class="float-right">Received By:&nbsp;</span>
+        </div>
+    </div>
+
+
+    <div class="mt-40" style="border-bottom: .5px solid #000"></div>
+
+
+    <div class="w-100 text-center mt-20" style="line-height: 12px">
+        <h1 class="text-xl font-bold">CASH RECEIPT</h1>
+    </div>
+    <table class="no-border mt-15">
+        <tbody>
+            <tr class="no-border">
+                <td class="text-md font-normal text-left no-border">
+                    Date: {{ date('F j, Y') }}
+                </td>
+                <td class="text-md font-normal text-center no-border">
+                    Time: {{ date('h:i A') }}
+                </td>
+                <td class="text-md font-normal text-right no-border">
+                    Receipt Number: 0001
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="no-border mt-10">
+        <tbody>
+            <tr class="no-border">
+                <td class="text-md font-normal text-left no-border">
+                    Loan Number:&nbsp; <span class="font-bold">{{ $loan->loan_number }}</span>
+                </td>
+            </tr>
+            <tr class="no-border">
+                <td class="text-md font-normal text-left no-border">
+                    Customer Name:&nbsp; <span class="font-bold">{{ $loan->borrower->name }}</span>
+                </td>
+            </tr>
+            <tr class="no-border">
+                <td class="text-md font-normal text-left no-border">
+                    Amount Paid:&nbsp; <span class="font-bold">{{ convertNumberToWords($paymentTransactons->sum('amount')) }} (P{{ number_format($paymentTransactons->sum('amount'), 2) }})</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="mt-20 w-100 text-center">
+        <span class="text-lg font-bold">PAYMENT DETAILS</span>
+    </div>
+    <table class="no-border" style="margin-top: 8px">
+        <thead>
+            <th class="no-border"></th>
+            <th class="text-md font-bold text-center no-border">Loan Amount</th>
+            <th class="text-md font-bold text-center no-border">Amount Due</th>
+            <th class="text-md font-bold text-center no-border">Amount Paid</th>
+            <th class="text-md font-bold text-right no-border">Loan Balance</th>
+        </thead>
+        <tbody>
+            <tr class="no-border">
+                <td class="text-md text-left no-border">
+                    Principal
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($loan->amount, 2) }}
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($amortizationSchedule->principal_amount, 2) }}
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($principalPaymentAmount, 2) }}
+                </td>
+                <td class="text-md text-right no-border">
+                    {{ number_format($loan->amount - $totalPrincipalPaymentAmount, 2) }}
+                </td>
+            </tr>
+            <tr class="no-border">
+                <td class="text-md text-left no-border">
+                    Interest
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($amortizationSchedules->sum('interest'), 2) }}
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($amortizationSchedule->interest, 2) }}
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($interestPaymentAmount, 2) }}
+                </td>
+                <td class="text-md text-right no-border">
+                    {{ number_format($amortizationSchedules->sum('interest') - $totalInterestPaymentAmount, 2) }}
+                </td>
+            </tr>
+            <tr class="no-border">
+                <td class="text-md text-left no-border">
+                    Penalty
+                </td>
+                <td class="text-md text-center no-border">
+                    -
+                </td>
+                <td class="text-md text-center no-border">
+                    -
+                </td>
+                <td class="text-md text-center no-border">
+                    -
+                </td>
+                <td class="text-md text-right no-border">
+                    -
+                </td>
+            </tr>
+            <tr class="no-border">
+                <td class="text-md text-left no-border">
+                    VAT
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($amortizationSchedules->sum('vat'), 2) }}
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($amortizationSchedule->interest, 2) }}
+                </td>
+                <td class="text-md text-center no-border">
+                    {{ number_format($vatPaymentAmount, 2) }}
+                </td>
+                <td class="text-md text-right no-border">
+                    {{ number_format($amortizationSchedules->sum('vat') - $totalVatPaymentAmount, 2) }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="mt-10" style="border-bottom: 1px dashed #000; margin-bottom: 20px"></div>
+    <span class="text-lg font-bold mt-20">Transaction Type</span>
+    <table class="no-border">
+        <tbody>
+            <tr class="no-border">
+                <td class="text-md font-normal no-border text-center" style="width: 33.33%;">
+                    <div style="border: 1px solid #000; margin-left: 100px; height: 13px; width: 13px;">
+                    </div>
+                </td>
+                <td class="text-md font-normal no-border text-left" style="width: 33.33%;">
+                    Over the counter
+                </td>
+                <td class="text-md font-normal no-border text-center" style="width: 33.33%;">
+                    <div style="border: 1px solid #000; margin-left: 100px; height: 13px; width: 13px;">
+                    </div>
+                </td>
+                <td class="text-md font-normal no-border text-left" style="width: 33.33%">
+                    Check
+                </td>
+                <td class="text-md font-normal no-border text-right" style="width: 33.33%;">
+                    <div style="border: 1px solid #000; margin-left: 100px; height: 13px; width: 13px;">
+                    </div>
+                </td>
+                <td class="text-md font-normal no-border text-left" style="width: 33.33%">
+                    ATM
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="mt-30">
         <div>
             <span class="float-left">Certified Correct:&nbsp;</span>
             <span class="float-left text-underline w-200">&nbsp;</span>
