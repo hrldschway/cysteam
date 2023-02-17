@@ -246,7 +246,7 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}" target="_blank" class="navi-link py-4 cursor-pointer">
+                            <a wire:click="changeTabDisplay('promissory-note')" target="_blank" class="navi-link py-4 @if ($loanTabDisplay == 'promissory-note') active @endif cursor-pointer">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -324,6 +324,9 @@
                     @break
                 @case('disclosure-statement')
                     @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
+                    @break 
+                @case('promissory-note')
+                    @livewire('loan-promissory-note.index', ['loanId' => $loan->id], key('loan-promissory-note-' . $loan->id))
                     @break 
                 @case('loan-files')
                     @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
