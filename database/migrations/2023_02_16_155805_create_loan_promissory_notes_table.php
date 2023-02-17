@@ -16,7 +16,7 @@ class CreateLoanPromissoryNotesTable extends Migration
         Schema::create('loan_promissory_notes', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('loan_id');
-            $table->text('message');
+            $table->longText('message');
             $table->timestamps();
 
             $table->foreign('loan_id')->references('id')->on('loans');
