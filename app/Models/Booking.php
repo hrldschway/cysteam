@@ -98,12 +98,16 @@ class Booking extends Model
 
     public function getSalesDiscountAmountAttribute()
     {
-        if ($this->customer->pricing && $this->customer->pricing->is_percentage) {
-            $salesDiscountAmount = round($this->served_quantity_total_payment * ($this->sales_discount / 100), 2);
-        } else {
-            $salesDiscountAmount = object_get($this->customer->pricing, 'fixed_discount', 0);
+        if ($this->customer) {
+            if ($this->customer->pricing && $this->customer->pricing->is_percentage) {
+                $salesDiscountAmount = round($this->served_quantity_total_payment * ($this->sales_discount / 100), 2);
+            } else {
+                $salesDiscountAmount = object_get($this->customer->pricing, 'fixed_discount', 0);
+            }
+            return $salesDiscountAmount;
         }
-        return $salesDiscountAmount;
+        
+        
     }
 
     public function getSalesDiscountPriceAttribute()
