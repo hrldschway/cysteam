@@ -687,7 +687,7 @@
                                                                         <span class="navi-text">Make Payment</span>
                                                                     </a>
                                                                 </li>
-                                                                @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                                                @if(auth()->user()->hasAnyRole(['Super Admin']) && $collectionTransaction->loan)
                                                                     <li class="navi-item">
                                                                         <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan->id]) }}"
                                                                             class="navi-link">
@@ -794,9 +794,9 @@
                                                                         <span class="navi-text">View Receipts</span>
                                                                     </a>
                                                                 </li>
-                                                                @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                                                @if(auth()->user()->hasAnyRole(['Super Admin']) && $collectionTransaction->loan)
                                                                     <li class="navi-item">
-                                                                        <a href="{{ route('loans.printCashReceipt', $collectionTransaction->loan->id) }}"
+                                                                        <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan->id]) }}"
                                                                             class="navi-link">
                                                                             <span class="navi-icon"><i
                                                                                     class="la la-receipt"></i></span>
