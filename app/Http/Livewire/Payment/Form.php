@@ -88,15 +88,6 @@ class Form extends Component
            
         $this->payment($collectionTransaction);
 
-        $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
-            ->where('source_type', '!=', Payment::class)->get();
-
-        if ($transactions->sum('balance') == 0) {
-            $loan = Loan::find($collectionTransaction->loan->id);
-            $loan->state = LoanState::FULLY_PAID;
-            $loan->save();
-        }
-
         return $isToSoa
             ? redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id)
             : redirect()->route('payments.receipt', [$collectionTransaction->collection->customer->id, $this->payment->id]);
