@@ -228,11 +228,13 @@ class BorrowerController extends Controller
 		$amortizationScheduleDates = $this->getAmortizationScheduleDates($firstDueDate, $terms, $repaymentFrequency);
 		$numberOfRepayments = count($amortizationScheduleDates);
 
+		$runningBalance = $principalAmount;
 		$totalInterest = ($principalAmount * ($loanInterest / 100)) * $terms;
 		$totalVat = $totalInterest * 0.12; // Tax
 		$totalAmount = $principalAmount + $totalInterest + $totalVat;
-
 		$interest = $principalAmount * ($loanInterest / 100);
+		$vat = $interest * 0.12; // Tax
+		$dueAmount = $principalAmount + $interest + $vat;
 
 		$amortizations = [];
 		if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
@@ -242,10 +244,6 @@ class BorrowerController extends Controller
 			$principal = $principalAmount / $terms;
 		}
 
-		$vat = $interest * 0.12; // Tax
-
-		$dueAmount = number_format((float)($principal + $interest + $vat), 2,  '.', '');
-
 		$groupedDateMonths = array();
 		foreach($amortizationScheduleDates as $amortizationScheduleDate)
 		{
@@ -253,22 +251,21 @@ class BorrowerController extends Controller
 			$groupedDateMonths[$month][] = $amortizationScheduleDate;
 		}
 
-		$runningBalance = $principalAmount;
-
 		foreach($groupedDateMonths as $groupedDateMonth) {
 			foreach ($groupedDateMonth as $amortizationScheduleDate) {
 				$runningBalance = number_format((float)$runningBalance - $principal, 2,  '.', '');
-				
+
 				$finalInterest = $interest/count($amortizationScheduleDates);
 				$finalVat = $vat/count($amortizationScheduleDates);
+				$finalDueAmount = $dueAmount/count($amortizationScheduleDates);
 
 				$amortizations[] = [
 					"dueDate" => $amortizationScheduleDate,
 					"principalAmount" => number_format($principal, 3,  '.', ','),
 					"interest" => number_format($finalInterest, 3),
 					"vat" => number_format($finalVat, 3),
-					"totalDue" => number_format($dueAmount, 3,  '.', ','),
-					"runningBalance" =>$runningBalance > 0 ? number_format($runningBalance, 3,  '.', ',') : 0,
+					"totalDue" => number_format($finalDueAmount, 3,  '.', ','),
+					"runningBalance" =>  $runningBalance > 0 ? number_format($runningBalance, 3,  '.', ',') : 0,
 				];
 			}
 		}
@@ -293,11 +290,13 @@ class BorrowerController extends Controller
 		$amortizationScheduleDates = $this->getAmortizationScheduleDates($firstDueDate, $terms, $repaymentFrequency);
 		$numberOfRepayments = count($amortizationScheduleDates);
 
+		$runningBalance = $principalAmount;
 		$totalInterest = ($principalAmount * ($loanInterest / 100)) * $terms;
 		$totalVat = $totalInterest * 0.12; // Tax
 		$totalAmount = $principalAmount + $totalInterest + $totalVat;
-
 		$interest = $principalAmount * ($loanInterest / 100);
+		$vat = $interest * 0.12; // Tax
+		$dueAmount = $principalAmount + $interest + $vat;
 
 		$amortizations = [];
 		if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
@@ -307,10 +306,6 @@ class BorrowerController extends Controller
 			$principal = $principalAmount / $terms;
 		}
 
-		$vat = $interest * 0.12; // Tax
-
-		$dueAmount = number_format((float)($principal + $interest + $vat), 2,  '.', '');
-
 		$groupedDateMonths = array();
 		foreach($amortizationScheduleDates as $amortizationScheduleDate)
 		{
@@ -318,10 +313,7 @@ class BorrowerController extends Controller
 			$groupedDateMonths[$month][] = $amortizationScheduleDate;
 		}
 
-		// dd($groupedDateMonths);
-
 		$loan->amortizationSchedules()->delete();
-		$runningBalance = $principalAmount;
 
 		foreach($groupedDateMonths as $groupedDateMonth) {
 			foreach ($groupedDateMonth as $amortizationScheduleDate) {
@@ -329,13 +321,14 @@ class BorrowerController extends Controller
 
 				$finalInterest = $interest/count($amortizationScheduleDates);
 				$finalVat = $vat/count($amortizationScheduleDates);
+				$finalDueAmount = $dueAmount/count($amortizationScheduleDates);
 
 				$amortizations[] = [
 					"dueDate" => $amortizationScheduleDate,
 					"principalAmount" => number_format($principal, 3,  '.', ','),
 					"interest" => number_format($finalInterest, 3),
 					"vat" => number_format($finalVat, 3),
-					"totalDue" => number_format($dueAmount, 3,  '.', ','),
+					"totalDue" => number_format($finalDueAmount, 3,  '.', ','),
 					"runningBalance" =>  $runningBalance > 0 ? number_format($runningBalance, 3,  '.', ',') : 0,
 				];
 	
@@ -347,7 +340,7 @@ class BorrowerController extends Controller
 				$amortizationSchedule->principal_amount = $principal;
 				$amortizationSchedule->interest = $finalInterest;
 				$amortizationSchedule->vat = $finalVat;
-				$amortizationSchedule->total_payment = $dueAmount;
+				$amortizationSchedule->total_payment = $finalDueAmount;
 				$amortizationSchedule->running_balance = $runningBalance;
 				$amortizationSchedule->save();
 			}
