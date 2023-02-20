@@ -147,9 +147,11 @@
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Salesman:</span>
-                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        {{ object_get($cart->salesman, 'name', null) }}
-                    </span>
+                    @if($cart->salesperson)
+                        <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
+                            {{ $cart->salesperson->user->name }}
+                        </span>
+                    @endif
                 </div>
             </div>
         </div>
