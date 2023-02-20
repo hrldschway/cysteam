@@ -9,6 +9,7 @@ use App\Enums\WalletTransactionType;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
 use App\Models\PaymentAmountDetail;
 use App\Models\WalletTransaction;
@@ -120,6 +121,17 @@ class Form extends Component
         $this->payment->save();
 
         $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount);
+
+        if ($collectionTransaction->source_type = LoanPenalty::class && $collectionTransaction->loan) {
+            $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
+                ->where('source_type', '!=', Payment::class)->get();
+    
+            if ($transactions->sum('balance') == 0) {
+                $loan = Loan::find($collectionTransaction->loan->id);
+                $loan->state = LoanState::FULLY_PAID;
+                $loan->save();
+            }
+        }
 
         if (count($this->selectedWalletTransactions) > 0) {
             $walletTransactions = WalletTransaction::whereIn('id', $this->selectedWalletTransactions)->orderBy('amount')->get();
