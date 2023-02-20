@@ -126,7 +126,7 @@ class Form extends Component
 
         $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount,  null, PaymentAmountType::PENALTY(), null);
 
-        if ($collectionTransaction->source_type = LoanPenalty::class && $collectionTransaction->loan) {
+        if ($collectionTransaction->source_type == LoanPenalty::class && $collectionTransaction->loan) {
             $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
                 ->where('source_type', '!=', Payment::class)->get();
     
