@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Payment;
 
 use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
+use App\Enums\PaymentAmountType;
 use App\Enums\PaymentType;
 use App\Enums\WalletTransactionType;
 use App\Models\Collection;
@@ -118,9 +119,12 @@ class Form extends Component
         $this->payment->user_id = auth()->user()->id;
         $this->payment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
         $this->payment->amount_to_words = convertNumberToWords($this->payment->amount);
+        if ($collectionTransaction->source_type = LoanPenalty::class) {
+            $this->payment->payment_amount_type = PaymentAmountType::PENALTY;
+        }
         $this->payment->save();
 
-        $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount);
+        $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount,  null, PaymentAmountType::PENALTY(), null);
 
         if ($collectionTransaction->source_type = LoanPenalty::class && $collectionTransaction->loan) {
             $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
