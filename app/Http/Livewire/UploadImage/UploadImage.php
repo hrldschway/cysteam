@@ -75,7 +75,7 @@ class UploadImage extends Component
 
         switch ($this->model) {
             case Customer::class:
-                if (env('LENDING ')) {
+                if (env('LENDING')) {
                     $imageName = $image->name;
                 } else if (env('RETAIL')) {
                     $imageName = $image->name;

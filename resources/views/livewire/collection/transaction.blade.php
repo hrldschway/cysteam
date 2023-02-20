@@ -186,6 +186,44 @@
                                     </td>
                                 </tr>
 
+                                @if(env('LENDING'))
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Principal Amount Paid</span>
+                                        </td>
+                                        <td class="align-top">
+                                            @money($totalPrincipalAmountPaid ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Interest Amount Paid</span>
+                                        </td>
+                                        <td class="align-top">
+                                            @money($totalInterestAmountPaid ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total VAT Amount Paid</span>
+                                        </td>
+                                        <td class="align-top">
+                                            @money($totalVatAmountPaid ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted"> Total Penalty Amount Paid</span>
+                                        </td>
+                                        <td class="align-top">
+                                            @money($totalPenaltyAmountPaid ?? 0, 'PHP')
+                                        </td>
+                                    </tr>
+                                @endif
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted"> Total Amount Paid</span>
