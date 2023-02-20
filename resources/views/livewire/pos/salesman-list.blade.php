@@ -52,7 +52,7 @@
         });
 
         $('#salesperson_id').on('change', function (e) {
-            @this.set('salesmanId', e.target.value);
+            @this.set('salespersonId', e.target.value);
         });
     </script>
 @endpush
