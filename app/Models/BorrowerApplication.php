@@ -5,11 +5,12 @@ namespace App\Models;
 use App\Models\Presenters\BorrowerApplicationPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BorrowerApplication extends Model
 {
     use BorrowerApplicationPresenter;
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'loan_id',
