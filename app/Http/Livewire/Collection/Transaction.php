@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Collection;
 
 use App\Enums\DocumentHistoryTypeEnum;
+use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
 use App\Models\AmortizationSchedule;
@@ -300,8 +301,6 @@ class Transaction extends Component
 
         // $collectionTransactions = $this->getCollectionTransactions();
 
-        $totalAmountPaid = $collection->collectionTransactions->where('source_type', Payment::class)->sum('amount');
-
         $customer = Customer::find($this->customerId);
 
         $collectionGroups = $customer->collectionGroups()->get();
@@ -326,6 +325,14 @@ class Transaction extends Component
                 $query->orderBy('due_date_at', $this->sortBy);
             })->orderByDesc('id')->paginate();
 
-        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups', 'totalAmountPaid'));
+
+        $totalAmountPaid = $collection->collectionTransactions->where('source_type', Payment::class)->sum('amount');
+        $totalPrincipalAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+        $totalInterestAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+        $totalVatAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+        $totalPenaltyAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::PENALTY)->sum('amount');
+
+        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups', 
+            'totalAmountPaid', 'totalPrincipalAmountPaid', 'totalInterestAmountPaid', 'totalVatAmountPaid', 'totalPenaltyAmountPaid'));
     }
 }
