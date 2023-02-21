@@ -301,6 +301,22 @@
                     {!! nl2br($loan->loanPromissoryNote->message) !!}
                 </span>
             </div>
+            <div class="mt-30">
+                <span class="text-md float-left">
+                    I do hereby grant &nbsp;
+                </span>
+                <span class="font-bold float-left text-underline">{{ companyDetails('Manager') }}</span>
+                <span class="text-md float-left">
+                    , the full power
+                    and authority to collect and receive and give acquittance for the same or any 
+                </span>
+            </div>
+            <div class="mt-20">
+                <span class="text-md float-left">
+                    part thereof,
+                    in my name or otherwise.
+                </span>
+            </div>
         @else
             <div class="mt-60">
                 <span class="text-md float-left">
@@ -355,23 +371,23 @@
                     each month as loan security deposit.</span>
                 </span>
             </div>
+            <div class="mt-60">
+                <span class="text-md float-left">
+                    I do hereby grant &nbsp;
+                </span>
+                <span class="font-bold float-left text-underline">{{ companyDetails('Manager') }}</span>
+                <span class="text-md float-left">
+                    , the full power
+                    and authority to collect and receive and give acquittance for the same or any 
+                </span>
+            </div>
+            <div class="mt-20">
+                <span class="text-md float-left">
+                    part thereof,
+                    in my name or otherwise.
+                </span>
+            </div>
         @endif
-        <div class="mt-80">
-            <span class="text-md float-left">
-                I do hereby grant &nbsp;
-            </span>
-            <span class="font-bold float-left text-underline">{{ companyDetails('Manager') }}</span>
-            <span class="text-md float-left">
-                , the full power
-                and authority to collect and receive and give acquittance for the same or any 
-            </span>
-        </div>
-        <div class="mt-20">
-            <span class="text-md float-left">
-                part thereof,
-                in my name or otherwise.
-            </span>
-        </div>
     </div>
     <div class="mt-80">
         <span class="text-md">Conforme:</span>
