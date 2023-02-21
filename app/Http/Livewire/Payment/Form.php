@@ -119,12 +119,13 @@ class Form extends Component
         $this->payment->user_id = auth()->user()->id;
         $this->payment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
         $this->payment->amount_to_words = convertNumberToWords($this->payment->amount);
-        if ($collectionTransaction->source_type = LoanPenalty::class) {
+        if ($collectionTransaction->source_type == LoanPenalty::class) {
             $this->payment->payment_amount_type = PaymentAmountType::PENALTY;
+            $remarks = $this->payment->payment_amount_type;
         }
         $this->payment->save();
 
-        $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount,  null, PaymentAmountType::PENALTY(), null);
+        $this->collectionTransaction($this->payment, $this->payment->customer, CollectionTransactionType::PAYMENT(), $this->payment->amount,  null, $remarks, null);
 
         if ($collectionTransaction->source_type == LoanPenalty::class && $collectionTransaction->loan) {
             $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
