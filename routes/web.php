@@ -1935,6 +1935,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('lending-dashboard', [LendingDashboardController::class, 'lendingDashboard'])->name('lendingDashboard');
         Route::get('portfolio', [LendingDashboardController::class, 'portfolio'])->name('portfolio');
         Route::get('accounts-overview', [LendingDashboardController::class, 'accountsOverview'])->name('accountsOverview');
+        Route::get('portfolio/loan-collection-details', [LendingDashboardController::class, 'loanCollectionDetails'])->name('loanCollectionDetails');
     });
 
     /**

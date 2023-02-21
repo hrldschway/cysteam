@@ -119,16 +119,20 @@ class LendingDashboardController extends Controller
         $filter = $request->filter;
 
         $totalLoanReleases = Loan::filterByDate($filter)->sum('amount');
-
-        $principalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_amount');
+        
+        $totalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_amount');
 
         $interestOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_interest');
 
-        $totalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('amount');
+        $principalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('amount');
+
+        $totalVatOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_vat');
 
         $totalPenalty = LoanPenalty::where('charge_type', ChargeType::PENALTY)->where('is_submitted', 1)->filterByDate($filter)->sum('amount');
 
         $totalCharges = LoanPenalty::where('charge_type', ChargeType::CHARGES)->where('is_submitted', 1)->filterByDate($filter)->sum('amount');
+
+        $totalReceivables = $totalOutstandingOpenLoans + $totalPenalty;
 
         $totalPrincipalAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->filterByDate($filter)->sum('amount');
 
@@ -142,8 +146,11 @@ class LendingDashboardController extends Controller
             $query->where('source_type', 'App\Models\LoanPenalty');
         })->filterByDate($filter)->sum('amount');
 
+        $totalCollected = $totalPrincipalAmount + $totalInterestAmount + $totalVatAmount + $totalProcessingFee + $totalPenaltyCollected;
+
         return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 
-            'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 'totalPenaltyCollected'));
+            'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 
+            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables'));
     }
 
     public function accountsOverview(Request $request)
@@ -194,5 +201,10 @@ class LendingDashboardController extends Controller
             'newBorrowersThisYear', 'deniedLoansThisMonth', 'deniedLoansThisYear', 'fullyPaidLoansThisMonth', 'fullyPaidLoansThisYear',
             'defaultLoansThisMonth', 'defaultLoansThisYear', 'openLoans', 'openLoansReleasedThisMonth', 'notTakeUpLoansThisMonth',
             'notTakeUpLoansThisYear'));
+    }
+
+    public function loanCollectionDetails()
+    {
+        return view('lending_dashboard.details.loan_collection_details');
     }
 }
