@@ -37,6 +37,10 @@
           <div class="d-flex justify-content-between">
             <div>
               <div>
+                <span class="font-weight-bold text-gray-500 text-xl">Total -</span>
+                <span class="font-weight-bold text-blue-500 text-xl">@money($totalCollected ?? 0, 'PHP')</span>
+              </div>
+              <div>
                 <span class="font-weight-bold text-gray-500 text-xl">Principal -</span>
                 <span class="font-weight-bold text-blue-500 text-xl">@money($totalPrincipalAmount ?? 0, 'PHP')</span>
               </div>
@@ -73,7 +77,7 @@
             <div>
                 <div>
                   <span class="font-weight-bold text-gray-500 text-xl">Total -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalOutstandingOpenLoans ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalReceivables ?? 0, 'PHP')</span>
                 </div>
                 <div>
                   <span class="font-weight-bold text-gray-500 text-xl">Principal -</span>
@@ -88,8 +92,8 @@
                   <span class="font-weight-bold text-blue-500 text-xl">@money($totalPenalty ?? 0, 'PHP')</span>
                 </div>
                 <div>
-                  <span class="font-weight-bold text-gray-500 text-xl">Others -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalCharges ?? 0, 'PHP')</span>
+                  <span class="font-weight-bold text-gray-500 text-xl">Vat -</span>
+                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalVatOpenLoans ?? 0, 'PHP')</span>
                 </div>
               </div>
             <div class="d-flex align-items-center">
