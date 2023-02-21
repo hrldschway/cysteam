@@ -25,7 +25,8 @@ class Loanfile extends Component
     {
         return [
             'deleteFile',
-            'refresh' => '$refresh'
+            'refresh' => '$refresh',
+            'saveFile'
         ];
     }
 
@@ -62,6 +63,7 @@ class Loanfile extends Component
             'showConfirmButton' => true,
             'onConfirmed' => 'deleteFile',
             'showCancelButton' => true,
+            'reverseButtons' => true,
             'onDismissed' => '',
             'data' => ['fileId' => $file->id]
         ]);
@@ -78,6 +80,49 @@ class Loanfile extends Component
             'timer' => 3000,
             'toast' => false,
             'text' => 'The file has been deleted.',
+        ]);
+    }
+
+    public function editLoanFileName($fileId)
+    {
+        $this->alert('warning', 'Enter loan file name', [
+            'showConfirmButton' => true,
+            'position' => 'center',
+            'toast' => false,
+            'confirmButtonText' => 'Submit',
+            'onConfirmed' => 'saveFile',
+            'input' => 'text',
+            'inputLabel' => 'Amount',
+            'inputValue' => object_get(File::find($fileId), 'name'),
+            'allowOutsideClick' => false,
+            'timer' => null,
+            'data' => ['fileId' => $fileId],
+        ]);
+    }
+
+    public function saveFile($data)
+    {
+        $file = File::firstOrNew([
+            'id' => Arr::get($data, 'data.fileId')
+        ]);
+
+        $messageStatus = 'File has been created.';
+        if ($file->id) {
+            $messageStatus = 'File has been updated.';
+        }
+
+        $file->fill([
+            'loan_id' => $this->loanId,
+            'name' => Arr::get($data, 'value')
+        ]);
+        
+        $file->save();
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $messageStatus,
         ]);
     }
 
