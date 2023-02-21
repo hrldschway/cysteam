@@ -213,7 +213,7 @@
                                                 Requested Amount
                                             </th>
                                             <th class="text-left whitespace-no-wrap">
-                                                RQMT Reviewed
+                                                RQMT Submitted
                                             </th>
                                             <th class="text-left whitespace-no-wrap">
                                                 RQMT Reviewed
