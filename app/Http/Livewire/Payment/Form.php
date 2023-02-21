@@ -99,6 +99,7 @@ class Form extends Component
         $inputAmount = $this->payment->amount ? $this->payment->amount : 0;
         $amount = $inputAmount + $this->walletAmount;
         $balance = $collectionTransaction->balance;
+		$remarks = "";
 
         $this->payment->amount = $amount;
 
