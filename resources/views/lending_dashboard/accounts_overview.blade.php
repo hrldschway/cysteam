@@ -128,8 +128,11 @@
                       </div>
                   </div>
                   <div>
-                    <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                    <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $openLoans }}</span>
+                    <a href="{{ route('lendingDashboards.loanStatus', ['selectedFilter' => 'open', 'filter' => request()->filter]) }}" target="_blank"
+                      class="navi-link cursor-pointer">
+                      <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                      <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $openLoans }}</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -145,8 +148,11 @@
                       </div>
                   </div>
                   <div>
-                    <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                    <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $fullyPaidLoans }}</span>
+                    <a href="{{ route('lendingDashboards.loanStatus', ['selectedFilter' => 'fullyPaid', 'filter' => request()->filter]) }}" target="_blank"
+                      class="navi-link cursor-pointer">
+                      <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                      <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $fullyPaidLoans }}</span>
+                    </a>
                   </div>    
                 </div>
               </div>
@@ -162,8 +168,11 @@
                       </div>
                   </div>
                   <div>
-                    <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                    <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $defaultLoans }}</span>
+                    <a href="{{ route('lendingDashboards.loanStatus', ['selectedFilter' => 'default', 'filter' => request()->filter]) }}" target="_blank"
+                      class="navi-link cursor-pointer">
+                      <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                      <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $defaultLoans }}</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -179,8 +188,31 @@
                       </div>
                   </div>
                   <div>
-                    <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                    <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $deniedLoans }}</span>
+                    <a href="{{ route('lendingDashboards.loanStatus', ['selectedFilter' => 'rejected', 'filter' => request()->filter]) }}" target="_blank"
+                      class="navi-link cursor-pointer">
+                      <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                      <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $deniedLoans }}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-top mb-3"></div>
+              
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div class="d-flex align-items-center mr-2">
+                      <div>
+                          <i class="flaticon2-checking text-warning font-size-h5"></i>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Loan Processing</span>
+                      </div>
+                  </div>
+                  <div>
+                    <a href="{{ route('lendingDashboards.loanStatus', ['selectedFilter' => 'processing', 'filter' => request()->filter]) }}" target="_blank"
+                      class="navi-link cursor-pointer">
+                      <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                      <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $processingLoans }}</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -196,8 +228,11 @@
                       </div>
                   </div>
                   <div>
-                    <i class="flaticon2-arrow text-dark font-size-h6"></i>
-                    <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $notTakeUpLoansTotal }}</span>
+                    <a href="{{ route('lendingDashboards.loanStatus', ['selectedFilter' => 'notTaken', 'filter' => request()->filter]) }}" target="_blank"
+                      class="navi-link cursor-pointer">
+                      <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                      <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $notTakeUpLoansTotal }}</span>
+                    </a>
                   </div>
                 </div>
               </div>
