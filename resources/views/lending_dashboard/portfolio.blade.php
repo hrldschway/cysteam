@@ -49,7 +49,7 @@
             <div class="row m-0">
               <div class="col d-flex flex-col align-items-center bg-light-warning px-6 py-5 rounded-lg mr-5 mb-5">
                 <span class="text-warning font-weight-bolder text-lg">@money($totalInterestAmount ?? 0, 'PHP')</span>
-                <a href=""{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'interest']) }} target="_blank" class="text-warning font-weight-bold text-md">Interest</a>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'interest']) }}" target="_blank" class="text-warning font-weight-bold text-md">Interest</a>
               </div>
               <div class="col d-flex flex-col align-items-center bg-light-success px-6 py-5 rounded-lg mb-5">
                 <span class="text-success font-weight-bolder text-lg">@money($totalProcessingFee ?? 0, 'PHP')</span>
@@ -137,6 +137,49 @@
       </div>
   </div>
 </div>
+
+<div class="row">
+  <div class="col-xl-12">
+      <div class="card card-stretch gutter-b">
+          <div class="card-header align-items-center border-0 mt-4">
+              <h3 class="align-items-start flex-column">
+                  <span class="font-weight-bolder text-dark">Loans Released</span>
+              </h3>
+          </div>
+          <div class="px-1">
+              <div id="loans_release_chart" style="height: 300px; width:auto;"></div>
+          </div>
+      </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-xl-6">
+      <div class="card card-stretch gutter-b">
+          <div class="card-header align-items-center border-0 mt-4">
+              <h3 class="align-items-start flex-column">
+                  <span class="font-weight-bolder text-dark">Principal Collection</span>
+              </h3>
+          </div>
+          <div class="px-1">
+              <div id="principal_collection_chart" style="height: 300px; width:auto;"></div>
+          </div>
+      </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card card-stretch gutter-b">
+        <div class="card-header align-items-center border-0 mt-4">
+            <h3 class="align-items-start flex-column">
+                <span class="font-weight-bolder text-dark">Interest Collection</span>
+            </h3>
+        </div>
+        <div class="px-1">
+            <div id="interest_collection_chart" style="height: 300px; width:auto;"></div>
+        </div>
+    </div>
+</div>
+</div>
 @endsection
 
 @push('scripts')
@@ -178,6 +221,93 @@
                         }, {
                             offset: 1,
                             color: 'rgba(9,55,95, .9)'
+                        }])
+                    }
+                },
+            ])
+            .axis(true)
+            .tooltip()
+            .legend()
+    });
+
+    const chart = new Chartisan({
+        el: '#loans_release_chart',
+        url: "@chart('loans_release_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#1BC5BD'])
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(201,247,245, .9)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(201,247,245, .9)'
+                        }])
+                    }
+                },
+            ])
+            .axis(true)
+            .tooltip()
+            .legend()
+    });
+
+    const chart3 = new Chartisan({
+        el: '#principal_collection_chart',
+        url: "@chart('principal_collection_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#1BC5BD'])
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(201,247,245, .9)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(201,247,245, .9)'
+                        }])
+                    }
+                },
+            ])
+            .axis(true)
+            .tooltip()
+            .legend()
+    });
+
+    const chart4 = new Chartisan({
+        el: '#interest_collection_chart',
+        url: "@chart('interest_collection_chart')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
+        hooks: new ChartisanHooks()
+            .colors(['#1BC5BD'])
+            .datasets([
+                {
+                type: 'line',
+                smooth: false,
+                lineStyle: { width: 2 },
+                symbolSize: 7,
+                animationEasing: 'cubicInOut',
+                areaStyle: {
+                        opacity: 0.8,
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                            offset: 0,
+                            color: 'rgba(201,247,245, .9)'
+                        }, {
+                            offset: 1,
+                            color: 'rgba(201,247,245, .9)'
                         }])
                     }
                 },
