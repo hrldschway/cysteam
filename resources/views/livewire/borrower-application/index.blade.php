@@ -256,15 +256,7 @@
                                                     @else
                                                         <div class="symbol symbol-50 symbol-light-success mr-3">
                                                             <div class="symbol-label text-md">
-                                                                @php
-                                                                    $words = explode(' ', $borrowerApplication->loan->borrower->name);
-                                                                    $acronym = '';
-                                                                    
-                                                                    foreach ($words as $w) {
-                                                                        $acronym .= $w[0];
-                                                                    }
-                                                                @endphp
-                                                                {{ $acronym }}
+                                                                {{ getNameInitials($borrowerApplication->personnel_name) }}
                                                             </div>
                                                         </div>
                                                     @endif
