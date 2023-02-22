@@ -153,7 +153,7 @@ class LendingDashboardController extends Controller
             'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables'));
     }
 
-    public function accountsOverview(Request $request)
+    public function accountsOverview(Request $request, $selectedFilter = 'All')
     {
         $filter = $request->filter;
 
@@ -171,7 +171,7 @@ class LendingDashboardController extends Controller
             $query->filterByDate($request->filter);
         })->count();
 
-        $processingLoans = BorrowerApplication::where('state', BorrowerApplicationState::IN_PROGRESS)->count();
+        $processingLoans = Loan::where('state', LoanState::PROCESSING)->filterByDate($filter)->count();
 
         $deniedLoans = BorrowerApplication::where('state', BorrowerApplicationState::REJECTED)->filterByDate($filter)->count();
 
@@ -199,12 +199,17 @@ class LendingDashboardController extends Controller
 
         return view('lending_dashboard.accounts_overview', compact('totalAccount', 'totalActiveAccount', 'totalClosedAccount', 'newBorrowers',
             'deniedLoans', 'fullyPaidLoans', 'defaultLoans', 'openLoans', 'notTakeUpLoansTotal', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
-            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans'
+            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans', 'selectedFilter', 'processingLoans'
         ));
     }
 
     public function loanCollectionDetails()
     {
         return view('lending_dashboard.details.loan_collection_details');
+    }
+
+    public function loanStatus()
+    {
+        return view('lending_dashboard.details.loan_status');
     }
 }
