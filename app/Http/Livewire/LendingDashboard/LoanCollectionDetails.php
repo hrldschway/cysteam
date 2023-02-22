@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\LendingDashboard;
 
 use App\Enums\PaymentAmountType;
+use App\Enums\PaymentType;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Livewire\Component;
@@ -14,10 +15,14 @@ class LoanCollectionDetails extends Component
 
     protected $queryString = [
         'search' => ['except' => ''],
+        'selectedFilter' => ['except' => 'All'],
+        'selectedPaymentType' => ['except' => 'All'],
         'page' => ['except' => 1]
     ];
 
     public $selectedFilter = 'All';
+
+    public $selectedPaymentType = 'All';
 
     public $search;
 
@@ -36,12 +41,14 @@ class LoanCollectionDetails extends Component
         $this->selectedFilter = $request->selectedFilter;
     }
 
-    public function render()
+    public function filteredPayments()
     {
-        $borrowers = Payment::when($this->search, function ($query) {
+        $payments = Payment::when($this->search, function ($query) {
             $query->whereHas('customer', function ($query) {
                 $query->searchCustomers($this->search);
             });
+        })->when($this->selectedPaymentType != 'All', function ($query) {
+            $query->where('payment_type', $this->selectedPaymentType);
         })->when($this->selectedFilter == 'All', function ($query) {
             $query->where('payment_amount_type', '!=', null);
         })->when($this->selectedFilter == 'principal', function ($query) {
@@ -52,9 +59,18 @@ class LoanCollectionDetails extends Component
             $query->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_VAT);
         })->when($this->selectedFilter == 'penalty', function ($query) {
             $query->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_VAT);
-        })->orderBy('created_at')
-        ->paginate();
+        })->whereHas('collectionTransaction', function ($query) {
+            $query->whereHas('loan');
+        })->orderByDesc('created_at')->paginate();
 
-        return view('livewire.lending-dashboard.loan-collection-details', compact('borrowers'));
+        return $payments;
+    }
+
+    public function render()
+    {
+        $paymentTypes = PaymentType::getValues();
+        $payments = $this->filteredPayments();
+
+        return view('livewire.lending-dashboard.loan-collection-details', compact('payments', 'paymentTypes'));
     }
 }
