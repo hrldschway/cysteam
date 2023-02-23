@@ -66,15 +66,16 @@
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success mr-3">
                                                         <div class="symbol-label text-md">
-                                                            @php
-                                                                $words = explode(" ", $customer->personnel_name);
-                                                                $acronym = "";
-                            
-                                                                foreach ($words as $w) {
-                                                                    $acronym .= $w[0];
-                                                                }
-                                                            @endphp
-                                                            {{ $acronym }}
+                                                            @switch(1)
+                                                                @case(env('LENDING'))
+                                                                    {{ getNameInitials($customer->name) }}
+                                                                    @break
+                                                                @case(env('RETAIL'))
+                                                                    {{ getNameInitials($customer->name) }}
+                                                                    @break
+                                                                @default
+                                                                    {{ getNameInitials($customer->personnel_name) }}
+                                                            @endswitch
                                                         </div>
                                                     </div>
                                                 @endif

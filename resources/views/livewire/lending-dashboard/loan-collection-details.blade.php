@@ -48,24 +48,32 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
-                                                    <div class="symbol-label font-size-h5">
-                                                        @if ($borrower->customer)
-                                                        {{ strToUpper(substr($borrower->customer->company, 0, 3)) }}
-                                                        @endif
+                                                @if ($borrower->customer->file)
+                                                    <a href="{{ $borrower->customer->file->url }}"
+                                                        target="_blank" class="img-thumbnail mr-3">
+                                                        <img src="{{ $borrower->customer->file->url }}"
+                                                            class="rounded-sm" alt="image"
+                                                            style="
+                                                        min-width: 40px;
+                                                        max-width:40px;
+                                                        min-height: 40px;
+                                                        max-height:40px;
+                                                        object-fit: cover;">
+                                                    </a>
+                                                @else
+                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                        <div class="symbol-label text-md">
+                                                            {{ getNameInitials($borrower->customer->name) }}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="ml-3">
-                                                    @if ($borrower->customer)
-                                                        <span class="text-md font-weight-bolder">
-                                                            {{ $borrower->customer->name }}
-                                                        </span>
-                                                        @if($borrower->customer->company)
-                                                            <span class="text-sm text-muted">
-                                                                {{ $borrower->customer->company }}
-                                                            </span>
-                                                        @endif
-                                                    @endif
+                                                @endif
+                                                <div>
+                                                    <a href="{{ route('borrowers.show', $borrower->collectionTransaction->loan->borrower->id) }}"
+                                                        class="text-primary line-height-sm d-block">
+                                                        {{ $borrower->customer->name }}
+                                                    </a>
+                                                    <span
+                                                        class="text-sm text-muted">{{ $borrower->customer->company }}</span>
                                                 </div>
                                             </div>
                                         </td>

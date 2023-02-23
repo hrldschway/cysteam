@@ -32,15 +32,7 @@
                     @else
                         <div class="symbol symbol-50 symbol-lg-120 symbol-primary">
                             <span class="font-size-h1 symbol-label font-weight-boldest">
-                                @php
-                                    $words = explode(" ", $borrower->name);
-                                    $acronym = "";
-
-                                    foreach ($words as $w) {
-                                        $acronym .= $w[0];
-                                    }
-                                @endphp
-                                {{ $acronym }}
+                                {{ getNameInitials($borrower->name) }}
                             </span>
                         </div>
                     @endif

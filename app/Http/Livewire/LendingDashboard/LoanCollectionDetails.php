@@ -4,6 +4,7 @@ namespace App\Http\Livewire\LendingDashboard;
 
 use App\Enums\PaymentAmountType;
 use App\Models\Payment;
+use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -28,6 +29,11 @@ class LoanCollectionDetails extends Component
     public function updated()
     {
         $this->resetPage();
+    }
+
+    public function mount(Request $request)
+    {
+        $this->selectedFilter = $request->selectedFilter;
     }
 
     public function render()

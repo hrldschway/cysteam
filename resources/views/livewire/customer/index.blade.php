@@ -104,12 +104,18 @@
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    @if(env('LENDING'))
-                                        <th>Name</th>
-                                    @endif
+                                    @switch(1)
+                                        @case(env('LENDING'))
+                                            <th>Name</th>
+                                            @break
+                                        @case(env('RETAIL'))
+                                            <th>Name</th>
+                                            @break
+                                        @default
+                                            <th>Personnel Name</th>
+                                    @endswitch
                                     <th>Company</th>
                                     @if(!env('LENDING'))
-                                        <th>Personnel Name</th>
                                         <th>Extension Name</th>
                                     @endif
                                     <th>Category</th>
@@ -123,37 +129,107 @@
                             <tbody>
                                 @foreach($customers as $customer)
                                 <tr>
-                                    @if(env('LENDING'))
-                                        <td>
-                                            <span class="text-dark-75 line-height-sm d-block">
-                                                {{ $customer->name }}
-                                            </span>
-                                        </td>
-                                    @endif
+                                    @switch(1)
+                                        @case(env('LENDING'))
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if($customer->file)
+                                                        <a href="{{ $customer->file->url }}" target="_blank" class="img-thumbnail mr-3">
+                                                            <img src="{{ $customer->file->url }}" class="rounded-sm" alt="image" style="
+                                                                min-width: 40px;
+                                                                max-width:40px;
+                                                                min-height: 40px;
+                                                                max-height:40px;
+                                                                object-fit: cover;">
+                                                        </a> 
+                                                    @else
+                                                        <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                            <div class="symbol-label text-md">
+                                                                {{ getNameInitials($customer->name) }}
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    <div class="d-flex flex-col">
+                                                        <span class="text-dark-75 line-height-sm d-block">
+                                                            {{ $customer->name }}
+                                                        </span>
+                                                        <span class="text-muted font-weight-bold">
+                                                            #{{ $customer->id }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            @break
+                                        @case(env('RETAIL'))
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if($customer->file)
+                                                        <a href="{{ $customer->file->url }}" target="_blank" class="img-thumbnail mr-3">
+                                                            <img src="{{ $customer->file->url }}" class="rounded-sm" alt="image" style="
+                                                                min-width: 40px;
+                                                                max-width:40px;
+                                                                min-height: 40px;
+                                                                max-height:40px;
+                                                                object-fit: cover;">
+                                                        </a> 
+                                                    @else
+                                                        <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                            <div class="symbol-label text-md">
+                                                                {{ getNameInitials($customer->name) }}
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    <div class="d-flex flex-col">
+                                                        <span class="text-dark-75 line-height-sm d-block">
+                                                            {{ $customer->name }}
+                                                        </span>
+                                                        <span class="text-muted font-weight-bold">
+                                                            #{{ $customer->id }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            @break
+                                        @default
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if($customer->file)
+                                                        <a href="{{ $customer->file->url }}" target="_blank" class="img-thumbnail mr-3">
+                                                            <img src="{{ $customer->file->url }}" class="rounded-sm" alt="image" style="
+                                                                min-width: 40px;
+                                                                max-width:40px;
+                                                                min-height: 40px;
+                                                                max-height:40px;
+                                                                object-fit: cover;">
+                                                        </a> 
+                                                    @else
+                                                        <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                            <div class="symbol-label text-md">
+                                                                {{ getNameInitials($customer->personnel_name) }}
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    <div class="d-flex flex-col">
+                                                        <span class="text-dark-75 line-height-sm d-block">
+                                                            {{ $customer->personnel_name }}
+                                                        </span>
+                                                        <span class="text-muted font-weight-bold">
+                                                            #{{ $customer->id }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                    @endswitch
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="ml-3">
                                                 <span class="text-dark-75 line-height-sm d-block pb-2">
                                                     {{ $customer->company }}
                                                 </span>
-                                                <span class="text-muted font-weight-bold">
-                                                    #{{ $customer->id }}
-                                                </span>
                                             </div>
                                         </div>
                                     </td>
-
                                     @if(!env('LENDING'))
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="ml-3">
-                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $customer->personnel_name }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">

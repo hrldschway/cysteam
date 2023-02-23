@@ -23,15 +23,7 @@
         <div class="d-flex flex-col align-items-center">
             <div class="symbol symbol-50 symbol-lg-120 symbol-primary mb-2">
                 <span class="font-size-h1 symbol-label font-weight-boldest">
-                    @php
-                        $words = explode(" ", $imageName);
-                        $acronym = "";
-        
-                        foreach ($words as $w) {
-                            $acronym .= $w[0];
-                        }
-                    @endphp
-                    {{ $acronym }}
+                    {{ getNameInitials($imageName) }}
                 </span>
             </div>
         

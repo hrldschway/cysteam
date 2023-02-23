@@ -1,7 +1,9 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
+
 @section('showDateFilterWithYear', true)
+
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
         <a class="text-muted">
@@ -9,116 +11,132 @@
         </a>
     </li>
 @endsection
+
 @section('content')
 <div class="row mb-5">
-    <div class="col-xl-4">
-      <div class="card card-custom card-stretch gutter-b">
-        <div class="card-body">
-          <div class="text-center text-black-200 font-size-h4 font-weight-bold">Total Loan Release</div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <div>
-                <span class="font-weight-bold text-gray-500 text-xl">Total -</span>
-                <span class="font-weight-bold text-blue-500  text-xl">@money($totalLoanReleases ?? 0, 'PHP')</span>
-              </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon2-graphic text-warning icon-3x"></i>
-            </div>
+  <div class="col-12">
+    <div class="col-12">
+      <div class="card card-custom gutter-b">
+        <!--begin::Body-->
+        <div class="card-body px-8 py-5 d-flex align-items-center rounded-md bg-primary justify-content-between flex-wrap">
+          <div class="mr-2">
+            <span class="font-weight-bolder font-size-h2 mb-0 text-white">@money($totalLoanReleases ?? 0, 'PHP')</span>
+            <div class="text-white font-size-md font-weight-bold">Total Loan Release</div>
           </div>
+          <a href="#" class="btn btn-warning font-weight-bold">View Released Loans</a>
         </div>
+        <!--end::Body-->
       </div>
-    </div>
-  
-    <div class="col-xl-4">
-      <div class="card card-custom card-stretch gutter-b">
-        <div class="card-body">
-          <div class=" text-center text-black-200 font-size-h4 font-weight-bold">Loan Collection</div>
-          <div class="d-flex justify-content-between">
-            <div>
-              <div>
-                <span class="font-weight-bold text-gray-500 text-xl">Total -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money($totalCollected ?? 0, 'PHP')</span>
-              </div>
-              <div>
-                <span class="font-weight-bold text-gray-500 text-xl">Principal -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money($totalPrincipalAmount ?? 0, 'PHP')</span>
-              </div>
-              <div>
-                <span class="font-weight-bold text-gray-500 text-xl">Interest -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money($totalInterestAmount ?? 0, 'PHP')</span>
-              </div>
-              <div>
-                <span class="font-weight-bold text-gray-500 text-xl">Processing Fee -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money($totalProcessingFee ?? 0, 'PHP')</span>
-              </div>
-              <div>
-                <span class="font-weight-bold text-gray-500 text-xl">Penalty -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money($totalPenaltyCollected ?? 0, 'PHP')</span>
-              </div>
-              <div>
-                <span class="font-weight-bold text-gray-500 text-xl">Vat -</span>
-                <span class="font-weight-bold text-blue-500 text-xl">@money($totalVatAmount ?? 0, 'PHP')</span>
-              </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon-notepad text-primary icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div class="col-xl-4">
-      <div class="card card-custom card-stretch gutter-b">
-        <div class="card-body">
-          <div class="text-center text-black-200 font-size-h4 font-weight-bold">Loan Receivables</div>
-          <div class="d-flex justify-content-between">
-            <div>
-                <div>
-                  <span class="font-weight-bold text-gray-500 text-xl">Total -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalReceivables ?? 0, 'PHP')</span>
-                </div>
-                <div>
-                  <span class="font-weight-bold text-gray-500 text-xl">Principal -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($principalOutstandingOpenLoans ?? 0, 'PHP')</span>
-                </div>
-                <div>
-                  <span class="font-weight-bold text-gray-500 text-xl">Interest -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($interestOutstandingOpenLoans ?? 0, 'PHP')</span>
-                </div>
-                <div>
-                  <span class="font-weight-bold text-gray-500 text-xl">Penalty -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalPenalty ?? 0, 'PHP')</span>
-                </div>
-                <div>
-                  <span class="font-weight-bold text-gray-500 text-xl">Vat -</span>
-                  <span class="font-weight-bold text-blue-500 text-xl">@money($totalVatOpenLoans ?? 0, 'PHP')</span>
-                </div>
-              </div>
-            <div class="d-flex align-items-center">
-              <i class="flaticon-notepad text-success icon-3x"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-</div>
-  
-  <div class="row">
-    <div class="col-xl-12">
-        <div class="card card-stretch gutter-b">
-            <div class="card-header align-items-center border-0 mt-4">
-                <h3 class="align-items-start flex-column">
-                    <span class="font-weight-bolder text-dark">Loans Released This Month vs Last Month</span>
-                </h3>
-            </div>
-            <div class="px-1">
-                <div id="loan_released_comparison_chart" style="height: 300px; width:auto;"></div>
-            </div>
-        </div>
     </div>
   </div>
+  <div class="col-12 d-flex">
+    <div class="col-lg-6">
+      <div class="card card-custom bg-gray-100 card-stretch gutter-b">
+        <div class="card-header border-0 bg-success py-5">
+          <h3 class="card-title font-weight-bolder text-white">Collections</h3>
+        </div>
+        <div class="card-body p-0 position-relative overflow-hidden">
+          <div class="card-rounded-bottom bg-success" style="height: 40px; min-height: 40px;"></div>
+          <div class="card-spacer mt-n20">
+
+            <div class="row m-0">
+              <div class="col-12 d-flex flex-col align-items-center bg-light-primary px-6 py-5 rounded-lg mr-5 mb-5">
+                <span class="text-primary font-weight-bolder text-xl">@money($totalPrincipalAmount ?? 0, 'PHP')</span>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'principal']) }}" target="_blank" class="text-primary font-weight-bold text-md">Principal</a>
+              </div>
+            </div>
+
+            <div class="row m-0">
+              <div class="col d-flex flex-col align-items-center bg-light-warning px-6 py-5 rounded-lg mr-5 mb-5">
+                <span class="text-warning font-weight-bolder text-lg">@money($totalInterestAmount ?? 0, 'PHP')</span>
+                <a href=""{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'interest']) }} target="_blank" class="text-warning font-weight-bold text-md">Interest</a>
+              </div>
+              <div class="col d-flex flex-col align-items-center bg-light-success px-6 py-5 rounded-lg mb-5">
+                <span class="text-success font-weight-bolder text-lg">@money($totalProcessingFee ?? 0, 'PHP')</span>
+                <span class="text-success font-weight-bold text-md">Processing Fee</span>
+              </div>
+            </div>
+
+            <div class="row m-0">
+              <div class="col d-flex flex-col align-items-center bg-light-secondary px-6 py-5 rounded-lg mr-5 mb-5">
+                <span class="text-secondary font-weight-bolder text-lg">@money($totalPenaltyCollected ?? 0, 'PHP')</span>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'penalty']) }}" target="_blank" class="text-secondary font-weight-bold text-md">Penalty</a>
+              </div>
+              <div class="col d-flex flex-col align-items-center bg-light-info px-6 py-5 rounded-lg mb-5">
+                <span class="text-info font-weight-bolder text-lg">@money($totalVatAmount ?? 0, 'PHP')</span>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'vat']) }}" target="_blank" class="text-info font-weight-bold text-md">VAT</a>
+              </div>
+            </div>
+
+            <div class="row m-0">
+              <div class="col-12 d-flex flex-col align-items-center bg-light-danger px-6 py-5 rounded-lg mr-5">
+                <span class="text-danger font-weight-bolder text-xl">@money($totalCollected ?? 0, 'PHP')</span>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'All']) }}" target="_blank" class="text-danger font-weight-bold text-md">Total</a>
+              </div>
+            </div>
+          </div>
+        <div class="resize-triggers"><div class="expand-trigger"><div style="width: 506px; height: 448px;"></div></div><div class="contract-trigger"></div></div></div>
+      </div>
+    </div>
+    
+    <div class="col-lg-6">
+      <div class="card card-custom bg-gray-100 card-stretch gutter-b">
+        <div class="card-header border-0 bg-danger py-5">
+          <h3 class="card-title font-weight-bolder text-white">Receivables</h3>
+        </div>
+        <div class="card-body p-0 position-relative overflow-hidden">
+          <div class="card-rounded-bottom bg-danger" style="height: 40px; min-height: 40px;"></div>
+          <div class="card-spacer mt-n20">
+
+            <div class="row m-0">
+              <div class="col d-flex flex-col align-items-center bg-light-warning px-6 py-5 rounded-lg mr-5 mb-5">
+                <span class="text-warning font-weight-bolder text-lg">@money($principalOutstandingOpenLoans ?? 0, 'PHP')</span>
+                <a href="#" class="text-warning font-weight-bold text-md">Principal</a>
+              </div>
+              <div class="col d-flex flex-col align-items-center bg-light-success px-6 py-5 rounded-lg mb-5">
+                <span class="text-success font-weight-bolder text-lg">@money($interestOutstandingOpenLoans ?? 0, 'PHP')</span>
+                <a href="#" class="text-success font-weight-bold text-md">Interest</a>
+              </div>
+            </div>
+
+            <div class="row m-0">
+              <div class="col d-flex flex-col align-items-center bg-light-secondary px-6 py-5 rounded-lg mr-5 mb-5">
+                <span class="text-secondary font-weight-bolder text-lg">@money($totalPenalty ?? 0, 'PHP')</span>
+                <a href="#" class="text-secondary font-weight-bold text-md">Penalty</a>
+              </div>
+              <div class="col d-flex flex-col align-items-center bg-light-info px-6 py-5 rounded-lg mb-5">
+                <span class="text-info font-weight-bolder text-lg">@money($totalVatOpenLoans ?? 0, 'PHP')</span>
+                <a href="#" class="text-info font-weight-bold text-md">VAT</a>
+              </div>
+            </div>
+
+            <div class="row m-0">
+              <div class="col-12 d-flex flex-col align-items-center bg-light-danger px-6 py-5 rounded-lg mr-5">
+                <span class="text-danger font-weight-bolder text-xl">@money($totalReceivables ?? 0, 'PHP')</span>
+                <a href="#" class="text-danger font-weight-bold text-md">Total</a>
+              </div>
+            </div>
+          </div>
+        <div class="resize-triggers"><div class="expand-trigger"><div style="width: 506px; height: 448px;"></div></div><div class="contract-trigger"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+  
+<div class="row">
+  <div class="col-xl-12">
+      <div class="card card-stretch gutter-b">
+          <div class="card-header align-items-center border-0 mt-4">
+              <h3 class="align-items-start flex-column">
+                  <span class="font-weight-bolder text-dark">Loans Released This Month vs Last Month</span>
+              </h3>
+          </div>
+          <div class="px-1">
+              <div id="loan_released_comparison_chart" style="height: 300px; width:auto;"></div>
+          </div>
+      </div>
+  </div>
+</div>
 @endsection
 
 @push('scripts')
