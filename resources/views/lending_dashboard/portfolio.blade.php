@@ -123,7 +123,7 @@
   </div>
 </div>
   
-<div class="row">
+{{-- <div class="row">
   <div class="col-xl-12">
       <div class="card card-stretch gutter-b">
           <div class="card-header align-items-center border-0 mt-4">
@@ -136,7 +136,7 @@
           </div>
       </div>
   </div>
-</div>
+</div> --}}
 
 <div class="row">
   <div class="col-xl-12">
@@ -184,51 +184,51 @@
 
 @push('scripts')
     <script>
-    const chart5 = new Chartisan({
-        el: '#loan_released_comparison_chart',
-        url: "@chart('loan_released_comparison_chart')",
-        hooks: new ChartisanHooks()
-            .colors(['#A2CFF6', '#09375F'])
-            .datasets([
-                {
-                type: 'bar',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
-                areaStyle: {
-                        opacity: 0.8,
-                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-                            offset: 0,
-                            color: 'rgba(0,140,160, .5)'
-                        }, {
-                            offset: 1,
-                            color: 'rgba(0,140,160, .5)'
-                        }])
-                    }
-                },
-                {
-                type: 'bar',
-                smooth: false,
-                lineStyle: { width: 2 },
-                symbolSize: 7,
-                animationEasing: 'cubicInOut',
-                areaStyle: {
-                        opacity: 0.8,
-                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-                            offset: 0,
-                            color: 'rgba(9,55,95, .9)'
-                        }, {
-                            offset: 1,
-                            color: 'rgba(9,55,95, .9)'
-                        }])
-                    }
-                },
-            ])
-            .axis(true)
-            .tooltip()
-            .legend()
-    });
+    // const chart5 = new Chartisan({
+    //     el: '#loan_released_comparison_chart',
+    //     url: "@chart('loan_released_comparison_chart')",
+    //     hooks: new ChartisanHooks()
+    //         .colors(['#A2CFF6', '#09375F'])
+    //         .datasets([
+    //             {
+    //             type: 'bar',
+    //             smooth: false,
+    //             lineStyle: { width: 2 },
+    //             symbolSize: 7,
+    //             animationEasing: 'cubicInOut',
+    //             areaStyle: {
+    //                     opacity: 0.8,
+    //                     color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+    //                         offset: 0,
+    //                         color: 'rgba(0,140,160, .5)'
+    //                     }, {
+    //                         offset: 1,
+    //                         color: 'rgba(0,140,160, .5)'
+    //                     }])
+    //                 }
+    //             },
+    //             {
+    //             type: 'bar',
+    //             smooth: false,
+    //             lineStyle: { width: 2 },
+    //             symbolSize: 7,
+    //             animationEasing: 'cubicInOut',
+    //             areaStyle: {
+    //                     opacity: 0.8,
+    //                     color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+    //                         offset: 0,
+    //                         color: 'rgba(9,55,95, .9)'
+    //                     }, {
+    //                         offset: 1,
+    //                         color: 'rgba(9,55,95, .9)'
+    //                     }])
+    //                 }
+    //             },
+    //         ])
+    //         .axis(true)
+    //         .tooltip()
+    //         .legend()
+    // });
 
     const chart = new Chartisan({
         el: '#loans_release_chart',
