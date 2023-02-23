@@ -61,15 +61,17 @@ class LoanCollectionDetails extends Component
             $query->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_VAT);
         })->whereHas('collectionTransaction', function ($query) {
             $query->whereHas('loan');
-        })->orderByDesc('created_at')->paginate();
+        });
 
         return $payments;
     }
 
-    public function render()
+    public function render(Request $request)
     {
+        $filter = $request->filter;
+
         $paymentTypes = PaymentType::getValues();
-        $payments = $this->filteredPayments();
+        $payments = $this->filteredPayments()->filterByDate($filter)->orderByDesc('created_at')->paginate();
 
         return view('livewire.lending-dashboard.loan-collection-details', compact('payments', 'paymentTypes'));
     }
