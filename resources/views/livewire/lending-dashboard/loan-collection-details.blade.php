@@ -18,7 +18,7 @@
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Status
+                            <span class="input-group-text" type="submit">Payment Type
                                 <i class="la la-filter"></i>
                             </span>
                         </div>
@@ -35,7 +35,7 @@
                             <option value="penalty">Penalty</option>
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Status
+                            <span class="input-group-text" type="submit">Collection For
                                 <i class="la la-filter"></i>
                             </span>
                         </div>
