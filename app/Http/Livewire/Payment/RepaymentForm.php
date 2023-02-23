@@ -89,6 +89,7 @@ class RepaymentForm extends Component
             $principalAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
             $principalAmountPayment->amount = $this->principal_amount;
             $principalAmountPayment->amount_to_words = convertNumberToWords($principalAmountPayment->amount);
+            $principalAmountPayment->payment_type = $this->payment->payment_type;
             $principalAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_PRINCIPAL;
             $principalAmountPayment->save();
 
@@ -103,6 +104,7 @@ class RepaymentForm extends Component
             $vatAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');;
             $vatAmountPayment->amount = $this->vat_amount;
             $vatAmountPayment->amount_to_words = convertNumberToWords($vatAmountPayment->amount);
+            $vatAmountPayment->payment_type = $this->payment->payment_type;
             $vatAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_VAT;
             $vatAmountPayment->save();
 
@@ -117,6 +119,7 @@ class RepaymentForm extends Component
             $interestAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');;
             $interestAmountPayment->amount = $this->interest_amount;
             $interestAmountPayment->amount_to_words = convertNumberToWords($interestAmountPayment->amount);
+            $interestAmountPayment->payment_type = $this->payment->payment_type;
             $interestAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_INTEREST;
             $interestAmountPayment->save();
 

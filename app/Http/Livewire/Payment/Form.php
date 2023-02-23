@@ -120,6 +120,7 @@ class Form extends Component
         $this->payment->user_id = auth()->user()->id;
         $this->payment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
         $this->payment->amount_to_words = convertNumberToWords($this->payment->amount);
+        $this->payment->payment_type = $this->payment->payment_type;
         if ($collectionTransaction->source_type == LoanPenalty::class) {
             $this->payment->payment_amount_type = PaymentAmountType::PENALTY;
             $remarks = $this->payment->payment_amount_type;
