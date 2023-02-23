@@ -17,12 +17,12 @@
             </a>
         </li>
         
-        <li class="menu-item">
+        {{-- <li class="menu-item">
             <a href="{{ route('lendingDashboards.lendingDashboard') }}" class="menu-link">
                 <span class="menu-text">Detailed View</span>
                 <i class="menu-arrow"></i>
             </a>
-        </li>
+        </li> --}}
     </ul>
 </div>
 <!--end::Header Menu-->
