@@ -29,15 +29,7 @@
                         @else
                             <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
                                 <span class="text-lg symbol-label font-weight-boldest">
-                                    @php
-                                        $words = explode(" ", $loan->borrower->name);
-                                        $acronym = "";
-
-                                        foreach ($words as $w) {
-                                            $acronym .= $w[0];
-                                        }
-                                    @endphp
-                                    {{ $acronym }}
+                                    {{ getNameInitials($loan->borrower->name) }}
                                 </span>
                             </div>
                         @endif
@@ -136,14 +128,32 @@
                         </div>
                     </div>
                     @if($nextDueDate)
-                        <div class="d-flex flex-col">
+                        <div class="d-flex flex-col pb-5">
                             <div class="bg-light-info py-3 px-6 rounded-md">
-                                <!--begin::Body-->
                                 <div class="d-flex flex-col">
                                     <span class="card-title font-weight-bolder text-info font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
                                     <span class="font-weight-bold text-info font-size-sm">Amortization Due Date</span>
                                 </div>
-                                <!--end::Body-->
+                            </div>
+                        </div>
+                    @endif
+                    @if($loan->loanApplication && $loan->loanApplication->released_date)
+                        <div class="d-flex flex-col pb-5">
+                            <div class="bg-light-warning py-3 px-6 rounded-md">
+                                <div class="d-flex flex-col">
+                                    <span class="card-title font-weight-bolder text-warning font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($loan->loanApplication->released_date)) }}</span>
+                                    <span class="font-weight-bold text-warning font-size-sm">Released Date</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                    @if($maturityDate)
+                        <div class="d-flex flex-col">
+                            <div class="bg-light-secondary py-3 px-6 rounded-md">
+                                <div class="d-flex flex-col">
+                                    <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($maturityDate)) }}</span>
+                                    <span class="font-weight-bold text-secondary font-size-sm">Maturity Date</span>
+                                </div>
                             </div>
                         </div>
                     @endif

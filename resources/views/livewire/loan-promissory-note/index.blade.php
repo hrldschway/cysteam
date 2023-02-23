@@ -5,11 +5,13 @@
                 Promissory Note
             </h3>
         </div>
-        <div class="card-toolbar">
-            <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}" target="_blank" class="btn btn-sm btn-primary">
-                Print Default Terms
-            </a>
-        </div>
+        @if(!$loan->loanPromissoryNote)
+            <div class="card-toolbar">
+                <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}" target="_blank" class="btn btn-sm btn-primary">
+                    Print Default Terms & Conditions
+                </a>
+            </div>
+        @endif
     </div>
 
     <div class="card-body">
@@ -18,7 +20,7 @@
         @else
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2">
-                    Terms:
+                    Terms & Conditions:
                 </label>
 
                 <div wire:ignore>
@@ -37,9 +39,13 @@
             <span class="flex w-full rounded-md w-auto">
                 @if($loan->loanPromissoryNote)
                     <button wire:click.prevent="confirmRemovePromissoryNote({{ $loan->loanPromissoryNote->id }})" type="button"
-                        class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-red-500 mr-3 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
+                        class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-red-500 mr-2 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
                         Remove
                     </button>
+                    <a href="{{ route('loans.printNonNegotiablePromisoryNote', $loan->id) }}" target="_blank"
+                        class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
+                        Print
+                    </a>
                 @else
                     <button wire:click.prevent="savePromissoryNote()" type="button"
                         class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">

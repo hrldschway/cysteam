@@ -6,6 +6,7 @@ use App\Enums\BorrowerApplicationState;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -156,11 +157,18 @@ class LoanDetails extends Component
     {
         $loan = $this->getLoan();
         $loanApplication = $this->getLoanApplication();
-        $nextDueDate = $loan->collectionTransactions()->where('balance', '!=', 0)->where('due_date_at', '>=', Date('Y-m-d'))->take(1)->first()->due_date_at ?? null;
+        
+        $nextDueDate = $loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
+            ->where('balance', '!=', 0)->where('due_date_at', '>=', Date('Y-m-d'))
+                ->take(1)->first()->due_date_at ?? null;
+
+        $maturityDate = $loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
+            ->max('due_date_at') ?? null;
+
         $runningBalance = CollectionTransaction::where('loan_id', $this->loanId)
             ->where('source_type', '!=', Payment::class)
                 ->where('balance', '>', 0)->sum('balance');
 
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance'));
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance', 'maturityDate'));
     }
 }

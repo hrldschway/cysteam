@@ -119,16 +119,20 @@ class LendingDashboardController extends Controller
         $filter = $request->filter;
 
         $totalLoanReleases = Loan::filterByDate($filter)->sum('amount');
-
-        $principalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_amount');
+        
+        $totalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_amount');
 
         $interestOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_interest');
 
-        $totalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('amount');
+        $principalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('amount');
+
+        $totalVatOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_vat');
 
         $totalPenalty = LoanPenalty::where('charge_type', ChargeType::PENALTY)->where('is_submitted', 1)->filterByDate($filter)->sum('amount');
 
         $totalCharges = LoanPenalty::where('charge_type', ChargeType::CHARGES)->where('is_submitted', 1)->filterByDate($filter)->sum('amount');
+
+        $totalReceivables = $totalOutstandingOpenLoans + $totalPenalty;
 
         $totalPrincipalAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->filterByDate($filter)->sum('amount');
 
@@ -142,11 +146,14 @@ class LendingDashboardController extends Controller
             $query->where('source_type', 'App\Models\LoanPenalty');
         })->filterByDate($filter)->sum('amount');
 
+        $totalCollected = $totalPrincipalAmount + $totalInterestAmount + $totalVatAmount + $totalProcessingFee + $totalPenaltyCollected;
+
         return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 
-            'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 'totalPenaltyCollected'));
+            'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 
+            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables'));
     }
 
-    public function accountsOverview(Request $request)
+    public function accountsOverview(Request $request, $selectedFilter = 'All')
     {
         $filter = $request->filter;
 
@@ -160,39 +167,49 @@ class LendingDashboardController extends Controller
             $query->where('state', LoanState::FULLY_PAID);
         })->filterByDate($filter)->count();
 
-        $newBorrowersThisMonth = Borrower::wherehas('loans', function ($query){
-            $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
+        $newBorrowers = Borrower::wherehas('loans', function ($query) use ($request){
+            $query->filterByDate($request->filter);
         })->count();
 
-        $newBorrowersThisYear = Borrower::wherehas('loans', function ($query){
-            $query->whereYear('created_at', '>=', Carbon::now()->year);
-        })->count();
+        $processingLoans = Loan::where('state', LoanState::PROCESSING)->filterByDate($filter)->count();
 
-        $processingLoans = BorrowerApplication::where('state', BorrowerApplicationState::IN_PROGRESS)->count();
+        $deniedLoans = BorrowerApplication::where('state', BorrowerApplicationState::REJECTED)->filterByDate($filter)->count();
 
-        $deniedLoansThisMonth = BorrowerApplication::where('state', BorrowerApplicationState::REJECTED)->whereMonth('updated_at', Carbon::now()->month)->count();
+        $fullyPaidLoans = Loan::where('state', LoanState::FULLY_PAID)->filterByDate($filter)->count();
 
-        $deniedLoansThisYear = BorrowerApplication::where('state', BorrowerApplicationState::REJECTED)->whereYear('updated_at', Carbon::now()->year)->count();
+        $defaultLoans = Loan::where('state', LoanState::DEFAULT)->filterByDate($filter)->count();
 
-        $fullyPaidLoansThisMonth = Loan::where('state', LoanState::FULLY_PAID)->whereMonth('updated_at', Carbon::now()->month)->count();
+        $openLoans = Loan::where('state', LoanState::OPEN)->filterByDate($filter)->count();
 
-        $fullyPaidLoansThisYear = Loan::where('state', LoanState::FULLY_PAID)->whereYear('updated_at', Carbon::now()->year)->count();
+        $notTakeUpLoansTotal = Loan::where('state', LoanState::NOT_TAKEN_UP)->filterByDate($filter)->count();
 
-        $defaultLoansThisMonth = Loan::where('state', LoanState::DEFAULT)->whereMonth('updated_at', Carbon::now()->month)->count();
+        $principalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('amount');
 
-        $defaultLoansThisYear = Loan::where('state', LoanState::DEFAULT)->whereYear('updated_at', Carbon::now()->year)->count();
+        $interestOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('total_interest');
 
-        $openLoans = Loan::where('state', LoanState::OPEN)->count();
+        $totalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('total_amount');
 
-        $openLoansReleasedThisMonth = Loan::where('state', LoanState::OPEN)->whereMonth('updated_at', Carbon::now()->month)->count();
+        $totalPenaltyOutstandingOpenLoans = LoanPenalty::whereHas('loan', function ($query){
+            $query->where('state', LoanState::OPEN);
+        })->where('charge_type', ChargeType::PENALTY)->sum('amount');
 
-        $notTakeUpLoansThisMonth = Loan::where('state', LoanState::NOT_TAKEN_UP)->whereMonth('updated_at', Carbon::now()->month)->count();
+        $feeOutsdandingOpenLoans = LoanDeduction::wherehas('loan', function ($query){
+            $query->where('state', LoanState::OPEN);
+        })->sum('amount');
 
-        $notTakeUpLoansThisYear = Loan::where('state', LoanState::NOT_TAKEN_UP)->whereYear('updated_at', Carbon::now()->year)->count();
+        return view('lending_dashboard.accounts_overview', compact('totalAccount', 'totalActiveAccount', 'totalClosedAccount', 'newBorrowers',
+            'deniedLoans', 'fullyPaidLoans', 'defaultLoans', 'openLoans', 'notTakeUpLoansTotal', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
+            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans', 'selectedFilter', 'processingLoans'
+        ));
+    }
 
-        return view('lending_dashboard.accounts_overview', compact('totalAccount', 'totalActiveAccount', 'totalClosedAccount', 'newBorrowersThisMonth', 
-            'newBorrowersThisYear', 'deniedLoansThisMonth', 'deniedLoansThisYear', 'fullyPaidLoansThisMonth', 'fullyPaidLoansThisYear',
-            'defaultLoansThisMonth', 'defaultLoansThisYear', 'openLoans', 'openLoansReleasedThisMonth', 'notTakeUpLoansThisMonth',
-            'notTakeUpLoansThisYear'));
+    public function loanCollectionDetails()
+    {
+        return view('lending_dashboard.details.loan_collection_details');
+    }
+
+    public function loanStatus()
+    {
+        return view('lending_dashboard.details.loan_status');
     }
 }

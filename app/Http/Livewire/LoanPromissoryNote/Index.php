@@ -29,6 +29,13 @@ class Index extends Component
         ];
     }
 
+    protected function messages()
+    {
+        return [
+            'loanPromissoryNoteTerms.required' => 'Fill out the terms & conditions.'
+        ];
+    }
+
     public function getListeners()
     {
         return [
@@ -41,14 +48,13 @@ class Index extends Component
     {
         $this->loan = Loan::find($loanId);
         $this->loanPromissoryNote = LoanPromissoryNote::findOrNew($loanPromissoryNoteId);
-        $this->loanPromissoryNoteTerms = $this->loan->loanPromissoryNote->message ?? null;
     }
 
     public function savePromissoryNote()
     {
         $this->validate();
         
-        $statusMessage = 'Redirecting to promissory note print.';
+        $statusMessage = 'Terms and Conditions has been created.';
 
         $this->loanPromissoryNote->loan_id = $this->loan->id;
         $this->loanPromissoryNote->message = $this->loanPromissoryNoteTerms;
@@ -59,11 +65,10 @@ class Index extends Component
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'title' => 'Prmomissory note terms has been created.',
             'text' => $statusMessage,
         ]);
 
-        return redirect()->route('loans.printNonNegotiablePromisoryNote', $this->loan->id);
+        return redirect()->route('loans.show', [$this->loan->id, 'loanTabDisplay' => 'promissory-note']);
     }
 
     public function confirmRemovePromissoryNote(LoanPromissoryNote $loanPromissoryNote)
@@ -92,9 +97,11 @@ class Index extends Component
                 'position' => 'center',
                 'timer' => 3000,
                 'toast' => false,
-                'text' => 'The Promissory Note terms has been removed.',
+                'text' => 'The Promissory Note terms & conditions has been removed.',
             ]);
         }
+
+        return redirect()->route('loans.show', [$this->loan->id, 'loanTabDisplay' => 'promissory-note']);
     }
     
     public function render()

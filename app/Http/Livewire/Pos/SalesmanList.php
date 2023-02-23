@@ -24,13 +24,13 @@ class SalesmanList extends Component
             $model->salesperson_id = $value;
             $model->save();
     
-            $this->emit('attachSalesman', 'Salesman was attached to ' 
+            $this->emit('attachSalesman', 'Salesperson was attached to ' 
                 . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($model))) . '.');
         } else {
             $model->salesperson_id = null;
             $model->save();
             
-            $this->emit('attachSalesman', 'Salesman was detached to ' 
+            $this->emit('attachSalesman', 'Salesperson was detached to ' 
                 . strtolower(preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($model))) . '.');
         }
     }
@@ -42,7 +42,7 @@ class SalesmanList extends Component
         request()->salespersonId && $this->salespersonId = request()->salespersonId;
 
         $booking = Booking::find($this->modelId);
-        if ($booking->salesman) {
+        if ($booking->salesperson) {
             request()->salespersonId && $this->salespersonId = $booking->salesperson_id;
         }
     }

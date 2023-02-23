@@ -222,3 +222,17 @@ if (!function_exists('convertNumberToWords')) {
         return ucwords($wholeNumberToWords . $decimalNumberToWords . 'only');
     }
 }
+
+if (!function_exists('getNameInitials')) {
+    function getNameInitials($name)
+    {
+        $words = explode(' ', $name);
+        $initials = '';
+        
+        foreach ($words as $w) {
+            $initials .= $w[0] ?? '';
+        }
+        
+        return $initials;
+    }
+}
