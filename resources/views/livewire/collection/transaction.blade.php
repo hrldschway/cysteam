@@ -378,13 +378,32 @@
                                                 @break
 
                                                 @case('App\Models\Payment')
-                                                    <span>Payment</span><br>
-                                                    <span class="text-muted"> Payment to:
-                                                        @if ($collectionTransaction->reference)
-                                                            <a
-                                                                href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
-                                                        @endif
-                                                    </span>
+                                                    @php
+                                                        $payment = App\Models\Payment::find($collectionTransaction->source_id);
+                                                    @endphp
+                                                    <div class="d-flex flex-col">
+                                                        <span>Payment</span>
+                                                        <span class="text-muted"> Payment to:
+                                                            @if ($collectionTransaction->reference)
+                                                                <a
+                                                                    href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                            @endif
+                                                        </span>
+                                                        <span class="text-muted">
+                                                            @switch($payment->receipt_type)
+                                                                @case(App\Enums\PaymentReceiptType::SI)
+                                                                    SI:
+                                                                    @break
+                                                                @case(App\Enums\PaymentReceiptType::DR)
+                                                                    DR:
+                                                                    @break
+                                                                @case(App\Enums\PaymentReceiptType::OR)
+                                                                    OR:
+                                                                    @break
+                                                            @endswitch
+                                                            <span class="text-dark-75">&nbsp;{{ $payment->receipt_number }}</span>
+                                                        </span>
+                                                    </div>
                                                 @break
 
                                                 @case('App\Models\CancelTransaction')
@@ -735,6 +754,27 @@
                                                                         </a>
                                                                     </li>
                                                                 @endif
+                                                                
+                                                                @if($collectionTransaction->source_type == App\Models\Payment::class)
+                                                                    @if($payment->receipt_type)
+                                                                        <li class="navi-item">
+                                                                            <a wire:click="confirmRemoveReceipt({{ $collectionTransaction->id }})" class="navi-link cursor-pointer">
+                                                                                <span class="navi-icon"><i
+                                                                                        class="la la-close"></i></span>
+                                                                                <span class="navi-text">Remove Receipt</span>
+                                                                            </a>
+                                                                        </li>
+                                                                    @else
+                                                                        <li class="navi-item">
+                                                                            <a wire:click="$emit('openModal', 'collection.add-receipt-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="navi-link cursor-pointer">
+                                                                                <span class="navi-icon"><i
+                                                                                        class="la la-plus"></i></span>
+                                                                                <span class="navi-text">Add Receipt</span>
+                                                                            </a>
+                                                                        </li>
+                                                                    @endif
+                                                                @endif
+
                                                                 <li class="navi-item">
                                                                     {{-- Todo: View details of debt --}}
                                                                     <a href="" class="navi-link">
