@@ -405,7 +405,7 @@
                     {{ number_format($amortizationSchedules->sum('vat'), 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($amortizationSchedule->interest, 2) }}
+                    {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
                     {{ number_format($vatPaymentAmount, 2) }}
@@ -448,8 +448,8 @@
     <div class="mt-30">
         <div>
             <span class="float-left">Certified Correct:&nbsp;</span>
-            <span class="float-left text-underline w-200">&nbsp;</span>
-            <span class="float-right text-underline w-200">&nbsp;</span>
+            <span class="float-left text-underline w-200 text-center font-bold">{{ auth()->user()->name }}</span>
+            <span class="float-right text-underline w-200 text-center font-bold">&nbsp;{{ $loan->borrower->name }}</span>
             <span class="float-right">Received By:&nbsp;</span>
         </div>
     </div>
@@ -566,7 +566,7 @@
                     {{ number_format($amortizationSchedules->sum('vat'), 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($amortizationSchedule->interest, 2) }}
+                    {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
                     {{ number_format($vatPaymentAmount, 2) }}
@@ -609,8 +609,8 @@
     <div class="mt-30">
         <div>
             <span class="float-left">Certified Correct:&nbsp;</span>
-            <span class="float-left text-underline w-200">&nbsp;</span>
-            <span class="float-right text-underline w-200">&nbsp;</span>
+            <span class="float-left text-underline w-200 text-center font-bold">{{ auth()->user()->name }}</span>
+            <span class="float-right text-underline w-200 text-center font-bold">&nbsp;{{ $loan->borrower->name }}</span>
             <span class="float-right">Received By:&nbsp;</span>
         </div>
     </div>
