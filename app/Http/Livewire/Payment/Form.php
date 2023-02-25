@@ -171,7 +171,7 @@ class Form extends Component
                 $remainingBalance -= $paymentAmountDetail->wallet_amount;
                 $usedInputAmount = 0;
                 
-                $this->transaction($this->payment, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
+                $this->transaction($this->payment, $this->payment->customer, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
             }
         } else {
             $paymentAmountDetail = new PaymentAmountDetail();
