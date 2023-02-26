@@ -4,29 +4,62 @@ namespace App\Http\Livewire;
 
 use App\Models\BankTransaction;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class BankTransactionLivewire extends Component
 {
+	use WithPagination;
+
     public $type;
     public $description;
     public $amount;
 	public $bank_date;
 	public $showForm = true;
+	public $search = '';
+	public $searchLoading = false;
+	protected $bankTransactions;
+	protected $balance = 0;
 	
 	protected $listeners = ['transactionAdded' => '$refresh'];
 
+	public function search()
+	{
+		$this->searchLoading = true;
+		$this->resetPage();
+		$this->dispatchBrowserEvent('bank-transactions-searched');
+
+		$this->validate([
+			'search' => 'required|min:3',
+		]);
+
+		$this->bankTransactions = BankTransaction::where('description', 'like', '%' . $this->search . '%')
+			->orWhere('type', 'like', '%' . $this->search . '%')
+			->orWhere('amount', 'like', '%' . $this->search . '%')
+			->orWhere('bank_date', 'like', '%' . $this->search . '%')
+			->orderByDesc('bank_date')
+			->paginate(15);
+
+		$this->searchLoading = false;
+	}
+
     public function render()
     {
-        $bankTransactions = BankTransaction::all()->sortByDesc('created_at');
+        $this->bankTransactions = BankTransaction::where(function($query) {
+            $query->Where('description', 'like', '%' . $this->search . '%');
+        })->orderBy('bank_date', 'desc')->paginate(15);
 
+		$bankTransactions = BankTransaction::all();
 		$creditTransactions = collect($bankTransactions)->where('type', 'credit');
         $debitTransactions = collect($bankTransactions)->where('type', 'debit');
         $creditTotal = $creditTransactions->sum('amount');
         $debitTotal = $debitTransactions->sum('amount');
-        $balance = $debitTotal - $creditTotal;
+        $this->balance = $debitTotal - $creditTotal;
 
 
-        return view('livewire.bank-transaction-livewire', compact('bankTransactions', 'balance'));
+        return view('livewire.bank-transaction-livewire', [
+			'bankTransactions' => $this->bankTransactions,
+			'balance' => $this->balance
+		]);
     }
 
     public function addTransaction()
