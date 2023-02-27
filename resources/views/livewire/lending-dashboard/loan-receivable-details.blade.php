@@ -73,7 +73,6 @@
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 @money($amortizationSchedule->principal_amount ?? 0, 'PHP')
-                                                {{-- {{ $amortizationSchedule->principal_amount }} --}}
                                             </span>
                                         </td>
 
