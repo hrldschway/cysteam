@@ -15,7 +15,7 @@ class CreateBanksTable extends Migration
     {
         Schema::create('banks', function (Blueprint $table) {
             $table->id();
-			$table->unsignedBigInteger('borrower_id');
+			$table->unsignedBigInteger('borrower_id')->nullable();
 			$table->string('name');
 			$table->string('address');
 			$table->string('card_number');
