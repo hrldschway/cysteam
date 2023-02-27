@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\PayableTransactionPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -9,6 +10,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class PayableTransaction extends Model
 {
+    use PayableTransactionPresenter;
     use HasFactory, SoftDeletes, Loggable;
 
     protected $fillable = [
