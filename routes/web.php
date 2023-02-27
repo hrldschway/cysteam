@@ -82,6 +82,7 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
+use App\Http\Controllers\BankController;
 use App\Http\Controllers\BorrowerController;
 use App\Http\Controllers\BorrowerGroupController;
 use App\Http\Controllers\SummaryReportController;
@@ -1958,6 +1959,14 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('documentHistories.')->group(function () {
         Route::get('document-histories/{documentType}', [DocumentHistoryController::class, 'index'])->name('index');
+    });
+
+	/**
+	 * Routes for BankTransactions
+	 */
+	Route::name('banks.')->group(function () {
+		Route::get('banks', [BankController::class, 'index'])->name('index');
+		Route::get('banks/{bank}/bank-transactions', [BankController::class, 'transactions'])->name('transactions');
     });
 
 	/**
