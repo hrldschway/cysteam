@@ -23,7 +23,7 @@ class Details extends Component
 
     public function render()
     {
-		$bankTransactions = BankTransaction::all();
+		$bankTransactions = $this->bank->bankTransactions();
 		$creditTransactions = collect($bankTransactions)->where('type', 'credit');
         $debitTransactions = collect($bankTransactions)->where('type', 'debit');
         $creditTotal = $creditTransactions->sum('amount');
