@@ -52,7 +52,7 @@ class Form extends ModalComponent
         }
 
         $customer = Customer::find($this->customer_id);
-        $this->bank->borrower_id = $customer->borrower->id;;
+        $this->bank->borrower_id = $customer->borrower->id ?? null;
         $this->bank->save();
 
         $this->closeModal();
