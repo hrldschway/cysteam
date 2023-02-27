@@ -42,14 +42,14 @@
             <div class="row m-0">
               <div class="col-12 d-flex flex-col align-items-center bg-light-primary px-6 py-5 rounded-lg mr-5 mb-5">
                 <span class="text-primary font-weight-bolder text-xl">@money($totalPrincipalAmount ?? 0, 'PHP')</span>
-                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'principal']) }}" target="_blank" class="text-primary font-weight-bold text-md">Principal</a>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'principal', 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" target="_blank" class="text-primary font-weight-bold text-md">Principal</a>
               </div>
             </div>
 
             <div class="row m-0">
               <div class="col d-flex flex-col align-items-center bg-light-warning px-6 py-5 rounded-lg mr-5 mb-5">
                 <span class="text-warning font-weight-bolder text-lg">@money($totalInterestAmount ?? 0, 'PHP')</span>
-                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'interest', 'filter' => request()->filter]) }}" target="_blank" class="text-warning font-weight-bold text-md">Interest</a>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'interest', 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" target="_blank" class="text-warning font-weight-bold text-md">Interest</a>
               </div>
               <div class="col d-flex flex-col align-items-center bg-light-success px-6 py-5 rounded-lg mb-5">
                 <span class="text-success font-weight-bolder text-lg">@money($totalProcessingFee ?? 0, 'PHP')</span>
@@ -60,18 +60,18 @@
             <div class="row m-0">
               <div class="col d-flex flex-col align-items-center bg-light-secondary px-6 py-5 rounded-lg mr-5 mb-5">
                 <span class="text-secondary font-weight-bolder text-lg">@money($totalPenaltyCollected ?? 0, 'PHP')</span>
-                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'penalty', 'filter' => request()->filter]) }}" target="_blank" class="text-secondary font-weight-bold text-md">Penalty</a>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'penalty', 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" target="_blank" class="text-secondary font-weight-bold text-md">Penalty</a>
               </div>
               <div class="col d-flex flex-col align-items-center bg-light-info px-6 py-5 rounded-lg mb-5">
                 <span class="text-info font-weight-bolder text-lg">@money($totalVatAmount ?? 0, 'PHP')</span>
-                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'vat', 'filter' => request()->filter]) }}" target="_blank" class="text-info font-weight-bold text-md">VAT</a>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'vat', 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" target="_blank" class="text-info font-weight-bold text-md">VAT</a>
               </div>
             </div>
 
             <div class="row m-0">
               <div class="col-12 d-flex flex-col align-items-center bg-light-danger px-6 py-5 rounded-lg mr-5">
                 <span class="text-danger font-weight-bolder text-xl">@money($totalCollected ?? 0, 'PHP')</span>
-                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'All', 'filter' => request()->filter]) }}" target="_blank" class="text-danger font-weight-bold text-md">Total</a>
+                <a href="{{ route('lendingDashboards.loanCollectionDetails', ['selectedFilter' => 'All', 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" target="_blank" class="text-danger font-weight-bold text-md">Total</a>
               </div>
             </div>
           </div>
@@ -91,11 +91,11 @@
             <div class="row m-0">
               <div class="col d-flex flex-col align-items-center bg-light-warning px-6 py-5 rounded-lg mr-5 mb-5">
                 <span class="text-warning font-weight-bolder text-lg">@money($principalOutstandingOpenLoans ?? 0, 'PHP')</span>
-                <a href="#" class="text-warning font-weight-bold text-md">Principal</a>
+                <a href="{{ route('lendingDashboards.loanReceivables', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end ]) }}" class="text-warning font-weight-bold text-md">Principal</a>
               </div>
               <div class="col d-flex flex-col align-items-center bg-light-success px-6 py-5 rounded-lg mb-5">
                 <span class="text-success font-weight-bolder text-lg">@money($interestOutstandingOpenLoans ?? 0, 'PHP')</span>
-                <a href="#" class="text-success font-weight-bold text-md">Interest</a>
+                <a href="{{ route('lendingDashboards.loanReceivables', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="text-success font-weight-bold text-md">Interest</a>
               </div>
             </div>
 
@@ -106,14 +106,14 @@
               </div>
               <div class="col d-flex flex-col align-items-center bg-light-info px-6 py-5 rounded-lg mb-5">
                 <span class="text-info font-weight-bolder text-lg">@money($totalVatOpenLoans ?? 0, 'PHP')</span>
-                <a href="#" class="text-info font-weight-bold text-md">VAT</a>
+                <a href="{{ route('lendingDashboards.loanReceivables', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="text-info font-weight-bold text-md">VAT</a>
               </div>
             </div>
 
             <div class="row m-0">
               <div class="col-12 d-flex flex-col align-items-center bg-light-danger px-6 py-5 rounded-lg mr-5">
                 <span class="text-danger font-weight-bolder text-xl">@money($totalReceivables ?? 0, 'PHP')</span>
-                <a href="#" class="text-danger font-weight-bold text-md">Total</a>
+                <a href="{{ route('lendingDashboards.loanReceivables', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="text-danger font-weight-bold text-md">Total</a>
               </div>
             </div>
           </div>
