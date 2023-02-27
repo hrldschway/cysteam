@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Jobs\Borrowers;
+
+use App\Imports\Borrowers\ImportBorrowers;
+use Illuminate\Bus\Batchable;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+
+class ImportBorrowersJob implements ShouldQueue
+{
+    use Batchable, Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    private $uploadFile;
+
+    /**
+     * Create a new job instance.
+     *
+     * @return void
+     */
+    public function __construct($uploadFile)
+    {
+        $this->uploadFile = $uploadFile;
+    }
+
+    /**
+     * Execute the job.
+     *
+     * @return void
+     */
+    public function handle()
+    {
+        return (new ImportBorrowers)->queue($this->uploadFile);
+    }
+}
