@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\PayablePresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class Payable extends Model
 {
+    use PayablePresenter;
     use HasFactory, Loggable;
 
     protected $fillable = [
@@ -20,10 +22,10 @@ class Payable extends Model
 
     public function scopeSearchPayables($query, $search = '')
     {
-        return $query->whereHas('partner', function($query) use($search) {
-            $query->when(in_array('name', $query->getModel()->getFillable()), function($query) use($search) {
+        return $query->whereHas('partner', function ($query) use ($search) {
+            $query->when(in_array('name', $query->getModel()->getFillable()), function ($query) use ($search) {
                 $query->where('name', 'LIKE', '%' . $search . '%');
-            })->when(in_array('company', $query->getModel()->getFillable()), function($query) use($search) {
+            })->when(in_array('company', $query->getModel()->getFillable()), function ($query) use ($search) {
                 $query->where('personnel_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('extension_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('company', 'LIKE', '%' . $search . '%');
@@ -31,7 +33,7 @@ class Payable extends Model
                 $query->where('first_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('middle_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('last_name', 'LIKE', '%' . $search . '%');
-            });     
+            });
         });
     }
 
