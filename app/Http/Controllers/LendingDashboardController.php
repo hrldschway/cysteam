@@ -118,8 +118,6 @@ class LendingDashboardController extends Controller
     public function portfolio(Request $request)
     {
         $filter = $request->filter;
-        $startDate = $request->Start;
-        $endDate = $request->end;
 
         $totalLoanReleases = Loan::filterByDate($filter)->sum('amount');
 
@@ -153,7 +151,7 @@ class LendingDashboardController extends Controller
 
         return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 
             'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 
-            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables', 'startDate', 'endDate'));
+            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables'));
     }
 
     public function accountsOverview(Request $request, $selectedFilter = 'All')
