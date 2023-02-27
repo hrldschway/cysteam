@@ -1937,6 +1937,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('accounts-overview', [LendingDashboardController::class, 'accountsOverview'])->name('accountsOverview');
         Route::get('portfolio/loan-collection-details', [LendingDashboardController::class, 'loanCollectionDetails'])->name('loanCollectionDetails');
         Route::get('accounts-overview/loan-status', [LendingDashboardController::class, 'loanStatus'])->name('loanStatus');
+        Route::get('portfolio/loan-receivable-details', [LendingDashboardController::class, 'loanReceivables'])->name('loanReceivables');
     });
 
     /**
