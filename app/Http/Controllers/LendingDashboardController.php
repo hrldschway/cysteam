@@ -10,6 +10,7 @@ use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
+use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
@@ -119,14 +120,14 @@ class LendingDashboardController extends Controller
         $filter = $request->filter;
 
         $totalLoanReleases = Loan::filterByDate($filter)->sum('amount');
-        
-        $totalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_amount');
 
-        $interestOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_interest');
+        $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 
-        $principalOutstandingOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('amount');
+        $interestOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('interest');
 
-        $totalVatOpenLoans = Loan::filterByDate($filter)->where('state', LoanState::OPEN)->sum('total_vat');
+        $principalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('principal_amount');
+
+        $totalVatOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('vat');
 
         $totalPenalty = LoanPenalty::where('charge_type', ChargeType::PENALTY)->where('is_submitted', 1)->filterByDate($filter)->sum('amount');
 
@@ -211,5 +212,10 @@ class LendingDashboardController extends Controller
     public function loanStatus()
     {
         return view('lending_dashboard.details.loan_status');
+    }
+
+    public function loanReceivables()
+    {
+        return view('lending_dashboard.details.loan_receivables');
     }
 }
