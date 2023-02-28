@@ -14,14 +14,14 @@
                 <div class="d-flex justify-content-center">
                     @if ($isImporting && !$isImportFinished)
                         <div wire:poll.1000="updateImportProgress">
-                            <span class="label label-primary label-inline font-weight-bold mr-2 text-center">
+                            <span class="label label-primary label-inline font-weight-bold text-center mb-4">
                                 Importing... please wait.
                             </span>
                         </div>
                     @endif
 
                     @if ($isImportFinished)
-                        <span class="label label-success label-inline font-weight-bold mr-2 text-center">
+                        <span class="label label-success label-inline font-weight-bold text-center mb-4">
                             Finished importing.
                         </span>
                     @endif
