@@ -24,6 +24,10 @@ class ImportBorrowers implements ShouldQueue, ToModel, WithCalculatedFormulas, W
             ->where('middle_name', Arr::get($row, 'middle_name'))
             ->where('last_name', Arr::get($row, 'last_name'))
             ->doesntExist()
+            && $hasNoExistingBorrowerNo = Borrower::where(
+                'borrower_no',
+                Arr::get($row, 'customer_number')
+            )->doesntExists()
         ) {
             $customer = new Customer([
                 'first_name' => Arr::get($row, 'first_name'),
