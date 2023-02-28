@@ -36,7 +36,7 @@ class Form extends ModalComponent
         $this->dispatchBrowserEvent('load-borrowers');
         
         if ($bankId) {
-            $this->customer_id = $this->bank->borrower->customer_id;
+            $this->customer_id = $this->bank->borrower->customer_id ?? null;
             $customer = Customer::find($this->customer_id);
             $this->customerName = object_get($customer, 'name');
         }
