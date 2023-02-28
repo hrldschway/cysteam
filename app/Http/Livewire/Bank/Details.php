@@ -30,7 +30,7 @@ class Details extends Component
         $debitTransactions = collect($bankTransactions)->where('type', 'debit');
         $creditTotal = $creditTransactions->sum('amount');
         $debitTotal = $debitTransactions->sum('amount');
-        $balance = $debitTotal - $creditTotal;
+        $balance = $creditTotal - $debitTotal;
 
         return view('livewire.bank.details', compact('balance'));
     }
