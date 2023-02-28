@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Borrowers;
 
 use App\Http\Livewire\Borrowers\Index;
 use App\Jobs\Borrowers\ImportBorrowersJob;
+use App\Models\Borrower;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\WithFileUploads;
@@ -62,8 +63,8 @@ class Import extends ModalComponent
     public function updateImportProgress()
     {
         if ($importBatch = $this->getImportBatchProperty()) {
-            $this->isImportFinished = $importBatch->finished();
-            if ($this->isImportFinished) {
+            if ($importBatch->finished() && $hasBorrowers = Borrower::exists()) {
+                $this->isImportFinished = $importBatch->finished();
                 Storage::delete($this->importFilePath);
                 $this->isImporting = false;
                 $this->closeModalWithEvents([
