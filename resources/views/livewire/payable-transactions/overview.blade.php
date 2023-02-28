@@ -83,39 +83,40 @@
                                                 @case(App\Models\Customer::class)
                                                     <a href="{{ route('customers.show', $payableTransaction->payable->partner_id) }}"
                                                         target="_blank">
-                                                        {{ $payableTransaction->payable->partner->name }}
+                                                        {{ $payableTransaction->payable->partner_name }}
                                                     </a>
                                                 @break
 
                                                 @case(App\Models\Employee::class)
                                                     <a href="{{ route('employees.show', $payableTransaction->payable->partner_id) }}"
                                                         target="_blank">
-                                                        {{ $payableTransaction->payable->partner->full_name }}
+                                                        {{ $payableTransaction->payable->partner_name }}
                                                     </a>
                                                 @break
 
                                                 @case(App\Models\Supplier::class)
                                                     <a href="{{ route('suppliers.show', $payableTransaction->payable->partner_id) }}"
                                                         target="_blank">
-                                                        {{ $payableTransaction->payable->partner->name }}
+                                                        {{ $payableTransaction->payable->partner_name }}
                                                     </a>
                                                 @break
 
                                                 @case(App\Models\EmployeeBenefitType::class)
                                                     <a href="{{ route('employeeBenefitTypes.show', $payableTransaction->payable->partner_id) }}"
                                                         target="_blank">
-                                                        {{ $payableTransaction->payable->partner->name }}
+                                                        {{ $payableTransaction->payable->partner_name }}
                                                     </a>
                                                 @break
 
                                                 @case(App\Models\CompanyDetail::class)
                                                     <a href="{{ route('companyDetails.index') }}" target="_blank">
-                                                        {{ $payableTransaction->payable->partner->name }}
+                                                        {{ $payableTransaction->payable->partner_name }}
                                                     </a>
                                                 @break
 
                                                 @default
-                                                    {{ $payableTransaction->payable->partner->name }}
+                                                    {{ $payableTransaction->payable->partner_name }}
+                                                @break
                                             @endswitch
                                         @elseif (!$payableTransaction->payable)
                                             @php
@@ -189,39 +190,7 @@
                                     </td>
 
                                     <td>
-                                        @switch($payableTransaction->source_type)
-                                            @case(App\Models\BadOrder::class)
-                                                {{ $payableTransaction->source->remarks }}
-                                            @break
-
-                                            @case(App\Models\Refund::class)
-                                                {{ $payableTransaction->source->remarks }}
-                                            @break
-
-                                            @case(App\Models\Expense::class)
-                                                {{ $payableTransaction->source->particulars }}
-                                            @break
-
-                                            @case(App\Models\Disbursement::class)
-                                                {{ $payableTransaction->source->particulars }}
-                                            @break
-
-                                            @case(App\Models\PurchaseOrder::class)
-                                                {{ $payableTransaction->source->name }}
-                                                ({{ $payableTransaction->source->purchase_order_no }})
-                                            @break
-
-                                            @case(App\Models\EmployeeLoan::class)
-                                                {{ $payableTransaction->source->title }}
-                                            @break
-
-                                            @case(App\Models\CashAdvanceTransaction::class)
-                                                {{ $payableTransaction->source->description }}
-                                            @break
-
-                                            @default
-                                                {{ $payableTransaction->source->particulars }}
-                                        @endswitch
+                                        {{ $payableTransaction->particulars }}
                                     </td>
 
                                     <td>
@@ -317,10 +286,11 @@
                                                                 $purchaseOrder = App\Models\PurchaseOrder::find($payableTransaction->id);
                                                             @endphp
 
-                                                            @if ($purchaseOrder &&
-                                                                $purchaseOrder->state == 'In Progress' &&
-                                                                $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0 &&
-                                                                $purchaseOrder->terms == App\Enums\PaymentTerms::COD)
+                                                            @if (
+                                                                $purchaseOrder &&
+                                                                    $purchaseOrder->state == 'In Progress' &&
+                                                                    $purchaseOrder->purchaseOrderItems()->whereHas('inventories')->count() <= 0 &&
+                                                                    $purchaseOrder->terms == App\Enums\PaymentTerms::COD)
                                                                 <li class="navi-item">
                                                                     <a wire:click="confirmCancelPurchaseOrder({{ $purchaseOrder->id }})"
                                                                         class="navi-link" type="submit">

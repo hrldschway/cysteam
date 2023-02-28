@@ -82,6 +82,7 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimTypeController;
 use App\Http\Controllers\BadOrderController;
 use App\Http\Controllers\BadOrderItemController;
+use App\Http\Controllers\BankController;
 use App\Http\Controllers\BorrowerController;
 use App\Http\Controllers\BorrowerGroupController;
 use App\Http\Controllers\SummaryReportController;
@@ -110,6 +111,8 @@ use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PettyCashDisbursementController;
 use App\Http\Controllers\ReasonController;
+use App\Http\Controllers\BankTransactionController;
+
 use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
@@ -209,6 +212,7 @@ use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\TaskController;
 use App\Models\PurchaseQuotation;
 use App\Models\PurchaseQuotationItem;
+use App\Models\BankTransaction;
 
 /*
 |--------------------------------------------------------------------------
@@ -1937,6 +1941,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('accounts-overview', [LendingDashboardController::class, 'accountsOverview'])->name('accountsOverview');
         Route::get('portfolio/loan-collection-details', [LendingDashboardController::class, 'loanCollectionDetails'])->name('loanCollectionDetails');
         Route::get('accounts-overview/loan-status', [LendingDashboardController::class, 'loanStatus'])->name('loanStatus');
+        Route::get('portfolio/loan-receivable-details', [LendingDashboardController::class, 'loanReceivables'])->name('loanReceivables');
     });
 
     /**
@@ -1956,6 +1961,22 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('documentHistories.')->group(function () {
         Route::get('document-histories/{documentType}', [DocumentHistoryController::class, 'index'])->name('index');
     });
+
+	/**
+	 * Routes for BankTransactions
+	 */
+	Route::name('banks.')->group(function () {
+		Route::get('banks', [BankController::class, 'index'])->name('index');
+		Route::get('banks/{bank}/bank-transactions', [BankController::class, 'transactions'])->name('transactions');
+    });
+
+	/**
+	 * Routes for BankTransactions
+	 */
+	Route::name('bankTransactions.')->group(function () {
+		Route::get('/bank-transaction', [BankTransactionController::class, 'index'])->name('index');
+    });
+	
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
     Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');

@@ -7,12 +7,14 @@ use App\Models\Borrower;
 use App\Models\BorrowerGroup;
 use App\Models\Customer;
 use BenSampo\Enum\Rules\EnumValue;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
     use WithPagination;
+    use LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -45,14 +47,37 @@ class Index extends Component
         ];
     }
 
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
+    public function checkIfCanImportBorrowers()
+    {
+        if (env('BORROWER_IMPORT')) {
+            $this->emit('openModal', 'borrowers.import');
+        } else {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => "You don't have permission to import borrowers.",
+                'timerProgressBar' => true,
+            ]);
+        }
+    }
+
     public function checkIfExistsInPivotTable($customerId)
     {
         return Borrower::where('customer_id', $customerId)->exists();
-    } 
-    
+    }
+
     public function updatedCustomerId()
     {
-        $this->validate(['customer_id' => [
+        $this->validate([
+            'customer_id' => [
                 function ($attribute, $value, $fail) {
                     if ($this->checkIfExistsInPivotTable($value)) {
                         $fail('The customer already has a borrower profile.');
@@ -119,7 +144,8 @@ class Index extends Component
             return;
         }
 
-        $borrower = Borrower::updateOrCreate(['id' => $this->borrowerId],
+        $borrower = Borrower::updateOrCreate(
+            ['id' => $this->borrowerId],
             [
                 'customer_id' => $validated['customer_id'],
                 'working_status' => $validated['working_status'],

@@ -94,4 +94,26 @@ class CollectionTransaction extends Model
     {
         return $this->morphOne(CancelTransaction::class, 'source');
     }
+
+    public function scopeFilterByDate($query, $filter = null)
+    {
+        switch ($filter) {
+            case "today":
+                $query->whereDate('due_date_at', Carbon::now());
+                break;
+            case "range":
+                $query->whereDate('due_date_at', '>=', request()->start)
+                    ->whereDate('due_date_at', '<=', request()->end);
+                break;
+            case "currentMonth":
+                $query->whereMonth('due_date_at', Carbon::now()->month);
+                break;
+            case "thisYear":
+                $query->whereYear('due_date_at', Carbon::now()->year);
+                break;
+            default:
+                $query->whereMonth('due_date_at', Carbon::now()->month);
+                break;
+        }
+    }
 }

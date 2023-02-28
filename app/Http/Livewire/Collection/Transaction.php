@@ -14,6 +14,7 @@ use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use App\Models\Customer;
+use Illuminate\Support\Arr;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -63,6 +64,8 @@ class Transaction extends Component
         return [
             'updateRemarks' => '$refresh',
             'updateDueDate' => '$refresh',
+            'addReceipt' => '$refresh',
+            'removeReceipt'
         ];
     }
 
@@ -283,6 +286,54 @@ class Transaction extends Component
                 'timer' => 3000,
                 'toast' => false,
                 'text' => 'The collection doesn\'t exists.',
+            ]);
+        }
+    }
+
+    public function confirmRemoveReceipt(CollectionTransaction $collectionTransaction)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Remove Receipt?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'removeReceipt',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Remove',
+            'reverseButtons' => true,
+            'data' => ['collectionTransaction' => $collectionTransaction->id]
+        ]);
+    }
+
+    public function removeReceipt($data)
+    {
+        if ($collectionTransaction = CollectionTransaction::find(Arr::get($data, 'data.collectionTransaction'))) {
+            $payment = Payment::find($collectionTransaction->source_id);
+            $payment->receipt_type = null;
+            $payment->receipt_number = null;
+            $payment->save();
+
+            if ($collectionTransaction->transaction_code) {
+                $paymentIds = CollectionTransaction::select('source_id')
+                    ->where('transaction_code', $collectionTransaction->transaction_code)
+                        ->pluck('source_id');
+                $payments = Payment::whereIn('id', $paymentIds)->get();
+        
+                foreach ($payments as $payment) {
+                    $payment->receipt_type = null;
+                    $payment->receipt_number = null;
+                    $payment->save();
+                }
+            }
+            
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The receipt type and number has been removed.',
             ]);
         }
     }
