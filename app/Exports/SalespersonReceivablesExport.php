@@ -51,10 +51,10 @@ class SalespersonReceivablesExport implements FromQuery, Responsable, WithHeadin
                     });
                 });
 
-        if (checkIfValidDate($this->request->startDate) && checkIfValidDate($this->request->endDate)) {
+        if (checkIfValidDate($this->request->startDateRange) && checkIfValidDate($this->request->endDateRange)) {
             $collectionTransactions = $collectionTransactions->whereBetween(
                 'created_at',
-                [$this->request->startDate, $this->request->endDate]
+                [$this->request->startDateRange, $this->request->endDateRange]
             );
         }
 
@@ -91,7 +91,6 @@ class SalespersonReceivablesExport implements FromQuery, Responsable, WithHeadin
     {
         switch ($collectionTransaction->source_type) {
             case Cart::class:
-                $transaction = 'Cart (' . $collectionTransaction->collection->id . ')';
                 if ($collectionTransaction->source->si_number) {
                     $referenceNumber = 'SI No. :  ' . $collectionTransaction->source->si_number;
                 } elseif ($collectionTransaction->source->dr_number) {
@@ -101,7 +100,6 @@ class SalespersonReceivablesExport implements FromQuery, Responsable, WithHeadin
                 }
                 break;
             case Debt::class:
-                $transaction = 'Debt(' . $collectionTransaction->id . ')';
                 $referenceNumber = '';
                 break;
         }
