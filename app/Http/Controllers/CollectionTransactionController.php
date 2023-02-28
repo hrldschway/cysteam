@@ -40,6 +40,9 @@ class CollectionTransactionController extends Controller
         $cancelTransaction->save();
 
         $amount = $collectionTransaction->balance ? $collectionTransaction->balance : $collectionTransaction->amount;
+        $collection = $collectionTransaction->collection;
+        $collection->balance -= $collectionTransaction->balance;
+        $collection->save();
 
         $this->collectionTransaction($cancelTransaction, $customer, CollectionTransactionType::CANCEL(), $amount);
 
