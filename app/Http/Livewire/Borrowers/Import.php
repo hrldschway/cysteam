@@ -2,13 +2,12 @@
 
 namespace App\Http\Livewire\Borrowers;
 
-use App\Imports\Borrowers\ImportBorrowers;
+use App\Http\Livewire\Borrowers\Index;
 use App\Jobs\Borrowers\ImportBorrowersJob;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\WithFileUploads;
 use LivewireUI\Modal\ModalComponent;
-use Maatwebsite\Excel\Facades\Excel;
 
 class Import extends ModalComponent
 {
@@ -64,11 +63,12 @@ class Import extends ModalComponent
     {
         if ($importBatch = $this->getImportBatchProperty()) {
             $this->isImportFinished = $importBatch->finished();
-            dd($importBatch);
             if ($this->isImportFinished) {
                 Storage::delete($this->importFilePath);
                 $this->isImporting = false;
-                $this->closeModal();
+                $this->closeModalWithEvents([
+                    Index::getName() => 'refresh'
+                ]);
             }
         }
     }
