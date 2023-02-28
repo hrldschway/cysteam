@@ -51,6 +51,8 @@ trait CollectionTrait
                         }
                     }
                     $collectionTransaction->save();
+
+                    $this->updateCollection($collection);
                     break;
                 case Payment::class:
                     $collectionTransaction->reference_id = $model->collection_transaction_id;
@@ -87,12 +89,16 @@ trait CollectionTrait
 							$loan->save();
 						}
 					}
+
+                    $this->updateCollection($collection);
                     break;
                 case Debt::class:
                     $collectionTransaction->balance = $model->amount_due;
                     $collectionTransaction->due_date_at = $model->due_date_at;
                     $collectionTransaction->remarks = $model->remarks;
                     $collectionTransaction->save();
+
+                    $this->updateCollection($collection);
                     break;
                 
                 case LoanPenalty::class:
@@ -110,6 +116,8 @@ trait CollectionTrait
                     }
                     
                     $collectionTransaction->save();
+
+                    $this->updateCollection($collection);
                     break;
 
                 case CancelTransaction::class:
@@ -128,6 +136,8 @@ trait CollectionTrait
                         ? $reference->balance - $amount
                         : $reference->balance + $amount;
                     $reference->save();
+
+                    $this->updateCollection($collection);
                     break;
 
 				case AmortizationSchedule::class:
@@ -145,10 +155,10 @@ trait CollectionTrait
                     }
 
                     $collectionTransaction->save();
+
+                    $this->updateCollection($collection);
 					break;
             }
-
-            $this->updateCollection($collection);
         });
     }
 
