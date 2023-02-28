@@ -18,9 +18,7 @@
             data-menu-scroll="1"data-menu-dropdown-timeout="500">
             <!--begin::Menu Nav-->
             <ul class="menu-nav ">
-                <li class="menu-item @route('dashboard')
-menu-item-active
-@endroute"
+                <li class="menu-item @route('dashboard') menu-item-active @endroute"
                     aria-haspopup="true">
                     <a href="{{ route('dashboard') }}" class="menu-link">
                         <span class="menu-text">Dashboard</span>
@@ -28,9 +26,7 @@ menu-item-active
                 </li>
 
                 @can('announcements_access')
-                    <li class="menu-item  @route(['announcements.*'])
-menu-item-active
-@endroute"
+                    <li class="menu-item  @route(['announcements.*']) menu-item-active @endroute"
                         aria-haspopup="true" data-menu-toggle="hover">
                         <a href="{{ route('announcements.index') }}" class="menu-link menu-toggle">
                             <span class="menu-text">Announcement</span>
@@ -152,6 +148,21 @@ menu-item-active
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Loan Calculator</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="menu-submenu ">
+                        <i class="menu-arrow"></i>
+                        <ul class="menu-subnav">
+                            <li class="menu-item menu-item-submenu @route('banks.*') menu-item-active @endroute"
+                                aria-haspopup="true" data-menu-toggle="hover">
+                                <a href="{{ route('banks.index') }}" class="menu-link menu-toggle">
+                                    <i class="menu-bullet menu-bullet-line">
+                                        <span></span>
+                                    </i>
+                                    <span class="menu-text">Bank Transactions</span>
                                 </a>
                             </li>
                         </ul>

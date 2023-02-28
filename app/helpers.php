@@ -226,7 +226,9 @@ if (!function_exists('convertNumberToWords')) {
 if (!function_exists('getNameInitials')) {
     function getNameInitials($name)
     {
-        $words = explode(' ', $name);
+        $array = explode(' ', $name);
+        $firstAndLastWord = $array[0] . ', ' . $array[count($array)-1];
+        $words = explode(' ', $firstAndLastWord);
         $initials = '';
         
         foreach ($words as $w) {

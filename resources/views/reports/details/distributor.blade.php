@@ -3,15 +3,27 @@
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
+            @if(env('RECEIPT_MID_LOGO'))
+            <div class="col-xl-4">
+                <h1 class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">
+                    {{ companyDetails('NAME') }}</h1>
+            </div>
             <div class="col-xl-4">
                 @if ($receiptLogo)
                     <img src="{{ $receiptLogo }}" style="height: 100px; width: auto">
                 @endif
             </div>
-            <div class="col-xl-4">
-                <h1 class="text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">
-                    {{ companyDetails('NAME') }}</h1>
-            </div>
+            @else
+                <div class="col-xl-4">
+                    @if ($receiptLogo)
+                        <img src="{{ $receiptLogo }}" style="height: 100px; width: auto">
+                    @endif
+                </div>
+                <div class="col-xl-4">
+                    <h1 class="text-center {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">
+                        {{ companyDetails('NAME') }}</h1>
+                </div>
+            @endif
 
             <div class="col-xl-4">
                 @if ($cart->si_number)
@@ -386,7 +398,11 @@
                     ({{ companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }})
                     YEARS FROM THE DATE OF ATP"
                 @else
-                    "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
+                    @if(env('RECEIPT_FOOTER_MESSAGE'))
+                        "{{ env('RECEIPT_FOOTER_MESSAGE') }}"
+                    @else
+                        "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
+                    @endif
                 @endif
             </span>
         </div>
