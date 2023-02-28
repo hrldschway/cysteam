@@ -26,7 +26,8 @@ class Loan extends Model
 		'number_of_repayments',
 		'confirmed_amortization',
         'net_proceeds',
-        'disclosure_received_by'
+        'disclosure_received_by',
+        'state'
     ];
 
     public function borrower()
