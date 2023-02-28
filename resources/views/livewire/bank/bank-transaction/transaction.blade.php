@@ -5,6 +5,12 @@
                 Recent Transactions
             </h3>
         </div>
+        <div class="card-toolbar">
+            <button class="btn btn-sm btn-primary"
+                wire:click="$emit('openModal', 'bank.bank-transaction.form', {{ json_encode(['bankId' => $bank->id]) }})">
+                <i class="icon-md la la-plus"></i> Add Transaction
+            </button>
+        </div>
     </div>
 
     <div class="card-body pt-4">
