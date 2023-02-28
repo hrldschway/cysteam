@@ -13,6 +13,8 @@ class Transaction extends Component
     use WithPagination;
     use LivewireAlert;
 
+    protected $paginationTheme = 'bootstrap';
+
     public $bank;
 
     public $search;
@@ -27,7 +29,7 @@ class Transaction extends Component
     public function render()
     {
         $bankTransactions = $this->bank->bankTransactions()->searchBankTransactions($this->search)
-            ->orderByDesc('bank_date')->paginate();
+            ->orderByDesc('bank_date')->paginate(5);
 
         return view('livewire.bank.bank-transaction.transaction', compact('bankTransactions'));
     }
