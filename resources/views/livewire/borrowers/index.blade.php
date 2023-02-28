@@ -24,7 +24,7 @@
                         </li>
 
                         <li class="navi-item">
-                            <a class="navi-link cursor-pointer" wire:click="$emit('openModal', 'borrowers.import')">
+                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowers()">
                                 <i class="icon-xl la la-file-import mr-1"></i> Import
                             </a>
                         </li>
