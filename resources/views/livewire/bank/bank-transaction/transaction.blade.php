@@ -59,7 +59,7 @@
                                         </td>
                                         <td class="whitespace-no-wrap" style="padding-left: 13px !important">
                                             <span class="text-dark-75 line-height-md d-block">
-                                                {{ ($transaction->type === 'credit') ? '-' : '+'}}
+                                                {{ ($transaction->type === 'credit') ? '+' : '-'}}
                                                 @money($transaction->amount ?? 0, 'PHP')
                                             </span>
                                         </td>

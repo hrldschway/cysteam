@@ -708,18 +708,6 @@
                                                                         <span class="navi-text">History</span>
                                                                     </a>
                                                                 </li>
-
-                                                                @if ($collectionTransaction->balance > 0)
-                                                                    <li class="navi-item">
-                                                                        <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')"
-                                                                            class="navi-link" type="submit">
-                                                                            <span class="navi-icon">
-                                                                                <i class="las la-window-close"></i>
-                                                                            </span>
-                                                                            <span class="navi-text">Cancel Transaction</span>
-                                                                        </a>
-                                                                    </li>
-                                                                @endif
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -828,18 +816,6 @@
                                                                         <span class="navi-text">History</span>
                                                                     </a>
                                                                 </li>
-
-                                                                @if ($collectionTransaction->balance > 0)
-                                                                    <li class="navi-item">
-                                                                        <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')"
-                                                                            class="navi-link" type="submit">
-                                                                            <span class="navi-icon">
-                                                                                <i class="las la-window-close"></i>
-                                                                            </span>
-                                                                            <span class="navi-text">Cancel Transaction</span>
-                                                                        </a>
-                                                                    </li>
-                                                                @endif
                                                             </ul>
                                                         </div>
                                                     </div>

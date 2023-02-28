@@ -182,10 +182,12 @@ class Transaction extends Component
                 $paymentCollectionTransaction->save();
             }
 
-            $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
-            foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
-                $loanCollectionTransaction->collection_group_id = $this->collectionGroupId;
-                $loanCollectionTransaction->save();
+            if ($collectionTransaction->loan) {
+                $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
+                foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
+                    $loanCollectionTransaction->collection_group_id = $this->collectionGroupId;
+                    $loanCollectionTransaction->save();
+                }
             }
 
             $collectionTransaction->collection_group_id = $this->collectionGroupId;
@@ -211,10 +213,12 @@ class Transaction extends Component
                 $paymentCollectionTransaction->save();
             }
 
-            $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
-            foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
-                $loanCollectionTransaction->collection_group_id = null;
-                $loanCollectionTransaction->save();
+            if ($collectionTransaction->loan) {
+                $loanCollectionTransactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)->get();
+                foreach ($loanCollectionTransactions as $loanCollectionTransaction) {
+                    $loanCollectionTransaction->collection_group_id = null;
+                    $loanCollectionTransaction->save();
+                }
             }
 
             $collectionTransaction->collection_group_id = null;
