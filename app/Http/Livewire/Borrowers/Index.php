@@ -45,14 +45,22 @@ class Index extends Component
         ];
     }
 
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
     public function checkIfExistsInPivotTable($customerId)
     {
         return Borrower::where('customer_id', $customerId)->exists();
-    } 
-    
+    }
+
     public function updatedCustomerId()
     {
-        $this->validate(['customer_id' => [
+        $this->validate([
+            'customer_id' => [
                 function ($attribute, $value, $fail) {
                     if ($this->checkIfExistsInPivotTable($value)) {
                         $fail('The customer already has a borrower profile.');
@@ -119,7 +127,8 @@ class Index extends Component
             return;
         }
 
-        $borrower = Borrower::updateOrCreate(['id' => $this->borrowerId],
+        $borrower = Borrower::updateOrCreate(
+            ['id' => $this->borrowerId],
             [
                 'customer_id' => $validated['customer_id'],
                 'working_status' => $validated['working_status'],
