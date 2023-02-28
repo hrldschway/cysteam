@@ -10,6 +10,8 @@ class Details extends Component
 {
     public $bank;
     public $displayPinNumber = false;
+	
+	protected $listeners = ['refreshBankTransaction' => '$refresh'];
 
     public function mount($bankId)
     {
@@ -23,7 +25,7 @@ class Details extends Component
 
     public function render()
     {
-		$bankTransactions = $this->bank->bankTransactions();
+		$bankTransactions = $this->bank->bankTransactions()->get();
 		$creditTransactions = collect($bankTransactions)->where('type', 'credit');
         $debitTransactions = collect($bankTransactions)->where('type', 'debit');
         $creditTotal = $creditTransactions->sum('amount');
