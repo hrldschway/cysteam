@@ -5,9 +5,9 @@ namespace App\Http\Livewire\Bank\BankTransaction;
 use App\Models\Bank;
 use App\Models\BankTransaction;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
-use Livewire\Component;
+use LivewireUI\Modal\ModalComponent;
 
-class Form extends Component
+class Form extends ModalComponent
 {
     use LivewireAlert;
 
@@ -40,8 +40,10 @@ class Form extends Component
         $this->bankTransaction->save();
 
         $this->emitTo('bank.bank-transaction.transaction', 'refreshBankTransaction');
+        $this->emitTo('bank.details', 'refreshBankTransaction');
         $this->dispatchBrowserEvent('reset-transaction-form');
         $this->reset('bankTransaction');
+        $this->emit('closeModal');
         
         $this->alert('success', '', [
             'position' => 'center',
