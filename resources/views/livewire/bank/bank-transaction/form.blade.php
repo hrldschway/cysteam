@@ -54,7 +54,7 @@
                 </div>
             </div>
     
-            @error('amount')
+            @error('bankTransaction.bank_date')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
