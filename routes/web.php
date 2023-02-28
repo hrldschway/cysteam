@@ -1083,6 +1083,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/{salesperson}/receivables', [SalespersonController::class, 'receivables'])->name('receivables');
         Route::get('salespersons/{salesperson}/collections', [SalespersonController::class, 'collections'])->name('collections');
         Route::get('salespersons/{salesperson}/performance', [SalespersonController::class, 'performance'])->name('performance');
+        Route::get('salespersons/{salesperson}/receivables/salespersonReceivablesExport', [SalespersonController::class, 'salespersonReceivablesExport'])->name('salespersonReceivablesExport');
     });
 
     Route::name('bookings.')->group(function () {
