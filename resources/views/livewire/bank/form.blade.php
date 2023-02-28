@@ -28,17 +28,20 @@
         </div>
 
         <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-bold mb-1">
-                Name:
-            </label>
-    
-            <input wire:model.lazy="bank.name" type="text"
-                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-    
+            <label for="exampleFormControlInput1"
+                class="block text-gray-700 text-sm font-bold mb-2">Name</label>
+            <div wire:ignore>
+                <select wire:model.lazy="bank.name" id="bank-type" class="form-control searchable-select">
+                    @foreach ($bankTypes as $bankType)
+                        <option value=""></option>
+                        <option value="{{ $bankType }}">
+                            {{ ucwords($bankType) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
             @error('bank.name')
-                <span class="text-red-500">
-                    {{ $message }}
-                </span>
+                <span class="text-red-500">{{ $message }}</span>
             @enderror
         </div>
             
@@ -138,15 +141,31 @@
 <script>
     $(document).ready(function() {
         renderBorrowerSelect();
-        console.log('open');
+        renderBankTypeSelect();
 
         window.addEventListener('load-borrowers', event => {
-            console.log('open');
             renderBorrowerSelect();
         })
+        
         window.addEventListener('reset-selected-borrower', event => {
             $('#borrower').val(null).trigger('change');
         });
+
+        function renderBankTypeSelect() {
+            $('#bank-type').select2({
+                placeholder: 'Select a bank.',
+                width: "100%",
+            });
+
+            let selected = $("<option selected='selected'></option>")
+                .val(@this.bank.name)
+                .text("{{ Str::upper($bank->name) }}");
+            $("#bank-type").append(selected).trigger('change');
+
+            $('#bank-type').on('change', function(e) {
+                @this.set('bank.name', e.target.value);
+            });
+        }
         
         function renderBorrowerSelect()
         {
