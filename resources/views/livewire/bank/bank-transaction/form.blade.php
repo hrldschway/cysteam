@@ -76,6 +76,15 @@
             @enderror
         </div>
 
+        <div class="mb-4">
+            <label for="transaction-remarks"
+                class="block text-gray-700 text-sm font-bold mb-2">Remarks</label>
+            <textarea  wire:model.lazy="bankTransaction.remarks"
+                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                id="transaction-remarks" placeholder="Enter remarks"></textarea>
+            @error('description') <span class="text-red-500">{{ $message }}</span>@enderror
+        </div>
+
         <div class="bg-white-50 flex justify-end">
             <span class="flex w-full rounded-md mt-0 w-auto">
                 <button wire:click="$emit('closeModal')" type="button"
