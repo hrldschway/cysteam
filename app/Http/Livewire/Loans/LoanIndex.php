@@ -39,7 +39,7 @@ class LoanIndex extends Component
 
     protected function getLoans()
     {
-        $loans = Loan::where('borrower_id', $this->borrowerId)->latest();
+        $loans = Loan::where('borrower_id', $this->borrowerId)->where('state', '!=' , LoanState::REJECTED)->latest();
 
         if (in_array($this->selectedState, LoanState::getValues())) {
             $loans = $loans->where('state', $this->selectedState);
