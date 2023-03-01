@@ -7,6 +7,7 @@ use App\Models\Borrower;
 use App\Models\BorrowerGroup;
 use App\Models\Customer;
 use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -156,6 +157,16 @@ class Index extends Component
         $customer = Customer::find($borrower->customer_id);
 
         if ($customer->company) {
+            $companyExists = DB::table('borrower_groups')
+                ->where('title', $customer->company)
+                ->exists();
+
+            if (!$companyExists) {
+                $borrowerGroup = new BorrowerGroup();
+                $borrowerGroup->title = $customer->company;
+                $borrowerGroup->save();
+            }
+
             $borrowerGroup = BorrowerGroup::where('title', $customer->company)->first();
 
             if ($borrowerGroup) {
