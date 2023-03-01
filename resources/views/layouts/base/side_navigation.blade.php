@@ -71,7 +71,7 @@
 
                     {{-- Lending --}}
                 @if (ENV('LENDING'))
-                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*', 'borrowerGroups.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'lendingDashboards.*', 'borrowerGroups.*', 'banks.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Lending</span>

@@ -1,4 +1,11 @@
 <div>
+    <div class="d-flex justify-content-end mr-5">
+        <a class="btn btn-primary m-2 float-right" href="
+        {{ route('salespersons.salespersonReceivablesExport', [$salesperson->id,'startDate' => $startDateRange,
+        'endDate' => $endDateRange,]) }}">
+            <i class="icon-xl la la-download"></i> Export
+        </a>
+    </div>
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">

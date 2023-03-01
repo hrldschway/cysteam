@@ -99,7 +99,7 @@
                                                         <div>
                                                             @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
                                                             + @money($bookingItem->price_markup_amount * $size->quantity ?? 0, 'PHP')
-                                                            ({{ $bookingItem->price_markup_percentage }}%)
+                                                            ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
                                                         </div>
                                                         <div class="mt-2">
                                                             = @money($bookingItem->taxed_price_with_markup * $size->quantity ?? 0, 'PHP')
@@ -115,8 +115,8 @@
                                                     @if ($bookingItem->price_markup_amount)
                                                         <div>
                                                             @money($bookingItem->price_with_tax ?? 0, 'PHP')
-                                                            + @money($bookingItem->price_markup_amount * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                            ({{ $bookingItem->price_markup_percentage }}%)
+                                                            + @money($bookingItem->price_markup_amount ?? 0, 'PHP')
+                                                                ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
                                                         </div>
                                                         <div class="mt-2">
                                                             = @money($bookingItem->taxed_price_with_markup * $bookingItem->quantity_by_piece ?? 0, 'PHP')

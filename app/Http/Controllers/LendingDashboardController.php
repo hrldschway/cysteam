@@ -11,6 +11,7 @@ use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionTransaction;
+use App\Models\ExpenseDistribution;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
@@ -149,9 +150,14 @@ class LendingDashboardController extends Controller
 
         $totalCollected = $totalPrincipalAmount + $totalInterestAmount + $totalVatAmount + $totalProcessingFee + $totalPenaltyCollected;
 
+        $expenseDistributions = ExpenseDistribution::select('account_title_id')
+            ->selectRaw('SUM(amount) as amount')
+            ->filterByDate($filter)
+            ->groupBy('account_title_id')->get();
+
         return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 
             'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 
-            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables'));
+            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables', 'expenseDistributions'));
     }
 
     public function accountsOverview(Request $request, $selectedFilter = 'All')
@@ -198,9 +204,17 @@ class LendingDashboardController extends Controller
             $query->where('state', LoanState::OPEN);
         })->sum('amount');
 
+        $badBorrowers = Borrower::whereHas('loans', function ($query){
+            $query->where('state', LoanState::OPEN);
+        })->whereHas('collectionTransactions', function ($query) {
+            $query->whereHas('payments', function ($query) {
+                $query->where('created_at', '<=', Carbon::now()->subMonths(3));
+            });
+        })->count(); 
+
         return view('lending_dashboard.accounts_overview', compact('totalAccount', 'totalActiveAccount', 'totalClosedAccount', 'newBorrowers',
             'deniedLoans', 'fullyPaidLoans', 'defaultLoans', 'openLoans', 'notTakeUpLoansTotal', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
-            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans', 'selectedFilter', 'processingLoans'
+            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans', 'selectedFilter', 'processingLoans', 'badBorrowers'
         ));
     }
 

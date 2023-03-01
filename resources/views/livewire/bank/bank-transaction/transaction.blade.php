@@ -41,6 +41,9 @@
                                         Bank Date
                                     </th>
                                     <th class="whitespace-no-wrap">
+                                        Remarks
+                                    </th>
+                                    <th class="whitespace-no-wrap">
                                         Date Created
                                     </th>
                                     <th class="whitespace-no-wrap">
@@ -59,7 +62,7 @@
                                         </td>
                                         <td class="whitespace-no-wrap" style="padding-left: 13px !important">
                                             <span class="text-dark-75 line-height-md d-block">
-                                                {{ ($transaction->type === 'credit') ? '-' : '+'}}
+                                                {{ ($transaction->type === 'credit') ? '+' : '-'}}
                                                 @money($transaction->amount ?? 0, 'PHP')
                                             </span>
                                         </td>
@@ -71,6 +74,11 @@
                                         <td class="whitespace-no-wrap">
                                             <span class="text-dark-75 line-height-md d-block">
                                                 {{ date('M j, Y', strtotime($transaction->bank_date)) }}
+                                            </span>
+                                        </td>
+                                        <td class="whitespace-no-wrap">
+                                            <span class="text-dark-75 line-height-md d-block">
+                                                {{ $transaction->remarks }}
                                             </span>
                                         </td>
                                         <td class="whitespace-no-wrap">

@@ -24,6 +24,16 @@
                                         {{ $bank->name }}
                                     </td>
                                 </tr>
+                                @if($bank->borrower)
+                                    <tr>
+                                        <td class="text-muted">
+                                            Borrower
+                                        </td>
+                                        <td colspan="2">
+                                            {{ $bank->borrower->name }}
+                                        </td>
+                                    </tr>
+                                @endif
                                 <tr>
                                     <td class="text-muted">
                                         Address

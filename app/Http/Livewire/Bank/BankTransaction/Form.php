@@ -22,6 +22,7 @@ class Form extends ModalComponent
             'bankTransaction.amount' => ['bail', 'required', 'numeric'],
 			'bankTransaction.type' => ['bail', 'required', 'in:debit,credit'],
 			'bankTransaction.bank_date' => ['bail', 'required', 'date'],
+			'bankTransaction.remarks' => ['bail', 'nullable'],
         ];
     }
 

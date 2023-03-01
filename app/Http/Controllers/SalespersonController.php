@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\SalespersonReceivablesExport;
 use App\Models\Salesperson;
 use Illuminate\Http\Request;
 
@@ -56,5 +57,10 @@ class SalespersonController extends Controller
     public function performance(Salesperson $salesperson)
     {
         return view('salesperson.details.performance', compact('salesperson'));
+    }
+
+    public function salespersonReceivablesExport(Request $request, Salesperson $salesperson)
+    {
+        return new SalespersonReceivablesExport($request, $salesperson);
     }
 }
