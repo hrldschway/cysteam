@@ -86,18 +86,6 @@ class CustomerController extends Controller
             $middleName = $request->middle_name ? $request->middle_name . ' ' : '';
             $fullName = $request->first_name . ' ' . $middleName . $request->last_name;
             $customer->name = $fullName;
-
-            if ($request->company) {
-                $companyExists = DB::table('borrower_groups')
-                    ->where('title', $request->company)
-                    ->exists();
-    
-                if (!$companyExists) {
-                    $borrowerGroup = new BorrowerGroup();
-                    $borrowerGroup->title = $request->company;
-                    $borrowerGroup->save();
-                }
-            }
             
         } else {
             if (!env('RETAIL')) {
@@ -173,19 +161,6 @@ class CustomerController extends Controller
             $middleName = $request->middle_name ? $request->middle_name . ' ' : '';
             $fullName = $request->first_name . ' ' . $middleName . $request->last_name;
             $customer->name = $fullName;
-
-            if ($request->company) {
-                $companyExists = DB::table('borrower_groups')
-                    ->where('title', $request->company)
-                    ->exists();
-    
-                if (!$companyExists) {
-                    $borrowerGroup = new BorrowerGroup();
-                    $borrowerGroup->title = $request->company;
-                    $borrowerGroup->save();
-                }
-            }
-
         } else {
             if (!env('RETAIL')) {
                 $extensionName = $request->extension_name ? ' ' . '(' . $request->extension_name . ')' : '';
