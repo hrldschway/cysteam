@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Bank;
 
+use App\Enums\BankType;
 use App\Models\Bank;
 use App\Models\Customer;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -68,6 +69,8 @@ class Form extends ModalComponent
 
     public function render()
     {
-        return view('livewire.bank.form');
+        $bankTypes = BankType::getValues();
+
+        return view('livewire.bank.form', compact('bankTypes'));
     }
 }

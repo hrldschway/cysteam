@@ -12,7 +12,8 @@ class BankTransaction extends Model
         'type', 
         'description', 
         'amount', 
-        'bank_date'
+        'bank_date',
+        'remarks'
     ];
 
 	protected $dates = [
@@ -26,6 +27,7 @@ class BankTransaction extends Model
             $query->orWhere('amount', 'LIKE', '%' . $search . '%');
             $query->orWhere('bank_date', 'LIKE', '%' . $search . '%');
             $query->orWhere('type', 'LIKE', '%' . $search . '%');
+            $query->orWhere('remarks', 'LIKE', '%' . $search . '%');
         });
     }
 
