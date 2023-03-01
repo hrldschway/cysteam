@@ -270,6 +270,23 @@
                   </div>
                 </div>
               </div>
+
+              <div class="border-top mb-3"></div>
+              
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div class="d-flex align-items-center mr-2">
+                      <div>
+                          <i class="flaticon2-avatar text-danger font-size-h5"></i>
+                          <span class="font-size-h6 text-dark-75 primary font-weight-bolder">Bad Borrowers</span>
+                      </div>
+                  </div>
+                  <div>
+                    <i class="flaticon2-arrow text-dark font-size-h6"></i>
+                    <span class="font-size-h6 text-dark-75 primary font-weight-normal">{{ $badBorrowers }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
