@@ -19,7 +19,7 @@
                     Borrower
                 </label>
                 <div wire:ignore class="flex items-center">
-                    <select wire:model.lazy="customer_id" id="borrower"
+                    <select id="borrower"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     </select>
                 </div>
@@ -196,7 +196,7 @@
                 },
             });
 
-            $(document).on('change','#borrower',function (e){
+            $('#borrower').on('change', function(e) {
                 @this.set('customer_id', e.target.value);
             });
 
