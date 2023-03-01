@@ -8,7 +8,7 @@
                 <h1 class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">
                     {{ companyDetails('NAME') }}</h1>
             </div>
-            <div class="col-xl-4">
+            <div class="col-xl-4 d-flex justify-content-center">
                 @if ($receiptLogo)
                     <img src="{{ $receiptLogo }}" style="height: 100px; width: auto">
                 @endif
@@ -247,11 +247,37 @@
                 <div class="d-flex flex-col border border-dark rounded-md p-3" style="width: 20rem; height: 23rem">
                     <span class="text-center text-lg font-weight-bold">AUTHORIZED SIGNATURES</span>
                     <div class="d-flex flex-col">
-                        <span class="border-top border-dark text-center text-md mt-19">ENTRANCE</span>
-                        <span class="border-top border-dark text-center text-md mt-19">WAREHOUSE</span>
-                        <span class="border-top border-dark text-center text-md mt-19">DISTRIBUTION</span>
+                        @if(env('RECEIPT_AUTHORIZED_SIGNATURES'))
+                            <div class="d-flex flex-col mt-19">
+                                <span class="border-bottom border-dark text-center text-md">
+                                    {{ companyPurchaseOrderDetails('PREPARED_BY') }}
+                                </span>
+                                <span class="text-center text-md">
+                                    PREPARED BY
+                                </span>
+                            </div>
+                            <div class="d-flex flex-col mt-10">
+                                <span class="border-bottom border-dark text-center text-md">
+                                    {{ companyPurchaseOrderDetails('CHECKED_BY') }}
+                                </span>
+                                <span class="text-center text-md">
+                                    CHECKED BY
+                                </span>
+                            </div>
+                            <div class="d-flex flex-col mt-10">
+                                <span class="border-bottom border-dark text-center text-md">
+                                    {{ companyPurchaseOrderDetails('APPROVED_BY') }}
+                                </span>
+                                <span class="text-center text-md">
+                                    APPROVED BY
+                                </span>
+                            </div>
+                        @else
+                            <span class="border-top border-dark text-center text-md mt-19">ENTRANCE</span>
+                            <span class="border-top border-dark text-center text-md mt-19">WAREHOUSE</span>
+                            <span class="border-top border-dark text-center text-md mt-19">DISTRIBUTION</span>
+                        @endif
                     </div>
-
                 </div>
                 {{-- <div class="d-flex flex-col mt-4">
                     <div class="d-flex justify-content-start">
