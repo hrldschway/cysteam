@@ -204,9 +204,17 @@ class LendingDashboardController extends Controller
             $query->where('state', LoanState::OPEN);
         })->sum('amount');
 
+        $badBorrowers = Borrower::whereHas('loans', function ($query){
+            $query->where('state', LoanState::OPEN);
+        })->whereHas('collectionTransactions', function ($query) {
+            $query->whereHas('payments', function ($query) {
+                $query->where('created_at', '<=', Carbon::now()->subMonths(3));
+            });
+        })->count(); 
+
         return view('lending_dashboard.accounts_overview', compact('totalAccount', 'totalActiveAccount', 'totalClosedAccount', 'newBorrowers',
             'deniedLoans', 'fullyPaidLoans', 'defaultLoans', 'openLoans', 'notTakeUpLoansTotal', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
-            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans', 'selectedFilter', 'processingLoans'
+            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans', 'selectedFilter', 'processingLoans', 'badBorrowers'
         ));
     }
 
