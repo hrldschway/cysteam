@@ -18,6 +18,7 @@ class BookingItem extends Model
         'item_id',
         'price',
         'price_markup_percentage',
+        'is_markup_percentage',
         'price_markup_amount',
         'quantity'
     ];

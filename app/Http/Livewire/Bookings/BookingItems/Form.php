@@ -33,6 +33,8 @@ class Form extends Component
 
     public $priceMarkupPercentage = null;
 
+    public $isMarkupPercentage = 0;
+
     public $priceMarkupAmount = 0;
 
     public $priceWithTax = 0;
@@ -166,6 +168,21 @@ class Form extends Component
         }
     }
 
+    protected function updatedIsMarkupPercentage($value)
+    {
+        if ($value == 1) {
+            $this->getTaxedPriceWithMarkup();
+        } else {
+           $this->getTaxedPriceWithNormalMarkup();
+        }
+    }
+
+    protected function getTaxedPriceWithNormalMarkup()
+    {
+        $this->priceMarkupAmount = floatval($this->priceMarkupPercentage);
+        $this->taxedPriceWithMarkup = $this->priceWithTax + $this->priceMarkupAmount;
+    }
+
     protected function getTaxedPriceWithMarkup()
     {
         $this->priceMarkupAmount = ($this->priceWithTax * floatval($this->priceMarkupPercentage)) / 100;
@@ -174,7 +191,11 @@ class Form extends Component
 
     protected function updatedPriceMarkupPercentage($value)
     {
-        $this->getTaxedPriceWithMarkup();
+        if ($this->isMarkupPercentage) {
+            $this->getTaxedPriceWithMarkup();
+        } else {
+            $this->getTaxedPriceWithNormalMarkup();
+        }
         $this->getDiscount();
     }
 
@@ -228,7 +249,12 @@ class Form extends Component
         if ($this->hasItemVariants) {
             $this->dispatchBrowserEvent('render-item-variant-select');
         }
-        $this->getTaxedPriceWithMarkup();
+
+        if ($this->isMarkupPercentage) {
+            $this->getTaxedPriceWithMarkup();
+        } else {
+            $this->getTaxedPriceWithNormalMarkup();
+        }
     }
 
     public function updatedSelectedVariant($value)
@@ -348,6 +374,7 @@ class Form extends Component
         $bookingItem->quantity = $this->totalQuantity;
         $bookingItem->served_quantity = $this->totalQuantity;
         $bookingItem->price_markup_percentage = $this->priceMarkupPercentage ? $this->priceMarkupPercentage : null;
+        $bookingItem->is_markup_percentage = $this->isMarkupPercentage;
         $bookingItem->price_markup_amount = $this->priceMarkupAmount ? $this->priceMarkupAmount : null;
         $bookingItem->save();
 
@@ -415,6 +442,7 @@ class Form extends Component
             $this->priceWithTax = $bookingItem->price_with_tax;
             $this->priceMarkupAmount = $bookingItem->price_markup_amount;
             $this->priceMarkupPercentage = $bookingItem->price_markup_percentage;
+            $this->isMarkupPercentage = $bookingItem->is_markup_percentage;
             $this->taxedPriceWithMarkup = $this->priceWithTax + $this->priceMarkupAmount;
             $this->getDiscount($bookingItem->id);
             $this->quantityByPiece = $bookingItem->quantity_by_piece;

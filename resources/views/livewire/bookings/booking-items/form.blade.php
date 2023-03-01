@@ -138,20 +138,27 @@
 
                     {{-- Markup Percentage --}}
                     <label for="price" class="col-md-4 col-form-label text-md-right mx-2">
-                        Markup Percentage:
+                        Markup:
                     </label>
                     <div class="col-md-6 mx-2">
                         <div class="input-group">
                             <input wire:model="priceMarkupPercentage" type="text" class="form-control text-right"
-                                placeholder="Markup Percentage." aria-label="Markup Percentage.">
-                            <div class="input-group-append">
-                                <span class="input-group-text" id="basic-addon2">
-                                    %
-                                </span>
-                            </div>
+                                placeholder="Enter markup" aria-label="Markup Percentage.">
                         </div>
                     </div>
                     {{-- Markup Percentage --}}
+
+                    <div class="col-md-12 d-flex align-items-center">
+                        <label class="col-md-4 col-form-label text-md-right mx-2">Is markup percentage?</label>
+                        <div class="col-md-6 mx-2">
+                            <span class="switch switch-success switch-sm">
+                                <label>
+                                    <input wire:model="isMarkupPercentage" type="checkbox" checked="checked" name="select"/>
+                                    <span></span>
+                                </label>
+                            </span>
+                        </div>
+                    </div>
 
                     {{-- Final Price --}}
                     <label for="priceWithTax" class="col-md-4 col-form-label text-md-right">
@@ -162,7 +169,7 @@
                             @money($priceWithTax ?? 0, 'PHP')
                             @if ($priceMarkupPercentage)
                                 + @money($priceMarkupAmount, 'PHP')
-                                ({{ number_format(floatval($priceMarkupPercentage), 2) }}%)
+                                ({{ number_format(floatval($priceMarkupPercentage), 2) }}{{ $this->isMarkupPercentage ? '%' : null }})
                                 = @money($taxedPriceWithMarkup, 'PHP')
                             @endif
                         </span>
