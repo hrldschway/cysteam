@@ -11,6 +11,7 @@ use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionTransaction;
+use App\Models\ExpenseDistribution;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
@@ -149,9 +150,14 @@ class LendingDashboardController extends Controller
 
         $totalCollected = $totalPrincipalAmount + $totalInterestAmount + $totalVatAmount + $totalProcessingFee + $totalPenaltyCollected;
 
+        $expenseDistributions = ExpenseDistribution::select('account_title_id')
+            ->selectRaw('SUM(amount) as amount')
+            ->filterByDate($filter)
+            ->groupBy('account_title_id')->get();
+
         return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 
             'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 
-            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables'));
+            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables', 'expenseDistributions'));
     }
 
     public function accountsOverview(Request $request, $selectedFilter = 'All')
