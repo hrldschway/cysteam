@@ -2,14 +2,12 @@
 
 namespace App\Http\Livewire\Borrowers;
 
-use App\Imports\Borrowers\BorrowerLoanImport;
 use App\Jobs\Borrowers\ImportBorrowerLoansJob;
 use App\Models\Loan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\WithFileUploads;
 use LivewireUI\Modal\ModalComponent;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ImportBorrowerLoans extends ModalComponent
 {
