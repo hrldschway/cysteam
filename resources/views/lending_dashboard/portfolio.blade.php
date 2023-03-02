@@ -23,7 +23,7 @@
             <span class="font-weight-bolder font-size-h2 mb-0 text-white">@money($totalLoanReleases ?? 0, 'PHP')</span>
             <div class="text-white font-size-md font-weight-bold">Total Loan Release</div>
           </div>
-          <a href="#" class="btn font-weight-bold text-white" style="background-color: #F3B35C">View Released Loans</a>
+          <a href="{{ route('lendingDashboards.loanReleases', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn font-weight-bold text-white" style="background-color: #F3B35C">View Released Loans</a>
         </div>
         <!--end::Body-->
       </div>
