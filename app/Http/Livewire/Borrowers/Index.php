@@ -70,6 +70,29 @@ class Index extends Component
         }
     }
 
+    public function checkIfCanImportBorrowerLoans()
+    {
+        if (env('BORROWER_IMPORT')) {
+            $this->emit('openModal', 'borrowers.import-borrower-loans');
+        } elseif ($hasNoBorrower = Borrower::doesntExist()) {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => "Upload the list of borrowers first.",
+                'timerProgressBar' => true,
+            ]);
+        } else {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => "You don't have permission to import borrower loans.",
+                'timerProgressBar' => true,
+            ]);
+        }
+    }
+
     public function checkIfExistsInPivotTable($customerId)
     {
         return Borrower::where('customer_id', $customerId)->exists();
@@ -174,8 +197,6 @@ class Index extends Component
                 $borrower->save();
             }
         }
-
-
 
         $borrower->save();
 

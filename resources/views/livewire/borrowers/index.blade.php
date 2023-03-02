@@ -15,7 +15,6 @@
                     Quick Actions
                 </a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
-                    <!--begin::Navigation-->
                     <ul class="navi navi-hover">
                         <li class="navi-header pb-1">
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">
@@ -25,7 +24,13 @@
 
                         <li class="navi-item">
                             <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowers()">
-                                <i class="icon-xl la la-file-import mr-1"></i> Import
+                                <i class="icon-xl la la-file-import mr-1"></i> Import Borrowers
+                            </a>
+                        </li>
+
+                        <li class="navi-item">
+                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowerLoans()">
+                                <i class="icon-xl la la-file-import mr-1"></i> Import Borrower Loans
                             </a>
                         </li>
 
@@ -35,7 +40,6 @@
                             </a>
                         </li>
                     </ul>
-                    <!--end::Navigation-->
                 </div>
             </div>
         </div>
