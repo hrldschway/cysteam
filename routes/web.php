@@ -1945,6 +1945,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('portfolio/loan-receivable-details', [LendingDashboardController::class, 'loanReceivables'])->name('loanReceivables');
         Route::get('portfolio/processing-fees', [LendingDashboardController::class, 'processingFees'])->name('processingFees');
         Route::get('portfolio/receivable-penalties', [LendingDashboardController::class, 'receivablePenalties'])->name('receivablePenalties');
+        Route::get('portfolio/loan-releases', [LendingDashboardController::class, 'loanReleases'])->name('loanReleases');
     });
 
     /**
