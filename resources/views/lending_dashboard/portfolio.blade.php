@@ -102,7 +102,7 @@
             <div class="row m-0">
               <div class="col d-flex flex-col align-items-center bg-light-secondary px-6 py-5 rounded-lg mr-5 mb-5">
                 <span class="text-secondary font-weight-bolder text-lg">@money($totalPenalty ?? 0, 'PHP')</span>
-                <a href="#" class="text-secondary font-weight-bold text-md">Penalty</a>
+                <a href="{{ route('lendingDashboards.receivablePenalties', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="text-secondary font-weight-bold text-md">Penalty</a>
               </div>
               <div class="col d-flex flex-col align-items-center bg-light-info px-6 py-5 rounded-lg mb-5">
                 <span class="text-info font-weight-bolder text-lg">@money($totalVatOpenLoans ?? 0, 'PHP')</span>
