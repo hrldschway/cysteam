@@ -66,4 +66,9 @@ class Borrower extends Model
                 break;
         }
     }
+
+    public function banks()
+    {
+        return $this->hasMany(Bank::class);
+    }
 }

@@ -162,7 +162,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Bank Transactions</span>
+                                    <span class="menu-text">Bank Accounts</span>
                                 </a>
                             </li>
                         </ul>

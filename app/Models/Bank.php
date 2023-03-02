@@ -22,10 +22,10 @@ class Bank extends Model
     public function scopeSearchBanks($query, $search = '')
     {
         return $query->where(function($query) use($search) {
-            $query->where('name', 'LIKE', '%' . $search . '%');
-            $query->orWhere('address', 'LIKE', '%' . $search . '%');
-            $query->orWhere('card_number', 'LIKE', '%' . $search . '%');
-            $query->orWhere('account_number', 'LIKE', '%' . $search . '%');
+            $query->where('banks.name', 'LIKE', '%' . $search . '%');
+            $query->orWhere('banks.address', 'LIKE', '%' . $search . '%');
+            $query->orWhere('banks.card_number', 'LIKE', '%' . $search . '%');
+            $query->orWhere('banks.account_number', 'LIKE', '%' . $search . '%');
         });
     }
 
