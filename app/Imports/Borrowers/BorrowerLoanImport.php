@@ -5,6 +5,7 @@ namespace App\Imports\Borrowers;
 use App\Enums\BorrowerApplicationState;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
+use App\Models\CollectionGroup;
 use App\Models\Loan;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Arr;
@@ -27,8 +28,9 @@ class BorrowerLoanImport implements ShouldQueue, ToModel, WithCalculatedFormulas
             $this->borrowerId = Arr::get($row, 'id');
         }
         $currentBorrowerId = Arr::get($row, 'id') ? Arr::get($row, 'id') : $this->borrowerId;
-        if ($hasBorrower = Borrower::where('id', $currentBorrowerId)->exists()
-            && $hasNoExistingLoanNumber = Loan::where('loan_number', Arr::Get($row, 'loan_number'))->doesntExist()
+        $borrower = Borrower::where('id', $currentBorrowerId)->first();
+        if (
+            $borrower && $hasNoExistingLoanNumber = Loan::where('loan_number', Arr::Get($row, 'loan_number'))->doesntExist()
         ) {
             $loan = new Loan([
                 'borrower_id' => (int) $currentBorrowerId,
@@ -57,6 +59,12 @@ class BorrowerLoanImport implements ShouldQueue, ToModel, WithCalculatedFormulas
                     'received_date' => gmdate("Y-m-d", ((Arr::get($row, 'received_date') - 25569) * 86400))
                 ]);
                 $borrowerApplication->save();
+
+                $collectionGroup = new CollectionGroup([
+                    'name' => $loan->loan_number,
+                    'customer_id' => $borrower->customer_id
+                ]);
+                $collectionGroup->save();
             }
         }
     }
