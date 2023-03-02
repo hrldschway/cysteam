@@ -1,9 +1,9 @@
 <div class="w-100">
     <div class="w-100 d-flex justify-content-between align-items-center mb-8">
-        <h2 class="text-dark-75">Banks</h2>
+        <h2 class="text-dark-75 mb-0">Bank Accounts</h2>
         <div class="d-flex align-items-center">
             <div class="input-group">
-                <input wire:model="search" type="text" class="form-control bg-transparent" placeholder="Search for..." />
+                <input wire:model="search" type="search" class="form-control bg-transparent" placeholder="Search for..." />
                 <div class="input-group-append">
                     <button class="btn btn-secondary" type="submit">Search</button>
                 </div>
@@ -32,7 +32,7 @@
                             </div>
                             <div class="d-flex justify-content-end align-items-center mt-1">
                                 <a wire:click="$emit('openModal', 'bank.form', {{ json_encode(['bankId' => $bank->id]) }})"
-                                    class="btn btn-icon btn-xs btn-clean mx-1">
+                                    class="btn btn-icon btn-xs btn-clean mx-1" title="Update bank">
                                     <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                         <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                             <rect x="0" y="0" width="24" height="24"/>
@@ -42,7 +42,7 @@
                                     </svg><!--end::Svg Icon--></span>
                                 </a>
                                 <a wire:click.prevent="confirmDeleteBank({{ $bank->id }})"
-                                    class="btn btn-icon btn-xs btn-clean mx-1">
+                                    class="btn btn-icon btn-xs btn-clean mx-1" title="Delete bank">
                                     <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\General\Trash.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                         <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                             <rect x="0" y="0" width="24" height="24"/>
@@ -56,10 +56,14 @@
                     </a>
                 </div>
             @endforeach
+            <div class="w-100 d-flex justify-content-center">
+                {{ $banks->links() }}
+            </div>
         @else
             <div class="w-100 d-flex justify-content-center">
                 <div class="d-flex flex-col align-items-center">
-                    <span class="svg-icon svg-icon-primary svg-icon-8x"><svg
+                    <span class="svg-icon svg-icon-primary svg-icon-8x">
+                        <svg
                             xmlns="http://www.w3.org/2000/svg"
                             xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
                             viewBox="0 0 24 24" version="1.1">
@@ -73,7 +77,6 @@
                                     fill="#000000" />
                             </g>
                         </svg>
-                        <!--end::Svg Icon-->
                     </span>
                     @if ($search)
                         <span class="text-lg text-dark mt-5">There are no results found for
