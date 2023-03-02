@@ -120,7 +120,7 @@ class LendingDashboardController extends Controller
     {
         $filter = $request->filter;
 
-        $totalLoanReleases = Loan::filterByDate($filter)->sum('amount');
+        $totalLoanReleases = Loan::filterByDate($filter)->where('state', '!=' , LoanState::REJECTED)->sum('amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 
