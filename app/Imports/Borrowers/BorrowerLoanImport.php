@@ -19,13 +19,19 @@ class BorrowerLoanImport implements ShouldQueue, ToModel, WithCalculatedFormulas
 {
     use Importable;
 
+    public $borrowerId;
+
     public function model($row)
     {
-        if ($hasBorrower = Borrower::where('id', Arr::get($row, 'id'))->exists()
+        if (Arr::get($row, 'id')) {
+            $this->borrowerId = Arr::get($row, 'id');
+        }
+        $currentBorrowerId = Arr::get($row, 'id') ? Arr::get($row, 'id') : $this->borrowerId;
+        if ($hasBorrower = Borrower::where('id', $currentBorrowerId)->exists()
             && $hasNoExistingLoanNumber = Loan::where('loan_number', Arr::Get($row, 'loan_number'))->doesntExist()
         ) {
             $loan = new Loan([
-                'borrower_id' => (int) Arr::get($row, 'id'),
+                'borrower_id' => (int) $currentBorrowerId,
                 'loan_number' => Arr::get($row, 'loan_number'),
                 'amount' => Arr::get($row, 'principal_amount'),
                 'total_interest' => Arr::get($row, 'total_interest'),
@@ -47,8 +53,8 @@ class BorrowerLoanImport implements ShouldQueue, ToModel, WithCalculatedFormulas
                     'recommendation_message' => Arr::get($row, 'recommendation_message'),
                     'state' => BorrowerApplicationState::APPROVED,
                     'approved_amount' => Arr::get($row, 'approved_amount'),
-                    'released_date' => Arr::get($row, 'released_date'),
-                    'received_date' => Arr::get($row, 'received_date')
+                    'released_date' => gmdate("Y-m-d", ((Arr::get($row, 'released_date') - 25569) * 86400)),
+                    'received_date' => gmdate("Y-m-d", ((Arr::get($row, 'received_date') - 25569) * 86400))
                 ]);
                 $borrowerApplication->save();
             }
