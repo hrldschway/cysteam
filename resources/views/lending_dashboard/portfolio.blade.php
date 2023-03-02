@@ -53,7 +53,7 @@
               </div>
               <div class="col d-flex flex-col align-items-center px-6 py-5 rounded-lg mb-5" style="background-color: #D3F3FA">
                 <span class="text-secondary font-weight-bolder text-lg">@money($totalProcessingFee ?? 0, 'PHP')</span>
-                <span class="text-secondary font-weight-bold text-md">Processing Fee</span>
+                <a href="{{ route('lendingDashboards.processingFees', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" target="_blank" class="text-secondary font-weight-bold text-md">Processing Fee</a>
               </div>
             </div>
 
