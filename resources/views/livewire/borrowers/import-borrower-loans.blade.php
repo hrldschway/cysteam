@@ -25,6 +25,14 @@
                             Finished importing.
                         </span>
                     @endif
+
+                    @foreach ($errors->all() as $error)
+                        <div class="text-center">
+                            <div class="alert alert-danger" role="alert">
+                                {{ $error }}
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
                 <div class="form-group row">
@@ -44,12 +52,11 @@
                         @enderror
                     </div>
                 </div>
-                {{-- Excel file --}}
 
                 <div class="form-group row mb-0">
                     <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                        <button wire:click="submitBorrowerLoanFile" wire:loading.attr="disabled"
-                            wire:target="submitBorrowerLoanFile" type="submit" class="btn btn-primary btn-app-create">
+                        <button wire:click="submitBorrowerLoanFile" @if ($isImporting) disabled @endif
+                            type="submit" class="btn btn-primary btn-app-create">
                             Import
                         </button>
                     </div>
