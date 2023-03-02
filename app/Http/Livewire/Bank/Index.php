@@ -6,11 +6,15 @@ use App\Models\Bank;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Index extends Component
 {
     use LivewireAlert;
-    
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
     public $search;
 
     public $queryString = [
@@ -58,7 +62,21 @@ class Index extends Component
 
     public function render()
     {
-        $banks = Bank::searchBanks($this->search)->latest()->paginate();
+        $banks = Bank::select('banks.*')->searchBanks($this->search)
+            ->leftJoin('borrowers', 'borrowers.id', 'banks.borrower_id')
+            ->leftJoin('customers', 'customers.id', 'borrowers.customer_id')
+            ->orWhere(function ($query) {
+                if (!$this->search) {
+                    $query->whereNull('customers.company')
+                        ->orWhere('customers.personnel_name', '=', null);
+                } else {
+                    $query->where('customers.company', 'LIKE', '%' . $this->search . '%')
+                        ->orWhere('customers.personnel_name', 'LIKE', '%' . $this->search . '%')
+                        ->orWhere('customers.name', 'LIKE', '%' . $this->search . '%');
+                }
+            })
+            ->orderByDesc('banks.created_at')
+            ->paginate(12);
 
         return view('livewire.bank.index', compact('banks'));
     }
