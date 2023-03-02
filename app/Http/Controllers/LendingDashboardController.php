@@ -242,4 +242,9 @@ class LendingDashboardController extends Controller
     {
         return view('lending_dashboard.details.penalties');
     }
+
+    public function loanReleases()
+    {
+        return view('lending_dashboard.details.loan_releases');
+    }
 }
