@@ -61,7 +61,6 @@ class Form extends ModalComponent
 
         $this->emitTo('bank.bank-transaction.transaction', 'refreshBankTransaction');
         $this->emitTo('bank.details', 'refreshBankTransaction');
-        $this->dispatchBrowserEvent('reset-transaction-form');
         $this->reset('bankTransaction');
         $this->emit('closeModal');
 
