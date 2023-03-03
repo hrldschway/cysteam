@@ -34,9 +34,21 @@
                             </a>
                         </li>
 
+                        <li class="navi-item">
+                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportLoanAmortizations()">
+                                <i class="icon-xl la la-file-import mr-1"></i> Import Loan Amortizations
+                            </a>
+                        </li>
+
                         <li class="navi-item cursor-pointer">
                             <a class="navi-link" href="{{ route('borrowers.export') }}">
-                                <i class="icon-xl la la-file-export mr-1"></i> Export
+                                <i class="icon-xl la la-file-export mr-1"></i> Export Borrowers
+                            </a>
+                        </li>
+
+                        <li class="navi-item cursor-pointer">
+                            <a class="navi-link" href="{{ route('borrowers.exportBorrowerLoans') }}">
+                                <i class="icon-xl la la-file-export mr-1"></i> Export Borrower Loans
                             </a>
                         </li>
                     </ul>
@@ -92,6 +104,7 @@
                                     <tr>
                                         <th class="whitespace-no-wrap"
                                             style="padding-left: 13px !important; width: 25%">Name</th>
+                                        <th class="whitespace-no-wrap">Customer No</th>
                                         <th class="whitespace-no-wrap">Mobile Number</th>
                                         <th class="whitespace-no-wrap">Working Status</th>
                                         <th class="whitespace-no-wrap">Total Loan Amount</th>
@@ -129,6 +142,14 @@
                                                         class="text-primary line-height-sm d-block font-weight-bold">
                                                         {{ $borrower->name }}
                                                     </a>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                        {{ $borrower->borrower_no }}
+                                                    </span>
                                                 </div>
                                             </td>
 
