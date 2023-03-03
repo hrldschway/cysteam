@@ -3,9 +3,11 @@
 namespace App\Http\Livewire\Borrowers;
 
 use App\Enums\WorkingStatus;
+use App\Exports\Borrowers\BorrowerLoanExport;
 use App\Models\Borrower;
 use App\Models\BorrowerGroup;
 use App\Models\Customer;
+use App\Models\Loan;
 use BenSampo\Enum\Rules\EnumValue;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -91,6 +93,34 @@ class Index extends Component
                 'timerProgressBar' => true,
             ]);
         }
+    }
+
+    public function checkIfCanImportLoanAmortizations()
+    {
+        if (env('BORROWER_IMPORT')) {
+            $this->emit('openModal', 'borrowers.import-loan-amortizations');
+        } elseif ($hasNoLoan = Loan::doesntExist()) {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => "Upload the list of loans first.",
+                'timerProgressBar' => true,
+            ]);
+        } else {
+            $this->alert('warning', '', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => "You don't have permission to import loan amortizations.",
+                'timerProgressBar' => true,
+            ]);
+        }
+    }
+
+    public function exportBorrowerLoans()
+    {
+        return new BorrowerLoanExport();
     }
 
     public function checkIfExistsInPivotTable($customerId)
@@ -236,7 +266,9 @@ class Index extends Component
             $query->whereHas('customer', function ($query) {
                 $query->searchCustomers($this->search);
             });
-        })->orderBy('id', 'DESC')->paginate();
+        })
+            ->orderByRaw('LENGTH(borrower_no)')
+            ->paginate();
 
         $this->workingStatuses = WorkingStatus::getValues();
 
