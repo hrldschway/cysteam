@@ -4,6 +4,7 @@ namespace App\Imports\Borrowers;
 
 use App\Enums\ModeOfPayment;
 use App\Models\Borrower;
+use App\Models\Collection;
 use App\Models\Customer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Arr;
@@ -50,6 +51,13 @@ class ImportBorrowers implements ShouldQueue, ToModel, WithCalculatedFormulas, W
                     'working_status' => Arr::get($row, 'working_status')
                 ]);
                 $borrower->save();
+
+                $collection = new Collection([
+                    'customer_id' => $customer->id,
+                    'balance' => 0,
+                    'last_payment' => 0
+                ]);
+                $collection->save();
             }
         }
     }
