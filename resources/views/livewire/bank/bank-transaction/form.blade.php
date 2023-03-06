@@ -2,7 +2,12 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Add Transaction
+                @if($bankTransactionId)
+                    Update
+                @else
+                    Add
+                @endif
+                Transaction
             </h3>
         </div>
     </div>
@@ -42,10 +47,10 @@
             <label class="block text-gray-700 text-sm font-bold mb-1">
                 Bank Date:
             </label>
-    
-            <div wire:ignore class="input-group date">
-                <input id="bankDate" type="text"
-                    class="form-control datepicker field" name="date" readonly
+
+            <div class="input-group date">
+                <input wire:model="bankTransaction.bank_date" id="bank-date" type="text"
+                    class="form-control datepicker" name="bankTransaction.bank_date" readonly
                     placeholder="Select date" />
                 <div class="input-group-append">
                     <span class="input-group-text">
@@ -53,7 +58,7 @@
                     </span>
                 </div>
             </div>
-    
+
             @error('bankTransaction.bank_date')
                 <span class="text-red-500">
                     {{ $message }}
@@ -94,9 +99,9 @@
             </span>
 
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="addTransaction" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="addTransaction">
-                    <span wire:loading wire:target="addTransaction" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                    <span wire:loading.remove wire:target="addTransaction">Add Transaction</span>
+                <button wire:click.prevent="saveTransaction" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="saveTransaction">
+                    <span wire:loading wire:target="saveTransaction" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <span wire:loading.remove wire:target="saveTransaction">{{ $bankTransactionId ? 'Update' : 'Add' }} Transaction</span>
                 </button>
             </span>
         </div>
@@ -107,11 +112,6 @@
     $(document).ready(function() {
         renderBankTypeSelect();
         renderDatePicker();
-    });
-
-    window.addEventListener('reset-transaction-form', event => {
-        $('#bank-type').val(null).trigger('change');
-        $('#bankDate').val(null).trigger('change');
     });
 
     function renderBankTypeSelect() {
@@ -139,7 +139,7 @@
             });
         });
 
-        $('#bankDate').on('change', function(e) {
+        $('#bank-date').on('change', function(e) {
             @this.set('bankTransaction.bank_date', e.target.value);
         });
     }
