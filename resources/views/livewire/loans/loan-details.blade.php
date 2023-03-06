@@ -121,8 +121,18 @@
                         <div class="bg-light-danger py-3 px-6 rounded-md">
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
+                                <span class="card-title font-weight-bolder text-danger font-size-h4 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
                                 <span class="font-weight-bold text-danger font-size-sm">Running Balance</span>
+                            </div>
+                            <!--end::Body-->
+                        </div>
+                    </div>
+                    <div class="d-flex flex-col pb-5">
+                        <div class="bg-light-warning py-3 px-6 rounded-md">
+                            <!--begin::Body-->
+                            <div class="d-flex flex-col">
+                                <span class="card-title font-weight-bolder text-warning font-size-h4 mb-0 d-block">@money($loanPenalty ?? 0, 'PHP')</span>
+                                <span class="font-weight-bold text-warning font-size-sm">Loan Penalty</span>
                             </div>
                             <!--end::Body-->
                         </div>
