@@ -156,36 +156,35 @@
                             <!--end::Body-->
                         </div>
                     </div>
-                    @if($nextDueDate)
-                        <div class="d-flex flex-col pb-5">
-                            <div class="bg-light-info py-3 px-6 rounded-md">
+                    <div class="d-flex flex-col pb-5">
+                        <div class="bg-light-info py-3 px-6 rounded-md">
+                            @if($nextDueDate)
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-info font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
+                                    <span class="card-title font-weight-bolder text-info font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
                                     <span class="font-weight-bold text-info font-size-sm">Amortization Due Date</span>
                                 </div>
-                            </div>
-                        </div>
-                    @endif
-                    @if($loan->loanApplication && $loan->loanApplication->released_date)
-                        <div class="d-flex flex-col pb-5">
-                            <div class="bg-light-warning py-3 px-6 rounded-md">
+                            @endif
+
+                            <div class="border-top mb-3 border-light"></div>
+
+                            @if($loan->loanApplication && $loan->loanApplication->released_date)
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-warning font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($loan->loanApplication->released_date)) }}</span>
+                                    <span class="card-title font-weight-bolder text-warning font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($loan->loanApplication->released_date)) }}</span>
                                     <span class="font-weight-bold text-warning font-size-sm">Released Date</span>
                                 </div>
-                            </div>
-                        </div>
-                    @endif
-                    @if($maturityDate)
-                        <div class="d-flex flex-col">
-                            <div class="bg-light-secondary py-3 px-6 rounded-md">
+                            @endif
+
+                            <div class="border-top mb-3 border-light"></div>
+
+                            @if($maturityDate)
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($maturityDate)) }}</span>
+                                    <span class="card-title font-weight-bolder text-secondary font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($maturityDate)) }}</span>
                                     <span class="font-weight-bold text-secondary font-size-sm">Maturity Date</span>
                                 </div>
-                            </div>
+                            @endif
                         </div>
-                    @endif
+                    </div>
+                    
                     <!--end::Contact-->
                     <div class="border-top my-4"></div>
                     <!--begin::Nav-->
