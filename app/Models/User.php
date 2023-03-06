@@ -126,7 +126,7 @@ class User extends Authenticatable
 
     public function sales()
     {
-        return $this->hasMany(Cart::class, 'salesman_id');
+        return $this->hasMany(Cart::class, 'salesperson_id');
     }
     /**
      * Get the inventories for the user.
