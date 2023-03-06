@@ -1859,16 +1859,17 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('borrowers/export-borrower-loans', [BorrowerController::class, 'exportBorrowerLoans'])->name('exportBorrowerLoans');
         Route::get('borrowers/borrowers', [BorrowerController::class, 'borrowers'])->name('borrowers');
         Route::get('borrowers/customers', [BorrowerController::class, 'customers'])->name('customers');
-        Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
-        Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
-        Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
-        Route::post('borrowers/loan-calculator/calculator-generate-amortizations', [BorrowerController::class, 'calculatorGenerateAmortizations'])->name('calculatorGenerateAmortizations');
-        Route::get('borrowers/{borrower}/loan-files', [BorrowerController::class, 'borrowerLoanFiles'])->name('borrowerLoanFiles');
-        Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
-        Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
-        Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
-        Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
-    });
+		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
+		Route::get('borrowers/{borrower}/bank-transactions', [BorrowerController::class, 'borrowerBankTransactions'])->name('borrowerBankTransactions');
+		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
+		Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
+		Route::post('borrowers/loan-calculator/calculator-generate-amortizations', [BorrowerController::class, 'calculatorGenerateAmortizations'])->name('calculatorGenerateAmortizations');
+		Route::get('borrowers/{borrower}/loan-files', [BorrowerController::class, 'borrowerLoanFiles'])->name('borrowerLoanFiles');
+		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
+		Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
+		Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
+		Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
+	});
 
     /**
      * Routes for loans
@@ -1944,6 +1945,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('portfolio/loan-collection-details', [LendingDashboardController::class, 'loanCollectionDetails'])->name('loanCollectionDetails');
         Route::get('accounts-overview/loan-status', [LendingDashboardController::class, 'loanStatus'])->name('loanStatus');
         Route::get('portfolio/loan-receivable-details', [LendingDashboardController::class, 'loanReceivables'])->name('loanReceivables');
+        Route::get('portfolio/processing-fees', [LendingDashboardController::class, 'processingFees'])->name('processingFees');
+        Route::get('portfolio/receivable-penalties', [LendingDashboardController::class, 'receivablePenalties'])->name('receivablePenalties');
+        Route::get('portfolio/loan-releases', [LendingDashboardController::class, 'loanReleases'])->name('loanReleases');
     });
 
     /**

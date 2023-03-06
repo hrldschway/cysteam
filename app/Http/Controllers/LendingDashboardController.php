@@ -232,4 +232,19 @@ class LendingDashboardController extends Controller
     {
         return view('lending_dashboard.details.loan_receivables');
     }
+
+    public function processingFees()
+    {
+        return view('lending_dashboard.details.processing_fees');
+    }
+
+    public function receivablePenalties()
+    {
+        return view('lending_dashboard.details.penalties');
+    }
+
+    public function loanReleases()
+    {
+        return view('lending_dashboard.details.loan_releases');
+    }
 }

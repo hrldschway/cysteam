@@ -150,11 +150,11 @@
                 <!--begin::Item-->
                 <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
                     <span class="mr-4">
-                        <i class="flaticon-chat-1 display-4 text-muted font-weight-bold"></i>
+                        <i class="flaticon-interface-4 display-4 text-muted font-weight-bold"></i>
                     </span>
                     <div class="d-flex flex-column">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">648 Comments</span>
-                        <a href="#" class="text-primary font-weight-bolder">View</a>
+                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrowerBankTransactionsCount }} Bank Transactions</span>
+                        <a href="{{ route('borrowers.borrowerBankTransactions', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
                     </div>
                 </div>
                 <!--end::Item-->

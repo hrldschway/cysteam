@@ -30,7 +30,9 @@
                                             Borrower
                                         </td>
                                         <td colspan="2">
-                                            {{ $bank->borrower->name }}
+                                            <a href="{{ route('borrowers.show', $bank->borrower->id) }}">
+                                                {{ $bank->borrower->name }}
+                                            </a>
                                         </td>
                                     </tr>
                                 @endif

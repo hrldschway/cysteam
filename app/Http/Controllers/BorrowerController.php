@@ -19,7 +19,7 @@ use App\Enums\LoanDeductionType;
 use App\Traits\CollectionTrait;
 use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
-use App\Exports\Borrowers\BorrowerLoanExport;
+use App\Models\BankTransaction;
 use App\Models\CollectionTransaction;
 use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
@@ -44,7 +44,11 @@ class BorrowerController extends Controller
 		$totalLoanPenaltiesAmount = CollectionTransaction::where('source_type', LoanPenalty::class)
 			->where('extra_parameter', $borrower->id)->sum('amount');
 
-		return view('borrower.show', compact('borrower', 'totalLoanPenaltiesAmount'));
+		$borrowerBankTransactionsCount = BankTransaction::whereHas('bank', function ($query) use ($borrower) {
+			$query->where('borrower_id', $borrower->id);
+		})->count();
+
+		return view('borrower.show', compact('borrower', 'totalLoanPenaltiesAmount', 'borrowerBankTransactionsCount'));
 	}
 
 	public function edit(Borrower $borrower)
@@ -419,11 +423,14 @@ class BorrowerController extends Controller
 				->orWhere('company', 'LIKE', '%' . $request->search . '%');
 		}
 
-		$customers = $customers->paginate(5);
-
 		return response()->json([
 			'results' => $customers->items(),
 			'hasMorePages' => $customers->hasMorePages()
 		]);
+	}
+
+	public function borrowerBankTransactions(Borrower $borrower)
+	{
+		return view('borrower.borrower_bank_transaction.borrower_bank_transactions', compact('borrower'));
 	}
 }
