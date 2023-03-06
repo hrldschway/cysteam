@@ -3,7 +3,7 @@
 namespace App\Http\Livewire\Booking;
 
 use App\Models\Booking;
-use App\Models\User;
+use App\Models\Salesperson;
 use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -16,39 +16,45 @@ class Index extends Component
 
     protected $queryString = [
         'search' => ['except' => ''],
-        'selectedStatus' => ['except' => 'all']
+        'selectedStatus' => ['except' => 'All'],
+        'selectedSalesperson' => ['except' => 'All']
     ];
     
     public $search;
 
-    public $selectedStatus;
+    public $selectedStatus = 'All';
 
-    public $selectedSalesman = 'All';
+    public $selectedSalesperson = 'All';
 
     public function updateSearch()
     {
         $this->resetPage();
     }
 
+    public function filteredBookings()
+    {
+        $bookings = Booking::searchBookings($this->search)
+        ->when($this->selectedSalesperson != 'All', function ($query) {
+            $query->where('salesperson_id', $this->selectedSalesperson);
+        })->when($this->selectedStatus == 'isCompleted', function($query){
+            $query->where('is_done', 1);
+        })->when($this->selectedStatus == 'isInprogress', function($query) {
+            $query->where('is_done', 0);
+        });
+
+        return $bookings;
+    }
+
     public function render(Request $request)
     {
-        $salesmans = User::all()->except(1);
+        $salespersons = Salesperson::all();
 
-        $bookings = Booking::searchBookings($this->search)
-                    ->when($this->selectedSalesman != 'All', function ($query) {
-                        $query->whereHas('salesman', function ($query) {
-                            $query->where('name', $this->selectedSalesman);
-                        });
-                    })->when($this->selectedStatus == 'isCompleted', function($query){
-                        $query->where('is_done', 1);
-                    })->when($this->selectedStatus == 'isInprogress', function($query) {
-                        $query->where('is_done', 0);
-                    })->orderBy('created_at', 'desc')->paginate(15);
+        $bookings = $this->filteredBookings()->orderBy('created_at', 'desc')->paginate(15);
 
         $totalCompleted = Booking::where('is_done', true)->count();
 
         $totalInprogress = Booking::where('is_done', false)->count();
 
-        return view('livewire.booking.index', compact('bookings', 'totalCompleted', 'totalInprogress', 'salesmans'));
+        return view('livewire.booking.index', compact('bookings', 'totalCompleted', 'totalInprogress', 'salespersons'));
     }
 }
