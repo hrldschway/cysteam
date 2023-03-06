@@ -77,11 +77,11 @@
                 <div class="col-md-4">
                     <div wire:ignore>
                         <div class="input-group w-100">
-                            <select wire:model="selectedSalesman" name="selectedSalesman" id="selectedSalesman"
+                            <select wire:model="selectedSalesperson" name="selectedSalesperson" id="salesperson"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
-                                @foreach ($salesmans as $salesman)
-                                    <option value="{{ $salesman->name }}">{{ $salesman->name }}</option>
+                                @foreach ($salespersons as $salesperson)
+                                    <option value="{{ $salesperson->id }}">{{ $salesperson->user->name }}</option>
                                 @endforeach
                             </select>
                             <div class="input-group-append">
@@ -305,8 +305,8 @@
         });
     </script>
     <script>
-        $('#selectedSalesman').on('change', function(e) {
-            @this.set('selectedSalesman', e.target.value);
+        $('#salesperson').on('change', function(e) {
+            @this.set('selectedSalesperson', e.target.value);
         });
     </script>
     <script>
