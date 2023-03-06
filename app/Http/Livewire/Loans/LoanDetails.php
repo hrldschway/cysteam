@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\BorrowerApplicationState;
+use App\Enums\PaymentAmountType;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
@@ -169,6 +170,27 @@ class LoanDetails extends Component
             ->where('source_type', '!=', Payment::class)
                 ->where('balance', '>', 0)->sum('balance');
 
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance', 'maturityDate'));
+        $loanPenalty = LoanPenalty::where('loan_id', $this->loanId)->sum('amount');
+
+        $principalTotalPaid = CollectionTransaction::where('loan_id', $this->loanId)
+            ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+        $principalAmount = Loan::where('id', $this->loanId)->sum('amount');
+
+        $principalAmountBalance = $principalAmount - $principalTotalPaid;
+        
+        $vatTotalPaid = CollectionTransaction::where('loan_id', $this->loanId)
+            ->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+        $vatAmount = Loan::where('id', $this->loanId)->sum('total_vat');
+
+        $vatAmountBalance = $vatAmount - $vatTotalPaid;
+
+        $interestAmountPaid = CollectionTransaction::where('loan_id', $this->loanId)
+            ->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+        $interestAmount = Loan::where('id', $this->loanId)->sum('total_interest');
+
+        $interestAmountBalance = $interestAmount - $interestAmountPaid;
+
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance', 'maturityDate', 
+            'loanPenalty', 'principalAmountBalance', 'vatAmountBalance', 'interestAmountBalance'));
     }
 }

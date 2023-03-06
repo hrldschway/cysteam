@@ -88,9 +88,15 @@
                     <div class="d-flex flex-col py-5">
                         <div class="bg-light-success py-3 px-6 rounded-md">
                             <!--begin::Body-->
-                            <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-success font-size-h2 mb-0 d-block">@money($loan->amount, 'PHP')</span>
-                                <span class="font-weight-bold text-success font-size-sm">Principal Amount</span>
+                            <div class="d-flex justify-content-between">
+                                <div class="d-flex flex-col">
+                                    <span class="card-title font-weight-bolder text-success font-size-h4 mb-0 d-block">@money($loan->amount, 'PHP')</span>
+                                    <span class="font-weight-bold text-success font-size-sm">Principal Amount</span>
+                                </div>
+                                <div class="d-flex flex-col">
+                                    <span class="card-title font-weight-bolder text-success font-size-h4 mb-0 d-block">@money($principalAmountBalance, 'PHP')</span>
+                                    <span class="font-weight-bold text-success font-size-sm">Balance</span>
+                                </div>
                             </div>
                             <!--end::Body-->
                         </div>
@@ -99,13 +105,26 @@
                         <div class="d-flex justify-content-between pb-5">
                             <div class="bg-light-secondary py-3 rounded-md col-md-7 mr-5">
                                 <!--begin::Body-->
-                                <div class="d-flex flex-col line-height-md mb-2">
-                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
-                                    <span class="font-weight-bold text-dark-50 font-size-xs">Interest</span>
+                                <div class="d-flex justify-content-between">
+                                    <div class="d-flex flex-col line-height-md mb-2">
+                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
+                                        <span class="font-weight-bold text-dark-50 font-size-xs">Interest</span>
+                                    </div>
+                                    <div class="d-flex flex-col line-height-md mb-2">
+                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($interestAmountBalance, 'PHP')</span>
+                                        <span class="font-weight-bold text-dark-50 font-size-xs">Balance</span>
+                                    </div>
                                 </div>
-                                <div class="d-flex flex-col line-height-md">
-                                    <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
-                                    <span class="font-weight-bold text-dark-50 font-size-xs">VAT</span>
+                                <div class="border-top mb-3 border-dark"></div>
+                                <div class="d-flex justify-content-between">
+                                    <div class="d-flex flex-col line-height-md">
+                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
+                                        <span class="font-weight-bold text-dark-50 font-size-xs">VAT</span>
+                                    </div>
+                                    <div class="d-flex flex-col line-height-md">
+                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($vatAmountBalance, 'PHP')</span>
+                                        <span class="font-weight-bold text-dark-50 font-size-xs">Balance</span>
+                                    </div>
                                 </div>
                                 <!--end::Body-->
                             </div>
@@ -121,42 +140,51 @@
                         <div class="bg-light-danger py-3 px-6 rounded-md">
                             <!--begin::Body-->
                             <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-danger font-size-h2 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
+                                <span class="card-title font-weight-bolder text-danger font-size-h4 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
                                 <span class="font-weight-bold text-danger font-size-sm">Running Balance</span>
                             </div>
                             <!--end::Body-->
                         </div>
                     </div>
-                    @if($nextDueDate)
-                        <div class="d-flex flex-col pb-5">
-                            <div class="bg-light-info py-3 px-6 rounded-md">
+                    <div class="d-flex flex-col pb-5">
+                        <div class="bg-light-warning py-3 px-6 rounded-md">
+                            <!--begin::Body-->
+                            <div class="d-flex flex-col">
+                                <span class="card-title font-weight-bolder text-warning font-size-h4 mb-0 d-block">@money($loanPenalty ?? 0, 'PHP')</span>
+                                <span class="font-weight-bold text-warning font-size-sm">Loan Penalty</span>
+                            </div>
+                            <!--end::Body-->
+                        </div>
+                    </div>
+                    <div class="d-flex flex-col pb-5">
+                        <div class="bg-light-info py-3 px-6 rounded-md">
+                            @if($nextDueDate)
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-info font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
+                                    <span class="card-title font-weight-bolder text-info font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
                                     <span class="font-weight-bold text-info font-size-sm">Amortization Due Date</span>
                                 </div>
-                            </div>
-                        </div>
-                    @endif
-                    @if($loan->loanApplication && $loan->loanApplication->released_date)
-                        <div class="d-flex flex-col pb-5">
-                            <div class="bg-light-warning py-3 px-6 rounded-md">
+                            @endif
+
+                            <div class="border-top mb-3 border-light"></div>
+
+                            @if($loan->loanApplication && $loan->loanApplication->released_date)
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-warning font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($loan->loanApplication->released_date)) }}</span>
+                                    <span class="card-title font-weight-bolder text-warning font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($loan->loanApplication->released_date)) }}</span>
                                     <span class="font-weight-bold text-warning font-size-sm">Released Date</span>
                                 </div>
-                            </div>
-                        </div>
-                    @endif
-                    @if($maturityDate)
-                        <div class="d-flex flex-col">
-                            <div class="bg-light-secondary py-3 px-6 rounded-md">
+                            @endif
+
+                            <div class="border-top mb-3 border-light"></div>
+
+                            @if($maturityDate)
                                 <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-secondary font-size-h2 mb-0 d-block">{{ date('F j, Y', strtotime($maturityDate)) }}</span>
+                                    <span class="card-title font-weight-bolder text-secondary font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($maturityDate)) }}</span>
                                     <span class="font-weight-bold text-secondary font-size-sm">Maturity Date</span>
                                 </div>
-                            </div>
+                            @endif
                         </div>
-                    @endif
+                    </div>
+                    
                     <!--end::Contact-->
                     <div class="border-top my-4"></div>
                     <!--begin::Nav-->
