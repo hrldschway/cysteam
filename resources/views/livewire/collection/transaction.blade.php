@@ -732,16 +732,6 @@
                                                                         <span class="navi-text">Make Payment</span>
                                                                     </a>
                                                                 </li>
-                                                                @if($payment->collectionTransaction->source_type == App\Models\AmortizationSchedule::class && $collectionTransaction->loan)
-                                                                    <li class="navi-item">
-                                                                        <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan->id]) }}"
-                                                                            class="navi-link" target="_blank">
-                                                                            <span class="navi-icon"><i
-                                                                                    class="la la-receipt"></i></span>
-                                                                            <span class="navi-text">View Cash Receipt</span>
-                                                                        </a>
-                                                                    </li>
-                                                                @endif
                                                                 
                                                                 @if($collectionTransaction->source_type == App\Models\Payment::class)
                                                                     @if($payment->receipt_type)
