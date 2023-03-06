@@ -11,6 +11,7 @@ use App\Models\Customer;
 use App\Models\CustomerCategory;
 use App\Models\Municipality;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SummaryReportController extends Controller
 {
@@ -29,17 +30,20 @@ class SummaryReportController extends Controller
         })->get();
 
         $totalGrossProfit = $totalUsers->sum('salesperson_gross_profit');
+
+        $users = Cart::selectRaw('users.id, users.name, SUM(carts.gross_profit) as gross_profit')
+            ->leftJoin('salespersons', 'salespersons.id', '=', 'carts.salesperson_id')
+            ->leftJoin('users', 'users.id', '=', 'salespersons.user_id')
+            ->where('carts.state', CartState::COMPLETED)
+            ->groupBy('users.id', 'users.name');
         
-        $users = User::where('name', 'LIKE', '%' . $request->searchQuery . '%')
-            ->whereHas('sales', function ($query) use ($filter) {
-                $query->filterByDate($filter);
-            })->paginate(15);
+        $users = filterByDate($users, 'carts.receipt_date')->paginate(15);
 
         $users->appends(['filter' => $request->filter, 
                         'start' => $request->start,
                         'end' => $request->end, 
                         ]);
-        
+
         //Supplier
         $suppliers = Supplier::where('is_principal', 1)->get() ;
         $suppliersTotalSales = 0;
