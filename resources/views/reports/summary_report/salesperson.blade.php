@@ -39,7 +39,7 @@
                                 </td>
                                 <td class="p-1 border-bottom-0">
                                     <div class=" font-weight-bold text-dark-50 font-size-base">
-                                        @money($user->salesperson_gross_profit ?? 0, 'PHP')
+                                        @money($user->gross_profit ?? 0, 'PHP')
                                     </div>
                                 </td>
                             </tr>
