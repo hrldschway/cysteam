@@ -169,6 +169,8 @@ class LoanDetails extends Component
             ->where('source_type', '!=', Payment::class)
                 ->where('balance', '>', 0)->sum('balance');
 
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance', 'maturityDate'));
+        $loanPenalty = LoanPenalty::where('loan_id', $this->loanId)->sum('amount');
+
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance', 'maturityDate', 'loanPenalty'));
     }
 }
