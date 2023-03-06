@@ -19,6 +19,7 @@ use App\Enums\LoanDeductionType;
 use App\Traits\CollectionTrait;
 use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
+use App\Exports\Borrowers\BorrowerLoanExport;
 use App\Models\BankTransaction;
 use App\Models\CollectionTransaction;
 use App\Models\LoanDeduction;
