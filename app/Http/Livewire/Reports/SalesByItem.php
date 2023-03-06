@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Reports;
 
 use App\Models\CartItem;
+use App\Models\Salesperson;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -37,7 +38,7 @@ class SalesByItem extends Component
 
     public function render()
     {
-        $salespersons = User::all()->except(1);
+        $salespersons = Salesperson::all();
 
         $totalCartItems = CartItem::selectRaw("
                 sum(quantity) as quantity, 
@@ -59,9 +60,7 @@ class SalesByItem extends Component
                 $query->where('items.name', 'LIKE', '%' . $this->search . '%');
             })->when($this->selectedSalesperson != 'All', function ($query) {
                 $query->whereHas('cart', function ($query) {
-                    $query->whereHas('salesman', function ($query) {
-                        $query->where('name', $this->selectedSalesperson);
-                    });
+                    $query->where('salesperson_id', $this->selectedSalesperson);
                 });
             })->whereDate('receipt_date' , '>=', $this->startDate)
             ->whereDate('receipt_date' , '<=', $this->endDate)
