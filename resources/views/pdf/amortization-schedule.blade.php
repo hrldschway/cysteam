@@ -150,18 +150,23 @@
     <table class="no-border">
         <tbody>
             <tr class="no-border">
+                @php
+                    $firstDueDate = $loan->amortizationSchedules()->min('due_date');
+                    $maturityDate = $loan->amortizationSchedules()->max('due_date');
+                    $monthlyAmount = $loan->amortizationSchedules()->first();
+                @endphp
                 <td class="text-md no-border">
                     Customer Name:
                 </td>
                 <td class="text-md no-border">
-                    {{ $loan->borrower->customer->personnel_name }}
+                    {{ $loan->borrower->name }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border">
                     Loan Number: 
                 </td>
                 <td class="text-md no-border text-right">
-                    {{ $loan->id }}
+                    {{ $loan->loan_number }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -169,14 +174,14 @@
                     Customer Number:
                 </td>
                 <td class="text-md no-border">
-                    {{ $loan->borrower->customer_id }}
+                    {{ $loan->borrower->borrower_no }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border">
                     Company: 
                 </td>
                 <td class="text-md no-border text-right">
-                    {{ $loan->borrower->customer->company }}
+                    {{ $loan->borrower->company }}
                 </td>
             </tr> 
             <tr class="no-border">
@@ -200,14 +205,14 @@
     <div class="mt-10 bt-1 bb-1 w-100 mb-2"></div>
     <div class="bt-1 bb-1 w-100"></div>
 
-    {{-- <table class="no-border">
+    <table class="no-border">
         <tbody>
             <tr class="no-border">
                 <td class="text-md no-border whitespace-nowrap">
                     Date Granted:
                 </td>
                 <td class="text-md no-border">
-                    11-Oct-2022
+                    {{ date('d-M-y', strtotime($loan->loanApplication->released_date)) }}
                 </td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
@@ -215,7 +220,7 @@
                     Principal Amount: 
                 </td>
                 <td class="text-md no-border text-right">
-                    PHP {{ number_format(1000000, 2) }}
+                    PHP {{ number_format($loan->amount, 2) }}
                 </td>
             </tr> 
             <tr class="no-border">
@@ -223,7 +228,7 @@
                     Maturity Date:
                 </td>
                 <td class="text-md no-border">
-                    11-Mar-2024
+                    {{ date('d-M-y', strtotime($maturityDate)) }}
                 </td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
@@ -231,7 +236,7 @@
                     Interest Amount: 
                 </td>
                 <td class="text-md no-border text-right">
-                    PHP {{ number_format(340000, 2) }}
+                    PHP {{ number_format($loan->total_interest, 2) }}
                 </td>
             </tr> 
             <tr class="no-border">
@@ -239,7 +244,7 @@
                     Paying Period:
                 </td>
                 <td class="text-md no-border">
-                    17 Month(s)
+                    {{ floatval($loan->terms) }} Month(s)
                 </td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
@@ -247,7 +252,7 @@
                     Total Vat Amount: 
                 </td>
                 <td class="text-md no-border text-right">
-                    PHP {{ number_format(40800, 2) }}
+                    PHP {{ number_format($loan->total_vat, 2) }}
                 </td>
             </tr> 
             <tr class="no-border">
@@ -263,7 +268,7 @@
                     Total Amount: 
                 </td>
                 <td class="text-md font-bold no-border text-right">
-                    PHP {{ number_format(1380800, 2) }}
+                    PHP {{ number_format($loan->total_amount, 2) }}
                 </td>
             </tr> 
         </tbody>
@@ -276,11 +281,11 @@
         <tbody>
             <tr class="no-border">
                 <td class="text-lg no-border font-bold" colspan="2">
-                    November 2022 - April 2023
+                    {{ date('F-Y', strtotime($firstDueDate)) }} - {{ date('F-Y', strtotime($maturityDate)) }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-lg no-border font-bold" colspan="2">
-                    May 2023 - March 2024
+                    {{-- May 2023 - March 2024 --}}
                 </td>
             </tr>
             <tr class="no-border">
@@ -288,14 +293,14 @@
                     Monthly Principal Payment:
                 </td>
                 <td class="text-md no-border">
-                    PHP {{ number_format(27600, 2) }}
+                    PHP {{ number_format($monthlyAmount->principal_amount, 2) }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border whitespace-nowrap">
-                    Monthly Principal Payment: 
+                    {{-- Monthly Principal Payment:  --}}
                 </td>
                 <td class="text-md no-border text-right">
-                    PHP {{ number_format(77600, 2) }}
+                    {{-- PHP {{ number_format(77600, 2) }} --}}
                 </td>
             </tr> 
             <tr class="no-border">
@@ -303,14 +308,14 @@
                     Monthly Interest Payment:
                 </td>
                 <td class="text-md no-border">
-                    PHP {{ number_format(20000, 2) }}
+                    PHP {{ number_format($monthlyAmount->interest, 2) }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border whitespace-nowrap">
-                    Monthly Interest Payment: 
+                    {{-- Monthly Interest Payment:  --}}
                 </td>
                 <td class="text-md no-border text-right">
-                    PHP {{ number_format(20000, 2) }}
+                    {{-- PHP {{ number_format($monthlyAmount->interest, 2) }} --}}
                 </td>
             </tr>
             <tr class="no-border">
@@ -318,14 +323,14 @@
                     Monthly VAT:
                 </td>
                 <td class="text-md no-border">
-                    PHP {{ number_format(2400, 2) }}
+                    PHP {{ number_format($monthlyAmount->vat, 2) }}
                 </td>
                 <td class="no-border"></td>
                 <td class="text-md no-border whitespace-nowrap">
-                    Monthly VAT: 
+                    {{-- Monthly VAT:  --}}
                 </td>
                 <td class="text-md no-border text-right">
-                    PHP {{ number_format(2400, 2) }}
+                    {{-- PHP {{ number_format($monthlyAmount->vat, 2) }} --}}
                 </td>
             </tr>
             <tr class="no-border">
@@ -333,21 +338,21 @@
                     Total Monthly Payment:
                 </td>
                 <td class="text-md no-border font-bold">
-                    PHP {{ number_format(2400, 2) }}
+                    PHP {{ number_format($monthlyAmount->principal_amount + $monthlyAmount->interest + $monthlyAmount->vat, 2) }}
                 </td>
                 <td class="no-border"></td>
-                <td class="text-md no-border font-bold whitespace-nowrap">
-                    Total Monthly Payment: 
+                <td class="text-md no-border font-bold whitespace-nowrap text-white">
+                    {{-- Total Monthly Payment:  --}} FOR TESTING ONLY
                 </td>
-                <td class="text-md no-border font-bold text-right">
-                    PHP {{ number_format(2400, 2) }}
+                <td class="text-md no-border font-bold text-right text-white">
+                    {{-- PHP {{ number_format(2400, 2) }} --}} FOR TESTING ONLY
                 </td>
             </tr>
         </tbody>
     </table>
 
     <div class="mt-10 bt-1 bb-1 w-100 mb-2"></div>
-    <div class="bt-1 bb-1 w-100"></div> --}}
+    <div class="bt-1 bb-1 w-100"></div>
 
     <table>
         <thead>
@@ -355,7 +360,7 @@
             <th colspan="5" class="text-lg font-bold">Payments</th>
         </thead>
         <thead>
-            <th class="text-lg font-bold">Due Date</th>
+            <th class="text-lg font-bold">Date</th>
             <th class="text-lg font-bold">Principal</th>
             <th class="text-lg font-bold">Interest</th>
             <th class="text-lg font-bold">VAT</th>
@@ -366,7 +371,7 @@
             @foreach ($loan->amortizationSchedules as $amortizationSchedule)
                 <tr>
                     <td class="text-md text-center">
-                        {{ date('F j, Y', strtotime($amortizationSchedule->due_date)) }}
+                        {{ date('d-M-y', strtotime($amortizationSchedule->due_date)) }}
                     </td>
                     <td class="text-md text-right">
                         {{ number_format($amortizationSchedule->principal_amount, 2) }}
@@ -398,12 +403,12 @@
             </tr>
             <tr class="no-border">
                 <td class="no-border"></td>
-                <td class="text-lg font-bold no-border">Juan A. Dela Cruz</td>
+                <td class="text-lg font-bold no-border">{{ companyDetails('Name') }}</td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
                 <td class="no-border"></td>
-                <td class="text-lg font-bold no-border">{{ $loan->disclosure_received_by ?? $loan->borrower->customer->personnel_name }}</td>
+                <td class="text-lg font-bold no-border">{{ $loan->disclosure_received_by }}</td>
             </tr>
         </table>
     </footer>
