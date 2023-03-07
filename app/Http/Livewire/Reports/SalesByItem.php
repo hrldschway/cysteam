@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Reports;
 
+use App\Enums\CartState;
 use App\Models\CartItem;
 use App\Models\Salesperson;
 use App\Models\User;
@@ -24,6 +25,11 @@ class SalesByItem extends Component
 
     public $search;
 
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'selectedSalesperson' => ['except' => 'All']
+    ];
+
     public function updatingSearch()
     {
         $this->resetPage();
@@ -44,7 +50,15 @@ class SalesByItem extends Component
                 sum(quantity) as quantity, 
                 sum(cost_of_sales) as cost_of_sales, 
                 sum(gross_profit) as gross_profit, 
-                count(distinct(item_id)) as items");
+                count(distinct(item_id)) as items")
+                ->whereHas('cart', function ($query) {
+                    $query->where('state', CartState::COMPLETED);
+                })->when($this->selectedSalesperson != 'All', function ($query) {
+                    $query->whereHas('cart', function ($query) {
+                        $query->where('salesperson_id', $this->selectedSalesperson);
+                    });
+                })->whereDate('receipt_date' , '>=', $this->startDate)
+                ->whereDate('receipt_date' , '<=', $this->endDate);
         
         $totalCartItems = filterByDate($totalCartItems)->first();
 
@@ -56,7 +70,9 @@ class SalesByItem extends Component
                 sum(discount) as item_discount,
                 avg(price) as price,
                 avg(cost) as cost
-            ")->whereHas('item', function($query)  {
+            ")->whereHas('cart', function ($query) {
+                $query->where('state', CartState::COMPLETED);
+            })->whereHas('item', function($query)  {
                 $query->where('items.name', 'LIKE', '%' . $this->search . '%');
             })->when($this->selectedSalesperson != 'All', function ($query) {
                 $query->whereHas('cart', function ($query) {
