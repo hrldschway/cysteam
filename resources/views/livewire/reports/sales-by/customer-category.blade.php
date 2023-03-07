@@ -2,7 +2,7 @@
     <div class="d-flex justify-content-end mr-5">
         <a class="btn btn-primary m-2 float-right" href="
         {{ route('reports.exportSalesByCustomerCategory', 
-            ['filter' => $filter, 'start' => $startDate, 'end' => $endDate, 'sortBy' => $sortBy]) }}
+            ['filter' => $filter, 'start' => $startDate, 'end' => $endDate, 'sortBy' => $sortBy,'selectedSalesperson' => $selectedSalesperson]) }}
             ">
             <i class="icon-xl la la-download"></i> Export
         </a>
@@ -49,8 +49,8 @@
                                 <select wire:model="selectedSalesperson" name="selectedSalesperson" id="selectedSalesperson"
                                     class="form-control searchable-select">
                                     <option value="All">All</option>
-                                    @foreach($salespersons as $salespersons)
-                                        <option value="{{ $salespersons->name }}">{{ $salespersons->name }}</option>
+                                    @foreach($salespersons as $salesperson)
+                                        <option value="{{ $salesperson->id }}">{{ $salesperson->user->name }}</option>
                                     @endforeach
                                 </select>
                                 <div class="input-group-append">
