@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Reports;
 
+use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -51,7 +52,7 @@ class CustomerReport extends Component
 
     public function render()
     {
-        $salespersons = User::all()->except(1);
+        $salespersons = Salesperson::all();
 
         $suppliers = Supplier::where('is_principal', 1)->get();
 
@@ -75,7 +76,7 @@ class CustomerReport extends Component
                         $query->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
                             ->where('supplier_items.supplier_id', $this->selectedSupplier);
                     })->when($this->selectedSalesperson != 'All', function ($query) {
-                            $query->join('users', 'users.id', '=', 'carts.salesman_id')
+                            $query->join('users', 'users.id', '=', 'carts.salesperson_id')
                                 ->where('users.id', $this->selectedSalesperson);
                     })->groupBy(
                         'customers.id',
