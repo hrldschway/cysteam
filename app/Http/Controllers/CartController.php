@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
+use App\Enums\CollectionTransactionType;
+use App\Traits\CollectionTrait;
 use App\Enums\CompanyDetailType;
 use App\Enums\CostingMethod;
 use App\Enums\GeneralInventoryType;
@@ -17,6 +19,7 @@ use App\Models\User;
 use App\Models\Size;
 use App\Http\Requests\CartRequest;
 use App\Http\Requests\ItemAdjustmentRequest;
+use App\Models\CancelTransaction;
 use App\Models\CompanyDetail;
 use App\Models\ReceiptItem;
 use App\Traits\CartItemInventorable;
@@ -32,6 +35,7 @@ use AttributeAccessor;
 
 class CartController extends Controller
 {
+    use CollectionTrait;
     use CartItemInventorable;
     use ComputeSaleTrait;
     use GeneralInventorable;
@@ -605,6 +609,28 @@ class CartController extends Controller
         foreach($cart->receipts as $receipt) {
             $receipt->state = CartState::VOID;
             $receipt->save();
+        }
+        
+        if ($cart->customer && $cart->customer->collection && $cart->customer->collection->collectionTransactions) {
+            $collectionTransaction = CollectionTransaction::
+                where('source_id', $cart->id)->where('source_type', Cart::class)->first();
+
+            if ($collectionTransaction && $collectionTransaction->balance > 0) {
+                $cancelTransaction = new CancelTransaction();
+                $cancelTransaction->user_id = auth()->user()->id;
+                $cancelTransaction->source_id = $collectionTransaction->id;
+                $cancelTransaction->source_type = get_class($collectionTransaction);
+                $cancelTransaction->save();
+    
+                $amount = $collectionTransaction->balance ? $collectionTransaction->balance : $collectionTransaction->amount;
+                $collection = $collectionTransaction->collection;
+                $collection->balance -= $collectionTransaction->balance;
+                $collection->save();
+
+                $remarks = 'Cart: ' . $cart->reference_number;
+    
+                $this->collectionTransaction($cancelTransaction, $cart->customer, CollectionTransactionType::CANCEL(), $amount, null, $remarks);
+            }
         }
 
       return redirect()->route('reports.receiptDetail', $cart->id)
