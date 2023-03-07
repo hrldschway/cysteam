@@ -54,7 +54,7 @@
                             class="form-control searchable-select">
                             <option value="All">All</option>
                             @foreach ($salespersons as $salesperson)
-                                <option value="{{ $salesperson->id }}">{{ $salesperson->name }}</option>
+                                <option value="{{ $salesperson->id }}">{{ $salesperson->user->name }}</option>
                             @endforeach
                         </select>
 
