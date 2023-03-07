@@ -54,7 +54,7 @@ class CustomersReportExport implements FromQuery, Responsable, WithHeadings, Wit
                         $query->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
                             ->where('supplier_items.supplier_id', $this->request->supplierId);
                     })->when($this->request->salesPersonId != 'All', function ($query) {
-                        $query->join('users', 'users.id', '=', 'carts.salesman_id')
+                        $query->join('users', 'users.id', '=', 'carts.salesperson_id')
                             ->where('users.id', $this->request->salesPersonId);
                     })->groupBy(
                         'customers.id',
