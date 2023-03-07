@@ -4,7 +4,6 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CollectionTransactionType;
-use App\Enums\PaymentAmountType;
 use App\Enums\PaymentTerms;
 use App\Models\AdjustmentRequest;
 use App\Models\CancelTransaction;
@@ -124,7 +123,12 @@ trait CollectionTrait
                     $collectionTransaction->reference_id = $model->source_id;
 
                     $updateCollectionTransaction = CollectionTransaction::find($model->source_id);
+                    $updateCollectionTransaction->reference_id = $model->source_id;
+                    $updateCollectionTransaction->source_id = $model->source_id;
+                    $updateCollectionTransaction->source_type = CancelTransaction::class;
+                    $updateCollectionTransaction->type = CollectionTransactionType::CANCEL;
                     $updateCollectionTransaction->balance = 0;
+                    $updateCollectionTransaction->remarks = $remarks ? $remarks : '';
                     $updateCollectionTransaction->save();
                     break;
                 case AdjustmentRequest::class:
