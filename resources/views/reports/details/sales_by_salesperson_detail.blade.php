@@ -12,15 +12,15 @@
                 </li>
             @else
                 <li class="breadcrumb-item">
-                    <a href="{{ route('dashboard') }}" class="text-primary">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="text-muted">Dashboard</a>
                 </li>
                 @yield('breadcrumb-items')
             @endif
             <li class="breadcrumb-item">
-                <a href="{{ route('reports.salesBySalesperson', $user->id) }}" class="text-primary">Salesman Sales</a>
+                <a href="{{ route('reports.salesBySalesperson', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end,]) }}" class="text-muted">Sales by Salesperson Overview</a>
             </li>
             <li class="breadcrumb-item">
-                <a class="text-muted">Salesman Details</a>
+                <span class="text-muted">Salesperson Details</span>
             </li>
         </ul>
         <x-date-filter :filter="$filter"/>
@@ -28,7 +28,7 @@
 </div>
 
 <h3 class="mb-5" style="margin-top: -1rem">
-    <a href="{{ route('users.show', $user->id) }}" class="font-weight-bolder text-dark-75 font-size-h3">{{ ucwords($user->name) }}</a>
+    <a href="{{ route('salespersons.show', $salesperson->id) }}" class="font-weight-bolder text-dark-75 font-size-h3">{{ $salesperson->user->name }}</a>
      <span class="font-weight-bold text-dark-75 font-size-h3"> Sales Report</span> 
 </h3>
 
@@ -120,8 +120,8 @@
     <div class="card-body">
         <div class="row justify-content-end">
             <div class="w-100">
-                <form action="" method="GET">
-                    <div class="form-group">
+                <form class="mb-0" action="" method="GET">
+                    <div class="form-group mb-0">
                         <div class="input-group">
                             <input type="text" class="form-control" name="searchQuery" value="{{ request()->searchQuery }}" placeholder="Search for..."/>
 
