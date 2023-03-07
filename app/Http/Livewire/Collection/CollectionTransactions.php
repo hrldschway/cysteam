@@ -6,6 +6,7 @@ use App\Enums\CollectionPaymentStatus;
 use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\Salesperson;
 use App\Models\User;
 use App\Traits\CustomWithPagination;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,9 @@ class CollectionTransactions extends Component
 
     protected function getSalesPersons()
     {
-        return DB::table('users')->select('id', 'name as text')->get();
+        $salesPersons = Salesperson::all();
+        
+        return $salesPersons;
     }
 
     protected function getCollectionTransactions()
@@ -46,11 +49,10 @@ class CollectionTransactions extends Component
             });
         }
         $collectionTransactions = $collectionTransactions->whereHasMorph('source', [Cart::class], function ($query) {
-            if (User::where('id', $this->selectedSalesperson)->exists()) {
-                $query->whereHas('salesman', function ($query) {
-                    $query->where('name', $this->selectedSalesperson);
-                });
+            if (Salesperson::where('id', $this->selectedSalesperson)->exists()) {
+                $query->where('salesperson_id', $this->selectedSalesperson); 
             }
+
             if ($this->receiptNo) {
                 $query->where(function ($query) {
                     $query->where('si_number', 'LIKE', '%' . $this->receiptNo . '%')

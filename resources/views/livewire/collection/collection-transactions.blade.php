@@ -65,7 +65,7 @@
                                 <option value="All">All</option>
                                 @foreach ($salesPersons as $salesPerson)
                                     <option value="{{ $salesPerson->id }}">
-                                        {{ $salesPerson->text }}
+                                        {{ $salesPerson->user->name }}
                                     </option>
                                 @endforeach
                             </select>
