@@ -105,10 +105,11 @@
                         <div class="d-flex justify-content-between pb-5">
                             <div class="bg-light-secondary py-3 rounded-md col-md-7 mr-5">
                                 <!--begin::Body-->
+                                <span class="font-weight-bold text-dark-50 font-size-h5">Interest</span>
                                 <div class="d-flex justify-content-between">
                                     <div class="d-flex flex-col line-height-md mb-2">
                                         <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
-                                        <span class="font-weight-bold text-dark-50 font-size-xs">Interest</span>
+                                        <span class="font-weight-bold text-dark-50 font-size-xs">Total</span>
                                     </div>
                                     <div class="d-flex flex-col line-height-md mb-2">
                                         <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($interestAmountBalance, 'PHP')</span>
@@ -116,10 +117,11 @@
                                     </div>
                                 </div>
                                 <div class="border-top mb-3 border-dark"></div>
+                                <span class="font-weight-bold text-dark-50 font-size-h5">VAT</span>
                                 <div class="d-flex justify-content-between">
                                     <div class="d-flex flex-col line-height-md">
                                         <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
-                                        <span class="font-weight-bold text-dark-50 font-size-xs">VAT</span>
+                                        <span class="font-weight-bold text-dark-50 font-size-xs">Total</span>
                                     </div>
                                     <div class="d-flex flex-col line-height-md">
                                         <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($vatAmountBalance, 'PHP')</span>
