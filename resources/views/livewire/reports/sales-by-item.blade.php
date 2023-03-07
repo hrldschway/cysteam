@@ -7,7 +7,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <div class="font-size-h3 font-weight-bolder">
-                                {{ number_format($totalCartItems->items, 2) }}
+                                {{ number_format(floatval($totalCartItems->items)) }}
                             </div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
                                 @if ($totalCartItems->items > 1)
@@ -33,7 +33,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <div class="font-size-h3 font-weight-bolder">
-                                {{ round($totalCartItems->quantity, 3) }}
+                                {{ floatval(number_format($totalCartItems->quantity, 3)) }}
                             </div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
                                 Quantity
