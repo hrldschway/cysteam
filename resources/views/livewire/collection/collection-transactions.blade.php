@@ -4,7 +4,7 @@
             href="
          {{ route('collections.exportCollectionTransactions', [
              'customer' => $selectedCustomer,
-             'salesPerson' => $selectedSalesperson,
+             'salesperson' => $selectedSalesperson,
              'paymentStatus' => $selectedPaymentStatus,
              'receiptNo' => $receiptNo,
              'dueDateFilter' => $dueDateFilter,
