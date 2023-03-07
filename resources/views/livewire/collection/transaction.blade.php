@@ -354,7 +354,7 @@
                                 @php
                                     $payment = App\Models\Payment::find($collectionTransaction->source_id);
                                 @endphp
-                                    <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
+                                    <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != App\Models\Payment::class && $collectionTransaction->source_type != App\Models\CancelTransaction::class) class="table-success" @endif>
                                         <td class="align-top">
                                             @switch($collectionTransaction->source_type)
                                                 @case('App\Models\Cart')
@@ -407,11 +407,10 @@
                                                 @break
 
                                                 @case('App\Models\CancelTransaction')
-                                                    <span>Cancelled</span><br>
-                                                    <span class="text-muted"> Cancelled:
-                                                        @if ($collectionTransaction->reference)
-                                                            <a
-                                                                href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
+                                                    <span>Canceled</span><br>
+                                                        @if ($collectionTransaction->remarks)
+                                                        <span class="text-muted"> Canceled:
+                                                            <span class="text-primary">{{ $collectionTransaction->remarks }}</span>
                                                         @endif
                                                     </span>
                                                 @break
@@ -535,6 +534,10 @@
                                                     @money($collectionTransaction->balance ?? 0, 'PHP')
                                                     @break
 
+                                                @case('App\Models\CancelTransaction')
+                                                    @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                    @break
+
                                                 @default
                                             @endswitch
                                         </td>
@@ -637,6 +640,48 @@
                                                                         </a>
                                                                     </li>
                                                                 @endif
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                @break
+
+                                                @case('App\Models\CancelTransaction')
+                                                    <div class="dropdown dropdown-inline">
+                                                        <a href="#"
+                                                            class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                            <i class="ki ki-bold-more-ver"></i>
+                                                        </a>
+                                                        <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                            style="width: 250px">
+                                                            <ul class="navi navi-hover">
+                                                                <li class="navi-item">
+                                                                    <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                        wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
+                                                                        class="navi-link cursor-pointer">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-pen"></i></span>
+                                                                        <span class="navi-text">Remarks</span>
+                                                                    </a>
+                                                                </li>
+
+                                                                <li class="navi-item">
+                                                                    @if ($collectionTransaction->collection_group_id)
+                                                                        <a wire:click="detach('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-close"></i></span>
+                                                                            <span class="navi-text">Detach Collection Group</span>
+                                                                        </a>
+                                                                    @else
+                                                                        <a wire:click="openCreateModal('{{ $collectionTransaction->id }}')"
+                                                                            class="navi-link cursor-pointer">
+                                                                            <span class="navi-icon"><i
+                                                                                    class="la la-paperclip"></i></span>
+                                                                            <span class="navi-text">Attach Collection Group</span>
+                                                                        </a>
+                                                                    @endif
+                                                                </li>
                                                             </ul>
                                                         </div>
                                                     </div>
