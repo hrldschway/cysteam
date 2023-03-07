@@ -28,12 +28,8 @@ class CustomerAddressChart extends BaseChart
         $data = [];
 
         foreach($customers as $customer) {
-            if($customer->municipality_id) {
-                $labels[] = Municipality::where('id', $customer->municipality_id)->first()->name;
-            } else {
-                $labels[] = 'None';
-            }
-
+            $labels [] = object_get(Municipality::select('name')
+                ->where('id', $customer->municipality_id)->first(), 'name', 'None');
             $data[] = $customer->total;
 
         }
