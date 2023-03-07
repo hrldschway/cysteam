@@ -20,6 +20,7 @@
                 Municipality/City Details
             </h3>
         </div>
+        @if($municipality->customers->isEmpty())
         <div class="card-toolbar">
             <!--begin::Button-->
             <form class="d-inline" action="{{ route('municipalities.destroy', $municipality->id)}}" method="post">
@@ -32,6 +33,7 @@
             </form>
             <!--end::Button-->
         </div>
+        @endif
     </div>
     <div class="card-body">
         <div class="dataTables_wrapper dt-bootstrap4 no-footer">

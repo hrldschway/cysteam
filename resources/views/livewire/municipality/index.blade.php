@@ -98,6 +98,7 @@
                                 <span class="navi-text">Edit</span>
                               </a>
                             </li>
+                            @if($municipality->customers->isEmpty())
                             <li class="navi-item">
                                 <a wire:click="confirm({{ $municipality->id }})"
                                     class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
@@ -105,6 +106,7 @@
                                     <span class="navi-text">Delete</span>
                                 </a>
                             </li>
+                            @endif
                           </ul>
                         </div>
                       </div>
