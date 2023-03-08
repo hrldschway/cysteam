@@ -4,7 +4,7 @@
             href="
          {{ route('collections.exportCollectionTransactions', [
              'customer' => $selectedCustomer,
-             'salesPerson' => $selectedSalesperson,
+             'salesperson' => $selectedSalesperson,
              'paymentStatus' => $selectedPaymentStatus,
              'receiptNo' => $receiptNo,
              'dueDateFilter' => $dueDateFilter,
@@ -65,7 +65,7 @@
                                 <option value="All">All</option>
                                 @foreach ($salesPersons as $salesPerson)
                                     <option value="{{ $salesPerson->id }}">
-                                        {{ $salesPerson->text }}
+                                        {{ $salesPerson->user->name }}
                                     </option>
                                 @endforeach
                             </select>
