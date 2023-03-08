@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Reports\SalesBy;
 
+use App\Enums\CartItemState;
 use App\Enums\CartState;
 use App\Models\Customer;
 use App\Models\CustomerCategory as CustomerCategoryModel;
@@ -51,11 +52,12 @@ class CustomerCategory extends Component
                         $query->where('salesperson_id', $this->selectedSalesperson);
                     })->when($this->selectedPrincipal != 0, function ($query) {
                         $query->whereHas('cartItems', function ($query) {
-                            $query->whereHas('item', function ($query) {
-                                $query->whereHas('supplierItems', function ($query) {
-                                    $query->where('supplier_id', $this->selectedPrincipal);
+                            $query->where('state', CartItemState::COMPLETED)
+                                ->whereHas('item', function ($query) {
+                                    $query->whereHas('supplierItems', function ($query) {
+                                        $query->where('supplier_id', $this->selectedPrincipal);
+                                    });
                                 });
-                            });
                         });
                     })->sum('gross_profit');
             }
