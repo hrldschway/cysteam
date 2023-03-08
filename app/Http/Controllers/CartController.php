@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartItemState;
 use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\CollectionTransactionType;
@@ -606,9 +607,19 @@ class CartController extends Controller
         $cart->state = CartState::VOID;
         $cart->save();
 
+        foreach ($cart->cartItems as $cartItem) {
+            $cartItem->state = CartItemState::VOID;
+            $cartItem->save();
+        }
+
         foreach($cart->receipts as $receipt) {
             $receipt->state = CartState::VOID;
             $receipt->save();
+
+            foreach ($receipt->receiptItems as $receiptItem) {
+                $receiptItem->state = CartItemState::VOID;
+                $receiptItem->save();
+            }
         }
         
         if ($cart->customer && $cart->customer->collection && $cart->customer->collection->collectionTransactions) {
