@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartItemState;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Enums\CompanyDetailType;
@@ -539,11 +540,13 @@ class ReportController extends Controller
             
             if ($filter == "range") {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('receipt_date', '>=', $request->start)
-                    ->whereDate('receipt_date', '<=', $request->end)->get();
+                    ->where('state', CartItemState::COMPLETED)
+                        ->whereDate('receipt_date', '>=', $request->start)
+                            ->whereDate('receipt_date', '<=', $request->end)->get();
             } else {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('receipt_date', now())->get();
+                    ->where('state', CartItemState::COMPLETED)
+                        ->whereDate('receipt_date', now())->get();
             }
 
             $totalSales = 0;
@@ -567,7 +570,7 @@ class ReportController extends Controller
         }
         
         $cartItems = CartItem::whereHas('item', function ($query) {
-            $query->whereHas('supplierItems');
+            $query->whereHas('supplierItems')->where('state', CartItemState::COMPLETED);
         })->filterByDate($filter)->get();
 
         $totalSales = 0;
