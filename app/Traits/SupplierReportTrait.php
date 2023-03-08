@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\CartItemState;
 use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\ReceiptItem;
@@ -28,7 +29,7 @@ trait SupplierReportTrait
                     });
             })->whereHas('receipt', function ($query) {
                 $query->where('is_first_receipt', true);
-            });
+            })->where('state', CartItemState::COMPLETED);
 
         return filterByDate($totalCartItems)->first();
     }
@@ -54,7 +55,7 @@ trait SupplierReportTrait
                     });
             })->whereHas('receipt', function ($query) {
                 $query->where('is_first_receipt', true);
-            });
+            })->where('state', CartItemState::COMPLETED);
 
         return filterByDate($cartItems, 'created_at')
             ->groupBy('item_id')->orderByDesc('quantity')->paginate();
@@ -76,7 +77,7 @@ trait SupplierReportTrait
                     });
             })->whereHas('receipt', function ($query) {
                 $query->where('is_first_receipt', true);
-            });
+            })->where('state', CartItemState::COMPLETED);
 
         return filterByDate($cartItems, 'created_at')
             ->groupBy('item_id')->orderByDesc('quantity')->take(10)->get();
@@ -110,6 +111,7 @@ trait SupplierReportTrait
             ->where('users.id', $supplierId)
             ->whereDate('receipts.created_at', '>=', $startDate)
             ->whereDate('receipts.created_at', '<=', $endDate)
+            ->where('receipt_items.state', CartItemState::COMPLETED)
             ->where(function ($query) use ($request) {
                 $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('company', 'LIKE', '%' . $request->search . '%')
