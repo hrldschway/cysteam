@@ -112,7 +112,7 @@
                 </div>
 
                 <div class="d-flex justify-content-between mb-5">
-                    <div class="col-md-6 px-0">
+                    <div class="col-md-8 px-0">
                         <div class="input-group d-flex" wire:ignore>
                             <select name="selectedPaymentStatus" id="payment-status-select"
                                 class="form-control searchable-select" style="width: 60%">
@@ -129,7 +129,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4 px-0">
                         <div class="input-group d-flex justify-content-end" wire:ignore>
                             <div class="input-group-text">
                                 <span id="kt_dashboard_daterangepicker" data-toggle="tooltip"
@@ -361,68 +361,68 @@
                 renderSalespersonSelect();
                 renderDueDateSelect();
                 renderPaymentStatusSelect();
-            });
 
-            $(function() {
-                var start = moment("{{ request()->start ?? now() }}");
-                var end = moment("{{ request()->end ?? now() }}");
-                var startDate = "";
-                var endDate = "";
+                $(function() {
+                    var start = moment("{{ request()->start ?? now() }}");
+                    var end = moment("{{ request()->end ?? now() }}");
+                    var startDate = "";
+                    var endDate = "";
 
-                function cb(start, end, label) {
-                    var title = '';
-                    var range = '';
+                    function cb(start, end, label) {
+                        var title = '';
+                        var range = '';
 
-                    if ((end - start) < 100 || label == 'Today') {
-                        title = 'Today:';
-                        range = start.format('MMM D');
-                    } else {
-                        range = start.format('MMM D') + ' - ' + end.format('MMM D');
-                    }
-
-                    $('#kt_dashboard_daterangepicker_date').html(range);
-                    $('#kt_dashboard_daterangepicker_title').html(title);
-                }
-
-                $('#kt_dashboard_daterangepicker').daterangepicker({
-                        startDate: start,
-                        endDate: end,
-                        opens: 'left',
-                        buttonClasses: ['btn btn-default'],
-                        applyClass: 'btn-small btn-primary',
-                        cancelClass: 'btn-small',
-                        format: 'YYYY-MM-DD',
-                        separator: ' to ',
-                        locale: {
-                            applyLabel: 'Submit',
-                            fromLabel: 'From',
-                            toLabel: 'To',
-                            customRangeLabel: 'Custom Range',
-                            monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-                                'August',
-                                'September', 'October', 'November', 'December'
-                            ],
-                            firstDay: 1
+                        if ((end - start) < 100 || label == 'Today') {
+                            title = 'Today:';
+                            range = start.format('MMM D');
+                        } else {
+                            range = start.format('MMM D') + ' - ' + end.format('MMM D');
                         }
-                    },
-                    function(start, end, label) {
-                        console.log("Callback has been called!");
-                        startDate = start;
-                        endDate = end;
 
-                        cb(start, end, '');
-
-                    });
-
-                $(document).on('click', '.daterangepicker .applyBtn', function(e) {
-                    @this.set('startingDate', startDate.format('YYYY-MM-DD'));
-                    @this.set('endingDate', endDate.format('YYYY-MM-DD'));
-                    console.log(startDate.format('YYYY-MM-DD'));
-                    console.log(endDate.format('YYYY-MM-DD'));
-
-                    if (!startDate) {
-                        @this.set('endingDate', start.format('YYYY-MM-DD'));
+                        $('#kt_dashboard_daterangepicker_date').html(range);
+                        $('#kt_dashboard_daterangepicker_title').html(title);
                     }
+
+                    $('#kt_dashboard_daterangepicker').daterangepicker({
+                            startDate: start,
+                            endDate: end,
+                            opens: 'left',
+                            buttonClasses: ['btn btn-default'],
+                            applyClass: 'btn-small btn-primary',
+                            cancelClass: 'btn-small',
+                            format: 'YYYY-MM-DD',
+                            separator: ' to ',
+                            locale: {
+                                applyLabel: 'Submit',
+                                fromLabel: 'From',
+                                toLabel: 'To',
+                                customRangeLabel: 'Custom Range',
+                                monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                                    'August',
+                                    'September', 'October', 'November', 'December'
+                                ],
+                                firstDay: 1
+                            }
+                        },
+                        function(start, end, label) {
+                            console.log("Callback has been called!");
+                            startDate = start;
+                            endDate = end;
+
+                            cb(start, end, '');
+
+                        });
+
+                    $(document).on('click', '.daterangepicker .applyBtn', function(e) {
+                        @this.set('startingDate', startDate.format('YYYY-MM-DD'));
+                        @this.set('endingDate', endDate.format('YYYY-MM-DD'));
+                        console.log(startDate.format('YYYY-MM-DD'));
+                        console.log(endDate.format('YYYY-MM-DD'));
+
+                        if (!startDate) {
+                            @this.set('endingDate', start.format('YYYY-MM-DD'));
+                        }
+                    });
                 });
             });
         });
