@@ -314,7 +314,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
+        $cartItems = CartItem::whereHas('cart')->where('state', CartItemState::COMPLETED)->filterByDate($filter)->get();
 
         $totalDiscount = $cartItems->sum('discount');
 
@@ -328,9 +328,9 @@ class ReportController extends Controller
                         })->orWhereHas('user', function ($query) use ($request) {
                             $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
                         });
-        })->filterByDate($filter)->paginate(15);
+        })->where('state', CartState::COMPLETED)->filterByDate($filter)->paginate(15);
 
-        $totalCustomer = $carts->unique('customer_id')->count();
+        $totalCustomer = $carts->where('state', CartState::COMPLETED)->unique('customer_id')->count();
 
         $carts->appends(['filter' => $request->filter,
                          'start' => $request->start,

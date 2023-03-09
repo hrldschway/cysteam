@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartItemState;
 use App\Models\CartItem;
 use App\Models\Supplier;
 use Illuminate\Contracts\Support\Responsable;
@@ -93,11 +94,11 @@ class SalesByPrincipalExport implements FromQuery, Responsable, WithHeadings, Wi
             
         if ($this->request->filter == "range") {
             $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', '>=' , $this->request->start)
-                ->whereDate('receipt_date', '<=' , $this->request->end)->get();
+                ->whereDate('receipt_date', '<=' , $this->request->end)->where('state', CartItemState::COMPLETED)->get();
         } elseif ($this->request->filter == "today") {
-            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', now())->get();
+            $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', now())->where('state', CartItemState::COMPLETED)->get();
         } else {
-            $cartItems = CartItem::whereIn('item_id', $itemIds)->get();
+            $cartItems = CartItem::whereIn('item_id', $itemIds)->where('state', CartItemState::COMPLETED)->get();
         }
 
         $totalSales = 0;

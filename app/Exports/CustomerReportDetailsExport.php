@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartState;
 use App\Models\Customer;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
@@ -55,6 +56,7 @@ class CustomerReportDetailsExport implements Responsable, FromQuery, WithHeading
             ->where('customers.id', $this->customer->id)
             ->whereDate('carts.receipt_date', '>=', $this->request->start)
             ->whereDate('carts.receipt_date', '<=', $this->request->end)
+            ->where('carts.state', CartState::COMPLETED)
             ->when($this->request->supplierId != 'All', function ($query) {
                 $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
                     ->where('supplier_items.supplier_id', $this->request->supplierId);
