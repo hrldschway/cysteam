@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartItemState;
 use App\Models\CartItem;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -48,7 +49,7 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
                                 $query->where('salesperson_id', $selectedSalesperson); 
                             });
                         })
-                        
+                        ->where('state', CartItemState::COMPLETED)
                         ->when($this->request->filter == 'range', function ($query) {
                             $query->whereDate('receipt_date', '>=' , $this->request->start)
                             ->whereDate('receipt_date', '<=' , $this->request->end);
