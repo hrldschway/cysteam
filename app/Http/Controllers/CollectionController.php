@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Exports\Collection\CollectionTransactions;
+use App\Enums\CollectionTransactionType;
 use App\Exports\Collection\CollectionTransactionsExport;
 use App\Exports\CollectionOverviewExport;
 use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
+use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -35,9 +36,24 @@ class CollectionController extends Controller
 
     public function histories(Collection $collection, CollectionTransaction $collectionTransaction, Request $request)
     {
-        $histories = CollectionTransaction::where('reference_id', $collectionTransaction->id)->get();
+        $histories = CollectionTransaction::select('*')
+            ->selectRaw("IF(type = 'payment', true, false) AS is_payment")
+            ->where('reference_id', $collectionTransaction->id)
+            ->where('source_type', Payment::class)->get();
 
-        $totalAmountPaid = $histories->sum('amount');
+        $totalPaid = CollectionTransaction::selectRaw('SUM(amount) as total_paid')
+            ->where('reference_id', $collectionTransaction->id)
+            ->where('source_type', Payment::class)
+            ->where('type', CollectionTransactionType::PAYMENT)
+            ->pluck('total_paid')->first();
+
+        $totalCancelled = CollectionTransaction::selectRaw('SUM(amount) as total_paid')
+            ->where('reference_id', $collectionTransaction->id)
+            ->where('source_type', Payment::class)
+            ->where('type', CollectionTransactionType::CANCEL)
+            ->pluck('total_paid')->first();
+
+        $totalAmountPaid = (float) $totalPaid - (float) $totalCancelled;
 
         return view('collection.histories', compact('collection', 'collectionTransaction', 'histories', 'totalAmountPaid'));
     }
