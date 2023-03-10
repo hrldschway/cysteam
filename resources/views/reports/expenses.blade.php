@@ -7,7 +7,7 @@
     <a class="text-muted">Overview</a>
 </li>
 @endsection
-@section('showDateFilter', true)
+@section('showDateFilterWithYear', true)
 
 @section('content')
 <div class="row"> 
