@@ -170,8 +170,10 @@
                                                 @if ($booking->booking_module == 'Quotation')
                                                     <label class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">Quotation</label>
                                                 @endif
-                                                <span class="d-block text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
-    
+                                                <div class="d-flex align-items-center">
+                                                    <span class="d-block text-muted font-weight-bold mr-2">#{{ $booking->id }}</span>
+                                                    <span class="d-block text-muted">{{ Carbon\Carbon::parse($booking->created_at)->format('F j, Y h:i:s A')}}</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
@@ -259,25 +261,27 @@
                                                         </a>
                                                     </li>
 
-                                                    @if(!$booking->cart)
                                                     <li class="navi-item">
-                                                        <a href="{{ route('bookings.edit', $booking->id) }}" class="navi-link">
-                                                            <span class="navi-icon"><i class="la la-pencil"></i></span>
-                                                            <span class="navi-text">Edit</span>
+                                                        <a wire:click.prevent="confirmDuplicateBooking({{ $booking->id }})" class="navi-link cursor-pointer">
+                                                            <span class="navi-icon"><i class="flaticon2-copy"></i></span>
+                                                            <span class="navi-text">Duplicate</span>
                                                         </a>
                                                     </li>
 
-                                                    <li class="navi-item">
-                                                        <form action="{{ route('bookings.destroy', $booking->id)}}"
-                                                          method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a class="btn-delete-booking navi-link" style="cursor: pointer">
+                                                    @if(!$booking->cart)
+                                                        <li class="navi-item">
+                                                            <a href="{{ route('bookings.edit', $booking->id) }}" class="navi-link">
+                                                                <span class="navi-icon"><i class="la la-pencil"></i></span>
+                                                                <span class="navi-text">Edit</span>
+                                                            </a>
+                                                        </li>
+
+                                                        <li class="navi-item">
+                                                            <a wire:click.prevent="confirmDeleteBooking({{ $booking->id }})" class="navi-link cursor-pointer" style="cursor: pointer">
                                                                 <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                 <span class="navi-text">Delete</span>
                                                             </a>
-                                                        </form>
-                                                    </li>
+                                                        </li>
                                                     @endif
                                                 </ul>
                                             </div>
