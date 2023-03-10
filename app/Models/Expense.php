@@ -93,8 +93,14 @@ class Expense extends Model
                 $query->whereDate('expense_at', '>=', request()->start)
                     ->whereDate('expense_at', '<=', request()->end);
                 break;
+            case "currentMonth":
+                $query->whereMonth('expense_at', Carbon::now()->month);
+                break;
+            case "thisYear":
+                $query->whereYear('expense_at', Carbon::now()->year);
+                break;
             default:
-                $query->whereDate('expense_at', Carbon::now());
+                $query->whereMonth('expense_at', Carbon::now()->month);
                 break;
         }
     }
