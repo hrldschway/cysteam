@@ -67,11 +67,24 @@ trait CartVoidable
                     'collection_transaction_id',
                     $collectionTransaction->id
                 )->get() as $payment) {
-                    $paymentCollectionTransaction = DB::table('collection_transactions')
-                        ->where('source_id', $payment->id)
-                        ->where('source_type', Payment::class)
-                        ->delete();
-                    $payment->delete();
+                    $cancelPayment = $payment->replicate([
+                        'date'
+                    ]);
+                    $cancelPayment->date = Carbon::today()->format('Y-m-d');
+                    $cancelPayment->save();
+                    $paymentCollectionTransaction = CollectionTransaction::where('source_id', $payment->id)
+                        ->where('source_type', Payment::class)->first();
+                    $cancelCollectionTransactionPayment = $paymentCollectionTransaction->replicate([
+                        'source_id',
+                        'type',
+                        'extra_parameter',
+                        'transaction_code',
+                        'payment_type',
+                        'deleted_at'
+                    ]);
+                    $cancelCollectionTransactionPayment->source_id = $cancelPayment->id;
+                    $cancelCollectionTransactionPayment->type = CollectionTransactionType::CANCEL;
+                    $cancelCollectionTransactionPayment->save();
                 }
 
                 if ($collectionTransaction->balance) {
