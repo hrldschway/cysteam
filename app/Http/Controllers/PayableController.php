@@ -204,4 +204,93 @@ class PayableController extends Controller
             'hasMorePages' => $partners->hasMorePages(),
         ]);
     }
+
+    public function selectPartners(Request $request)
+	{
+        $suppliers = Supplier::select('id', 'name')
+        ->where('name', 'LIKE', '%' . $request->search . '%')
+        ->orderBy('name')->get();
+
+        $partners = collect();
+
+        foreach ($suppliers as $supplier) {
+            
+            $partners->push([
+                'id' => $supplier->id . '-' . get_class($supplier),
+                'text' => $supplier->name . ' (' . class_basename($supplier) . ')'
+            ]);
+        }
+
+        $employees = Employee::select('id', 'first_name', 'middle_name', 'last_name')
+            ->where(function ($query) use ($request) {
+                $query->where('first_name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('middle_name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('last_name', 'LIKE', '%' . $request->search . '%');
+            })->orderBy('first_name')->get();
+
+        foreach ($employees as $employee) {
+
+            $partners->push([
+                'id' => $employee->id . '-' . get_class($employee),
+                'text' => $employee->full_name . ' (' . class_basename($employee) . ')'
+            ]);
+        }
+
+        $employeeBenefitTypes = EmployeeBenefitType::select('id', 'name', 'description')
+            ->where(function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('description', 'LIKE', '%' . $request->search . '%');
+            })->orderBy('name')->get();
+
+        foreach ($employeeBenefitTypes as $employeeBenefitType) {
+
+            $partners->push([
+                'id' => $employeeBenefitType->id . '-' . get_class($employeeBenefitType),
+                'text' => $employeeBenefitType->name . ' (' . preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($employeeBenefitType)) . ')'
+            ]);
+        }
+
+        $companyDetail = CompanyDetail::select('id', 'content')
+            ->where('type', CompanyDetailType::NAME)
+            ->where('content', 'LIKE', '%' . $request->search . '%')->first();
+
+        if ($companyDetail) {
+
+            $partners->push([
+                'id' => $companyDetail->id . '-' . get_class($companyDetail),
+                'text' => $companyDetail->content . ' (Company)',
+            ]);
+        }
+
+        $payslipDeductionTypes = PayslipDeductionType::select('id', 'name')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('name')->get();
+
+        foreach ($payslipDeductionTypes as $payslipDeductionType) {
+            if (!$payslipDeductionType->payable) {
+                continue;
+            }
+
+            if ($payslipDeductionType->payable->payableTransactions->isEmpty()) {
+                continue;
+            }
+
+            $partners->push([
+                'id' => $payslipDeductionType->id . '-' . get_class($payslipDeductionType),
+                'text' => $payslipDeductionType->name . ' (Deduction Type)',
+            ]);
+        }
+        
+        $partners = $partners->paginate(15);
+
+        $items = $partners->items();
+        if ($request->page == 1) {
+            $items = collect($partners->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+        }
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $partners->hasMorePages(),
+        ]);
+	}
 }
