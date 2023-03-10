@@ -2,15 +2,20 @@
 
 namespace App\Http\Livewire\Booking;
 
+use App\Enums\BookingModule;
 use App\Models\Booking;
+use App\Models\BookingItem;
 use App\Models\Salesperson;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Throwable;
 
 class Index extends Component
 {
-    use WithPagination;
+    use WithPagination, LivewireAlert;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -19,6 +24,15 @@ class Index extends Component
         'selectedStatus' => ['except' => 'All'],
         'selectedSalesperson' => ['except' => 'All']
     ];
+
+    protected function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'duplicateBooking',
+            'deleteBooking'
+        ];
+    }
     
     public $search;
 
@@ -43,6 +57,111 @@ class Index extends Component
         });
 
         return $bookings;
+    }
+
+    public function confirmDuplicateBooking(Booking $booking)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Duplicate Booking?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'duplicateBooking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Duplicate',
+            'reverseButtons' => true,
+            'data' => ['booking' => $booking->id]
+        ]);
+    }
+
+    public function duplicateBooking($data)
+    {
+        if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
+            $duplicateBooking = new Booking();
+            $duplicateBooking->customer_id = $booking->customer_id;
+            $duplicateBooking->trucking_id = $booking->trucking_id;
+            $duplicateBooking->salesperson_id = $booking->salesperson_id;
+            $duplicateBooking->salesman_id = $booking->salesman_id;
+            $duplicateBooking->dr_number = $booking->dr_number;
+            $duplicateBooking->document_id = $booking->document_id;
+            $duplicateBooking->si_number = $booking->si_number;
+            $duplicateBooking->due_date_at = $booking->due_date_at;
+            $duplicateBooking->receipt_date = $booking->receipt_date;
+            $duplicateBooking->description = $booking->description;
+            $duplicateBooking->booking_module = $booking->booking_module;
+            $duplicateBooking->delivery_date = $booking->delivery_date;
+            $duplicateBooking->is_done = 0;
+            $duplicateBooking->save();
+    
+            foreach ($booking->bookingItems as $bookingItem) {
+                $newBookingItem = new BookingItem();
+                $newBookingItem->booking_id = $duplicateBooking->id;
+                $newBookingItem->item_id = $bookingItem->item_id;
+                $newBookingItem->price = $bookingItem->price;
+                $newBookingItem->price_markup_percentage = $bookingItem->price_markup_percentage;
+                $newBookingItem->price_markup_amount = $bookingItem->price_markup_amount;
+                $newBookingItem->quantity = $bookingItem->quantity;
+                $newBookingItem->served_quantity = $bookingItem->served_quantity;
+                $newBookingItem->save();
+            }
+            
+            $this->emitTo('booking.index', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Booking was successfully duplicated.',
+            ]);
+        }
+    }
+
+    public function confirmDeleteBooking(Booking $booking)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Booking?',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteBooking',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['booking' => $booking->id]
+        ]);
+    }
+
+    public function deleteBooking($data)
+    { 
+        if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
+            if ($booking->cart && $booking->booking_module == BookingModule::BOOKING) {
+                return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
+            }
+            try {
+                foreach ($booking->bookingItems as $bookingItem) {
+                    $bookingItem->sizes()->detach();
+                    $bookingItem->delete();
+                }
+                $booking->delete();
+            } catch (Throwable $th) {
+                info($th);
+            }
+            
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'Booking was successfully deleted.',
+            ]);
+        }
+        
     }
 
     public function render(Request $request)
