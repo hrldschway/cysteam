@@ -2,8 +2,10 @@
 
 namespace App\Http\Livewire\Salespersons\Receivables;
 
+use App\Models\Cart;
 use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
+use App\Models\Debt;
 use App\Models\Payment;
 use App\Models\Salesperson;
 use Livewire\Component;
@@ -38,7 +40,12 @@ class Index extends Component
                 ->when($this->startDateRange && $this->endDateRange, function ($query) {
                     $query->whereDate('collection_transactions.created_at', '>=', $this->startDateRange)
                         ->whereDate('collection_transactions.created_at', '<=', $this->endDateRange);
-                })->where('collection_transactions.balance', '>', 0)
+                })->whereHasMorph('source', [Cart::class, Debt::class])
+                        ->whereHasMorph('source', [Cart::class], function ($query) {
+                            $query->whereHas('salesperson', function ($query) {
+                                $query->where('id', $this->salesperson->id);
+                            });
+                        })->where('collection_transactions.balance', '>', 0)
                     ->where('source_type', '!=', Payment::class)
                         ->whereHas('collection', function ($query) {
                             $query->whereHas('customer', function ($query) {

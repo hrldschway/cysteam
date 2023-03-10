@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Reports;
 
+use App\Enums\CartState;
 use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Models\User;
@@ -66,6 +67,7 @@ class CustomerReport extends Component
                     ->join('cart_items', 'cart_items.cart_id', '=', 'carts.id')
                     ->whereDate('carts.receipt_date', '>=', $this->startDate)
                     ->whereDate('carts.receipt_date', '<=', $this->endDate)
+                    ->where('carts.state', CartState::COMPLETED)
                     ->where(function ($query) {
                         $query->when($this->search, function ($query) {
                             $query->where('personnel_name', 'LIKE', '%' . $this->search . '%')

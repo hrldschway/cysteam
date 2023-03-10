@@ -8,7 +8,7 @@
 </li>
 @endsection
 
-@section('showDateFilter', true)
+@section('showDateFilterWithYear', true)
 
 @section('content')
 <div class="my-5">

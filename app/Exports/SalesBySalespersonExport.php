@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartState;
 use App\Models\Salesperson;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -57,7 +58,7 @@ class SalesBySalespersonExport implements FromCollection, Responsable, WithHeadi
                 ->whereDate('receipt_date', '<=' , $this->request->end);
             })->when($this->request->filter == 'today', function ($query) {
                 $query->whereDate('receipt_date', now());
-            })->orderByDesc('total_sales');
+            })->where('state', CartState::COMPLETED)->orderByDesc('total_sales');
 
         return $salespersons->get();
     }

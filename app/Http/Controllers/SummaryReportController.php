@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartItemState;
 use App\Enums\CartState;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -20,13 +21,13 @@ class SummaryReportController extends Controller
         $filter = $request->filter;
 
         //Items
-        $totalCartItems = CartItem::whereHas('item')->filterByDate($filter)->get();
+        $totalCartItems = CartItem::whereHas('item')->where('state',  CartItemState::COMPLETED)->filterByDate($filter)->get();
         
         $totalGrossProfitItems = $totalCartItems->sum('gross_profit');
 
         //Salesperson
         $totalUsers = User::whereHas('sales', function ($query) use ($filter) {
-            $query->filterByDate($filter);
+            $query->filterByDate($filter)->where('carts.state', CartState::COMPLETED);
         })->get();
 
         $totalGrossProfit = $totalUsers->sum('salesperson_gross_profit');
@@ -52,9 +53,9 @@ class SummaryReportController extends Controller
                         
             if ($filter == "range") {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', '>=' , $request->start)                            
-                ->whereDate('receipt_date', '<=' , $request->end)->get();
+                ->whereDate('receipt_date', '<=' , $request->end)->where('state',  CartItemState::COMPLETED)->get();
             } else {
-                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', now())->get();
+                $cartItems = CartItem::whereIn('item_id', $itemIds)->whereDate('receipt_date', now())->where('state',  CartItemState::COMPLETED)->get();
             }
                     
             $totalSales = $cartItems->sum('gross_profit');
@@ -71,8 +72,7 @@ class SummaryReportController extends Controller
         // <--customer category -->
         $customerCategories = Customer::select('id', 'customer_category_id')
             ->with('carts', function($query) use ($filter) {
-                $query->select('id', 'customer_id', 'gross_profit')
-                    ->where('state', CartState::COMPLETED)->filterByDate($filter);
+                $query->select('id', 'customer_id', 'gross_profit')->filterByDate($filter);
             })->get()->groupBy('customer_category_id');
 
         $categories = collect();
@@ -84,7 +84,7 @@ class SummaryReportController extends Controller
             $totalSales = 0;
  
             foreach($customerCategory as $customer) {
-                $totalSales += $customer->carts->sum('gross_profit');            
+                $totalSales += $customer->carts->where('state', CartState::COMPLETED)->sum('gross_profit');            
             }
             $channelsTotalSales += $totalSales;
 
@@ -100,8 +100,7 @@ class SummaryReportController extends Controller
         //Area
         $municipalities = Customer::select('id', 'municipality_id')
             ->with('carts', function($query) use ($filter){
-                $query->select('id', 'customer_id', 'gross_profit')
-                    ->where('state', CartState::COMPLETED)->filterByDate($filter);
+                $query->select('id', 'customer_id', 'gross_profit')->filterByDate($filter);
             })->get()->groupBy('municipality_id');
 
         $areas = collect();
@@ -113,7 +112,7 @@ class SummaryReportController extends Controller
             $totalSales = 0;
 
             foreach($municipality as $customer) {
-                $totalSales += $customer->carts->sum('gross_profit');
+                $totalSales += $customer->carts->where('state', CartState::COMPLETED)->sum('gross_profit');
             }
 
             $areasTotalSales += $totalSales;

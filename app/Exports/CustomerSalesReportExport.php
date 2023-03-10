@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartState;
 use App\Models\Customer;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
@@ -71,6 +72,7 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             ->where('users.id', Auth::user()->id)
             ->whereDate('receipts.created_at', '>=', $startDate)
             ->whereDate('receipts.created_at', '<=', $endDate)
+            ->where('receipts.state', CartState::COMPLETED)
             ->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name', 'municipalities.name', 'customer_categories.category')
             ->orderBy('customers.company');
     }
