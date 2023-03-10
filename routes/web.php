@@ -1229,6 +1229,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payables/payableTransaction/export', [PayableController::class, 'exportPayableTransaction'])->middleware('can:viewAny,' . PayableTransaction::class)->name('exportPayableTransaction');
         Route::get('payables/export', [PayableController::class, 'exportPayable'])->middleware('can:viewAny,' . Payable::class)->name('exportPayable');
         Route::get('payables/partners', [PayableController::class, 'getPartners'])->middleware('can:viewAny,' . Payable::class)->name('partners');
+        Route::get('payables/select-partners', [PayableController::class, 'selectPartners'])->middleware('can:viewAny,' . Payable::class)->name('selectPartners');
 
         Route::get('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'setDueDate'])->middleware('can:update,payableTransaction')->name('setDueDate');
         Route::put('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'storeDueDate'])->middleware('can:update,payableTransaction')->name('storeDueDate');
