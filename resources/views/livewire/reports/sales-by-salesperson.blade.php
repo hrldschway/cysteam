@@ -122,15 +122,6 @@
         </div>
     </div>
 
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-sm btn-primary m-2 float-right" href="
-        {{ route('reports.exportSalesBySalesperson', 
-            ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
-            ">
-            <i class="icon-md la la-download"></i> Export
-        </a>
-    </div>
-
     <!--begin::Card-->
     <div class="card table-responsive card-custom mb-10">
         <div class="card-header flex-wrap">
@@ -138,6 +129,14 @@
                 <h3 class="card-label">
                     Sales by Salesperson
                 </h3>
+            </div>
+            <div class="card-toolbar">
+                <a class="btn btn-sm btn-primary float-right" href="
+                {{ route('reports.exportSalesBySalesperson', 
+                    ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
+                    ">
+                    <i class="icon-md la la-download"></i> Export
+                </a>
             </div>
         </div>
         <div class="card-body">
