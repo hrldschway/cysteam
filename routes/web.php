@@ -1108,6 +1108,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('bookings', [BookingController::class, 'store'])->middleware('can:create,' . Booking::class)->name('store');
 
         Route::put('bookings/{booking}', [BookingController::class, 'update'])->middleware('can:update,booking')->name('update');
+        Route::put('bookings/{booking}/remove-trucking', [BookingController::class, 'removeTrucking'])->name('removeTrucking');
 
         Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->middleware('can:delete,booking')->name('destroy');
     });
