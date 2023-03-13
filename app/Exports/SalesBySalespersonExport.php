@@ -59,7 +59,7 @@ class SalesBySalespersonExport implements FromCollection, Responsable, WithHeadi
             $salespersons->whereDate('receipt_date', now());
         }
                     
-        $salespersons->where('state', CartState::COMPLETED)->orderByDesc('total_sales');
+        $salespersons->where('state', CartState::COMPLETED)->orderByDesc('carts.total_sales');
 
         return $salespersons->get();
     }
