@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Reports;
 
 use App\Enums\CartItemState;
 use App\Enums\CartState;
+use App\Models\Cart;
 use App\Models\Salesperson;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -39,7 +40,7 @@ class SalesBySalesperson extends Component
             sum(carts.total_sales) as carts_total_sales,
             count(distinct(salesperson_id)) as salespersonsCount'
             ))->where('carts.state', CartState::COMPLETED)
-            ->groupBy('created_at');
+                ->groupBy('created_at');
 
         $totalSalespersons = filterByDate($totalSalespersons, 'carts.receipt_date')->first();
 
@@ -50,7 +51,6 @@ class SalesBySalesperson extends Component
     {
         $salespersons = DB::table('salespersons')
             ->join('carts', 'salespersons.id', '=', 'carts.salesperson_id')
-            ->join('cart_items', 'carts.id', '=', 'cart_items.cart_id')
                 ->select('salespersons.id', DB::raw(
                     'sum(carts.vatable_sales) as carts_vatable_sales,
                     sum(carts.vat_amount) as carts_vat_amount,
@@ -58,8 +58,8 @@ class SalesBySalesperson extends Component
                     sum(carts.cost_of_sales) as carts_cost_of_sales,
                     sum(carts.total_sales) as carts_total_sales,
                     count(distinct(salesperson_id)) as salespersonsCount'
-                    ))->where('cart_items.state', CartItemState::COMPLETED)
-                    ->groupBy('id');
+                    ))->where('carts.state', CartState::COMPLETED)
+                        ->groupBy('id');
 
         $salespersons = filterByDate($salespersons, 'carts.receipt_date');
 
