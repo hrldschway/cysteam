@@ -7,17 +7,19 @@
         <div class="card-toolbar">
             <x-font-family />
             <div class="dropdown dropdown-inline mb-2">
-                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle" data-toggle="dropdown"
-                    aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
                     <ul class="navi navi-hover">
                         <li class="navi-header pb-1">
-                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">Select Action:</span>
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                Select Action:
+                            </span>
                         </li>
                         @if ($cart->state != App\Enums\CartState::VOID)
                             <li class="navi-item">
-                                <a href="{{ route('cart.voidCart', $cart->id) }}" class="navi-link">
+                                <a id="void-cart-nav-link" class="navi-link">
                                     <span class="navi-icon">
                                         <i class="fas fa-times"></i>
                                     </span>
@@ -33,7 +35,9 @@
                                         <span class="navi-icon">
                                             <i class="fas fa-paperclip"></i>
                                         </span>
-                                        <span class="navi-text">Attach DR No.</span>
+                                        <span class="navi-text">
+                                            Attach DR No.
+                                        </span>
                                     </a>
                                 </li>
 
@@ -42,13 +46,15 @@
                                         <span class="navi-icon">
                                             <i class="fas fa-paperclip"></i>
                                         </span>
-                                        <span class="navi-text">Add SI No.</span>
+                                        <span class="navi-text">
+                                            Add SI No.
+                                        </span>
                                     </a>
                                 </li>
                             @endcan
                         @endif
 
-                        @if($cart->si_number)
+                        @if ($cart->si_number)
                             <li class="navi-item">
                                 <a href="{{ route('bookings.edit', $cart->booking_id) }}" class="navi-link">
                                     <span class="navi-icon">
@@ -59,7 +65,7 @@
                             </li>
                         @endif
 
-                        @if($cart->dr_number)
+                        @if ($cart->dr_number)
                             <li class="navi-item">
                                 <a href="{{ route('bookings.edit', $cart->booking_id) }}" class="navi-link">
                                     <span class="navi-icon">
@@ -110,8 +116,7 @@
                         @if ($cart->deliveries->isEmpty())
                             @can('deliveries_create')
                                 <li class="navi-item">
-                                    <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}"
-                                        class="navi-link">
+                                    <a href="{{ route('deliveries.create', ['cartId' => $cart->id]) }}" class="navi-link">
                                         <span class="navi-icon">
                                             <i class="fas fa-truck"></i>
                                         </span>
@@ -122,8 +127,7 @@
                         @else
                             @can('deliveries_show')
                                 <li class="navi-item">
-                                    <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}"
-                                        class="navi-link">
+                                    <a href="{{ route('deliveries.show', $cart->deliveries->first()->id) }}" class="navi-link">
                                         <span class="navi-icon">
                                             <i class="fas fa-truck"></i>
                                         </span>
@@ -217,3 +221,25 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            $("#void-cart-nav-link").click(function(e) {
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Void Cart",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, delete it!",
+                    cancelButtonText: "No, cancel!",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        window.location = "{{ route('cart.voidCart', $cart->id) }}";
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
