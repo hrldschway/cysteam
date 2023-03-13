@@ -51,14 +51,15 @@ class SalesBySalespersonExport implements FromCollection, Responsable, WithHeadi
                     sum(carts.total_sales) as carts_total_sales,
                     count(distinct(salesperson_id)) as salespersonsCount'
                 ))->groupBy('id');
-                    
 
-        $salespersons->when($this->request->filter == 'range', function ($query) {
-            $query->whereDate('receipt_date', '>=' , $this->request->start)
-                ->whereDate('receipt_date', '<=' , $this->request->end);
-            })->when($this->request->filter == 'today', function ($query) {
-                $query->whereDate('receipt_date', now());
-            })->where('state', CartState::COMPLETED)->orderByDesc('total_sales');
+        if ($this->request->filter == 'range') {
+            $salespersons->whereDate('receipt_date', '>=', $this->request->start)
+                ->whereDate('receipt_date', '<=', $this->request->end);
+        } else {
+            $salespersons->whereDate('receipt_date', now());
+        }
+                    
+        $salespersons->where('state', CartState::COMPLETED)->orderByDesc('total_sales');
 
         return $salespersons->get();
     }
