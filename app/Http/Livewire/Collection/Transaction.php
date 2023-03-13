@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Collection;
 
+use App\Enums\CollectionTransactionType;
 use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
@@ -12,9 +13,13 @@ use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Payment;
+use App\Models\User;
+use App\Traits\Receivable\Paymentable;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,6 +27,7 @@ class Transaction extends Component
 {
     use WithPagination;
     use LivewireAlert;
+    use Paymentable;
 
     protected $paginationTheme  = 'bootstrap';
 
@@ -237,6 +243,35 @@ class Transaction extends Component
         $this->dispatchBrowserEvent('swal:confirmDetach', ['collectionTransactionId' => $collectionTransactionId]);
     }
 
+    public function confirmRevertPayment(int $collectionTransactionId)
+    {
+        $this->dispatchBrowserEvent('revert-payment-input', compact('collectionTransactionId'));
+    }
+
+    public function validateRevertPaymentPassword(int $collectionTransactionId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
+
+    public function revertCollectionTransactionPayment(int $collectionTransaction, $attributes = [])
+    {
+        if ($collectionTransaction = CollectionTransaction::find($collectionTransaction)) {
+            if ($collectionTransaction->source_type == Payment::class) {
+                $this->revertPayment($collectionTransaction);
+                dump('reverted');
+            }
+        }
+    }
+
     public function closeCreateModal()
     {
         $this->dispatchBrowserEvent('reset-collection-group-select');
@@ -354,8 +389,6 @@ class Transaction extends Component
     {
         $collection = $this->getCollection();
 
-        // $collectionTransactions = $this->getCollectionTransactions();
-
         $customer = Customer::find($this->customerId);
 
         $collectionGroups = $customer->collectionGroups()->get();
@@ -383,17 +416,14 @@ class Transaction extends Component
                 $query->orderBy('due_date_at', $this->sortBy);
             })->whereNotIn(
                 'id',
-                DB::table('collection_transactions as ct')
-                    ->select('ct.id')->where('ct.collection_id', $collection->id)
-                    ->where('ct.source_type', Payment::class)
-                    ->whereIn(
-                        'ct.reference_id',
-                        DB::table('collection_transactions')
-                            ->select('id')
-                            ->where('collection_id', $collection->id)
-                            ->where('source_type', CancelTransaction::class)
-                            ->pluck('id')
-                    )->pluck('ct.id')
+                DB::table('collection_transactions as payment')
+                    ->select('payment.id')
+                    ->join('collection_transactions as cancelled', function ($innerJoin) use ($collection) {
+                        $innerJoin->on('payment.source_id', 'cancelled.source_id')
+                            ->where('payment.collection_id', $collection->id)
+                            ->where('cancelled.type', CollectionTransactionType::CANCEL)
+                            ->where('cancelled.source_type', Payment::class);
+                    })->pluck('id')
             )
             ->latest()->paginate();
 
