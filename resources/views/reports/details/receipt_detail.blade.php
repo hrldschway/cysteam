@@ -19,12 +19,7 @@
                         </li>
                         @if ($cart->state != App\Enums\CartState::VOID)
                             <li class="navi-item">
-                                <a id="void-cart-nav-link" class="navi-link">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-times"></i>
-                                    </span>
-                                    <span class="navi-text">Void Cart</span>
-                                </a>
+                                @livewire('reports.void-cart', ['cartId' => $cart->id])
                             </li>
                         @endif
 
@@ -221,25 +216,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-    <script>
-        $(document).ready(function() {
-            $("#void-cart-nav-link").click(function(e) {
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "Void Cart",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, delete it!",
-                    cancelButtonText: "No, cancel!",
-                    reverseButtons: true
-                }).then(function(result) {
-                    if (result.value) {
-                        window.location = "{{ route('cart.voidCart', $cart->id) }}";
-                    }
-                });
-            });
-        });
-    </script>
-@endpush
