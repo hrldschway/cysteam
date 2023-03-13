@@ -8,7 +8,6 @@ use App\Enums\CartState;
 use App\Enums\CollectionTransactionType;
 use App\Enums\GeneralInventoryType;
 use App\Enums\InventoryState;
-use App\Enums\PaymentType;
 use App\Models\CancelTransaction;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -67,22 +66,15 @@ trait CartVoidable
                     'collection_transaction_id',
                     $collectionTransaction->id
                 )->get() as $payment) {
-                    $cancelPayment = $payment->replicate([
-                        'date'
-                    ]);
-                    $cancelPayment->date = Carbon::today()->format('Y-m-d');
-                    $cancelPayment->save();
                     $paymentCollectionTransaction = CollectionTransaction::where('source_id', $payment->id)
                         ->where('source_type', Payment::class)->first();
                     $cancelCollectionTransactionPayment = $paymentCollectionTransaction->replicate([
-                        'source_id',
                         'type',
                         'extra_parameter',
                         'transaction_code',
                         'payment_type',
                         'deleted_at'
                     ]);
-                    $cancelCollectionTransactionPayment->source_id = $cancelPayment->id;
                     $cancelCollectionTransactionPayment->type = CollectionTransactionType::CANCEL;
                     $cancelCollectionTransactionPayment->save();
                 }
