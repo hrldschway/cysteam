@@ -130,7 +130,7 @@
 
             @if ($collectionTransaction->balance > 0)
                 <div class="card-toolbar">
-                    @if($collectionTransaction->source_type == 'App\Models\AmortizationSchedule')
+                    @if ($collectionTransaction->source_type == 'App\Models\AmortizationSchedule')
                         <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
                             class="btn btn-sm btn-primary" title="Make payment">
                             <i class="la la-money-bill"></i> Make Repayment
@@ -168,10 +168,8 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($history->type == 'debit_adjustment')
-                                                    @money($history->amount ?? 0, 'PHP')
-                                                @else
-                                                    -@money($history->amount ?? 0, 'PHP')
+                                                @if ($history->is_payment)
+                                                    @money('-' . $history->amount ?? 0, 'PHP')
                                                     @if (method_exists($history->source_type, 'paymentAmountDetails') && $history->source->paymentAmountDetails()->exists())
                                                         <button
                                                             onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $history->source->id]) }})"
@@ -181,6 +179,8 @@
                                                                 class="las la-external-link-square-alt text-primary icon-lg"></i>
                                                         </button>
                                                     @endif
+                                                @else
+                                                    @money($history->amount ?? 0, 'PHP')
                                                 @endif
                                             </div>
                                         </td>

@@ -124,7 +124,6 @@
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'street', null) }}
                         @if ($cart->customer && isset($cart->customer->barangay))
-                            {
                             {{ object_get($cart->customer->barangay, 'name', null) }}
                             {{ object_get($cart->customer->municipality, 'name', null) }}
                         @endif

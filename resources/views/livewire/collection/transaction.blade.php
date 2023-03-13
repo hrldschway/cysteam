@@ -33,10 +33,12 @@
                         </li>
                         <li class="navi-item">
                             <a href="{{ route('collections.export', [
-                                $collection->id, $selectedFilter, $selectedCollectionGroup, 
-                                'startDate' => $startDateRange, 
-                                'endDate' => $endDateRange
-                                ]) }}"
+                                $collection->id,
+                                $selectedFilter,
+                                $selectedCollectionGroup,
+                                'startDate' => $startDateRange,
+                                'endDate' => $endDateRange,
+                            ]) }}"
                                 class="navi-link">
                                 <span class="navi-icon">
                                     <i class="la la-download"></i>
@@ -129,34 +131,37 @@
                                         </span>
                                     </td>
                                     <td class="align-top">
-                                        <a class="d-flex flex-col" href="{{ route('customers.show', $collection->customer->id) }}">
+                                        <a class="d-flex flex-col"
+                                            href="{{ route('customers.show', $collection->customer->id) }}">
                                             @switch(1)
                                                 @case(env('LENDING'))
                                                     <span class="text-md font-weight-bolder">
                                                         {{ $collection->customer->name }}
                                                     </span>
-                                                    @if($collection->customer->company)
+                                                    @if ($collection->customer->company)
                                                         <span class="text-sm text-muted">
                                                             {{ $collection->customer->company }}
                                                         </span>
                                                     @endif
-                                                    @break
+                                                @break
+
                                                 @case(env('RETAIL'))
                                                     <span class="text-md font-weight-bolder">
                                                         {{ $collection->customer->name }}
                                                     </span>
-                                                    @if($collection->customer->company)
+                                                    @if ($collection->customer->company)
                                                         <span class="text-sm text-muted">
                                                             {{ $collection->customer->company }}
                                                         </span>
                                                     @endif
-                                                    @break
+                                                @break
+
                                                 @default
                                                     @if (env('DISTRIBUTOR_POS'))
                                                         <span class="text-md font-weight-bolder">
                                                             {{ $collection->customer->company }}
                                                         </span>
-                                                        @if($collection->customer->extension_name)
+                                                        @if ($collection->customer->extension_name)
                                                             <span class="text-sm text-muted">
                                                                 {{ $collection->customer->extension_name }}
                                                             </span>
@@ -165,12 +170,11 @@
                                                         <span class="text-md font-weight-bolder">
                                                             {{ $collection->customer->personnel_name }}
                                                         </span>
-                                                        @if($collection->customer->company)
+                                                        @if ($collection->customer->company)
                                                             <span class="text-sm text-muted">
                                                                 {{ $collection->customer->company }}
                                                             </span>
                                                         @endif
-
                                                     @endif
                                             @endswitch
                                         </a>
@@ -186,7 +190,7 @@
                                     </td>
                                 </tr>
 
-                                @if(env('LENDING'))
+                                @if (env('LENDING'))
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted"> Total Principal Amount Paid</span>
@@ -242,12 +246,12 @@
     </div>
 
     @if (session()->has('message'))
-    <div class="alert alert-success alert-styled-left alert-dismissible">
-      <div>
-        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-        <span class="text-md">{{ session('message') }}</span>
-      </div>
-    </div>
+        <div class="alert alert-success alert-styled-left alert-dismissible">
+            <div>
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                <span class="text-md">{{ session('message') }}</span>
+            </div>
+        </div>
     @endif
 
     <div class="card card-custom mb-10">
@@ -282,9 +286,8 @@
             <div class="col-md-4">
                 <div wire:ignore>
                     <div class="input-group d-flex flex-nowrap">
-                        <select
-                        wire:model="selectedCollectionGroup" name="collectionGroupFilter" id="collectionGroupFilter"
-                            class="form-control searchable-select">
+                        <select wire:model="selectedCollectionGroup" name="collectionGroupFilter"
+                            id="collectionGroupFilter" class="form-control searchable-select">
                             <option value="All">All</option>
                             @foreach ($collectionGroups as $collectionGroup)
                                 <option value="{{ $collectionGroup->id }}">{{ $collectionGroup->name }}</option>
@@ -302,8 +305,7 @@
             <div class="col-md-4">
                 <div wire:ignore>
                     <div class="input-group d-flex flex-nowrap">
-                        <select
-                        wire:model="selectedFilter" name="filter" id="filter"
+                        <select wire:model="selectedFilter" name="filter" id="filter"
                             class="form-control searchable-select">
                             <option value="All">All</option>
                             <option value="payment">Payment</option>
@@ -323,7 +325,8 @@
             <div class="col-md-4">
                 <div wire:ignore>
                     <div class="input-group d-flex flex-nowrap">
-                        <select wire:model="sortBy" name="sort" id="sort" class="form-control searchable-select">
+                        <select wire:model="sortBy" name="sort" id="sort"
+                            class="form-control searchable-select">
                             <option value="all">All</option>
                             <option value="desc">Newest</option>
                             <option value="asc">Oldest</option>
@@ -356,10 +359,13 @@
                         </thead>
                         <tbody>
                             @foreach ($collectionTransactions as $collectionTransaction)
-                            @php
-                                $payment = App\Models\Payment::find($collectionTransaction->source_id);
-                            @endphp
-                                <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != App\Models\Payment::class && $collectionTransaction->source_type != App\Models\CancelTransaction::class) class="table-success" @endif>
+                                @php
+                                    $payment = App\Models\Payment::find($collectionTransaction->source_id);
+                                @endphp
+                                <tr @if (
+                                    $collectionTransaction->balance <= 0 &&
+                                        $collectionTransaction->source_type != App\Models\Payment::class &&
+                                        $collectionTransaction->source_type != App\Models\CancelTransaction::class) class="table-success" @endif>
                                     <td class="align-top">
                                         @switch($collectionTransaction->source_type)
                                             @case('App\Models\Cart')
@@ -398,13 +404,15 @@
                                                         @switch($payment->receipt_type)
                                                             @case(App\Enums\PaymentReceiptType::SI)
                                                                 SI:
-                                                                @break
+                                                            @break
+
                                                             @case(App\Enums\PaymentReceiptType::DR)
                                                                 DR:
-                                                                @break
+                                                            @break
+
                                                             @case(App\Enums\PaymentReceiptType::OR)
                                                                 OR:
-                                                                @break
+                                                            @break
                                                         @endswitch
                                                         <span class="text-dark-75">&nbsp;{{ $payment->receipt_number }}</span>
                                                     </span>
@@ -413,10 +421,11 @@
 
                                             @case('App\Models\CancelTransaction')
                                                 <span>Canceled</span><br>
-                                                    @if ($collectionTransaction->remarks)
+                                                @if ($collectionTransaction->remarks)
                                                     <span class="text-muted"> Canceled:
-                                                        <span class="text-primary">{{ $collectionTransaction->remarks }}</span>
-                                                    @endif
+                                                        <span class="text-primary">{{ $collectionTransaction->remarks }}
+                                                        </span>
+                                                @endif
                                                 </span>
                                             @break
 
@@ -445,7 +454,8 @@
                                     </td>
                                     <td class="align-top">
                                         @if ($collectionTransaction->collectionGroup)
-                                            <span class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
+                                            <span
+                                                class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">{{ $collectionTransaction->collectionGroup->name }}</span><br />
                                         @endif
                                     </td>
                                     <td class="align-top">
@@ -464,18 +474,18 @@
                                                 @break
 
                                                 @case('App\Models\Payment')
-                                                        <span class="whitespace-no-wrap">-@money($collectionTransaction->amount ?? 0, 'PHP')</span>
+                                                    <span class="whitespace-no-wrap">-@money($collectionTransaction->amount ?? 0, 'PHP')</span>
 
-                                                        @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
+                                                    @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
                                                         <!-- Todo: Improve payment modal -->
-                                                            <button
-                                                                onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
-                                                                wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
-                                                                class="ml-1">
-                                                                <i
-                                                                    class="las la-external-link-square-alt text-primary icon-lg"></i>
-                                                            </button>
-                                                        @endif
+                                                        <button
+                                                            onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
+                                                            wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
+                                                            class="ml-1">
+                                                            <i
+                                                                class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                        </button>
+                                                    @endif
                                                 @break
 
                                                 @case('App\Models\CancelTransaction')
@@ -498,7 +508,8 @@
                                                         <span class="text-dark-75 mb-1">@money($collectionTransaction->amount ?? 0, 'PHP')</span>
                                                         <div class="d-flex flex-col bg-gray-100 p-2 rounded-sm">
                                                             <div class="d-flex flex-col mb-1 line-height-sm">
-                                                                <span class="text-dark-50 text-xs whitespace-no-wrap">Principal Amount</span>
+                                                                <span class="text-dark-50 text-xs whitespace-no-wrap">Principal
+                                                                    Amount</span>
                                                                 <span class="text-dark-75 text-xs">@money($amortizationSchedule->principal_amount ?? 0, 'PHP')</span>
                                                             </div>
                                                             <div class="d-flex flex-col mb-1 line-height-sm">
@@ -521,27 +532,27 @@
                                         @switch($collectionTransaction->source_type)
                                             @case('App\Models\Cart')
                                                 @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                            @break
 
                                             @case('App\Models\Debt')
                                                 @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                            @break
 
                                             @case('App\Models\Payment')
                                                 @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                            @break
 
                                             @case('App\Models\AmortizationSchedule')
                                                 @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                            @break
 
                                             @case('App\Models\LoanPenalty')
                                                 @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                            @break
 
                                             @case('App\Models\CancelTransaction')
                                                 @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                @break
+                                            @break
 
                                             @default
                                         @endswitch
@@ -554,7 +565,8 @@
                                     <td class="align-top">
                                         {{ $collectionTransaction->remarks }}
                                     </td>
-                                    <td class="align-top"> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }}
+                                    <td class="align-top">
+                                        {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }}
                                     </td>
                                     <td class="text-right align-top">
                                         @switch($collectionTransaction->source_type)
@@ -610,8 +622,7 @@
                                                                 <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                                     wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
                                                                     class="navi-link cursor-pointer">
-                                                                    <span class="navi-icon"><i
-                                                                            class="la la-pen"></i></span>
+                                                                    <span class="navi-icon"><i class="la la-pen"></i></span>
                                                                     <span class="navi-text">Remarks</span>
                                                                 </a>
                                                             </li>
@@ -661,11 +672,20 @@
                                                         style="width: 250px">
                                                         <ul class="navi navi-hover">
                                                             <li class="navi-item">
+                                                                <a href="{{ route('collections.histories', [$collection->id, $collectionTransaction->id]) }}"
+                                                                    class="navi-link" target="_blank">
+                                                                    <span class="navi-icon">
+                                                                        <i class="la la-history"></i>
+                                                                    </span>
+                                                                    <span class="navi-text">History</span>
+                                                                </a>
+                                                            </li>
+
+                                                            <li class="navi-item">
                                                                 <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                                     wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
                                                                     class="navi-link cursor-pointer">
-                                                                    <span class="navi-icon"><i
-                                                                            class="la la-pen"></i></span>
+                                                                    <span class="navi-icon"><i class="la la-pen"></i></span>
                                                                     <span class="navi-text">Remarks</span>
                                                                 </a>
                                                             </li>
@@ -696,8 +716,7 @@
                                                 <div class="dropdown dropdown-inline">
                                                     <a href="#"
                                                         class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                        data-toggle="dropdown" aria-haspopup="true"
-                                                        aria-expanded="false">
+                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                         <i class="ki ki-bold-more-ver"></i>
                                                     </a>
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
@@ -713,9 +732,10 @@
                                                                     </a>
                                                                 </li>
                                                             @endif
-                                                            
+
                                                             <li class="navi-item">
-                                                                <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="navi-link cursor-pointer">
+                                                                <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                    class="navi-link cursor-pointer">
                                                                     <span class="navi-icon"><i
                                                                             class="la la-calendar"></i></span>
                                                                     <span class="navi-text">Set Due Date</span>
@@ -726,8 +746,7 @@
                                                                 <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                                     wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
                                                                     class="navi-link cursor-pointer">
-                                                                    <span class="navi-icon"><i
-                                                                            class="la la-pen"></i></span>
+                                                                    <span class="navi-icon"><i class="la la-pen"></i></span>
                                                                     <span class="navi-text">Remarks</span>
                                                                 </a>
                                                             </li>
@@ -767,8 +786,7 @@
                                                 <div class="dropdown dropdown-inline">
                                                     <a href="#"
                                                         class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                        data-toggle="dropdown" aria-haspopup="true"
-                                                        aria-expanded="false">
+                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                         <i class="ki ki-bold-more-ver"></i>
                                                     </a>
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
@@ -782,11 +800,12 @@
                                                                     <span class="navi-text">Make Payment</span>
                                                                 </a>
                                                             </li>
-                                                            
-                                                            @if($collectionTransaction->source_type == App\Models\Payment::class)
-                                                                @if($payment->receipt_type)
+
+                                                            @if ($collectionTransaction->source_type == App\Models\Payment::class)
+                                                                @if ($payment->receipt_type)
                                                                     <li class="navi-item">
-                                                                        <a wire:click="confirmRemoveReceipt({{ $collectionTransaction->id }})" class="navi-link cursor-pointer">
+                                                                        <a wire:click="confirmRemoveReceipt({{ $collectionTransaction->id }})"
+                                                                            class="navi-link cursor-pointer">
                                                                             <span class="navi-icon"><i
                                                                                     class="la la-close"></i></span>
                                                                             <span class="navi-text">Remove Receipt</span>
@@ -794,7 +813,8 @@
                                                                     </li>
                                                                 @else
                                                                     <li class="navi-item">
-                                                                        <a wire:click="$emit('openModal', 'collection.add-receipt-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="navi-link cursor-pointer">
+                                                                        <a wire:click="$emit('openModal', 'collection.add-receipt-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                            class="navi-link cursor-pointer">
                                                                             <span class="navi-icon"><i
                                                                                     class="la la-plus"></i></span>
                                                                             <span class="navi-text">Add Receipt</span>
@@ -806,14 +826,14 @@
                                                             <li class="navi-item">
                                                                 {{-- Todo: View details of debt --}}
                                                                 <a href="" class="navi-link">
-                                                                    <span class="navi-icon"><i
-                                                                            class="la la-eye"></i></span>
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
                                                                     <span class="navi-text">View Details</span>
                                                                 </a>
                                                             </li>
-                                                            
+
                                                             <li class="navi-item">
-                                                                <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="navi-link cursor-pointer">
+                                                                <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                    class="navi-link cursor-pointer">
                                                                     <span class="navi-icon"><i
                                                                             class="la la-calendar"></i></span>
                                                                     <span class="navi-text">Set Due Date</span>
@@ -824,8 +844,7 @@
                                                                 <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                                     wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
                                                                     class="navi-link cursor-pointer">
-                                                                    <span class="navi-icon"><i
-                                                                            class="la la-pen"></i></span>
+                                                                    <span class="navi-icon"><i class="la la-pen"></i></span>
                                                                     <span class="navi-text">Remarks</span>
                                                                 </a>
                                                             </li>
@@ -865,8 +884,7 @@
                                                 <div class="dropdown dropdown-inline">
                                                     <a href="#"
                                                         class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                        data-toggle="dropdown" aria-haspopup="true"
-                                                        aria-expanded="false">
+                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                         <i class="ki ki-bold-more-ver"></i>
                                                     </a>
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
@@ -884,14 +902,14 @@
                                                             <li class="navi-item">
                                                                 {{-- Todo: View details of debt --}}
                                                                 <a href="" class="navi-link">
-                                                                    <span class="navi-icon"><i
-                                                                            class="la la-eye"></i></span>
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
                                                                     <span class="navi-text">View Details</span>
                                                                 </a>
                                                             </li>
-                                                            
+
                                                             <li class="navi-item">
-                                                                <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="navi-link cursor-pointer">
+                                                                <a wire:click="$emit('openModal', 'collection.due-date-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                    class="navi-link cursor-pointer">
                                                                     <span class="navi-icon"><i
                                                                             class="la la-calendar"></i></span>
                                                                     <span class="navi-text">Set Due Date</span>
@@ -902,8 +920,7 @@
                                                                 <a wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
                                                                     wire:key="collection-transaction-{{ $collectionTransaction->id }}-remarks"
                                                                     class="navi-link cursor-pointer">
-                                                                    <span class="navi-icon"><i
-                                                                            class="la la-pen"></i></span>
+                                                                    <span class="navi-icon"><i class="la la-pen"></i></span>
                                                                     <span class="navi-text">Remarks</span>
                                                                 </a>
                                                             </li>
@@ -955,14 +972,15 @@
                                                 <div class="dropdown dropdown-inline">
                                                     <a href="#"
                                                         class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                        data-toggle="dropdown" aria-haspopup="true"
-                                                        aria-expanded="false">
+                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                         <i class="ki ki-bold-more-ver"></i>
                                                     </a>
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                         style="width: 250px">
                                                         <ul class="navi navi-hover">
-                                                            @if($payment->collectionTransaction->source_type == App\Models\AmortizationSchedule::class && $collectionTransaction->loan)
+                                                            @if (
+                                                                $payment->collectionTransaction->source_type == App\Models\AmortizationSchedule::class &&
+                                                                    $collectionTransaction->loan)
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan->id]) }}"
                                                                         class="navi-link" target="_blank">
@@ -972,11 +990,12 @@
                                                                     </a>
                                                                 </li>
                                                             @endif
-                                                            
-                                                            @if($collectionTransaction->source_type == App\Models\Payment::class)
-                                                                @if($payment->receipt_type)
+
+                                                            @if ($collectionTransaction->source_type == App\Models\Payment::class)
+                                                                @if ($payment->receipt_type)
                                                                     <li class="navi-item">
-                                                                        <a wire:click="confirmRemoveReceipt({{ $collectionTransaction->id }})" class="navi-link cursor-pointer">
+                                                                        <a wire:click="confirmRemoveReceipt({{ $collectionTransaction->id }})"
+                                                                            class="navi-link cursor-pointer">
                                                                             <span class="navi-icon"><i
                                                                                     class="la la-close"></i></span>
                                                                             <span class="navi-text">Remove Receipt</span>
@@ -984,7 +1003,8 @@
                                                                     </li>
                                                                 @else
                                                                     <li class="navi-item">
-                                                                        <a wire:click="$emit('openModal', 'collection.add-receipt-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})" class="navi-link cursor-pointer">
+                                                                        <a wire:click="$emit('openModal', 'collection.add-receipt-form', {{ json_encode(['collectionTransactionId' => $collectionTransaction->id]) }})"
+                                                                            class="navi-link cursor-pointer">
                                                                             <span class="navi-icon"><i
                                                                                     class="la la-plus"></i></span>
                                                                             <span class="navi-text">Add Receipt</span>
@@ -1030,7 +1050,7 @@
                             @endforeach
                         </tbody>
                     </table>
-                    @if(method_exists($collectionTransactions, 'links'))
+                    @if (method_exists($collectionTransactions, 'links'))
                         <div class="w-100 d-flex justify-content-center">
                             {{ $collectionTransactions->links() }}
                         </div>
@@ -1047,7 +1067,6 @@
             renderCollectionGroupSelect();
             renderFilterSelect();
             renderSortSelect();
-
         });
 
         function renderCollectionGroupSelect() {
@@ -1103,21 +1122,21 @@
     </script>
 
     <script>
-    window.addEventListener('swal:confirmDetach', event => {
-        Swal.fire({
-            title: "Detach Collection Group!",
-            text: "Are you sure you want to do this?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Confirm!",
-            cancelButtonText: "Cancel!",
-            reverseButtons: true
-        }).then(function(result) {
-            if (result.value) {
-                @this.confirmDetach(event.detail.collectionTransactionId);
-            }
+        window.addEventListener('swal:confirmDetach', event => {
+            Swal.fire({
+                title: "Detach Collection Group!",
+                text: "Are you sure you want to do this?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Confirm!",
+                cancelButtonText: "Cancel!",
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.value) {
+                    @this.confirmDetach(event.detail.collectionTransactionId);
+                }
+            });
         });
-    });
     </script>
     <script>
         $(function() {

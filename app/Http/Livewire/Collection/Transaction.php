@@ -6,14 +6,14 @@ use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
-use App\Models\AmortizationSchedule;
+use App\Models\CancelTransaction;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
-use App\Models\Customer;
 use Illuminate\Support\Arr;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -79,7 +79,7 @@ class Transaction extends Component
         $collectionTransactions =  CollectionTransaction::where('collection_id', $this->collectionId);
         if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
             $collectionTransactions = $collectionTransactions
-                ->whereBetween('created_at', [$this->startDateRange, $this->endDateRange]);
+                ->whereBetween('due_date_at', [$this->startDateRange, $this->endDateRange]);
         }
 
         switch ($this->selectedFilter) {
@@ -175,7 +175,7 @@ class Transaction extends Component
 
         if ($this->collectionGroupId != null) {
 
-            $paymentCollectionTransactions = CollectionTransaction::where('source_type', 'app\Models\Payment')
+            $paymentCollectionTransactions = CollectionTransaction::where('source_type', Payment::class)
                 ->where('reference_id', $this->collectionTransactionId)->get();
             foreach ($paymentCollectionTransactions as $paymentCollectionTransaction) {
                 $paymentCollectionTransaction->collection_group_id = $this->collectionGroupId;
@@ -323,16 +323,16 @@ class Transaction extends Component
             if ($collectionTransaction->transaction_code) {
                 $paymentIds = CollectionTransaction::select('source_id')
                     ->where('transaction_code', $collectionTransaction->transaction_code)
-                        ->pluck('source_id');
+                    ->pluck('source_id');
                 $payments = Payment::whereIn('id', $paymentIds)->get();
-        
+
                 foreach ($payments as $payment) {
                     $payment->receipt_type = null;
                     $payment->receipt_number = null;
                     $payment->save();
                 }
             }
-            
+
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,
@@ -362,32 +362,68 @@ class Transaction extends Component
 
         $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
             ->when($this->startDateRange && $this->endDateRange, function ($query) {
-                $query->whereDate('created_at', '>=', $this->startDateRange)
-                    ->whereDate('created_at', '<=', $this->endDateRange);
-            })->when($this->selectedFilter == 'payment', function ($query) {
-                $query->where('source_type', '=', 'App\Models\Payment');
+                $query->whereDate('due_date_at', '>=', $this->startDateRange)
+                    ->whereDate('due_date_at', '<=', $this->endDateRange);
+            })
+            ->when($this->selectedFilter == 'payment', function ($query) {
+                $query->where('source_type', Payment::class);
             })
             ->when($this->selectedCollectionGroup != 'All', function ($query) {
                 $query->where('collection_group_id', $this->selectedCollectionGroup);
             })
             ->when($this->selectedFilter == 'unpaid', function ($query) {
-                $query->where('balance', '!=', 0)->where('source_type', '!=', 'App\Models\Payment');
+                $query->where('balance', '!=', 0)
+                    ->where('source_type', '!=', Payment::class);
             })->when($this->selectedFilter == 'paid', function ($query) {
                 $query->where('balance', '==', 0);
             })->when($this->selectedFilter == 'partiallyPaid', function ($query) {
-                $query->whereHas('payments')->where('balance', '>', 0);
-            })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function($query) {
+                $query->whereHas('payments')
+                    ->where('balance', '>', 0);
+            })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function ($query) {
                 $query->orderBy('due_date_at', $this->sortBy);
-            })->orderByDesc('id')->paginate();
+            })->whereNotIn(
+                'id',
+                DB::table('collection_transactions as ct')
+                    ->select('ct.id')->where('ct.collection_id', $collection->id)
+                    ->where('ct.source_type', Payment::class)
+                    ->whereIn(
+                        'ct.reference_id',
+                        DB::table('collection_transactions')
+                            ->select('id')
+                            ->where('collection_id', $collection->id)
+                            ->where('source_type', CancelTransaction::class)
+                            ->pluck('id')
+                    )->pluck('ct.id')
+            )
+            ->latest()->paginate();
 
+        $totalAmountPaid = (float) DB::table('payments')
+            ->selectRaw('SUM(amount) as total_amount_paid')
+            ->whereIn(
+                'collection_transaction_id',
+                DB::table('collection_transactions as ct')->select('id')
+                    ->where('ct.collection_id', $this->collectionId)
+                    ->whereNotIn('ct.source_type', [CancelTransaction::class, Payment::class])
+                    ->get()->pluck('id')
+            )->pluck('total_amount_paid')->first();
+        $totalPrincipalAmountPaid = $collection->collectionTransactions
+            ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
+        $totalInterestAmountPaid = $collection->collectionTransactions
+            ->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
+        $totalVatAmountPaid = $collection->collectionTransactions
+            ->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
+        $totalPenaltyAmountPaid = $collection->collectionTransactions
+            ->where('payment_type', PaymentAmountType::PENALTY)->sum('amount');
 
-        $totalAmountPaid = $collection->collectionTransactions->where('source_type', Payment::class)->sum('amount');
-        $totalPrincipalAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
-        $totalInterestAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
-        $totalVatAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
-        $totalPenaltyAmountPaid = $collection->collectionTransactions->where('payment_type', PaymentAmountType::PENALTY)->sum('amount');
-
-        return view('livewire.collection.transaction', compact('collection', 'collectionTransactions', 'collectionGroups', 
-            'totalAmountPaid', 'totalPrincipalAmountPaid', 'totalInterestAmountPaid', 'totalVatAmountPaid', 'totalPenaltyAmountPaid'));
+        return view('livewire.collection.transaction', compact(
+            'collection',
+            'collectionTransactions',
+            'collectionGroups',
+            'totalAmountPaid',
+            'totalPrincipalAmountPaid',
+            'totalInterestAmountPaid',
+            'totalVatAmountPaid',
+            'totalPenaltyAmountPaid'
+        ));
     }
 }
