@@ -992,6 +992,17 @@
                                                             @endif
 
                                                             @if ($collectionTransaction->source_type == App\Models\Payment::class)
+                                                                <li class="navi-item">
+                                                                    <a wire:click="confirmRevertPayment({{ $collectionTransaction->id }})"
+                                                                        class="navi-link cursor-pointer">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-plus"></i></span>
+                                                                        <span class="navi-text">
+                                                                            Revert Payment
+                                                                        </span>
+                                                                    </a>
+                                                                </li>
+
                                                                 @if ($payment->receipt_type)
                                                                     <li class="navi-item">
                                                                         <a wire:click="confirmRemoveReceipt({{ $collectionTransaction->id }})"
@@ -1101,9 +1112,7 @@
                 @this.set('sortBy', e.target.value);
             });
         }
-    </script>
 
-    <script>
         window.addEventListener('swal:confirm', event => {
             Swal.fire({
                 title: "Are you sure?",
@@ -1119,9 +1128,7 @@
                 }
             });
         });
-    </script>
 
-    <script>
         window.addEventListener('swal:confirmDetach', event => {
             Swal.fire({
                 title: "Detach Collection Group!",
@@ -1137,8 +1144,7 @@
                 }
             });
         });
-    </script>
-    <script>
+
         $(function() {
             var start = moment("{{ request()->start ?? now() }}");
             var end = moment("{{ request()->end ?? now() }}");
@@ -1192,6 +1198,50 @@
                 @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
                 if (!startDate) {
                     @this.set('endDateRange', start.format('YYYY-MM-DD'));
+                }
+            });
+        });
+
+        window.addEventListener('revert-payment-input', function(event) {
+            Swal.fire({
+                title: 'Revert Payment?',
+                icon: 'warning',
+                type: 'warning',
+                html: '<input id="revert-payment-password-input" type="password" placeholder="Enter password." class="swal2-input">',
+                customClass: 'swal2-overflow',
+                confirmButtonText: 'Revert',
+                cancelButtonText: 'Cancel',
+                showCancelButton: true,
+                showCloseButton: false,
+                reverseButtons: true,
+                preConfirm: function() {
+                    return new Promise((resolve, reject) => {
+                        const collectionTransactionId = event.detail.collectionTransactionId;
+                        @this.validateRevertPaymentPassword(
+                            collectionTransactionId, {
+                                'password': $('#revert-payment-password-input').val()
+                            }
+                        ).then(validationMessage => {
+                            if (validationMessage) {
+                                swal.showValidationMessage(validationMessage);
+                                Swal.enableButtons();
+                            } else {
+                                swal.resetValidationMessage();
+                                resolve({
+                                    'password': $(
+                                            '#revert-payment-password-input')
+                                        .val(),
+                                });
+                            }
+                        });
+                    });
+                },
+            }).then(function(result) {
+                if (result.value) {
+                    @this.revertCollectionTransactionPayment(
+                        event.detail.collectionTransactionId,
+                        result.value
+                    );
                 }
             });
         });
