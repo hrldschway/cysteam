@@ -405,4 +405,12 @@ class BookingController extends Controller
 
         return redirect()->route('bookings.show', $booking->id)->withStatus('Quotation is converted to booking');
     }
+
+    public function removeTrucking(Booking $booking)
+    {
+        $booking->trucking_id = null;
+        $booking->save();
+
+        return redirect()->back()->withStatus('Trucking was removed.');
+    }
 }
