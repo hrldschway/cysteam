@@ -168,35 +168,39 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
+                                                @money($history->amount ?? 0, 'PHP')
                                                 @if ($history->is_payment)
-                                                    @money('-' . $history->amount ?? 0, 'PHP')
-                                                    @if (method_exists($history->source_type, 'paymentAmountDetails') && $history->source->paymentAmountDetails()->exists())
-                                                        <button
-                                                            onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $history->source->id]) }})"
-                                                            wire:key="payment-{{ $history->source->id }}-amount-details"
-                                                            class="ml-1">
-                                                            <i
-                                                                class="las la-external-link-square-alt text-primary icon-lg"></i>
-                                                        </button>
-                                                    @endif
-                                                @else
-                                                    @money($history->amount ?? 0, 'PHP')
+                                                    <button
+                                                        onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $history->source_id]) }})"
+                                                        wire:key="payment-{{ $history->source_id }}-amount-details"
+                                                        class="ml-1">
+                                                        <i class="las la-external-link-square-alt text-primary icon-lg"></i>
+                                                    </button>
                                                 @endif
                                             </div>
                                         </td>
-                                        <td>{{ Carbon\Carbon::parse($history->source->date)->format('F j, Y') }}</td>
-                                        <td>{{ $history->source->payment_type }}</td>
-                                        <td>{{ $history->source->bank }}</td>
-                                        <td>{{ $history->source->check_number }}</td>
-                                        <td>{{ $history->source->user->name ?? '' }}</td>
+                                        <td>{{ $history->payment_date }}</td>
+                                        <td>{{ $history->payment_type }}</td>
+                                        <td>{{ $history->bank }}</td>
+                                        <td>{{ $history->check_number }}</td>
+                                        <td>
+                                            <a href="{{ route('users.show', [$history->user_id]) }}" target="_blank">
+                                                {{ $history->user }}
+                                            </a>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
+
+                        @if (method_exists($histories, 'links'))
+                            <div class="d-flex justify-content-center">
+                                {{ $histories->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
 @endsection
