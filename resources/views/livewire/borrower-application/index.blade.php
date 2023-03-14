@@ -555,21 +555,18 @@
                 title: 'Release Date',
                 icon: 'question',
                 type: 'question',
-                html: (event.detail.borrowerApplication.released_date ? '' :
-                        '<input id="loan-number-input" placeholder="Enter loan number." class="swal2-input">'
-                    ) +
-                    '<input id="release-datepicker" placeholder="Enter released date." readonly class="swal2-input">',
+                html: '<input id="release-datepicker" placeholder="Enter release date." readonly class="swal2-input">',
                 customClass: 'swal2-overflow',
                 confirmButtonText: 'Save',
                 cancelButtonText: 'Cancel',
                 showCancelButton: true,
+                showCloseButton: true,
                 reverseButtons: true,
                 onOpen: function() {
-                    $('#loan-number-input').focus();
                     const arrows = {
                         leftArrow: '<i class="la la-angle-left"></i>',
                         rightArrow: '<i class="la la-angle-right"></i>'
-                    };
+                    }
                     $('#release-datepicker').datepicker({
                         autoclose: true,
                         clearBtn: true,
@@ -592,37 +589,15 @@
                         }
                     });
                     if (event.detail.borrowerApplication?.released_date) {
-                        $('#release-datepicker').datepicker('setUTCDate', new Date(event.detail
-                            .borrowerApplication.released_date));
+                        $('#release-datepicker').datepicker('setUTCDate',
+                            new Date(event.detail.borrowerApplication.released_date));
                     }
-                },
-                preConfirm: function() {
-                    return new Promise((resolve, reject) => {
-                        const borrowerApplicationId = event.detail.borrowerApplication.id;
-                        @this.validateBorrowerApplicationReleaseDate(
-                            borrowerApplicationId, {
-                                'loanNumber': $('#loan-number-input').val(),
-                                'releasedDate': $('#release-datepicker').val()
-                            }).then(validationMessage => {
-                            if (validationMessage) {
-                                swal.showValidationMessage(validationMessage);
-                                Swal.enableButtons();
-                            } else {
-                                swal.resetValidationMessage();
-                                resolve({
-                                    'loanNumber': $('#loan-number-input').val(),
-                                    'releasedDate': $('#release-datepicker')
-                                        .val()
-                                });
-                            }
-                        });
-                    });
-                },
+                }
             }).then(function(result) {
                 if (result.value) {
                     @this.saveBorrowerApplicationReleaseDate(
                         event.detail.borrowerApplication.id,
-                        result.value
+                        $('#release-datepicker').val()
                     );
                 }
             });
