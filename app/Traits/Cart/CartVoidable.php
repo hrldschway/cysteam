@@ -86,14 +86,30 @@ trait CartVoidable
                     $cancelTransaction->source_type = get_class($collectionTransaction);
                     $cancelTransaction->save();
 
-                    $amount = $collectionTransaction->balance ? $collectionTransaction->balance : $collectionTransaction->amount;
-                    $collection = $collectionTransaction->collection;
-                    $collection->balance -= $collectionTransaction->balance;
-                    $collection->save();
+                    if ($collection = $collectionTransaction->collection) {
+                        $lastPayment = CollectionTransaction::select(
+                            'collection_transactions.amount',
+                            'payments.date'
+                        )
+                            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                                $leftJoin->on('cancelled.id', 'collection_transactions.source_id')
+                                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+                            })
+                            ->join('payments', 'payments.id', 'collection_transactions.source_id')
+                            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+                            ->where('collection_transactions.collection_id', $collection->id)
+                            ->orderByDesc('payments.date')
+                            ->first();
+
+                        $collection->balance += $collectionTransaction->amount;
+                        $collection->last_payment = object_get($lastPayment, 'amount', 0);
+                        $collection->last_payment_at = object_get($lastPayment, 'date');
+                        $collection->save();
+                    }
 
                     $remarks = 'Cart: ' . $cart->reference_number;
 
-                    $this->collectionTransaction($cancelTransaction, $cart->customer, CollectionTransactionType::CANCEL(), $amount, null, $remarks);
+                    $this->collectionTransaction($cancelTransaction, $cart->customer, CollectionTransactionType::CANCEL(), $collectionTransaction->amount, null, $remarks);
                 }
             }
         }
