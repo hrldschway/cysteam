@@ -12,6 +12,7 @@ use App\Models\Customer;
 use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CollectionController extends Controller
@@ -29,31 +30,66 @@ class CollectionController extends Controller
 
     public function transactions(Customer $customer, Request $request)
     {
-        $collection = $customer->collection;
+        if (!$collection = $customer->collection) {
+            $collection = new Collection([
+                'customer_id' => $customer->id,
+                'balance' => 0,
+                'last_payment' => 0,
+            ]);
+            $collection->save();
+        }
 
         return view('collection.transactions', compact('collection'));
     }
 
     public function histories(Collection $collection, CollectionTransaction $collectionTransaction, Request $request)
     {
-        $histories = CollectionTransaction::select('*')
-            ->selectRaw("IF(type = 'payment', true, false) AS is_payment")
-            ->where('reference_id', $collectionTransaction->id)
-            ->where('source_type', Payment::class)->get();
+        $histories = CollectionTransaction::select(
+            'collection_transactions.id',
+            'collection_transactions.collection_id',
+            'collection_transactions.borrower_id',
+            'collection_transactions.loan_id',
+            'collection_transactions.source_id',
+            'collection_transactions.source_type',
+            'collection_transactions.due_date_at',
+            'collection_transactions.type',
+            'collection_transactions.remarks',
+            'collection_transactions.reference_id',
+            'collection_transactions.balance',
+            'collection_transactions.extra_parameter',
+            'collection_transactions.transaction_code',
+            'payments.payment_type',
+            'payments.bank',
+            'payments.check_number',
+            'payments.user_id',
+            'users.name as user'
+        )
+            ->selectRaw("IF(collection_transactions.type = 'payment', CONCAT('-', collection_transactions.amount), collection_transactions.amount) as amount")
+            ->selectRaw("DATE_FORMAT(IF(collection_transactions.type = 'payment', payments.date, DATE(collection_transactions.created_at)), '%M %d, %Y') AS payment_date")
+            ->selectRaw("IF(collection_transactions.type = 'payment', true, false) AS is_payment")
+            ->leftJoin('payments', function ($leftJoin) {
+                $leftJoin->on('payments.id', 'collection_transactions.source_id')
+                    ->where('collection_transactions.source_type', Payment::class)
+                    ->leftJoin('users', 'users.id', 'payments.user_id');
+            })
+            ->where('collection_transactions.reference_id', $collectionTransaction->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->orderByDesc('collection_transactions.source_id')
+            ->orderByDesc('collection_transactions.created_at')
+            ->paginate();
 
-        $totalPaid = CollectionTransaction::selectRaw('SUM(amount) as total_paid')
-            ->where('reference_id', $collectionTransaction->id)
-            ->where('source_type', Payment::class)
-            ->where('type', CollectionTransactionType::PAYMENT)
+        $totalAmountPaid = (float) DB::table('collection_transactions as payment')
+            ->selectRaw('COALESCE(SUM(payment.amount), 0) as total_paid')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('payment.source_id', 'cancelled.source_id')
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('payment.reference_id', $collectionTransaction->id)
+            ->where('payment.source_type', Payment::class)
+            ->where('payment.type', CollectionTransactionType::PAYMENT)
+            ->whereNull('payment.deleted_at')
+            ->whereNull('cancelled.id')
             ->pluck('total_paid')->first();
-
-        $totalCancelled = CollectionTransaction::selectRaw('SUM(amount) as total_paid')
-            ->where('reference_id', $collectionTransaction->id)
-            ->where('source_type', Payment::class)
-            ->where('type', CollectionTransactionType::CANCEL)
-            ->pluck('total_paid')->first();
-
-        $totalAmountPaid = (float) $totalPaid - (float) $totalCancelled;
 
         return view('collection.histories', compact('collection', 'collectionTransaction', 'histories', 'totalAmountPaid'));
     }
