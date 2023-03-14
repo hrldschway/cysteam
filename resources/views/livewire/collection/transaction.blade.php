@@ -995,8 +995,9 @@
                                                                 <li class="navi-item">
                                                                     <a wire:click="confirmRevertPayment({{ $collectionTransaction->id }})"
                                                                         class="navi-link cursor-pointer">
-                                                                        <span class="navi-icon"><i
-                                                                                class="la la-plus"></i></span>
+                                                                        <span class="navi-icon">
+                                                                            <i class="la la-undo-alt"></i>
+                                                                        </span>
                                                                         <span class="navi-text">
                                                                             Revert Payment
                                                                         </span>
@@ -1207,7 +1208,7 @@
                 title: 'Revert Payment?',
                 icon: 'warning',
                 type: 'warning',
-                html: '<input id="revert-payment-password-input" type="password" placeholder="Enter password." class="swal2-input">',
+                html: '<input id="revert-payment-password-input" type="password" placeholder="Enter password." class="swal2-input" autofocus>',
                 customClass: 'swal2-overflow',
                 confirmButtonText: 'Revert',
                 cancelButtonText: 'Cancel',
