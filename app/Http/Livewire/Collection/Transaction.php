@@ -13,7 +13,6 @@ use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Payment;
-use App\Models\User;
 use App\Traits\Receivable\Paymentable;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -267,7 +266,12 @@ class Transaction extends Component
         if ($collectionTransaction = CollectionTransaction::find($collectionTransaction)) {
             if ($collectionTransaction->source_type == Payment::class) {
                 $this->revertPayment($collectionTransaction);
-                dump('reverted');
+                $this->alert('success', '', [
+                    'position' => 'center',
+                    'timer' => '2000',
+                    'toast' => false,
+                    'text' => 'The payment was reverted successfully.',
+                ]);
             }
         }
     }
@@ -393,7 +397,9 @@ class Transaction extends Component
 
         $collectionGroups = $customer->collectionGroups()->get();
 
-        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
+        $collectionTransactions = CollectionTransaction::select('*')
+            ->selectRaw('COALESCE(reference_id, id) AS ref_id')
+            ->where('collection_id', $collection->id)
             ->when($this->startDateRange && $this->endDateRange, function ($query) {
                 $query->whereDate('due_date_at', '>=', $this->startDateRange)
                     ->whereDate('due_date_at', '<=', $this->endDateRange);
@@ -425,7 +431,9 @@ class Transaction extends Component
                             ->where('cancelled.source_type', Payment::class);
                     })->pluck('id')
             )
-            ->latest()->paginate();
+            ->orderByDesc('ref_id')
+            ->latest()
+            ->paginate();
 
         $totalAmountPaid = (float) DB::table('payments')
             ->selectRaw('SUM(amount) as total_amount_paid')
@@ -436,6 +444,7 @@ class Transaction extends Component
                     ->whereNotIn('ct.source_type', [CancelTransaction::class, Payment::class])
                     ->get()->pluck('id')
             )->pluck('total_amount_paid')->first();
+
         $totalPrincipalAmountPaid = $collection->collectionTransactions
             ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
         $totalInterestAmountPaid = $collection->collectionTransactions
