@@ -7,7 +7,6 @@ use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
-use App\Models\CancelTransaction;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
@@ -422,28 +421,31 @@ class Transaction extends Component
                 $query->orderBy('due_date_at', $this->sortBy);
             })->whereNotIn(
                 'id',
-                DB::table('collection_transactions as payment')
-                    ->select('payment.id')
-                    ->join('collection_transactions as cancelled', function ($innerJoin) use ($collection) {
-                        $innerJoin->on('payment.source_id', 'cancelled.source_id')
-                            ->where('payment.collection_id', $collection->id)
+                CollectionTransaction::select('collection_transactions.id')
+                    ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                        $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
                             ->where('cancelled.type', CollectionTransactionType::CANCEL)
                             ->where('cancelled.source_type', Payment::class);
-                    })->pluck('id')
+                    })
+                    ->where('collection_transactions.collection_id', $collection->id)
+                    ->where('collection_transactions.source_type', Payment::class)
+                    ->where('cancelled.id', '!=', null)
+                    ->pluck('collection_transactions.id')
             )
             ->orderByDesc('ref_id')
             ->latest()
             ->paginate();
 
-        $totalAmountPaid = (float) DB::table('payments')
-            ->selectRaw('SUM(amount) as total_amount_paid')
-            ->whereIn(
-                'collection_transaction_id',
-                DB::table('collection_transactions as ct')->select('id')
-                    ->where('ct.collection_id', $this->collectionId)
-                    ->whereNotIn('ct.source_type', [CancelTransaction::class, Payment::class])
-                    ->get()->pluck('id')
-            )->pluck('total_amount_paid')->first();
+        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.collection_id', $collection->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->whereNull('cancelled.id')
+            ->pluck('total_paid')->first();
 
         $totalPrincipalAmountPaid = $collection->collectionTransactions
             ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
