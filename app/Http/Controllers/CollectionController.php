@@ -12,7 +12,6 @@ use App\Models\Customer;
 use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CollectionController extends Controller
@@ -78,16 +77,15 @@ class CollectionController extends Controller
             ->orderByDesc('collection_transactions.created_at')
             ->paginate();
 
-        $totalAmountPaid = (float) DB::table('collection_transactions as payment')
-            ->selectRaw('COALESCE(SUM(payment.amount), 0) as total_paid')
+        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
             ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('payment.source_id', 'cancelled.source_id')
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL)
+                    ->where('cancelled.source_type', Payment::class);
             })
-            ->where('payment.reference_id', $collectionTransaction->id)
-            ->where('payment.source_type', Payment::class)
-            ->where('payment.type', CollectionTransactionType::PAYMENT)
-            ->whereNull('payment.deleted_at')
+            ->where('collection_transactions.reference_id', $collectionTransaction->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
             ->whereNull('cancelled.id')
             ->pluck('total_paid')->first();
 
