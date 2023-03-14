@@ -493,9 +493,10 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::whereHas('salesperson', function ($query) use ($salesperson) {
-            $query->where('salesperson_id', $salesperson->id);
-        })->filterByDate($filter)->get();
+        $totalCarts = Cart::where('state', CartState::COMPLETED)
+            ->whereHas('salesperson', function ($query) use ($salesperson) {
+                $query->where('salesperson_id', $salesperson->id);
+            })->filterByDate($filter)->get();
 
         $totalTransactions = $totalCarts->count();
 
@@ -516,11 +517,10 @@ class ReportController extends Controller
                 ->orWhereHas('customer', function ($query) use ($request) {
                     $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
                 });
-        })
-                ->whereHas('salesperson', function ($query) use ($salesperson) {
-                    $query->where('salesperson_id', $salesperson->id);
-                })
-                ->filterByDate($filter)->orderByDesc('id')->paginate(15);
+        })->whereHas('salesperson', function ($query) use ($salesperson) {
+            $query->where('salesperson_id', $salesperson->id);
+        })->where('state', CartState::COMPLETED)
+            ->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
         $carts->appends(['filter' => $request->filter,
                         'start' => $request->start,

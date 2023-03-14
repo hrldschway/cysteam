@@ -15,5 +15,5 @@
             'filter' => request()->filter, 
             'startDateRange' => request()->start, 
             'endDateRange' => request()->end
-        ]);
+        ])
 @endsection

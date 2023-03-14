@@ -15,9 +15,17 @@ class CustomerCategory extends Model
         'category'
     ];
 
-    public function customers()
+    public function customers($searchQuery = '')
     {
-        return $this->hasMany(Customer::class);
+        return $this->hasMany(Customer::class)->where(function ($query) use ($searchQuery) {
+            $query->where('personnel_name', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('name', 'LIKE', '%' . $searchQuery . '%')
+                    ->orWhere('company', 'LIKE', '%' . $searchQuery . '%')
+                        ->orWhere('details', 'LIKE', '%' . $searchQuery . '%')
+                            ->orWhere('street', 'LIKE', '%' . $searchQuery . '%')
+                                ->orWhere('contact_number', 'LIKE', '%' . $searchQuery . '%')
+                                    ->orWhere('email', 'LIKE', '%' . $searchQuery . '%');
+        });
     }
 
     public function scopeSearchCustomerCategories($query, $search = '')

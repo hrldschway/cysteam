@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartItemState;
 use Illuminate\Support\Facades\DB;
 use App\Enums\CartPaymentType;
 use Illuminate\Http\Request;
@@ -80,8 +81,9 @@ class DashboardController extends Controller
 
         $items = filterByDateTime($items, 'receipt_date');
 
-        $topSellingItems = $items->groupBy('item_id')
-            ->orderByDesc('total_amount')->take(5)->get();
+        $topSellingItems = $items->groupBy('item_id')->whereHas('cart', function ($query) {
+            $query->where('state', CartState::COMPLETED);
+        })->orderByDesc('total_amount')->take(5)->get();
 
         $expenses = $expenses->sum('amount');
         $refunds = $refunds->sum('amount');

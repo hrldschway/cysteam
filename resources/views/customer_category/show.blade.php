@@ -51,5 +51,5 @@
         </div>
     </div>
 </div>
-
+@livewire('customer-category.customer', ['customerCategoryId' => $customerCategory->id])
 @endsection
