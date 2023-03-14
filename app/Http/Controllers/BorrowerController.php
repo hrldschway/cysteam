@@ -410,19 +410,16 @@ class BorrowerController extends Controller
 
 	public function customers(Request $request)
 	{
-		$customers = Customer::query();
+		$customers = Customer::whereNotNull('name');
 
-		$customers->select('id')
-			->selectRaw("CONCAT(
-            IFNULL(name, ''),
-            IF(company IS NULL, '',
-            CONCAT(' (', company , ')')))
-            as text");
+		$customers->select('id')->selectRaw('name as text');
 
 		if ($request->search) {
 			$customers->where('name', 'LIKE', '%' . $request->search . '%')
 				->orWhere('company', 'LIKE', '%' . $request->search . '%');
 		}
+
+		$customers = $customers->paginate(5);
 
 		return response()->json([
 			'results' => $customers->items(),
