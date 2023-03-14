@@ -186,7 +186,11 @@
                             @endif
                         </div>
                     </div>
-                    
+                    <div class="card card-custom gutter-b">
+                        <div class="card-body d-flex flex-column">
+                            @include('livewire.loans.widgets.loan-progress-chart')
+                        </div>
+                    </div>
                     <!--end::Contact-->
                     <div class="border-top my-4"></div>
                     <!--begin::Nav-->
