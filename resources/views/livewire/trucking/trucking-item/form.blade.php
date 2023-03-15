@@ -24,7 +24,7 @@
     </td>
 
     <td class="align-middle font-weight-bolder d-flex-inline" id="scroll">
-        @if (!$truckingItem->is_ended)
+        @if (!$truckingItem->is_ended || $editMode)
             <input wire:model.debounce.1000ms="endingInventory" type="text"
                 class="text-center form-control flex-fill" />
         @else
@@ -82,10 +82,14 @@
         </div>
     </td>
 
-    <td>
-        @if (!$truckingItem->is_ended)
-            <button wire:click="confirmEndingTruckingItem" type="submit" class="btn-primary form-control flex-fill">
+    <td class="align-middle font-weight-bolder d-flex-inline">
+        @if (!$truckingItem->is_ended || $editMode)
+            <button wire:click="endTruckingItem" class="btn btn-sm btn-primary">
                 Save
+            </button>
+        @else
+            <button wire:click="enableEditTruckingItem" class="btn btn-sm btn-primary">
+                Edit
             </button>
         @endif
     </td>
