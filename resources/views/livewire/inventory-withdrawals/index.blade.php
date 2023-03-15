@@ -60,6 +60,7 @@
                                         <th>Description</th>
                                         <th>Total Cost</th>
                                         <th>Total Sales</th>
+                                        <th>Date</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -110,6 +111,18 @@
                                                     </span>
                                                 </div>
                                             </div>
+                                        </td>
+
+                                        <td>
+                                            @if($inventoryWithdrawal->date)
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ Carbon\Carbon::parse($inventoryWithdrawal->date)->format('F j, Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @endIf
                                         </td>
                                         
                                         <td class="text-right">
