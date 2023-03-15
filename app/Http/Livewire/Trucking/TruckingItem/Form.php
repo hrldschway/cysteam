@@ -14,6 +14,8 @@ class Form extends Component
 
     public $endingInventory;
 
+    public $editMode;
+
     public function rules()
     {
         return [
@@ -41,6 +43,8 @@ class Form extends Component
             $truckingItem->is_ended = true;
             $truckingItem->save();
 
+            $this->editMode = false;
+
             $this->alert('success', 'Trucking Item Saved', [
                 'position' => 'center',
                 'timer' => '3000',
@@ -51,19 +55,18 @@ class Form extends Component
         }
     }
 
-    public function confirmEndingTruckingItem()
+    public function enableEditTruckingItem()
     {
-        $this->alert('info', 'Save Trucking Item', [
-            'position' => 'center',
-            'timer' => '',
-            'toast' => false,
-            'text' => 'You will not be able to make changes after. Continue?',
-            'showConfirmButton' => true,
-            'onConfirmed' => 'endTruckingItem',
-            'showCancelButton' => true,
-            'onDismissed' => '',
-            'confirmButtonText' => 'Save',
-        ]);
+        $this->editMode = true;
+        $this->endingInventory = TruckingItem::select('ending_inventory')
+            ->where('id', $this->truckingItemId)
+            ->pluck('ending_inventory')
+            ->first();
+    }
+
+    public function mount()
+    {
+        $this->editMode = false;
     }
 
     public function render()
