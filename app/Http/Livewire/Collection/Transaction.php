@@ -2,19 +2,22 @@
 
 namespace App\Http\Livewire\Collection;
 
+use App\Enums\CollectionTransactionType;
 use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
-use App\Models\CancelTransaction;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Payment;
+use App\Traits\Receivable\Paymentable;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,6 +25,7 @@ class Transaction extends Component
 {
     use WithPagination;
     use LivewireAlert;
+    use Paymentable;
 
     protected $paginationTheme  = 'bootstrap';
 
@@ -237,6 +241,40 @@ class Transaction extends Component
         $this->dispatchBrowserEvent('swal:confirmDetach', ['collectionTransactionId' => $collectionTransactionId]);
     }
 
+    public function confirmRevertPayment(int $collectionTransactionId)
+    {
+        $this->dispatchBrowserEvent('revert-payment-input', compact('collectionTransactionId'));
+    }
+
+    public function validateRevertPaymentPassword(int $collectionTransactionId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
+
+    public function revertCollectionTransactionPayment(int $collectionTransaction, $attributes = [])
+    {
+        if ($collectionTransaction = CollectionTransaction::find($collectionTransaction)) {
+            if ($collectionTransaction->source_type == Payment::class) {
+                $this->revertPayment($collectionTransaction);
+                $this->alert('success', '', [
+                    'position' => 'center',
+                    'timer' => '2000',
+                    'toast' => false,
+                    'text' => 'The payment was reverted successfully.',
+                ]);
+            }
+        }
+    }
+
     public function closeCreateModal()
     {
         $this->dispatchBrowserEvent('reset-collection-group-select');
@@ -354,13 +392,13 @@ class Transaction extends Component
     {
         $collection = $this->getCollection();
 
-        // $collectionTransactions = $this->getCollectionTransactions();
-
         $customer = Customer::find($this->customerId);
 
         $collectionGroups = $customer->collectionGroups()->get();
 
-        $collectionTransactions = CollectionTransaction::where('collection_id', $collection->id)
+        $collectionTransactions = CollectionTransaction::select('*')
+            ->selectRaw('COALESCE(reference_id, id) AS ref_id')
+            ->where('collection_id', $collection->id)
             ->when($this->startDateRange && $this->endDateRange, function ($query) {
                 $query->whereDate('due_date_at', '>=', $this->startDateRange)
                     ->whereDate('due_date_at', '<=', $this->endDateRange);
@@ -383,37 +421,79 @@ class Transaction extends Component
                 $query->orderBy('due_date_at', $this->sortBy);
             })->whereNotIn(
                 'id',
-                DB::table('collection_transactions as ct')
-                    ->select('ct.id')->where('ct.collection_id', $collection->id)
-                    ->where('ct.source_type', Payment::class)
-                    ->whereIn(
-                        'ct.reference_id',
-                        DB::table('collection_transactions')
-                            ->select('id')
-                            ->where('collection_id', $collection->id)
-                            ->where('source_type', CancelTransaction::class)
-                            ->pluck('id')
-                    )->pluck('ct.id')
+                CollectionTransaction::select('collection_transactions.id')
+                    ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                        $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
+                            ->where('cancelled.type', CollectionTransactionType::CANCEL)
+                            ->where('cancelled.source_type', Payment::class);
+                    })
+                    ->where('collection_transactions.collection_id', $collection->id)
+                    ->where('collection_transactions.source_type', Payment::class)
+                    ->where('cancelled.id', '!=', null)
+                    ->pluck('collection_transactions.id')
             )
-            ->latest()->paginate();
+            ->orderByDesc('ref_id')
+            ->latest()
+            ->paginate();
 
-        $totalAmountPaid = (float) DB::table('payments')
-            ->selectRaw('SUM(amount) as total_amount_paid')
-            ->whereIn(
-                'collection_transaction_id',
-                DB::table('collection_transactions as ct')->select('id')
-                    ->where('ct.collection_id', $this->collectionId)
-                    ->whereNotIn('ct.source_type', [CancelTransaction::class, Payment::class])
-                    ->get()->pluck('id')
-            )->pluck('total_amount_paid')->first();
-        $totalPrincipalAmountPaid = $collection->collectionTransactions
-            ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
-        $totalInterestAmountPaid = $collection->collectionTransactions
-            ->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
-        $totalVatAmountPaid = $collection->collectionTransactions
-            ->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
-        $totalPenaltyAmountPaid = $collection->collectionTransactions
-            ->where('payment_type', PaymentAmountType::PENALTY)->sum('amount');
+        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.collection_id', $collection->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->whereNull('cancelled.id')
+            ->pluck('total_paid')->first();
+
+        $totalPrincipalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->where('cancelled.source_type', Payment::class)
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.collection_id', $collection->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->whereNull('cancelled.id')
+            ->pluck('total_amount')->first();
+
+        $totalInterestAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->where('cancelled.source_type', Payment::class)
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.collection_id', $collection->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_INTEREST)
+            ->whereNull('cancelled.id')
+            ->pluck('total_amount')->first();
+
+        $totalVatAmountPaid = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->where('cancelled.source_type', Payment::class)
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.collection_id', $collection->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_VAT)
+            ->whereNull('cancelled.id')
+            ->pluck('total_amount')->first();
+
+        $totalPenaltyAmountPaid = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->where('cancelled.source_type', Payment::class)
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.collection_id', $collection->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.remarks', PaymentAmountType::PENALTY)
+            ->whereNull('cancelled.id')
+            ->pluck('total_amount')->first();
 
         return view('livewire.collection.transaction', compact(
             'collection',

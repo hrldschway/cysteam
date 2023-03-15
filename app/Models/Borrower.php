@@ -20,6 +20,13 @@ class Borrower extends Model
         'description',
     ];
 
+    public function scopeSearchBorrowers($query, $search = '')
+    {
+        return $query->where(function($query) use($search) {
+                    $query->where('borrower_no', 'LIKE', '%' . $search . '%');
+                });
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);
