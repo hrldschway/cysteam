@@ -13,7 +13,8 @@ class InventoryWithdrawal extends Model
 
     protected $fillable = [
         'employee_id',
-        'description'
+        'description',
+        'date'
     ];
 
     public function employee()
