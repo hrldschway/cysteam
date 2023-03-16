@@ -367,7 +367,7 @@
                     radialBar: {
                     hollow: {
                         margin: 0,
-                        size: "90%",
+                        size: "80%",
                         background: "#293450"
                     },
                     track: {
