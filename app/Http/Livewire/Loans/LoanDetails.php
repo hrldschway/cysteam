@@ -18,12 +18,12 @@ class LoanDetails extends Component
     use LivewireAlert;
 
     protected $queryString = [
-        'loanTabDisplay' => ['except' => 'amortizations']
+        'loanTabDisplay' => ['except' => 'statistics']
     ];
 
     public $loanId, $loanApplicationId;
 
-    public $loanTabDisplay = 'amortizations';
+    public $loanTabDisplay = 'statistics';
 
     protected function getListeners()
     {
@@ -41,6 +41,9 @@ class LoanDetails extends Component
 
     public function changeTabDisplay($tabDisplay)
     {
+        if ($tabDisplay == 'statistics') {
+            $this->dispatchBrowserEvent('render-chart');
+        }
         $this->loanTabDisplay = $tabDisplay;
     }
 
