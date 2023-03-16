@@ -16,12 +16,14 @@ use App\Models\Inventory;
 use App\Models\Payment;
 use App\Models\ReceiptItem;
 use App\Traits\CollectionTrait;
+use App\Traits\GeneralInventorable;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 trait CartVoidable
 {
     use CollectionTrait;
+    use GeneralInventorable;
 
     private function returnCartItemInventory(Cart $cart)
     {
@@ -101,7 +103,7 @@ trait CartVoidable
                             ->orderByDesc('payments.date')
                             ->first();
 
-                        $collection->balance += $collectionTransaction->amount;
+                        $collection->balance -= $collectionTransaction->amount;
                         $collection->last_payment = object_get($lastPayment, 'amount', 0);
                         $collection->last_payment_at = object_get($lastPayment, 'date');
                         $collection->save();
