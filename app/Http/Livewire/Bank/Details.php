@@ -10,12 +10,18 @@ class Details extends Component
 {
     public $bank;
     public $displayPinNumber = false;
-	
-	protected $listeners = ['refreshBankTransaction' => '$refresh'];
 
     public function mount($bankId)
     {
         $this->bank = Bank::find($bankId);
+    }
+
+    public function getListeners()
+    {
+        return [
+            'refreshBankTransaction' => '$refresh', 
+            'deleteTransaction' => '$refresh'
+        ];
     }
 
     public function showPinNumber()

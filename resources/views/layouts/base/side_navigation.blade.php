@@ -162,7 +162,7 @@
                                     <i class="menu-bullet menu-bullet-line">
                                         <span></span>
                                     </i>
-                                    <span class="menu-text">Bank Transactions</span>
+                                    <span class="menu-text">Bank Accounts</span>
                                 </a>
                             </li>
                         </ul>
@@ -566,6 +566,7 @@ menu-item-active
                     @endif
                     {{-- Items --}}
 
+                    @if (ENV('PURCHASE_MODULE'))
                     {{-- Purchases --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser']))
                         <li class="menu-item menu-item-submenu @route([
@@ -579,8 +580,8 @@ menu-item-active
                             'purchasePlannings.*',
                             'purchaseDashboards.*'
                         ])
-menu-item-active menu-item-open
-@endroute"
+                        menu-item-active menu-item-open
+                        @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
                             <a href="javascript:;" class="menu-link menu-toggle">
                                 <span class="menu-text">Purchases</span>
@@ -645,6 +646,7 @@ menu-item-active
                         </li>
                     @endif
                     {{-- Purchases --}}
+                    @endif
 
                     @can('expenses_access')
                         <li class="menu-item menu-item-submenu @route(['expenses.*', 'expenseDistributions.*'])
@@ -763,6 +765,7 @@ menu-item-active
                     @endif
                     {{-- Payable --}}
 
+                    @if (ENV('DELIVERY_MODULE'))
                     {{-- Deliveries --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
                         <li class="menu-item menu-item-submenu @route(['deliveries.*', 'batchDeliveries.*'])
@@ -809,7 +812,9 @@ menu-item-active
                         </li>
                     @endif
                     {{-- Deliveries --}}
+                    @endif
 
+                    @if (ENV('REPORT_MODULE'))
                     {{-- Receipt --}}
                     @can('receipts_access')
                         <li class="menu-item menu-item-submenu @route('receipts.*')
@@ -1032,6 +1037,7 @@ menu-item-active
                         </li>
                     @endif
                     {{-- Report --}}
+                    @endif
 
                     {{-- Partners --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
@@ -1122,6 +1128,7 @@ menu-item-active
                     @endif
                     {{-- Partners --}}
 
+                    @if (ENV('SALESPERSONS_MODULE'))
                     {{-- Salespersons --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
                         <li class="menu-item menu-item-submenu @route([
@@ -1159,6 +1166,7 @@ menu-item-active
                         </li>
                     @endif
                     {{-- Salespersons --}}
+                    @endif
 
                     <li class="menu-item menu-item-submenu @route('payrolls.*')
 menu-item-active
@@ -1290,6 +1298,7 @@ menu-item-active
                     @endif
                     {{-- Accounting --}}
 
+                    @if (ENV('TRUCKING_MODULE'))
                     {{-- Trucking --}}
                     @if (env('TRUCKING'))
                         @can('truckings_access')
@@ -1304,7 +1313,9 @@ menu-item-active
                         @endcan
                     @endif
                     {{-- Trucking --}}
+                    @endif
 
+                    @if (ENV('TOOLS_MODULE'))
                     {{-- Tools --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
                         <li class="menu-item menu-item-submenu @route(['tools.*', 'supplierReports.*', 'tables.*', 'reasons.*', 'tasks.*'])
@@ -1411,6 +1422,7 @@ menu-item-active
                         </li>
                     @endif
                     {{-- Tools --}}
+                @endif
                 @endif
 
                 {{-- Settings --}}

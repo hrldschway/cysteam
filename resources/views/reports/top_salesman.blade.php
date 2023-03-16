@@ -8,10 +8,13 @@
         <table class="table border-bottom-0">
             <tbody>
                 @foreach ($topSalespersons as $topSalesperson)
+                @php
+                    $person = App\Models\Salesperson::find($topSalesperson->id);
+                @endphp
                 <tr class="d-flex align-items-center justify-content-between">
                     <td class="d-flex align-items-center mr-2 border-top-0">
                         <div>
-                            <span class="text-md text-dark-75">{{ $topSalesperson->name }}</span>
+                            <span class="text-md text-dark-75">{{ $person->user->name }}</span>
                         </div>
                     </td>
 

@@ -23,7 +23,7 @@
             <span class="font-weight-bolder font-size-h2 mb-0 text-white">@money($totalLoanReleases ?? 0, 'PHP')</span>
             <div class="text-white font-size-md font-weight-bold">Total Loan Release</div>
           </div>
-          <a href="#" class="btn font-weight-bold text-white" style="background-color: #F3B35C">View Released Loans</a>
+          <a href="{{ route('lendingDashboards.loanReleases', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn font-weight-bold text-white" style="background-color: #F3B35C">View Released Loans</a>
         </div>
         <!--end::Body-->
       </div>
@@ -53,7 +53,7 @@
               </div>
               <div class="col d-flex flex-col align-items-center px-6 py-5 rounded-lg mb-5" style="background-color: #D3F3FA">
                 <span class="text-secondary font-weight-bolder text-lg">@money($totalProcessingFee ?? 0, 'PHP')</span>
-                <span class="text-secondary font-weight-bold text-md">Processing Fee</span>
+                <a href="{{ route('lendingDashboards.processingFees', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" target="_blank" class="text-secondary font-weight-bold text-md">Processing Fee</a>
               </div>
             </div>
 
@@ -102,7 +102,7 @@
             <div class="row m-0">
               <div class="col d-flex flex-col align-items-center bg-light-secondary px-6 py-5 rounded-lg mr-5 mb-5">
                 <span class="text-secondary font-weight-bolder text-lg">@money($totalPenalty ?? 0, 'PHP')</span>
-                <a href="#" class="text-secondary font-weight-bold text-md">Penalty</a>
+                <a href="{{ route('lendingDashboards.receivablePenalties', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="text-secondary font-weight-bold text-md">Penalty</a>
               </div>
               <div class="col d-flex flex-col align-items-center bg-light-info px-6 py-5 rounded-lg mb-5">
                 <span class="text-info font-weight-bolder text-lg">@money($totalVatOpenLoans ?? 0, 'PHP')</span>

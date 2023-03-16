@@ -16,10 +16,6 @@ class BankTransaction extends Model
         'remarks'
     ];
 
-	protected $dates = [
-        'bank_date'
-    ];
-
     public function scopeSearchBankTransactions($query, $search = '')
     {
         return $query->where(function($query) use($search) {

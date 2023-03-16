@@ -48,8 +48,8 @@
 
                 <div class="form-group row mb-0">
                     <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                        <button wire:click="submitBorrowerFile" wire:loading.attr="disabled"
-                            wire:target="submitBorrowerFile" type="submit" class="btn btn-primary btn-app-create">
+                        <button wire:click="submitBorrowerFile" @if ($isImporting) disabled @endif
+                            type="submit" class="btn btn-primary btn-app-create">
                             Import
                         </button>
                     </div>

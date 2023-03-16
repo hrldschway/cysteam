@@ -32,16 +32,22 @@ class ExpenseDistribution extends Model
 
     public function scopeFilterByDate($query, $filter = null)
     {
-        switch($filter) {
+        switch ($filter) {
             case "today":
                 $query->whereDate('expense_at', Carbon::now());
                 break;
             case "range":
-                $query->whereDate('expense_at', '>=' , request()->start)
-                      ->whereDate('expense_at', '<=' , request()->end);
+                $query->whereDate('expense_at', '>=', request()->start)
+                    ->whereDate('expense_at', '<=', request()->end);
+                break;
+            case "currentMonth":
+                $query->whereMonth('expense_at', Carbon::now()->month);
+                break;
+            case "thisYear":
+                $query->whereYear('expense_at', Carbon::now()->year);
                 break;
             default:
-                $query->whereDate('expense_at', Carbon::now());
+                $query->whereMonth('expense_at', Carbon::now()->month);
                 break;
         }
     }

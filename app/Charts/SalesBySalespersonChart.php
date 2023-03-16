@@ -34,9 +34,10 @@ class SalesBySalespersonChart extends BaseChart
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
         }
 
-        $users = DB::table('users')
-                    ->selectRaw('users.id, users.name, SUM(carts.gross_profit) as total_sales')
-                    ->join('carts', 'carts.salesman_id', '=', 'users.id')
+        $carts =  DB::table('carts')
+                    ->selectRaw('users.id, users.name, SUM(carts.gross_profit) as gross_profit')
+                    ->leftJoin('salespersons', 'salespersons.id', '=', 'carts.salesperson_id')
+                    ->leftJoin('users', 'users.id', '=', 'salespersons.user_id')
                     ->whereDate('carts.receipt_date', '>=', $startDate)
                     ->whereDate('carts.receipt_date', '<=', $endDate)
                     ->where('carts.state', CartState::COMPLETED)
@@ -46,9 +47,14 @@ class SalesBySalespersonChart extends BaseChart
         $labels = [];
         $data = [];
 
-        foreach($users as $user) {
-            $labels[] = $user->name;
-            $data[] = $user->total_sales;
+        foreach($carts as $cart) {
+            if ($cart->name) {
+                $labels[] = $cart->name;
+            } else {
+                $labels[] = 'None';
+            }
+
+            $data[] = $cart->gross_profit;
         }
         
         return Chartisan::build()

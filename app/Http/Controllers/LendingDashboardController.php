@@ -120,7 +120,7 @@ class LendingDashboardController extends Controller
     {
         $filter = $request->filter;
 
-        $totalLoanReleases = Loan::filterByDate($filter)->sum('amount');
+        $totalLoanReleases = Loan::filterByDate($filter)->where('state', '!=' , LoanState::REJECTED)->sum('amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 
@@ -231,5 +231,20 @@ class LendingDashboardController extends Controller
     public function loanReceivables()
     {
         return view('lending_dashboard.details.loan_receivables');
+    }
+
+    public function processingFees()
+    {
+        return view('lending_dashboard.details.processing_fees');
+    }
+
+    public function receivablePenalties()
+    {
+        return view('lending_dashboard.details.penalties');
+    }
+
+    public function loanReleases()
+    {
+        return view('lending_dashboard.details.loan_releases');
     }
 }

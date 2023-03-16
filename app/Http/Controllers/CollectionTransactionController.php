@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Enums\CollectionTransactionType;
 use App\Exports\CollectionExport;
 use App\Models\CancelTransaction;
+use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\Collection;
 use App\Models\Customer;
+use App\Models\Debt;
 use App\Traits\CollectionTrait;
 use Illuminate\Http\Request;
 
@@ -33,6 +35,18 @@ class CollectionTransactionController extends Controller
     public function cancel(Customer $customer, CollectionTransaction $collectionTransaction)
     {
       if ($collectionTransaction->balance > 0) {
+
+        switch ($collectionTransaction->source_type) {
+          case Cart::class:
+              $cart = Cart::find($collectionTransaction->source_id);
+              $remarks = 'Cart: ' . $cart->reference_number;
+            break;
+          case Debt::class:
+              $debt = Debt::find($collectionTransaction->source_id);
+              $remarks = $debt->receipt_number ? 'Debt: ' . $debt->receipt_number : 'Canceled debt';
+            break;
+        }
+
         $cancelTransaction = new CancelTransaction();
         $cancelTransaction->user_id = auth()->user()->id;
         $cancelTransaction->source_id = $collectionTransaction->id;
@@ -44,7 +58,7 @@ class CollectionTransactionController extends Controller
         $collection->balance -= $collectionTransaction->balance;
         $collection->save();
 
-        $this->collectionTransaction($cancelTransaction, $customer, CollectionTransactionType::CANCEL(), $amount);
+        $this->collectionTransaction($cancelTransaction, $customer, CollectionTransactionType::CANCEL(), $amount, null, $remarks);
 
         return redirect()->route('collections.transactions', $customer->id)->withStatus('Transaction was canceled!');
       } else {

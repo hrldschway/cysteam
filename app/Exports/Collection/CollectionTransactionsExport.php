@@ -7,6 +7,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Debt;
+use App\Models\Salesperson;
 use App\Models\User;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -145,10 +146,8 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
             });
         }
         $collectionTransactions = $collectionTransactions->whereHasMorph('source', [Cart::class], function ($query) {
-            if (User::where('id', $this->selectedSalesperson)->exists()) {
-                $query->whereHas('salesman', function ($query) {
-                    $query->where('name', $this->selectedSalesperson);
-                });
+            if (Salesperson::where('id', $this->selectedSalesperson)->exists()) {
+                $query->where('salesperson_id', $this->selectedSalesperson); 
             }
             if ($this->receiptNo) {
                 $query->where(function ($query) {
@@ -158,7 +157,8 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
                 });
             }
         });
-        if ($this->dueDateTypes->contains($this->dueDateFilter)) {
+        
+        if ($this->dueDateTypes->contains($this->dueDateFilter)) {  
             $collectionTransactions = $collectionTransactions->where('balance', '>', 0);
             switch ($this->dueDateFilter) {
                 case 'upcoming':

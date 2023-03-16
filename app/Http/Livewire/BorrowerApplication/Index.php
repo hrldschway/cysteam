@@ -77,15 +77,11 @@ class Index extends Component
 		];
 	}
 
-	public function validateBorrowerApplicationReleaseDate(int $borrowerApplicationId, $attributes = [])
+	public function validateBorrowerApplicationReleaseDate($attributes = [])
 	{
-		$borrowerApplication = BorrowerApplication::select('id', 'loan_id', 'released_date')
-			->where('id', $borrowerApplicationId)->first();
 		$validator = Validator::make($attributes, [
-			'loanNumber' => [Rule::requiredIf(!object_get($borrowerApplication, 'released_date')), 'unique:loans,loan_number,' . object_get($borrowerApplication, 'loan_id')],
 			'releasedDate' => ['required']
 		], [
-			'loanNumber.required' => 'Fill out the loan number.',
 			'releasedDate.required' => 'Fill out the release date.'
 		]);
 		return $validator->errors()->first();
@@ -278,18 +274,19 @@ class Index extends Component
 		}
 	}
 
-	public function saveBorrowerApplicationReleaseDate(int $borrowerApplicationId, $attributes = [])
+	public function saveBorrowerApplicationReleaseDate(int $borrowerApplicationId, $releasedDate)
 	{
 		if ($borrowerApplication = BorrowerApplication::find($borrowerApplicationId)) {
 			$editMode = $borrowerApplication->released_date ? true : false;
-			$borrowerApplication->released_date = Carbon::parse(Arr::get($attributes, 'releasedDate'))->format('Y-m-d');
+			$borrowerApplication->released_date = Carbon::parse($releasedDate)->format('Y-m-d');
 			$borrowerApplication->save();
 
 			if ($loan = $borrowerApplication->loan) {
+				$borrower = $loan->borrower;
+				$loansCount = $borrower->loans()->count();
+				$loanNo = 'LN' . str_pad($loansCount, 2, '0', STR_PAD_LEFT);
+				$loan->loan_number = $loanNo . $borrower->borrower_no;
 				$loan->state = LoanState::OPEN;
-				if (!$editMode) {
-					$loan->loan_number = Arr::get($attributes, 'loanNumber');
-				}
 				$loan->save();
 			}
 

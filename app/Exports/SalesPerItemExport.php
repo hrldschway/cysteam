@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartItemState;
 use App\Models\CartItem;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -50,7 +51,7 @@ class SalesPerItemExport implements FromQuery, Responsable, WithMapping, WithHea
             ->whereDate('cart_items.receipt_date', '<=' , $this->request->end);
         })->when($this->request->filter == 'today', function ($query) {
             $query->whereDate('cart_items.receipt_date', now());
-        })->orderByDesc('cart_items.quantity');
+        })->where('state', CartItemState::COMPLETED)->orderByDesc('cart_items.quantity');
 
     }
     public function drawings()

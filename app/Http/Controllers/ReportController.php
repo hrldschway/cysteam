@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CartItemState;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
 use App\Enums\CompanyDetailType;
@@ -35,6 +36,7 @@ use App\Models\User;
 use App\Models\Label;
 use App\Models\ReceiptItem;
 use App\Models\Refund;
+use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Models\Team;
 use App\Models\Trucking;
@@ -312,7 +314,7 @@ class ReportController extends Controller
     {
         $filter = $request->filter;
 
-        $cartItems = CartItem::whereHas('cart')->filterByDate($filter)->get();
+        $cartItems = CartItem::whereHas('cart')->where('state', CartItemState::COMPLETED)->filterByDate($filter)->get();
 
         $totalDiscount = $cartItems->sum('discount');
 
@@ -326,9 +328,9 @@ class ReportController extends Controller
                         })->orWhereHas('user', function ($query) use ($request) {
                             $query->where('name', 'LIKE', '%' . $request->searchQuery . '%');
                         });
-        })->filterByDate($filter)->paginate(15);
+        })->where('state', CartState::COMPLETED)->filterByDate($filter)->paginate(15);
 
-        $totalCustomer = $carts->unique('customer_id')->count();
+        $totalCustomer = $carts->where('state', CartState::COMPLETED)->unique('customer_id')->count();
 
         $carts->appends(['filter' => $request->filter,
                          'start' => $request->start,
@@ -473,17 +475,6 @@ class ReportController extends Controller
 
     public function salesBySalesperson(Request $request, User $user, Cart $cart)
     {
-        $totalUsers = User::selectRaw("sum(carts.total_sales) as users_total_sales,
-                sum(carts.vatable_sales) as carts_vatable_sales,
-                sum(carts.vat_amount) as carts_vat_amount,
-                sum(carts.gross_profit) as carts_gross_profit,
-                sum(carts.cost_of_sales) as carts_cost_of_sales,
-                sum(carts.total_sales) as carts_total_sales,
-                count(distinct(salesman_id)) as users
-            ")->join('carts', 'users.id', '=', 'carts.salesman_id');
-            
-        $totalUsers = filterByDate($totalUsers, 'carts.receipt_date')->first();
-
         $teams = Team::select('teams.id', 'teams.name')
             ->selectRaw("sum(carts.total_sales) as carts_total_sales
             ")->join('team_user', 'team_user.team_id', '=', 'teams.id')
@@ -495,37 +486,17 @@ class ReportController extends Controller
 
         $teams = $teams->groupBy('teams.id')->paginate();
 
-        $users = User::select('users.id', 'users.name')
-            ->selectRaw("sum(carts.total_sales) as carts_total_sales,
-                sum(carts.vatable_sales) as carts_vatable_sales,
-                sum(carts.vat_amount) as carts_vat_amount,
-                sum(carts.gross_profit) as carts_gross_profit,
-                sum(carts.cost_of_sales) as carts_cost_of_sales
-            ")->join('carts', 'users.id', '=', 'carts.salesman_id')
-            ->where('users.name', 'LIKE', '%' . $request->searchQuery . '%')->groupBy('users.id', 'users.name');
-
-        $users = filterByDate($users, 'carts.receipt_date');
-
-        $topSalespersons = $users->groupBy('users.id')
-            ->orderByDesc('carts_total_sales')->take(5)->get();
-        
-        $users = $users->groupBy('users.id')->paginate();
-
-        $users->appends([
-            'filter' => $request->filter, 'start' => $request->start,
-            'end' => $request->end, 'searchQuery' => $request->searchQuery
-        ]);
-
-        return $users->isEmpty() ? view('reports.empty_blades.empty_items', compact('users')) : view('reports.sales_by_salesperson', compact('users', 'totalUsers', 'topSalespersons', 'teams'));
+        return view('reports.sales_by_salesperson');
     }
 
-    public function salesBySalespersonDetails(Request $request, User $user)
+    public function salesBySalespersonDetails(Request $request, Salesperson $salesperson)
     {
         $filter = $request->filter;
 
-        $totalCarts = Cart::whereHas('user', function ($query) use ($user) {
-            $query->where('salesman_id', $user->id);
-        })->filterByDate($filter)->get();
+        $totalCarts = Cart::where('state', CartState::COMPLETED)
+            ->whereHas('salesperson', function ($query) use ($salesperson) {
+                $query->where('salesperson_id', $salesperson->id);
+            })->filterByDate($filter)->get();
 
         $totalTransactions = $totalCarts->count();
 
@@ -546,18 +517,17 @@ class ReportController extends Controller
                 ->orWhereHas('customer', function ($query) use ($request) {
                     $query->where('company', 'LIKE', '%' . $request->searchQuery . '%');
                 });
-        })
-                ->whereHas('user', function ($query) use ($user) {
-                    $query->where('salesman_id', $user->id);
-                })
-                ->filterByDate($filter)->orderByDesc('id')->paginate(15);
+        })->whereHas('salesperson', function ($query) use ($salesperson) {
+            $query->where('salesperson_id', $salesperson->id);
+        })->where('state', CartState::COMPLETED)
+            ->filterByDate($filter)->orderByDesc('id')->paginate(15);
 
         $carts->appends(['filter' => $request->filter,
                         'start' => $request->start,
                         'end' => $request->end,
                         'searchQuery' => $request->searchQuery]);
 
-        return view('reports.details.sales_by_salesperson_detail', compact('filter', 'totalSales', 'totalCarts', 'totalGrossProfit', 'totalVatableSales', 'totalVatAmount', 'totalCostOfSales', 'totalTransactions', 'carts', 'user'));
+        return view('reports.details.sales_by_salesperson_detail', compact('filter', 'totalSales', 'totalCarts', 'totalGrossProfit', 'totalVatableSales', 'totalVatAmount', 'totalCostOfSales', 'totalTransactions', 'carts', 'salesperson'));
     }
 
     public function salesByPrincipal(Request $request)
@@ -570,11 +540,13 @@ class ReportController extends Controller
             
             if ($filter == "range") {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('receipt_date', '>=', $request->start)
-                    ->whereDate('receipt_date', '<=', $request->end)->get();
+                    ->where('state', CartItemState::COMPLETED)
+                        ->whereDate('receipt_date', '>=', $request->start)
+                            ->whereDate('receipt_date', '<=', $request->end)->get();
             } else {
                 $cartItems = CartItem::whereIn('item_id', $itemIds)
-                    ->whereDate('receipt_date', now())->get();
+                    ->where('state', CartItemState::COMPLETED)
+                        ->whereDate('receipt_date', now())->get();
             }
 
             $totalSales = 0;
@@ -598,7 +570,7 @@ class ReportController extends Controller
         }
         
         $cartItems = CartItem::whereHas('item', function ($query) {
-            $query->whereHas('supplierItems');
+            $query->whereHas('supplierItems')->where('state', CartItemState::COMPLETED);
         })->filterByDate($filter)->get();
 
         $totalSales = 0;

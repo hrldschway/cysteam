@@ -19,6 +19,8 @@ use App\Enums\LoanDeductionType;
 use App\Traits\CollectionTrait;
 use App\Exports\BorrowerApplicationExport;
 use App\Exports\BorrowerExport;
+use App\Exports\Borrowers\BorrowerLoanExport;
+use App\Models\BankTransaction;
 use App\Models\CollectionTransaction;
 use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
@@ -38,12 +40,16 @@ class BorrowerController extends Controller
 		return view('borrower.index');
 	}
 
-	public function show(Borrower $borrower) 
+	public function show(Borrower $borrower)
 	{
 		$totalLoanPenaltiesAmount = CollectionTransaction::where('source_type', LoanPenalty::class)
-		->where('extra_parameter', $borrower->id)->sum('amount');
+			->where('extra_parameter', $borrower->id)->sum('amount');
 
-		return view('borrower.show', compact('borrower', 'totalLoanPenaltiesAmount'));
+		$borrowerBankTransactionsCount = BankTransaction::whereHas('bank', function ($query) use ($borrower) {
+			$query->where('borrower_id', $borrower->id);
+		})->count();
+
+		return view('borrower.show', compact('borrower', 'totalLoanPenaltiesAmount', 'borrowerBankTransactionsCount'));
 	}
 
 	public function edit(Borrower $borrower)
@@ -72,9 +78,9 @@ class BorrowerController extends Controller
 	public function exportBorrowerApplications(Request $request)
 	{
 		return Excel::download(
-            (new BorrowerApplicationExport),
-            Carbon::today()->format('Y-m-d') . '-borrower-applications.xlsx'
-        );
+			(new BorrowerApplicationExport),
+			Carbon::today()->format('Y-m-d') . '-borrower-applications.xlsx'
+		);
 	}
 
 	public function generateAmortizations(Borrower $borrower, Loan $loan, Request $request)
@@ -116,7 +122,7 @@ class BorrowerController extends Controller
 			$loanDeduction->loan_deduction_type = LoanDeductionType::LOAN_PROCESSING;
 			$loanDeduction->amount = $loanProcessingFee;
 			$loanDeduction->save();
-			
+
 			$loanDeduction = new LoanDeduction();
 			$loanDeduction->loan_id = $loan->id;
 			$loanDeduction->loan_deduction_type = LoanDeductionType::VAT;
@@ -126,15 +132,15 @@ class BorrowerController extends Controller
 			$loanDeduction = new LoanDeduction();
 			$loanDeduction->loan_id = $loan->id;
 			$loanDeduction->loan_deduction_type = LoanDeductionType::INSURANCE;
-			$loanDeduction->amount = $loan->amount / 1000 * 6.14/12 * $numberOfTerms;
+			$loanDeduction->amount = $loan->amount / 1000 * 6.14 / 12 * $numberOfTerms;
 			$loanDeduction->save();
 
 			$loan->confirmed_amortization = 1;
 			$loan->balance = $loan->amount;
 			$loan->net_proceeds = $loan->amount - $loan->total_deduction_amount;
 			$loan->save();
-			
-			foreach($loan->amortizationSchedules as $amortizationSchedule) {
+
+			foreach ($loan->amortizationSchedules as $amortizationSchedule) {
 				$this->collectionTransaction($amortizationSchedule, $amortizationSchedule->loan->borrower->customer, CollectionTransactionType::ADD(), floatVal($amortizationSchedule->total_payment));
 			}
 		}); // End transaction
@@ -245,19 +251,18 @@ class BorrowerController extends Controller
 		}
 
 		$groupedDateMonths = array();
-		foreach($amortizationScheduleDates as $amortizationScheduleDate)
-		{
+		foreach ($amortizationScheduleDates as $amortizationScheduleDate) {
 			$month = date('Y-m', strtotime($amortizationScheduleDate));
 			$groupedDateMonths[$month][] = $amortizationScheduleDate;
 		}
 
-		foreach($groupedDateMonths as $groupedDateMonth) {
+		foreach ($groupedDateMonths as $groupedDateMonth) {
 			foreach ($groupedDateMonth as $amortizationScheduleDate) {
 				$runningBalance = number_format((float)$runningBalance - $principal, 2,  '.', '');
 
-				$finalInterest = $interest/count($amortizationScheduleDates);
-				$finalVat = $vat/count($amortizationScheduleDates);
-				$finalDueAmount = $dueAmount/count($amortizationScheduleDates);
+				$finalInterest = $interest / count($amortizationScheduleDates);
+				$finalVat = $vat / count($amortizationScheduleDates);
+				$finalDueAmount = $dueAmount / count($amortizationScheduleDates);
 
 				$amortizations[] = [
 					"dueDate" => $amortizationScheduleDate,
@@ -307,21 +312,20 @@ class BorrowerController extends Controller
 		}
 
 		$groupedDateMonths = array();
-		foreach($amortizationScheduleDates as $amortizationScheduleDate)
-		{
+		foreach ($amortizationScheduleDates as $amortizationScheduleDate) {
 			$month = date('Y-m', strtotime($amortizationScheduleDate));
 			$groupedDateMonths[$month][] = $amortizationScheduleDate;
 		}
 
 		$loan->amortizationSchedules()->delete();
 
-		foreach($groupedDateMonths as $groupedDateMonth) {
+		foreach ($groupedDateMonths as $groupedDateMonth) {
 			foreach ($groupedDateMonth as $amortizationScheduleDate) {
 				$runningBalance = number_format((float)$runningBalance - $principal, 2,  '.', '');
 
-				$finalInterest = $interest/count($amortizationScheduleDates);
-				$finalVat = $vat/count($amortizationScheduleDates);
-				$finalDueAmount = $dueAmount/count($amortizationScheduleDates);
+				$finalInterest = $interest / count($amortizationScheduleDates);
+				$finalVat = $vat / count($amortizationScheduleDates);
+				$finalDueAmount = $dueAmount / count($amortizationScheduleDates);
 
 				$amortizations[] = [
 					"dueDate" => $amortizationScheduleDate,
@@ -331,7 +335,7 @@ class BorrowerController extends Controller
 					"totalDue" => number_format($finalDueAmount, 3,  '.', ','),
 					"runningBalance" =>  $runningBalance > 0 ? number_format($runningBalance, 3,  '.', ',') : 0,
 				];
-	
+
 				$amortizationSchedule = new AmortizationSchedule();
 				$amortizationSchedule->loan_id = $loan->id;
 				$amortizationSchedule->year = date('Y', strtotime($amortizationScheduleDate));
@@ -370,9 +374,15 @@ class BorrowerController extends Controller
 		return $loanObject;
 	}
 
-	public function export() {
-        return new BorrowerExport();
-    }
+	public function export()
+	{
+		return new BorrowerExport();
+	}
+
+	public function exportBorrowerLoans()
+	{
+		return new BorrowerLoanExport();
+	}
 
 	public function borrowerLoanFiles(Borrower $borrower)
 	{
@@ -380,45 +390,45 @@ class BorrowerController extends Controller
 	}
 
 	public function borrowers(Request $request)
-    {
-        $customers = Customer::whereHas('borrower');
+	{
+		$customers = Customer::whereHas('borrower');
 
 		$customers->select('id')->selectRaw('name as text');
 
-        if ($request->search) {
+		if ($request->search) {
 			$customers->where('name', 'LIKE', '%' . $request->search . '%')
-			->orWhere('company', 'LIKE', '%' . $request->search . '%');
-        }
-        
-        $customers = $customers->paginate(5);
+				->orWhere('company', 'LIKE', '%' . $request->search . '%');
+		}
 
-        return response()->json([
-            'results' => $customers->items(),
-            'hasMorePages' => $customers->hasMorePages()
-        ]);
-    }
+		$customers = $customers->paginate(5);
+
+		return response()->json([
+			'results' => $customers->items(),
+			'hasMorePages' => $customers->hasMorePages()
+		]);
+	}
 
 	public function customers(Request $request)
-    {
-        $customers = Customer::query();
+	{
+		$customers = Customer::whereNotNull('name');
 
-        $customers->select('id')
-        ->selectRaw("CONCAT(
-            IFNULL(name, ''),
-            IF(company IS NULL, '',
-            CONCAT(' (', company , ')')))
-            as text");
+		$customers->select('id')->selectRaw('name as text');
 
-        if ($request->search) {
-            $customers->where('name', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('company', 'LIKE', '%' . $request->search . '%');
-        }
-        
-        $customers = $customers->paginate(5);
+		if ($request->search) {
+			$customers->where('name', 'LIKE', '%' . $request->search . '%')
+				->orWhere('company', 'LIKE', '%' . $request->search . '%');
+		}
 
-        return response()->json([
-            'results' => $customers->items(),
-            'hasMorePages' => $customers->hasMorePages()
-        ]);
-    }
+		$customers = $customers->paginate(5);
+
+		return response()->json([
+			'results' => $customers->items(),
+			'hasMorePages' => $customers->hasMorePages()
+		]);
+	}
+
+	public function borrowerBankTransactions(Borrower $borrower)
+	{
+		return view('borrower.borrower_bank_transaction.borrower_bank_transactions', compact('borrower'));
+	}
 }

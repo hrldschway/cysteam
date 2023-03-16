@@ -103,10 +103,19 @@
                                         <td style="width: 25%;">
                                             <span class="text-muted">Trucking</span>
                                         </td>
-                                        <td>
-                                            <a href="{{ route('truckings.show', $booking->trucking_id) }}">
-                                                {{ object_get($booking->trucking, 'name', null) }}
-                                            </a>
+                                        <td class="d-flex align-items-center">
+                                            <span class="mr-5">
+                                                <a href="{{ route('truckings.show', $booking->trucking_id) }}">
+                                                    {{ object_get($booking->trucking, 'name', null) }}
+                                                </a>
+                                            </span>
+                                            <form action="{{ route('bookings.removeTrucking', $booking->id) }}" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <button type="submit" id="remove-trucking" class="btn btn-sm btn-danger">
+                                                    Remove Trucking
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 @endif
@@ -215,6 +224,27 @@
                 Swal.fire({
                     title: "Are you sure?",
                     text: "Delete Booking!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true
+                }).then(function(result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function(e) {
+            $('#remove-trucking').on('click', function(e) {
+                var form =  $(this).closest("form");
+                e.preventDefault();
+                Swal.fire({
+                    title: "Remove Trucking",
+                    text: "Are you sure?",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonText: "Yes",

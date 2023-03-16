@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartItemState;
 use App\Models\CartItem;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -45,12 +46,10 @@ class SalesByItemExport implements FromQuery, Responsable, WithHeadings, WithMap
                         ->selectRaw('sum(quantity) as quantity, sum(cost_of_sales) as cost_of_sales, sum(gross_profit) as gross_profit, sum(discount) as itemDiscount, avg(cost) as cost')
                         ->when($selectedSalesperson != 'All', function($query) use($selectedSalesperson) {
                             $query->whereHas('cart', function($query) use($selectedSalesperson) {
-                                $query->whereHas('salesman', function($query) use($selectedSalesperson) {
-                                        $query->where('name', $selectedSalesperson);
-                                });
+                                $query->where('salesperson_id', $selectedSalesperson); 
                             });
                         })
-                        
+                        ->where('state', CartItemState::COMPLETED)
                         ->when($this->request->filter == 'range', function ($query) {
                             $query->whereDate('receipt_date', '>=' , $this->request->start)
                             ->whereDate('receipt_date', '<=' , $this->request->end);

@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\BorrowerApplicationState;
+use App\Enums\PaymentAmountType;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
@@ -17,12 +18,12 @@ class LoanDetails extends Component
     use LivewireAlert;
 
     protected $queryString = [
-        'loanTabDisplay' => ['except' => 'amortizations']
+        'loanTabDisplay' => ['except' => 'statistics']
     ];
 
     public $loanId, $loanApplicationId;
 
-    public $loanTabDisplay = 'amortizations';
+    public $loanTabDisplay = 'statistics';
 
     protected function getListeners()
     {
@@ -40,6 +41,9 @@ class LoanDetails extends Component
 
     public function changeTabDisplay($tabDisplay)
     {
+        if ($tabDisplay == 'statistics') {
+            $this->dispatchBrowserEvent('render-chart');
+        }
         $this->loanTabDisplay = $tabDisplay;
     }
 
@@ -157,18 +161,7 @@ class LoanDetails extends Component
     {
         $loan = $this->getLoan();
         $loanApplication = $this->getLoanApplication();
-        
-        $nextDueDate = $loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
-            ->where('balance', '!=', 0)->where('due_date_at', '>=', Date('Y-m-d'))
-                ->take(1)->first()->due_date_at ?? null;
 
-        $maturityDate = $loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
-            ->max('due_date_at') ?? null;
-
-        $runningBalance = CollectionTransaction::where('loan_id', $this->loanId)
-            ->where('source_type', '!=', Payment::class)
-                ->where('balance', '>', 0)->sum('balance');
-
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance', 'maturityDate'));
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication'));
     }
 }

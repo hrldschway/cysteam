@@ -2,9 +2,11 @@
 
 namespace App\Http\Livewire\Reports\SalesBy;
 
+use App\Enums\CartItemState;
 use App\Enums\CartState;
 use App\Models\Customer;
 use App\Models\CustomerCategory as CustomerCategoryModel;
+use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Models\User;
 use Livewire\WithPagination;
@@ -47,16 +49,15 @@ class CustomerCategory extends Component
                     ->whereDate('receipt_date', '>=', $this->startDate)
                     ->whereDate('receipt_date', '<=', $this->endDate)
                     ->when($this->selectedSalesperson != 'All', function ($query) {
-                        $query->whereHas('salesman', function ($query) {
-                            $query->where('name', $this->selectedSalesperson);
-                        });
+                        $query->where('salesperson_id', $this->selectedSalesperson);
                     })->when($this->selectedPrincipal != 0, function ($query) {
                         $query->whereHas('cartItems', function ($query) {
-                            $query->whereHas('item', function ($query) {
-                                $query->whereHas('supplierItems', function ($query) {
-                                    $query->where('supplier_id', $this->selectedPrincipal);
+                            $query->where('state', CartItemState::COMPLETED)
+                                ->whereHas('item', function ($query) {
+                                    $query->whereHas('supplierItems', function ($query) {
+                                        $query->where('supplier_id', $this->selectedPrincipal);
+                                    });
                                 });
-                            });
                         });
                     })->sum('gross_profit');
             }
@@ -72,9 +73,7 @@ class CustomerCategory extends Component
                     ->whereDate('receipt_date', '>=', $this->startDate)
                     ->whereDate('receipt_date', '<=', $this->endDate)
                     ->when($this->selectedSalesperson != 'All', function ($query) {
-                        $query->whereHas('salesman', function ($query) {
-                            $query->where('name', $this->selectedSalesperson);
-                        });
+                        $query->where('salesperson_id', $this->selectedSalesperson);
                     })->when($this->selectedPrincipal != 0, function ($query) {
                         $query->whereHas('cartItems', function ($query) {
                             $query->whereHas('item', function ($query) {
@@ -136,7 +135,7 @@ class CustomerCategory extends Component
 
     public function render()
     {
-        $salespersons = User::all()->except(1);
+        $salespersons = Salesperson::all();
         $principals = Supplier::whereHas('supplierItems')->get();
 
         $customerCategories = $this->getCustomerCategories();

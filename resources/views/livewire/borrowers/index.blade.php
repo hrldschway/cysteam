@@ -15,7 +15,6 @@
                     Quick Actions
                 </a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
-                    <!--begin::Navigation-->
                     <ul class="navi navi-hover">
                         <li class="navi-header pb-1">
                             <span class="text-primary text-uppercase font-weight-bold font-size-sm">
@@ -25,17 +24,34 @@
 
                         <li class="navi-item">
                             <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowers()">
-                                <i class="icon-xl la la-file-import mr-1"></i> Import
+                                <i class="icon-xl la la-file-import mr-1"></i> Import Borrowers
+                            </a>
+                        </li>
+
+                        <li class="navi-item">
+                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportBorrowerLoans()">
+                                <i class="icon-xl la la-file-import mr-1"></i> Import Borrower Loans
+                            </a>
+                        </li>
+
+                        <li class="navi-item">
+                            <a class="navi-link cursor-pointer" wire:click="checkIfCanImportLoanAmortizations()">
+                                <i class="icon-xl la la-file-import mr-1"></i> Import Loan Amortizations
                             </a>
                         </li>
 
                         <li class="navi-item cursor-pointer">
                             <a class="navi-link" href="{{ route('borrowers.export') }}">
-                                <i class="icon-xl la la-file-export mr-1"></i> Export
+                                <i class="icon-xl la la-file-export mr-1"></i> Export Borrowers
+                            </a>
+                        </li>
+
+                        <li class="navi-item cursor-pointer">
+                            <a class="navi-link" href="{{ route('borrowers.exportBorrowerLoans') }}">
+                                <i class="icon-xl la la-file-export mr-1"></i> Export Borrower Loans
                             </a>
                         </li>
                     </ul>
-                    <!--end::Navigation-->
                 </div>
             </div>
         </div>
@@ -48,19 +64,10 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <x-jet-button wire:click="openCreateModal">
-                    <i class="icon-md la la-plus text-white mr-2"></i>Create Borrower
-                </x-jet-button>
-
-                <x-jet-dialog-modal wire:model="isModal">
-                    <x-slot name="title">
-                        {{ $borrowerId ? 'Edit' : 'Create' }} Borrower
-                    </x-slot>
-
-                    <x-slot name="content">
-                        @include('livewire.borrowers.create')
-                    </x-slot>
-                </x-jet-dialog-modal>
+                <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
+                    wire:click="$emit('openModal', 'borrowers.form')">
+                    <i class="icon-md la la-plus"></i> Create Borrower
+                </button>
             </div>
         </div>
         <div class="card-body">
@@ -87,7 +94,7 @@
                                 <thead>
                                     <tr>
                                         <th class="whitespace-no-wrap"
-                                            style="padding-left: 13px !important; width: 25%">Name</th>
+                                            style="padding-left: 13px !important; width: 25%">Borrower</th>
                                         <th class="whitespace-no-wrap">Mobile Number</th>
                                         <th class="whitespace-no-wrap">Working Status</th>
                                         <th class="whitespace-no-wrap">Total Loan Amount</th>
@@ -121,10 +128,15 @@
                                                         </div>
                                                     @endif
 
-                                                    <a href="{{ route('customers.show', $borrower->customer->id) }}"
-                                                        class="text-primary line-height-sm d-block font-weight-bold">
-                                                        {{ $borrower->name }}
-                                                    </a>
+                                                    <div class="d-flex flex-col">
+                                                        <a href="{{ route('customers.show', $borrower->customer->id) }}"
+                                                            class="text-primary line-height-sm d-block font-weight-bold">
+                                                            {{ $borrower->name }}
+                                                        </a>
+                                                        <span class="text-muted font-weight-bolder">
+                                                            #{{ $borrower->borrower_no }}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </td>
 
@@ -138,19 +150,13 @@
 
                                             <td>
                                                 <div>
-                                                    <span class="text-dark-75 line-height-sm d-block">
+                                                    <span class="text-dark-75 line-height-sm d-block mb-1">
                                                         {{ $borrower->working_status }}
                                                     </span>
                                                     @if ($borrower->company)
-                                                        @php
-                                                            $borrowerGroup = App\Models\BorrowerGroup::where('title', $borrower->company)->first();
-                                                        @endphp
-                                                        @if ($borrowerGroup)
-                                                            <a href="{{ route('borrowerGroups.show', $borrowerGroup->id) }}"
-                                                                class="text-muted hover:text-primary text-sm line-height-sm">
-                                                                {{ $borrower->company }}
-                                                            </a>
-                                                        @endif
+                                                        <span class="text-muted text-sm line-height-sm d-block">
+                                                            {{ $borrower->company }}
+                                                        </span>
                                                     @endif
                                                 </div>
                                             </td>
@@ -201,8 +207,8 @@
                                                             </li>
 
                                                             <li class="navi-item">
-                                                                <a href="{{ route('borrowers.edit', $borrower->id) }}"
-                                                                    class="navi-link">
+                                                                <a wire:click="$emit('openModal', 'borrowers.form', {{ json_encode(['borrowerId' => $borrower->id]) }})"
+                                                                    class="navi-link cursor-pointer">
                                                                     <span class="navi-icon"><i
                                                                             class="la la-pencil"></i></span>
                                                                     <span class="navi-text">Edit</span>

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Charts;
 
+use App\Enums\CartItemState;
 use Carbon\Carbon;
 use Chartisan\PHP\Chartisan;
 use ConsoleTVs\Charts\BaseChart;
@@ -40,6 +41,7 @@ class SalesByPrincipalChart extends BaseChart
                         ->where('suppliers.is_principal', true)
                         ->whereDate('cart_items.receipt_date', '>=', $startDate)
                         ->whereDate('cart_items.receipt_date', '<=', $endDate)
+                        ->where('cart_items.state', CartItemState::COMPLETED)
                         ->groupBy('suppliers.id', 'suppliers.name')->get();
 
         $labels = [];

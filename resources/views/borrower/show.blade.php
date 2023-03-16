@@ -64,6 +64,12 @@
                     <div class="d-flex flex-wrap justify-content-between mt-1">
                         <div class="d-flex flex-column flex-grow-1 pr-8">
                             <div class="d-flex flex-wrap mb-4">
+                                @if($borrower->borrower_no)
+                                    <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
+                                        <i class="flaticon2-user mr-2 font-size-lg"></i>
+                                        {{ $borrower->borrower_no }}
+                                    </a>
+                                @endif
                                 @if($borrower->working_status)
                                     <a href="#" class="text-dark-50 text-hover-primary font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2">
                                         <i class="flaticon-suitcase mr-2 font-size-lg"></i>
@@ -150,11 +156,11 @@
                 <!--begin::Item-->
                 <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
                     <span class="mr-4">
-                        <i class="flaticon-chat-1 display-4 text-muted font-weight-bold"></i>
+                        <i class="flaticon-interface-4 display-4 text-muted font-weight-bold"></i>
                     </span>
                     <div class="d-flex flex-column">
-                        <span class="text-dark-75 font-weight-bolder font-size-sm">648 Comments</span>
-                        <a href="#" class="text-primary font-weight-bolder">View</a>
+                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ $borrowerBankTransactionsCount }} Bank Transactions</span>
+                        <a href="{{ route('borrowers.borrowerBankTransactions', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
                     </div>
                 </div>
                 <!--end::Item-->

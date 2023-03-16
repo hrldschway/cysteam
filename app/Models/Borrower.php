@@ -20,6 +20,13 @@ class Borrower extends Model
         'description',
     ];
 
+    public function scopeSearchBorrowers($query, $search = '')
+    {
+        return $query->where(function($query) use($search) {
+                    $query->where('borrower_no', 'LIKE', '%' . $search . '%');
+                });
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);
@@ -65,5 +72,10 @@ class Borrower extends Model
                 $query->whereMonth('created_at', Carbon::now()->month);
                 break;
         }
+    }
+
+    public function banks()
+    {
+        return $this->hasMany(Bank::class);
     }
 }

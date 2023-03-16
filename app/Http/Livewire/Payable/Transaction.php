@@ -20,7 +20,15 @@ class Transaction extends Component
 
     public $payableId;
 
+    public $startDateRange, $endDateRange;
+
     public $selectedPayableTransaction;
+
+    protected $queryString = [
+        'selectedPayableTransaction' => ['except' => 'All'],
+        'startDateRange' => ['except' => null],
+        'endDateRange' => ['except' => null]
+    ];
 
     protected function getListeners()
     {
@@ -56,6 +64,11 @@ class Transaction extends Component
             })->when($this->selectedPayableTransaction == 'isLoan', function ($query) {
                 $query->where('source_type', EmployeeLoan::class);
             });
+        }
+        
+        if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
+            $payableTransactions = $payableTransactions
+                ->whereBetween('due_date_at', [$this->startDateRange, $this->endDateRange]);
         }
         
         return $payableTransactions->orderByDesc('id')->paginate();

@@ -2,6 +2,8 @@
 
 namespace App\Http\Livewire\Reports;
 
+use App\Enums\CartState;
+use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -51,7 +53,7 @@ class CustomerReport extends Component
 
     public function render()
     {
-        $salespersons = User::all()->except(1);
+        $salespersons = Salesperson::all();
 
         $suppliers = Supplier::where('is_principal', 1)->get();
 
@@ -65,6 +67,7 @@ class CustomerReport extends Component
                     ->join('cart_items', 'cart_items.cart_id', '=', 'carts.id')
                     ->whereDate('carts.receipt_date', '>=', $this->startDate)
                     ->whereDate('carts.receipt_date', '<=', $this->endDate)
+                    ->where('carts.state', CartState::COMPLETED)
                     ->where(function ($query) {
                         $query->when($this->search, function ($query) {
                             $query->where('personnel_name', 'LIKE', '%' . $this->search . '%')
@@ -75,7 +78,7 @@ class CustomerReport extends Component
                         $query->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
                             ->where('supplier_items.supplier_id', $this->selectedSupplier);
                     })->when($this->selectedSalesperson != 'All', function ($query) {
-                            $query->join('users', 'users.id', '=', 'carts.salesman_id')
+                            $query->join('users', 'users.id', '=', 'carts.salesperson_id')
                                 ->where('users.id', $this->selectedSalesperson);
                     })->groupBy(
                         'customers.id',

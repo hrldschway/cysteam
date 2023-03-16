@@ -957,7 +957,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('reports/sales-by-salesperson', [ReportController::class, 'salesBySalesperson'])->middleware('can:viewReports,' . Cart::class)->name('salesBySalesperson');
         Route::get('reports/trucking-sales', [ReportController::class, 'truckingSales'])->middleware('can:viewTruckingsReport,' . Cart::class)->name('truckingSales');
         Route::get('reports/trucking-sales/{trucking}', [ReportController::class, 'truckingSalesDetails'])->middleware('can:viewTruckingsReport,' . Cart::class)->name('truckingSalesDetails');
-        Route::get('reports/sales-by-salesperson/{user}', [ReportController::class, 'salesBySalespersonDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesBySalespersonDetails');
+        Route::get('reports/sales-by-salesperson/{salesperson}', [ReportController::class, 'salesBySalespersonDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesBySalespersonDetails');
         Route::get('reports/sales-by-item/{item}/salesByItemDetails', [ReportController::class, 'salesByItemDetails'])->middleware('can:viewReports,' . Cart::class)->name('salesByItemDetails');
         Route::post('reports/receivables/{cart}/collect', [ReportController::class, 'collectReceivableStore'])->middleware('can:viewReports,' . Cart::class)->name('collectReceivableStore');
         Route::get('reports/receipts/export', [ReportController::class, 'export'])->middleware('can:export,' . Cart::class)->name('export');
@@ -1108,6 +1108,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('bookings', [BookingController::class, 'store'])->middleware('can:create,' . Booking::class)->name('store');
 
         Route::put('bookings/{booking}', [BookingController::class, 'update'])->middleware('can:update,booking')->name('update');
+        Route::put('bookings/{booking}/remove-trucking', [BookingController::class, 'removeTrucking'])->name('removeTrucking');
 
         Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->middleware('can:delete,booking')->name('destroy');
     });
@@ -1229,6 +1230,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('payables/payableTransaction/export', [PayableController::class, 'exportPayableTransaction'])->middleware('can:viewAny,' . PayableTransaction::class)->name('exportPayableTransaction');
         Route::get('payables/export', [PayableController::class, 'exportPayable'])->middleware('can:viewAny,' . Payable::class)->name('exportPayable');
         Route::get('payables/partners', [PayableController::class, 'getPartners'])->middleware('can:viewAny,' . Payable::class)->name('partners');
+        Route::get('payables/select-partners', [PayableController::class, 'selectPartners'])->middleware('can:viewAny,' . Payable::class)->name('selectPartners');
 
         Route::get('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'setDueDate'])->middleware('can:update,payableTransaction')->name('setDueDate');
         Route::put('payables/{payable}/transactions/{payableTransaction}/set-due-date', [PayableController::class, 'storeDueDate'])->middleware('can:update,payableTransaction')->name('storeDueDate');
@@ -1848,51 +1850,54 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('borrower-groups/{borrowerGroup}', [BorrowerGroupController::class, 'show'])->name('show');
     });
 
-	/**
-	 * Route for borrowers
-	 * 
-	 * @return route
-	 */
-	Route::name('borrowers.')->group(function () {
-		Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
-		Route::get('borrowers/export', [BorrowerController::class, 'export'])->name('export');
+    /**
+     * Route for borrowers
+     * 
+     * @return route
+     */
+    Route::name('borrowers.')->group(function () {
+        Route::get('borrowers', [BorrowerController::class, 'index'])->name('index');
+        Route::get('borrowers/export', [BorrowerController::class, 'export'])->name('export');
+        Route::get('borrowers/export-borrower-loans', [BorrowerController::class, 'exportBorrowerLoans'])->name('exportBorrowerLoans');
         Route::get('borrowers/borrowers', [BorrowerController::class, 'borrowers'])->name('borrowers');
         Route::get('borrowers/customers', [BorrowerController::class, 'customers'])->name('customers');
-		Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
-		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
-		Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
-		Route::post('borrowers/loan-calculator/calculator-generate-amortizations', [BorrowerController::class, 'calculatorGenerateAmortizations'])->name('calculatorGenerateAmortizations');
-		Route::get('borrowers/{borrower}/loan-files', [BorrowerController::class, 'borrowerLoanFiles'])->name('borrowerLoanFiles');
-		Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
-		Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
-		Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
-		Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
-	});
+        Route::get('borrowers/borrower-applications', [BorrowerController::class, 'borrowerApplications'])->name('borrowerApplications');
+        Route::get('borrowers/{borrower}/bank-transactions', [BorrowerController::class, 'borrowerBankTransactions'])->name('borrowerBankTransactions');
+        Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations/confirmed', [BorrowerController::class, 'confirmedAmortizations'])->name('confirmedAmortizations');
+        Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
+        Route::post('borrowers/loan-calculator/calculator-generate-amortizations', [BorrowerController::class, 'calculatorGenerateAmortizations'])->name('calculatorGenerateAmortizations');
+        Route::get('borrowers/{borrower}/loan-files', [BorrowerController::class, 'borrowerLoanFiles'])->name('borrowerLoanFiles');
+        Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
+        Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
+        Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
+        Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('update');
+    });
 
-	/**
-	 * Routes for loans
-	 * 
-	 * @return route
-	 */
-	Route::name('loans.')->group(function () {
-		Route::get('loans', [LoanController::class, 'index'])->name('index');
-		Route::get('loans/create', [LoanController::class, 'create'])->name('create');
-		Route::get('loans/loan-calculator', [LoanController::class, 'loanCalculator'])->name('loanCalculator');
-		Route::get('borrowers/{borrower}/loans/loansExport', [LoanController::class, 'loansExport'])->name('loansExport');
-		Route::get('loans/{loan}/amortization-schedule/amortizationScheduleExport', [LoanController::class, 'amortizationScheduleExport'])->name('amortizationScheduleExport');
-		Route::get('loans/{loan}/amortization-schedule/print', [LoanController::class, 'printAmortizationSchedule'])->name('printAmortizationSchedule');
-		Route::get('collection-transactions/{collectionTransaction}/loans/{loan}/cash-receipt/print', [LoanController::class, 'printCashReceipt'])->name('printCashReceipt');
-		Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/print', [LoanController::class, 'printDisclosureReceipt'])->name('printDisclosureReceipt');
-		Route::get('loans/{loan}/non-negotiable-promisory-note/print', [LoanController::class, 'printNonNegotiablePromisoryNote'])->name('printNonNegotiablePromisoryNote');
-		Route::get('borrowers/{borrower}/loans/{loan}/amortizations/create', [LoanController::class, 'createAmortization'])->name('createAmortization');
-		Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/update', [LoanController::class, 'createDisclosureReceipt'])->name('createDisclosureReceipt');
-		Route::get('loans/{loan}/loan-files', [LoanController::class, 'loanFiles'])->name('loanFiles');
-		Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
-		Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
-		Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
+    /**
+     * Routes for loans
+     * 
+     * @return route
+     */
+    Route::name('loans.')->group(function () {
+        Route::get('loans', [LoanController::class, 'index'])->name('index');
+        Route::get('loans/create', [LoanController::class, 'create'])->name('create');
+        Route::get('loans/loan-calculator', [LoanController::class, 'loanCalculator'])->name('loanCalculator');
+        Route::get('borrowers/{borrower}/loans/loansExport', [LoanController::class, 'loansExport'])->name('loansExport');
+        Route::get('loans/{loan}/amortization-schedule/amortizationScheduleExport', [LoanController::class, 'amortizationScheduleExport'])->name('amortizationScheduleExport');
+        Route::get('loans/{loan}/amortization-schedule/print', [LoanController::class, 'printAmortizationSchedule'])->name('printAmortizationSchedule');
+        Route::get('collection-transactions/{collectionTransaction}/loans/{loan}/cash-receipt/print', [LoanController::class, 'printCashReceipt'])->name('printCashReceipt');
+        Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/print', [LoanController::class, 'printDisclosureReceipt'])->name('printDisclosureReceipt');
+        Route::get('loans/{loan}/non-negotiable-promisory-note/print', [LoanController::class, 'printNonNegotiablePromisoryNote'])->name('printNonNegotiablePromisoryNote');
+        Route::get('borrowers/{borrower}/loans/{loan}/amortizations/create', [LoanController::class, 'createAmortization'])->name('createAmortization');
+        Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/update', [LoanController::class, 'createDisclosureReceipt'])->name('createDisclosureReceipt');
+        Route::get('loans/{loan}/loan-files', [LoanController::class, 'loanFiles'])->name('loanFiles');
+        Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
+        Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
+        Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
 
-		Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
-	});
+        Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
+        Route::post('loans/chart/loan-payment-progress-chart/{loan}', [LoanController::class, 'loanPaymentProgressChart'])->name('loanPaymentProgressChart');
+    });
 
     /**
      * Route for borrowers
@@ -1943,6 +1948,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('portfolio/loan-collection-details', [LendingDashboardController::class, 'loanCollectionDetails'])->name('loanCollectionDetails');
         Route::get('accounts-overview/loan-status', [LendingDashboardController::class, 'loanStatus'])->name('loanStatus');
         Route::get('portfolio/loan-receivable-details', [LendingDashboardController::class, 'loanReceivables'])->name('loanReceivables');
+        Route::get('portfolio/processing-fees', [LendingDashboardController::class, 'processingFees'])->name('processingFees');
+        Route::get('portfolio/receivable-penalties', [LendingDashboardController::class, 'receivablePenalties'])->name('receivablePenalties');
+        Route::get('portfolio/loan-releases', [LendingDashboardController::class, 'loanReleases'])->name('loanReleases');
     });
 
     /**
@@ -1963,21 +1971,21 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('document-histories/{documentType}', [DocumentHistoryController::class, 'index'])->name('index');
     });
 
-	/**
-	 * Routes for BankTransactions
-	 */
-	Route::name('banks.')->group(function () {
-		Route::get('banks', [BankController::class, 'index'])->name('index');
-		Route::get('banks/{bank}/bank-transactions', [BankController::class, 'transactions'])->name('transactions');
+    /**
+     * Routes for BankTransactions
+     */
+    Route::name('banks.')->group(function () {
+        Route::get('banks', [BankController::class, 'index'])->name('index');
+        Route::get('banks/{bank}/bank-transactions', [BankController::class, 'transactions'])->name('transactions');
     });
 
-	/**
-	 * Routes for BankTransactions
-	 */
-	Route::name('bankTransactions.')->group(function () {
-		Route::get('/bank-transaction', [BankTransactionController::class, 'index'])->name('index');
+    /**
+     * Routes for BankTransactions
+     */
+    Route::name('bankTransactions.')->group(function () {
+        Route::get('/bank-transaction', [BankTransactionController::class, 'index'])->name('index');
     });
-	
+
 
     Route::get('{route}/{id}/documents', [MediaController::class, 'show'])->name('medias.show');
     Route::get('{route}/{id}/document/attach', [MediaController::class, 'attachDocumentForm'])->name('medias.attachDocumentForm');

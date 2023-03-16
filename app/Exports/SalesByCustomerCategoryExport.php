@@ -33,6 +33,8 @@ class SalesByCustomerCategoryExport implements FromCollection, Responsable, With
 
     public function collection()
     {
+        $selectedSalesperson = $this->request->selectedSalesperson;
+
         try {
             $customerCategories = Customer::select('id', 'customer_category_id')
             ->get()->groupBy('customer_category_id');
@@ -46,6 +48,9 @@ class SalesByCustomerCategoryExport implements FromCollection, Responsable, With
                 foreach($customerCategory as $customer) {
                     $totalSales += $customer->customerCarts()
                         ->where('state', CartState::COMPLETED)
+                        ->when($selectedSalesperson != 'All', function($query) use($selectedSalesperson) {
+                            $query->where('salesperson_id', $selectedSalesperson);
+                        })
                         ->when($this->request->filter == 'range', function ($query) {
                             $query->whereDate('receipt_date', '>=' , $this->request->start)
                                     ->whereDate('receipt_date', '<=' , $this->request->end);

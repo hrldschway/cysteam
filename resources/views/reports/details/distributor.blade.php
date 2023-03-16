@@ -124,7 +124,6 @@
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'street', null) }}
                         @if ($cart->customer && isset($cart->customer->barangay))
-                            {
                             {{ object_get($cart->customer->barangay, 'name', null) }}
                             {{ object_get($cart->customer->municipality, 'name', null) }}
                         @endif
@@ -249,26 +248,17 @@
                     <div class="d-flex flex-col">
                         @if(env('RECEIPT_AUTHORIZED_SIGNATURES'))
                             <div class="d-flex flex-col mt-19">
-                                <span class="border-bottom border-dark text-center text-md">
-                                    {{ companyPurchaseOrderDetails('PREPARED_BY') }}
-                                </span>
-                                <span class="text-center text-md">
+                                <span class="text-center text-md border-top border-dark">
                                     PREPARED BY
                                 </span>
                             </div>
-                            <div class="d-flex flex-col mt-10">
-                                <span class="border-bottom border-dark text-center text-md">
-                                    {{ companyPurchaseOrderDetails('CHECKED_BY') }}
-                                </span>
-                                <span class="text-center text-md">
+                            <div class="d-flex flex-col mt-18">
+                                <span class="text-center text-md border-top border-dark">
                                     CHECKED BY
                                 </span>
                             </div>
-                            <div class="d-flex flex-col mt-10">
-                                <span class="border-bottom border-dark text-center text-md">
-                                    {{ companyPurchaseOrderDetails('APPROVED_BY') }}
-                                </span>
-                                <span class="text-center text-md">
+                            <div class="d-flex flex-col mt-18">
+                                <span class="text-center text-md border-top border-dark">
                                     APPROVED BY
                                 </span>
                             </div>

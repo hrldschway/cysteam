@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\CartState;
 use App\Models\Cart;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -46,7 +47,7 @@ class DiscountsExport implements FromQuery, Responsable, WithHeadings, WithMappi
                         ->whereDate('receipt_date', '<=' , $this->request->end);
             })->when($this->request->filter == 'today', function ($query) {
                 $query->whereDate('receipt_date', now());
-            });
+            })->where('state', CartState::COMPLETED);
     }
 
     public function drawings()
