@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\Employee;
 use App\Models\Inventory;
 use App\Models\InventoryWithdrawal;
+use App\Models\InventoryWithdrawalGroup;
 use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
 use App\Models\Lot;
@@ -128,5 +129,23 @@ class InventoryWithdrawalController extends Controller
     public function inventoryWithdrawalPrint(InventoryWithdrawal $inventoryWithdrawal, InventoryWithdrawalItem $inventoryWithdrawalItem)
     {
         return view('inventory_withdrawal.print', compact('inventoryWithdrawal', 'inventoryWithdrawalItem'));
+    }
+
+    public function renderInventoryWithdrawalGroups(Request $request)
+    {
+        $inventoryWithdrawalGroup = InventoryWithdrawalGroup::all();
+
+        $inventoryWithdrawalGroup->select('id', 'name as text');
+
+        if ($request->search) {
+            $inventoryWithdrawalGroup->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $inventoryWithdrawalGroup = $inventoryWithdrawalGroup->paginate(5);
+
+        return response()->json([
+            'results' => $inventoryWithdrawalGroup->items(),
+            'hasMorePages' => $inventoryWithdrawalGroup->hasMorePages()
+        ]);
     }
 }
