@@ -31,4 +31,10 @@ class InventoryWithdrawal extends Model
     {
         return $this->morphMany(Inventory::class, 'source');
     }
+
+    public function inventoryWithdrawalGroup()
+    {
+        return $this->belongsTo(InventoryWithdrawalGroup::class);
+    }
+
 }
