@@ -207,21 +207,33 @@ trait CollectionTrait
 
     protected function updateCollection(Collection $collection)
     {
-        // Get total count
-        $add = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::ADD)->get();
-        $payment = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::PAYMENT)->get();
-        $cancel = CollectionTransaction::where('collection_id', $collection->id)->where('type', CollectionTransactionType::CANCEL)->get();
+        $addedTransactions = (float) CollectionTransaction::selectRaw('SUM(amount) as total')
+            ->where('type', CollectionTransactionType::ADD)
+            ->where('collection_id', $collection->id)
+            ->pluck('total')->first();
 
-        $creditAdjustment = CollectionTransaction::where('collection_id', $collection->id)
+        $payments = (float) CollectionTransaction::selectRaw('SUM(collection_transactions.amount) as payment')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->where('cancelled.source_type', Payment::class)
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.collection_id', $collection->id)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->whereNull('cancelled.id')
+            ->pluck('payment')->first();
+
+        $creditAdjustments = (float) CollectionTransaction::selectRaw('SUM(amount) as credit')
             ->where('type', CollectionTransactionType::CREDIT_ADJUSTMENT)
-            ->get();
+            ->where('collection_id', $collection->id)
+            ->pluck('credit')->first();
 
-        $debitAdjustment = CollectionTransaction::where('collection_id', $collection->id)
+        $debitAdjustments = (float) CollectionTransaction::selectRaw('SUM(amount) as debit')
             ->where('type', CollectionTransactionType::DEBIT_ADJUSTMENT)
-            ->get();
+            ->where('collection_id', $collection->id)
+            ->pluck('debit')->first();
 
-        $collection->balance = ($add->sum('amount') + $debitAdjustment->sum('amount'))
-            - ($payment->sum('amount') + $cancel->sum('amount') + $creditAdjustment->sum('amount'));
+        $collection->balance = ($addedTransactions + $debitAdjustments) - ($payments + $creditAdjustments);
 
         $collection->update();
     }
