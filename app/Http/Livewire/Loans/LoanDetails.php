@@ -18,12 +18,12 @@ class LoanDetails extends Component
     use LivewireAlert;
 
     protected $queryString = [
-        'loanTabDisplay' => ['except' => 'amortizations']
+        'loanTabDisplay' => ['except' => 'statistics']
     ];
 
     public $loanId, $loanApplicationId;
 
-    public $loanTabDisplay = 'amortizations';
+    public $loanTabDisplay = 'statistics';
 
     protected function getListeners()
     {
@@ -41,6 +41,9 @@ class LoanDetails extends Component
 
     public function changeTabDisplay($tabDisplay)
     {
+        if ($tabDisplay == 'statistics') {
+            $this->dispatchBrowserEvent('render-chart');
+        }
         $this->loanTabDisplay = $tabDisplay;
     }
 
@@ -158,39 +161,7 @@ class LoanDetails extends Component
     {
         $loan = $this->getLoan();
         $loanApplication = $this->getLoanApplication();
-        
-        $nextDueDate = $loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
-            ->where('balance', '!=', 0)->where('due_date_at', '>=', Date('Y-m-d'))
-                ->take(1)->first()->due_date_at ?? null;
 
-        $maturityDate = $loan->collectionTransactions()->where('source_type', '!=', LoanPenalty::class)
-            ->max('due_date_at') ?? null;
-
-        $runningBalance = CollectionTransaction::where('loan_id', $this->loanId)
-            ->where('source_type', '!=', Payment::class)
-                ->where('balance', '>', 0)->sum('balance');
-
-        $loanPenalty = LoanPenalty::where('loan_id', $this->loanId)->sum('amount');
-
-        $principalTotalPaid = CollectionTransaction::where('loan_id', $this->loanId)
-            ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->sum('amount');
-        $principalAmount = Loan::where('id', $this->loanId)->sum('amount');
-
-        $principalAmountBalance = $principalAmount - $principalTotalPaid;
-        
-        $vatTotalPaid = CollectionTransaction::where('loan_id', $this->loanId)
-            ->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->sum('amount');
-        $vatAmount = Loan::where('id', $this->loanId)->sum('total_vat');
-
-        $vatAmountBalance = $vatAmount - $vatTotalPaid;
-
-        $interestAmountPaid = CollectionTransaction::where('loan_id', $this->loanId)
-            ->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->sum('amount');
-        $interestAmount = Loan::where('id', $this->loanId)->sum('total_interest');
-
-        $interestAmountBalance = $interestAmount - $interestAmountPaid;
-
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'nextDueDate', 'runningBalance', 'maturityDate', 
-            'loanPenalty', 'principalAmountBalance', 'vatAmountBalance', 'interestAmountBalance'));
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication'));
     }
 }
