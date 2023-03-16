@@ -15,7 +15,16 @@
                     Inventory Withdrawal
                 </h3>
             </div>
+            
             <div class="card-toolbar">
+                <a href="{{ route('inventoryWithdrawalGroups.index') }}" class="btn btn-primary mr-5">
+                    <span class="navi-icon">
+                        <i class="la la-plus"></i>
+                    </span>
+                    <span class="navi-text">
+                        Create Inventory Withdrawal Group
+                    </span>
+                </a>
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create Inventory Withdrawal
                 </x-jet-button>
