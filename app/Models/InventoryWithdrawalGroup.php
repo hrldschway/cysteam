@@ -20,6 +20,6 @@ class InventoryWithdrawalGroup extends Model
     
     public function inventoryWithdrawals()
     {
-        return $this->hasMany(InventoryWithdrawal::class);
+        return $this->belongsToMany(InventoryWithdrawal::class)->withTimestamps();
     }
 }
