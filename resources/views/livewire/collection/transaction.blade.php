@@ -647,7 +647,7 @@
 
                                                             @if ($collectionTransaction->balance > 0)
                                                                 <li class="navi-item">
-                                                                    <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')"
+                                                                    <a wire:click="confirmCancelTransaction({{ $collectionTransaction->source_id }})"
                                                                         class="navi-link" type="submit">
                                                                         <span class="navi-icon">
                                                                             <i class="las la-window-close"></i>
@@ -1079,6 +1079,45 @@
             renderCollectionGroupSelect();
             renderFilterSelect();
             renderSortSelect();
+
+            window.addEventListener('void-cart-password-input', function(event) {
+                Swal.fire({
+                    title: 'Cancel Transaction?',
+                    icon: 'warning',
+                    type: 'warning',
+                    html: '<input id="void-cart-password" type="password" placeholder="Enter password." class="swal2-input">',
+                    customClass: 'swal2-overflow',
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'Cancel',
+                    showCancelButton: true,
+                    showCloseButton: false,
+                    reverseButtons: true,
+                    preConfirm: function() {
+                        return new Promise((resolve, reject) => {
+                            const cartId = event.detail.cart.id;
+                            @this.validateVoidPassword(
+                                cartId, {
+                                    'password': $('#void-cart-password').val()
+                                }
+                            ).then(validationMessage => {
+                                if (validationMessage) {
+                                    swal.showValidationMessage(validationMessage);
+                                    Swal.enableButtons();
+                                } else {
+                                    swal.resetValidationMessage();
+                                    resolve({
+                                        'password': $('#void-cart-password').val(),
+                                    });
+                                }
+                            });
+                        });
+                    },
+                }).then(function(result) {
+                    if (result.value) {
+                        @this.cancelTransaction(event.detail.cart)
+                    }
+                });
+            });
         });
 
         function renderCollectionGroupSelect() {

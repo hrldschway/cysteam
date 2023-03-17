@@ -7,11 +7,13 @@ use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
+use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Payment;
+use App\Traits\Cart\CartVoidable;
 use App\Traits\Receivable\Paymentable;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -26,6 +28,7 @@ class Transaction extends Component
     use WithPagination;
     use LivewireAlert;
     use Paymentable;
+    use CartVoidable;
 
     protected $paginationTheme  = 'bootstrap';
 
@@ -296,6 +299,37 @@ class Transaction extends Component
     public function confirm($customerId, $collectionTransactionId)
     {
         $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId, 'collectionTransactionId' => $collectionTransactionId]);
+    }
+
+    public function confirmCancelTransaction(int $cartId)
+    {
+        $cart = Cart::find($cartId);
+        $this->dispatchBrowserEvent('void-cart-password-input', compact('cart'));
+    }
+
+    public function cancelTransaction(Cart $cart)
+    {
+        $this->setCartToVoid($cart);
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The transaction was successfuly canceled.',
+        ]);
+    }
+
+    public function validateVoidPassword(int $cartId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
     }
 
     public function checkIfCanGenerateStatementOfAccountExport()
