@@ -97,6 +97,10 @@ trait Cartable
             $cart->delivery_date = $booking->delivery_date;
         }
 
+        if ($booking->shipping_method) {
+            $cart->shipping_method = $booking->shipping_method;
+        }
+
         $cart->save();
 
         $this->convertBookingItemToCartItem($booking, $cart);
