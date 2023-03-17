@@ -58,15 +58,21 @@
             <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2"
                 style="height: 8rem; width: 50rem;">
                 <div class="d-flex">
-                    <span class="col-3 text-left text-dark text-lg">Ship to:</span>
-                    <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
+                    <span class="col-4 text-left text-dark text-lg">Ship to:</span>
+                    <span class="col-8 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         {{ object_get($cart->customer, 'name', null) }}
                     </span>
                 </div>
                 <div class="d-flex">
-                    <span class="col-3 text-left text-dark text-lg">Remarks:</span>
+                    <span class="col-4 text-left text-dark whitespace-no-wrap text-lg">Shipping Method:</span>
+                    <span class="col-8 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
+                        {{ object_get($cart, 'shipping_method', null) }}
+                    </span>
+                </div>
+                <div class="d-flex">
+                    <span class="col-4 text-left text-dark text-lg">Remarks:</span>
                     <span
-                        class="col-9 text-left ml-10 text-lg  {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">{{ $cart->description }}</span>
+                        class="col-8 text-left ml-10 text-lg  {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">{{ $cart->description }}</span>
                 </div>
             </div>
         </div>
@@ -132,7 +138,7 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-5 ml-2"
+            <div class="d-flex justify-content-between flex-col border border-dark rounded-md p-2 ml-2"
                 style="height: 8rem; width: 50rem">
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">PO No.:</span>
