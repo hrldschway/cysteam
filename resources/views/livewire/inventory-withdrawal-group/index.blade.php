@@ -59,7 +59,8 @@
                                 <thead>
                                     <tr>
                                         <th>Name</th>
-                                        {{-- <th>No. Of Items</th> --}}
+                                        <th>Total Amount</th>
+                                        <th>Total Sales</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -89,15 +90,25 @@
                                             </div>
                                         </td>
 
-                                        {{-- <td>
+                                        <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="ml-3">
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                        {{ $inventoryWithdrawalGroup->items->count()  }}
+                                                        @money($inventoryWithdrawalGroup->total_amount ?? 0, 'PHP')
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td> --}}
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        @money($inventoryWithdrawalGroup->total_sales ?? 0, 'PHP')
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
         
                                         <td class="text-right">
                                             <div class="dropdown dropdown-inline">
@@ -121,15 +132,13 @@
                                                             </a>
                                                         </li>
     
-                                                        {{-- @if ($inventoryWithdrawalGroup->items->count() <= 0) --}}
-                                                            <li class="navi-item">
-                                                                <a wire:click="confirm({{ $inventoryWithdrawalGroup->id }})"
-                                                                    class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
-                                                                    <span class="navi-icon"><i class="la la-trash"></i></span>
-                                                                    <span class="navi-text">Delete</span>
-                                                                </a>
-                                                            </li>
-                                                        {{-- @endif --}}
+                                                        <li class="navi-item">
+                                                            <a wire:click="confirm({{ $inventoryWithdrawalGroup->id }})"
+                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-trash"></i></span>
+                                                                <span class="navi-text">Delete</span>
+                                                            </a>
+                                                        </li>
                                                     </ul>
                                                 </div>
                                             </div>
