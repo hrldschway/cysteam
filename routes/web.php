@@ -196,6 +196,7 @@ use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\LendingDashboardController;
 use App\Http\Controllers\LoanController;
@@ -1305,6 +1306,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->middleware('can:viewAny,' . InventoryWithdrawal::class)->name('index');
         Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
+        Route::get('inventory-withdrawals/inventory-withdrawal-groups', [InventoryWithdrawalController::class, 'renderInventoryWithdrawalGroups'])->name('renderInventoryWithdrawalGroups');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/print', [InventoryWithdrawalController::class, 'inventoryWithdrawalPrint'])->middleware('can:view,inventoryWithdrawal')->name('inventoryWithdrawalPrint');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/export', [InventoryWithdrawalController::class, 'export'])->middleware('can:view,inventoryWithdrawal')->name('export');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/submit', [InventoryWithdrawalController::class, 'submit'])->middleware('can:update,inventoryWithdrawal')->name('submit');
@@ -1984,6 +1986,11 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('bankTransactions.')->group(function () {
         Route::get('/bank-transaction', [BankTransactionController::class, 'index'])->name('index');
+    });
+
+    Route::name('inventoryWithdrawalGroups.')->group(function () {
+        Route::get('inventory-withdrawal-groups', [InventoryWithdrawalGroupController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}', [InventoryWithdrawalGroupController::class, 'show'])->name('show');
     });
 
 

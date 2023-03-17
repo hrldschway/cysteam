@@ -95,6 +95,17 @@
                                         @money($inventoryWithdrawal->total_sales ?? 0, 'PHP')
                                     </td>
                                 </tr>
+
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <span class="text-muted">Date</span>
+                                    </td>
+                                    @if($inventoryWithdrawal->date)
+                                        <td>
+                                            {{ Carbon\Carbon::parse($inventoryWithdrawal->date)->format('F j, Y') }}
+                                        </td>
+                                    @endIf
+                                </tr>
                             </tbody>
                         </table>
                     </div>
