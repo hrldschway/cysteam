@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InventoryWithdrawal;
 use App\Models\InventoryWithdrawalGroup;
 use Illuminate\Http\Request;
 
@@ -25,6 +26,40 @@ class InventoryWithdrawalGroupController extends Controller
      */
     public function show(InventoryWithdrawalGroup $inventoryWithdrawalGroup)
     {
-        return view('inventory_withdrawal_group.show', compact('inventoryWithdrawalGroup'));
+        $inventoryWithdrawals = $inventoryWithdrawalGroup->inventoryWithdrawals()->paginate(15, ['*'], 'inventory_withdrawals_page');
+
+        return view('inventory_withdrawal_group.show', compact('inventoryWithdrawalGroup', 'inventoryWithdrawals'));
+    }
+
+    public function attachInventoryWithdrawalForm(InventoryWithdrawal $inventoryWithdrawal, InventoryWithdrawalGroup $inventoryWithdrawalGroup)
+    {
+        $inventoryWithdrawals = InventoryWithdrawal::all('id', 'description');
+
+        if ($inventoryWithdrawals->isEmpty()) return redirect()->route('inventoryWithdrawals.create')->withStatus('Create a Inventory Withdrawal first!');
+        
+        return view('inventory_withdrawal_group.attach_inventory_withdrawal.create', compact('inventoryWithdrawalGroup', 'inventoryWithdrawals'));
+    }
+
+    public function attachInventoryWithdrawalStore(Request $request, inventoryWithdrawalGroup $inventoryWithdrawalGroup)
+    {
+        $inventoryWithdrawalGroup->inventoryWithdrawals()->attach($request['inventory_withdrawal']);
+
+        $inventoryWithdrawalGroup->total_amount = $inventoryWithdrawalGroup->inventoryWithdrawals->sum('total_amount');
+        $inventoryWithdrawalGroup->total_sales = $inventoryWithdrawalGroup->inventoryWithdrawals->sum('total_sales');
+        $inventoryWithdrawalGroup->save();
+
+        return redirect()->route(($request->submit === 'Add' ? 'inventoryWithdrawalGroups.show' : 'inventoryWithdrawalGroups.attachInventoryWithdrawalForm'), compact('inventoryWithdrawalGroup'))->withStatus('Inventory Withdrawal was attached to the Inventory Withdrawal Group!');
+    }
+
+    public function detachInventoryWithdrawal(inventoryWithdrawalGroup $inventoryWithdrawalGroup, InventoryWithdrawal $inventoryWithdrawal)
+    {
+        $inventoryWithdrawalGroup->inventoryWithdrawals()->detach($inventoryWithdrawal->id);
+
+        $inventoryWithdrawalGroup->total_amount = $inventoryWithdrawalGroup->inventoryWithdrawals->sum('total_amount');
+        $inventoryWithdrawalGroup->total_sales = $inventoryWithdrawalGroup->inventoryWithdrawals->sum('total_sales');
+        $inventoryWithdrawalGroup->save();
+
+        return redirect()->route('inventoryWithdrawalGroups.show', compact('inventoryWithdrawalGroup'))
+            ->withStatus('Inventory Withdrawal was detached to the Inventory Withdrawal Group!');
     }
 }

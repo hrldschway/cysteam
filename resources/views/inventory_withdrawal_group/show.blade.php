@@ -37,14 +37,23 @@
                                 </td>
                             </tr>
 
-                            {{-- <tr>
+                            <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted"> No. Of Items</span>
+                                    <span class="text-muted"> Total Amount</span>
                                 </td>
                                 <td>
-                                    {{ $category->items->count() }} 
+                                    @money($inventoryWithdrawalGroup->total_amount ?? 0, 'PHP')
                                 </td>
-                            </tr> --}}
+                            </tr>
+
+                            <tr>
+                                <td style="width: 25%;">
+                                    <span class="text-muted"> Total Sales</span>
+                                </td>
+                                <td>
+                                    @money($inventoryWithdrawalGroup->total_sales ?? 0, 'PHP')
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                     <!--end: Datatable-->
@@ -55,6 +64,8 @@
 </div>
 <!--end::Card-->
 
-{{-- @livewire('category.category-items', ['categoryId' => $category->id]) --}}
+<div class="col-lg-12">
+    @include('inventory_withdrawal_group.inventory_withdrawals')
+</div>
 
 @endsection

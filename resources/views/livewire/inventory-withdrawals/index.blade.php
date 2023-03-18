@@ -17,14 +17,6 @@
             </div>
             
             <div class="card-toolbar">
-                <a href="{{ route('inventoryWithdrawalGroups.index') }}" class="btn btn-primary mr-5">
-                    <span class="navi-icon">
-                        <i class="la la-plus"></i>
-                    </span>
-                    <span class="navi-text">
-                        Create Inventory Withdrawal Group
-                    </span>
-                </a>
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create Inventory Withdrawal
                 </x-jet-button>
@@ -70,6 +62,7 @@
                                         <th>Total Cost</th>
                                         <th>Total Sales</th>
                                         <th>Date</th>
+                                        <th>Group</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -132,6 +125,23 @@
                                                 </div>
                                             </div>
                                             @endIf
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    @if ($inventoryWithdrawal->inventoryWithdrawalGroups->isNotEmpty())
+                                                        @php
+                                                            $inventoryWithdrawalGroup = $inventoryWithdrawal->inventoryWithdrawalGroups()->first();
+                                                        @endphp
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a
+                                                                href="{{ route('inventoryWithdrawalGroups.show', $inventoryWithdrawalGroup->id) }}">
+                                                                {{ $inventoryWithdrawalGroup->name }}
+                                                            </a>
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </div>
                                         </td>
                                         
                                         <td class="text-right">

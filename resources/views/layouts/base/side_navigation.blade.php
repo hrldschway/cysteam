@@ -198,6 +198,7 @@
                             'endingInventories.*',
                             'inventoryCountDiscrepancies.*',
                             'inventoryWithdrawals.*',
+                            'inventoryWithdrawalGroups.*',
                             'floatingInventories.*',
                             'badOrders.*',
                             'salesReturns.*'
