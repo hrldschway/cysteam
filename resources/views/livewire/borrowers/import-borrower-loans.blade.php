@@ -25,14 +25,6 @@
                             Finished importing.
                         </span>
                     @endif
-
-                    @foreach ($errors->all() as $error)
-                        <div class="text-center">
-                            <div class="alert alert-danger" role="alert">
-                                {{ $error }}
-                            </div>
-                        </div>
-                    @endforeach
                 </div>
 
                 <div class="form-group row">
