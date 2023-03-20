@@ -16,15 +16,17 @@ class ImportLoanAmortizationsJob implements ShouldQueue
     use Batchable, Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     private $uploadFile;
+    private $userId;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($uploadFile)
+    public function __construct($uploadFile, $userId)
     {
         $this->uploadFile = $uploadFile;
+        $this->userId = $userId;
     }
 
     /**
@@ -34,6 +36,8 @@ class ImportLoanAmortizationsJob implements ShouldQueue
      */
     public function handle()
     {
-        return (new LoanAmortizationsImport)->queue($this->uploadFile);
+        return (
+            (new LoanAmortizationsImport())->forUserId($this->userId)
+        )->queue($this->uploadFile);
     }
 }
