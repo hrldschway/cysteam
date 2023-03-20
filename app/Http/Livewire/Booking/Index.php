@@ -94,6 +94,7 @@ class Index extends Component
             $duplicateBooking->description = $booking->description;
             $duplicateBooking->booking_module = $booking->booking_module;
             $duplicateBooking->delivery_date = $booking->delivery_date;
+            $duplicateBooking->shipping_method = $booking->shipping_method;
             $duplicateBooking->is_done = 0;
             $duplicateBooking->save();
     
