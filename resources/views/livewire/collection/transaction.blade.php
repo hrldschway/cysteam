@@ -400,22 +400,27 @@
                                                                 href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
                                                         @endif
                                                     </span>
-                                                    <span class="text-muted">
-                                                        @switch($payment->receipt_type)
-                                                            @case(App\Enums\PaymentReceiptType::SI)
-                                                                SI:
-                                                            @break
+                                                    @if($payment->receipt_type && $payment->receipt_number)
+                                                        <span class="text-muted">
+                                                            @switch($payment->receipt_type)
+                                                                @case(App\Enums\PaymentReceiptType::SI)
+                                                                    SI:
+                                                                @break
 
-                                                            @case(App\Enums\PaymentReceiptType::DR)
-                                                                DR:
-                                                            @break
+                                                                @case(App\Enums\PaymentReceiptType::DR)
+                                                                    DR:
+                                                                @break
 
-                                                            @case(App\Enums\PaymentReceiptType::OR)
-                                                                OR:
-                                                            @break
-                                                        @endswitch
-                                                        <span class="text-dark-75">&nbsp;{{ $payment->receipt_number }}</span>
-                                                    </span>
+                                                                @case(App\Enums\PaymentReceiptType::OR)
+                                                                    OR:
+                                                                @break
+                                                            @endswitch
+                                                            <span class="text-dark-75">&nbsp;{{ $payment->receipt_number }}</span>
+                                                        </span>
+                                                    @endif
+                                                    @if($payment->is_bounced_check)
+                                                        <span class="text-danger font-weight-bold">Bounced Check</span>
+                                                    @endif
                                                 </div>
                                             @break
 
@@ -647,7 +652,7 @@
 
                                                             @if ($collectionTransaction->balance > 0)
                                                                 <li class="navi-item">
-                                                                    <a wire:click="confirm('{{ $collection->customer->id }}', '{{ $collectionTransaction->id }}')"
+                                                                    <a wire:click="confirmCancelTransaction({{ $collectionTransaction->source_id }})"
                                                                         class="navi-link" type="submit">
                                                                         <span class="navi-icon">
                                                                             <i class="las la-window-close"></i>
@@ -1024,6 +1029,20 @@
                                                                     </li>
                                                                 @endif
                                                             @endif
+                                                            @php
+                                                                $payment = App\Models\Payment::find($collectionTransaction->source_id);
+                                                            @endphp
+                                                            @if($payment->payment_type == App\Enums\PaymentType::CHECK && !$payment->is_bounced_check)
+                                                                <li class="navi-item">
+                                                                    <a wire:click="confirmBounceCheck({{ $collectionTransaction->id }})"
+                                                                        class="navi-link cursor-pointer">
+                                                                        <span class="navi-icon">
+                                                                            <i class="la la-money-check icon-md"></i>
+                                                                        </span>
+                                                                        <span class="navi-text">Mark as Bounced Check</span>
+                                                                    </a>
+                                                                </li>
+                                                            @endif
                                                             <li class="navi-item">
                                                                 <a href="{{ route('payments.receipt', [$collection->customer->id, $collectionTransaction->source_id]) }}"
                                                                     class="navi-link">
@@ -1079,6 +1098,84 @@
             renderCollectionGroupSelect();
             renderFilterSelect();
             renderSortSelect();
+
+            window.addEventListener('void-cart-password-input', function(event) {
+                Swal.fire({
+                    title: 'Cancel Transaction?',
+                    icon: 'warning',
+                    type: 'warning',
+                    html: '<input id="void-cart-password" type="password" placeholder="Enter password." class="swal2-input">',
+                    customClass: 'swal2-overflow',
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'Cancel',
+                    showCancelButton: true,
+                    showCloseButton: false,
+                    reverseButtons: true,
+                    preConfirm: function() {
+                        return new Promise((resolve, reject) => {
+                            const cartId = event.detail.cart.id;
+                            @this.validateVoidPassword(
+                                cartId, {
+                                    'password': $('#void-cart-password').val()
+                                }
+                            ).then(validationMessage => {
+                                if (validationMessage) {
+                                    swal.showValidationMessage(validationMessage);
+                                    Swal.enableButtons();
+                                } else {
+                                    swal.resetValidationMessage();
+                                    resolve({
+                                        'password': $('#void-cart-password').val(),
+                                    });
+                                }
+                            });
+                        });
+                    },
+                }).then(function(result) {
+                    if (result.value) {
+                        @this.cancelTransaction(event.detail.cart)
+                    }
+                });
+            });
+
+            window.addEventListener('bounce-check-password-input', function(event) {
+                Swal.fire({
+                    title: 'Bounce Check?',
+                    icon: 'warning',
+                    type: 'warning',
+                    html: '<input id="bounce-check-password" type="password" placeholder="Enter password." class="swal2-input">',
+                    customClass: 'swal2-overflow',
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'Cancel',
+                    showCancelButton: true,
+                    showCloseButton: false,
+                    reverseButtons: true,
+                    preConfirm: function() {
+                        return new Promise((resolve, reject) => {
+                            const collectionTransactionId = event.detail.collectionTransactionId;
+                            @this.validateBounceCheckPassword(
+                                collectionTransactionId, {
+                                    'password': $('#bounce-check-password').val()
+                                }
+                            ).then(validationMessage => {
+                                if (validationMessage) {
+                                    swal.showValidationMessage(validationMessage);
+                                    Swal.enableButtons();
+                                } else {
+                                    swal.resetValidationMessage();
+                                    resolve({
+                                        'password': $('#bounce-check-password').val(),
+                                    });
+                                }
+                            });
+                        });
+                    },
+                }).then(function(result) {
+                    if (result.value) {
+                        @this.bounceCheck(event.detail.collectionTransactionId)
+                    }
+                });
+            });
         });
 
         function renderCollectionGroupSelect() {

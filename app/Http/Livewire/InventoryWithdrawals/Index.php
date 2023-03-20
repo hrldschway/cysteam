@@ -17,14 +17,15 @@ class Index extends Component
     public $isModal = false;
 
     public $inventoryWithdrawalId;
-    public $description, $employee_id, $employeeName;
+    public $description, $employee_id, $employeeName, $date;
     public $isButtonEnabled = true;
 
     protected function rules()
     {
         return [
             'employee_id' => ['required'],
-            'description' => ['nullable']
+            'description' => ['nullable'],
+            'date' => ['required']
         ];
     }
 
@@ -50,6 +51,7 @@ class Index extends Component
             'inventoryWithdrawalId',
             'employeeName',
             'isButtonEnabled',
+            'date'
         ]);
     }
 
@@ -83,6 +85,7 @@ class Index extends Component
 
         $this->employee_id = $inventoryWithdrawal->employee_id;
         $this->description = $inventoryWithdrawal->description;
+        $this->date = $inventoryWithdrawal->date;
 
         $employee = $inventoryWithdrawal->employee;
         $this->employeeName = $employee->full_name;
@@ -102,6 +105,7 @@ class Index extends Component
         InventoryWithdrawal::updateOrCreate(['id' => $this->inventoryWithdrawalId], [
             'employee_id' => $validated['employee_id'],
             'description' => $validated['description'],
+            'date' => $validated['date']
         ]);
 
         session()->flash('message', $this->inventoryWithdrawalId ? 'Inventory Withdrawal was updated.' : 'Inventory Withdrawal was created.');

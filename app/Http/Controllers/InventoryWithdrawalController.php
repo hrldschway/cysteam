@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\Employee;
 use App\Models\Inventory;
 use App\Models\InventoryWithdrawal;
+use App\Models\InventoryWithdrawalGroup;
 use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
 use App\Models\Lot;

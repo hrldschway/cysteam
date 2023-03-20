@@ -45,152 +45,76 @@
                                 @endif
                                 @switch($loan->state)
                                     @case(App\Enums\LoanState::PROCESSING)
-                                        <div class="label label-md label-light-warning label-inline mt-2">
+                                        <div class="label label-md label-light-warning label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::OPEN)
-                                        <div class="label label-md label-light-primary label-inline mt-2">
+                                        <div class="label label-md label-light-primary label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::FULLY_PAID)
-                                        <div class="label label-md label-light-success label-inline mt-2 whitespace-no-wrap">
+                                        <div class="label label-md label-light-success label-inline mt-2 mr-2 whitespace-no-wrap">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::DEFAULT)
-                                        <div class="label label-md label-light-info label-inline mt-2">
+                                        <div class="label label-md label-light-info label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::NOT_TAKEN_UP)
-                                        <div class="label label-md label-light-secondary label-inline mt-2 whitespace-no-wrap">
+                                        <div class="label label-md label-light-secondary label-inline mt-2 mr-2 whitespace-no-wrap">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::APPROVED)
-                                        <div class="label label-md label-light-success label-inline mt-2">
+                                        <div class="label label-md label-light-success label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::REJECTED)
-                                        <div class="label label-md label-light-danger label-inline mt-2">
+                                        <div class="label label-md label-light-danger label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                 @endswitch
+                                @php
+                                    $collectionGroup = App\Models\CollectionGroup::where('name', $loan->loan_number)->first();
+                                @endphp
+                                @if($loan->loan_number)
+                                    <a href="{{ route('collections.transactions', [$loan->borrower->customer->id, 'selectedCollectionGroup' => $collectionGroup->id]) }}"
+                                        class="mt-2" title="View SOA of this loan." data-toggle="tooltip" target="_blank">
+                                        <i class="flaticon-file-2"></i>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </div>
                     <!--end::User-->
-                    <!--begin::Contact-->
-                    <div class="d-flex flex-col py-5">
-                        <div class="bg-light-success py-3 px-6 rounded-md">
-                            <!--begin::Body-->
-                            <div class="d-flex justify-content-between">
-                                <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-success font-size-h4 mb-0 d-block">@money($loan->amount, 'PHP')</span>
-                                    <span class="font-weight-bold text-success font-size-sm">Principal Amount</span>
-                                </div>
-                                <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-success font-size-h4 mb-0 d-block">@money($principalAmountBalance, 'PHP')</span>
-                                    <span class="font-weight-bold text-success font-size-sm">Balance</span>
-                                </div>
-                            </div>
-                            <!--end::Body-->
-                        </div>
-                    </div>
-                    @if($loan->total_interest > 0 && $loan->total_vat > 0 && $loan->terms > 0)
-                        <div class="d-flex justify-content-between pb-5">
-                            <div class="bg-light-secondary py-3 rounded-md col-md-7 mr-5">
-                                <!--begin::Body-->
-                                <span class="font-weight-bold text-dark-50 font-size-h5">Interest</span>
-                                <div class="d-flex justify-content-between">
-                                    <div class="d-flex flex-col line-height-md mb-2">
-                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_interest, 'PHP')</span>
-                                        <span class="font-weight-bold text-dark-50 font-size-xs">Total</span>
-                                    </div>
-                                    <div class="d-flex flex-col line-height-md mb-2">
-                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($interestAmountBalance, 'PHP')</span>
-                                        <span class="font-weight-bold text-dark-50 font-size-xs">Balance</span>
-                                    </div>
-                                </div>
-                                <div class="border-top mb-3 border-dark"></div>
-                                <span class="font-weight-bold text-dark-50 font-size-h5">VAT</span>
-                                <div class="d-flex justify-content-between">
-                                    <div class="d-flex flex-col line-height-md">
-                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($loan->total_vat, 'PHP')</span>
-                                        <span class="font-weight-bold text-dark-50 font-size-xs">Total</span>
-                                    </div>
-                                    <div class="d-flex flex-col line-height-md">
-                                        <span class="card-title font-weight-bolder text-secondary font-size-md mb-0 d-block">@money($vatAmountBalance, 'PHP')</span>
-                                        <span class="font-weight-bold text-dark-50 font-size-xs">Balance</span>
-                                    </div>
-                                </div>
-                                <!--end::Body-->
-                            </div>
-                            <div class="w-100 d-flex justify-content-center align-items-center bg-light-warning rounded-md">
-                                <div class="d-flex flex-col align-items-center line-height-md">
-                                    <span class="card-title font-weight-bolder text-warning font-size-h1 mb-0 d-block">{{ floatval($loan->terms) }}</span>
-                                    <span class="font-weight-bold text-warning font-size-xs">Months</span>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                    <div class="d-flex flex-col pb-5">
-                        <div class="bg-light-danger py-3 px-6 rounded-md">
-                            <!--begin::Body-->
-                            <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-danger font-size-h4 mb-0 d-block">@money($runningBalance ?? 0, 'PHP')</span>
-                                <span class="font-weight-bold text-danger font-size-sm">Running Balance</span>
-                            </div>
-                            <!--end::Body-->
-                        </div>
-                    </div>
-                    <div class="d-flex flex-col pb-5">
-                        <div class="bg-light-warning py-3 px-6 rounded-md">
-                            <!--begin::Body-->
-                            <div class="d-flex flex-col">
-                                <span class="card-title font-weight-bolder text-warning font-size-h4 mb-0 d-block">@money($loanPenalty ?? 0, 'PHP')</span>
-                                <span class="font-weight-bold text-warning font-size-sm">Loan Penalty</span>
-                            </div>
-                            <!--end::Body-->
-                        </div>
-                    </div>
-                    <div class="d-flex flex-col pb-5">
-                        <div class="bg-light-info py-3 px-6 rounded-md">
-                            @if($nextDueDate)
-                                <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-info font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($nextDueDate)) }}</span>
-                                    <span class="font-weight-bold text-info font-size-sm">Amortization Due Date</span>
-                                </div>
-                            @endif
-
-                            <div class="border-top mb-3 border-light"></div>
-
-                            @if($loan->loanApplication && $loan->loanApplication->released_date)
-                                <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-warning font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($loan->loanApplication->released_date)) }}</span>
-                                    <span class="font-weight-bold text-warning font-size-sm">Released Date</span>
-                                </div>
-                            @endif
-
-                            <div class="border-top mb-3 border-light"></div>
-
-                            @if($maturityDate)
-                                <div class="d-flex flex-col">
-                                    <span class="card-title font-weight-bolder text-secondary font-size-h5 mb-0 d-block">{{ date('F j, Y', strtotime($maturityDate)) }}</span>
-                                    <span class="font-weight-bold text-secondary font-size-sm">Maturity Date</span>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
                     
-                    <!--end::Contact-->
                     <div class="border-top my-4"></div>
                     <!--begin::Nav-->
                     <div class="navi navi-bold navi-hover navi-active navi-link-rounded">
+                        <div class="navi-item mb-2">
+                            <a wire:click="changeTabDisplay('statistics')" class="navi-link py-4  @if ($loanTabDisplay == 'statistics') active @endif cursor-pointer scrollButton">
+                                <span class="navi-icon mr-2">
+                                    <span class="svg-icon">
+                                        <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <rect x="0" y="0" width="24" height="24"/>
+                                                <path d="M5,3 L6,3 C6.55228475,3 7,3.44771525 7,4 L7,20 C7,20.5522847 6.55228475,21 6,21 L5,21 C4.44771525,21 4,20.5522847 4,20 L4,4 C4,3.44771525 4.44771525,3 5,3 Z M10,3 L11,3 C11.5522847,3 12,3.44771525 12,4 L12,20 C12,20.5522847 11.5522847,21 11,21 L10,21 C9.44771525,21 9,20.5522847 9,20 L9,4 C9,3.44771525 9.44771525,3 10,3 Z" fill="#000000"/>
+                                                <rect fill="#000000" opacity="0.3" transform="translate(17.825568, 11.945519) rotate(-19.000000) translate(-17.825568, -11.945519) " x="16.3255682" y="2.94551858" width="3" height="18" rx="1"/>
+                                            </g>
+                                        </svg>
+                                        <!--end::Svg Icon-->
+                                    </span>
+                                </span>
+                                <span class="navi-text font-size-lg">Statistics</span>
+                            </a>
+                        </div>
                         <div class="navi-item mb-2">
                             <a wire:click="changeTabDisplay('amortizations')" class="navi-link py-4  @if ($loanTabDisplay == 'amortizations') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
@@ -353,6 +277,9 @@
     
         <div class="flex-row-fluid col-lg-8" id="rightTab">
             @switch($loanTabDisplay)
+                @case('statistics')
+                    @livewire('loans.loan-statistics', ['loanId' => $loan->id], key('loan-statistics-' . $loan->id))
+                    @break 
                 @case('collaterals')
                     @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
                     @break
@@ -414,6 +341,86 @@
                 $("html, body").scrollTop(0).animate();
             });
 
+        }
+    });
+    
+    $(document).ready(function() {
+        renderChart()
+
+        window.addEventListener('render-chart', event => {
+            renderChart();
+        })
+
+        function renderChart()
+        {
+            $.ajax({
+                type: "POST",
+                url: "/loans/chart/loan-payment-progress-chart/{{ $loan->id }}",
+                data: { 
+                        _token: $('input[name="_token"]').val()
+                    }
+                }).done(function( data ) {
+                    paymentProgressChart(data);
+                });
+
+            function paymentProgressChart(value) {
+                var options = {
+                chart: {
+                    height: 280,
+                    type: "radialBar",
+                },
+
+                series: [value],
+                colors: ["#20E647"],
+                plotOptions: {
+                    radialBar: {
+                    hollow: {
+                        margin: 0,
+                        size: "80%",
+                        background: "#293450"
+                    },
+                    track: {
+                        dropShadow: {
+                        enabled: true,
+                        top: 2,
+                        left: 0,
+                        blur: 4,
+                        opacity: 0.15
+                        }
+                    },
+                    dataLabels: {
+                        name: {
+                        offsetY: -10,
+                        color: "#fff",
+                        fontSize: "13px"
+                        },
+                        value: {
+                        color: "#fff",
+                        fontSize: "30px",
+                        show: true
+                        }
+                    }
+                    }
+                },
+                fill: {
+                    type: "gradient",
+                    gradient: {
+                    shade: "dark",
+                    type: "vertical",
+                    gradientToColors: ["#87D4F9"],
+                    stops: [0, 100]
+                    }
+                },
+                stroke: {
+                    lineCap: "round"
+                },
+                    labels: ["Payment Progress"]
+                };
+
+                var chart = new ApexCharts(document.querySelector("#chart"), options);
+
+                chart.render();
+            }
         }
     });
 </script>

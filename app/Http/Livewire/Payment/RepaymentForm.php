@@ -2,14 +2,11 @@
 
 namespace App\Http\Livewire\Payment;
 
-use App\Enums\CollectionTransactionType;
-use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Enums\PaymentType;
 use App\Models\AmortizationSchedule;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
-use App\Models\Loan;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
 use App\Traits\Receivable\Paymentable;

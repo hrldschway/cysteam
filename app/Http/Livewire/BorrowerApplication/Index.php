@@ -295,7 +295,7 @@ class Index extends Component
 				
 				$collectionGroup = new CollectionGroup();
 				$collectionGroup->customer_id = $customer->id;
-				$collectionGroup->name = $loanNo;
+				$collectionGroup->name = $loan->loan_number;
 				$collectionGroup->save();
 			}
 		}

@@ -196,6 +196,7 @@ use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
+use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\LendingDashboardController;
 use App\Http\Controllers\LoanController;
@@ -1896,6 +1897,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
 
         Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
+        Route::post('loans/chart/loan-payment-progress-chart/{loan}', [LoanController::class, 'loanPaymentProgressChart'])->name('loanPaymentProgressChart');
     });
 
     /**
@@ -1983,6 +1985,15 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('bankTransactions.')->group(function () {
         Route::get('/bank-transaction', [BankTransactionController::class, 'index'])->name('index');
+    });
+
+    Route::name('inventoryWithdrawalGroups.')->group(function () {
+        Route::get('inventory-withdrawal-groups', [InventoryWithdrawalGroupController::class, 'index'])->name('index');
+        Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}', [InventoryWithdrawalGroupController::class, 'show'])->name('show');
+        Route::get('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal/attach', [InventoryWithdrawalGroupController::class, 'attachInventoryWithdrawalForm'])->name('attachInventoryWithdrawalForm');
+
+        Route::post('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal', [InventoryWithdrawalGroupController::class, 'attachInventoryWithdrawalStore'])->name('attachInventoryWithdrawalStore');
+        Route::delete('inventory-withdrawal-groups/{inventoryWithdrawalGroup}/inventory-withdrawal/{inventoryWithdrawal}', [InventoryWithdrawalGroupController::class, 'detachInventoryWithdrawal'])->name('detachInventoryWithdrawal');
     });
 
 

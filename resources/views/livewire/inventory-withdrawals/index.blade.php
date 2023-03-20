@@ -15,6 +15,7 @@
                     Inventory Withdrawal
                 </h3>
             </div>
+            
             <div class="card-toolbar">
                 <x-jet-button wire:click="openCreateModal">
                     <i class="icon-xl la la-plus text-white mr-2"></i>Create Inventory Withdrawal
@@ -60,6 +61,8 @@
                                         <th>Description</th>
                                         <th>Total Cost</th>
                                         <th>Total Sales</th>
+                                        <th>Date</th>
+                                        <th>Group</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -108,6 +111,35 @@
                                                     <span class="text-dark-75 line-height-sm d-block pb-2">
                                                         @money($inventoryWithdrawal->total_sales ?? 0, 'PHP')
                                                     </span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            @if($inventoryWithdrawal->date)
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                        {{ Carbon\Carbon::parse($inventoryWithdrawal->date)->format('F j, Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            @endIf
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="ml-3">
+                                                    @if ($inventoryWithdrawal->inventoryWithdrawalGroups->isNotEmpty())
+                                                        @php
+                                                            $inventoryWithdrawalGroup = $inventoryWithdrawal->inventoryWithdrawalGroups()->first();
+                                                        @endphp
+                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                            <a
+                                                                href="{{ route('inventoryWithdrawalGroups.show', $inventoryWithdrawalGroup->id) }}">
+                                                                {{ $inventoryWithdrawalGroup->name }}
+                                                            </a>
+                                                        </span>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </td>

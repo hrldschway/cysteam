@@ -13,7 +13,8 @@ class InventoryWithdrawal extends Model
 
     protected $fillable = [
         'employee_id',
-        'description'
+        'description',
+        'date'
     ];
 
     public function employee()
@@ -30,4 +31,10 @@ class InventoryWithdrawal extends Model
     {
         return $this->morphMany(Inventory::class, 'source');
     }
+
+    public function inventoryWithdrawalGroups()
+    {
+        return $this->belongsToMany(InventoryWithdrawalGroup::class)->withTimestamps();
+    }
+
 }

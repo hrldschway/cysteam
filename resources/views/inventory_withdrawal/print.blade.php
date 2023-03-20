@@ -43,11 +43,25 @@
             
                         <div class="d-flex flex-col justify-content-center ml-5">
                             <span class="text-right text-xl border-bottom border-dark">
-                                {{ $inventoryWithdrawal->decription }}
+                                {{ $inventoryWithdrawal->description }}
                             </span>
                         </div>
                     </div>
-                </div>    
+                </div>
+                <div class="col-md-12 d-flex justify-content-between mt-2">
+                    <div class="col-md-6 d-flex justify-content-start">
+                        <div class="d-flex flex-col justify-content-center">
+                            <span class="text-left font-weight-bold text-xl">Date:</span>
+                        </div>
+                        @if($inventoryWithdrawal->date)
+                        <div class="d-flex flex-col justify-content-center ml-5">
+                            <span class="text-right text-xl border-bottom border-dark">   
+                                {{ Carbon\Carbon::parse($inventoryWithdrawal->date)->format('F j, Y') }}
+                            </span>
+                        </div>
+                        @endIf
+                    </div>
+                </div>     
     
                 <div class="col-12 mt-10">
                     <table class="table">
