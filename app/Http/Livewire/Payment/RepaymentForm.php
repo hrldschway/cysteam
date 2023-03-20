@@ -88,7 +88,8 @@ class RepaymentForm extends Component
                 [
                     'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
                     'amount' => $this->principal_amount,
-                    'payment_type' => $this->payment->payment_type
+                    'payment_type' => $this->payment->payment_type,
+                    'user_id' => auth()->user()->id
                 ]
             );
         }
@@ -101,7 +102,8 @@ class RepaymentForm extends Component
                 [
                     'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
                     'amount' => $this->vat_amount,
-                    'payment_type' => $this->payment->payment_type
+                    'payment_type' => $this->payment->payment_type,
+                    'user_id' => auth()->user()->id
                 ]
             );
         }
@@ -114,7 +116,8 @@ class RepaymentForm extends Component
                 [
                     'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
                     'amount' => $this->vat_amount,
-                    'payment_type' => $this->payment->payment_type
+                    'payment_type' => $this->payment->payment_type,
+                    'user_id' => auth()->user()->id
                 ]
             );
         }
