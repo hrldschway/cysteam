@@ -2,31 +2,30 @@
 
 namespace App\Http\Livewire\Payment;
 
-use App\Enums\CollectionTransactionType;
-use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Enums\PaymentType;
 use App\Models\AmortizationSchedule;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
-use App\Models\Loan;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
+use App\Traits\Receivable\Paymentable;
 use Carbon\Carbon;
 use Livewire\Component;
 
 class RepaymentForm extends Component
 {
     use CollectionTrait;
+    use Paymentable;
 
     public $collectionId, $collectionTransactionId;
     public Payment $payment;
-    
+
     public $principal_amount;
     public $interest_amount;
     public $vat_amount;
     public $remainingAmount;
-    
+
 
     protected function rules()
     {
@@ -53,23 +52,24 @@ class RepaymentForm extends Component
         $this->validate();
 
         if (!$this->principal_amount && !$this->interest_amount && !$this->vat_amount) {
-           
+
             return  session()->flash('message', 'The amount field is required.');
         }
 
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
-           
+
         $this->payment($collectionTransaction);
 
         return redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id);
     }
 
-    private function payment($collectionTransaction){
+    private function payment($collectionTransaction)
+    {
+        $this->validate();
+
         $inputAmount = $this->payment->amount ? $this->payment->amount : 0;
         $amount = $inputAmount;
         $balance = $collectionTransaction->balance;
-
-        $transactionCode = $collectionTransaction->source_id . rand(1,999999) . time() . Auth()->user()->id;
 
         $this->payment->amount = $amount;
 
@@ -78,74 +78,55 @@ class RepaymentForm extends Component
             $this->payment->is_full = true;
         }
 
-        $collection = Collection::find($this->collectionId);
-        $customer = $collection->customer;
+        $transactionCode = $collectionTransaction->source_id . rand(1, 999999) . time() . auth()->user()->id;
 
         if ($this->principal_amount > 0) {
-            $principalAmountPayment = new Payment();
-            $principalAmountPayment->collection_transaction_id = $collectionTransaction->id;
-            $principalAmountPayment->customer_id = $customer->id;
-            $principalAmountPayment->user_id = auth()->user()->id;
-            $principalAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');
-            $principalAmountPayment->amount = $this->principal_amount;
-            $principalAmountPayment->amount_to_words = convertNumberToWords($principalAmountPayment->amount);
-            $principalAmountPayment->payment_type = $this->payment->payment_type;
-            $principalAmountPayment->bank = $this->payment->bank;
-            $principalAmountPayment->check_number = $this->payment->check_number;
-            $principalAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_PRINCIPAL;
-            $principalAmountPayment->save();
-
-            $this->collectionTransaction($principalAmountPayment, $principalAmountPayment->customer, CollectionTransactionType::PAYMENT(), $principalAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_PRINCIPAL(), $transactionCode);
+            $this->makeRepayment(
+                $collectionTransaction,
+                PaymentAmountType::LENDING_LOAN_PRINCIPAL,
+                $transactionCode,
+                [
+                    'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+                    'amount' => $this->principal_amount,
+                    'payment_type' => $this->payment->payment_type,
+                    'user_id' => auth()->user()->id
+                ]
+            );
         }
 
         if ($this->vat_amount > 0) {
-            $vatAmountPayment = new Payment();
-            $vatAmountPayment->collection_transaction_id = $collectionTransaction->id;
-            $vatAmountPayment->customer_id = $customer->id;
-            $vatAmountPayment->user_id = auth()->user()->id;
-            $vatAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');;
-            $vatAmountPayment->amount = $this->vat_amount;
-            $vatAmountPayment->amount_to_words = convertNumberToWords($vatAmountPayment->amount);
-            $vatAmountPayment->payment_type = $this->payment->payment_type;
-            $vatAmountPayment->bank = $this->payment->bank;
-            $vatAmountPayment->check_number = $this->payment->check_number;
-            $vatAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_VAT;
-            $vatAmountPayment->save();
-
-            $this->collectionTransaction($vatAmountPayment, $vatAmountPayment->customer, CollectionTransactionType::PAYMENT(), $vatAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_VAT(), $transactionCode);
+            $this->makeRepayment(
+                $collectionTransaction,
+                PaymentAmountType::LENDING_LOAN_VAT,
+                $transactionCode,
+                [
+                    'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+                    'amount' => $this->vat_amount,
+                    'payment_type' => $this->payment->payment_type,
+                    'user_id' => auth()->user()->id
+                ]
+            );
         }
 
         if ($this->interest_amount > 0) {
-            $interestAmountPayment = new Payment();
-            $interestAmountPayment->collection_transaction_id = $collectionTransaction->id;
-            $interestAmountPayment->customer_id = $customer->id;
-            $interestAmountPayment->user_id = auth()->user()->id;
-            $interestAmountPayment->date = Carbon::parse($this->payment->date)->format('Y-m-d');;
-            $interestAmountPayment->amount = $this->interest_amount;
-            $interestAmountPayment->amount_to_words = convertNumberToWords($interestAmountPayment->amount);
-            $interestAmountPayment->payment_type = $this->payment->payment_type;
-            $interestAmountPayment->bank = $this->payment->bank;
-            $interestAmountPayment->check_number = $this->payment->check_number;
-            $interestAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_INTEREST;
-            $interestAmountPayment->save();
-
-            $this->collectionTransaction($interestAmountPayment , $interestAmountPayment->customer, CollectionTransactionType::PAYMENT(), $interestAmountPayment->amount, null, PaymentAmountType::LENDING_LOAN_INTEREST(), $transactionCode);
-        }
-
-        $transactions = CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
-            ->where('source_type', '!=', Payment::class)->get();
-
-        if ($transactions->sum('balance') == 0) {
-            $loan = Loan::find($collectionTransaction->loan->id);
-            $loan->state = LoanState::FULLY_PAID;
-            $loan->save();
+            $this->makeRepayment(
+                $collectionTransaction,
+                PaymentAmountType::LENDING_LOAN_INTEREST,
+                $transactionCode,
+                [
+                    'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+                    'amount' => $this->vat_amount,
+                    'payment_type' => $this->payment->payment_type,
+                    'user_id' => auth()->user()->id
+                ]
+            );
         }
     }
 
     public function mount($collectionId, $collectionTransactionId)
     {
         $this->collectionId = $collectionId;
-        $this->collectionTransactionId =$collectionTransactionId;
+        $this->collectionTransactionId = $collectionTransactionId;
 
         $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
         $this->remainingAmount = $collectionTransaction->balance;

@@ -25,16 +25,19 @@ class BorrowerLoanImport implements ShouldQueue, ToModel, WithCalculatedFormulas
 
     public function model($row)
     {
-        if (Arr::get($row, 'id')) {
-            $this->borrowerId = Arr::get($row, 'id');
+        $currentBorrowerId = Arr::get($row, 'name') ? Arr::get($row, 'name') : $this->borrowerId;
+        $borrower = Borrower::select('borrowers.*')
+            ->join('customers', 'customers.id', 'borrowers.customer_id')
+            ->where('customers.name', $currentBorrowerId)
+            ->first();
+        if (Arr::get($row, 'name')) {
+            $this->borrowerId = Arr::get($row, 'name');
         }
-        $currentBorrowerId = Arr::get($row, 'id') ? Arr::get($row, 'id') : $this->borrowerId;
-        $borrower = Borrower::where('id', $currentBorrowerId)->first();
         if (
             $borrower && $hasNoExistingLoanNumber = Loan::where('loan_number', Arr::Get($row, 'loan_number'))->doesntExist()
         ) {
             $loan = new Loan([
-                'borrower_id' => (int) $currentBorrowerId,
+                'borrower_id' => (int) $borrower->id,
                 'loan_number' => Arr::get($row, 'loan_number'),
                 'amount' => (float) Arr::get($row, 'principal_amount', 0),
                 'total_interest' => (float) Arr::get($row, 'total_interest', 0),
