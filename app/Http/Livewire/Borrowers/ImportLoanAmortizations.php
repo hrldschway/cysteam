@@ -45,7 +45,7 @@ class ImportLoanAmortizations extends ModalComponent
         $this->isImporting = true;
         $this->importFilePath = $this->importFile->store('imports');
         $batch = Bus::batch([
-            new ImportLoanAmortizationsJob($this->importFilePath),
+            new ImportLoanAmortizationsJob($this->importFilePath, auth()->user()->id),
         ])->dispatch();
         $this->batchId = $batch->id;
     }
