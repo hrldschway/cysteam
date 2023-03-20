@@ -7,11 +7,13 @@ use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
+use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Payment;
+use App\Traits\Cart\CartVoidable;
 use App\Traits\Receivable\Paymentable;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -26,6 +28,7 @@ class Transaction extends Component
     use WithPagination;
     use LivewireAlert;
     use Paymentable;
+    use CartVoidable;
 
     protected $paginationTheme  = 'bootstrap';
 
@@ -69,7 +72,8 @@ class Transaction extends Component
             'updateRemarks' => '$refresh',
             'updateDueDate' => '$refresh',
             'addReceipt' => '$refresh',
-            'removeReceipt'
+            'removeReceipt',
+            'bounceCheck'
         ];
     }
 
@@ -298,6 +302,51 @@ class Transaction extends Component
         $this->dispatchBrowserEvent('swal:confirm', ['customerId' => $customerId, 'collectionTransactionId' => $collectionTransactionId]);
     }
 
+    public function confirmCancelTransaction(int $cartId)
+    {
+        $cart = Cart::find($cartId);
+        $this->dispatchBrowserEvent('void-cart-password-input', compact('cart'));
+    }
+
+    public function cancelTransaction(Cart $cart)
+    {
+        $this->setCartToVoid($cart);
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The transaction was successfuly canceled.',
+        ]);
+    }
+
+    public function validateVoidPassword(int $cartId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
+
+    public function validateBounceCheckPassword(int $collectionTransactionId, $attributes = [])
+    {
+        $validator = Validator::make($attributes, [
+            'password' => ['required', function ($attr, $value, $fail) {
+                if (!Hash::check($value, object_get(auth()->user(), 'password'))) {
+                    $fail('Incorrect password. Please try again.');
+                }
+            }],
+        ], [
+            'password.required' => 'Enter your password.',
+        ]);
+        return $validator->errors()->first();
+    }
+
     public function checkIfCanGenerateStatementOfAccountExport()
     {
         if ($collection = $this->getCollection()) {
@@ -386,6 +435,62 @@ class Transaction extends Component
 
         $collection = Collection::find($this->collectionId);
         $this->customerId = $collection->customer_id;
+    }
+
+    public function confirmBounceCheck(int $collectionTransactionId)
+    {
+        $this->dispatchBrowserEvent('bounce-check-password-input', compact('collectionTransactionId'));
+    }
+
+    public function bounceCheck(int $collectionTransactionId)
+    {
+        $collectionTransaction = CollectionTransaction::find($collectionTransactionId);
+        $payment = Payment::find($collectionTransaction->source_id);
+        $sourceTransaction = $payment->collectionTransaction;
+
+        $collectionTransaction->amount = 0;
+        $collectionTransaction->save();
+
+        $sourceTransaction->balance += $payment->amount;
+        $sourceTransaction->save();
+
+        $payment->is_bounced_check = 1;
+        $payment->amount = 0;
+        $payment->amount_to_words = convertNumberToWords($payment->amount);
+        $payment->save();
+
+        if ($collectionTransaction->transaction_code) {
+            $paymentIds = CollectionTransaction::select('source_id')
+                ->where('transaction_code', $collectionTransaction->transaction_code)
+                ->pluck('source_id');
+            $payments = Payment::whereIn('id', $paymentIds)->get();
+
+            $paymentTransactions = CollectionTransaction::
+                where('transaction_code', $collectionTransaction->transaction_code)
+                    ->get();
+                    
+            foreach ($paymentTransactions as $paymentTransaction) {
+                $paymentTransaction->amount = 0;
+                $paymentTransaction->save();
+            }        
+
+            foreach ($payments as $payment) {
+                $sourceTransaction->balance += $payment->amount;
+                $sourceTransaction->save();
+
+                $payment->is_bounced_check = 1;
+                $payment->amount = 0;
+                $payment->amount_to_words = convertNumberToWords($payment->amount);
+                $payment->save();
+            }
+        }
+
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The check was successfully bounced.',
+        ]);
     }
 
     public function render()

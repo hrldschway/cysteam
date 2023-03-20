@@ -90,6 +90,8 @@ class RepaymentForm extends Component
             $principalAmountPayment->amount = $this->principal_amount;
             $principalAmountPayment->amount_to_words = convertNumberToWords($principalAmountPayment->amount);
             $principalAmountPayment->payment_type = $this->payment->payment_type;
+            $principalAmountPayment->bank = $this->payment->bank;
+            $principalAmountPayment->check_number = $this->payment->check_number;
             $principalAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_PRINCIPAL;
             $principalAmountPayment->save();
 
@@ -105,6 +107,8 @@ class RepaymentForm extends Component
             $vatAmountPayment->amount = $this->vat_amount;
             $vatAmountPayment->amount_to_words = convertNumberToWords($vatAmountPayment->amount);
             $vatAmountPayment->payment_type = $this->payment->payment_type;
+            $vatAmountPayment->bank = $this->payment->bank;
+            $vatAmountPayment->check_number = $this->payment->check_number;
             $vatAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_VAT;
             $vatAmountPayment->save();
 
@@ -120,6 +124,8 @@ class RepaymentForm extends Component
             $interestAmountPayment->amount = $this->interest_amount;
             $interestAmountPayment->amount_to_words = convertNumberToWords($interestAmountPayment->amount);
             $interestAmountPayment->payment_type = $this->payment->payment_type;
+            $interestAmountPayment->bank = $this->payment->bank;
+            $interestAmountPayment->check_number = $this->payment->check_number;
             $interestAmountPayment->payment_amount_type = PaymentAmountType::LENDING_LOAN_INTEREST;
             $interestAmountPayment->save();
 

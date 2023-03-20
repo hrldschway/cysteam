@@ -45,41 +45,50 @@
                                 @endif
                                 @switch($loan->state)
                                     @case(App\Enums\LoanState::PROCESSING)
-                                        <div class="label label-md label-light-warning label-inline mt-2">
+                                        <div class="label label-md label-light-warning label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::OPEN)
-                                        <div class="label label-md label-light-primary label-inline mt-2">
+                                        <div class="label label-md label-light-primary label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::FULLY_PAID)
-                                        <div class="label label-md label-light-success label-inline mt-2 whitespace-no-wrap">
+                                        <div class="label label-md label-light-success label-inline mt-2 mr-2 whitespace-no-wrap">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::DEFAULT)
-                                        <div class="label label-md label-light-info label-inline mt-2">
+                                        <div class="label label-md label-light-info label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::NOT_TAKEN_UP)
-                                        <div class="label label-md label-light-secondary label-inline mt-2 whitespace-no-wrap">
+                                        <div class="label label-md label-light-secondary label-inline mt-2 mr-2 whitespace-no-wrap">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::APPROVED)
-                                        <div class="label label-md label-light-success label-inline mt-2">
+                                        <div class="label label-md label-light-success label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                     @case(App\Enums\LoanState::REJECTED)
-                                        <div class="label label-md label-light-danger label-inline mt-2">
+                                        <div class="label label-md label-light-danger label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
                                         @break
                                 @endswitch
+                                @php
+                                    $collectionGroup = App\Models\CollectionGroup::where('name', $loan->loan_number)->first();
+                                @endphp
+                                @if($loan->loan_number)
+                                    <a href="{{ route('collections.transactions', [$loan->borrower->customer->id, 'selectedCollectionGroup' => $collectionGroup->id]) }}"
+                                        class="mt-2" title="View SOA of this loan." data-toggle="tooltip" target="_blank">
+                                        <i class="flaticon-file-2"></i>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -367,7 +376,7 @@
                     radialBar: {
                     hollow: {
                         margin: 0,
-                        size: "90%",
+                        size: "80%",
                         background: "#293450"
                     },
                     track: {

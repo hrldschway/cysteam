@@ -27,6 +27,7 @@ class Payment extends Model
         'receipt_number',
         'bank',
         'check_number',
+        'is_bounced_check',
         'date',
         'change',
     ];
