@@ -96,15 +96,41 @@
                                             @money($supplierItem->price ?? 0, 'PHP')
                                         </td>
 
-                                        <td class="text-center">
-                                            @foreach ( $supplierItem->supplierItemDiscounts as $supplierItemDiscount)
-                                                <span>
-                                                    {{ $supplierItemDiscount->discount }}
-                                                    @if ($supplierItemDiscount->is_percentage == 1)
-                                                        %
-                                                    @endif      
-                                                </span> <br>
-                                            @endforeach
+                                        <td class="text-center whitespace-no-wrap">
+                                            @php
+                                                $discountedPrice = $supplierItem->price;
+                                                if (isset($supplierItem->supplierItemDiscounts)) {
+                                                    foreach ($supplierItem->supplierItemDiscounts as $supplierItemDiscount) {
+                                                        if ($supplierItemDiscount->discount > 0) {
+                                                            if ($supplierItemDiscount->is_percentage) {
+                                                                $discountedPrice = $discountedPrice - $discountedPrice * ($supplierItemDiscount->discount / 100);
+                                                                echo "Less $supplierItemDiscount->discount% (" . number_format($discountedPrice, 2) . ') <br>';
+                                                            } else {
+                                                                $discountedPrice = $discountedPrice - $supplierItemDiscount->discount;
+                                                                echo "Less $supplierItemDiscount->discount (" . number_format($discountedPrice, 2) . ')';
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                if (isset($supplier->supplierDiscounts)) {
+                                                    if ($supplier->is_trailing_discount) {
+                                                        foreach ($supplier->supplierDiscounts as $supplierDiscount) {
+                                                            if ($supplierDiscount->discount > 0) {
+                                                                if ($supplierDiscount->is_percentage) {
+                                                                    $discountedPrice = $discountedPrice - $discountedPrice * ($supplierDiscount->discount / 100);
+                                                                    echo "Less $supplierDiscount->discount% (" . number_format($discountedPrice, 2) . ') <br>';
+                                                                } else {
+                                                                    $discountedPrice = $discountedPrice - $supplierDiscount->discount;
+                                                                    echo "Less $supplierDiscount->discount (" . number_format($discountedPrice, 2) . ')';
+                                                                }
+                                                            } 
+                                                        }
+                                                    } else {
+                                                        $sumOfDiscounts = $supplier->supplierDiscounts->sum('discount');
+                                                        echo "Less $sumOfDiscounts% (" . number_format($supplierItem->discounted_price, 2) . ') <br>';
+                                                    }
+                                                }
+                                            @endphp
                                         </td>
 
                                         <td class="text-center">
