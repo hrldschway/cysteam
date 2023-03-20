@@ -396,31 +396,32 @@ class Transaction extends Component
 
         $collectionGroups = $customer->collectionGroups()->get();
 
-        $collectionTransactions = CollectionTransaction::select('*')
-            ->selectRaw('COALESCE(reference_id, id) AS ref_id')
+        $collectionTransactions = CollectionTransaction::select('collection_transactions.*', 'payments.date')
+            ->selectRaw('COALESCE(collection_transactions.reference_id, collection_transactions.id) AS ref_id')
+            ->leftJoin('payments', 'payments.id', 'collection_transactions.source_id')
             ->where('collection_id', $collection->id)
             ->when($this->startDateRange && $this->endDateRange, function ($query) {
-                $query->whereDate('due_date_at', '>=', $this->startDateRange)
-                    ->whereDate('due_date_at', '<=', $this->endDateRange);
+                $query->whereDate('collection_transactions.due_date_at', '>=', $this->startDateRange)
+                    ->whereDate('collection_transactions.due_date_at', '<=', $this->endDateRange);
             })
             ->when($this->selectedFilter == 'payment', function ($query) {
-                $query->where('source_type', Payment::class);
+                $query->where('collection_transactions.source_type', Payment::class);
             })
             ->when($this->selectedCollectionGroup != 'All', function ($query) {
-                $query->where('collection_group_id', $this->selectedCollectionGroup);
+                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
             })
             ->when($this->selectedFilter == 'unpaid', function ($query) {
-                $query->where('balance', '!=', 0)
-                    ->where('source_type', '!=', Payment::class);
+                $query->where('collection_transactions.balance', '!=', 0)
+                    ->where('collection_transactions.source_type', '!=', Payment::class);
             })->when($this->selectedFilter == 'paid', function ($query) {
-                $query->where('balance', '==', 0);
+                $query->where('collection_transactions.balance', '==', 0);
             })->when($this->selectedFilter == 'partiallyPaid', function ($query) {
                 $query->whereHas('payments')
                     ->where('balance', '>', 0);
             })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function ($query) {
-                $query->orderBy('due_date_at', $this->sortBy);
+                $query->orderBy('collection_transactions.due_date_at', $this->sortBy);
             })->whereNotIn(
-                'id',
+                'collection_transactions.id',
                 CollectionTransaction::select('collection_transactions.id')
                     ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
                         $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
@@ -433,7 +434,7 @@ class Transaction extends Component
                     ->pluck('collection_transactions.id')
             )
             ->orderByDesc('ref_id')
-            ->latest()
+            ->orderBy('payments.date')
             ->paginate();
 
         $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
