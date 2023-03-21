@@ -71,6 +71,8 @@ class ChangePasswordForm extends ModalComponent
             'text' => 'The password was successfully changed.',
         ]);
 
+        $this->emit('closeModal');
+
         return redirect()->route('dashboard');
     }
 
