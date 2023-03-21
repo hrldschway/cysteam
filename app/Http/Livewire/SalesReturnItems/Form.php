@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\SalesReturn;
 use App\Models\SalesReturnItem;
 use App\Models\Size;
+use App\Models\SupplierItem;
 use Livewire\Component;
 use AttributeAccessor;
 
@@ -117,9 +118,11 @@ class Form extends Component
     {
         $item = Item::find($value);
         $salesReturn = SalesReturn::find($this->salesReturnId);
+        $supplierItem = SupplierItem::where('item_id', $value)->first();
 
         if($item) {
             $this->price = $item->price;
+            $this->cost = $supplierItem->discounted_price;
             $this->priceWithTax = $item->price_with_tax;
             $this->getDiscount();
             $this->reset('selectedSizes');
@@ -133,7 +136,7 @@ class Form extends Component
 
         } else {
             $this->reset(['price', 'priceWithTax', 'discountRate', 'discountedPrice',
-                'sizes', 'totalQuantity']);
+                'sizes', 'totalQuantity', 'cost']);
         }
     }
 
