@@ -2,6 +2,7 @@
 
 namespace App\Imports\Borrowers;
 
+use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
 use App\Enums\PaymentAmountType;
 use App\Enums\PaymentType;
@@ -28,11 +29,17 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
 
     public $amortizationId;
 
-    private function setAmortizationSchedulePayment(CollectionTransaction $collectionTransaction, array $row, float $currentPaid)
+    private function payAmortizationPrincipalAmount(Loan $loan, array $row)
     {
-        $paymentAmountType = in_array(Arr::get($row, 'payment_amount_type'), PaymentAmountType::getValues())
-            ? Arr::get($row, 'payment_amount_type') : PaymentAmountType::PENALTY;
+        $amortizationSchedules = CollectionTransaction::where('loan_id', $loan->id)
+            ->where('source_type', AmortizationSchedule::class)
+            ->where('balance', '>', 0)
+            ->where('type', CollectionTransactionType::ADD)
+            ->get();
+    }
 
+    private function setAmortizationSchedulePayment(CollectionTransaction $collectionTransaction, array $row, string $paymentAmountType, float $currentPaid)
+    {
         $this->makeRepayment(
             $collectionTransaction,
             $paymentAmountType,
@@ -49,25 +56,64 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
 
     private function savePayments(Loan $loan, $row)
     {
-        $totalAmount = Arr::get($row, 'amount_paid', 0) ?? 0;
-        foreach ($amortizationSchedules = CollectionTransaction::where('loan_id', $loan->id)
-            ->where('source_type', AmortizationSchedule::class)
-            ->where('balance', '>', 0)
-            ->where('type', CollectionTransactionType::ADD)
-            ->get() as $amortizationSchedule) {
+        $paymentAmountType = in_array(Arr::get($row, 'payment_amount_type'), PaymentAmountType::getValues())
+            ? Arr::get($row, 'payment_amount_type') : PaymentAmountType::PENALTY;
 
-            $currentPaid = 0;
-            if ($totalAmount) {
-                if ($amortizationSchedule->balance > $totalAmount) {
-                    $currentPaid = $totalAmount;
-                    $this->setAmortizationSchedulePayment($amortizationSchedule, $row, $currentPaid);
-                    $totalAmount = 0;
-                } elseif ($amortizationSchedule->balance - $totalAmount <= 0) {
-                    $currentPaid = $amortizationSchedule->balance;
-                    $this->setAmortizationSchedulePayment($amortizationSchedule, $row, $currentPaid);
-                    $totalAmount -= $amortizationSchedule->balance;
+        $totalAmount = Arr::get($row, 'amount_paid', 0) ?? 0;
+        $amortizationSchedules = CollectionTransaction::select(
+            'collection_transactions.id',
+            'collection_transactions.collection_id',
+            'collection_transactions.source_id',
+            'collection_transactions.source_type',
+            'collection_transactions.loan_id'
+        )
+            ->selectRaw(
+                "CASE ?
+                    WHEN 'Lending Loan Principal' THEN amortization_schedules.principal_amount
+                    WHEN 'Lending Loan Interest' THEN amortization_schedules.interest
+                    WHEN 'Lending Loan Vat' THEN amortization_schedules.vat
+                    ELSE 0
+                END - COALESCE(SUM(payments.amount), 0) AS amount_to_be_paid",
+                [$paymentAmountType]
+            )
+            ->join('amortization_schedules', 'amortization_schedules.id', 'collection_transactions.source_id')
+            ->leftJoin('payments', function ($leftJoin) use ($paymentAmountType) {
+                $leftJoin->on('payments.collection_transaction_id', 'collection_transactions.id')
+                    ->where('payments.payment_amount_type', $paymentAmountType);
+            })
+            ->where('collection_transactions.loan_id', $loan->id)
+            ->where('collection_transactions.source_type', AmortizationSchedule::class)
+            ->groupBy(
+                'collection_transactions.id',
+                'collection_transactions.collection_id',
+                'collection_transactions.source_id',
+                'collection_transactions.source_type',
+                'collection_transactions.loan_id',
+                'amortization_schedules.principal_amount',
+                'amortization_schedules.interest',
+                'amortization_schedules.vat'
+            )
+            ->havingRaw('amount_to_be_paid > 0')
+            ->get();
+
+        if ($amortizationSchedules->isNotEmpty()) {
+            foreach ($amortizationSchedules as $amortizationSchedule) {
+                $currentPaid = 0;
+                if ($totalAmount) {
+                    if ($amortizationSchedule->amount_to_be_paid > $totalAmount) {
+                        $currentPaid = $totalAmount;
+                        $this->setAmortizationSchedulePayment($amortizationSchedule, $row, $paymentAmountType, $currentPaid);
+                        $totalAmount = 0;
+                        continue;
+                    } elseif ($amortizationSchedule->amount_to_be_paid - $totalAmount <= 0) {
+                        $currentPaid = $amortizationSchedule->amount_to_be_paid;
+                        $this->setAmortizationSchedulePayment($amortizationSchedule, $row, $paymentAmountType, $currentPaid);
+                        $totalAmount -= $amortizationSchedule->amount_to_be_paid;
+                    }
                 }
             }
+        } else {
+            $this->chargePayment($loan, ChargeType::CHARGES(), $totalAmount, 'n/a', $this->userId);
         }
     }
 
