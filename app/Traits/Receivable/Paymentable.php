@@ -2,6 +2,7 @@
 
 namespace App\Traits\Receivable;
 
+use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
@@ -10,6 +11,7 @@ use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Loan;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
@@ -68,6 +70,27 @@ trait Paymentable
                 $loan->state = LoanState::FULLY_PAID;
                 $loan->save();
             }
+        }
+    }
+
+    public function chargePayment(Loan $loan, ChargeType $chargeType, float $amount, string $description, int $userId)
+    {
+        if (
+            $customer = Customer::where(
+                'id',
+                $loan->borrower()->select('customer_id')
+                    ->pluck('customer_id')->first()
+            )->first()
+        ) {
+            $loanPenalty = new LoanPenalty([
+                'loan_id' => $loan->id,
+                'charge_type' => $chargeType,
+                'description' => $description ?? 'n/a',
+                'amount' => $amount,
+                'user_id' => $userId
+            ]);
+            $loanPenalty->save();
+            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::ADD(), $amount, $description);
         }
     }
 
