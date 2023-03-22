@@ -13,6 +13,7 @@ use App\Traits\CollectionTrait;
 use App\Traits\Receivable\Paymentable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
@@ -113,7 +114,8 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
                 }
             }
         } else {
-            $this->chargePayment($loan, ChargeType::CHARGES(), $totalAmount, 'n/a', $this->userId);
+            $chargeRemarks = trim(Str::replace('Lending Loan', '', $paymentAmountType)) . ' Amount Overpaid';
+            $this->chargePayment($loan, ChargeType::CHARGES(), $totalAmount, $chargeRemarks, $this->userId);
         }
     }
 
