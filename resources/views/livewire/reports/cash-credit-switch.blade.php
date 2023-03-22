@@ -56,7 +56,7 @@
             window.addEventListener('has-payment-alert', function() {
                 Swal.fire({
                     title: 'Cannot Proceed',
-                    text: 'The collection transaction of this receipt already has a payment.',
+                    text: 'The collection transaction of this receipt already has a payment. Please revert first the payment before converting the payment type to cash.',
                     icon: 'warning',
                     type: 'warning',
                     customClass: 'swal2-overflow',
