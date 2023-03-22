@@ -59,17 +59,15 @@ trait Paymentable
                 })
                 ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
                 ->where('collection_transactions.source_type', Payment::class)
-                ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
                 ->where('payments.payment_amount_type', '!=', PaymentAmountType::PENALTY)
                 ->whereNull('cancelled.id')
                 ->pluck('total_paid')
                 ->first();
 
-            if ($amortizationAmount - $paidAmount == 0) {
-                $loan = Loan::find($collectionTransaction->loan->id);
-                $loan->state = LoanState::FULLY_PAID;
-                $loan->save();
-            }
+            $loan = Loan::find($collectionTransaction->loan_id);
+            $loan->state = (($amortizationAmount - $paidAmount) == 0)
+                ? LoanState::FULLY_PAID : LoanState::OPEN;
+            $loan->save();
         }
     }
 
