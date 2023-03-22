@@ -16,7 +16,7 @@
             request()->route()->getName(),
             array_merge(['filter' => 'currentMonth'], Route::current()->parameters()),
         ) }}"
-            class="btn btn-clean {{ $filter === null || $filter == 'currentMonth' ? 'btn-light' : '' }} btn-sm font-weight-bold font-size-base mr-1">
+            class="btn btn-clean {{ $filter === null || $filter == 'currentMonth' ? 'btn-primary' : '' }} btn-sm font-weight-bold font-size-base mr-1">
             This Month
         </a>
         <!--end::Actions-->
