@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Reports;
 use App\Enums\CollectionTransactionType;
 use App\Enums\ModeOfPayment;
 use App\Models\Cart;
+use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Traits\CollectionTrait;
 use Illuminate\Support\Facades\Hash;
@@ -87,7 +88,26 @@ class CashCreditSwitch extends Component
                 ->pluck('has_payment')->first();
 
             if (!$hasPayment) {
-                $cartCollectionTransaction->delete();
+                if ($collection = Collection::find($cartCollectionTransaction->collection_id)) {
+                    $lastPayment = CollectionTransaction::select(
+                        'collection_transactions.amount',
+                        'payments.date'
+                    )
+                        ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                            $leftJoin->on('cancelled.id', 'collection_transactions.source_id')
+                                ->where('cancelled.type', CollectionTransactionType::CANCEL);
+                        })
+                        ->join('payments', 'payments.id', 'collection_transactions.source_id')
+                        ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+                        ->where('collection_transactions.collection_id', $collection->id)
+                        ->orderByDesc('payments.date')
+                        ->first();
+        
+                    $collection->balance -= $this->cart->total_sales;
+                    $collection->last_payment = object_get($lastPayment, 'amount') ?? 0;
+                    $collection->last_payment_at = object_get($lastPayment, 'date');
+                    $collection->save();
+                }
 
                 $this->cart->payment_type = ModeOfPayment::CASH;
                 $this->cart->cash = $this->cart->total_sales;
@@ -97,6 +117,8 @@ class CashCreditSwitch extends Component
                 $receipt->payment_type = ModeOfPayment::CASH;
                 $receipt->cash = $this->cart->cash;
                 $receipt->save();
+
+                $cartCollectionTransaction->delete();
 
                 $successMessage = 'The payment type was successfully converted from credit to cash.';
                 
