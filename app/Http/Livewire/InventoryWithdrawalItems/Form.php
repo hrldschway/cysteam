@@ -6,6 +6,7 @@ use App\Models\Size;
 use App\Models\InventoryWithdrawal;
 use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
+use App\Models\SupplierItem;
 use Livewire\Component;
 use AttributeAccessor;
 
@@ -78,10 +79,11 @@ class Form extends Component
     public function updatedSelectedItem($value)
     {
         $item = Item::find($value);
+        $supplierItem = SupplierItem::where('item_id', $value)->first();
         $inventoryWithdrawal = InventoryWithdrawal::find($this->inventoryWithdrawalId);
 
         if($item) {
-            $this->cost = $item->purchase_price;
+            $this->cost = $supplierItem->discounted_price;
             $this->price = $item->price;
             $this->priceWithTax = $item->price_with_tax;
             $this->reset('selectedSizes');

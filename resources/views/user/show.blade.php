@@ -12,7 +12,7 @@
 @endsection
 
 @section('content')
-    <div class="card card-custom mb-10">
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
@@ -66,86 +66,92 @@
     </div>
 
     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
-        <div class="row">
-            <div class="col-sm-12">
-                <x-items-table :items="$roles" :modelName="'Role'" :columns="['name']" :listMode="'single'"
-                    :actionLinks="['destroy']" :header="[
-                                'routeName' => 'users.attachRoleForm', 
-                                'routeParameters' => $user->id, 
-                                'routeText' => 'Attach Role']" :detachParameters="[$user->id]" />
-            </div>
+    <div class="row">
+        <div class="col-md-12">
+            <x-items-table :items="$roles" :modelName="'Role'" :columns="['name']" :listMode="'single'"
+                :actionLinks="['destroy']" :header="[
+                            'routeName' => 'users.attachRoleForm', 
+                            'routeParameters' => $user->id, 
+                            'routeText' => 'Attach Role']" :detachParameters="[$user->id]" />
+        </div>
 
-            <div class="col-md-12">
-                <div class="card card-custom mb-10 mt-5">
-                    <div class="card-header flex-wrap">
-                        <div class="card-title">
-                            <h3 class="card-label">
-                                Notification
-                            </h3>
-                        </div>
-                        <div class="card-toolbar">
-                            <a href="{{ route('users.attachReceiveNotificationForm', $user->id) }}"
-                                class="btn btn-primary">
-                                <i class="icon-xl la la-cog" text-success="" mr-5=""></i> Manage
-                            </a>
-                        </div>
+        <div class="col-md-12 mb-7">
+            <div class="card card-custom">
+                <div class="card-header flex-wrap">
+                    <div class="card-title">
+                        <h3 class="card-label">
+                            Notification
+                        </h3>
                     </div>
+                    <div class="card-toolbar">
+                        <a href="{{ route('users.attachReceiveNotificationForm', $user->id) }}"
+                            class="btn btn-primary">
+                            <i class="icon-xl la la-cog" text-success="" mr-5=""></i> Manage
+                        </a>
+                    </div>
+                </div>
 
-                    <div class="card-body">
+                <div class="card-body">
 
-                        <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <table
-                                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                                        <thead>
+                    <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table
+                                    class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($user->receiveNotifications as $receiveNotification)
                                             <tr>
-                                                <th>Type</th>
-                                                <th></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($user->receiveNotifications as $receiveNotification)
-                                                <tr>
-                                                    <td>
-                                                        <div class="d-flex align-items-center">
-                                                            <div class="symbol symbol-50 symbol-light-success">
-                                                                <div class="symbol-label font-size-h5">
-                                                                    {{ strToUpper(substr($receiveNotification->type, 0, 3)) }}
-                                                                </div>
-                                                            </div>
-                                                            <div class="ml-3">
-                                                                <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                                    {{ $receiveNotification->type }}
-                                                                </span>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="symbol symbol-50 symbol-light-success">
+                                                            <div class="symbol-label font-size-h5">
+                                                                {{ strToUpper(substr($receiveNotification->type, 0, 3)) }}
                                                             </div>
                                                         </div>
-                                                    </td>
-                                                    <td class="text-right">
-                                                        <form class="d-inline"
-                                                            action="{{ route('users.detachReceiveNotification', [$user->id, $receiveNotification->id]) }}"
-                                                            method="post">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button class="btn btn-sm btn-clean btn-icon" type="submit">
-                                                                <i class="la la-trash"></i>
-                                                            </button>
-                                                        </form>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
+                                                        <div class="ml-3">
+                                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                                {{ $receiveNotification->type }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="text-right">
+                                                    <form class="d-inline"
+                                                        action="{{ route('users.detachReceiveNotification', [$user->id, $receiveNotification->id]) }}"
+                                                        method="post">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button class="btn btn-sm btn-clean btn-icon" type="submit">
+                                                            <i class="la la-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-md-12">
-                @livewire('user.user-device-index', ['userId' => $user->id], key('user-devices-index-' . $user->id))
-            </div>
         </div>
+
+        <div class="col-md-12">
+            @livewire('user.user-device-index', ['userId' => $user->id], key('user-devices-index-' . $user->id))
+        </div>
+
+        @if($user->id == auth()->user()->id)
+            <div class="col-md-12 mb-2">
+                @livewire('user.change-password', ['userId' => $user->id], key('user-change-password-' . $user->id))
+            </div>
+        @endif
+    </div>
     @endif
 @endsection

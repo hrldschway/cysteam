@@ -36,14 +36,52 @@ class SupplierItem extends Model
 
     public function getDiscountedPriceAttribute()
     {
+        $supplier = Supplier::find($this->supplier_id);
         $discountedPrice = $this->price;
-        foreach($this->supplierItemDiscounts as $supplierItemDiscount) {
-            if($supplierItemDiscount->is_percentage) {
-                $discountedPrice *= ((100 - $supplierItemDiscount->discount) / 100);
-            } else {
-                $discountedPrice -= $supplierItemDiscount->discount;
+
+        if ($this->supplierItemDiscounts->isNotEmpty()) {
+            foreach($this->supplierItemDiscounts as $supplierItemDiscount) {
+                if($supplierItemDiscount->is_percentage) {
+                    $discountedPrice *= ((100 - $supplierItemDiscount->discount) / 100);
+                    if ($supplier->supplierDiscounts) {
+                        $supplierDiscounts = $supplier->supplierDiscounts()->orderBy('created_at')->get();
+                        if ($supplier->is_trailing_discount) {
+                            foreach ($supplierDiscounts as $supplierDiscount) {
+                                if ($supplierDiscount->is_percentage) {
+                                    $percentDecimal = $supplierDiscount->discount / 100;
+                                    $discountedPrice *= (1- $percentDecimal);
+                                }
+                            }
+                        } else {
+                            $sumOfDiscounts = $supplierDiscounts->sum('discount');
+                            $notTrailingDiscount = $sumOfDiscounts / 100;
+                            $discountValue = $discountedPrice * $notTrailingDiscount;
+                            $discountedPrice -= $discountValue;
+                        }
+                    }
+                } else {
+                    $discountedPrice -= $supplierItemDiscount->discount;
+                }
+            }
+        } else {
+            if ($supplier->supplierDiscounts) {
+                $supplierDiscounts = $supplier->supplierDiscounts()->orderBy('created_at')->get();
+                if ($supplier->is_trailing_discount) {
+                    foreach ($supplierDiscounts as $supplierDiscount) {
+                        if ($supplierDiscount->is_percentage) {
+                            $percentDecimal = $supplierDiscount->discount / 100;
+                            $discountedPrice *= (1- $percentDecimal);
+                        }
+                    }
+                } else {
+                    $sumOfDiscounts = $supplierDiscounts->sum('discount');
+                    $notTrailingDiscount = $sumOfDiscounts / 100;
+                    $discountValue = $discountedPrice * $notTrailingDiscount;
+                    $discountedPrice -= $discountValue;
+                }
             }
         }
+
         return $discountedPrice;
     }
 

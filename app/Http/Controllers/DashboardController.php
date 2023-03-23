@@ -55,7 +55,10 @@ class DashboardController extends Controller
             return view('landingPage.accountant');
         } elseif (auth()->user()->hasRole(UserRole::SUPPLIER)) {
             return redirect()->route('supplierReports.index');
+        } elseif (ENV('LENDING')) {
+            return redirect()->route('lendingDashboards.portfolio');
         }
+
 
         $carts = Cart::query();
         $users = User::withCount('sales');

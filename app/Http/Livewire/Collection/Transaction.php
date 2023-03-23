@@ -451,6 +451,27 @@ class Transaction extends Component
         $collectionTransaction->amount = 0;
         $collectionTransaction->save();
 
+        if ($collection = Collection::find($collectionTransaction->collection_id)) {
+            $lastPayment = CollectionTransaction::select(
+                'collection_transactions.amount',
+                'payments.date'
+            )
+                ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                    $leftJoin->on('cancelled.id', 'collection_transactions.source_id')
+                        ->where('cancelled.type', CollectionTransactionType::CANCEL);
+                })
+                ->join('payments', 'payments.id', 'collection_transactions.source_id')
+                ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+                ->where('collection_transactions.collection_id', $collection->id)
+                ->orderByDesc('payments.date')
+                ->first();
+
+            $collection->balance += $payment->amount;
+            $collection->last_payment = object_get($lastPayment, 'amount');
+            $collection->last_payment_at = object_get($lastPayment, 'date') ?? null;
+            $collection->save();
+        }
+
         $sourceTransaction->balance += $payment->amount;
         $sourceTransaction->save();
 
