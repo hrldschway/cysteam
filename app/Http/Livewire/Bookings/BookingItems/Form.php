@@ -63,6 +63,10 @@ class Form extends Component
 
     public $isButtonEnabled = true;
 
+    public $hasPricing = false;
+
+    public $discountAmount = 0;
+
     protected function getTruckingItem()
     {
         $truckingItem = null;
@@ -125,6 +129,11 @@ class Form extends Component
             }
 
             $this->calculateDiscountedPrice();
+        } else {
+            $this->discount = $bookingItem->discount_value;
+            $this->isPercentage = $bookingItem->is_percentage;
+            $this->discountAmount = $bookingItem->discount_amount;
+            $this->discountedPrice = $bookingItem->taxed_price_with_markup - $bookingItem->discount_amount;
         }
     }
 
@@ -132,12 +141,24 @@ class Form extends Component
     {
         $price = $this->priceWithTax + $this->priceMarkupAmount;
 
-        $this->discountedPrice = $price - $this->discount;
+        $this->discountedPrice = floatval($price) - floatval($this->discount);
+        $this->discountAmount = floatval($price) - floatval($this->discountedPrice);
 
         if ($this->isPercentage) {
             $this->discountedPrice = ($price
-                * (100 - $this->discount) / 100);
+                * (100 - floatval($this->discount)) / 100);
+
+            $this->discountAmount = floatval($price) - floatval($this->discountedPrice);
         }
+    }
+
+    public function updatedDiscount() {
+        $this->calculateDiscountedPrice();
+    }
+
+    public function updatedIsPercentage()
+    {
+        $this->calculateDiscountedPrice();
     }
 
     protected function checkTotalQuantity()
@@ -175,6 +196,7 @@ class Form extends Component
         } else {
            $this->getTaxedPriceWithNormalMarkup();
         }
+        $this->calculateDiscountedPrice();
     }
 
     protected function getTaxedPriceWithNormalMarkup()
@@ -197,6 +219,7 @@ class Form extends Component
             $this->getTaxedPriceWithNormalMarkup();
         }
         $this->getDiscount();
+        $this->calculateDiscountedPrice();
     }
 
     public function updated($value)
@@ -212,6 +235,7 @@ class Form extends Component
         $trucking = $booking->trucking;
 
         $this->hasItemVariants = $item->itemVariants()->exists();
+        $this->hasPricing = $booking->customer->pricing->pricingItems()->exists();
 
         if ($item) {
             $this->price = $item->price;
@@ -376,6 +400,11 @@ class Form extends Component
         $bookingItem->price_markup_percentage = $this->priceMarkupPercentage ? $this->priceMarkupPercentage : null;
         $bookingItem->is_markup_percentage = $this->isMarkupPercentage;
         $bookingItem->price_markup_amount = $this->priceMarkupAmount ? $this->priceMarkupAmount : null;
+        if (!$this->hasPricing) {
+            $bookingItem->discount_value = $this->discount;
+            $bookingItem->is_percentage = $this->isPercentage;
+            $bookingItem->discount_amount = $this->discountAmount;
+        }
         $bookingItem->save();
 
         foreach ($this->selectedSizes as $selectedSize) {
