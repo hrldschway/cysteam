@@ -186,9 +186,15 @@ trait Cartable
             $cartItem->booking_item_id = $bookingItem->id;
             $cartItem->quantity = $bookingItem->served_quantity;
             $cartItem->price = $bookingItem->price;
-            $cartItem->discount = $bookingItem->total_discount;
-            $cartItem->item_discount = object_get($pricingItem, 'discount', 0);
-            $cartItem->is_item_discount_percentage = object_get($pricingItem, 'is_percentage', 0);
+            if ($booking->customer->pricing) {
+                $cartItem->discount = $bookingItem->total_discount;
+                $cartItem->item_discount = object_get($pricingItem, 'discount', 0);
+                $cartItem->is_item_discount_percentage = object_get($pricingItem, 'is_percentage', 0);
+            } else {
+                $cartItem->discount = $bookingItem->discount_amount;
+                $cartItem->item_discount = $bookingItem->discount_value;
+                $cartItem->is_item_discount_percentage = $bookingItem->is_percentage;
+            }
             $cartItem->receipt_date = $cart->receipt_date;
             $cartItem->total_amount = $cartItem->quantity * $cartItem->unit_price_with_discount;
             $cartItem->save();
