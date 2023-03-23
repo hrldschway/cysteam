@@ -30,7 +30,6 @@
                                 <th class="text-center">Total Price</th>
                                 <th class="text-center">Discount</th>
                                 <th class="text-center">Disc Price</th>
-                                <th class="text-right" style="width: 5%"></th>
                             </tr>
                         </thead>
                         <!--end::Cart Header-->
@@ -73,13 +72,13 @@
                                     </td>
                                     <td class="text-center align-middle">
                                         @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
-                                            <span class="form-control border-0 font-weight-bolder mt-2">
+                                            <span class="form-control border-0 font-weight-bolder">
                                                 @money($bookingItem->taxed_price_with_markup * $servedQuantitySize->quantity ?? 0, 'PHP')
                                             </span>
                                         @endforeach
 
                                         @if ($bookingItem->served_quantity_piece)
-                                            <span class="form-control border-0 font-weight-bolder mt-2">
+                                            <span class="form-control border-0 font-weight-bolder">
                                                 @money($bookingItem->taxed_price_with_markup ?? 0, 'PHP')
                                             </span>
                                         @endif
@@ -110,10 +109,18 @@
                                         @endforeach
                                         @if ($bookingItem->served_quantity_piece)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                @if ($bookingItem->is_discount_percentage)
-                                                    {{ $bookingItem->discount }}
+                                                @if ($booking->customer->pricing)
+                                                    @if ($bookingItem->is_discount_percentage)
+                                                        {{ $bookingItem->discount }}
+                                                    @else
+                                                        @money($bookingItem->discount * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                                    @endif
                                                 @else
-                                                    @money($bookingItem->discount * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                                    @if ($bookingItem->is_percentage)
+                                                        {{ floatval($bookingItem->discount_value) }}%
+                                                    @else
+                                                        @money(floatval($bookingItem->discount_value), 'PHP')
+                                                    @endif
                                                 @endif
                                             </span>
                                         @endif
@@ -122,16 +129,31 @@
                                     <td class="text-center align-middle">
                                         @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount * $servedQuantitySize->total_quantity ?? 0, 'PHP')
+                                                @if ($booking->customer->pricing)
+                                                    @money($bookingItem->price_with_discount * $servedQuantitySize->total_quantity ?? 0, 'PHP')
+                                                @else
+                                                    @if ($bookingItem->is_percentage)
+                                                        @money((($bookingItem->taxed_price_with_markup * (100 - $bookingItem->discount_value)) / 100) * $servedQuantitySize->total_quantity ?? 0, 'PHP')
+                                                    @else
+                                                        @money(($bookingItem->taxed_price_with_markup - $bookingItem->discount_amount) * $servedQuantitySize->total_quantity ?? 0, 'PHP')
+                                                    @endif
+                                                @endif
                                             </span>
                                         @endforeach
                                         @if ($bookingItem->served_quantity_piece)
                                             <span class="form-control border-0 font-weight-bolder">
-                                                @money($bookingItem->price_with_discount * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                                @if ($booking->customer->pricing)
+                                                    @money($bookingItem->price_with_discount * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                                @else
+                                                    @if($bookingItem->is_percentage)
+                                                        @money((($bookingItem->taxed_price_with_markup * (100 - $bookingItem->discount_value)) / 100) * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                                    @else
+                                                        @money(($bookingItem->taxed_price_with_markup - $bookingItem->discount_amount) * $bookingItem->served_quantity_piece ?? 0, 'PHP')
+                                                    @endif
+                                                @endif
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="text-right" style="width: 5%"></td>
                                 </tr>
                             @endforeach
 
@@ -198,7 +220,7 @@
                                     </td>
                                     <td class="font-weight-bolder font-size-h4 text-right border-0"
                                         colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                        @money($booking->sales_discount_amount ?? 0, 'PHP')
+                                        @money($booking->bookingItems->sum('discount_amount') ?? 0, 'PHP')
                                     </td>
                                 </tr>
                             @endif
@@ -232,7 +254,11 @@
                                 </td>
                                 <td class="font-weight-bolder font-size-h4 text-right border-0"
                                     colspan="@if (env('ITEM_DISCOUNT')) 2 @else 1 @endif">
-                                    @money($booking->sales_discount_price ?? 0, 'PHP')
+                                    @if ($booking->customer->pricing)
+                                        @money($booking->sales_discount_price ?? 0, 'PHP')
+                                    @else
+                                        @money(($booking->bookingItems->sum('taxed_price_with_markup') - $booking->bookingItems->sum('discount_amount')), 'PHP')
+                                    @endif
                                 </td>
                             </tr>
                         </tbody>
