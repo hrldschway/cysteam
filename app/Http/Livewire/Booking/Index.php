@@ -6,6 +6,7 @@ use App\Enums\BookingModule;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Salesperson;
+use App\Models\Size;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
@@ -108,6 +109,11 @@ class Index extends Component
                 $newBookingItem->quantity = $bookingItem->quantity;
                 $newBookingItem->served_quantity = $bookingItem->served_quantity;
                 $newBookingItem->save();
+
+                if ($bookingItem->sizes) {
+                    $sizeIds = $bookingItem->sizes()->select('size_id')->pluck('size_id');
+                    $newBookingItem->sizes()->attach($sizeIds);
+                }
             }
             
             $this->emitTo('booking.index', 'refresh');
