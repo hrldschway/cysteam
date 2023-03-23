@@ -60,7 +60,11 @@
                 <div class="d-flex">
                     <span class="col-4 text-left text-dark text-lg">Ship to:</span>
                     <span class="col-8 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                        {{ object_get($cart->customer, 'name', null) }}
+                        @if ($cart->ship_to)
+                            {{ $cart->ship_to }}
+                        @else
+                            {{ object_get($cart->customer, 'name', null) }}
+                        @endIf
                     </span>
                 </div>
                 <div class="d-flex">
