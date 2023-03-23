@@ -12,11 +12,13 @@ class LoanPenalty extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'amortization_schedule_id',
         'loan_id',
+        'user_id',
         'charge_type',
         'description',
         'amount',
-        'user_id'
+        'is_automated'
     ];
 
     public function loan()
