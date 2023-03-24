@@ -6,25 +6,35 @@
             </h3>
         </div>
         <div class="card-toolbar">
-          <div wire:ignore class="d-flex align-items-center">
-              <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                  title="Select dashboard daterange" data-placement="left">
-                  <span class="text-muted font-size-base font-weight-bold"
-                      id="kt_dashboard_daterangepicker_title">Custom Date</span>
-                  <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
-                      @if(request()->start)
-                        {{ date('M j', strtotime(request()->start)) . ' - ' }}
-                      @endif
-                      @if(request()->end)
-                        {{ date('M j', strtotime(request()->end)) }}
-                      @endif
-                  </span>
-              </a>
+            <div wire:ignore class="d-flex align-items-center">
+                <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
+                    title="select due date daterange" data-placement="left">
+                    <span class="text-muted font-size-base font-weight-bold"
+                        id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                    <span class="text-primary font-size-base font-weight-bolder" id="kt_dashboard_daterangepicker_date">
+                        @if(request()->start)
+                            {{ date('M j', strtotime(request()->start)) . ' - ' }}
+                        @endif
+                        @if(request()->end)
+                            {{ date('M j', strtotime(request()->end)) }}
+                        @endif
+                    </span>
+                </a>
 
-              <button wire:click="close" id="closeDateFilter" class="mt-1" style="display:none;">
-                <span><i class="las la-times-circle"></i></span>
-            </button>
-          </div>
+                <button wire:click="close" id="closeDateFilter" class="mt-1 mr-2" style="display:none;" title="Clear daterange" data-toggle="tooltip">
+                    <span><i class="las la-times-circle"></i></span>
+                </button>
+            </div>
+            <a href="{{ route('purchaseOrders.exportPurchaseOrders', [
+                'search' => $search,
+                'selectedState' => $selectedState,
+                'selectedSupplier' => $selectedSupplier,
+                'term' => $selectedSupplier,
+                'startDateRange' => $startDateRange,
+                'endDateRange' => $endDateRange,
+            ]) }}" class="btn btn-sm btn-primary">
+                <i class="icon-md la la-download"></i>Export
+            </a>
       </div>
     </div>
 
@@ -32,43 +42,57 @@
         <div class="row">
             <div class="form-group w-100">
               <div class="input-group">
-                  <input wire:model="searchQuery" type="text" class="form-control" placeholder="Search for..."/>
+                  <input wire:model="search" type="search" class="form-control" placeholder="Search for..."/>
                   <div class="input-group-append">
                       <button class="btn btn-secondary" type="submit">Search</button>
                   </div>
               </div>
             </div>
-            <div class="col-md-12 row d-flex justify-content-center">
-              <div class="col-md-6">
-                  <div wire:ignore>
-                      <div class="input-group">
-                          <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
-                              <option value="All">All</option>
-                              @foreach($purchaseOrderStates as $purchaseOrderState)
-                                  <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
-                              @endforeach
-                          </select>
-                          <div class="input-group-append">
-                              <span class="input-group-text" type="submit"><i class="la la-filter"></i>State</span>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-              <div class="col-md-6">
-                  <div wire:ignore>
-                      <div class="input-group">
-                          <select wire:model="selectedTerm" name="term" id="term" class="form-control searchable-select">
-                              <option value="All">All</option>
-                              @foreach($terms as $term)
-                                  <option value="{{ $term }}">{{ $term }}</option>
-                              @endforeach
-                          </select>
-                          <div class="input-group-append">
-                              <span class="input-group-text" type="submit"><i class="la la-filter"></i>Term</span>
-                          </div>
-                      </div>
-                  </div>
-              </div>
+            <div class="w-100 d-flex justify-content-between align-items-center">
+                <div class="col-md-4 d-flex pl-0">
+                    <div class="w-100" wire:ignore>
+                        <div class="input-group w-100 d-flex flex-nowrap">
+                            <select wire:model="selectedState" name="state" id="state" class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach($purchaseOrderStates as $purchaseOrderState)
+                                    <option value="{{ $purchaseOrderState }}">{{ $purchaseOrderState }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit"><i class="la la-filter"></i>State</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 d-flex px-0">
+                    <div class="w-100" wire:ignore>
+                        <div class="input-group w-100 d-flex flex-nowrap">
+                            <select id="supplier-select"
+                                class="appearance-none border rounded p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit"><i class="la la-filter"></i>Supplier</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 d-flex pr-0">
+                    <div class="w-100" wire:ignore>
+                        <div class="input-group w-100 d-flex flex-nowrap">
+                            <select wire:model="selectedTerm" name="term" id="term" class="form-control searchable-select">
+                                <option value="All">All</option>
+                                @foreach($terms as $term)
+                                    <option value="{{ $term }}">{{ $term }}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                                <span class="input-group-text" type="submit"><i class="la la-filter"></i>Term</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -307,5 +331,41 @@
                 }
             });
         });
+    </script>
+    <script>
+        $(document).ready(function() {
+            renderSuppliersSelect();
+        });
+
+        function renderSuppliersSelect() {
+            $('#supplier-select').select2({
+                placeholder: 'Select supplier.',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('purchaseOrders.suppliers') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        console.log('has more pages: ', data.hasMorePages)
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#supplier-select').on('change', function(e) {
+                @this.set('selectedSupplier', e.target.value);
+            });
+        }
     </script>
 @endpush
