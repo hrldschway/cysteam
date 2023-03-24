@@ -704,6 +704,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('purchaseOrders.')->group(function () {
         Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('index');
+        Route::get('purchase-orders/suppliers', [PurchaseOrderController::class, 'suppliers'])->name('suppliers');
+        Route::get('purchase-orders/export', [PurchaseOrderController::class, 'exportPurchaseOrders'])->name('exportPurchaseOrders');
         Route::get('purchase-orders/dues', [PurchaseOrderController::class, 'dues'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('dues');
         Route::get('purchase-orders/paid', [PurchaseOrderController::class, 'paid'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('paid');
         Route::get('purchase-orders/pending', [PurchaseOrderController::class, 'pending'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('pending');
