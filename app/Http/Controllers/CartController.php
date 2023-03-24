@@ -577,6 +577,18 @@ class CartController extends Controller
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Delivery receipt number was added!');
     }
 
+    public function addShipTo(Cart $cart)
+    {
+        return view('cart.add.ship_to', compact('cart'));
+    }
+
+    public function storeShipTo(CartRequest $request, Cart $cart)
+    {
+        $this->validateCart($request, $cart);
+
+        return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Ship to was added!');
+    }
+
     public function addRemarks(Cart $cart)
     {
         return view('cart.add.remarks', compact('cart'));
