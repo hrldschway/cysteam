@@ -37,7 +37,8 @@ class Cart extends Model
         'is_sales_discount_percentage',
         'document_id',
         'split_payments',
-        'shipping_method'
+        'shipping_method',
+        'ship_to'
     ];
 
     protected $appends = [

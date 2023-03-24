@@ -8,12 +8,14 @@ use App\Enums\PurchaseOrderDetailType;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
 use App\Enums\ReceiptDetailType;
+use App\Exports\PurchaseOrderExport;
 use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\CompanyDetail;
 use App\Models\File;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseRequest;
+use App\Models\Supplier;
 use App\Traits\AttachTrait;
 use App\Traits\DiscountTrait;
 use Carbon\Carbon;
@@ -350,5 +352,33 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->save();
 
         return redirect()->route('purchaseOrders.show', compact('purchaseOrder'));
+    }
+
+    public function suppliers(Request $request)
+    {
+        $suppliers = Supplier::where('is_principal', 1)->whereHas('purchaseOrders');
+
+		$suppliers->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$suppliers->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$suppliers = $suppliers->paginate(5); 
+        
+        $items = $suppliers->items();
+        if ($request->page == 1) {
+            $items = collect($suppliers->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+        }
+
+		return response()->json([
+			'results' => $items,
+			'hasMorePages' => $suppliers->hasMorePages()
+		]);
+    }
+
+    public function exportPurchaseOrders(Request $request)
+    {
+        return new PurchaseOrderExport($request);
     }
 }

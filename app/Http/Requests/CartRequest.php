@@ -31,7 +31,8 @@ class CartRequest extends FormRequest
             'salesman_id' => ['nullable', 'exists:users,id'],
             'receipt_date' => ['nullable', 'date'],
             'po_number' => ['nullable', 'unique:carts,dr_number'],
-            'description' => ['nullable']
+            'description' => ['nullable'],
+            'ship_to' => ['nullable'],
         ];
     }
 }
