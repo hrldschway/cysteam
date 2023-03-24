@@ -129,11 +129,6 @@ class Form extends Component
             }
 
             $this->calculateDiscountedPrice();
-        } else {
-            $this->discount = $bookingItem->discount_value;
-            $this->isPercentage = $bookingItem->is_percentage;
-            $this->discountAmount = $bookingItem->discount_amount;
-            $this->discountedPrice = $bookingItem->taxed_price_with_markup - $bookingItem->discount_amount;
         }
     }
 
@@ -235,7 +230,7 @@ class Form extends Component
         $trucking = $booking->trucking;
 
         $this->hasItemVariants = $item->itemVariants()->exists();
-        $this->hasPricing = $booking->customer->pricing->pricingItems()->exists();
+        $this->hasPricing = $booking->customer->pricing ? true : false;
 
         if ($item) {
             $this->price = $item->price;
@@ -476,6 +471,13 @@ class Form extends Component
             $this->getDiscount($bookingItem->id);
             $this->quantityByPiece = $bookingItem->quantity_by_piece;
             $this->totalQuantity = $bookingItem->quantity;
+
+            if (!$booking->customer->pricing) {
+                $this->discount = $bookingItem->discount_value;
+                $this->isPercentage = $bookingItem->is_percentage;
+                $this->discountAmount = $bookingItem->discount_amount;
+                $this->discountedPrice = $bookingItem->taxed_price_with_markup - $bookingItem->discount_amount;
+            }
 
             if ($trucking = $booking->trucking) {
                 $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
