@@ -70,11 +70,11 @@ class PurchaseOrder extends Model
         });
     }
 
-    public function scopeSearchPurchaseOrders($query, $searchQuery = '')
+    public function scopeSearchPurchaseOrders($query, $search = '')
     {
-        return  $query->where(function ($query) use ($searchQuery) {
-            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                ->orWhere('purchase_order_no', 'LIKE', '%' . $searchQuery . '%');
+        return  $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%')
+                ->orWhere('purchase_order_no', 'LIKE', '%' . $search . '%');
         });
     }
 
