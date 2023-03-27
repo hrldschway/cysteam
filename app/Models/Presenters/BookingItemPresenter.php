@@ -71,64 +71,64 @@ trait BookingItemPresenter
         return AttributeAccessorHelper::getPieceQuantity($this->sizes, $this);
     }
 
-    public function getPricingItemAttribute()
-    {
-        $pricing = $this->booking->customer->pricing;
+    // public function getPricingItemAttribute()
+    // {
+    //     $pricing = $this->booking->customer->pricing;
 
-        if ($pricing) {
-            $pricingItem = $pricing->pricingItems()
-                ->where('item_id', $this->item_id)->first();
-            if (!$pricingItem) {
-                $pricingItem = new PricingItem([
-                    'discount' => $pricing->discount_rate ?? 0,
-                    'is_percentage' => true,
-                ]);
-            }
-        } else {
-            $pricingItem = new PricingItem();
-        }
+    //     if ($pricing) {
+    //         $pricingItem = $pricing->pricingItems()
+    //             ->where('item_id', $this->item_id)->first();
+    //         if (!$pricingItem) {
+    //             $pricingItem = new PricingItem([
+    //                 'discount' => $pricing->discount_rate ?? 0,
+    //                 'is_percentage' => true,
+    //             ]);
+    //         }
+    //     } else {
+    //         $pricingItem = new PricingItem();
+    //     }
 
-        return $pricingItem;
-    }
+    //     return $pricingItem;
+    // }
 
-    public function getIsDiscountPercentageAttribute()
-    {
-        return $this->pricingItem->is_percentage;
-    }
+    // public function getIsDiscountPercentageAttribute()
+    // {
+    //     return $this->pricingItem->is_percentage;
+    // }
 
-    public function getDiscountAttribute()
-    {
-        $discount = AttributeAccessorHelper::format_quantity($this->pricingItem->discount);
+    // public function getDiscountAttribute()
+    // {
+    //     $discount = AttributeAccessorHelper::format_quantity($this->pricingItem->discount);
 
-        if ($this->pricingItem->is_percentage) {
-            $discount = AttributeAccessorHelper::format_quantity($this->pricingItem->discount) . '%';
-        }
+    //     if ($this->pricingItem->is_percentage) {
+    //         $discount = AttributeAccessorHelper::format_quantity($this->pricingItem->discount) . '%';
+    //     }
 
-        return $discount;
-    }
+    //     return $discount;
+    // }
 
-    public function getDiscountRateAttribute()
-    {
-        $discountRate = 0;
+    // public function getDiscountRateAttribute()
+    // {
+    //     $discountRate = 0;
 
-        $pricing = object_get($this->booking->customer, 'pricing', false);
+    //     $pricing = object_get($this->booking->customer, 'pricing', false);
 
-        if ($pricing) {
-            $pricingItem = $pricing->pricingItems()->where('item_id', $this->item_id)->first();
+    //     if ($pricing) {
+    //         $pricingItem = $pricing->pricingItems()->where('item_id', $this->item_id)->first();
 
-            $discountRate = $pricing->discount_rate;
+    //         $discountRate = $pricing->discount_rate;
 
-            if ($pricingItem) {
-                if ($pricingItem->is_percentage) {
-                    $discountRate = $pricingItem->discount;
-                } else {
-                    $discountRate = ($pricingItem->discount / $this->taxed_price_with_markup) * 100;
-                }
-            }
-        }
+    //         if ($pricingItem) {
+    //             if ($pricingItem->is_percentage) {
+    //                 $discountRate = $pricingItem->discount;
+    //             } else {
+    //                 $discountRate = ($pricingItem->discount / $this->taxed_price_with_markup) * 100;
+    //             }
+    //         }
+    //     }
 
-        return $discountRate;
-    }
+    //     return $discountRate;
+    // }
 
     public function getDiscountRateAmountAttribute()
     {
