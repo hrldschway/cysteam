@@ -17,6 +17,9 @@ class BookingItem extends Model
         'booking_id',
         'item_id',
         'price',
+        'discount',
+        'is_discount_percentage',
+        'discount_rate',
         'price_markup_percentage',
         'is_markup_percentage',
         'price_markup_amount',
@@ -24,8 +27,6 @@ class BookingItem extends Model
     ];
 
     protected $appends = [
-        'discount',
-        'discount_rate',
         'discount_rate_amount',
         'gross_amount',
         'price_with_tax',
