@@ -178,6 +178,7 @@ trait Cartable
         foreach($booking->bookingItems as $bookingItem)
         {
             $pricingItem = $this->getPricingItem($booking, $bookingItem);
+            $hasPricing = object_get($booking->customer, 'pricing', false);
 
             $cartItem = $bookingItem->cartItem;
             !$cartItem && $cartItem = new CartItem();
@@ -187,8 +188,8 @@ trait Cartable
             $cartItem->quantity = $bookingItem->served_quantity;
             $cartItem->price = $bookingItem->price;
             $cartItem->discount = $bookingItem->total_discount;
-            $cartItem->item_discount = object_get($pricingItem, 'discount', 0);
-            $cartItem->is_item_discount_percentage = object_get($pricingItem, 'is_percentage', 0);
+            $cartItem->item_discount = $hasPricing ? object_get($pricingItem, 'discount', 0) : $bookingItem->discount;
+            $cartItem->is_item_discount_percentage = $hasPricing ? object_get($pricingItem, 'is_percentage', 0) : $bookingItem->is_discount_percentage;
             $cartItem->receipt_date = $cart->receipt_date;
             $cartItem->total_amount = $cartItem->quantity * $cartItem->unit_price_with_discount;
             $cartItem->save();
