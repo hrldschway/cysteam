@@ -30,7 +30,6 @@
                                 <th class="text-center">Total Price</th>
                                 <th class="text-center">Discount</th>
                                 <th class="text-center">Disc Price</th>
-                                <th class="text-right" style="width: 5%"></th>
                             </tr>
                         </thead>
                         <!--end::Cart Header-->
@@ -102,7 +101,7 @@
                                         @foreach ($bookingItem->served_quantity_sizes as $servedQuantitySize)
                                             <span class="form-control border-0 font-weight-bolder">
                                                 @if ($bookingItem->is_discount_percentage)
-                                                    {{ $bookingItem->discount }}
+                                                    {{ floatval($bookingItem->discount) }}%
                                                 @else
                                                     @money($bookingItem->discount * $servedQuantitySize->total_quantity ?? 0, 'PHP')
                                                 @endif
@@ -111,7 +110,7 @@
                                         @if ($bookingItem->served_quantity_piece)
                                             <span class="form-control border-0 font-weight-bolder">
                                                 @if ($bookingItem->is_discount_percentage)
-                                                    {{ $bookingItem->discount }}
+                                                    {{ floatval($bookingItem->discount) }}%
                                                 @else
                                                     @money($bookingItem->discount * $bookingItem->served_quantity_piece ?? 0, 'PHP')
                                                 @endif
@@ -131,7 +130,6 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="text-right" style="width: 5%"></td>
                                 </tr>
                             @endforeach
 
