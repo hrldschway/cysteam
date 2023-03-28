@@ -63,4 +63,14 @@ class SalespersonController extends Controller
     {
         return new SalespersonReceivablesExport($request, $salesperson);
     }
+
+    public function itemsSalesComparison(Salesperson $salesperson)
+    {
+        return view('salesperson.analysis.items-sales-comparison', compact('salesperson'));
+    }
+
+    public function customersSalesComparison(Salesperson $salesperson)
+    {
+        return view('salesperson.analysis.customers-sales-comparison', compact('salesperson'));
+    }
 }
