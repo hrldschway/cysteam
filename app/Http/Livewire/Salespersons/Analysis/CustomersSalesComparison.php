@@ -39,6 +39,7 @@ class CustomersSalesComparison extends Component
                 AND MONTH(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as total_sales",
                 [intval(date('Y', strtotime($this->currentYear))), intval(date('m', strtotime($this->currentMonth))), $this->salesperson->id]
             )
+            ->where('customer_salesperson.salesperson_id', '=', $this->salesperson->id)
             ->join('customer_salesperson', 'customers.id', '=', 'customer_salesperson.customer_id')
             ->orderBy('customers.name')
             ->get();
@@ -54,6 +55,7 @@ class CustomersSalesComparison extends Component
                 AND MONTH(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as total_sales",
                 [intval(date('Y', strtotime($this->currentYear))), intval(date('m', strtotime($this->pastMonth1))), $this->salesperson->id]
             )
+            ->where('customer_salesperson.salesperson_id', '=', $this->salesperson->id)
             ->join('customer_salesperson', 'customers.id', '=', 'customer_salesperson.customer_id')
             ->orderBy('customers.name')
             ->get();
@@ -69,6 +71,7 @@ class CustomersSalesComparison extends Component
                 AND MONTH(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as total_sales",
                 [intval(date('Y', strtotime($this->currentYear))), intval(date('m', strtotime($this->pastMonth2))), $this->salesperson->id]
             )
+            ->where('customer_salesperson.salesperson_id', '=', $this->salesperson->id)
             ->join('customer_salesperson', 'customers.id', '=', 'customer_salesperson.customer_id')
             ->orderBy('customers.name')
             ->get();
