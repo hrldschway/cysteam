@@ -10,61 +10,43 @@
         <div class="card-body pt-3">
             <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                 <thead>
-                    <th class="text-left">
+                    <th>
                         Customer
                     </th>
-                    <th class="text-center">
+                    <th>
                         {{ date('F', strtotime($currentMonth)) }}
                     </th>
-                    <th class="text-center">
+                    <th>
                         {{ date('F', strtotime($pastMonth1)) }}
                     </th>
-                    <th class="text-center">
+                    <th>
                         {{ date('F', strtotime($pastMonth2)) }}
                     </th>
                 </thead>
                 <tbody>
                     @foreach ($consolidatedCustomers as $customer)
                         <tr>
-                            <td class="text-left">
+                            <td>
                                 <a href="{{ route('customers.show', $customer['id']) }}">
                                     {{ $customer['name'] }}
                                 </a>
                             </td>
-                            <td class="text-center">
-                                <div class="d-flex align-items-center">
-                                    <div class="col-md-6 d-flex flex-col align-items-end pr-2">
-                                        <span class="text-muted whitespace-no-wrap">Recurring Order:</span>
-                                        <span class="text-muted whitespace-no-wrap">Total Sales:</span>
-                                    </div>
-                                    <div class="col-md-6 d-flex flex-col align-items-start pl-2">
-                                        <span class="text-dark-75">{{ number_format($customer['currentMonth']) }}</span>
-                                        <span class="text-dark-75">@money($customer['currentMonthTotalSales'], 'PHP')</span>
-                                    </div>
+                            <td>
+                                <div class="d-flex">
+                                    <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['currentMonth']) }}&nbsp;</span>
+                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['currentMonthTotalSales'], 'PHP'))</span>
                                 </div>
                             </td>
-                            <td class="text-center">
-                                <div class="d-flex align-items-center">
-                                    <div class="col-md-6 d-flex flex-col align-items-end pr-2">
-                                        <span class="text-muted whitespace-no-wrap">Recurring Order:</span>
-                                        <span class="text-muted whitespace-no-wrap">Total Sales:</span>
-                                    </div>
-                                    <div class="col-md-6 d-flex flex-col align-items-start pl-2">
-                                        <span class="text-dark-75">{{ number_format($customer['pastMonth']) }} </span>
-                                        <span class="text-dark-75">@money($customer['pastMonthTotalSales'], 'PHP')</span>
-                                    </div>
+                            <td>
+                                <div class="d-flex">
+                                    <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['pastMonth']) }}&nbsp;</span>
+                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['pastMonthTotalSales'], 'PHP'))</span>
                                 </div>
                             </td>
-                            <td class="text-center">
-                                <div class="d-flex align-items-center">
-                                    <div class="col-md-6 d-flex flex-col align-items-end pr-2">
-                                        <span class="text-muted whitespace-no-wrap">Recurring Order:</span>
-                                        <span class="text-muted whitespace-no-wrap">Total Sales:</span>
-                                    </div>
-                                    <div class="col-md-6 d-flex flex-col align-items-start pl-2">
-                                        <span class="text-dark-75">{{ number_format($customer['past2Month']) }} </span>
-                                        <span class="text-dark-75">@money($customer['past2MonthTotalSales'], 'PHP')</span>
-                                    </div>
+                            <td>
+                                <div class="d-flex">
+                                    <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['past2Month']) }}&nbsp;</span>
+                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['past2MonthTotalSales'], 'PHP'))</span>
                                 </div>
                             </td>
                         </tr>
