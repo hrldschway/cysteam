@@ -14,11 +14,11 @@ class ItemsSalesComparison extends Component
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'overviewDisplay' => ['except' => 'items-sales-comparison']
+        'overviewDisplay' => ['except' => 'trimestral-item-activities']
     ];
 
     public $salesperson;
-    public $overviewDisplay = 'items-sales-comparison';
+    public $overviewDisplay = 'trimestral-item-activities';
     public $currentYear, $currentMonth, $lastMonth, $last2Month,
         $firstWeekOfMonth, $secondWeekOfMonth, $thirdWeekOfMonth,
         $fourthWeekOfMonth, $fifthWeekOfMonth;
