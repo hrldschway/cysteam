@@ -12,6 +12,8 @@ class Index extends Component
 {
     use LivewireAlert;
 
+    public $search;
+
     public $salespersonId;
 
     public $isModal = false;
@@ -109,7 +111,7 @@ class Index extends Component
     {
         $salesperson = Salesperson::find($this->salespersonId);
 
-        $customers = $salesperson->customers()->latest()->paginate();
+        $customers = $salesperson->customers()->searchCustomers($this->search)->latest()->paginate();
 
         return view('livewire.salespersons.customers.index', compact('customers'));
     }
