@@ -130,4 +130,106 @@ trait SalespersonAnalysisTrait
 
         return $consolidatedItems;
     }
+
+    public function weeklyItemActivities(
+        $currentYear,
+        $currentMonth,
+        $firstWeek,
+        $secondWeek,
+        $thirdWeek,
+        $fourthWeek,
+        $fifthWeek,
+        $salespersonId
+    ) {
+        $firstWeekActivities = Item::select('items.id', 'items.name')
+            ->selectRaw('IFNULL(NULLIF(
+                (SELECT SUM(quantity) FROM cart_items
+                    INNER JOIN carts ON carts.id = cart_items.cart_id
+                    WHERE cart_items.item_id = items.id
+                    AND YEAR(cart_items.receipt_date) = ?
+                    AND MONTH(cart_items.receipt_date) = ?
+                    AND WEEK(cart_items.receipt_date) = ?
+                    AND carts.salesperson_id = ?
+                    AND carts.state = "Completed"
+                ),0),0) AS quantity_sold', [$currentYear, intval(date('m', strtotime($currentMonth))), $firstWeek, $salespersonId])
+            ->get();
+
+        $secondWeekActivities = Item::select('items.id', 'items.name')
+            ->selectRaw('IFNULL(NULLIF(
+                (SELECT SUM(quantity) FROM cart_items
+                    INNER JOIN carts ON carts.id = cart_items.cart_id
+                    WHERE cart_items.item_id = items.id
+                    AND YEAR(cart_items.receipt_date) = ?
+                    AND MONTH(cart_items.receipt_date) = ?
+                    AND WEEK(cart_items.receipt_date) = ?
+                    AND carts.salesperson_id = ?
+                    AND carts.state = "Completed"
+                ),0),0) AS quantity_sold', [$currentYear, intval(date('m', strtotime($currentMonth))), $secondWeek, $salespersonId])
+            ->get();
+
+        $thirdWeekActivities = Item::select('items.id', 'items.name')
+            ->selectRaw('IFNULL(NULLIF(
+                (SELECT SUM(quantity) FROM cart_items
+                    INNER JOIN carts ON carts.id = cart_items.cart_id
+                    WHERE cart_items.item_id = items.id
+                    AND YEAR(cart_items.receipt_date) = ?
+                    AND MONTH(cart_items.receipt_date) = ?
+                    AND WEEK(cart_items.receipt_date) = ?
+                    AND carts.salesperson_id = ?
+                    AND carts.state = "Completed"
+                ),0),0) AS quantity_sold', [$currentYear, intval(date('m', strtotime($currentMonth))), $thirdWeek, $salespersonId])
+            ->get();
+
+        $fourthWeekActivities = Item::select('items.id', 'items.name')
+            ->selectRaw('IFNULL(NULLIF(
+                (SELECT SUM(quantity) FROM cart_items
+                    INNER JOIN carts ON carts.id = cart_items.cart_id
+                    WHERE cart_items.item_id = items.id
+                    AND YEAR(cart_items.receipt_date) = ?
+                    AND MONTH(cart_items.receipt_date) = ?
+                    AND WEEK(cart_items.receipt_date) = ?
+                    AND carts.salesperson_id = ?
+                    AND carts.state = "Completed"
+                ),0),0) AS quantity_sold', [$currentYear, intval(date('m', strtotime($currentMonth))), $fourthWeek, $salespersonId])
+            ->get();
+
+        $fifthWeekActivities = Item::select('items.id', 'items.name')
+            ->selectRaw('IFNULL(NULLIF(
+                (SELECT SUM(quantity) FROM cart_items
+                    INNER JOIN carts ON carts.id = cart_items.cart_id
+                    WHERE cart_items.item_id = items.id
+                    AND YEAR(cart_items.receipt_date) = ?
+                    AND MONTH(cart_items.receipt_date) = ?
+                    AND WEEK(cart_items.receipt_date) = ?
+                    AND carts.salesperson_id = ?
+                    AND carts.state = "Completed"
+                ),0),0) AS quantity_sold', [$currentYear, intval(date('m', strtotime($currentMonth))), $fifthWeek, $salespersonId])
+            ->get();
+
+        $weeklyItemActivities = [];
+
+        foreach ($firstWeekActivities as $item) {
+            $weeklyItemActivities[$item->id]['id'] = $item->id;
+            $weeklyItemActivities[$item->id]['name'] = $item->name;
+            $weeklyItemActivities[$item->id]['firstWeek'] = $item->quantity_sold;
+        }
+
+        foreach ($secondWeekActivities as $item) {
+            $weeklyItemActivities[$item->id]['secondWeek'] = $item->quantity_sold;
+        }
+
+        foreach ($thirdWeekActivities as $item) {
+            $weeklyItemActivities[$item->id]['thirdWeek'] = $item->quantity_sold;
+        }
+
+        foreach ($fourthWeekActivities as $item) {
+            $weeklyItemActivities[$item->id]['fourthWeek'] = $item->quantity_sold;
+        }
+
+        foreach ($fifthWeekActivities as $item) {
+            $weeklyItemActivities[$item->id]['fifthWeek'] = $item->quantity_sold;
+        }
+
+        return $weeklyItemActivities;
+    }
 }
