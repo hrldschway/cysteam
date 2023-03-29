@@ -4,13 +4,13 @@ namespace App\Http\Livewire\Salespersons\Analysis;
 
 use App\Models\Salesperson;
 use App\Traits\CustomWithPagination;
-use App\Traits\SalespersonTrait;
+use App\Traits\SalespersonAnalysisTrait;
 use Illuminate\Support\Carbon;
 use Livewire\Component;
 
 class CustomersSalesComparison extends Component
 {
-    use CustomWithPagination, SalespersonTrait;
+    use CustomWithPagination, SalespersonAnalysisTrait;
 
     protected $paginationTheme = 'bootstrap';
 
