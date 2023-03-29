@@ -46,7 +46,7 @@
                             <td>
                                 <div class="d-flex">
                                     <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['last2Month']) }}&nbsp;</span>
-                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['lastMonthTotalSales'], 'PHP'))</span>
+                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['last2MonthTotalSales'], 'PHP'))</span>
                                 </div>
                             </td>
                             <td>
