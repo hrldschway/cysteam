@@ -14,13 +14,19 @@
                         Customer
                     </th>
                     <th>
+                        Municipality
+                    </th>
+                    <th>
+                        Barangay
+                    </th>
+                    <th>
+                        {{ date('F', strtotime($last2Month)) }}
+                    </th>
+                    <th>
+                        {{ date('F', strtotime($lastMonth)) }}
+                    </th>
+                    <th>
                         {{ date('F', strtotime($currentMonth)) }}
-                    </th>
-                    <th>
-                        {{ date('F', strtotime($pastMonth1)) }}
-                    </th>
-                    <th>
-                        {{ date('F', strtotime($pastMonth2)) }}
                     </th>
                 </thead>
                 <tbody>
@@ -32,21 +38,27 @@
                                 </a>
                             </td>
                             <td>
+                                {{ $customer['municipality'] }}
+                            </td>
+                            <td>
+                                {{ $customer['barangay'] }}
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['last2Month']) }}&nbsp;</span>
+                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['lastMonthTotalSales'], 'PHP'))</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['lastMonth']) }}&nbsp;</span>
+                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['lastMonthTotalSales'], 'PHP'))</span>
+                                </div>
+                            </td>
+                            <td>
                                 <div class="d-flex">
                                     <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['currentMonth']) }}&nbsp;</span>
                                     <span class="text-dark-75 whitespace-no-wrap">(@money($customer['currentMonthTotalSales'], 'PHP'))</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex">
-                                    <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['pastMonth']) }}&nbsp;</span>
-                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['pastMonthTotalSales'], 'PHP'))</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex">
-                                    <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['past2Month']) }}&nbsp;</span>
-                                    <span class="text-dark-75 whitespace-no-wrap">(@money($customer['past2MonthTotalSales'], 'PHP'))</span>
                                 </div>
                             </td>
                         </tr>
