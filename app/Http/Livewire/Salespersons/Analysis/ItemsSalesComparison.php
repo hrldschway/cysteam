@@ -13,9 +13,15 @@ class ItemsSalesComparison extends Component
     use CustomWithPagination, SalespersonAnalysisTrait;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'overviewDisplay' => ['except' => 'trimestral-item-activities']
+    ];
 
     public $salesperson;
-    public $currentYear, $currentMonth, $lastMonth, $last2Month;
+    public $overviewDisplay = 'trimestral-item-activities';
+    public $currentYear, $currentMonth, $lastMonth, $last2Month,
+        $firstWeekOfMonth, $secondWeekOfMonth, $thirdWeekOfMonth,
+        $fourthWeekOfMonth, $fifthWeekOfMonth;
 
     public function mount($salespersonId)
     {
@@ -25,6 +31,28 @@ class ItemsSalesComparison extends Component
         $this->currentMonth = Carbon::now()->startOfMonth()->format('Y-m');
         $this->lastMonth = Carbon::now()->startOfMonth()->subMonth()->format('Y-m');
         $this->last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
+        $this->getWeekNumbersOfMonth();
+    }
+
+    public function getWeekNumbersOfMonth()
+    {
+        $currentMonth = Carbon::now();
+        $weeks = [];
+
+        for ($day = 1; $day <= $currentMonth->daysInMonth; $day++) {
+            $date = Carbon::createFromDate($currentMonth->year, $currentMonth->month, $day);
+            $weekNumber = $date->weekOfYear;
+            
+            if (!in_array($weekNumber, $weeks)) {
+                $weeks[] = $weekNumber;
+            }
+        }
+        
+        $this->firstWeekOfMonth = $weeks[0];
+        $this->secondWeekOfMonth = $weeks[1];
+        $this->thirdWeekOfMonth = $weeks[2];
+        $this->fourthWeekOfMonth = $weeks[3];
+        $this->fifthWeekOfMonth = $weeks[4];
     }
 
     public function render()
@@ -37,9 +65,20 @@ class ItemsSalesComparison extends Component
             $this->salesperson->id
         );
 
+        $weeklyItemActivities = $this->weeklyItemActivities(
+            $this->currentYear,
+            $this->currentMonth,
+            $this->firstWeekOfMonth,
+            $this->secondWeekOfMonth,
+            $this->thirdWeekOfMonth,
+            $this->fourthWeekOfMonth,
+            $this->fifthWeekOfMonth,
+            $this->salesperson->id
+        );
+
         return view(
             'livewire.salespersons.analysis.items-sales-comparison',
-            compact('consolidatedItems')
+            compact('consolidatedItems', 'weeklyItemActivities')
         );
     }
 }
