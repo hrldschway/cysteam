@@ -14,13 +14,13 @@
                         Item
                     </th>
                     <th class="text-center">
+                        {{ date('F', strtotime($last2Month)) }}
+                    </th>
+                    <th class="text-center">
+                        {{ date('F', strtotime($lastMonth)) }}
+                    </th>
+                    <th class="text-center">
                         {{ date('F', strtotime($currentMonth)) }}
-                    </th>
-                    <th class="text-center">
-                        {{ date('F', strtotime($pastMonth1)) }}
-                    </th>
-                    <th class="text-center">
-                        {{ date('F', strtotime($pastMonth2)) }}
                     </th>
                 
                 </thead>
@@ -32,9 +32,9 @@
                                     {{ $item['name'] }}
                                 </a>
                             </td>
+                            <td class="text-center">{{ number_format($item['last2Month'], 2) }}</td>
+                            <td class="text-center">{{ number_format($item['lastMonth'], 2) }}</td>
                             <td class="text-center">{{ number_format($item['currentMonth'], 2) }}</td>
-                            <td class="text-center">{{ number_format($item['pastMonth'], 2) }}</td>
-                            <td class="text-center">{{ number_format($item['past2Month'], 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
