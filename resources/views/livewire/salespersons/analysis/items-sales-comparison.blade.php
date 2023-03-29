@@ -11,7 +11,7 @@
                     <div class="input-group d-flex flex-nowrap">
                         <select wire:model.lazy="overviewDisplay" name="overview-display" id="overview-display"
                             class="form-control searchable-select">
-                            <option value="items-sales-comparison">Items Sales Comparison</option>
+                            <option value="trimestral-item-activities">Trimestral Item Activities</option>
                             <option value="weekly-item-activities">Weekly Item Activities</option>
                         </select>
                         <div class="input-group-append">
@@ -25,7 +25,7 @@
         </div>
         <div class="card-body pt-3">
             @switch($overviewDisplay)
-                @case('items-sales-comparison')
+                @case('trimestral-item-activities')
                     <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                         <thead>
                             <th class="text-left">
