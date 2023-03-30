@@ -12,6 +12,7 @@ class Trucking extends Model
     use HasFactory, SoftDeletes, Loggable;
 
     protected $fillable = [
+        'salesperson_id',
         'name',
         'details',
         'is_locked',
@@ -99,5 +100,10 @@ class Trucking extends Model
     public function employees()
     {
         return $this->belongsToMany(Employee::class)->withPivot('job_description')->withTimestamps();
+    }
+
+    public function salesperson()
+    {
+        return $this->belongsTo(Salesperson::class);
     }
 }
