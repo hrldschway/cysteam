@@ -136,6 +136,30 @@
                     </div>
                     {{-- Price --}}
 
+                    @if(!$hasPricing)
+                        <label for="price" class="col-md-4 col-form-label text-md-right mx-2">
+                            Discount:
+                        </label>
+                        <div class="col-md-6 mx-2">
+                            <div class="input-group">
+                                <input wire:model="discount" type="text" class="form-control text-right"
+                                    placeholder="Enter discount" aria-label="discount.">
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 d-flex align-items-center">
+                            <label class="col-md-4 col-form-label text-md-right mx-2">Is discount percentage?</label>
+                            <div class="col-md-6 mx-2">
+                                <span class="switch switch-success switch-sm">
+                                    <label>
+                                        <input wire:model="isPercentage" type="checkbox" checked="checked" name="select"/>
+                                        <span></span>
+                                    </label>
+                                </span>
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Markup Percentage --}}
                     <label for="price" class="col-md-4 col-form-label text-md-right mx-2">
                         Markup:
@@ -184,9 +208,9 @@
                     <div class="col-md-6">
                         <span class="form-control border-0 text-right">
                             @if ($isPercentage)
-                                {{ $discount }}%
+                                {{ floatval($discount) }}%
                             @else
-                                @money($discount ?? 0, 'PHP')
+                                @money(floatval($discount) ?? 0, 'PHP')
                             @endif
                         </span>
                     </div>

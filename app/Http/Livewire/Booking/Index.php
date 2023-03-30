@@ -107,7 +107,15 @@ class Index extends Component
                 $newBookingItem->price_markup_amount = $bookingItem->price_markup_amount;
                 $newBookingItem->quantity = $bookingItem->quantity;
                 $newBookingItem->served_quantity = $bookingItem->served_quantity;
+                $newBookingItem->discount = $bookingItem->discount;
+                $newBookingItem->is_discount_percentage = $bookingItem->is_discount_percentage;
+                $newBookingItem->discount_rate = $bookingItem->discount_rate;
                 $newBookingItem->save();
+
+                if ($bookingItem->sizes) {
+                    $sizeIds = $bookingItem->sizes()->select('size_id')->pluck('size_id');
+                    $newBookingItem->sizes()->attach($sizeIds);
+                }
             }
             
             $this->emitTo('booking.index', 'refresh');
