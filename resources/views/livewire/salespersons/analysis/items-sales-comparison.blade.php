@@ -11,14 +11,9 @@
                     <div class="input-group d-flex flex-nowrap">
                         <select wire:model.lazy="overviewDisplay" name="overview-display" id="overview-display"
                             class="form-control searchable-select">
-                            <option value="trimestral-item-activities">Trimestral Item Activities</option>
-                            <option value="weekly-item-activities">Weekly Item Activities</option>
+                            <option value="trimestral-item-activities">Current month & last 2 months</option>
+                            <option value="weekly-item-activities">Weeks in current month</option>
                         </select>
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Analysis
-                                <i class="la la-sync-alt ml-2"></i>
-                            </span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -50,9 +45,9 @@
                                             {{ $item['name'] }}
                                         </a>
                                     </td>
-                                    <td class="text-center">{{ number_format($item['last2Month'], 2) }}</td>
-                                    <td class="text-center">{{ number_format($item['lastMonth'], 2) }}</td>
-                                    <td class="text-center">{{ number_format($item['currentMonth'], 2) }}</td>
+                                    <td class="text-center" style="color: {{ $item['colors']['last2MonthColor'] }}">{{ number_format($item['last2Month'], 2) }}</td>
+                                    <td class="text-center" style="color: {{ $item['colors']['lastMonthColor'] }}">{{ number_format($item['lastMonth'], 2) }}</td>
+                                    <td class="text-center" style="color: {{ $item['colors']['currentMonthColor'] }}">{{ number_format($item['currentMonth'], 2) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -76,9 +71,6 @@
                             <th class="whitespace-no-wrap">
                                 4th Week
                             </th>
-                            <th class="whitespace-no-wrap">
-                                5th Week
-                            </th>
                         </thead>
                         <tbody>
                             @foreach ($weeklyItemActivities as $item)
@@ -88,11 +80,10 @@
                                             {{ $item['name'] }}
                                         </a>
                                     </td>
-                                    <td>{{ number_format($item['firstWeek'], 2) }}</td>
-                                    <td>{{ number_format($item['secondWeek'], 2) }}</td>
-                                    <td>{{ number_format($item['thirdWeek'], 2) }}</td>
-                                    <td>{{ number_format($item['fourthWeek'], 2) }}</td>
-                                    <td>{{ number_format($item['fifthWeek'], 2) }}</td>
+                                    <td style="color: {{ $item['colors']['firstWeekColor'] }}">{{ number_format($item['firstWeek'], 2) }}</td>
+                                    <td style="color: {{ $item['colors']['secondWeekColor'] }}">{{ number_format($item['secondWeek'], 2) }}</td>
+                                    <td style="color: {{ $item['colors']['thirdWeekColor'] }}">{{ number_format($item['thirdWeek'], 2) }}</td>
+                                    <td style="color: {{ $item['colors']['fourthWeekColor'] }}">{{ number_format($item['fourthWeek'], 2) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
