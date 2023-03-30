@@ -42,4 +42,9 @@ class Salesperson extends Model
     {
         return $this->hasMany(Booking::class);
     }
+
+    public function truckings()
+    {
+        return $this->hasMany(Trucking::class);
+    }
 }

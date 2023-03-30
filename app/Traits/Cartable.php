@@ -11,6 +11,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\PaymentAmountDetail;
 use App\Models\PricingItem;
+use App\Models\Trucking;
 use App\Models\WalletTransaction;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
@@ -99,6 +100,11 @@ trait Cartable
 
         if ($booking->shipping_method) {
             $cart->shipping_method = $booking->shipping_method;
+        }
+
+        if ($trucking = Trucking::find($booking->trucking_id)) {
+            $trucking->salesperson_id = $booking->salesperson_id;
+            $trucking->save();
         }
 
         $cart->save();
