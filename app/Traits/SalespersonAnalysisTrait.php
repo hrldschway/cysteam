@@ -377,7 +377,7 @@ trait SalespersonAnalysisTrait
 			$colors['secondWeekColor'] = 'red';
 		}elseif($min_index == 2 && floatVal($item['thirdWeek']) > 0) {
 			$colors['thirdWeekColor'] = 'red';
-		}elseif($max_index == 2 && floatVal($item['fourthWeek']) > 0) {
+		}elseif($min_index == 2 && floatVal($item['fourthWeek']) > 0) {
 			$colors['fourthWeekColor'] = 'red';
 		}
 
