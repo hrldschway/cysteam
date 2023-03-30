@@ -52,7 +52,7 @@ trait AccountReceivableTrait
                 $query->whereDate('collection_transactions.created_at', '>=', $startDateRange)
                     ->whereDate('collection_transactions.created_at', '<=', $endDateRange);
             })
-            ->orderBy('collection_transactions.due_date', 'ASC')
+            ->orderBy('collection_transactions.due_date_at', 'ASC')
             ->paginate();
 
         return $collectionTransactions;
