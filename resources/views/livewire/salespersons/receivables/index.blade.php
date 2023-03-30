@@ -1,9 +1,9 @@
 <div>
-    <div class="d-flex justify-content-end mr-5">
-        <a class="btn btn-primary m-2 float-right" href="
+    <div class="d-flex justify-content-end">
+        <a class="btn btn-sm btn-primary mb-2 float-right" href="
         {{ route('salespersons.salespersonReceivablesExport', [$salesperson->id,'startDate' => $startDateRange,
         'endDate' => $endDateRange,]) }}">
-            <i class="icon-xl la la-download"></i> Export
+            <i class="icon-lg la la-download"></i> Export
         </a>
     </div>
     <div class="card card-custom mb-10">
@@ -69,200 +69,61 @@
                     </div>
                     <div class="col-md-12">
                         @if ($collectionTransactions->isNotEmpty())
-                            <!--begin: Datatable-->
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <tr>
                                         <th>Customer</th>
-                                        <th>Transaction</th>
-                                        <th>Group</th>
+                                        <th>Municipality</th>
+                                        <th>Barangay</th>
                                         <th>Amount</th>
                                         <th>Balance</th>
-                                        <th>Due Date At</th>
                                         <th>Remarks</th>
-                                        <th>Created At</th>
+                                        <th class="whitespace-no-wrap">Due Date</th>
+                                        <th class="whitespace-no-wrap text-right">Date Created</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach ($collectionTransactions as $collectionTransaction)
                                         <tr>
                                             <td>
-                                                <div class="d-flex flex-column">
-                                                    <a class="text-primary text-md font-weight-bolder"
-                                                        href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
-                                                        @if (!$collectionTransaction->collection->customer->company)
-                                                            {{ $collectionTransaction->collection->customer->personnel_name }}
-                                                        @else
-                                                            {{ $collectionTransaction->collection->customer->company }}
-                                                        @endif
-                                                    </a>
-                                                    @if (env('DISTRIBUTOR_POS'))
-                                                        <span
-                                                            class="text-muted text-sm">{{ $collectionTransaction->collection->customer->extension_name }}</span>
+                                                @php
+                                                    $customer = App\Models\Customer::find($collectionTransaction->customer_id);
+                                                @endphp
+                                                <a href="{{ route('customers.show', $customer->id) }}">
+                                                    @if(env('RETAIL'))
+                                                        {{ $customer->name }}
                                                     @else
-                                                        <span
-                                                            class="text-muted text-sm">{{ $collectionTransaction->collection->customer->personnel_name }}</span>
+                                                        {{ $customer->personnel_name }}
                                                     @endif
+                                                </a><br/>
+                                                <span class="text-dark-75">{{ $collectionTransaction->receipt_number }}</span><br/>
+                                                @if ($collectionTransaction->collection_group)
+                                                <div class="label label-md label-light-primary label-inline">
+                                                    {{ $collectionTransaction->collection_group }}
                                                 </div>
-                                            </td>
-                                            <td>
-                                                @switch($collectionTransaction->source_type)
-                                                    @case('App\Models\Cart')
-                                                        <span> Cart </span>
-                                                        <br>
-                                                        @if ($collectionTransaction->source->si_number)
-                                                            <span class="text-info"> SI No.:
-                                                                {{ $collectionTransaction->source->si_number }} </span>
-                                                        @elseif ($collectionTransaction->source->dr_number)
-                                                            <span class="text-info"> DR No.:
-                                                                {{ $collectionTransaction->source->dr_number }} </span>
-                                                        @else
-                                                            <span class="text-info"> Ref No.:
-                                                                {{ $collectionTransaction->source->reference_number }} </span>
-                                                        @endif
-                                                    @break
-
-                                                    @case('App\Models\Debt')
-                                                        <span>Debt</span>
-                                                    @break
-
-                                                    @case('App\Models\LoanPenalty')
-                                                        <span>Loan&nbsp;{{ $collectionTransaction->extra_parameter }}</span>
-                                                    @break
-
-                                                    @case('App\Models\Payment')
-                                                        <span>Payment</span><br>
-                                                        <span class="text-muted"> Payment to:
-                                                            @if ($collectionTransaction->reference)
-                                                                <a
-                                                                    href="{{ route('collections.histories', [$collectionTransaction->collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
-                                                            @endif
-                                                        </span>
-                                                    @break
-
-                                                    @case('App\Models\CancelTransaction')
-                                                        <span>Cancelled</span><br>
-                                                        <span class="text-muted"> Cancelled:
-                                                            @if ($collectionTransaction->reference)
-                                                                <a
-                                                                    href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
-                                                            @endif
-                                                        </span>
-                                                    @break
-
-                                                    @case('App\Models\AdjustmentRequest')
-                                                        <span>
-                                                            @if ($collectionTransaction->type == 'debit_adjustment')
-                                                                Debit Memo
-                                                            @else
-                                                                Credit Memo
-                                                            @endif
-                                                        </span><br>
-                                                        <span class="text-muted"> Adjusted:
-                                                            @if ($collectionTransaction->reference)
-                                                                <a
-                                                                    href="{{ route('collections.histories', [$collection->id, $collectionTransaction->reference->id]) }}">{{ $collectionTransaction->reference->id }}</a>
-                                                            @endif
-                                                        </span>
-                                                    @break
-
-                                                    @case('App\Models\AmortizationSchedule')
-                                                        <span>Amortization Schedule</span>
-                                                    @break
-
-                                                    @default
-                                                @endswitch
-                                            </td>
-                                            <td>
-                                                @if ($collectionTransaction->collectionGroup)
-                                                    <span class="label label-lg label-light-primary font-weight-bold label-inline">{{ $collectionTransaction->collectionGroup->name }}</span><br/>
                                                 @endif
                                             </td>
                                             <td>
-                                                <div class="d-flex align-items-center">
-                                                    @switch($collectionTransaction->source_type)
-                                                        @case('App\Models\Cart')
-                                                            @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                        @break
-
-                                                        @case('App\Models\Debt')
-                                                            @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                        @break
-
-                                                        @case('App\Models\LoanPenalty')
-                                                            @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                        @break
-
-                                                        @case('App\Models\Payment')
-                                                                <span class="whitespace-no-wrap">-@money($collectionTransaction->amount ?? 0, 'PHP')</span>
-
-                                                                @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
-                                                                <!-- Todo: Improve payment modal -->
-                                                                    <button
-                                                                        onclick="Livewire.emit('openModal', 'modal.payment.payment-amount-details', {{ json_encode(['paymentId' => $collectionTransaction->source->id]) }})"
-                                                                        wire:key="payment-{{ $collectionTransaction->source->id }}-amount-details"
-                                                                        class="ml-1">
-                                                                        <i
-                                                                            class="las la-external-link-square-alt text-primary icon-lg"></i>
-                                                                    </button>
-                                                                @endif
-                                                        @break
-
-                                                        @case('App\Models\CancelTransaction')
-                                                            -@money($collectionTransaction->amount ?? 0, 'PHP')
-                                                        @break
-
-                                                        @case('App\Models\AdjustmentRequest')
-                                                            @if ($collectionTransaction->type == 'debit_adjustment')
-                                                                @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                            @else
-                                                                -@money($collectionTransaction->amount ?? 0, 'PHP')
-                                                            @endif
-                                                        @break
-
-                                                        @case('App\Models\AmortizationSchedule')
-                                                            @money($collectionTransaction->amount ?? 0, 'PHP')
-                                                        @break
-
-                                                        @default
-                                                    @endswitch
-                                                </div>
+                                                {{ $collectionTransaction->municipality }}
+                                            </td>
+                                            <td title="{{ $collectionTransaction->barangay }}" data-toggle="tooltip" class="text-truncate" style="max-width: 100px">
+                                                {{ $collectionTransaction->barangay }}
                                             </td>
                                             <td>
-                                                @switch($collectionTransaction->source_type)
-                                                    @case('App\Models\Cart')
-                                                        @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                        @break
-
-                                                    @case('App\Models\Debt')
-                                                        @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                        @break
-
-                                                    @case('App\Models\Payment')
-                                                        @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                        @break
-
-                                                    @case('App\Models\AmortizationSchedule')
-                                                        @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                        @break
-
-                                                    @case('App\Models\LoanPenalty')
-                                                        @money($collectionTransaction->balance ?? 0, 'PHP')
-                                                        @break
-
-                                                    @default
-                                                @endswitch
+                                                @money($collectionTransaction->amount ?? 0, 'PHP')
                                             </td>
                                             <td>
-                                                @if ($collectionTransaction->due_date_at)
-                                                    {{ Carbon\Carbon::parse($collectionTransaction->due_date_at)->format('F j, Y') }}
-                                                @endif
+                                                @money($collectionTransaction->balance ?? 0, 'PHP')
                                             </td>
                                             <td>
                                                 {{ $collectionTransaction->remarks }}
                                             </td>
-                                            <td> {{ Carbon\Carbon::parse($collectionTransaction->created_at)->format('F j, Y') }}
+                                            <td class="whitespace-no-wrap">
+                                                {{ date('M j, Y', strtotime($collectionTransaction->due_date_at)) }}
+                                            </td>
+                                            <td class="whitespace-no-wrap text-right">
+                                                {{ date('M j, Y', strtotime($collectionTransaction->created_at)) }}
                                             </td>
                                         </tr>
                                     @endforeach
