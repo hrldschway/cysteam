@@ -374,11 +374,11 @@ trait SalespersonAnalysisTrait
 		if ($min_index == 0 && floatVal($item['firstWeek']) > 0 ) {
 			$colors['firstWeekColor'] = 'red';
 		}elseif($min_index == 1 && floatVal($item['secondWeek']) > 0) {
-			$min_index['secondWeekColor'] = 'red';
+			$colors['secondWeekColor'] = 'red';
 		}elseif($min_index == 2 && floatVal($item['thirdWeek']) > 0) {
-			$min_index['thirdWeekColor'] = 'red';
+			$colors['thirdWeekColor'] = 'red';
 		}elseif($max_index == 2 && floatVal($item['fourthWeek']) > 0) {
-			$min_index['fourthWeekColor'] = 'red';
+			$colors['fourthWeekColor'] = 'red';
 		}
 
 		if (floatVal($item['firstWeek']) <= 0) {
