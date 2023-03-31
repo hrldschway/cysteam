@@ -13,7 +13,7 @@
         <span class="text-muted">Analysis</span>
     </li>
     <li class="breadcrumb-item">
-        <span class="text-muted">Items Sales Comparison</span>
+        <span class="text-muted">Comparative Sales Per Item</span>
     </li>
 @endsection
 
