@@ -6,11 +6,13 @@ use Illuminate\Support\Facades\DB;
 
 trait AccountReceivableTrait
 {
-    public function accountReceivables($salespersonId, $selectedCollectionGroup, $startDateRange, $endDateRange, $search)
+    public function accountReceivables($salespersonId, $selectedCollectionGroup, $startDateRange, $endDateRange, $search, $paginate = true)
     {
         $collectionTransactions = DB::table('collection_transactions')
             ->select(
-                'carts.reference_number as receipt_number',
+                'carts.reference_number as reference_number',
+                'carts.si_number as si_number',
+                'carts.dr_number as dr_number',
                 'users.name as salesperson',
                 DB::raw('CASE WHEN collection_transactions.due_date_at IS NOT NULL AND DATE(collection_transactions.due_date_at) < DATE(NOW()) AND collection_transactions.balance > 0 THEN DATEDIFF(DATE(NOW()), DATE(collection_transactions.due_date_at)) ELSE 0 END AS days_past_due'),
                 'customers.id as customer_id',
@@ -43,18 +45,26 @@ trait AccountReceivableTrait
             ->where('carts.salesperson_id', '=', $salespersonId)
             ->where(function ($query) use ($search) {
                 $query->where('customers.company', 'like', '%' . $search . '%')
-                    ->orWhere('customers.personnel_name', 'like', '%' . $search . '%');
+                    ->orWhere('customers.personnel_name', 'like', '%' . $search . '%')
+                    ->orWhere('municipalities.name', 'like', '%' . $search . '%')
+                    ->orWhere('barangays.name', 'like', '%' . $search . '%')
+                    ->orWhere('carts.reference_number', 'like', '%' . $search . '%')
+                    ->orWhere('carts.si_number', 'like', '%' . $search . '%')
+                    ->orWhere('carts.dr_number', 'like', '%' . $search . '%');
             })
             ->when($selectedCollectionGroup != 'All', function ($query) use ($selectedCollectionGroup) {
                 $query->where('collection_transactions.collection_group_id', $selectedCollectionGroup);
             })
             ->when($startDateRange && $endDateRange, function ($query) use ($startDateRange, $endDateRange) {
-                $query->whereDate('collection_transactions.created_at', '>=', $startDateRange)
-                    ->whereDate('collection_transactions.created_at', '<=', $endDateRange);
+                $query->whereDate('collection_transactions.due_date_at', '>=', $startDateRange)
+                    ->whereDate('collection_transactions.due_date_at', '<=', $endDateRange);
             })
-            ->orderBy('collection_transactions.due_date_at', 'ASC')
-            ->paginate();
+            ->orderBy('collection_transactions.due_date_at', 'ASC');
 
-        return $collectionTransactions;
+        if ($paginate) {
+            return $collectionTransactions->paginate();
+        }
+
+        return $collectionTransactions->get();
     }
 }

@@ -14,6 +14,14 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
 
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'page' => ['except' => 1],
+        'selectedCollectionGroup' => ['except' => 'All'],
+        'startDateRange' => ['except' => null],
+        'endDateRange' => ['except' => null]
+    ];
+
     public $salesperson;
 
     public $search;
@@ -24,9 +32,14 @@ class Index extends Component
 
     public $endDateRange;
 
-    protected $queryString = [
-        'selectedCollectionGroup' => ['except' => 'All']
-    ];
+    public $isLoading = false;
+
+    public function getListeners()
+    {
+        return [
+            'updateRemarks' => '$refresh'
+        ];
+    }
 
     public function mount($salespersonId)
     {
@@ -35,6 +48,7 @@ class Index extends Component
 
     public function getSalespersonCollectionTransactions()
     {
+        $this->isLoading = true;
         $collectionTransactions = $this->accountReceivables(
             $this->salesperson->id, 
             $this->selectedCollectionGroup,
@@ -42,8 +56,15 @@ class Index extends Component
             $this->endDateRange,
             $this->search
         );
+        $this->isLoading = false;
 
         return $collectionTransactions;
+    }
+
+    public function close()
+    {
+      $this->startDateRange = null;
+      $this->endDateRange = null;
     }
 
     public function render()
