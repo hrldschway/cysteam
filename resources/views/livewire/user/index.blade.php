@@ -106,7 +106,7 @@
                                                 <i class="ki ki-bold-more-ver"></i>
                                             </a>
 
-                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                                            <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 200px">
                                                 <ul class="navi navi-hover">
                                                     <li class="navi-item">
                                                         <a href="{{ route('users.show', $user->id) }}" class="navi-link" style="cursor:pointer">
@@ -129,6 +129,16 @@
                                                             <span class="navi-text">Delete</span>
                                                         </a>
                                                     </li>
+
+                                                    @if($user->id == auth()->user()->id)
+                                                        <li class="navi-item">
+                                                            <a wire:click="$emit('openModal', 'user.change-password-form', {{ json_encode(['userId' => $user->id]) }})"
+                                                                class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
+                                                                <span class="navi-icon"><i class="la la-key"></i></span>
+                                                                <span class="navi-text">Change Password</span>
+                                                            </a>
+                                                        </li>
+                                                    @endif
                                                 </ul>
                                             </div>
                                         </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\SalespersonReceivablesExport;
 use App\Models\Salesperson;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 
 class SalespersonController extends Controller
@@ -63,4 +64,37 @@ class SalespersonController extends Controller
     {
         return new SalespersonReceivablesExport($request, $salesperson);
     }
+
+    public function itemsSalesComparison(Salesperson $salesperson)
+    {
+        return view('salesperson.analysis.items-sales-comparison', compact('salesperson'));
+    }
+
+    public function customersSalesComparison(Salesperson $salesperson)
+    {
+        return view('salesperson.analysis.customers-sales-comparison', compact('salesperson'));
+    }
+
+    public function suppliers(Request $request)
+	{
+        $suppliers = Supplier::where('is_principal', true);
+
+		$suppliers->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$suppliers->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$suppliers = $suppliers->paginate(5);
+
+        $items = $suppliers->items();
+        if ($request->page == 1) {
+            $items = collect($suppliers->items())->prepend(['id' => 'All', 'text' => 'All Suppliers', 'selected' => true]);
+        }
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $suppliers->hasMorePages(),
+        ]);
+	}
 }

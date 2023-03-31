@@ -2,6 +2,7 @@
 
 namespace App\Traits\Receivable;
 
+use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
@@ -10,7 +11,9 @@ use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Loan;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
+use App\Models\User;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -57,17 +60,60 @@ trait Paymentable
                 })
                 ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
                 ->where('collection_transactions.source_type', Payment::class)
-                ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
                 ->where('payments.payment_amount_type', '!=', PaymentAmountType::PENALTY)
                 ->whereNull('cancelled.id')
                 ->pluck('total_paid')
                 ->first();
 
-            if ($amortizationAmount - $paidAmount == 0) {
-                $loan = Loan::find($collectionTransaction->loan->id);
-                $loan->state = LoanState::FULLY_PAID;
-                $loan->save();
-            }
+            $loan = Loan::find($collectionTransaction->loan_id);
+            $loan->state = (($amortizationAmount - $paidAmount) == 0)
+                ? LoanState::FULLY_PAID : LoanState::OPEN;
+            $loan->save();
+        }
+    }
+
+    public function chargePayment(Loan $loan, ChargeType $chargeType, float $amount, string $description, int $userId)
+    {
+        if (
+            $customer = Customer::where(
+                'id',
+                $loan->borrower()->select('customer_id')
+                    ->pluck('customer_id')->first()
+            )->first()
+        ) {
+            $loanPenalty = new LoanPenalty([
+                'loan_id' => $loan->id,
+                'charge_type' => $chargeType,
+                'description' => $description ?? 'n/a',
+                'amount' => $amount,
+                'user_id' => $userId
+            ]);
+            $loanPenalty->save();
+            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::ADD(), $amount, $description);
+        }
+    }
+
+    public function automateLoanPenalty(CollectionTransaction $amortizationCollectionTransaction)
+    {
+        if ($customer = Customer::where('id', $amortizationCollectionTransaction->collection()
+            ->select('customer_id')->pluck('customer_id')->first())->first()) {
+            $loanPenalty = new LoanPenalty([
+                'amortization_schedule_id' => $amortizationCollectionTransaction->amortization_id,
+                'loan_id' => $amortizationCollectionTransaction->loan_id,
+                'charge_type' => ChargeType::PENALTY,
+                'description' => 'Automated Loan Penalty for date of ' . $amortizationCollectionTransaction->amortization_date,
+                'amount' => $amortizationCollectionTransaction->penalty,
+                'is_submitted' => true,
+                'is_automated' => true
+            ]);
+            $loanPenalty->save();
+            $this->collectionTransaction(
+                $loanPenalty,
+                $customer,
+                CollectionTransactionType::ADD(),
+                $amortizationCollectionTransaction->penalty,
+                'Automated Loan Penalty for date of ' . $amortizationCollectionTransaction->amortization_date
+            );
         }
     }
 
@@ -110,6 +156,24 @@ trait Paymentable
                     $collection->last_payment = object_get($lastPayment, 'amount');
                     $collection->last_payment_at = object_get($lastPayment, 'date');
                     $collection->save();
+                }
+
+                if ($loan = Loan::where('id', $paymentCollectionTransaction->loan_id)->first()) {
+                    $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
+                        ->join('payments', 'payments.id', 'collection_transactions.source_id')
+                        ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                            $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
+                                ->where('cancelled.type', CollectionTransactionType::CANCEL);
+                        })
+                        ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
+                        ->where('collection_transactions.source_type', Payment::class)
+                        ->where('payments.payment_amount_type', '!=', PaymentAmountType::PENALTY)
+                        ->whereNull('cancelled.id')
+                        ->pluck('total_paid')
+                        ->first();
+
+                    $loan->balance = $loan->amount - $paidAmount;
+                    $loan->save();
                 }
             }
             DB::commit();

@@ -704,6 +704,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('purchaseOrders.')->group(function () {
         Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('index');
+        Route::get('purchase-orders/suppliers', [PurchaseOrderController::class, 'suppliers'])->name('suppliers');
+        Route::get('purchase-orders/export', [PurchaseOrderController::class, 'exportPurchaseOrders'])->name('exportPurchaseOrders');
         Route::get('purchase-orders/dues', [PurchaseOrderController::class, 'dues'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('dues');
         Route::get('purchase-orders/paid', [PurchaseOrderController::class, 'paid'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('paid');
         Route::get('purchase-orders/pending', [PurchaseOrderController::class, 'pending'])->middleware('can:viewAny,' . PurchaseOrder::class)->name('pending');
@@ -839,6 +841,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/salesman/attach', [CartController::class, 'attachSalesman'])->middleware('can:update,cart')->name('attachSalesman');
         Route::get('cart/{cart}/receipt-date/set', [CartController::class, 'setReceiptDate'])->middleware('can:update,cart')->name('setReceiptDate');
         Route::get('cart/{cart}/purchaseOrderNumber/add', [CartController::class, 'addPurchaseOrderNumber'])->middleware('can:update,cart')->name('addPurchaseOrderNumber');
+        Route::get('cart/{cart}/shipTo/add', [CartController::class, 'addShipTo'])->name('addShipTo');
         Route::get('cart/{cart}/remarks/add', [CartController::class, 'addRemarks'])->middleware('can:update,cart')->name('addRemarks');
         Route::get('cart/{cart}/generate-receipt', [CartController::class, 'generateCartReceipt'])->middleware('can:view,cart')->name('generateReceipt');
         Route::get('cart/{cart}/expiration-date/set', [CartController::class, 'setExpiration'])->middleware('can:update,cart')->name('setExpiration');
@@ -854,6 +857,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('cart/{cart}/salesman', [CartController::class, 'storeSalesman'])->middleware('can:update,cart')->name('storeSalesman');
         Route::put('cart/{cart}/receipt-date/set', [CartController::class, 'storeReceiptDate'])->middleware('can:update,cart')->name('storeReceiptDate');
         Route::put('cart/{cart}/purchaseOrderNumber', [CartController::class, 'storePurchaseOrderNumber'])->middleware('can:update,cart')->name('storePurchaseOrderNumber');
+        Route::put('cart/{cart}/shipTo', [CartController::class, 'storeShipTo'])->name('storeShipTo');
         Route::put('cart/{cart}/remarks', [CartController::class, 'storeRemarks'])->middleware('can:update,cart')->name('storeRemarks');
         Route::put('cart/{cart}/expiration-date', [CartController::class, 'setExpirationStore'])->middleware('can:update,cart')->name('setExpirationStore');
         Route::delete('cart/{cart}', [CartController::class, 'removeDraftCart'])->middleware('can:forceDelete,cart')->name('removeDraftCart');
@@ -1078,6 +1082,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('salespersons.')->group(function () {
         Route::get('salespersons', [SalespersonController::class, 'index'])->name('index');
+        Route::get('salespersons/suppliers', [SalespersonController::class, 'suppliers'])->name('suppliers');
         Route::get('salespersons/{salesperson}', [SalespersonController::class, 'show'])->name('show');
         Route::get('salespersons/{salesperson}/dashboard', [SalespersonController::class, 'dashboard'])->name('dashboard');
         Route::get('salespersons/{salesperson}/customers', [SalespersonController::class, 'customers'])->name('customers');
@@ -1085,6 +1090,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/{salesperson}/receivables', [SalespersonController::class, 'receivables'])->name('receivables');
         Route::get('salespersons/{salesperson}/collections', [SalespersonController::class, 'collections'])->name('collections');
         Route::get('salespersons/{salesperson}/performance', [SalespersonController::class, 'performance'])->name('performance');
+        Route::get('salespersons/{salesperson}/items-sales-comparison', [SalespersonController::class, 'itemsSalesComparison'])->name('itemsSalesComparison');
+        Route::get('salespersons/{salesperson}/customers-sales-comparison', [SalespersonController::class, 'customersSalesComparison'])->name('customersSalesComparison');
         Route::get('salespersons/{salesperson}/receivables/salespersonReceivablesExport', [SalespersonController::class, 'salespersonReceivablesExport'])->name('salespersonReceivablesExport');
     });
 

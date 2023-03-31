@@ -23,6 +23,12 @@
                             </li>
                         @endif
 
+                        @if ($cart->customer && ($cart->payment_type == App\Enums\ModeOfPayment::CASH || $cart->payment_type == App\Enums\ModeOfPayment::CREDIT))
+                            <li class="navi-item">
+                                @livewire('reports.cash-credit-switch', ['cartId' => $cart->id])
+                            </li>
+                        @endif
+
                         @if (empty($cart->si_number) && empty($cart->dr_number))
                             @can('carts_edit')
                                 <li class="navi-item">
@@ -82,6 +88,17 @@
                                     </a>
                                 </li>
                             @endcan
+                        @endif
+
+                        @if (empty($cart->ship_to))
+                            <li class="navi-item">
+                                <a href="{{ route('cart.addShipTo', $cart->id) }}" class="navi-link">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-paperclip"></i>
+                                    </span>
+                                    <span class="navi-text">Add Ship to</span>
+                                </a>
+                            </li>
                         @endif
 
                         @if (empty($cart->salesman_id))

@@ -14,14 +14,20 @@ class Index extends Component
   protected $paginationTheme = 'bootstrap';
 
   protected $queryString = [
+    'search' => ['except' => ''],
     'page' => ['except' => 1],
-    'selectedState' => ['except' => ''],
-    'selectedTerm' => ['except' => '']
+    'selectedState' => ['except' => 'All'],
+    'selectedSupplier' => ['except' => 'All'],
+    'selectedTerm' => ['except' => 'All'],
+    'startDateRange' => ['except' => null],
+    'endDateRange' => ['except' => null]
   ];
 
-  public $searchQuery;
+  public $search;
 
   public $selectedState;
+
+  public $selectedSupplier = 'All';
 
   public $purchaseOrderStates;
 
@@ -33,7 +39,10 @@ class Index extends Component
 
   protected function getPurchaseOrderQuery()
   {
-    $purchaseOrders = PurchaseOrder::query();
+    $purchaseOrders = PurchaseOrder::searchPurchaseOrders($this->search)
+      ->when($this->selectedSupplier != 'All', function ($query) {
+        $query->where('supplier_id', $this->selectedSupplier);
+      });
     if (in_array($this->selectedState, PurchaseOrderState::getValues())) {
       $purchaseOrders = $purchaseOrders->where('state', $this->selectedState);
     }
@@ -53,7 +62,7 @@ class Index extends Component
     return $purchaseOrders->paginate();
   }
 
-  public function updatingSearchQuery()
+  public function updatedSearch()
   {
     $this->resetPage();
   }

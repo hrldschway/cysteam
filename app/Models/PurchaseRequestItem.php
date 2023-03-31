@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Akaunting\Money\Money;
 use AttributeAccessor;
 use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
@@ -48,10 +47,12 @@ class PurchaseRequestItem extends Model
      */
     public function getSupplierPriceAttribute()
     {
-        $supplierPrice = str_replace(',', '', $this->supplier->supplierItems()->select('price')->where('item_id', $this->item_id)->first());
-
-        return $supplierPrice ? trim(str_replace(',', '', strrchr($this->supplier->supplierItems()->select('price')->where('item_id', $this->item_id)->first()->price, ' '))) : '00.00';
+        return (float) SupplierItem::select('price')
+            ->where('supplier_id', $this->supplier_id)
+            ->where('item_id', $this->item_id)
+            ->pluck('price')->first();
     }
+
 
     /**
      * Accessor for amount attribute.
@@ -62,7 +63,7 @@ class PurchaseRequestItem extends Model
     {
         return 'PHP ' . number_format(($this->quantity * strrchr($this->price, ' ')), 2);
     }
-    
+
     public function getTotalSizeQuantityAttribute()
     {
         return AttributeAccessor::getTotalSizeQuantity($this->sizes);
@@ -80,8 +81,8 @@ class PurchaseRequestItem extends Model
 
             $discountedPrice = $this->price;
 
-            foreach($supplierItemDiscounts as $supplierItemDiscount) {
-                if($supplierItemDiscount->is_percentage) {
+            foreach ($supplierItemDiscounts as $supplierItemDiscount) {
+                if ($supplierItemDiscount->is_percentage) {
                     $discountedPrice -= ($discountedPrice * ($supplierItemDiscount->discount / 100));
                 } else {
                     $discountedPrice -= $supplierItemDiscount->discount;

@@ -48,6 +48,7 @@ class Receipt extends Model
         "due_date_at",
         "created_at",
         "updated_at",
+        "ship_to"
     ];
 
     protected $attributes = [
