@@ -83,7 +83,7 @@ trait SalespersonAnalysisTrait
         return $consolidatedCustomers;
     }
 
-    public function itemsSalesComparison($currentYear, $currentMonth, $lastMonth, $last2Month, $salespersonId, $supplierId = null)
+    public function itemsSalesComparison($currentYear, $currentMonth, $lastMonth, $last2Month, $salespersonId, $supplierId)
     {
         $items = Item::selectRaw('items.id, items.name, IFNULL(NULLIF(
             	(SELECT SUM(quantity) FROM cart_items
@@ -95,7 +95,7 @@ trait SalespersonAnalysisTrait
 					intval(date('m', strtotime($currentMonth))), 
 					$salespersonId
 				])
-				->when($supplierId, function($query) use ($supplierId) {
+				->when($supplierId != 'All', function($query) use ($supplierId) {
 					return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 					->where('supplier_items.supplier_id', '=', $supplierId);
 				})
@@ -111,7 +111,7 @@ trait SalespersonAnalysisTrait
 					intval(date('m', strtotime($lastMonth))),
 					$salespersonId
 				])
-				->when($supplierId, function($query) use ($supplierId) {
+				->when($supplierId != 'All', function($query) use ($supplierId) {
 					return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 					->where('supplier_items.supplier_id', '=', $supplierId);
 				})
@@ -127,7 +127,7 @@ trait SalespersonAnalysisTrait
 					intval(date('m', strtotime($last2Month))), 
 					$salespersonId
 				])
-				->when($supplierId, function($query) use ($supplierId) {
+				->when($supplierId != 'All', function($query) use ($supplierId) {
 					return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 					->where('supplier_items.supplier_id', '=', $supplierId);
 				})
@@ -206,7 +206,7 @@ trait SalespersonAnalysisTrait
         $fourthWeek,
         $fifthWeek,
         $salespersonId,
-		$supplierId = null
+		$supplierId
     ) {
         $firstWeekActivities = Item::select('items.id', 'items.name')
             ->selectRaw('IFNULL(NULLIF(
@@ -224,7 +224,7 @@ trait SalespersonAnalysisTrait
 					$firstWeek, 
 					$salespersonId
 				])
-			->when($supplierId, function($query) use ($supplierId) {
+			->when($supplierId != 'All', function($query) use ($supplierId) {
 				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 				->where('supplier_items.supplier_id', '=', $supplierId);
 			})
@@ -246,7 +246,7 @@ trait SalespersonAnalysisTrait
 					$secondWeek, 
 					$salespersonId
 			])
-			->when($supplierId, function($query) use ($supplierId) {
+			->when($supplierId != 'All', function($query) use ($supplierId) {
 				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 				->where('supplier_items.supplier_id', '=', $supplierId);
 			})
@@ -268,7 +268,7 @@ trait SalespersonAnalysisTrait
 					$thirdWeek, 
 					$salespersonId
 			])
-			->when($supplierId, function($query) use ($supplierId) {
+			->when($supplierId != 'All', function($query) use ($supplierId) {
 				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 				->where('supplier_items.supplier_id', '=', $supplierId);
 			})
@@ -290,7 +290,7 @@ trait SalespersonAnalysisTrait
 					$fourthWeek, 
 					$salespersonId
 			])
-			->when($supplierId, function($query) use ($supplierId) {
+			->when($supplierId != 'All', function($query) use ($supplierId) {
 				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 				->where('supplier_items.supplier_id', '=', $supplierId);
 			})
@@ -312,7 +312,7 @@ trait SalespersonAnalysisTrait
 					$fifthWeek, 
 					$salespersonId
 			])
-			->when($supplierId, function($query) use ($supplierId) {
+			->when($supplierId != 'All', function($query) use ($supplierId) {
 				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
 				->where('supplier_items.supplier_id', '=', $supplierId);
 			})
