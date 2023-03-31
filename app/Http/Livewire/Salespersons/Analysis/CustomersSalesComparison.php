@@ -13,9 +13,15 @@ class CustomersSalesComparison extends Component
     use CustomWithPagination, SalespersonAnalysisTrait;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'overviewDisplay' => ['except' => 'trimestral-customer-activities'],
+    ];
 
     public $salesperson;
-    public $currentYear, $currentMonth, $lastMonth, $last2Month ;
+    public $overviewDisplay = 'trimestral-customer-activities';
+    public $isLoading = false;
+    public $currentYear, $currentMonth, $lastMonth, $last2Month;
+    public $firstWeek, $secondWeek, $thirdWeek, $fourthWeek, $fifthWeek;
 
     public function mount($salespersonId)
     {
@@ -25,17 +31,69 @@ class CustomersSalesComparison extends Component
         $this->currentMonth = Carbon::now()->startOfMonth()->format('Y-m');
         $this->lastMonth = Carbon::now()->startOfMonth()->subMonth()->format('Y-m');
         $this->last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
+        $this->getWeekNumbersOfMonth();
+    }
+
+    public function getWeekNumbersOfMonth()
+    {
+        $currentMonth = Carbon::now();
+        $weeks = [];
+
+        for ($day = 1; $day <= $currentMonth->daysInMonth; $day++) {
+            $date = Carbon::createFromDate($currentMonth->year, $currentMonth->month, $day);
+            $weekNumber = $date->weekOfYear;
+            
+            if (!in_array($weekNumber, $weeks)) {
+                $weeks[] = $weekNumber;
+            }
+        }
+        
+        $this->firstWeek = $weeks[0];
+        $this->secondWeek = $weeks[1];
+        $this->thirdWeek = $weeks[2];
+        $this->fourthWeek = $weeks[3];
+        $this->fifthWeek = $weeks[4];
+    }
+
+    public function fetchData()
+    {
+        switch ($this->overviewDisplay) {
+            case 'trimestral-customer-activities':
+                $this->isLoading = true;
+                $consolidatedCustomers = $this->customersSalesComparison(
+                    $this->currentYear, 
+                    $this->currentMonth,
+                    $this->lastMonth,
+                    $this->last2Month,
+                    $this->salesperson->id,
+                    false
+                );
+                $this->isLoading = false;
+                break;
+            
+            case 'weekly-customer-activities':
+                $this->isLoading = true;
+                $consolidatedCustomers = $this->weeksOfCurrentMonth(
+                    $this->currentYear, 
+                    $this->currentMonth,
+                    $this->firstWeek,
+                    $this->secondWeek,
+                    $this->thirdWeek,
+                    $this->fourthWeek,
+                    $this->fifthWeek,
+                    $this->salesperson->id,
+                    false
+                );
+                $this->isLoading = false;
+                break;
+        }
+
+        return $consolidatedCustomers;
     }
 
     public function render()
     {
-        $consolidatedCustomers = $this->customersSalesComparison(
-            $this->currentYear, 
-            $this->currentMonth,
-            $this->lastMonth,
-            $this->last2Month,
-            $this->salesperson->id
-        );
+        $consolidatedCustomers = $this->fetchData();
 
         return view(
             'livewire.salespersons.analysis.customers-sales-comparison',
