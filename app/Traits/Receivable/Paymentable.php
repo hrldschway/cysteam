@@ -157,6 +157,24 @@ trait Paymentable
                     $collection->last_payment_at = object_get($lastPayment, 'date');
                     $collection->save();
                 }
+
+                if ($loan = Loan::where('id', $paymentCollectionTransaction->loan_id)->first()) {
+                    $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
+                        ->join('payments', 'payments.id', 'collection_transactions.source_id')
+                        ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                            $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
+                                ->where('cancelled.type', CollectionTransactionType::CANCEL);
+                        })
+                        ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
+                        ->where('collection_transactions.source_type', Payment::class)
+                        ->where('payments.payment_amount_type', '!=', PaymentAmountType::PENALTY)
+                        ->whereNull('cancelled.id')
+                        ->pluck('total_paid')
+                        ->first();
+
+                    $loan->balance = $loan->amount - $paidAmount;
+                    $loan->save();
+                }
             }
             DB::commit();
         } catch (\Throwable $th) {
