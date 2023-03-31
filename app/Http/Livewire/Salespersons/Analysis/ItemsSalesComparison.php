@@ -14,11 +14,13 @@ class ItemsSalesComparison extends Component
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'overviewDisplay' => ['except' => 'trimestral-item-activities']
+        'overviewDisplay' => ['except' => 'trimestral-item-activities'],
+        'selectedSupplier' => ['except' => 'All']
     ];
 
     public $salesperson;
     public $overviewDisplay = 'trimestral-item-activities';
+    public $selectedSupplier = 'All';
     public $currentYear, $currentMonth, $lastMonth, $last2Month,
         $firstWeekOfMonth, $secondWeekOfMonth, $thirdWeekOfMonth,
         $fourthWeekOfMonth, $fifthWeekOfMonth;
@@ -62,7 +64,8 @@ class ItemsSalesComparison extends Component
             $this->currentMonth,
             $this->lastMonth,
             $this->last2Month,
-            $this->salesperson->id
+            $this->salesperson->id,
+            $this->selectedSupplier
         );
 
         $weeklyItemActivities = $this->weeklyItemActivities(
@@ -73,7 +76,8 @@ class ItemsSalesComparison extends Component
             $this->thirdWeekOfMonth,
             $this->fourthWeekOfMonth,
             $this->fifthWeekOfMonth,
-            $this->salesperson->id
+            $this->salesperson->id,
+            $this->selectedSupplier
         );
 
         return view(
