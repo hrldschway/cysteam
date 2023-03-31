@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Items Sales Comparison
+                    Items Sales Comparison 
                 </h3>
             </div>
             <div class="card-toolbar">
@@ -21,20 +21,20 @@
                         <select wire:model="selectedSupplier" id="supplier-select" style="width: 330px"
                             class="appearance-none border rounded p-3 text-gray-700 leading-tight focus:outline-none text-md">
                         </select>
-    
-                        <div class="input-group-append">
-                            <span class="input-group-text" type="submit">Suppliers
-                                <i class="la la-filter"></i>
-                            </span>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
         <div class="card-body pt-3">
+            <div wire:loading class="col-md-12">
+                <div class="w-100 d-flex justify-content-center align-items-center">
+                    <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="text-dark-75 text-xl">Loading...</span>
+                </div>
+            </div>
             @switch($overviewDisplay)
                 @case('trimestral-item-activities')
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                    <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                         <thead>
                             <th class="text-left">
                                 Item
@@ -67,7 +67,7 @@
                     </table>
                 @break
                 @case('weekly-item-activities')
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                    <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
                         <thead>
                             <th>
                                 Item
@@ -86,7 +86,7 @@
                             </th>
                         </thead>
                         <tbody>
-                            @foreach ($weeklyItemActivities as $item)
+                            @foreach ($consolidatedItems as $item)
                                 <tr>
                                     <td>
                                         <a href="{{ route('items.show', $item['id']) }}">
