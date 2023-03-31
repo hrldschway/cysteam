@@ -89,7 +89,7 @@ class SalespersonController extends Controller
 
         $items = $suppliers->items();
         if ($request->page == 1) {
-            $items = collect($suppliers->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+            $items = collect($suppliers->items())->prepend(['id' => 'All', 'text' => 'All Suppliers', 'selected' => true]);
         }
 
         return response()->json([
