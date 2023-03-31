@@ -14,11 +14,14 @@ class ItemsSalesComparison extends Component
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'overviewDisplay' => ['except' => 'trimestral-item-activities']
+        'overviewDisplay' => ['except' => 'trimestral-item-activities'],
+        'selectedSupplier' => ['except' => 'All']
     ];
 
     public $salesperson;
     public $overviewDisplay = 'trimestral-item-activities';
+    public $selectedSupplier = 'All';
+    public $isLoading = false;
     public $currentYear, $currentMonth, $lastMonth, $last2Month,
         $firstWeekOfMonth, $secondWeekOfMonth, $thirdWeekOfMonth,
         $fourthWeekOfMonth, $fifthWeekOfMonth;
@@ -55,30 +58,49 @@ class ItemsSalesComparison extends Component
         $this->fifthWeekOfMonth = $weeks[4];
     }
 
+    public function fetchData()
+    {
+        switch ($this->overviewDisplay) {
+            case 'trimestral-item-activities':
+                $this->isLoading = true;
+                $consolidatedItems = $this->itemsSalesComparison(
+                    $this->currentYear,
+                    $this->currentMonth,
+                    $this->lastMonth,
+                    $this->last2Month,
+                    $this->salesperson->id,
+                    $this->selectedSupplier
+                );
+                $this->isLoading = false;
+                break;
+            
+            case 'weekly-item-activities':
+                $this->isLoading = true;
+                $consolidatedItems = $this->weeklyItemActivities(
+                    $this->currentYear,
+                    $this->currentMonth,
+                    $this->firstWeekOfMonth,
+                    $this->secondWeekOfMonth,
+                    $this->thirdWeekOfMonth,
+                    $this->fourthWeekOfMonth,
+                    $this->fifthWeekOfMonth,
+                    $this->salesperson->id,
+                    $this->selectedSupplier
+                );
+                $this->isLoading = false;
+                break;
+        }
+
+        return $consolidatedItems;
+    }
+
     public function render()
     {
-        $consolidatedItems = $this->itemsSalesComparison(
-            $this->currentYear,
-            $this->currentMonth,
-            $this->lastMonth,
-            $this->last2Month,
-            $this->salesperson->id
-        );
-
-        $weeklyItemActivities = $this->weeklyItemActivities(
-            $this->currentYear,
-            $this->currentMonth,
-            $this->firstWeekOfMonth,
-            $this->secondWeekOfMonth,
-            $this->thirdWeekOfMonth,
-            $this->fourthWeekOfMonth,
-            $this->fifthWeekOfMonth,
-            $this->salesperson->id
-        );
-
+        $consolidatedItems = $this->fetchData();
+        
         return view(
             'livewire.salespersons.analysis.items-sales-comparison',
-            compact('consolidatedItems', 'weeklyItemActivities')
+            compact('consolidatedItems')
         );
     }
 }
