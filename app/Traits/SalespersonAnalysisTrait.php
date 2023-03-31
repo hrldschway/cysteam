@@ -107,7 +107,8 @@ trait SalespersonAnalysisTrait
             ->selectRaw('IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND (WEEK(carts.receipt_date) = ? OR WEEK(carts.receipt_date) = ?) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as sales_week4',  [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $fourthWeek, $fifthWeek, $salespersonId])
             ->join('customers', 'customers.id', '=', 'customer_salesperson.customer_id')
             ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
-            ->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id');
+            ->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
+			->where('customer_salesperson.salesperson_id', '=', $salespersonId);
 
         if ($paginate) {
             $salesPerCustomer->paginate();
