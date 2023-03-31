@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Models\Customer;
 use App\Models\Item;
+use Illuminate\Support\Facades\DB;
 
 trait SalespersonAnalysisTrait
 {
@@ -83,55 +84,93 @@ trait SalespersonAnalysisTrait
         return $consolidatedCustomers;
     }
 
+    public function weeksOfCurrentMonth(
+        $currentYear,
+        $currentMonth,
+        $firstWeek,
+        $secondWeek,
+        $thirdWeek,
+        $fourthWeek,
+        $fifthWeek,
+        $salespersonId,
+        $paginate = true
+    ) {
+        $salesPerCustomer = DB::table('customer_salesperson')
+            ->select('customers.id', 'customers.name', 'municipalities.name as municipality', 'barangays.name as barangay')
+            ->selectRaw('(SELECT COUNT(1) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND WEEK(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as po_week1', [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $firstWeek, $salespersonId])
+            ->selectRaw('IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND WEEK(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as sales_week1',  [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $firstWeek, $salespersonId])
+            ->selectRaw('(SELECT COUNT(1) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND WEEK(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as po_week2', [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $secondWeek, $salespersonId])
+            ->selectRaw('IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND WEEK(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as sales_week2', [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $secondWeek, $salespersonId])
+            ->selectRaw('(SELECT COUNT(1) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND WEEK(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as po_week3', [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $thirdWeek, $salespersonId])
+            ->selectRaw('IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND WEEK(carts.receipt_date) = ? AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as sales_week3', [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $thirdWeek, $salespersonId])
+            ->selectRaw('(SELECT COUNT(1) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND (WEEK(carts.receipt_date) = ? OR WEEK(carts.receipt_date) = ?) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as po_week4',  [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $fourthWeek, $fifthWeek, $salespersonId])
+            ->selectRaw('IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.`state` = "Completed" AND YEAR(carts.receipt_date) = ? AND MONTH(carts.receipt_date) = ? AND (WEEK(carts.receipt_date) = ? OR WEEK(carts.receipt_date) = ?) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as sales_week4',  [intval(date('Y', strtotime($currentYear))), intval(date('m', strtotime($currentMonth))), $fourthWeek, $fifthWeek, $salespersonId])
+            ->join('customers', 'customers.id', '=', 'customer_salesperson.customer_id')
+            ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
+            ->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id');
+
+        if ($paginate) {
+            $salesPerCustomer->paginate();
+        }
+
+        return $salesPerCustomer->get();
+    }
+
     public function itemsSalesComparison($currentYear, $currentMonth, $lastMonth, $last2Month, $salespersonId, $supplierId)
     {
-        $items = Item::selectRaw('items.id, items.name, IFNULL(NULLIF(
+        $items = Item::selectRaw(
+            'items.id, items.name, IFNULL(NULLIF(
             	(SELECT SUM(quantity) FROM cart_items
                 INNER JOIN carts ON carts.id = cart_items.cart_id 
                 WHERE cart_items.item_id = items.id AND YEAR(cart_items.receipt_date) = ? AND MONTH(cart_items.receipt_date) = ? 
 				AND carts.salesperson_id = ?),0),0) AS quantity_sold',
-				[
-					intval(date('Y', strtotime($currentYear))), 
-					intval(date('m', strtotime($currentMonth))), 
-					$salespersonId
-				])
-				->when($supplierId != 'All', function($query) use ($supplierId) {
-					return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-					->where('supplier_items.supplier_id', '=', $supplierId);
-				})
-				->get();
+            [
+                intval(date('Y', strtotime($currentYear))),
+                intval(date('m', strtotime($currentMonth))),
+                $salespersonId
+            ]
+        )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
+            ->get();
 
-        $lastMonthSales = Item::selectRaw('items.id, items.name, IFNULL(NULLIF(
+        $lastMonthSales = Item::selectRaw(
+            'items.id, items.name, IFNULL(NULLIF(
             	(SELECT SUM(quantity) FROM cart_items
                 INNER JOIN carts ON carts.id = cart_items.cart_id 
                 WHERE cart_items.item_id = items.id AND YEAR(cart_items.receipt_date) = ? AND MONTH(cart_items.receipt_date) = ? 
 				AND carts.salesperson_id = ?) ,0),0) AS quantity_sold',
-				[
-					intval(date('Y', strtotime($currentYear))),
-					intval(date('m', strtotime($lastMonth))),
-					$salespersonId
-				])
-				->when($supplierId != 'All', function($query) use ($supplierId) {
-					return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-					->where('supplier_items.supplier_id', '=', $supplierId);
-				})
-				->get();
+            [
+                intval(date('Y', strtotime($currentYear))),
+                intval(date('m', strtotime($lastMonth))),
+                $salespersonId
+            ]
+        )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
+            ->get();
 
-        $last2MonthSales = Item::selectRaw('items.id, items.name, IFNULL(NULLIF(
+        $last2MonthSales = Item::selectRaw(
+            'items.id, items.name, IFNULL(NULLIF(
             	(SELECT SUM(quantity) FROM cart_items
                 INNER JOIN carts ON carts.id = cart_items.cart_id 
                 WHERE cart_items.item_id = items.id AND YEAR(cart_items.receipt_date) = ? AND MONTH(cart_items.receipt_date) = ? 
-				AND carts.salesperson_id = ?),0),0) AS quantity_sold', 
-				[
-					intval(date('Y', strtotime($currentYear))), 
-					intval(date('m', strtotime($last2Month))), 
-					$salespersonId
-				])
-				->when($supplierId != 'All', function($query) use ($supplierId) {
-					return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-					->where('supplier_items.supplier_id', '=', $supplierId);
-				})
-				->get();
+				AND carts.salesperson_id = ?),0),0) AS quantity_sold',
+            [
+                intval(date('Y', strtotime($currentYear))),
+                intval(date('m', strtotime($last2Month))),
+                $salespersonId
+            ]
+        )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
+            ->get();
 
         $consolidatedItems = [];
 
@@ -147,55 +186,56 @@ trait SalespersonAnalysisTrait
 
         foreach ($last2MonthSales as $item) {
             $consolidatedItems[$item->id]['last2Month'] = $item->quantity_sold;
-			$consolidatedItems[$item->id]['colors'] = $this->getitemsSalesComparisonColor($consolidatedItems[$item->id]);
+            $consolidatedItems[$item->id]['colors'] = $this->getitemsSalesComparisonColor($consolidatedItems[$item->id]);
         }
 
         return $consolidatedItems;
     }
 
-	private function getItemsSalesComparisonColor($item) {
-		$colors = [];
+    private function getItemsSalesComparisonColor($item)
+    {
+        $colors = [];
 
-		$numbers = array(floatVal($item['currentMonth']), floatVal($item['lastMonth']), floatVal($item['last2Month']));
-		$max_value = max($numbers); // returns 25
-		$max_index = array_search($max_value, $numbers); // returns 4
+        $numbers = array(floatVal($item['currentMonth']), floatVal($item['lastMonth']), floatVal($item['last2Month']));
+        $max_value = max($numbers); // returns 25
+        $max_index = array_search($max_value, $numbers); // returns 4
 
-		$colors['currentMonthColor'] = '';
-		$colors['lastMonthColor'] = '';
-		$colors['last2MonthColor'] = '';
-		if ($max_index == 0 && floatVal($item['currentMonth']) > 0 ) {
-			$colors['currentMonthColor'] = 'green';
-		}elseif($max_index == 1 && floatVal($item['lastMonth']) > 0) {
-			$colors['lastMonthColor'] = 'green';
-		}elseif($max_index == 2 && floatVal($item['last2Month']) > 0) {
-			$colors['last2MonthColor'] = 'green';
-		}
+        $colors['currentMonthColor'] = '';
+        $colors['lastMonthColor'] = '';
+        $colors['last2MonthColor'] = '';
+        if ($max_index == 0 && floatVal($item['currentMonth']) > 0) {
+            $colors['currentMonthColor'] = 'green';
+        } elseif ($max_index == 1 && floatVal($item['lastMonth']) > 0) {
+            $colors['lastMonthColor'] = 'green';
+        } elseif ($max_index == 2 && floatVal($item['last2Month']) > 0) {
+            $colors['last2MonthColor'] = 'green';
+        }
 
-		$min_value = min($numbers); // returns 25
-		$min_index = array_search($min_value, $numbers); // returns 4
+        $min_value = min($numbers); // returns 25
+        $min_index = array_search($min_value, $numbers); // returns 4
 
-		if ($min_index == 0) {
-			$colors['currentMonthColor'] = 'red';
-		}elseif($min_index == 1) {
-			$colors['lastMonthColor'] = 'red';
-		}elseif($min_index == 2) {
-			$colors['last2MonthColor'] = 'red';
-		}
+        if ($min_index == 0) {
+            $colors['currentMonthColor'] = 'red';
+        } elseif ($min_index == 1) {
+            $colors['lastMonthColor'] = 'red';
+        } elseif ($min_index == 2) {
+            $colors['last2MonthColor'] = 'red';
+        }
 
-		if (floatVal($item['currentMonth']) <= 0) {
-			$colors['currentMonthColor'] = 'red';
-		}
-		
-		if(floatVal($item['lastMonth']) <= 0) {
-			$colors['lastMonthColor'] = 'red';
-		}
-		
-		if(floatVal($item['last2Month']) <= 0) {
-			$colors['last2MonthColor'] = 'red';
-		}
+        if (floatVal($item['currentMonth']) <= 0) {
+            $colors['currentMonthColor'] = 'red';
+        }
 
-		return $colors;
-	}
+        if (floatVal($item['lastMonth']) <= 0) {
+            $colors['lastMonthColor'] = 'red';
+        }
+
+        if (floatVal($item['last2Month']) <= 0) {
+            $colors['last2MonthColor'] = 'red';
+        }
+
+        return $colors;
+    }
 
     public function weeklyItemActivities(
         $currentYear,
@@ -206,10 +246,11 @@ trait SalespersonAnalysisTrait
         $fourthWeek,
         $fifthWeek,
         $salespersonId,
-		$supplierId
+        $supplierId
     ) {
         $firstWeekActivities = Item::select('items.id', 'items.name')
-            ->selectRaw('IFNULL(NULLIF(
+            ->selectRaw(
+                'IFNULL(NULLIF(
                 (SELECT SUM(quantity) FROM cart_items
                     INNER JOIN carts ON carts.id = cart_items.cart_id
                     WHERE cart_items.item_id = items.id
@@ -218,20 +259,22 @@ trait SalespersonAnalysisTrait
                     AND WEEK(cart_items.receipt_date) = ?
                     AND carts.salesperson_id = ?
                     AND carts.state = "Completed"
-                ),0),0) AS quantity_sold', 
-				[
-					$currentYear, intval(date('m', strtotime($currentMonth))), 
-					$firstWeek, 
-					$salespersonId
-				])
-			->when($supplierId != 'All', function($query) use ($supplierId) {
-				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-				->where('supplier_items.supplier_id', '=', $supplierId);
-			})
+                ),0),0) AS quantity_sold',
+                [
+                    $currentYear, intval(date('m', strtotime($currentMonth))),
+                    $firstWeek,
+                    $salespersonId
+                ]
+            )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
             ->get();
 
         $secondWeekActivities = Item::select('items.id', 'items.name')
-            ->selectRaw('IFNULL(NULLIF(
+            ->selectRaw(
+                'IFNULL(NULLIF(
                 (SELECT SUM(quantity) FROM cart_items
                     INNER JOIN carts ON carts.id = cart_items.cart_id
                     WHERE cart_items.item_id = items.id
@@ -240,20 +283,22 @@ trait SalespersonAnalysisTrait
                     AND WEEK(cart_items.receipt_date) = ?
                     AND carts.salesperson_id = ?
                     AND carts.state = "Completed"
-                ),0),0) AS quantity_sold', 
-				[
-					$currentYear, intval(date('m', strtotime($currentMonth))), 
-					$secondWeek, 
-					$salespersonId
-			])
-			->when($supplierId != 'All', function($query) use ($supplierId) {
-				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-				->where('supplier_items.supplier_id', '=', $supplierId);
-			})
+                ),0),0) AS quantity_sold',
+                [
+                    $currentYear, intval(date('m', strtotime($currentMonth))),
+                    $secondWeek,
+                    $salespersonId
+                ]
+            )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
             ->get();
 
         $thirdWeekActivities = Item::select('items.id', 'items.name')
-            ->selectRaw('IFNULL(NULLIF(
+            ->selectRaw(
+                'IFNULL(NULLIF(
                 (SELECT SUM(quantity) FROM cart_items
                     INNER JOIN carts ON carts.id = cart_items.cart_id
                     WHERE cart_items.item_id = items.id
@@ -262,20 +307,22 @@ trait SalespersonAnalysisTrait
                     AND WEEK(cart_items.receipt_date) = ?
                     AND carts.salesperson_id = ?
                     AND carts.state = "Completed"
-                ),0),0) AS quantity_sold', 
-				[
-					$currentYear, intval(date('m', strtotime($currentMonth))), 
-					$thirdWeek, 
-					$salespersonId
-			])
-			->when($supplierId != 'All', function($query) use ($supplierId) {
-				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-				->where('supplier_items.supplier_id', '=', $supplierId);
-			})
+                ),0),0) AS quantity_sold',
+                [
+                    $currentYear, intval(date('m', strtotime($currentMonth))),
+                    $thirdWeek,
+                    $salespersonId
+                ]
+            )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
             ->get();
 
         $fourthWeekActivities = Item::select('items.id', 'items.name')
-            ->selectRaw('IFNULL(NULLIF(
+            ->selectRaw(
+                'IFNULL(NULLIF(
                 (SELECT SUM(quantity) FROM cart_items
                     INNER JOIN carts ON carts.id = cart_items.cart_id
                     WHERE cart_items.item_id = items.id
@@ -284,20 +331,22 @@ trait SalespersonAnalysisTrait
                     AND WEEK(cart_items.receipt_date) = ?
                     AND carts.salesperson_id = ?
                     AND carts.state = "Completed"
-                ),0),0) AS quantity_sold', 
-				[
-					$currentYear, intval(date('m', strtotime($currentMonth))), 
-					$fourthWeek, 
-					$salespersonId
-			])
-			->when($supplierId != 'All', function($query) use ($supplierId) {
-				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-				->where('supplier_items.supplier_id', '=', $supplierId);
-			})
+                ),0),0) AS quantity_sold',
+                [
+                    $currentYear, intval(date('m', strtotime($currentMonth))),
+                    $fourthWeek,
+                    $salespersonId
+                ]
+            )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
             ->get();
 
         $fifthWeekActivities = Item::select('items.id', 'items.name')
-            ->selectRaw('IFNULL(NULLIF(
+            ->selectRaw(
+                'IFNULL(NULLIF(
                 (SELECT SUM(quantity) FROM cart_items
                     INNER JOIN carts ON carts.id = cart_items.cart_id
                     WHERE cart_items.item_id = items.id
@@ -306,16 +355,17 @@ trait SalespersonAnalysisTrait
                     AND WEEK(cart_items.receipt_date) = ?
                     AND carts.salesperson_id = ?
                     AND carts.state = "Completed"
-                ),0),0) AS quantity_sold', 
-				[
-					$currentYear, intval(date('m', strtotime($currentMonth))), 
-					$fifthWeek, 
-					$salespersonId
-			])
-			->when($supplierId != 'All', function($query) use ($supplierId) {
-				return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-				->where('supplier_items.supplier_id', '=', $supplierId);
-			})
+                ),0),0) AS quantity_sold',
+                [
+                    $currentYear, intval(date('m', strtotime($currentMonth))),
+                    $fifthWeek,
+                    $salespersonId
+                ]
+            )
+            ->when($supplierId != 'All', function ($query) use ($supplierId) {
+                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            })
             ->get();
 
         $weeklyItemActivities = [];
@@ -340,63 +390,64 @@ trait SalespersonAnalysisTrait
 
         foreach ($fifthWeekActivities as $item) {
             $weeklyItemActivities[$item->id]['fourthWeek'] = $weeklyItemActivities[$item->id]['fourthWeek'] + $item->quantity_sold;
-			$weeklyItemActivities[$item->id]['colors'] = $this->getWeeklyItemActivitiesColor($weeklyItemActivities[$item->id]);
+            $weeklyItemActivities[$item->id]['colors'] = $this->getWeeklyItemActivitiesColor($weeklyItemActivities[$item->id]);
         }
 
         return $weeklyItemActivities;
     }
 
-	private function getWeeklyItemActivitiesColor($item) {
-		$colors = [];
+    private function getWeeklyItemActivitiesColor($item)
+    {
+        $colors = [];
 
-		$numbers = array(floatVal($item['firstWeek']), floatVal($item['secondWeek']), floatVal($item['thirdWeek']), floatVal($item['fourthWeek']));
-		$max_value = max($numbers); // returns 25
-		$max_index = array_search($max_value, $numbers); // returns 4
+        $numbers = array(floatVal($item['firstWeek']), floatVal($item['secondWeek']), floatVal($item['thirdWeek']), floatVal($item['fourthWeek']));
+        $max_value = max($numbers); // returns 25
+        $max_index = array_search($max_value, $numbers); // returns 4
 
-		$colors['firstWeekColor'] = '';
-		$colors['secondWeekColor'] = '';
-		$colors['thirdWeekColor'] = '';
-		$colors['fourthWeekColor'] = '';
+        $colors['firstWeekColor'] = '';
+        $colors['secondWeekColor'] = '';
+        $colors['thirdWeekColor'] = '';
+        $colors['fourthWeekColor'] = '';
 
-		if ($max_index == 0 && floatVal($item['firstWeek']) > 0 ) {
-			$colors['firstWeekColor'] = 'green';
-		}elseif($max_index == 1 && floatVal($item['secondWeek']) > 0) {
-			$colors['secondWeekColor'] = 'green';
-		}elseif($max_index == 2 && floatVal($item['thirdWeek']) > 0) {
-			$colors['thirdWeekColor'] = 'green';
-		}elseif($max_index == 3 && floatVal($item['fourthWeek']) > 0) {
-			$colors['fourthWeekColor'] = 'green';
-		}
+        if ($max_index == 0 && floatVal($item['firstWeek']) > 0) {
+            $colors['firstWeekColor'] = 'green';
+        } elseif ($max_index == 1 && floatVal($item['secondWeek']) > 0) {
+            $colors['secondWeekColor'] = 'green';
+        } elseif ($max_index == 2 && floatVal($item['thirdWeek']) > 0) {
+            $colors['thirdWeekColor'] = 'green';
+        } elseif ($max_index == 3 && floatVal($item['fourthWeek']) > 0) {
+            $colors['fourthWeekColor'] = 'green';
+        }
 
-		$min_value = min($numbers); // returns 25
-		$min_index = array_search($min_value, $numbers); // returns 4
+        $min_value = min($numbers); // returns 25
+        $min_index = array_search($min_value, $numbers); // returns 4
 
-		if ($min_index == 0 && floatVal($item['firstWeek']) > 0 ) {
-			$colors['firstWeekColor'] = 'red';
-		}elseif($min_index == 1 && floatVal($item['secondWeek']) > 0) {
-			$colors['secondWeekColor'] = 'red';
-		}elseif($min_index == 2 && floatVal($item['thirdWeek']) > 0) {
-			$colors['thirdWeekColor'] = 'red';
-		}elseif($min_index == 3 && floatVal($item['fourthWeek']) > 0) {
-			$colors['fourthWeekColor'] = 'red';
-		}
+        if ($min_index == 0 && floatVal($item['firstWeek']) > 0) {
+            $colors['firstWeekColor'] = 'red';
+        } elseif ($min_index == 1 && floatVal($item['secondWeek']) > 0) {
+            $colors['secondWeekColor'] = 'red';
+        } elseif ($min_index == 2 && floatVal($item['thirdWeek']) > 0) {
+            $colors['thirdWeekColor'] = 'red';
+        } elseif ($min_index == 3 && floatVal($item['fourthWeek']) > 0) {
+            $colors['fourthWeekColor'] = 'red';
+        }
 
-		if (floatVal($item['firstWeek']) <= 0) {
-			$colors['firstWeekColor'] = 'red';
-		}
-		
-		if(floatVal($item['secondWeek']) <= 0) {
-			$colors['secondWeekColor'] = 'red';
-		}
-		
-		if(floatVal($item['thirdWeek']) <= 0) {
-			$colors['thirdWeekColor'] = 'red';
-		}
+        if (floatVal($item['firstWeek']) <= 0) {
+            $colors['firstWeekColor'] = 'red';
+        }
 
-		if(floatVal($item['fourthWeek']) <= 0) {
-			$colors['fourthWeekColor'] = 'red';
-		}
+        if (floatVal($item['secondWeek']) <= 0) {
+            $colors['secondWeekColor'] = 'red';
+        }
 
-		return $colors;
-	}
+        if (floatVal($item['thirdWeek']) <= 0) {
+            $colors['thirdWeekColor'] = 'red';
+        }
+
+        if (floatVal($item['fourthWeek']) <= 0) {
+            $colors['fourthWeekColor'] = 'red';
+        }
+
+        return $colors;
+    }
 }

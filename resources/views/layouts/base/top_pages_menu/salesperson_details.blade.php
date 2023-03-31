@@ -19,12 +19,12 @@
                 <ul class="navi navi-hover">
                     <li class="navi-item">
                         <a href="{{ route('salespersons.itemsSalesComparison', $salesperson->id) }}" class="navi-link">
-                        <span class="navi-text">Items Sales Comparison</span>
+                        <span class="navi-text">Comparative Sales Per Item</span>
                         </a>
                     </li>
                     <li class="navi-item">
                         <a href="{{ route('salespersons.customersSalesComparison', $salesperson->id) }}" class="navi-link">
-                        <span class="navi-text">Customer Sales Comparison</span>
+                        <span class="navi-text">Comparative Sales Per Customer</span>
                         </a>
                     </li>
                 </ul>
