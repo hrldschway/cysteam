@@ -10,7 +10,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
                 <h3 class="card-label">
-                    Receivables
+                    Account Receivables
                 </h3>
             </div>
             <div class="card-toolbar d-flex justify-content-end align-items-center col-md-8 px-0">
@@ -32,11 +32,11 @@
                             </div>
                         </div>
                     </div>
-                    <div wire:ignore>
+                    <div wire:ignore class="d-flex align-items">
                         <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                            title="Select SOA daterange" data-placement="left">
+                            title="Select due date daterange" data-placement="left">
                             <span class="text-muted font-size-base font-weight-bold"
-                                id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                                id="kt_dashboard_daterangepicker_title">Filter By Due Date</span>
                             <span class="text-primary font-size-base font-weight-bolder"
                                 id="kt_dashboard_daterangepicker_date">
                                 @if (request()->start)
@@ -47,14 +47,16 @@
                                     {{ date('M j', strtotime(request()->end)) }}
                                 @endif
                             </span>
-                        </a>
+                        </a> 
+                        <button wire:click="close" id="closeDateFilter" class="mt-1 mr-2" style="display:none;" title="Clear daterange" data-toggle="tooltip">
+                            <span><i class="las la-times-circle"></i></span>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="card-body">
-
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="w-100">
@@ -67,7 +69,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-12">
+                    <div wire:loading class="col-md-12 mt-8">
+                        <div class="w-100 d-flex justify-content-center align-items-center">
+                            <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                            <span class="text-dark-75 text-xl">Loading...</span>
+                        </div>
+                    </div>
+                    <div wire:loading.remove class="col-md-12">
                         @if ($collectionTransactions->isNotEmpty())
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
@@ -97,7 +105,13 @@
                                                         {{ $customer->personnel_name }}
                                                     @endif
                                                 </a><br/>
-                                                <span class="text-dark-75">{{ $collectionTransaction->receipt_number }}</span><br/>
+                                                @if ($collectionTransaction->si_number && !$collectionTransaction->dr_number)
+                                                    <span class="text-dark-75 font-weight-bold whitespace-no-wrap">SI #{{ $collectionTransaction->si_number }}</span><br/>
+                                                @elseif ($collectionTransaction->dr_number && !$collectionTransaction->si_number)
+                                                    <span class="text-dark-75 font-weight-bold whitespace-no-wrap">DR #{{ $collectionTransaction->dr_number }}</span><br/>
+                                                @elseif (!$collectionTransaction->si_number && !$collectionTransaction->dr_number)
+                                                    <span class="text-dark-75 font-weight-bold whitespace-no-wrap">REF #{{ $collectionTransaction->reference_number }}</span><br/>
+                                                @endif
                                                 @if ($collectionTransaction->collection_group)
                                                 <div class="label label-md label-light-primary label-inline">
                                                     {{ $collectionTransaction->collection_group }}
@@ -117,7 +131,16 @@
                                                 @money($collectionTransaction->balance ?? 0, 'PHP')
                                             </td>
                                             <td>
-                                                {{ $collectionTransaction->remarks }}
+                                                @if ($collectionTransaction->remarks)
+                                                    {{ $collectionTransaction->remarks }}
+                                                    <i wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->collection_transaction_id]) }})" 
+                                                        class="la la-edit icon-md text-primary cursor-pointer ml-2">
+                                                    </i>
+                                                @else
+                                                    <i wire:click="$emit('openModal', 'modal.remarks', {{ json_encode(['collectionTransactionId' => $collectionTransaction->collection_transaction_id]) }})" 
+                                                        class="la la-edit icon-md text-primary cursor-pointer">
+                                                    </i>
+                                                @endif
                                             </td>
                                             <td class="whitespace-no-wrap">
                                                 {{ date('M j, Y', strtotime($collectionTransaction->due_date_at)) }}
@@ -258,9 +281,19 @@
             $(document).on('click', '.daterangepicker .applyBtn', function(e) {
                 @this.set('startDateRange', startDate.format('YYYY-MM-DD'));
                 @this.set('endDateRange', endDate.format('YYYY-MM-DD'));
+
+                document.getElementById('closeDateFilter').style.display = "block";
+
                 if (!startDate) {
                     @this.set('endDateRange', start.format('YYYY-MM-DD'));
                 }
+            });
+
+            $(document).on('click', '#closeDateFilter', function (e) {
+                $('#kt_dashboard_daterangepicker_date').html('');
+                $('#kt_dashboard_daterangepicker_date').html('Filter By Due Date');
+
+                document.getElementById('closeDateFilter').style.display = "none";
             });
         });
     </script>
