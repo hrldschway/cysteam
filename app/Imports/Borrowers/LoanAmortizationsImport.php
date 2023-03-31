@@ -127,6 +127,10 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
 
     public function model(array $row)
     {
+        if (!array_filter($row)) {
+            return null;
+        }
+
         $currentLoanNo = Arr::get($row, 'loan_no') ? Arr::get($row, 'loan_no') : $this->currentLoanNo;
         if ($loanNo = Arr::get($row, 'loan_no')) {
             $this->currentLoanNo = $loanNo;
