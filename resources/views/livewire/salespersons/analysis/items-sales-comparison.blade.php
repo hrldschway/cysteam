@@ -16,6 +16,19 @@
                         </select>
                     </div>
                 </div>
+                <div wire:ignore>
+                    <div class="input-group d-flex flex-nowrap ml-3">
+                        <select wire:model="selectedSupplier" id="supplier-select" style="width: 330px"
+                            class="appearance-none border rounded p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        </select>
+    
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">Suppliers
+                                <i class="la la-filter"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="card-body pt-3">
@@ -98,6 +111,7 @@
     <script>
         $(document).ready(function() {
             renderOverviewDisplaySelect();
+            renderSuppliersSelect();
         });
 
         function renderOverviewDisplaySelect() {
@@ -108,6 +122,37 @@
 
             $('#overview-display').on('change', function(e) {
                 @this.set('overviewDisplay', e.target.value);
+            });
+        }
+
+        function renderSuppliersSelect() {
+            $('#supplier-select').select2({
+                placeholder: 'Select supplier.',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('salespersons.suppliers') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        console.log('has more pages: ', data.hasMorePages)
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#supplier-select').on('change', function(e) {
+                @this.set('selectedSupplier', e.target.value);
             });
         }
     </script>
