@@ -47,7 +47,7 @@
         
         <li class="menu-item">
             <a href="{{ route('salespersons.receivables', $salesperson->id) }}" class="menu-link">
-                <span class="menu-text">Receivables</span>
+                <span class="menu-text">Account Receivables</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
