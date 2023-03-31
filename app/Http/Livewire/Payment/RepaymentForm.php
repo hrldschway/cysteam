@@ -115,7 +115,7 @@ class RepaymentForm extends Component
                 $transactionCode,
                 [
                     'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
-                    'amount' => $this->vat_amount,
+                    'amount' => $this->interest_amount,
                     'payment_type' => $this->payment->payment_type,
                     'user_id' => auth()->user()->id
                 ]
