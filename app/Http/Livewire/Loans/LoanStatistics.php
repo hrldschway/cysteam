@@ -3,9 +3,11 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\PaymentAmountType;
+use App\Models\AmortizationSchedule;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanPenalty;
+use App\Models\Payment;
 use Livewire\Component;
 
 class LoanStatistics extends Component
@@ -50,11 +52,18 @@ class LoanStatistics extends Component
 
         $interestAmountBalance = $interestAmount - $interestAmountPaid;
 
+        $collectionTransactions = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', '=', AmortizationSchedule::class)->whereHas('payments')->get();
+
+        $totalPaymentPrincipalAmounts = CollectionTransaction::where('loan_id', $this->loan->id)
+            ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->groupBy('reference_id')->sum('amount');
+
         return view('livewire.loans.loan-statistics', 
             compact(
                 'principalAmountBalance', 'interestAmountBalance', 
                 'vatAmountBalance', 'nextDueDate', 'maturityDate',
-                'runningBalance', 'loanPenalty'
+                'runningBalance', 'loanPenalty', 'collectionTransactions',
+                'totalPaymentPrincipalAmounts'
             ));
     }
 }
