@@ -33,7 +33,7 @@
                         <div>
                             <div class="font-size-h3 font-weight-bolder">{{ $totalCustomers }}</div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
-                                Total Customers
+                                Total Indebted Customer
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
@@ -49,7 +49,7 @@
 				<div class="card-header flex-wrap">
 					<div class="card-title">
 						<h3 class="card-label">
-							Aging Account Receivables Aging Schedule
+							Account Receivables Aging Summary
 						</h3>
 					</div>
 				</div>
@@ -92,7 +92,7 @@
 				<div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
 					<h3 class="card-title align-items-start flex-column">
 						<span class="card-label font-weight-bolder text-dark">
-							Account Receivables Overview
+							Account Receivables Aging Schedule
 						</span>
 					</h3>
 				</div>
