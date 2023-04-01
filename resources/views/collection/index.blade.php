@@ -49,7 +49,7 @@
 				<div class="card-header flex-wrap">
 					<div class="card-title">
 						<h3 class="card-label">
-							Aging Account Receivables
+							Aging Account Receivables Aging Schedule
 						</h3>
 					</div>
 				</div>
@@ -86,5 +86,99 @@
         {{-- Total Outstanding Balance --}}
     </div>
 
-    @livewire('collection.index')
+	<div class="row">
+        <div class="col-xl-12">
+			<div class="card card-custom  gutter-b">
+				<div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
+					<h3 class="card-title align-items-start flex-column">
+						<span class="card-label font-weight-bolder text-dark">
+							Account Receivables Overview
+						</span>
+					</h3>
+				</div>
+
+				<div class="card-body">
+					<div class="table-responsive">
+						<table class="table table-borderless table-vertical-center table-head-custom table-head-bg">
+						<thead>
+							<tr>
+								<th class="whitespace-no-wrap">Customer</th>
+								<th class="whitespace-no-wrap">Total</th>
+								<th class="whitespace-no-wrap">Balance</th>
+								<th class="whitespace-no-wrap">Last Payment</th>
+								<th class="whitespace-no-wrap">Last Payment At</th>
+								<th class="whitespace-no-wrap">Future</th>
+								<th class="whitespace-no-wrap">Current</th>
+								<th class="whitespace-no-wrap">1-15 Days</th>
+								<th class="whitespace-no-wrap">16-30 Days</th>
+								<th class="whitespace-no-wrap">31-45 Days</th>
+								<th class="whitespace-no-wrap">46-60 Days</th>
+								<th class="whitespace-no-wrap">61-90 Days</th>
+								<th class="whitespace-no-wrap">90+ Days</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach ($accountReceivablesOverview as $accountReceivable)
+							<tr>
+								<td>
+									<span class="d-block font-weight-bold whitespace-no-wrap">
+									{{ $accountReceivable->name }}
+									</span>
+									<span class="text-muted text-xs">
+										{{ $accountReceivable->municipality }} {{ $accountReceivable->barangay ? '(' .$accountReceivable->barangay .')' : '' }}
+									</span>
+								</td>
+								<td>
+									@money($accountReceivable->total ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->balance ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->last_payment ?? 0, 'PHP')
+								</td>
+								<td>
+									{{ isset($accountReceivable->last_payment_at) ? Carbon\Carbon::parse($accountReceivable->last_payment_at)->diffForHumans() : '' }}
+								</td>
+								<td>
+									@money($accountReceivable->ar_future ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->ar_current ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->ar_1_15_days ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->ar_16_30_days ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->ar_31_45_days ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->ar_46_60_days ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->ar_61_90_days ?? 0, 'PHP')
+								</td>
+								<td>
+									@money($accountReceivable->ar_91_plus_days ?? 0, 'PHP')
+								</td>
+								<td class="text-right">
+										<a href="{{ route('collections.transactions', $accountReceivable->id) }}"
+											class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
+											<i class="la la-eye"></i>
+										</a>
+								</td>
+							</tr>
+							@endforeach
+						</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+    {{-- @livewire('collection.index') --}}
 @endsection

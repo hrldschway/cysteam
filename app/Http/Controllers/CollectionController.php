@@ -29,7 +29,10 @@ class CollectionController extends Controller
 
 		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
 
-        return view('collection.index', compact('totalCustomers', 'totalReceivables', 'getAgingAccountReceivablesSummary'));
+		$accountReceivablesOverview = $this->accountReceivablesOverview();
+		// dd($accountReceivablesOverview);
+
+        return view('collection.index', compact('totalCustomers', 'totalReceivables', 'getAgingAccountReceivablesSummary', 'accountReceivablesOverview'));
     }
 
     public function transactions(Customer $customer, Request $request)
