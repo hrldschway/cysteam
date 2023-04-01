@@ -101,7 +101,7 @@
 			</div>
 		</div>
 	</div>
-	
+
 	<div class="row">
         <div class="col-xl-12">
 			<div class="card card-custom  gutter-b">
@@ -300,6 +300,9 @@
 					labels: {
 						style: {
 							colors: '#008FFB',
+						},
+						formatter: function (value) {
+							return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 						}
 					},
 					title: {
@@ -325,6 +328,9 @@
 					labels: {
 						style: {
 							colors: '#00E396',
+						},
+						formatter: function (value) {
+							return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 						}
 					},
 					title: {
@@ -348,6 +354,9 @@
 						style: {
 							colors: '#FEB019',
 						},
+						formatter: function (value) {
+							return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+						}
 					},
 					title: {
 						text: "Invoice Transactions",
@@ -370,6 +379,9 @@
 						style: {
 							colors: '#ff4560',
 						},
+						formatter: function (value) {
+							return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+						}
 					},
 					title: {
 						text: "Payment Transactions",
