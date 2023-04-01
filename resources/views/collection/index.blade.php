@@ -90,6 +90,19 @@
     </div>
 
 	<div class="row">
+		<div class="col-xl-12">
+			<div class="card card-custom  gutter-b">
+				<div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
+					<h3 class="card-title align-items-start flex-column"> <span class="card-label font-weight-bolder text-dark"> Receivables vs Collection 2023 </span> </h3>
+				</div>
+				<div class="card-body">
+					<div id="chart"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="row">
         <div class="col-xl-12">
 			<div class="card card-custom  gutter-b">
 				<div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
@@ -99,7 +112,6 @@
 						</span>
 					</h3>
 				</div>
-
 				<div class="card-body">
 					<div class="table-responsive">
 						<table class="table table-borderless table-vertical-center table-head-custom table-head-bg">
@@ -228,3 +240,162 @@
 	</div>
     {{-- @livewire('collection.index') --}}
 @endsection
+@push('scripts')
+<script>
+	$(document).ready(function() {
+		$.ajax({
+			type: "GET",
+			url: "/collections/receivables-vs-collections-chart/2023",
+			data: { 
+					_token: $('input[name="_token"]').val()
+				}
+			}).done(function( data ) {
+				console.log(data, data.receivables.map(parseFloat));
+				receivablesVsCollections(data);
+			});
+	});
+	 
+	function receivablesVsCollections(data){
+			var options = {
+				series: [{
+					name: 'Receivables',
+					type: 'column',
+					data: data.receivables.map(parseFloat)
+				}, {
+					name: 'Collections',
+					type: 'column',
+					data: data.collections.map(parseFloat)
+				}, {
+					name: 'Invoice Transactions',
+					type: 'line',
+					data: data.invoiceTransactions.map(parseFloat)
+				}, {
+					name: 'Payment Transactions',
+					type: 'line',
+					data: data.paymentTransactions.map(parseFloat)
+				}],
+				chart: {
+					height: 350,
+					type: 'line',
+					stacked: false
+				},
+				dataLabels: {
+					enabled: false
+				},
+				stroke: {
+					width: [1, 1, 4]
+				},
+				xaxis: {
+					categories: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+				},
+				yaxis: [
+				{
+					axisTicks: {
+						show: true,
+					},
+					axisBorder: {
+						show: true,
+						color: '#008FFB'
+					},
+					labels: {
+						style: {
+							colors: '#008FFB',
+						}
+					},
+					title: {
+					text: "Receivables",
+						style: {
+							color: '#008FFB',
+						}
+					},
+					tooltip: {
+						enabled: true
+					}
+				},
+				{
+					seriesName: 'Collections',
+					opposite: true,
+					axisTicks: {
+						show: true,
+					},
+					axisBorder: {
+						show: true,
+						color: '#00E396'
+					},
+					labels: {
+						style: {
+							colors: '#00E396',
+						}
+					},
+					title: {
+					text: "Collections",
+						style: {
+							color: '#00E396',
+						}
+					},
+				},
+				{
+					seriesName: 'Invoice Transactions',
+					opposite: false,
+					axisTicks: {
+						show: true,
+					},
+					axisBorder: {
+						show: true,
+						color: '#FEB019'
+						},
+						labels: {
+						style: {
+							colors: '#FEB019',
+						},
+					},
+					title: {
+						text: "Invoice Transactions",
+						style: {
+							color: '#FEB019',
+						}
+					}
+				},
+				{
+					seriesName: 'Payment Transactions',
+					opposite: true,
+					axisTicks: {
+						show: true,
+					},
+					axisBorder: {
+						show: true,
+						color: '#ff4560'
+						},
+						labels: {
+						style: {
+							colors: '#ff4560',
+						},
+					},
+					title: {
+						text: "Payment Transactions",
+						style: {
+							color: '#ff4560',
+						}
+					}
+				},
+				],
+				tooltip: {
+					fixed: {
+						enabled: true,
+						position: 'topLeft', // topRight, topLeft, bottomRight, bottomLeft
+						offsetY: 30,
+						offsetX: 60
+					},
+				},
+				legend: {
+					horizontalAlign: 'left',
+					offsetX: 40
+				}
+			};
+
+			var chart = new ApexCharts(document.querySelector("#chart"), options);
+			chart.render();
+		}
+
+</script>
+@endpush

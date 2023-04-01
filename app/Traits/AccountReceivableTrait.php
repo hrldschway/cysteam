@@ -166,5 +166,74 @@ trait AccountReceivableTrait
 	
 		return $query;
 	}
+
+	public function getMonthlySalesOfTheYear($date = 'due_date_at', $type, $year) {
+		$months = collect([
+		  ['month' => 1, 'month_name' => 'January'],
+		  ['month' => 2, 'month_name' => 'February'],
+		  ['month' => 3, 'month_name' => 'March'],
+		  ['month' => 4, 'month_name' => 'April'],
+		  ['month' => 5, 'month_name' => 'May'],
+		  ['month' => 6, 'month_name' => 'June'],
+		  ['month' => 7, 'month_name' => 'July'],
+		  ['month' => 8, 'month_name' => 'August'],
+		  ['month' => 9, 'month_name' => 'September'],
+		  ['month' => 10, 'month_name' => 'October'],
+		  ['month' => 11, 'month_name' => 'November'],
+		  ['month' => 12, 'month_name' => 'December']
+		]);
+	  
+		$result = $months->map(function ($month) use ($date, $type, $year) {
+		  $total_amount = DB::table('collection_transactions')
+						->select(DB::raw('IFNULL(SUM(amount), 0) as total_amount'))
+						->where(DB::raw('MONTH('.$date.')'), '=', $month['month'])
+						->where(DB::raw('YEAR('.$date.')'), '=', $year)
+						->where('type', '=', $type)
+						->whereNull('deleted_at')
+						->value('total_amount');
+	  
+		  return [
+			'month' => $month['month'],
+			'total_amount' => $total_amount
+		  ];
+		});
+	  
+		return $result->sortBy('month');
+	  }
+
+	public function getMonthlyTransactionOfTheYear($date = 'due_date_at', $type, $year) {
+		$months = collect([
+			['month' => 1, 'month_name' => 'January'],
+			['month' => 2, 'month_name' => 'February'],
+			['month' => 3, 'month_name' => 'March'],
+			['month' => 4, 'month_name' => 'April'],
+			['month' => 5, 'month_name' => 'May'],
+			['month' => 6, 'month_name' => 'June'],
+			['month' => 7, 'month_name' => 'July'],
+			['month' => 8, 'month_name' => 'August'],
+			['month' => 9, 'month_name' => 'September'],
+			['month' => 10, 'month_name' => 'October'],
+			['month' => 11, 'month_name' => 'November'],
+			['month' => 12, 'month_name' => 'December']
+		]);
+		
+		$result = $months->map(function ($month) use ($date, $type, $year) {
+			$total_transactions = DB::table('collection_transactions')
+						->select(DB::raw('IFNULL(COUNT(id), 0) as total_transactions'))
+						->where(DB::raw('MONTH('.$date.')'), '=', $month['month'])
+						->where(DB::raw('YEAR('.$date.')'), '=', $year)
+						->where('type', '=', $type)
+						->whereNull('deleted_at')
+						->value('total_transactions');
+		
+			return [
+			'month' => $month['month'],
+			'total_transactions' => $total_transactions
+			];
+		});
+		
+		return $result->sortBy('month');
+	}
+	  
 	
 }

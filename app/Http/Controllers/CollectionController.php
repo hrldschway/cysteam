@@ -30,10 +30,25 @@ class CollectionController extends Controller
 		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
 
 		$accountReceivablesOverview = $this->accountReceivablesOverview();
-		// dd($accountReceivablesOverview);
+
+
 
         return view('collection.index', compact('getAgingAccountReceivablesSummary', 'accountReceivablesOverview'));
     }
+
+	public function receivablesVsCollectionsChart($year){
+		$getMonthlySalesOfTheYearReceivables = $this->getMonthlySalesOfTheYear('due_date_at', 'add', $year)->pluck('total_amount');
+		$getMonthlySalesOfTheYearCollections = $this->getMonthlySalesOfTheYear('created_at', 'payment', $year)->pluck('total_amount');
+		$invoiceTransactions = $this->getMonthlyTransactionOfTheYear('due_date_at', 'add', $year)->pluck('total_transactions');
+		$paymentTransactions = $this->getMonthlyTransactionOfTheYear('created_at', 'payment', $year)->pluck('total_transactions');
+
+		return [
+			"receivables" => $getMonthlySalesOfTheYearReceivables,
+			"collections" => $getMonthlySalesOfTheYearCollections,
+			"invoiceTransactions" => $invoiceTransactions,
+			"paymentTransactions" => $paymentTransactions
+		];
+	}
 
     public function transactions(Customer $customer, Request $request)
     {
