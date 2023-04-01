@@ -69,13 +69,13 @@
 						</thead>
 						<tbody>
 							<tr>
-								<td>{{ $getAgingAccountReceivablesSummary->current}}</td>
-								<td>{{ $getAgingAccountReceivablesSummary->ar_1_15_days }}</td>
-								<td>{{ $getAgingAccountReceivablesSummary->ar_16_30_days }}</td>
-								<td>{{ $getAgingAccountReceivablesSummary->ar_31_45_days }}</td>
-								<td>{{ $getAgingAccountReceivablesSummary->ar_46_60_days }}</td>
-								<td>{{ $getAgingAccountReceivablesSummary->ar_61_90_days }}</td>
-								<td>{{ $getAgingAccountReceivablesSummary->ar_90_days_up }}</td>
+								<td>@money($getAgingAccountReceivablesSummary->current ?? 0, 'PHP')</td>
+								<td>@money($getAgingAccountReceivablesSummary->ar_1_15_days ?? 0, 'PHP')</td>
+								<td>@money($getAgingAccountReceivablesSummary->ar_16_30_days ?? 0, 'PHP')</td>
+								<td>@money($getAgingAccountReceivablesSummary->ar_31_45_days ?? 0, 'PHP')</td>
+								<td>@money($getAgingAccountReceivablesSummary->ar_46_60_days ?? 0, 'PHP')</td>
+								<td>@money($getAgingAccountReceivablesSummary->ar_61_90_days ?? 0, 'PHP')</td>
+								<td>@money($getAgingAccountReceivablesSummary->ar_90_days_up ?? 0, 'PHP')</td>
 							</tr>
 						</tbody>
 					</table>
