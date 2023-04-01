@@ -67,4 +67,46 @@ trait AccountReceivableTrait
 
         return $collectionTransactions->get();
     }
+
+	public function getAgingAccountReceivablesSummary() {
+		$result = DB::select("SELECT FORMAT(SUM(current), 2) AS current, 
+		FORMAT(SUM(1_15_days), 2) AS  ar_1_15_days, 
+		FORMAT(SUM(16_30_days), 2) AS  ar_16_30_days, 
+		FORMAT(SUM(31_45_days), 2) AS  ar_31_45_days, 
+		FORMAT(SUM(46_60_days), 2) AS ar_46_60_days, 
+		FORMAT(SUM(31_90_days), 2) AS ar_61_90_days, 
+		FORMAT(SUM(90_days_up), 2) AS ar_90_days_up FROM (
+		SELECT days_past_due,
+		SUM(IF(days_past_due = 0, balance, 0)) as current,
+			SUM(IF(days_past_due BETWEEN 1 AND 15, balance, 0)) as 1_15_days,
+			SUM(IF(days_past_due BETWEEN 16 AND 30, balance, 0)) as 16_30_days,
+			SUM(IF(days_past_due BETWEEN 31 AND 45, balance, 0)) as 31_45_days,
+			SUM(IF(days_past_due BETWEEN 46 AND 60, balance, 0)) as 46_60_days,
+			SUM(IF(days_past_due BETWEEN 61 AND 90, balance, 0)) as 31_90_days,
+			SUM(IF(days_past_due > 90, balance, 0)) as 90_days_up
+			FROM (
+		SELECT 
+			CASE 
+				WHEN collection_transactions.due_date_at IS NOT NULL AND DATE(collection_transactions.due_date_at) < DATE(NOW()) AND collection_transactions.balance > 0
+				THEN DATEDIFF(DATE(NOW()), DATE(collection_transactions.due_date_at))
+				ELSE 0
+			END AS days_past_due,
+			customers.id as customer_id, customers.`name`, 
+			collection_transactions.id as collection_transaction_id, collection_transactions.amount, collection_transactions.due_date_at, collection_transactions.balance,
+			collection_transactions.remarks, collection_transactions.`type`, collection_transactions.created_at, collection_transactions.updated_at
+		FROM collection_transactions
+		INNER JOIN collections ON collections.id = collection_transactions.collection_id
+		INNER JOIN customers ON customers.id = collections.customer_id
+		WHERE 
+			customers.deleted_at IS NULL 
+			AND collection_transactions.deleted_at IS NULL 
+			AND collection_transactions.`type` = 'add'
+			AND collection_transactions.balance > 0
+			AND date(collection_transactions.due_date_at) <= DATE(NOW())
+		ORDER BY collection_transactions.created_at DESC) as aging_ar
+		group by days_past_due) AS aging_summary");
+
+		return $result[0];
+	}
+	
 }

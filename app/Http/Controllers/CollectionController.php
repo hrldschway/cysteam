@@ -13,9 +13,12 @@ use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Traits\AccountReceivableTrait;
 
 class CollectionController extends Controller
 {
+	use AccountReceivableTrait;
+
     public function index(Request $request)
     {
         $totalCustomers = Customer::whereHas('collections')->count();
@@ -24,7 +27,9 @@ class CollectionController extends Controller
 
         $collections = Collection::all();
 
-        return view('collection.index', compact('totalCustomers', 'totalReceivables'));
+		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
+
+        return view('collection.index', compact('totalCustomers', 'totalReceivables', 'getAgingAccountReceivablesSummary'));
     }
 
     public function transactions(Customer $customer, Request $request)
