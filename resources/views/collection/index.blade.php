@@ -16,7 +16,10 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
                         <div>
-                            <div class="font-size-h3 font-weight-bolder">@money(collect($accountReceivablesOverview)->sum('balance') ?? 0, 'PHP')</div>
+                            <div class="font-size-h3">
+								<span class="font-weight-bolder"> @money(collect($accountReceivablesOverview)->sum('balance') ?? 0, 'PHP')</span>
+								<span class="text-muted text-sm">from @money(collect($accountReceivablesOverview)->sum('total') ?? 0, 'PHP')</span>
+							</div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
                                 Total Receivables
                             </div>
