@@ -93,7 +93,7 @@
 		<div class="col-xl-12">
 			<div class="card card-custom  gutter-b">
 				<div class="card-header border-0 pt-5 d-flex align-items-center justify-content-between">
-					<h3 class="card-title align-items-start flex-column"> <span class="card-label font-weight-bolder text-dark"> Receivables vs Collection 2023 </span> </h3>
+					<h3 class="card-title align-items-start flex-column"> <span class="card-label font-weight-bolder text-dark"> Receivables vs Collections 2023 </span> </h3>
 				</div>
 				<div class="card-body">
 					<div id="chart"></div>
