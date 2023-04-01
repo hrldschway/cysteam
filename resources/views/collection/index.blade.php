@@ -122,6 +122,49 @@
 							</tr>
 						</thead>
 						<tbody>
+							<tr>
+								<td>
+									<span class="d-block font-weight-bold whitespace-no-wrap text-muted"> Total </span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('total') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('balance') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('last_payment') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_future') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_current') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_1_15_days') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_16_30_days') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_31_45_days') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_46_60_days') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_61_90_days') ?? 0, 'PHP')</span>
+								</td>
+								<td>
+									<span class="text-muted text-sm">@money(collect($accountReceivablesOverview)->sum('ar_91_plus_days') ?? 0, 'PHP')</span>
+								</td>
+								<td class="text-right">
+								</td>
+							</tr>
 							@foreach ($accountReceivablesOverview as $accountReceivable)
 							<tr>
 								<td>
