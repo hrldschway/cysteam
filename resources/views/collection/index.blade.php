@@ -16,7 +16,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
                         <div>
-                            <div class="font-size-h3 font-weight-bolder">@money($totalReceivables ?? 0, 'PHP')</div>
+                            <div class="font-size-h3 font-weight-bolder">@money(collect($accountReceivablesOverview)->sum('balance') ?? 0, 'PHP')</div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
                                 Total Receivables
                             </div>
@@ -31,7 +31,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
                         <div>
-                            <div class="font-size-h3 font-weight-bolder">{{ $totalCustomers }}</div>
+                            <div class="font-size-h3 font-weight-bolder">{{ count($accountReceivablesOverview) }}</div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
                                 Total Indebted Customer
                             </div>

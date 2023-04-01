@@ -21,18 +21,18 @@ class CollectionController extends Controller
 
     public function index(Request $request)
     {
-        $totalCustomers = Customer::whereHas('collections')->count();
+        // $totalCustomers = Customer::whereHas('collections')->count();
 
-        $totalReceivables = Collection::sum('balance');
+        // $totalReceivables = Collection::sum('balance');
 
-        $collections = Collection::all();
+        // $collections = Collection::all();
 
 		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
 
 		$accountReceivablesOverview = $this->accountReceivablesOverview();
 		// dd($accountReceivablesOverview);
 
-        return view('collection.index', compact('totalCustomers', 'totalReceivables', 'getAgingAccountReceivablesSummary', 'accountReceivablesOverview'));
+        return view('collection.index', compact('getAgingAccountReceivablesSummary', 'accountReceivablesOverview'));
     }
 
     public function transactions(Customer $customer, Request $request)
