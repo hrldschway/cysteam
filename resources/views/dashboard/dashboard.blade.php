@@ -45,7 +45,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="row">
             <div class="col-xl-12">
                 <div class="card card-stretch gutter-b">
@@ -244,32 +244,6 @@
             .tooltip()
     });
 
-    // const chart4 = new Chartisan({
-    //     el: '#sales_comparison_chart',
-    //     url: "@chart('sales_chart_comparison')",
-    //     hooks: new ChartisanHooks()
-    //         .colors(['#34eb59', '#0062cc'])
-    //         .datasets([
-    //             {
-    //             type: 'bar',
-    //             smooth: false,
-    //             lineStyle: { width: 2 },
-    //             symbolSize: 7,
-    //             animationEasing: 'cubicInOut',
-                
-    //             },
-    //             {
-    //             type: 'bar',
-    //             smooth: false,
-    //             lineStyle: { width: 2 },
-    //             symbolSize: 7,
-    //             animationEasing: 'cubicInOut',
-    //             },
-    //         ])
-    //         .axis(true)
-    //         .tooltip()
-    //         .legend()
-    // });
     const chart6 = new Chartisan({
         el: '#sales_by_payment_method',
         url: "@chart('sales_by_payment_method')" + "?start={{ request()->input('start') }}&end={{ request()->input('end') }}",
@@ -307,6 +281,7 @@
             .tooltip()
     });
     
+	@if(env("FRANCHISE"))
     const chart5 = new Chartisan({
         el: '#company_share_chart',
         url: "@chart('company_share_chart')",
@@ -319,6 +294,7 @@
             .axis(false)
             .tooltip()
     });
+	@endIf
 
     
     </script>

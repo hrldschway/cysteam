@@ -113,6 +113,7 @@ use App\Http\Controllers\PettyCashDisbursementController;
 use App\Http\Controllers\ReasonController;
 use App\Http\Controllers\BankTransactionController;
 
+
 use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
@@ -2017,4 +2018,9 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('calendar-event', [CalenderController::class, 'index']);
     Route::post('calendar-crud-ajax', [CalenderController::class, 'calendarEvents']);
+
 });
+
+include 'web/charts/sales.route.php';
+include 'web/dashboard/sales_summary.route.php';
+
