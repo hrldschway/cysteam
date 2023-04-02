@@ -59,4 +59,36 @@ class SaleService
 
 		return $results;
 	}
+
+	/**
+	 * Get the current month sales, last month sales, and percentage change
+	 * of sales between the two months.
+	 *
+	 * @return array
+	 */
+	public function getCurrentAndLastMonthSales(): array
+	{
+		$currentMonthSales = DB::table('carts')
+			->selectRaw('IFNULL(SUM(total_sales), 0) AS sales')
+			->whereYear('receipt_date', '=', date('Y'))
+			->whereMonth('receipt_date', '=', date('m'))
+			->where('state', 'Completed')
+			->first();
+
+		$lastMonthSales = DB::table('carts')
+			->selectRaw('IFNULL(SUM(total_sales), 0) AS sales')
+			->whereYear('receipt_date', '=', date('Y', strtotime('-1 month')))
+			->whereMonth('receipt_date', '=', date('m', strtotime('-1 month')))
+			->where('state', 'Completed')
+			->first();
+
+		$percentageChange = round(($currentMonthSales->sales - $lastMonthSales->sales) / $lastMonthSales->sales * 100, 2);
+
+		return [
+			'current_month_sales' => $currentMonthSales->sales,
+			'last_month_sales' => $lastMonthSales->sales,
+			'percentage_change' => $percentageChange
+		];
+	}
+
 }
