@@ -17,7 +17,7 @@
 
 </div>
 <div class="row">
-	<div class="col-xl-8">
+	<div class="col-xl-12">
 		@include('charts.sales.sales_by_week_by_month')
 	</div>
 </div>

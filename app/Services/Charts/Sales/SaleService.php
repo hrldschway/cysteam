@@ -18,6 +18,7 @@ class SaleService
 			->select(DB::raw("DAYNAME(carts.receipt_date) AS day, FORMAT(SUM(carts.total_sales), 2) AS sales"))
 			->where('carts.receipt_date', '>=', $firstDayOfMonth)
 			->where('carts.receipt_date', '<=', $lastDayOfMonth)
+			->where('carts.state', 'Completed')
 			->groupBy('day')
 			->orderBy(DB::raw("FIELD(day, '".implode("', '", $daysOfWeek)."')"))
 			->get();

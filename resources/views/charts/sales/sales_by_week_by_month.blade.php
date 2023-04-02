@@ -33,6 +33,12 @@
 						<td>{{ $last2MonthsRow }}</td>
                         @endforeach
                     </tr>
+					<tr>
+                        <th scope="row">{{ $last3Months['month'] }}</th>
+                        @foreach ($last3Months['result'] as $last3Month)
+						<td>{{ $last3Month }}</td>
+                        @endforeach
+                    </tr>
                 </tbody>
             </table>
         </div>

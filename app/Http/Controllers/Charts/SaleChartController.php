@@ -20,14 +20,17 @@ class SaleChartController extends Controller
     public function getSalesByDayOfWeek()
     {
         $now = Carbon::now();
+		
         $currentMonth = $this->saleService->salesByDayOfWeek($now->year, $now->month);
-        $lastMonth = $this->saleService->salesByDayOfWeek($now->subMonth()->year, $now->subMonth()->month);
-        $last2Months = $this->saleService->salesByDayOfWeek($now->subMonths(2)->year, $now->subMonths(2)->month);
+        $lastMonth = $this->saleService->salesByDayOfWeek(Carbon::now()->subMonth(1)->year, Carbon::now()->subMonth(1)->month);
+		$last2Months = $this->saleService->salesByDayOfWeek(Carbon::now()->subMonths(2)->year, Carbon::now()->subMonths(2)->month);
+        $last3Months = $this->saleService->salesByDayOfWeek(Carbon::now()->subMonths(3)->year, Carbon::now()->subMonths(3)->month);
 
         return [
             'currentMonth' => $currentMonth,
             'lastMonth' => $lastMonth,
             'last2Months' => $last2Months,
+			'last3Months' => $last3Months,
         ];
     }
 
