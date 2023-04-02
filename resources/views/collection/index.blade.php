@@ -250,9 +250,8 @@
 					_token: $('input[name="_token"]').val()
 				}
 			}).done(function( data ) {
-				console.log(data, data.receivables.map(parseFloat));
 				receivablesVsCollections(data);
-			});
+		});
 	});
 	 
 	function receivablesVsCollections(data){

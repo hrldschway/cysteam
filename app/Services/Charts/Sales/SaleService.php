@@ -44,9 +44,11 @@ class SaleService
 	{
 		$results = DB::table('carts')
 			->select(DB::raw("DATE_FORMAT(receipt_date, '%Y-%m') AS month, SUM(total_sales) AS sales"))
-			->where('receipt_date', '>=', Carbon::now()->subMonths(3))
+			->where('receipt_date', '>=', Carbon::now()->subMonths(3)->startOfMonth())
+			->where('receipt_date', '<=', Carbon::now()->subMonths(0)->lastOfMonth())
+			->where('carts.state', 'Completed')
 			->groupBy('month')
-			->orderBy('month', 'ASC')
+			->orderBy('month', 'DESC')
 			->get();
 
 		foreach ($results as $result) {
@@ -56,6 +58,4 @@ class SaleService
 
 		return $results;
 	}
-
-
 }

@@ -9,32 +9,72 @@
 @push('scripts')
     <script>
         $(document).ready(function(e) {
-            var options = {
-				series: [{
-				data: [400, 430, 448]
-				}],
-				chart: {
-				type: 'bar',
-				height: 350
-				},
-				plotOptions: {
-				bar: {
-					borderRadius: 4,
-					horizontal: true,
-				}
-				},
-				dataLabels: {
-				enabled: false
-				},
-				xaxis: {
-				categories: ['April', 'March', 'February'],
-				}
-			};
 
-			rendersalesBydayByWeekChart(options);
+			$.ajax({
+				type: "GET",
+				url: "/charts/sales/last-three-months-sales",
+				data: { 
+						_token: $('input[name="_token"]').val()
+					}
+				}).done(function( data ) {
+					rendersalesBydayByWeekChart(data);
+			});
         });
 
-		function rendersalesBydayByWeekChart(options){
+		function rendersalesBydayByWeekChart(data){
+			var options = {
+					series: [{
+						name: 'Sales',
+						data: data.sales.map(parseFloat)
+					}],
+					chart: {
+						type: 'bar',
+						height: 350
+					},
+					plotOptions: {
+						bar: {
+							borderRadius: 4,
+							horizontal: true,
+						}
+					},
+					dataLabels: {
+						enabled: false
+					},
+					xaxis: {
+						categories: data.months,
+						labels: {
+							formatter: function (value) {
+								if (value >= 1000000000) {
+									return '₱' + (value / 1000000000).toFixed(1) + 'B';
+								}
+
+								if (value >= 1000000) {
+									return '₱' + (value / 1000000).toFixed(1) + 'M';
+								}
+								if (value >= 1000) {
+									return '₱' + (value / 1000).toFixed(1) + 'K';
+								}
+								return value.toString();
+								
+								// var nvalue = value/1000;
+								// return '₱' + nvalue + 'k'; //.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+							}
+						},
+					},yaxis: [
+					{
+						labels: {
+							formatter: function (value) {
+								if(typeof value === "number") {
+									return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+								}else{
+									return value;
+								}
+								
+							}
+						},
+					}]
+				};
+
 			var chart = new ApexCharts(document.querySelector("#chart-sales-by-month"), options);
 			chart.render();
 		}

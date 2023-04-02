@@ -33,6 +33,10 @@ class SaleChartController extends Controller
 
 	public function getLastThreeMonthsSalesByMonth()
     {
-        return $this->saleService->lastThreeMonthsSalesByMonth();
+        $result = $this->saleService->lastThreeMonthsSalesByMonth();
+		return [
+			"months" => $result->pluck('month'),
+			"sales" => $result->pluck('sales')
+		];
     }
 }
