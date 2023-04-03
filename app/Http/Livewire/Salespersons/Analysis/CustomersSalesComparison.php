@@ -15,12 +15,17 @@ class CustomersSalesComparison extends Component
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
         'overviewDisplay' => ['except' => 'trimestral-customer-activities'],
+        'sortField' => ['except' => 'name'],
+        'sortOrder' => ['except' => 'asc'],
     ];
 
+    public $search;
     public $salesperson;
     public $overviewDisplay = 'trimestral-customer-activities';
     public $isLoading = false;
-    public $currentYear, $currentMonth, $lastMonth, $last2Month;
+    public $sortField = 'name';
+    public $sortOrder = 'asc';
+    public $currentYear, $currentMonth, $lastMonth, $last2Month, $last3Month;
     public $firstWeek, $secondWeek, $thirdWeek, $fourthWeek, $fifthWeek;
 
     public function mount($salespersonId)
@@ -31,6 +36,7 @@ class CustomersSalesComparison extends Component
         $this->currentMonth = Carbon::now()->startOfMonth()->format('Y-m');
         $this->lastMonth = Carbon::now()->startOfMonth()->subMonth()->format('Y-m');
         $this->last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
+        $this->last3Month  = Carbon::now()->startOfMonth()->subMonth(3)->format('Y-m');
         $this->getWeekNumbersOfMonth();
     }
 
@@ -55,18 +61,22 @@ class CustomersSalesComparison extends Component
         $this->fifthWeek = $weeks[4];
     }
 
+    public function updatedOverviewDisplay()
+    {
+        $this->dispatchBrowserEvent('render-sorting-selects');
+    }
+
     public function fetchData()
     {
         switch ($this->overviewDisplay) {
             case 'trimestral-customer-activities':
                 $this->isLoading = true;
-                $consolidatedCustomers = $this->customersSalesComparison(
-                    $this->currentYear, 
-                    $this->currentMonth,
-                    $this->lastMonth,
-                    $this->last2Month,
+                $consolidatedCustomers = $this->getCustomersSalesBySalesperson(
                     $this->salesperson->id,
-                    false
+                    $this->sortField,
+                    $this->sortOrder,
+                    $this->search,
+                    null
                 );
                 $this->isLoading = false;
                 break;
