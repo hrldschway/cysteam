@@ -60,6 +60,18 @@ trait SalespersonAnalysisTrait
 			case 'last_3_month_sales':
 				$query->orderBy('last_3_month_sales', $sortOrder);
 				break;
+            case 'current_month_po':
+                $query->orderBy('current_month_po', $sortOrder);
+                break;
+            case 'last_month_po':
+                $query->orderBy('last_month_po', $sortOrder);
+                break;
+            case 'last_2_month_po':
+                $query->orderBy('last_2_month_po', $sortOrder);
+                break;
+            case 'last_3_month_po':
+                $query->orderBy('last_3_month_po', $sortOrder);
+                break;
 			case 'name':
 			default:
 				$query->orderBy('customers.name', $sortOrder);
