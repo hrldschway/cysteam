@@ -1,25 +1,70 @@
 <div class="col-md-12">
     <div class="card card-custom card-stretch">
-        <div class="card-header flex-wrap">
+        <div class="card-header flex-nowrap">
             <div class="card-title">
-                <h3 class="card-label">
+                <h3 class="card-label whitespace-no-wrap">
                     Comparative Sales Per Customer
                 </h3>
             </div>
             <div class="card-toolbar">
-                <div wire:ignore>
-                    <div class="input-group d-flex flex-nowrap">
-                        <select wire:model.lazy="overviewDisplay" name="overview-display" id="overview-display"
-                            class="form-control searchable-select">
-                            <option value="trimestral-customer-activities">Current month & last 2 months</option>
-                            <option value="weekly-customer-activities">Weeks in current month</option>
-                        </select>
+                <div class="d-flex align-items-center flex-nowrap">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model.lazy="overviewDisplay" name="overview-display" id="overview-display"
+                                class="form-control searchable-select">
+                                <option value="trimestral-customer-activities">Current month & last 3 months</option>
+                                <option value="weekly-customer-activities">Weeks in current month</option>
+                            </select>
+                        </div>
                     </div>
+                    @switch($overviewDisplay)
+                        @case('trimestral-customer-activities')
+                            <div class="d-flex flex-nowrap border border-muted rounded-md p-1 ml-2">
+                                <div wire:ignore>
+                                    <div class="input-group d-flex flex-nowrap">
+                                        <select wire:model.lazy="sortField" id="sort-field" name="sort-field"
+                                            class="form-control searchable-select p-1">
+                                            <option value="name">Name</option>
+                                            <option value="municipality">Municipality</option>
+                                            <option value="barangay">Barangay</option>
+                                            <option value="current_month_sales">Current Month Sales</option>
+                                            <option value="last_month_sales">Last Month Sales</option>
+                                            <option value="last_2_month_sales">Last 2 Month Sales</option>
+                                            <option value="last_3_month_sales">Last 3 Month Sales</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div wire:ignore>
+                                    <div class="input-group d-flex flex-nowrap ml-2">
+                                        <select wire:model.lazy="sortOrder" id="sort-order" name="sort-order"
+                                            class="form-control searchable-select p-1">
+                                            <option value="asc">Ascending</option>
+                                            <option value="desc">Descending</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <span class="d-flex align-items-center text-muted font-weight-bold flex-nowrap mx-2">
+                                    <i class="fas fa-sort mr-1"></i>
+                                    Sort
+                                </span>
+                            </div>
+                            @break
+                    @endswitch
                 </div>
             </div>
         </div>
         <div class="card-body pt-3">
-            <div wire:loading class="col-md-12">
+            <div class="w-100">
+                <div class="form-group mb-0">
+                    <div class="input-group">
+                        <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div wire:loading class="col-md-12 mt-3">
                 <div class="w-100 d-flex justify-content-center align-items-center">
                     <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
                     <span class="text-dark-75 text-xl">Loading...</span>
@@ -39,6 +84,9 @@
                                 Barangay
                             </th>
                             <th>
+                                {{ date('F', strtotime($last3Month)) }}
+                            </th>
+                            <th>
                                 {{ date('F', strtotime($last2Month)) }}
                             </th>
                             <th>
@@ -52,33 +100,27 @@
                             @foreach ($consolidatedCustomers as $customer)
                                 <tr>
                                     <td>
-                                        <a href="{{ route('customers.show', $customer['id']) }}">
-                                            {{ $customer['name'] }}
+                                        <a href="{{ route('customers.show', $customer->id) }}">
+                                            {{ $customer->name }}
                                         </a>
                                     </td>
                                     <td>
-                                        {{ $customer['municipality'] }}
+                                        {{ $customer->municipality }}
                                     </td>
-                                    <td title="{{ $customer['barangay'] }}" data-toggle="tooltip" class="text-truncate" style="max-width: 100px">
-                                        {{ $customer['barangay'] }}
+                                    <td title="{{ $customer->barangay }}" data-toggle="tooltip" class="text-truncate" style="max-width: 100px">
+                                        {{ $customer->barangay }}
                                     </td>
-                                    <td>
-                                        <div class="d-flex">
-                                            <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['last2Month']) }}&nbsp;</span>
-                                            <span class="text-dark-75 whitespace-no-wrap">(@money($customer['last2MonthTotalSales'], 'PHP'))</span>
-                                        </div>
+                                    <td class="whitespace-no-wrap">
+                                        {{ $customer->last_3_month_po }} (@money($customer->last_3_month_sales, 'PHP'))
                                     </td>
-                                    <td>
-                                        <div class="d-flex">
-                                            <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['lastMonth']) }}&nbsp;</span>
-                                            <span class="text-dark-75 whitespace-no-wrap">(@money($customer['lastMonthTotalSales'], 'PHP'))</span>
-                                        </div>
+                                    <td class="whitespace-no-wrap">
+                                        {{ $customer->last_2_month_po }} (@money($customer->last_2_month_sales, 'PHP'))
                                     </td>
-                                    <td>
-                                        <div class="d-flex">
-                                            <span class="text-dark-75 whitespace-no-wrap">{{ number_format($customer['currentMonth']) }}&nbsp;</span>
-                                            <span class="text-dark-75 whitespace-no-wrap">(@money($customer['currentMonthTotalSales'], 'PHP'))</span>
-                                        </div>
+                                    <td class="whitespace-no-wrap">
+                                        {{ $customer->last_month_po }} (@money($customer->last_month_sales, 'PHP'))
+                                    </td>
+                                    <td class="whitespace-no-wrap">
+                                        {{ $customer->current_month_po }} (@money($customer->current_month_sales, 'PHP'))
                                     </td>
                                 </tr>
                             @endforeach
@@ -162,6 +204,13 @@
     <script>
         $(document).ready(function() {
             renderOverviewDisplaySelect();
+            renderSortFieldSelect();
+            renderSortOrderSelect();
+        });
+
+        window.addEventListener('render-sorting-selects', event => {
+            renderSortFieldSelect();
+            renderSortOrderSelect();
         });
 
         function renderOverviewDisplaySelect() {
@@ -172,6 +221,28 @@
 
             $('#overview-display').on('change', function(e) {
                 @this.set('overviewDisplay', e.target.value);
+            });
+        }
+
+        function renderSortFieldSelect() {
+            $('#sort-field').select2({
+                placeholder: 'Select sort field',
+                width: "100%",
+            });
+
+            $('#sort-field').on('change', function(e) {
+                @this.set('sortField', e.target.value);
+            });
+        }
+
+        function renderSortOrderSelect() {
+            $('#sort-order').select2({
+                placeholder: 'Select sort order',
+                width: "100%",
+            });
+
+            $('#sort-order').on('change', function(e) {
+                @this.set('sortOrder', e.target.value);
             });
         }
     </script>
