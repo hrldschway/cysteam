@@ -31,6 +31,10 @@
                                             <option value="last_month_sales">Last Month Sales</option>
                                             <option value="last_2_month_sales">Last 2 Month Sales</option>
                                             <option value="last_3_month_sales">Last 3 Month Sales</option>
+                                            <option value="current_month_po">Current Month PO</option>
+                                            <option value="last_month_po">Last Month PO</option>
+                                            <option value="last_2_month_po">Last 2 Month PO</option>
+                                            <option value="last_3_month_po">Last 3 Month PO</option>
                                         </select>
                                     </div>
                                 </div>
