@@ -135,9 +135,24 @@ class LoanController extends Controller
 
     public function loanPaymentProgressChart(Loan $loan)
     {
-        $collectionTransactions = CollectionTransaction::where('loan_id', $loan->id)
-            ->where('source_type', 'App\Models\Payment')->get();
+        $totalLoanAmount = (float) Loan::selectRaw('COALESCE(SUM(total_amount), 0) as total_amount')
+            ->where('loan_id', $loan->id)
+            ->pluck('total_amount')
+            ->first();
 
-        return $collectionTransactions->sum('amount') > 0 ? round(($collectionTransactions->sum('amount') / $loan->where('id', $loan->id)->where('confirmed_amortization', 1)->sum('total_amount')) * 100) : 0;
+        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
+                    ->where('cancelled.type', CollectionTransactionType::CANCEL)
+                    ->where('cancelled.source_type', Payment::class);
+            })
+            ->where('collection_transactions.loan_id', $loan->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->whereNull('cancelled.id')
+            ->pluck('total_paid')
+            ->first();
+
+        return AttributeAccessorHelper::divnum($totalAmountPaid, $totalLoanAmount);
     }
 }
