@@ -35,8 +35,8 @@ class PenaltyCollectionChart extends BaseChart
         $labels = [];
         $totalCollections = [];
 
-        $collections = filterByDate($collections, 'created_at')->get()->groupBy(function ($date) {
-                return Carbon::parse($date->created_at)->format('M d');
+        $collections = filterByDate($collections, 'date')->get()->groupBy(function ($date) {
+                return Carbon::parse($date->date)->format('M d');
             });
 
         while ($startDate->lte($endDate)) {
