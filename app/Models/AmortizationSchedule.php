@@ -49,4 +49,9 @@ class AmortizationSchedule extends Model
                 break;
         }
     }
+
+    public function collectionTransactions()
+    {
+        return $this->hasMany(CollectionTransaction::class);
+    }
 }
