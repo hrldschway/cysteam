@@ -54,16 +54,37 @@ class LoanStatistics extends Component
 
         $collectionTransactions = CollectionTransaction::where('loan_id', $this->loan->id)->where('source_type', '=', AmortizationSchedule::class)->whereHas('payments')->get();
 
-        $totalPaymentPrincipalAmounts = CollectionTransaction::where('loan_id', $this->loan->id)
-            ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
-            ->groupBy('reference_id')->sum('amount');
+        $totalPaymentPrincipalAmounts = Payment::whereHas('collectionTransaction', function ($query) {
+            $query->whereHas('loan', function ($query) {
+                $query->where('id', $this->loan->id);
+            });
+        })->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->get()->groupBy('collection_transaction_id');
+
+        $totalPaymentInterests = Payment::whereHas('collectionTransaction', function ($query) {
+            $query->whereHas('loan', function ($query) {
+                $query->where('id', $this->loan->id);
+            });
+        })->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_INTEREST)->get()->groupBy('collection_transaction_id');
+
+        $totalPaymentVats = Payment::whereHas('collectionTransaction', function ($query) {
+            $query->whereHas('loan', function ($query) {
+                $query->where('id', $this->loan->id);
+            });
+        })->where('payment_amount_type', PaymentAmountType::LENDING_LOAN_VAT)->get()->groupBy('collection_transaction_id');
+
+        $totalPayments = Payment::whereHas('collectionTransaction', function ($query) {
+            $query->whereHas('loan', function ($query) {
+                $query->where('id', $this->loan->id);
+            });
+        })->get()->groupBy('collection_transaction_id');
 
         return view('livewire.loans.loan-statistics', 
             compact(
                 'principalAmountBalance', 'interestAmountBalance', 
                 'vatAmountBalance', 'nextDueDate', 'maturityDate',
                 'runningBalance', 'loanPenalty', 'collectionTransactions',
-                'totalPaymentPrincipalAmounts'
+                'totalPaymentPrincipalAmounts', 'totalPaymentInterests', 'totalPaymentVats',
+                'totalPayments'
             ));
     }
 }
