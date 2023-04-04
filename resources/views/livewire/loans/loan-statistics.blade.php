@@ -155,36 +155,29 @@
                                         <th>Total Amount</th>
                                     </thead>
                                     <tbody>
+                                        @foreach ($amortizationSchedules as $amortizationSchedule)
                                             <tr>
                                                 <td>
-                                                    @foreach ($collectionTransactions as $collectionTransaction)
-                                                        <span class="d-block font-weight-bold whitespace-no-wrap">
-                                                            {{ date('Y', strtotime($collectionTransaction->due_date_at)) }}
-                                                        </span>
-                                                    @endforeach
+                                                    <span class="d-block font-weight-bold whitespace-no-wrap">
+                                                        {{ date('Y', strtotime($amortizationSchedule->year)) }}
+                                                    </span>
                                                 </td>
                                                 <td>
-                                                    @foreach ($collectionTransactions as $collectionTransaction)
-                                                        <span class="d-block font-weight-bold">
-                                                            {{ date('F', strtotime($collectionTransaction->due_date_at)) }}
-                                                        </span>
-                                                    @endforeach
+                                                    <span class="d-block font-weight-bold">
+                                                        {{ date('F', strtotime($amortizationSchedule->month)) }}
+                                                    </span>
                                                 </td>
 
                                                 <td>
-                                                    @foreach ($totalPaymentPrincipalAmounts as $totalPaymentPrincipalAmount)
                                                     <span class="d-block font-weight-bold">
-                                                        @money($totalPaymentPrincipalAmount->sum('amount') ?? 0, 'PHP')
+                                                        @money($amortizationSchedule->principal ?? 0, 'PHP')
                                                     </span>
-                                                    @endforeach
                                                 </td>
 
                                                 <td>
-                                                    @foreach ($totalPaymentInterests as $totalPaymentInterest)
                                                     <span class="d-block font-weight-bold">
-                                                        @money($totalPaymentInterest->sum('amount') ?? 0, 'PHP')
+                                                        @money($amortizationSchedule->interest ?? 0, 'PHP')
                                                     </span>
-                                                    @endforeach
                                                 </td>
 
                                                 <td>
@@ -194,20 +187,18 @@
                                                 </td>
 
                                                 <td>
-                                                    @foreach ($totalPaymentVats as $totalPaymentVat)
                                                     <span class="d-block font-weight-bold">
-                                                        @money($totalPaymentVat->sum('amount') ?? 0, 'PHP')
+                                                        @money($amortizationSchedule->vat ?? 0, 'PHP')
                                                     </span>
-                                                    @endforeach
                                                 </td>
+                                                
                                                 <td>
-                                                    @foreach ($totalPayments as $totalPayment)
                                                     <span class="d-block font-weight-bold">
-                                                        @money($totalPayment->sum('amount') ?? 0, 'PHP')
+                                                        @money($amortizationSchedule->totalPayment ?? 0, 'PHP')
                                                     </span>
-                                                    @endforeach
                                                 </td>                                            
                                             </tr>
+                                        @endforeach
                                     </tbody>
                                 </table>
                             </div>
