@@ -172,30 +172,41 @@
                                                 </td>
 
                                                 <td>
-                                                    {{-- @foreach ($totalPaymentPrincipalAmounts as $totalPaymentPrincipalAmount) --}}
+                                                    @foreach ($totalPaymentPrincipalAmounts as $totalPaymentPrincipalAmount)
                                                     <span class="d-block font-weight-bold">
-                                                        @money($totalPaymentPrincipalAmount ?? 0, 'PHP')
+                                                        @money($totalPaymentPrincipalAmount->sum('amount') ?? 0, 'PHP')
                                                     </span>
-                                                    {{-- @endforeach --}}
+                                                    @endforeach
                                                 </td>
 
-                                                {{-- <td>
+                                                <td>
+                                                    @foreach ($totalPaymentInterests as $totalPaymentInterest)
                                                     <span class="d-block font-weight-bold">
-                                                        @money($collectionTransaction->total_vat ?? 0, 'PHP')
+                                                        @money($totalPaymentInterest->sum('amount') ?? 0, 'PHP')
                                                     </span>
-                                                </td> --}}
+                                                    @endforeach
+                                                </td>
 
-                                                {{-- <td>
+                                                <td>
                                                     <span class="d-block font-weight-bold">
-                                                        @money($collectionTransaction->total_amount ?? 0, 'PHP')
+                                                        @money(0 ?? 0, 'PHP')
                                                     </span>
-                                                </td> --}}
+                                                </td>
 
-                                                {{-- <td>
+                                                <td>
+                                                    @foreach ($totalPaymentVats as $totalPaymentVat)
                                                     <span class="d-block font-weight-bold">
-                                                        @money($collectionTransaction->balance ?? 0, 'PHP')
+                                                        @money($totalPaymentVat->sum('amount') ?? 0, 'PHP')
                                                     </span>
-                                                </td> --}}
+                                                    @endforeach
+                                                </td>
+                                                <td>
+                                                    @foreach ($totalPayments as $totalPayment)
+                                                    <span class="d-block font-weight-bold">
+                                                        @money($totalPayment->sum('amount') ?? 0, 'PHP')
+                                                    </span>
+                                                    @endforeach
+                                                </td>                                            
                                             </tr>
                                     </tbody>
                                 </table>
