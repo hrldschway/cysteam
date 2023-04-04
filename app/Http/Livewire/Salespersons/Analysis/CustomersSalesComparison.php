@@ -14,8 +14,10 @@ class CustomersSalesComparison extends Component
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
+        'search' => ['except' => ''],
         'overviewDisplay' => ['except' => 'trimestral-customer-activities'],
         'sortField' => ['except' => 'name'],
+        'weeklySortField' => ['except' => 'name'],
         'sortOrder' => ['except' => 'asc'],
     ];
 
@@ -24,6 +26,7 @@ class CustomersSalesComparison extends Component
     public $overviewDisplay = 'trimestral-customer-activities';
     public $isLoading = false;
     public $sortField = 'name';
+    public $weeklySortField = 'name';
     public $sortOrder = 'asc';
     public $currentYear, $currentMonth, $lastMonth, $last2Month, $last3Month;
     public $firstWeek, $secondWeek, $thirdWeek, $fourthWeek, $fifthWeek;
@@ -61,9 +64,26 @@ class CustomersSalesComparison extends Component
         $this->fifthWeek = $weeks[4];
     }
 
-    public function updatedOverviewDisplay()
+    public function updatedOverviewDisplay($value)
     {
-        $this->dispatchBrowserEvent('render-sorting-selects');
+        switch ($value) {
+            case 'trimestral-customer-activities':
+                $this->dispatchBrowserEvent('trimestral-sorting-selects');
+                $this->sortField = 'name';
+                $this->weeklySortField = 'name';
+                break;
+            case 'weekly-customer-activities':
+                $this->dispatchBrowserEvent('weekly-sorting-selects');
+                $this->weeklySortField = 'name';
+                $this->sortField = 'name';
+                break;
+        }
+
+        return redirect()->route('salespersons.customersSalesComparison', [
+                $this->salesperson->id, 
+                'overviewDisplay' => $this->overviewDisplay,
+                'sortOrder' => $this->sortOrder
+            ]);
     }
 
     public function fetchData()
@@ -84,15 +104,16 @@ class CustomersSalesComparison extends Component
             case 'weekly-customer-activities':
                 $this->isLoading = true;
                 $consolidatedCustomers = $this->weeksOfCurrentMonth(
-                    $this->currentYear, 
-                    $this->currentMonth,
                     $this->firstWeek,
                     $this->secondWeek,
                     $this->thirdWeek,
                     $this->fourthWeek,
                     $this->fifthWeek,
                     $this->salesperson->id,
-                    false
+                    $this->weeklySortField,
+                    $this->sortOrder,
+                    $this->search,
+                    null
                 );
                 $this->isLoading = false;
                 break;
