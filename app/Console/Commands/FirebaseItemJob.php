@@ -15,7 +15,9 @@ class FirebaseItemJob extends Command
     // https://firebase.google.com/docs/firestore/quickstart#php
 
     use ItemFirestoreTrait;
-
+	
+	protected $database;
+	
     /**
      * The name and signature of the console command.
      *
