@@ -136,7 +136,7 @@
                     </div>
                     {{-- Price --}}
 
-                    @if(!$hasPricing)
+                    @if(!$hasPricingItem)
                         <label for="price" class="col-md-4 col-form-label text-md-right mx-2">
                             Discount:
                         </label>

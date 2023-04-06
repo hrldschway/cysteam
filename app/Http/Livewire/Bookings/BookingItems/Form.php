@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Bookings\BookingItems;
 use App\Helpers\AttributeAccessorHelper;
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\Customer;
 use App\Models\Item;
 use App\Models\ItemVariant;
 use App\Models\PricingItem;
@@ -65,7 +66,7 @@ class Form extends Component
 
     public $isButtonEnabled = true;
 
-    public $hasPricing;
+    public $hasPricingItem;
 
     public $pricingItem;
 
@@ -181,7 +182,7 @@ class Form extends Component
         if ($value == 1) {
             $this->getTaxedPriceWithMarkup();
         } else {
-           $this->getTaxedPriceWithNormalMarkup();
+            $this->getTaxedPriceWithNormalMarkup();
         }
         $this->calculateDiscountedPrice();
     }
@@ -223,10 +224,18 @@ class Form extends Component
 
         $this->hasItemVariants = $item->itemVariants()->exists();
 
-        $this->hasPricing = object_get($booking->customer, 'pricing', false);
-        if ($this->hasPricing) {
+        $this->hasPricingItem = PricingItem::where('item_id', $this->selectedItem)
+            ->where(
+                'pricing_id',
+                Customer::select('pricing_id')
+                    ->where('id', $booking->customer_id)
+                    ->pluck('pricing_id')->first()
+            )
+            ->exists();
+
+        if ($this->hasPricingItem) {
             $this->pricingItem = $booking->customer->pricing->pricingItems()
-            ->where('item_id', $this->selectedItem)->first();
+                ->where('item_id', $this->selectedItem)->first();
         }
 
         if ($item) {
@@ -465,9 +474,9 @@ class Form extends Component
             $this->priceMarkupPercentage = $bookingItem->price_markup_percentage;
             $this->isMarkupPercentage = $bookingItem->is_markup_percentage;
             $this->taxedPriceWithMarkup = $this->priceWithTax + $this->priceMarkupAmount;
-            $this->getDiscount($bookingItem->id);
             $this->quantityByPiece = $bookingItem->quantity_by_piece;
             $this->totalQuantity = $bookingItem->quantity;
+            $this->calculateDiscountedPrice();
 
             if ($trucking = $booking->trucking) {
                 $truckingItem = $trucking->truckingItems()->where('item_id', $bookingItem->item_id)->first();
@@ -487,10 +496,18 @@ class Form extends Component
             $this->allowedTotalQuantity = $this->getAllowedTotalQuantity();
 
             if ($this->bookingItemId) {
-                $this->hasPricing = object_get($booking->customer, 'pricing', false);
-                if ($this->hasPricing) {
+                $this->hasPricingItem = PricingItem::where('item_id', $bookingItem->item_id)
+                ->where(
+                    'pricing_id',
+                    Customer::select('pricing_id')
+                        ->where('id', $booking->customer_id)
+                        ->pluck('pricing_id')->first()
+                )
+                ->exists();
+
+                if ($this->hasPricingItem) {
                     $this->pricingItem = $booking->customer->pricing->pricingItems()
-                    ->where('item_id', $bookingItem->item_id)->first();
+                        ->where('item_id', $bookingItem->item_id)->first();
                 }
             }
         }
@@ -508,16 +525,16 @@ class Form extends Component
 
     public function getIsDiscountPercentage()
     {
-        return $this->hasPricing ? $this->pricingItem->is_percentage : $this->isPercentage;
+        return $this->hasPricingItem ? $this->pricingItem->is_percentage : $this->isPercentage;
     }
 
     public function getDiscountValue()
     {
         $discount = 0;
 
-        if ($this->hasPricing) {
+        if ($this->hasPricingItem) {
             $discount = AttributeAccessorHelper::format_quantity($this->pricingItem->discount);
-    
+
             if ($this->pricingItem->is_percentage) {
                 $discount = AttributeAccessorHelper::format_quantity($this->pricingItem->discount);
             }
@@ -537,13 +554,19 @@ class Form extends Component
         $pricing = object_get($booking->customer, 'pricing', false);
 
         if ($pricing) {
-            $discountRate = $pricing->discount_rate;
+            $discountRate = $pricing->discount_rate ?? 0;
 
-            if ($this->pricingItem) {
+            if ($this->hasPricingItem) {
                 if ($this->pricingItem->is_percentage) {
                     $discountRate = $this->pricingItem->discount;
                 } else {
                     $discountRate = ($this->pricingItem->discount / $priceWithTaxAndMarkup) * 100;
+                }
+            } else {
+                if ($this->isPercentage) {
+                    $discountRate = $this->discount;
+                } else {
+                    $discountRate = ($this->discount / $priceWithTaxAndMarkup) * 100;
                 }
             }
         } else {
