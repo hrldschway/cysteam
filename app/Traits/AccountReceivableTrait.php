@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 trait AccountReceivableTrait
 {
-	public function accountReceivablesOverview($search, $perPage = null) {
+	public function accountReceivablesOverview($search = null, $perPage = null) {
 		$results = DB::table(function($query) use ($search) {
 			$query->select(
 				'customers.id',
