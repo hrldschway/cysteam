@@ -21,7 +21,10 @@ class CollectionController extends Controller
 
     public function index(Request $request)
     {
-        return view('collection.index');
+        $overallAccountReceivables = $this->accountReceivablesOverview(null, null);
+		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
+
+        return view('collection.index', compact('overallAccountReceivables', 'getAgingAccountReceivablesSummary'));
     }
 
 	public function receivablesVsCollectionsChart($year){
