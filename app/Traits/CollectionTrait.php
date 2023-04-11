@@ -23,9 +23,9 @@ use Illuminate\Support\Carbon;
 
 trait CollectionTrait
 {
-    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null, $remarks = '', $transaction_code = null)
+    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null, $remarks = '', $transaction_code = null, $amortization_schedule_id = null)
     {
-        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at, $remarks, $transaction_code) {
+        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at, $remarks, $transaction_code, $amortization_schedule_id) {
             $collection = $this->getCollection($customer);
             $amount = $amount <> 0 ? $amount : $model->amount;
 
@@ -66,6 +66,7 @@ trait CollectionTrait
 					$collectionTransaction->balance = $parentCollectionTransaction->balance;
                     $collectionTransaction->transaction_code = $transaction_code;
                     $collectionTransaction->payment_type = $model->payment_amount_type;
+                    $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
 					
                     $parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
                     $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;

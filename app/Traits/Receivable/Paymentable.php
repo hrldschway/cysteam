@@ -44,7 +44,7 @@ trait Paymentable
             $payment->payment_amount_type = $paymentAmountType;
             $payment->save();
 
-            $this->collectionTransaction($payment, $customer, CollectionTransactionType::PAYMENT(), $payment->amount, null, $paymentAmountType, $transactionCode);
+            $this->collectionTransaction($payment, $customer, CollectionTransactionType::PAYMENT(), $payment->amount, null, $paymentAmountType, $transactionCode, $collectionTransaction->source_id);
 
             $amortizationAmount = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_amortization')
                 ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
