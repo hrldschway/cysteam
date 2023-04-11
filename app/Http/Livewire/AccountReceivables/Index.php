@@ -38,8 +38,9 @@ class Index extends Component
     {
 		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
 		$accountReceivables = $this->fetchAccountReceivables();
+        $overallAccountReceivables = $this->accountReceivablesOverview(null, null);
 
         return view('livewire.account-receivables.index', 
-            compact('getAgingAccountReceivablesSummary', 'accountReceivables'));
+            compact('getAgingAccountReceivablesSummary', 'accountReceivables', 'overallAccountReceivables'));
     }
 }
