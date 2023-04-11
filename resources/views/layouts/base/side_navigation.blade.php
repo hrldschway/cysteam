@@ -18,12 +18,14 @@
             data-menu-scroll="1"data-menu-dropdown-timeout="500">
             <!--begin::Menu Nav-->
             <ul class="menu-nav ">
-                <li class="menu-item @route('dashboard') menu-item-active @endroute"
-                    aria-haspopup="true">
-                    <a href="{{ route('dashboard') }}" class="menu-link">
-                        <span class="menu-text">Dashboard</span>
-                    </a>
-                </li>
+                @if (!auth()->user()->hasExactRoles('Agent'))
+                    <li class="menu-item @route('dashboard') menu-item-active @endroute"
+                        aria-haspopup="true">
+                        <a href="{{ route('dashboard') }}" class="menu-link">
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                @endif
 
                 @can('announcements_access')
                     <li class="menu-item  @route(['announcements.*']) menu-item-active @endroute"
