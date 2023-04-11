@@ -69,7 +69,7 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('salespersons.show', $salesperson->id) }}" class="navi-link">
+                                                            <a href="{{ route('salespersons.dashboard', $salesperson->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
                                                             <span class="navi-text">View</span>
                                                             </a>

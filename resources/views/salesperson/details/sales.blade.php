@@ -3,11 +3,13 @@
 @section('title', 'Sales')
 
 @section('breadcrumb-items')
+    @if(!auth()->user()->hasExactRoles('Agent'))
+        <li class="breadcrumb-item">
+            <a href="{{ route('salespersons.index') }}" class="text-muted">Overview</a>
+        </li>
+    @endif
     <li class="breadcrumb-item">
-        <a href="{{ route('salespersons.index') }}" class="text-primary">Overview</a>
-    </li>
-    <li class="breadcrumb-item">
-        <a href="{{ route('salespersons.show', $salesperson->id) }}" class="text-muted">{{ $salesperson->user->name }}</a>
+        <a href="{{ route('salespersons.dashboard', $salesperson->id) }}" class="text-muted">{{ $salesperson->user->name }}</a>
     </li>
     <li class="breadcrumb-item">
         <span class="text-muted">Sales</span>
