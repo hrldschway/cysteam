@@ -6,8 +6,8 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <div class="font-size-h3">
-								<span class="font-weight-bolder"> @money($accountReceivables->sum('balance') ?? 0, 'PHP')</span>
-								<span class="text-muted text-sm">from @money($accountReceivables->sum('total') ?? 0, 'PHP')</span>
+								<span class="font-weight-bolder"> @money($overallAccountReceivables->sum('balance') ?? 0, 'PHP')</span>
+								<span class="text-muted text-sm">from @money($overallAccountReceivables->sum('total') ?? 0, 'PHP')</span>
 							</div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
                                 Total Receivables
@@ -23,7 +23,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
                         <div>
-                            <div class="font-size-h3 font-weight-bolder">{{ count($accountReceivables) }}</div>
+                            <div class="font-size-h3 font-weight-bolder">{{ count($overallAccountReceivables) }}</div>
                             <div class="text-black-50 font-size-lg font-weight-bold">
                                 Total Indebted Customer
                             </div>
@@ -45,7 +45,7 @@
 					</div>
 				</div>
 		
-				<div class="card-body pt-2">
+				<div class="card-body">
 					<table class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
 						<thead>
 							<tr>
