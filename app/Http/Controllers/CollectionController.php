@@ -21,19 +21,7 @@ class CollectionController extends Controller
 
     public function index(Request $request)
     {
-        // $totalCustomers = Customer::whereHas('collections')->count();
-
-        // $totalReceivables = Collection::sum('balance');
-
-        // $collections = Collection::all();
-
-		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
-
-		$accountReceivablesOverview = $this->accountReceivablesOverview();
-
-
-
-        return view('collection.index', compact('getAgingAccountReceivablesSummary', 'accountReceivablesOverview'));
+        return view('collection.index');
     }
 
 	public function receivablesVsCollectionsChart($year){
