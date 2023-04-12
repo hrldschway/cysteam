@@ -203,12 +203,19 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
         array $row,
         string $paymentAmountType
     ) {
-        if ($collectionTransactionAmortization = CollectionTransaction::where('loan_id', $loan->id)
+        $selectedAmortization = CollectionTransaction::where('loan_id', $loan->id)
             ->where('due_date_at', '<=', gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)))
             ->where('source_type', AmortizationSchedule::class)
             ->orderByDesc('due_date_at')
-            ->first()
-        ) {
+            ->first();
+
+        $collectionTransactionAmortization = $selectedAmortization
+            ? $selectedAmortization
+            : CollectionTransaction::where('loan_id', $loan->id)
+            ->where('source_type', AmortizationSchedule::class)
+            ->first();
+
+        if ($collectionTransactionAmortization) {
             $payment = new Payment([
                 'collection_transaction_id' => $collectionTransactionAmortization->id,
                 'customer_id' => Borrower::select('customer_id')

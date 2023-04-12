@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CollectionTransactionType;
+use App\Enums\LoanState;
+use App\Enums\PaymentAmountType;
 use App\Models\Collateral;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Exports\AmortizationExport;
@@ -11,7 +12,6 @@ use App\Helpers\AttributeAccessorHelper;
 use App\Models\Borrower;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
-use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use PDF;
@@ -112,47 +112,42 @@ class LoanController extends Controller
 
     public function borrowerPaymentProgressChart(Borrower $borrower)
     {
-        $totalLoanAmount = (float) Loan::selectRaw('COALESCE(SUM(total_amount), 0) as total_amount')
+        $borrowerPrincipalAmount = (float) Loan::selectRaw(
+            'SUM(amount) AS principal_amount'
+        )
             ->where('borrower_id', $borrower->id)
-            ->pluck('total_amount')
+            ->whereIn('state', [LoanState::APPROVED, LoanState::FULLY_PAID, LoanState::OPEN])
+            ->pluck('principal_amount')
             ->first();
 
-        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL)
-                    ->where('cancelled.source_type', Payment::class);
-            })
-            ->where('collection_transactions.borrower_id', $borrower->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
-            ->whereNull('cancelled.id')
-            ->pluck('total_paid')
+        $paidPrincipalAmount = (float) CollectionTransaction::selectRaw(
+            'SUM(collection_transactions.amount) as paid_principal'
+        )
+            ->whereIn(
+                'collection_transactions.loan_id',
+                Loan::select('id')
+                    ->where(
+                        'borrower_id',
+                        $borrower->id
+                    )->pluck('id')
+            )
+            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->pluck('paid_principal')
             ->first();
 
-        return round((AttributeAccessorHelper::divnum($totalAmountPaid, $totalLoanAmount) * 100), 2);
+        return round((AttributeAccessorHelper::divnum($paidPrincipalAmount, $borrowerPrincipalAmount) * 100), 2);
     }
 
     public function loanPaymentProgressChart(Loan $loan)
     {
-        $totalLoanAmount = (float) Loan::selectRaw('COALESCE(SUM(total_amount), 0) as total_amount')
-            ->where('loan_id', $loan->id)
-            ->pluck('total_amount')
-            ->first();
-
-        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL)
-                    ->where('cancelled.source_type', Payment::class);
-            })
+        $loanPaidPrincipal = (float) CollectionTransaction::selectRaw(
+            'SUM(collection_transactions.amount) AS paid_principal'
+        )
             ->where('collection_transactions.loan_id', $loan->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
-            ->whereNull('cancelled.id')
-            ->pluck('total_paid')
+            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->pluck('paid_principal')
             ->first();
 
-        return AttributeAccessorHelper::divnum($totalAmountPaid, $totalLoanAmount);
+        return round(AttributeAccessorHelper::divnum($loanPaidPrincipal, $loan->amount) * 100, 2);
     }
 }
