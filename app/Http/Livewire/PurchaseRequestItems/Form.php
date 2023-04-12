@@ -5,12 +5,14 @@ namespace App\Http\Livewire\PurchaseRequestItems;
 use App\Enums\ItemType;
 use App\Models\Inventory;
 use App\Models\InventoryAdjustment;
+use App\Models\InventoryWithdrawalItem;
 use App\Models\Item;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
 use App\Models\Size;
 use App\Models\SupplierItem;
 use App\Services\CartItemInventoryService;
+use App\Services\InventoryWithdrawalService;
 use Livewire\Component;
 use AttributeAccessor;
 use Illuminate\Support\Carbon;
@@ -296,6 +298,7 @@ class Form extends Component
         $itemInventories = [];
         $expiryWatchers = [];
         $inventoryAdjustments = [];
+        $inventoryWithdrawalItemInsights = [];
 
         if ($item) {
             $itemInsights = (new CartItemInventoryService())->itemInsights($item->id);
@@ -306,13 +309,15 @@ class Form extends Component
                 ->orderByDesc('expiration_at')->take(5)->get();
             $inventoryAdjustments = InventoryAdjustment::whereItemId($item->id)
                 ->orderByDesc('date')->take(5)->get();
+            $inventoryWithdrawalItemInsights = (new InventoryWithdrawalService())->inventoryWithdrawalItemInsights($item->id);
         }
 
         return collect([
             'itemInsights' => $itemInsights,
             'itemInventories' => $itemInventories,
             'expiryWatchers' => $expiryWatchers,
-            'inventoryAdjustments' => $inventoryAdjustments
+            'inventoryAdjustments' => $inventoryAdjustments,
+            'inventoryWithdrawalItemInsights' => $inventoryWithdrawalItemInsights
         ]);
     }
 
@@ -367,6 +372,7 @@ class Form extends Component
         $itemInventories = $itemDetails['itemInventories'];
         $expiryWatchers = $itemDetails['expiryWatchers'];
         $inventoryAdjustments = $itemDetails['inventoryAdjustments'];
+        $inventoryWithdrawalItemInsights = $itemDetails['inventoryWithdrawalItemInsights'];
         $supplierItems = $this->getSupplierItems();
 
         return view('livewire.purchase-request-items.form', compact(
@@ -376,7 +382,8 @@ class Form extends Component
             'itemInsights',
             'itemInventories',
             'expiryWatchers',
-            'inventoryAdjustments'
+            'inventoryAdjustments', 
+            'inventoryWithdrawalItemInsights'
         ));
     }
 }

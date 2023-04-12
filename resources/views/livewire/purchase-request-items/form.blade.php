@@ -292,6 +292,8 @@
         @include('livewire.purchase-request-items.insights.expiry-watcher')
 
         @include('livewire.purchase-request-items.insights.inventory-adjustments')
+
+        @include('livewire.purchase-request-items.insights.inventory-withdrawals')
     </div>
 @endif
 </div>
