@@ -15,7 +15,9 @@ class ItemsSalesComparison extends Component
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
         'overviewDisplay' => ['except' => 'trimestral-item-activities'],
-        'selectedSupplier' => ['except' => 'All']
+        'selectedSupplier' => ['except' => 'All'],
+        'sortField' => ['except' => 'name'],
+        'sortOrder' => ['except' => 'asc']
     ];
 
     public $search;
@@ -23,6 +25,8 @@ class ItemsSalesComparison extends Component
     public $overviewDisplay = 'trimestral-item-activities';
     public $selectedSupplier = 'All';
     public $isLoading = false;
+    public $sortField = 'name';
+    public $sortOrder = 'asc';
     public $currentYear, $currentMonth, $lastMonth, $last2Month,
         $last3Month, $firstWeekOfMonth, $secondWeekOfMonth, 
         $thirdWeekOfMonth, $fourthWeekOfMonth, $fifthWeekOfMonth;
@@ -68,6 +72,8 @@ class ItemsSalesComparison extends Component
                 $consolidatedItems = $this->getItemSalesReportLastFourMonths(
                     $this->salesperson->id,
                     $this->selectedSupplier,
+                    $this->sortField,
+                    $this->sortOrder,
                     $this->search,
                     15
                 );
