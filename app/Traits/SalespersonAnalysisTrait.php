@@ -8,58 +8,58 @@ use Illuminate\Support\Facades\DB;
 
 trait SalespersonAnalysisTrait
 {
-	/**
-	 * Get a list of customers with their current and last month purchase orders and sales.
-	 *
-	 * @param int $salespersonId
-	 * @param string $sortField
-	 * @param string $sortOrder
-	 * @param string $search
-	 * @param int|null $perPage
-	 *
-	 * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection
-	 */
-	function getCustomersSalesBySalesperson(int $salespersonId, string $sortField = 'name', string $sortOrder = 'asc', $search, ?int $perPage = null)
-	{
-		$query = DB::table('customers')
-			->select('customers.id', 'customers.name', 'municipalities.name as municipality', 'barangays.name as barangay')
-			->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(NOW()) AND MONTH(carts.receipt_date) = MONTH(NOW()) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as current_month_po", [$salespersonId])
-			->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(NOW()) AND MONTH(carts.receipt_date) = MONTH(NOW()) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as current_month_sales", [$salespersonId])
-			->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as last_month_po",[$salespersonId])
-			->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as last_month_sales",[$salespersonId])
-			->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as last_2_month_po",[$salespersonId])
-			->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as last_2_month_sales",[$salespersonId])
-			->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as last_3_month_po",[$salespersonId])
-			->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as last_3_month_sales",[$salespersonId])
-			->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
-			->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
-			->join('customer_salesperson', 'customers.id', '=', 'customer_salesperson.customer_id')  
+    /**
+     * Get a list of customers with their current and last month purchase orders and sales.
+     *
+     * @param int $salespersonId
+     * @param string $sortField
+     * @param string $sortOrder
+     * @param string $search
+     * @param int|null $perPage
+     *
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection
+     */
+    function getCustomersSalesBySalesperson(int $salespersonId, string $sortField = 'name', string $sortOrder = 'asc', $search, ?int $perPage = null)
+    {
+        $query = DB::table('customers')
+            ->select('customers.id', 'customers.name', 'municipalities.name as municipality', 'barangays.name as barangay')
+            ->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(NOW()) AND MONTH(carts.receipt_date) = MONTH(NOW()) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as current_month_po", [$salespersonId])
+            ->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(NOW()) AND MONTH(carts.receipt_date) = MONTH(NOW()) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as current_month_sales", [$salespersonId])
+            ->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as last_month_po", [$salespersonId])
+            ->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as last_month_sales", [$salespersonId])
+            ->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as last_2_month_po", [$salespersonId])
+            ->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as last_2_month_sales", [$salespersonId])
+            ->selectRaw("(SELECT COUNT(1) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id) as last_3_month_po", [$salespersonId])
+            ->selectRaw("IFNULL(NULLIF((SELECT SUM(carts.total_sales) FROM carts WHERE carts.state = 'Completed' AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) AND carts.salesperson_id = ? AND carts.customer_id = customers.id),0),0) as last_3_month_sales", [$salespersonId])
+            ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
+            ->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
+            ->join('customer_salesperson', 'customers.id', '=', 'customer_salesperson.customer_id')
             ->where(function ($query) use ($search) {
                 $query->where('customers.name', 'like', '%' . $search . '%')
                     ->orWhere('municipalities.name', 'like', '%' . $search . '%')
-                        ->orWhere('barangays.name', 'like', '%' . $search . '%');
+                    ->orWhere('barangays.name', 'like', '%' . $search . '%');
             })
-			->where('customer_salesperson.salesperson_id', '=', $salespersonId);
+            ->where('customer_salesperson.salesperson_id', '=', $salespersonId);
 
-		switch ($sortField) {
-			case 'municipality':
-				$query->orderBy('municipalities.name', $sortOrder);
-				break;
-			case 'barangay':
-				$query->orderBy('barangays.name', $sortOrder);
-				break;
-			case 'current_month_sales':
-				$query->orderBy('current_month_sales', $sortOrder);
-				break;
-			case 'last_month_sales':
-				$query->orderBy('last_month_sales', $sortOrder);
-				break;
-			case 'last_2_month_sales':
-				$query->orderBy('last_2_month_sales', $sortOrder);
-				break;
-			case 'last_3_month_sales':
-				$query->orderBy('last_3_month_sales', $sortOrder);
-				break;
+        switch ($sortField) {
+            case 'municipality':
+                $query->orderBy('municipalities.name', $sortOrder);
+                break;
+            case 'barangay':
+                $query->orderBy('barangays.name', $sortOrder);
+                break;
+            case 'current_month_sales':
+                $query->orderBy('current_month_sales', $sortOrder);
+                break;
+            case 'last_month_sales':
+                $query->orderBy('last_month_sales', $sortOrder);
+                break;
+            case 'last_2_month_sales':
+                $query->orderBy('last_2_month_sales', $sortOrder);
+                break;
+            case 'last_3_month_sales':
+                $query->orderBy('last_3_month_sales', $sortOrder);
+                break;
             case 'current_month_po':
                 $query->orderBy('current_month_po', $sortOrder);
                 break;
@@ -72,36 +72,36 @@ trait SalespersonAnalysisTrait
             case 'last_3_month_po':
                 $query->orderBy('last_3_month_po', $sortOrder);
                 break;
-			case 'name':
-			default:
-				$query->orderBy('customers.name', $sortOrder);
-				break;
-		}
+            case 'name':
+            default:
+                $query->orderBy('customers.name', $sortOrder);
+                break;
+        }
 
-		if ($perPage !== null) {
-			return $query->paginate($perPage);
-		}
+        if ($perPage !== null) {
+            return $query->paginate($perPage);
+        }
 
-		return $query->get();
-	}
+        return $query->get();
+    }
 
     /**
-	 * Get a list of customers with their current and last month purchase orders and sales.
-	 *
-	 * @param int $firstWeek
-	 * @param int $secondWeek
-	 * @param int $thirdWeek
-	 * @param int $fourthWeek
-	 * @param int $fifthWeek
-	 * @param int $salespersonId
-	 * @param string $sortField
-	 * @param string $sortOrder
-	 * @param string $search
-	 * @param int|null $perPage
-	 *
-	 * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection
-	 */
-    public function weeksOfCurrentMonth(
+     * Get a list of customers with their current and last month purchase orders and sales.
+     *
+     * @param int $firstWeek
+     * @param int $secondWeek
+     * @param int $thirdWeek
+     * @param int $fourthWeek
+     * @param int $fifthWeek
+     * @param int $salespersonId
+     * @param string $sortField
+     * @param string $sortOrder
+     * @param string $search
+     * @param int|null $perPage
+     *
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection
+     */
+    public function customerSalesByWeeksOfCurrentMonth(
         int $firstWeek,
         int $secondWeek,
         int $thirdWeek,
@@ -129,9 +129,9 @@ trait SalespersonAnalysisTrait
             ->where(function ($query) use ($search) {
                 $query->where('customers.name', 'like', '%' . $search . '%')
                     ->orWhere('municipalities.name', 'like', '%' . $search . '%')
-                        ->orWhere('barangays.name', 'like', '%' . $search . '%');
+                    ->orWhere('barangays.name', 'like', '%' . $search . '%');
             })
-			->where('customer_salesperson.salesperson_id', '=', $salespersonId);
+            ->where('customer_salesperson.salesperson_id', '=', $salespersonId);
 
         switch ($sortField) {
             case 'municipality':
@@ -177,125 +177,71 @@ trait SalespersonAnalysisTrait
         return $query->get();
     }
 
-    public function itemsSalesComparison($currentYear, $currentMonth, $lastMonth, $last2Month, $salespersonId, $supplierId)
+    public function getItemSalesReportLastFourMonths($salespersonId = null, $supplierId = 'All', $search = null, $perPage = null)
     {
-        $items = Item::selectRaw(
-            'items.id, items.name, IFNULL(NULLIF(
-            	(SELECT SUM(quantity) FROM cart_items
-                INNER JOIN carts ON carts.id = cart_items.cart_id 
-                WHERE cart_items.item_id = items.id AND YEAR(cart_items.receipt_date) = ? AND MONTH(cart_items.receipt_date) = ? 
-				AND carts.salesperson_id = ?),0),0) AS quantity_sold',
-            [
-                intval(date('Y', strtotime($currentYear))),
-                intval(date('m', strtotime($currentMonth))),
-                $salespersonId
-            ]
-        )
-            ->when($supplierId != 'All', function ($query) use ($supplierId) {
-                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-                    ->where('supplier_items.supplier_id', '=', $supplierId);
+        $query = DB::table('items')
+            ->select('items.id', 'items.name');
+
+        if (!is_null($salespersonId)) {
+            $query->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                        WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 3 MONTH)) 
+                        AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH))
+                        AND carts.salesperson_id = ? AND carts.state = "Completed"), 0), 0) AS last_3_months_sold', [$salespersonId])
+                ->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                        WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 2 MONTH)) 
+                        AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH))
+                        AND carts.salesperson_id = ? AND carts.state = "Completed"), 0), 0) AS last_2_months_sold', [$salespersonId])
+                ->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                        WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 1 MONTH)) 
+                        AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH))
+                        AND carts.salesperson_id = ? AND carts.state = "Completed"), 0), 0) AS last_month_sold', [$salespersonId])
+                ->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                        WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(NOW()) 
+                        AND MONTH(carts.receipt_date) = MONTH(NOW())
+                        AND carts.salesperson_id = ? AND carts.state = "Completed"), 0), 0) AS current_month_sold', [$salespersonId]);
+        } else {
+            $query->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                    WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 3 MONTH)) 
+                    AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH))
+                    AND carts.state = "Completed"), 0), 0) AS last_3_months_sold')
+            ->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                    WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 2 MONTH)) 
+                    AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH))
+                    AND carts.state = "Completed"), 0), 0) AS last_2_months_sold')
+            ->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                    WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(DATE_SUB(NOW(), INTERVAL 1 MONTH)) 
+                    AND MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH))
+                    AND carts.state = "Completed"), 0), 0) AS last_month_sold')
+            ->selectRaw('IFNULL(NULLIF((SELECT SUM(quantity) FROM cart_items INNER JOIN carts ON carts.id = cart_items.cart_id 
+                    WHERE cart_items.item_id = items.id AND YEAR(carts.receipt_date) = YEAR(NOW()) 
+                    AND MONTH(carts.receipt_date) = MONTH(NOW())
+                    AND carts.state = "Completed"), 0), 0) AS current_month_sold');
+        }
+
+        $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+            ->leftJoin('cart_items', function ($join) use ($salespersonId) {
+                $join->on('cart_items.item_id', '=', 'items.id')
+                    ->leftJoin('carts', function ($join) use ($salespersonId) {
+                        $join->on('carts.id', '=', 'cart_items.cart_id')
+                            ->where('carts.state', '=', 'Completed')
+                            ->where('carts.salesperson_id', '=', $salespersonId);
+                    })
+                    ->whereYear('carts.receipt_date', '=', date('Y'))
+                    ->whereMonth('carts.receipt_date', '=', date('m'));
             })
-            ->get();
-
-        $lastMonthSales = Item::selectRaw(
-            'items.id, items.name, IFNULL(NULLIF(
-            	(SELECT SUM(quantity) FROM cart_items
-                INNER JOIN carts ON carts.id = cart_items.cart_id 
-                WHERE cart_items.item_id = items.id AND YEAR(cart_items.receipt_date) = ? AND MONTH(cart_items.receipt_date) = ? 
-				AND carts.salesperson_id = ?) ,0),0) AS quantity_sold',
-            [
-                intval(date('Y', strtotime($currentYear))),
-                intval(date('m', strtotime($lastMonth))),
-                $salespersonId
-            ]
-        )
             ->when($supplierId != 'All', function ($query) use ($supplierId) {
-                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-                    ->where('supplier_items.supplier_id', '=', $supplierId);
+                $query->where('supplier_items.supplier_id', '=', $supplierId);
             })
-            ->get();
-
-        $last2MonthSales = Item::selectRaw(
-            'items.id, items.name, IFNULL(NULLIF(
-            	(SELECT SUM(quantity) FROM cart_items
-                INNER JOIN carts ON carts.id = cart_items.cart_id 
-                WHERE cart_items.item_id = items.id AND YEAR(cart_items.receipt_date) = ? AND MONTH(cart_items.receipt_date) = ? 
-				AND carts.salesperson_id = ?),0),0) AS quantity_sold',
-            [
-                intval(date('Y', strtotime($currentYear))),
-                intval(date('m', strtotime($last2Month))),
-                $salespersonId
-            ]
-        )
-            ->when($supplierId != 'All', function ($query) use ($supplierId) {
-                return $query->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
-                    ->where('supplier_items.supplier_id', '=', $supplierId);
+            ->when($search, function ($query, $search) {
+                return $query->where('items.name', 'like', '%' . $search . '%');
             })
-            ->get();
+            ->groupBy('items.id', 'items.name');
 
-        $consolidatedItems = [];
-
-        foreach ($items as $item) {
-            $consolidatedItems[$item->id]['id'] = $item->id;
-            $consolidatedItems[$item->id]['name'] = $item->name;
-            $consolidatedItems[$item->id]['currentMonth'] = $item->quantity_sold;
+        if (!is_null($perPage)) {
+            return $query->paginate($perPage);
         }
 
-        foreach ($lastMonthSales as $item) {
-            $consolidatedItems[$item->id]['lastMonth'] = $item->quantity_sold;
-        }
-
-        foreach ($last2MonthSales as $item) {
-            $consolidatedItems[$item->id]['last2Month'] = $item->quantity_sold;
-            $consolidatedItems[$item->id]['colors'] = $this->getitemsSalesComparisonColor($consolidatedItems[$item->id]);
-        }
-
-        return $consolidatedItems;
-    }
-
-    private function getItemsSalesComparisonColor($item)
-    {
-        $colors = [];
-
-        $numbers = array(floatVal($item['currentMonth']), floatVal($item['lastMonth']), floatVal($item['last2Month']));
-        $max_value = max($numbers); // returns 25
-        $max_index = array_search($max_value, $numbers); // returns 4
-
-        $colors['currentMonthColor'] = '';
-        $colors['lastMonthColor'] = '';
-        $colors['last2MonthColor'] = '';
-        if ($max_index == 0 && floatVal($item['currentMonth']) > 0) {
-            $colors['currentMonthColor'] = 'green';
-        } elseif ($max_index == 1 && floatVal($item['lastMonth']) > 0) {
-            $colors['lastMonthColor'] = 'green';
-        } elseif ($max_index == 2 && floatVal($item['last2Month']) > 0) {
-            $colors['last2MonthColor'] = 'green';
-        }
-
-        $min_value = min($numbers); // returns 25
-        $min_index = array_search($min_value, $numbers); // returns 4
-
-        if ($min_index == 0) {
-            $colors['currentMonthColor'] = 'red';
-        } elseif ($min_index == 1) {
-            $colors['lastMonthColor'] = 'red';
-        } elseif ($min_index == 2) {
-            $colors['last2MonthColor'] = 'red';
-        }
-
-        if (floatVal($item['currentMonth']) <= 0) {
-            $colors['currentMonthColor'] = 'red';
-        }
-
-        if (floatVal($item['lastMonth']) <= 0) {
-            $colors['lastMonthColor'] = 'red';
-        }
-
-        if (floatVal($item['last2Month']) <= 0) {
-            $colors['last2MonthColor'] = 'red';
-        }
-
-        return $colors;
+        return $query->get();
     }
 
     public function weeklyItemActivities(
