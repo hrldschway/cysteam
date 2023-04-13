@@ -6,26 +6,59 @@
                     Items Sales Comparison 
                 </h3>
             </div>
-            <div class="card-toolbar">
-                <div wire:ignore>
-                    <div class="input-group d-flex flex-nowrap">
-                        <select wire:model.lazy="overviewDisplay" name="overview-display" id="overview-display"
-                            class="form-control searchable-select">
-                            <option value="trimestral-item-activities">Current month & last 2 months</option>
-                            <option value="weekly-item-activities">Weeks in current month</option>
-                        </select>
-                    </div>
-                </div>
-                <div wire:ignore>
-                    <div class="input-group d-flex flex-nowrap ml-3">
-                        <select wire:model="selectedSupplier" id="supplier-select" style="width: 330px"
-                            class="appearance-none border rounded p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                        </select>
-                    </div>
-                </div>
-            </div>
         </div>
         <div class="card-body pt-3">
+            <div class="w-100 d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model.lazy="overviewDisplay" name="overview-display" id="overview-display"
+                                class="form-control searchable-select">
+                                <option value="trimestral-item-activities">Current month & last 3 months</option>
+                                <option value="weekly-item-activities">Weeks in current month</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap ml-3">
+                            <select wire:model="selectedSupplier" id="supplier-select" style="width: 330px"
+                                class="appearance-none border rounded p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div wire:ignore class="d-flex flex-nowrap border border-muted rounded-md p-1 ml-2">
+                    @switch($overviewDisplay)
+                        @case('trimestral-item-activities')
+                            <div wire:ignore>
+                                <div class="input-group d-flex flex-nowrap">
+                                    <select wire:model.lazy="sortField" id="sort-field" name="sort-field"
+                                        class="form-control searchable-select">
+                                        <option value="name">Name</option>
+                                        <option value="current_month_sold">Current Month Sold</option>
+                                        <option value="last_month_sold">Last Month Sold</option>
+                                        <option value="last_2_months_sold">Last 2 Months Sold</option>
+                                        <option value="last_3_months_sold">Last 3 Months Sold</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div wire:ignore>
+                                <div class="input-group d-flex flex-nowrap ml-2">
+                                    <select wire:model.lazy="sortOrder" id="sort-order" name="sort-order"
+                                        class="form-control searchable-select">
+                                        <option value="asc">Ascending</option>
+                                        <option value="desc">Descending</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center text-muted font-weight-bold flex-nowrap mx-2">
+                                <i class="fas fa-sort mr-1"></i>
+                                Sort
+                            </div>
+                        @break
+                    @endswitch
+                </div>
+            </div>
             <div class="w-100">
                 <div class="form-group mb-0">
                     <div class="input-group">
@@ -42,7 +75,7 @@
                     <span class="text-dark-75 text-xl">Loading...</span>
                 </div>
             </div>
-            @if ($consolidatedItems->isNotEmpty())
+            @if ($overviewDisplay == 'trimestral-item-activities' ? $consolidatedItems->isNotEmpty() : !empty($consolidatedItems))
                 @switch($overviewDisplay)
                     @case('trimestral-item-activities')
                         <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
@@ -72,16 +105,16 @@
                                                 {{ $item->name }}
                                             </a>
                                         </td>
-                                        <td class="text-center">
+                                        <td class="text-center @if ($sortField == 'last_3_months_sold') bg-light-success text-success @endif">
                                             {{ number_format($item->last_3_months_sold, 2) }}
                                         </td>
-                                        <td class="text-center">
+                                        <td class="text-center @if ($sortField == 'last_2_months_sold') bg-light-success text-success @endif">
                                             {{ number_format($item->last_2_months_sold, 2) }}
                                         </td>
-                                        <td class="text-center">
+                                        <td class="text-center @if ($sortField == 'last_month_sold') bg-light-success text-success @endif">
                                             {{ number_format($item->last_month_sold, 2) }}
                                         </td>
-                                        <td class="text-center">
+                                        <td class="text-center @if ($sortField == 'current_month_sold') bg-light-success text-success @endif">
                                             {{ number_format($item->current_month_sold, 2) }}
                                         </td>
                                     </tr>
@@ -158,6 +191,8 @@
         $(document).ready(function() {
             renderOverviewDisplaySelect();
             renderSuppliersSelect();
+            renderSortFieldSelect();
+            renderSortOrderSelect();
         });
 
         function renderOverviewDisplaySelect() {
@@ -199,6 +234,28 @@
 
             $('#supplier-select').on('change', function(e) {
                 @this.set('selectedSupplier', e.target.value);
+            });
+        }
+
+        function renderSortFieldSelect() {
+            $('#sort-field').select2({
+                placeholder: 'Select sort field',
+                width: "100%",
+            });
+
+            $('#sort-field').on('change', function(e) {
+                @this.set('sortField', e.target.value);
+            });
+        }
+
+        function renderSortOrderSelect() {
+            $('#sort-order').select2({
+                placeholder: 'Select sort order',
+                width: "100%",
+            });
+
+            $('#sort-order').on('change', function(e) {
+                @this.set('sortOrder', e.target.value);
             });
         }
     </script>
