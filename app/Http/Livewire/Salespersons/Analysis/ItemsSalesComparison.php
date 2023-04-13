@@ -18,13 +18,14 @@ class ItemsSalesComparison extends Component
         'selectedSupplier' => ['except' => 'All']
     ];
 
+    public $search;
     public $salesperson;
     public $overviewDisplay = 'trimestral-item-activities';
     public $selectedSupplier = 'All';
     public $isLoading = false;
     public $currentYear, $currentMonth, $lastMonth, $last2Month,
-        $firstWeekOfMonth, $secondWeekOfMonth, $thirdWeekOfMonth,
-        $fourthWeekOfMonth, $fifthWeekOfMonth;
+        $last3Month, $firstWeekOfMonth, $secondWeekOfMonth, 
+        $thirdWeekOfMonth, $fourthWeekOfMonth, $fifthWeekOfMonth;
 
     public function mount($salespersonId)
     {
@@ -34,6 +35,7 @@ class ItemsSalesComparison extends Component
         $this->currentMonth = Carbon::now()->startOfMonth()->format('Y-m');
         $this->lastMonth = Carbon::now()->startOfMonth()->subMonth()->format('Y-m');
         $this->last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
+        $this->last3Month  = Carbon::now()->startOfMonth()->subMonth(3)->format('Y-m');
         $this->getWeekNumbersOfMonth();
     }
 
@@ -63,13 +65,11 @@ class ItemsSalesComparison extends Component
         switch ($this->overviewDisplay) {
             case 'trimestral-item-activities':
                 $this->isLoading = true;
-                $consolidatedItems = $this->itemsSalesComparison(
-                    $this->currentYear,
-                    $this->currentMonth,
-                    $this->lastMonth,
-                    $this->last2Month,
+                $consolidatedItems = $this->getItemSalesReportLastFourMonths(
                     $this->salesperson->id,
-                    $this->selectedSupplier
+                    $this->selectedSupplier,
+                    $this->search,
+                    15
                 );
                 $this->isLoading = false;
                 break;

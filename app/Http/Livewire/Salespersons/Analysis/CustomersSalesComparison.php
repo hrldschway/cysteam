@@ -103,7 +103,7 @@ class CustomersSalesComparison extends Component
             
             case 'weekly-customer-activities':
                 $this->isLoading = true;
-                $consolidatedCustomers = $this->weeksOfCurrentMonth(
+                $consolidatedCustomers = $this->customerSalesByWeeksOfCurrentMonth(
                     $this->firstWeek,
                     $this->secondWeek,
                     $this->thirdWeek,
