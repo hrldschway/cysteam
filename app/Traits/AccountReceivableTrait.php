@@ -3,12 +3,11 @@
 namespace App\Traits;
 
 use Illuminate\Support\Facades\DB;
-use App\Models\Customer;
 
 trait AccountReceivableTrait
 {
-	public function accountReceivablesOverview() {
-		$results = DB::table(function($query) {
+	public function accountReceivablesOverview($search = null, $perPage = null) {
+		$results = DB::table(function($query) use ($search) {
 			$query->select(
 				'customers.id',
 				'customers.name',
@@ -29,14 +28,24 @@ trait AccountReceivableTrait
 			)
 			->from('customers')
 			->leftJoin('collections', 'collections.customer_id', '=', 'customers.id')
-			->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
+			->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')  
+			->where(function ($query) use ($search) {
+				$query->where('customers.name', 'like', '%' . $search . '%')
+					->orWhere('customers.company', 'like', '%' . $search . '%')
+					->orWhere('customers.personnel_name', 'like', '%' . $search . '%')
+					->orWhere('municipalities.name', 'like', '%' . $search . '%')
+					->orWhere('barangays.name', 'like', '%' . $search . '%');
+			})
 			->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id');
 		}, 'account_receivables')
-		->where('total', '>', 0)
-		->orderBy('ar_1_15_days', 'DESC')
-		->get();
+		->where('total', '>', 0) 
+		->orderBy('ar_1_15_days', 'DESC');
+		
+		if ($perPage != null) {
+			return $results->paginate($perPage);
+		}
 
-		return $results;
+		return $results->get();
 	}
     public function accountReceivables($salespersonId, $selectedCollectionGroup, $startDateRange, $endDateRange, $search, $paginate = true)
     {
