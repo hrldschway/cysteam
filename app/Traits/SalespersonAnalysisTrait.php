@@ -177,7 +177,7 @@ trait SalespersonAnalysisTrait
         return $query->get();
     }
 
-    public function getItemSalesReportLastFourMonths($salespersonId = null, $supplierId = 'All', $search = null, $perPage = null)
+    public function getItemSalesReportLastFourMonths($salespersonId = null, $supplierId = 'All', $sortField = 'name', $sortOrder = 'asc', $search = null, $perPage = null)
     {
         $query = DB::table('items')
             ->select('items.id', 'items.name');
@@ -236,6 +236,25 @@ trait SalespersonAnalysisTrait
                 return $query->where('items.name', 'like', '%' . $search . '%');
             })
             ->groupBy('items.id', 'items.name');
+
+        switch ($sortField) {
+            case 'current_month_sold':
+                $query->orderBy('current_month_sold', $sortOrder);
+                break;
+            case 'last_month_sold':
+                $query->orderBy('last_month_sold', $sortOrder);
+                break;
+            case 'last_2_months_sold':
+                $query->orderBy('last_2_months_sold', $sortOrder);
+                break;
+            case 'last_3_months_sold':
+                $query->orderBy('last_3_months_sold', $sortOrder);
+                break;
+            case 'name':
+            default:
+                $query->orderBy('items.name', $sortOrder);
+                break;
+        }
 
         if (!is_null($perPage)) {
             return $query->paginate($perPage);
