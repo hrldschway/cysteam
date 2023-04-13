@@ -50,7 +50,6 @@ trait CollectionTrait
                         }
                     }
                     $collectionTransaction->save();
-
                     $this->updateCollection($collection);
                     break;
                 case Payment::class:
@@ -63,32 +62,35 @@ trait CollectionTrait
 
                     $parentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
 
-					$collectionTransaction->balance = $parentCollectionTransaction->balance;
+                    $collectionTransaction->balance = $parentCollectionTransaction->balance;
                     $collectionTransaction->transaction_code = $transaction_code;
-                    $collectionTransaction->payment_type = $model->payment_amount_type;
+                    $collectionTransaction->payment_type = $model->payment_amount_type ? $model->payment_amount_type : $remarks;
                     $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
-					
+
                     $parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
                     $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
                     $parentCollectionTransaction->save();
 
-                    if ($parentCollectionTransaction->source_type = AmortizationSchedule::class || 
-                        $parentCollectionTransaction->source_type = LoanPenalty::class) {
+                    if ($parentCollectionTransaction->source_type = AmortizationSchedule::class ||
+                        $parentCollectionTransaction->source_type = LoanPenalty::class
+                    ) {
                         $collectionTransaction->borrower_id = $parentCollectionTransaction->borrower_id;
                         $collectionTransaction->loan_id = $parentCollectionTransaction->loan_id;
                     }
 
                     $collectionTransaction->save();
-                    
-					// Update loan balance if payment is made for loan
-					if (is_int($collectionTransaction->loan_id) && is_int($collectionTransaction->borrower_id) &&
-						$collectionTransaction->loan_id > 0 && $collectionTransaction->borrower_id > 0) {
-						$loan = Loan::find($parentCollectionTransaction->loan_id);
-						if ($loan->balance > 0) {
-							$loan->balance = ($amount > $loan->balance) ? 0 : $loan->balance - $amount;
-							$loan->save();
-						}
-					}
+
+                    // Update loan balance if payment is made for loan
+                    if (
+                        is_int($collectionTransaction->loan_id) && is_int($collectionTransaction->borrower_id) &&
+                        $collectionTransaction->loan_id > 0 && $collectionTransaction->borrower_id > 0
+                    ) {
+                        $loan = Loan::find($parentCollectionTransaction->loan_id);
+                        if ($loan->balance > 0) {
+                            $loan->balance = ($amount > $loan->balance) ? 0 : $loan->balance - $amount;
+                            $loan->save();
+                        }
+                    }
 
                     $this->updateCollection($collection);
                     break;
@@ -100,7 +102,7 @@ trait CollectionTrait
 
                     $this->updateCollection($collection);
                     break;
-                
+
                 case LoanPenalty::class:
                     $collectionTransaction->borrower_id = $model->loan->borrower_id;
                     $collectionTransaction->loan_id = $model->loan->id;
@@ -114,7 +116,7 @@ trait CollectionTrait
                         $collectionGroup = CollectionGroup::where('name', $loan->loan_number)->where('customer_id', $loan->borrower->customer->id)->first();
                         $collectionTransaction->collection_group_id = $collectionGroup->id;
                     }
-                    
+
                     $collectionTransaction->save();
 
                     $this->updateCollection($collection);
@@ -145,12 +147,12 @@ trait CollectionTrait
                     $this->updateCollection($collection);
                     break;
 
-				case AmortizationSchedule::class:
+                case AmortizationSchedule::class:
                     $collectionTransaction->borrower_id = $model->loan->borrower_id;
                     $collectionTransaction->loan_id = $model->loan->id;
-					$collectionTransaction->balance = $amount;
+                    $collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = 'Amortization schedule ' . $model->due_date;
-					$collectionTransaction->due_date_at = $model->due_date;
+                    $collectionTransaction->due_date_at = $model->due_date;
 
                     $loan = Loan::find($model->loan->id);
 
@@ -162,7 +164,7 @@ trait CollectionTrait
                     $collectionTransaction->save();
 
                     $this->updateCollection($collection);
-					break;
+                    break;
             }
         });
     }
