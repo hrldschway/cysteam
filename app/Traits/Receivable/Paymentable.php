@@ -13,7 +13,6 @@ use App\Models\Customer;
 use App\Models\Loan;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
-use App\Models\User;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -72,7 +71,7 @@ trait Paymentable
         }
     }
 
-    public function chargePayment(Loan $loan, ChargeType $chargeType, float $amount, string $description, int $userId)
+    public function chargePayment(Loan $loan, ChargeType $chargeType, float $amount, string $datePaid, int $userId, ?bool $isSubmitted = false)
     {
         if (
             $customer = Customer::where(
@@ -86,10 +85,19 @@ trait Paymentable
                 'charge_type' => $chargeType,
                 'description' => $description ?? 'n/a',
                 'amount' => $amount,
-                'user_id' => $userId
+                'user_id' => $userId,
+                'is_submitted' => $isSubmitted
             ]);
             $loanPenalty->save();
-            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::ADD(), $amount, $description);
+
+            $amortizationScheduleId = CollectionTransaction::select('amortization_schedule_id')
+                ->where('loan_id', $loan->id)
+                ->where('source_type', AmortizationSchedule::class)
+                ->where('due_date_at', '>=', $datePaid)
+                ->pluck('amortization_schedule_id')
+                ->first();
+
+            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::PAYMENT(), $amount, $datePaid, null, null, $amortizationScheduleId);
         }
     }
 
