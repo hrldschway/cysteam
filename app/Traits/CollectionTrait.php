@@ -65,6 +65,7 @@ trait CollectionTrait
                     $collectionTransaction->balance = $parentCollectionTransaction->balance;
                     $collectionTransaction->transaction_code = $transaction_code;
                     $collectionTransaction->payment_type = $model->payment_amount_type ? $model->payment_amount_type : $remarks;
+                    $collectionTransaction->due_date_at = $model->date;
                     $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
 
                     $parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
@@ -109,6 +110,9 @@ trait CollectionTrait
                     $collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = $model->description;
                     $collectionTransaction->extra_parameter = $model->charge_type;
+                    $collectionTransaction->payment_type = $model->charge_type;
+                    $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
+                    $collectionTransaction->due_date_at = $due_date_at;
 
                     $loan = Loan::find($model->loan->id);
 
@@ -150,6 +154,7 @@ trait CollectionTrait
                 case AmortizationSchedule::class:
                     $collectionTransaction->borrower_id = $model->loan->borrower_id;
                     $collectionTransaction->loan_id = $model->loan->id;
+                    $collectionTransaction->amortization_schedule_id = $model->id;
                     $collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = 'Amortization schedule ' . $model->due_date;
                     $collectionTransaction->due_date_at = $model->due_date;
