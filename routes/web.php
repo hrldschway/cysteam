@@ -192,6 +192,7 @@ use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\CollateralTypeController;
+use App\Http\Controllers\ComparativeSalesController;
 use App\Http\Controllers\CustomerDivisionController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
@@ -412,6 +413,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('truckings/{trucking}/batch-delivery/{batchDelivery}/detach', [TruckingController::class, 'detachBatchDelivery'])->middleware('can:update,trucking')->name('detachBatchDelivery');
     });
 
+    Route::name('comparativeSales.')->group(function () {
+        Route::get('comparative-sales', [ComparativeSalesController::class, 'index'])->name('index');
+        Route::get('comparative-sales/items', [ComparativeSalesController::class, 'items'])->name('items');
+        Route::get('comparative-sales/customers', [ComparativeSalesController::class, 'customers'])->name('customers');
+    });
 
     /**
      * Routes or collections.
