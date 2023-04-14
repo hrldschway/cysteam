@@ -91,19 +91,19 @@ class CustomersSalesComparison extends Component
         switch ($this->overviewDisplay) {
             case 'trimestral-customer-activities':
                 $this->isLoading = true;
-                $consolidatedCustomers = $this->getCustomersSalesBySalesperson(
+                $consolidatedCustomers = $this->getCustomerSalesByLastFourMonths(
                     $this->salesperson->id,
                     $this->sortField,
                     $this->sortOrder,
                     $this->search,
-                    null
+                    50
                 );
                 $this->isLoading = false;
                 break;
             
             case 'weekly-customer-activities':
                 $this->isLoading = true;
-                $consolidatedCustomers = $this->customerSalesByWeeksOfCurrentMonth(
+                $consolidatedCustomers = $this->getCustomerSalesByWeeksOfCurrentMonth(
                     $this->firstWeek,
                     $this->secondWeek,
                     $this->thirdWeek,
@@ -113,7 +113,7 @@ class CustomersSalesComparison extends Component
                     $this->weeklySortField,
                     $this->sortOrder,
                     $this->search,
-                    null
+                    50
                 );
                 $this->isLoading = false;
                 break;

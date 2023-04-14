@@ -221,6 +221,11 @@
                         </table>
                     @break
                 @endswitch
+                @if(method_exists($consolidatedCustomers, 'links'))
+                    <div class="d-flex justify-content-center">
+                        {{ $consolidatedCustomers->links() }}
+                    </div>
+                @endif
             @else
                 <div class="w-100 d-flex justify-content-center">
                     <div class="d-flex flex-col align-items-center">
