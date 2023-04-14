@@ -72,14 +72,128 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
                 $this->makeLoanPayment($loan, $row, PaymentAmountType::LENDING_LOAN_VAT);
                 break;
             case 'Lending Loan ' . PaymentAmountType::PENALTY:
-                $chargeRemarks = 'Lending Loan Penalty';
-                $this->chargePayment($loan, ChargeType::PENALTY(), (float) Arr::get($row, 'amount_paid', 0), $chargeRemarks, $this->userId);
+                $this->chargePayment(
+                    $loan,
+                    ChargeType::PENALTY(),
+                    (float) Arr::get($row, 'amount_paid', 0),
+                    gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)),
+                    $this->userId,
+                    true,
+                    gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400))
+                );
                 break;
             default:
                 $chargeRemarks = trim(Str::replace('Lending Loan', '', Arr::get($row, 'payment_amount_type'))) . ' Amount Overpaid';
-                $this->chargePayment($loan, ChargeType::CHARGES(), (float) Arr::get($row, 'amount_paid', 0), $chargeRemarks, $this->userId);
+                $this->chargePayment($loan, ChargeType::CHARGES(), (float) Arr::get($row, 'amount_paid', 0), $chargeRemarks, $this->userId, true);
                 break;
         }
+    }
+
+    private function getAmortizationCollectionTransaction(Loan $loan, array $row, string $paymentAmountType): CollectionTransaction
+    {
+        $beforeDueAmortization = CollectionTransaction::select('collection_transactions.*')
+            ->selectRaw(
+                "CASE
+                    WHEN ? = 'Lending Loan Principal' THEN amortization_schedules.principal_amount
+                    WHEN ? = 'Lending Loan Interest' THEN amortization_schedules.interest
+                    WHEN ? = 'Lending Loan Vat' THEN amortization_schedules.vat
+                END AS amount_to_pay",
+                [$paymentAmountType, $paymentAmountType, $paymentAmountType]
+            )
+            ->selectRaw('COALESCE(SUM(payments.amount), 0) AS paid_amount')
+            ->join('amortization_schedules', 'amortization_schedules.id', 'collection_transactions.source_id')
+            ->leftJoin('collection_transactions as payments', function ($leftJoin) use ($paymentAmountType) {
+                $leftJoin->on('payments.reference_id', 'collection_transactions.id')
+                    ->where('payments.payment_type', $paymentAmountType);
+            })
+            ->where('collection_transactions.loan_id', $loan->id)
+            ->where('collection_transactions.source_type', AmortizationSchedule::class)
+            ->whereYear('collection_transactions.due_date_at', gmdate("Y", ((Arr::get($row, 'due_date') - 25569) * 86400)))
+            ->whereMonth('collection_transactions.due_date_at', gmdate("m", ((Arr::get($row, 'due_date') - 25569) * 86400)))
+            ->groupBy(
+                'collection_transactions.id',
+                'collection_transactions.collection_id',
+                'collection_transactions.collection_group_id',
+                'collection_transactions.borrower_id',
+                'collection_transactions.loan_id',
+                'collection_transactions.amortization_schedule_id',
+                'collection_transactions.source_id',
+                'collection_transactions.source_type',
+                'collection_transactions.due_date_at',
+                'collection_transactions.type',
+                'collection_transactions.amount',
+                'collection_transactions.remarks',
+                'collection_transactions.reference_id',
+                'collection_transactions.balance',
+                'collection_transactions.extra_parameter',
+                'collection_transactions.transaction_code',
+                'collection_transactions.payment_type',
+                'collection_transactions.created_at',
+                'collection_transactions.updated_at',
+                'collection_transactions.deleted_at',
+                'amortization_schedules.principal_amount',
+                'amortization_schedules.interest',
+                'amortization_schedules.vat'
+            )
+            ->havingRaw('paid_amount < amount_to_pay')
+            ->orderBy('collection_transactions.due_date_at')
+            ->first();
+
+        $afterDueAmortization = CollectionTransaction::select('collection_transactions.*')
+            ->selectRaw(
+                "CASE
+                    WHEN ? = 'Lending Loan Principal' THEN amortization_schedules.principal_amount
+                    WHEN ? = 'Lending Loan Interest' THEN amortization_schedules.interest
+                    WHEN ? = 'Lending Loan Vat' THEN amortization_schedules.vat
+                END AS amount_to_pay",
+                [$paymentAmountType, $paymentAmountType, $paymentAmountType]
+            )
+            ->selectRaw('COALESCE(SUM(payments.amount), 0) AS paid_amount')
+            ->join('amortization_schedules', 'amortization_schedules.id', 'collection_transactions.source_id')
+            ->leftJoin('collection_transactions as payments', function ($leftJoin) use ($paymentAmountType) {
+                $leftJoin->on('payments.reference_id', 'collection_transactions.id')
+                    ->where('payments.payment_type', $paymentAmountType);
+            })
+            ->where('collection_transactions.loan_id', $loan->id)
+            ->where('collection_transactions.source_type', AmortizationSchedule::class)
+            ->where('collection_transactions.due_date_at', '<', gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)))
+            ->groupBy(
+                'collection_transactions.id',
+                'collection_transactions.collection_id',
+                'collection_transactions.collection_group_id',
+                'collection_transactions.borrower_id',
+                'collection_transactions.loan_id',
+                'collection_transactions.amortization_schedule_id',
+                'collection_transactions.source_id',
+                'collection_transactions.source_type',
+                'collection_transactions.due_date_at',
+                'collection_transactions.type',
+                'collection_transactions.amount',
+                'collection_transactions.remarks',
+                'collection_transactions.reference_id',
+                'collection_transactions.balance',
+                'collection_transactions.extra_parameter',
+                'collection_transactions.transaction_code',
+                'collection_transactions.payment_type',
+                'collection_transactions.created_at',
+                'collection_transactions.updated_at',
+                'collection_transactions.deleted_at',
+                'amortization_schedules.principal_amount',
+                'amortization_schedules.interest',
+                'amortization_schedules.vat'
+            )
+            ->havingRaw('paid_amount < amount_to_pay')
+            ->orderBy('collection_transactions.due_date_at')
+            ->first();
+
+        $selectedAmortization = $beforeDueAmortization
+            ? $beforeDueAmortization : $afterDueAmortization;
+
+        return $selectedAmortization
+            ? $selectedAmortization
+            : CollectionTransaction::where('loan_id', $loan->id)
+            ->where('source_type', AmortizationSchedule::class)
+            ->first();
     }
 
     private function makeLoanPayment(
@@ -87,19 +201,7 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
         array $row,
         string $paymentAmountType
     ) {
-        $selectedAmortization = CollectionTransaction::where('loan_id', $loan->id)
-            ->where('due_date_at', '<=', gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)))
-            ->where('source_type', AmortizationSchedule::class)
-            ->orderByDesc('due_date_at')
-            ->first();
-
-        $collectionTransactionAmortization = $selectedAmortization
-            ? $selectedAmortization
-            : CollectionTransaction::where('loan_id', $loan->id)
-            ->where('source_type', AmortizationSchedule::class)
-            ->first();
-
-        if ($collectionTransactionAmortization) {
+        if ($collectionTransactionAmortization = $this->getAmortizationCollectionTransaction($loan, $row, $paymentAmountType)) {
             $payment = new Payment([
                 'collection_transaction_id' => $collectionTransactionAmortization->id,
                 'customer_id' => Borrower::select('customer_id')
