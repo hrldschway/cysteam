@@ -18,6 +18,7 @@ class LoanPenalty extends Model
         'charge_type',
         'description',
         'amount',
+        'is_submitted',
         'is_automated'
     ];
 
