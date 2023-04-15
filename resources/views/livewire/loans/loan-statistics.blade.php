@@ -251,7 +251,7 @@
 
                                                 <td>
                                                     <span class="d-block font-weight-bold">
-                                                        @money($amortizationSchedule->totalPayment ?? 0, 'PHP')
+                                                        @money($amortizationSchedule->total_paid_amount ?? 0, 'PHP')
                                                     </span>
                                                 </td>
                                             </tr>
