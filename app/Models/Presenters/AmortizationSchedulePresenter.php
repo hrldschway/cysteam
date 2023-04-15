@@ -11,6 +11,36 @@ use App\Models\Payment;
 
 trait AmortizationSchedulePresenter
 {
+    public function getTotalPaidAmountAttribute(): float
+    {
+        return CollectionTransaction::selectRaw(
+            'COALESCE(SUM(collection_transactions.amount), 0) AS total_paid'
+        )
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->whereIn('cancelled.source_type', [Payment::class, LoanPenalty::class])
+                    ->where('collection_transactions.type', CollectionTransactionType::CANCEL);
+            })
+            ->whereIn(
+                'collection_transactions.payment_type',
+                [
+                    PaymentAmountType::LENDING_LOAN_PRINCIPAL, PaymentAmountType::LENDING_LOAN_INTEREST,
+                    PaymentAmountType::LENDING_LOAN_VAT, PaymentAmountType::PENALTY
+                ]
+            )
+            ->where(
+                'collection_transactions.amortization_schedule_id',
+                CollectionTransaction::select('amortization_schedule_id')
+                    ->where('source_id', $this->id)
+                    ->where('source_type', AmortizationSchedule::class)
+                    ->pluck('amortization_schedule_id')
+                    ->first()
+            )
+            ->whereNull('cancelled.id')
+            ->pluck('total_paid')
+            ->first();
+    }
+
     public function getPaidPrincipalAmountAttribute(): float
     {
         return CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS paid_principal')
