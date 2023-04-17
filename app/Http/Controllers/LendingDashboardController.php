@@ -7,10 +7,10 @@ use App\Enums\ChargeType;
 use App\Enums\LoanDeductionType;
 use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
+use App\Enums\UserRole;
 use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\BorrowerApplication;
-use App\Models\CollectionTransaction;
 use App\Models\ExpenseDistribution;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
@@ -33,15 +33,15 @@ class LendingDashboardController extends Controller
             $query->where('state', LoanState::FULLY_PAID);
         })->count();
 
-        $newBorrowersThisMonth = Borrower::wherehas('loans', function ($query){
+        $newBorrowersThisMonth = Borrower::wherehas('loans', function ($query) {
             $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
         })->count();
 
-        $newBorrowersLastThreeMonths = Borrower::wherehas('loans', function ($query){
+        $newBorrowersLastThreeMonths = Borrower::wherehas('loans', function ($query) {
             $query->where('created_at', '>=', Carbon::now()->subMonths(3));
         })->count();
 
-        $newBorrowersThisYear = Borrower::wherehas('loans', function ($query){
+        $newBorrowersThisYear = Borrower::wherehas('loans', function ($query) {
             $query->whereYear('created_at', '>=', Carbon::now()->year);
         })->count();
 
@@ -95,7 +95,7 @@ class LendingDashboardController extends Controller
 
         $totalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('total_amount');
 
-        $totalPenaltyOutstandingOpenLoans = LoanPenalty::whereHas('loan', function ($query){
+        $totalPenaltyOutstandingOpenLoans = LoanPenalty::whereHas('loan', function ($query) {
             $query->where('state', LoanState::OPEN);
         })->where('charge_type', ChargeType::PENALTY)->sum('amount');
 
@@ -103,24 +103,53 @@ class LendingDashboardController extends Controller
 
         $penaltyThisYear = LoanPenalty::whereYear('created_at', Carbon::now()->year)->where('is_submitted', 1)->sum('amount');
 
-        $feeOutsdandingOpenLoans = LoanDeduction::wherehas('loan', function ($query){
+        $feeOutsdandingOpenLoans = LoanDeduction::wherehas('loan', function ($query) {
             $query->where('state', LoanState::OPEN);
         })->sum('amount');
 
-        return view('lending_dashboard.index', compact('totalBorrowers', 'processingLoans', 'deniedLoansThisMonth',  'deniedLoansThisYear', 'fullyPaidLoansThisYear', 
-            'fullyPaidLoansThisMonth', 'defaultLoansThisMonth', 'defaultLoansThisYear', 'activeBorrowers', 'fullyPaidBorrowers',
-            'netProceedsThisMonth', 'netProceedsThisYear', 'openLoans', 'openLoansReleasedThisMonth', 'newBorrowersThisMonth',
-            'newBorrowersLastThreeMonths', 'newBorrowersThisYear', 'notTakeUpLoansThisMonth', 'notTakeUpLoansThisYear', 'totalLoans',
-            'totalLoansThisMonth', 'totalLoansThisYear', 'totalInterest', 'totalInterestThisMonth', 'totalInterestThisYear',
-            'totalLoanProcessingFeeThisMonth', 'totalLoanProcessingFeeThisYear', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
-            'totalOutstandingOpenLoans', 'penaltyThisMonth', 'penaltyThisYear', 'feeOutsdandingOpenLoans', 'totalPenaltyOutstandingOpenLoans'));
+        return view('lending_dashboard.index', compact(
+            'totalBorrowers',
+            'processingLoans',
+            'deniedLoansThisMonth',
+            'deniedLoansThisYear',
+            'fullyPaidLoansThisYear',
+            'fullyPaidLoansThisMonth',
+            'defaultLoansThisMonth',
+            'defaultLoansThisYear',
+            'activeBorrowers',
+            'fullyPaidBorrowers',
+            'netProceedsThisMonth',
+            'netProceedsThisYear',
+            'openLoans',
+            'openLoansReleasedThisMonth',
+            'newBorrowersThisMonth',
+            'newBorrowersLastThreeMonths',
+            'newBorrowersThisYear',
+            'notTakeUpLoansThisMonth',
+            'notTakeUpLoansThisYear',
+            'totalLoans',
+            'totalLoansThisMonth',
+            'totalLoansThisYear',
+            'totalInterest',
+            'totalInterestThisMonth',
+            'totalInterestThisYear',
+            'totalLoanProcessingFeeThisMonth',
+            'totalLoanProcessingFeeThisYear',
+            'principalOutstandingOpenLoans',
+            'interestOutstandingOpenLoans',
+            'totalOutstandingOpenLoans',
+            'penaltyThisMonth',
+            'penaltyThisYear',
+            'feeOutsdandingOpenLoans',
+            'totalPenaltyOutstandingOpenLoans'
+        ));
     }
 
     public function portfolio(Request $request)
     {
         $filter = $request->filter;
 
-        $totalLoanReleases = Loan::filterByDate($filter)->where('state', '!=' , LoanState::REJECTED)->sum('amount');
+        $totalLoanReleases = Loan::filterByDate($filter)->where('state', '!=', LoanState::REJECTED)->sum('amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 
@@ -144,7 +173,7 @@ class LendingDashboardController extends Controller
 
         $totalProcessingFee = LoanDeduction::where('loan_deduction_type', LoanDeductionType::LOAN_PROCESSING)->filterByDate($filter)->sum('amount');
 
-        $totalPenaltyCollected = Payment::whereHas('collectionTransaction', function ($query){
+        $totalPenaltyCollected = Payment::whereHas('collectionTransaction', function ($query) {
             $query->where('source_type', 'App\Models\LoanPenalty');
         })->filterByDate($filter)->sum('amount');
 
@@ -155,9 +184,23 @@ class LendingDashboardController extends Controller
             ->filterByDate($filter)
             ->groupBy('account_title_id')->get();
 
-        return view('lending_dashboard.portfolio', compact('totalLoanReleases', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans', 
-            'totalOutstandingOpenLoans', 'totalPenalty', 'totalCharges', 'totalPrincipalAmount', 'totalInterestAmount', 'totalVatAmount', 'totalProcessingFee', 
-            'totalPenaltyCollected', 'totalCollected', 'totalVatOpenLoans', 'totalReceivables', 'expenseDistributions'));
+        return view('lending_dashboard.portfolio', compact(
+            'totalLoanReleases',
+            'principalOutstandingOpenLoans',
+            'interestOutstandingOpenLoans',
+            'totalOutstandingOpenLoans',
+            'totalPenalty',
+            'totalCharges',
+            'totalPrincipalAmount',
+            'totalInterestAmount',
+            'totalVatAmount',
+            'totalProcessingFee',
+            'totalPenaltyCollected',
+            'totalCollected',
+            'totalVatOpenLoans',
+            'totalReceivables',
+            'expenseDistributions'
+        ));
     }
 
     public function accountsOverview(Request $request, $selectedFilter = 'All')
@@ -174,7 +217,7 @@ class LendingDashboardController extends Controller
             $query->where('state', LoanState::FULLY_PAID);
         })->filterByDate($filter)->count();
 
-        $newBorrowers = Borrower::wherehas('loans', function ($query) use ($request){
+        $newBorrowers = Borrower::wherehas('loans', function ($query) use ($request) {
             $query->filterByDate($request->filter);
         })->count();
 
@@ -196,25 +239,40 @@ class LendingDashboardController extends Controller
 
         $totalOutstandingOpenLoans = Loan::where('state', LoanState::OPEN)->sum('total_amount');
 
-        $totalPenaltyOutstandingOpenLoans = LoanPenalty::whereHas('loan', function ($query){
+        $totalPenaltyOutstandingOpenLoans = LoanPenalty::whereHas('loan', function ($query) {
             $query->where('state', LoanState::OPEN);
         })->where('charge_type', ChargeType::PENALTY)->sum('amount');
 
-        $feeOutsdandingOpenLoans = LoanDeduction::wherehas('loan', function ($query){
+        $feeOutsdandingOpenLoans = LoanDeduction::wherehas('loan', function ($query) {
             $query->where('state', LoanState::OPEN);
         })->sum('amount');
 
-        $badBorrowers = Borrower::whereHas('loans', function ($query){
+        $badBorrowers = Borrower::whereHas('loans', function ($query) {
             $query->where('state', LoanState::OPEN);
         })->whereHas('collectionTransactions', function ($query) {
             $query->whereHas('payments', function ($query) {
                 $query->where('created_at', '<=', Carbon::now()->subMonths(3));
             });
-        })->count(); 
+        })->count();
 
-        return view('lending_dashboard.accounts_overview', compact('totalAccount', 'totalActiveAccount', 'totalClosedAccount', 'newBorrowers',
-            'deniedLoans', 'fullyPaidLoans', 'defaultLoans', 'openLoans', 'notTakeUpLoansTotal', 'principalOutstandingOpenLoans', 'interestOutstandingOpenLoans',
-            'totalOutstandingOpenLoans', 'totalPenaltyOutstandingOpenLoans', 'feeOutsdandingOpenLoans', 'selectedFilter', 'processingLoans', 'badBorrowers'
+        return view('lending_dashboard.accounts_overview', compact(
+            'totalAccount',
+            'totalActiveAccount',
+            'totalClosedAccount',
+            'newBorrowers',
+            'deniedLoans',
+            'fullyPaidLoans',
+            'defaultLoans',
+            'openLoans',
+            'notTakeUpLoansTotal',
+            'principalOutstandingOpenLoans',
+            'interestOutstandingOpenLoans',
+            'totalOutstandingOpenLoans',
+            'totalPenaltyOutstandingOpenLoans',
+            'feeOutsdandingOpenLoans',
+            'selectedFilter',
+            'processingLoans',
+            'badBorrowers'
         ));
     }
 
@@ -246,5 +304,11 @@ class LendingDashboardController extends Controller
     public function loanReleases()
     {
         return view('lending_dashboard.details.loan_releases');
+    }
+
+    public function uploadDatabase()
+    {
+        abort_unless(auth()->user() && auth()->user()->hasRole(UserRole::SUPER_ADMIN), 401, 'You are not allowed to access this page.');
+        return view('lending.database-uploader');
     }
 }
