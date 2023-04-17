@@ -4,14 +4,16 @@ namespace App\Http\Livewire\Collection;
 
 use App\Enums\CollectionTransactionType;
 use App\Enums\DocumentHistoryTypeEnum;
-use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
+use App\Models\Borrower;
 use App\Models\Cart;
 use App\Models\Collection;
+use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
+use App\Models\Loan;
 use App\Models\Payment;
 use App\Traits\Cart\CartVoidable;
 use App\Traits\Receivable\Paymentable;
@@ -101,6 +103,107 @@ class Transaction extends Component
         }
 
         return $collectionTransactions;
+    }
+
+    protected function getPaidPrincipalAmount(): float
+    {
+        $principalAmount = 0;
+        if (
+            $this->selectedCollectionGroup &&
+            $loan = Loan::where(
+                'loan_number',
+                $collectionGroupName = CollectionGroup::select('name')
+                    ->where('id', $this->selectedCollectionGroup)
+                    ->pluck('name')->first()
+            )->first()
+        ) {
+            $principalAmount = $loan->paid_principal_amount;
+        } else {
+            $borrower = Borrower::where(
+                'customer_id',
+                Collection::select('customer_id')
+                    ->where('id', $this->collectionId)
+                    ->pluck('customer_id')->first()
+            )->first();
+            $principalAmount = $borrower->paid_principal_amount;
+        }
+
+        return $principalAmount;
+    }
+
+    public function getPaidInterestAmount(): float
+    {
+        $interestAmount = 0;
+        if (
+            $this->selectedCollectionGroup &&
+            $loan = Loan::where(
+                'loan_number',
+                $collectionGroupName = CollectionGroup::select('name')
+                    ->where('id', $this->selectedCollectionGroup)
+                    ->pluck('name')->first()
+            )->first()
+        ) {
+            $interestAmount = $loan->paid_interest_amount;
+        } else {
+            $borrower = Borrower::where(
+                'customer_id',
+                Collection::select('customer_id')
+                    ->where('id', $this->collectionId)
+                    ->pluck('customer_id')->first()
+            )->first();
+            $interestAmount = $borrower->paid_interest_amount;
+        }
+        return $interestAmount;
+    }
+
+    public function getPaidVatAmount(): float
+    {
+        $vatAmount = 0;
+        if (
+            $this->selectedCollectionGroup &&
+            $loan = Loan::where(
+                'loan_number',
+                $collectionGroupName = CollectionGroup::select('name')
+                    ->where('id', $this->selectedCollectionGroup)
+                    ->pluck('name')->first()
+            )->first()
+        ) {
+            $vatAmount = $loan->paid_vat_amount;
+        } else {
+            $borrower = Borrower::where(
+                'customer_id',
+                Collection::select('customer_id')
+                    ->where('id', $this->collectionId)
+                    ->pluck('customer_id')->first()
+            )->first();
+            $vatAmount = $borrower->paid_vat_amount;
+        }
+        return $vatAmount;
+    }
+
+    public function getPenaltyAmount(): float
+    {
+        $penaltyAmount = 0;
+        if (
+            $this->selectedCollectionGroup &&
+            $loan = Loan::where(
+                'loan_number',
+                $collectionGroupName = CollectionGroup::select('name')
+                    ->where('id', $this->selectedCollectionGroup)
+                    ->pluck('name')->first()
+            )->first()
+        ) {
+            $penaltyAmount = $loan->paid_penalty_amount;
+        } else {
+            $borrower = Borrower::where(
+                'customer_id',
+                Collection::select('customer_id')
+                    ->where('id', $this->collectionId)
+                    ->pluck('customer_id')->first()
+            )->first();
+            $penaltyAmount = $borrower->paid_penalty_amount;
+        }
+        return $penaltyAmount;
     }
 
     public function checkPendingDocumentHistory($pendingDocumentHistoryId)
@@ -486,14 +589,13 @@ class Transaction extends Component
                 ->pluck('source_id');
             $payments = Payment::whereIn('id', $paymentIds)->get();
 
-            $paymentTransactions = CollectionTransaction::
-                where('transaction_code', $collectionTransaction->transaction_code)
-                    ->get();
-                    
+            $paymentTransactions = CollectionTransaction::where('transaction_code', $collectionTransaction->transaction_code)
+                ->get();
+
             foreach ($paymentTransactions as $paymentTransaction) {
                 $paymentTransaction->amount = 0;
                 $paymentTransaction->save();
-            }        
+            }
 
             foreach ($payments as $payment) {
                 $sourceTransaction->balance += $payment->amount;
@@ -574,53 +676,13 @@ class Transaction extends Component
             ->whereNull('cancelled.id')
             ->pluck('total_paid')->first();
 
-        $totalPrincipalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+        $totalPrincipalAmountPaid = $this->getPaidPrincipalAmount();
 
-        $totalInterestAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_INTEREST)
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+        $totalInterestAmountPaid = $this->getPaidInterestAmount();
 
-        $totalVatAmountPaid = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_VAT)
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+        $totalVatAmountPaid = $this->getPaidVatAmount();
 
-        $totalPenaltyAmountPaid = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
-                    ->where('cancelled.source_type', Payment::class)
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.remarks', PaymentAmountType::PENALTY)
-            ->whereNull('cancelled.id')
-            ->pluck('total_amount')->first();
+        $totalPenaltyAmountPaid = $this->getPenaltyAmount();
 
         return view('livewire.collection.transaction', compact(
             'collection',
