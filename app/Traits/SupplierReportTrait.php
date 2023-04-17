@@ -80,7 +80,7 @@ trait SupplierReportTrait
             })->where('state', CartItemState::COMPLETED);
 
         return filterByDate($cartItems, 'created_at')
-            ->groupBy('item_id')->orderByDesc('quantity')->take(10)->get();
+            ->groupBy('item_id');
     }
 
     public function customers(Request $request, $supplierId)
