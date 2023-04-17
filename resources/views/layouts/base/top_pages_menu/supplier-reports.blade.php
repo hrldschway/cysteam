@@ -7,13 +7,15 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
-    </ul>
-</div>
-<div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
-    <ul class="menu-nav">
         <li class="menu-item">
             <a href="{{ route('supplierReports.supplierInventory') }}" class="menu-link active">
                 <span class="menu-text">Inventories</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+        <li class="menu-item">
+            <a href="{{ route('supplierReports.comparativeSalesPerItem') }}" class="menu-link active">
+                <span class="menu-text">Comparative Sales per Item</span>
                 <i class="menu-arrow"></i>
             </a>
         </li>
