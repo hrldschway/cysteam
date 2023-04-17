@@ -216,7 +216,7 @@
                                             <tr>
                                                 <td>
                                                     <span class="d-block font-weight-bold whitespace-no-wrap">
-                                                        {{ date('Y', strtotime($amortizationSchedule->year)) }}
+                                                        {{ $amortizationSchedule->year }}
                                                     </span>
                                                 </td>
                                                 <td>
