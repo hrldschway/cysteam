@@ -440,7 +440,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/sales-person/{salesPerson}/export-statement-of-account', [CollectionController::class, 'exportStatementOfAccount'])->middleware('can:viewAny,' . Customer::class)->name('exportStatementOfAccount');
         Route::get('collections/customers/{customer}/transactions/cancel/{collectionTransaction}', [CollectionTransactionController::class, 'cancel'])->middleware('can:view,customer')->name('cancel');
 
-		Route::get('collections/receivables-vs-collections-chart/{year}', [CollectionController::class, 'receivablesVsCollectionsChart'])->name('receivablesVsCollectionsChart');
+        Route::get('collections/receivables-vs-collections-chart/{year}', [CollectionController::class, 'receivablesVsCollectionsChart'])->name('receivablesVsCollectionsChart');
     });
 
     /**
@@ -1970,6 +1970,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('portfolio/processing-fees', [LendingDashboardController::class, 'processingFees'])->name('processingFees');
         Route::get('portfolio/receivable-penalties', [LendingDashboardController::class, 'receivablePenalties'])->name('receivablePenalties');
         Route::get('portfolio/loan-releases', [LendingDashboardController::class, 'loanReleases'])->name('loanReleases');
+        Route::get('lending/database-uploader', [LendingDashboardController::class, 'uploadDatabase'])->name('uploadDatabase');
     });
 
     /**
@@ -2026,9 +2027,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('calendar-event', [CalenderController::class, 'index']);
     Route::post('calendar-crud-ajax', [CalenderController::class, 'calendarEvents']);
-
 });
 
 include 'web/charts/sales.route.php';
 include 'web/dashboard/sales_summary.route.php';
-
