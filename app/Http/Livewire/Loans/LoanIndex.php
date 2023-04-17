@@ -11,7 +11,6 @@ use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanDeduction;
 use App\Models\LoanGuarantor;
-use App\Models\LoanPenalty;
 use App\Models\LoanSetting;
 use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
@@ -39,13 +38,13 @@ class LoanIndex extends Component
 
     protected function getLoans()
     {
-        $loans = Loan::where('borrower_id', $this->borrowerId)->where('state', '!=' , LoanState::REJECTED)->latest();
+        $loans = Loan::where('borrower_id', $this->borrowerId)->where('state', '!=', LoanState::REJECTED);
 
         if (in_array($this->selectedState, LoanState::getValues())) {
             $loans = $loans->where('state', $this->selectedState);
         }
 
-        return $loans->paginate(5);
+        return $loans->latest()->paginate(5);
     }
 
     protected function getListeners()
@@ -187,23 +186,24 @@ class LoanIndex extends Component
     public function render()
     {
         $loans = $this->getLoans();
-        
+
         $borrower = Borrower::find($this->borrowerId);
 
         $todayDueDates = $borrower->collectionTransactions()
             ->where('due_date_at', Carbon::now()->format('Y-m-d'))
-                        ->whereNotNull('due_date_at')->get();
-        
+            ->whereNotNull('due_date_at')->get();
+
         $thisWeekDueDates = $borrower->collectionTransactions()
             ->whereBetween('due_date_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-                ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
-                        ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
+            ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
+            ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
 
         $thisMonthDueDates = CollectionTransaction::where('borrower_id', $this->borrowerId)
             ->whereMonth('due_date_at', Carbon::now()->month)->whereYear('due_date_at', Carbon::now()->year)
-                    ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
+            ->whereNotNull('due_date_at')->orderBy('due_date_at')->get();
 
-        return view('livewire.loans.loan-index', 
-            compact('loans', 'todayDueDates', 'thisWeekDueDates', 'thisMonthDueDates'));
+        return view('livewire.loans.loan-index',
+            compact('loans', 'todayDueDates', 'thisWeekDueDates', 'thisMonthDueDates')
+        );
     }
 }
