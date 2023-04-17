@@ -7,6 +7,7 @@ use App\Enums\PaymentAmountType;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\LoanDeduction;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
 
 trait LoanPresenter
@@ -87,6 +88,25 @@ trait LoanPresenter
             ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_VAT)
             ->whereNull('cancelled.id')
             ->pluck('vat_amount')
+            ->first();
+    }
+
+    public function getPaidPenaltyAmountAttribute(): float
+    {
+        return CollectionTransaction::selectRaw(
+            'COALESCE(SUM(collection_transactions.amount), 0) AS paid_penalty'
+        )
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->where('cancelled.source_type', Payment::class)
+                    ->where('collection_transactions.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.loan_id', $this->id)
+            ->where('collection_transactions.source_type', LoanPenalty::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->where('collection_transactions.payment_type', PaymentAmountType::PENALTY)
+            ->whereNull('cancelled.id')
+            ->pluck('paid_penalty')
             ->first();
     }
 
