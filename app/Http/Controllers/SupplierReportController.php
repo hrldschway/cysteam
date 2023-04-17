@@ -12,6 +12,7 @@ use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\ReceiptItem;
+use App\Models\Supplier;
 use App\Traits\SupplierReportTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,17 @@ class SupplierReportController extends Controller
 
         $cartItems = $this->cartItems($request, Auth::user()->id);
 
-        $popularItems = $this->popularItems($request, Auth::user()->id);
+        $popularItems = $this->popularItems($request, Auth::user()->id)->orderByDesc('quantity')->take(10)->get();
+        $popularItems->map(function ($popularItem, $index) {
+            $popularItem->number = $index + 1;
+            return $popularItem;
+        });
+
+        $unpopularItems = $this->popularItems($request, Auth::user()->id)->orderBy('quantity')->take(10)->get();
+        $unpopularItems->map(function ($unpopularItem, $index) {
+            $unpopularItem->number = $index + 1;
+            return $unpopularItem;
+        });
 
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
@@ -43,7 +54,7 @@ class SupplierReportController extends Controller
             'end' => $request->end
         ]);
 
-        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems'));
+        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
@@ -128,6 +139,27 @@ class SupplierReportController extends Controller
     public function supplierInventory(Request $request)
     {
         $inventories  =  $this->inventory($request, Auth::user()->id);
+
         return view('supplier_report.supplier_inventory', compact('inventories'));
+    }
+
+    public function viewAllItems(Request $request)
+    {
+        $allItems = $this->popularItems($request, Auth::user()->id)->orderBy('quantity', $request->orderBy)->get();
+        $allItems->map(function ($allItem, $index) {
+            $allItem->number = $index + 1;
+            return $allItem;
+        });
+
+        return view('supplier_report.all_items', compact('allItems'));
+    }
+
+    public function comparativeSalesPerItem()
+    {
+        $supplierId = Supplier::whereHas('user', function ($query) {
+            $query->where('id', Auth::user()->id);
+        })->first()->id;
+
+        return view('supplier.comparative_sales_per_items', compact('supplierId'));
     }
 }
