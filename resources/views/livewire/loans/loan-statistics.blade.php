@@ -216,7 +216,7 @@
                                             <tr>
                                                 <td>
                                                     <span class="d-block font-weight-bold whitespace-no-wrap">
-                                                        {{ date('Y', strtotime($amortizationSchedule->year)) }}
+                                                        {{ $amortizationSchedule->year }}
                                                     </span>
                                                 </td>
                                                 <td>
@@ -256,6 +256,27 @@
                                                 </td>
                                             </tr>
                                         @endforeach
+
+                                        <tr>
+                                            <th colspan="2">
+                                                TOTAL
+                                            </th>
+                                            <th>
+                                                @money($loan->paid_principal_amount ?? 0, 'PHP')
+                                            </th>
+                                            <th>
+                                                @money($loan->paid_interest_amount ?? 0, 'PHP')
+                                            </th>
+                                            <th>
+                                                @money($loan->paid_penalty_amount ?? 0, 'PHP')
+                                            </th>
+                                            <th>
+                                                @money($loan->paid_vat_amount ?? 0, 'PHP')
+                                            </th>
+                                            <th>
+                                                @money($loan->total_paid_amount ?? 0, 'PHP')
+                                            </th>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -281,7 +302,9 @@
                             </svg>
                             <!--end::Svg Icon-->
                         </span>
-                        <span class="text-lg text-dark mt-5">There are currently no collection transactions.</span>
+                        <span class="text-lg text-dark mt-5">
+                            There are currently no collection transactions.
+                        </span>
                     </div>
                 </div>
             @endif
