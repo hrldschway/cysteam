@@ -15,7 +15,6 @@ use App\Traits\CollectionTrait;
 use App\Traits\Receivable\Paymentable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
@@ -78,13 +77,18 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
                     (float) Arr::get($row, 'amount_paid', 0),
                     gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)),
                     $this->userId,
-                    true,
-                    gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400))
+                    true
                 );
                 break;
             default:
-                $chargeRemarks = trim(Str::replace('Lending Loan', '', Arr::get($row, 'payment_amount_type'))) . ' Amount Overpaid';
-                $this->chargePayment($loan, ChargeType::CHARGES(), (float) Arr::get($row, 'amount_paid', 0), $chargeRemarks, $this->userId, true);
+                $this->chargePayment(
+                    $loan,
+                    ChargeType::CHARGES(),
+                    (float) Arr::get($row, 'amount_paid', 0),
+                    gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)),
+                    $this->userId,
+                    true
+                );
                 break;
         }
     }
