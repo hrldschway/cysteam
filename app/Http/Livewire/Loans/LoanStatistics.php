@@ -6,10 +6,13 @@ use App\Models\AmortizationSchedule;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
 use App\Models\LoanPenalty;
+use App\Traits\AmortizationScheduleTrait;
 use Livewire\Component;
 
 class LoanStatistics extends Component
 {
+    use AmortizationScheduleTrait;
+
     public $loan;
 
     public function mount($loanId)
@@ -48,8 +51,7 @@ class LoanStatistics extends Component
             ->where('source_type', AmortizationSchedule::class)
             ->whereHas('payments')->get();
 
-        $amortizationSchedules = AmortizationSchedule::where('loan_id', $this->loan->id)
-            ->get();
+        $payments = $this->getAmortizationPayments($this->loan->id);
 
         return view(
             'livewire.loans.loan-statistics',
@@ -62,7 +64,7 @@ class LoanStatistics extends Component
                 'runningBalance',
                 'loanPenalty',
                 'collectionTransactions',
-                'amortizationSchedules'
+                'payments'
             )
         );
     }
