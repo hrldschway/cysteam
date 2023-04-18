@@ -2,6 +2,8 @@
 
 namespace App\Traits;
 
+use App\Models\CollectionTransaction;
+use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
 trait AccountReceivableTrait
@@ -243,6 +245,99 @@ trait AccountReceivableTrait
 		
 		return $result->sortBy('month');
 	}
-	  
-	
+
+	public function getStatementOfAccounts($collectionId, $collectionGroupId = 'All', $selectedFilter = 'All', $sortBy = 'desc', $perPage = null)
+	{
+		$query = CollectionTransaction::
+			select(
+				'customers.name',
+				'collection_transactions.id',
+				'collection_transactions.collection_id',
+				'collection_transactions.collection_group_id',
+				'collection_transactions.source_id',
+				'collection_transactions.source_type',
+				'collection_transactions.type',
+				'collection_transactions.amount',
+				'collection_transactions.balance',
+				'collection_transactions.remarks',
+				'collection_transactions.extra_parameter',
+				'collection_transactions.transaction_code',
+				'collection_transactions.payment_type',
+				'collection_transactions.due_date_at',
+				'collection_transactions.created_at',
+				'collection_transactions.updated_at',
+				'loans.id as loan_id',
+				'loans.borrower_id',
+				'loans.loan_number',
+				'loans.total_amount as loan_total_amount',
+				'borrowers.borrower_no',
+				'borrowers.working_status as borrower_working_status',
+				'amortization_schedules.due_date as amortization_due_date',
+				'amortization_schedules.interest as amortization_interest',
+				'amortization_schedules.principal_amount as amortization_principal_amount',
+				'amortization_schedules.vat as amortization_vat',
+				'amortization_schedules.running_balance as amortization_running_balance',
+				'amortization_schedules.total_payment as amortization_total_payment',
+				'parent_collection_transactions.id as parent_collection_transaction_id',
+				'parent_collection_transactions.balance as parent_collection_transaction_balance',
+				'parent_collection_transactions.remarks as parent_collection_transaction_remarks',
+				'collection_groups.id as collection_group_id',
+				'collection_groups.name as collection_group_name',
+				'municipalities.name as municipality',
+				'barangays.name as barangay',
+				DB::raw("CASE
+					WHEN collection_transactions.source_type = 'App\\\Models\\\Cart' THEN (SELECT COALESCE(IFNULL(CONCAT('SI #', carts.si_number), null), IFNULL(CONCAT('DR #', carts.dr_number), null)) as receipt_number FROM carts WHERE carts.id = collection_transactions.source_id LIMIT 1)
+					ELSE NULL
+				END AS receipt_number"),
+				DB::raw("CASE
+					WHEN collection_transactions.source_type = 'App\\\Models\\\Payment' THEN (SELECT is_bounced_check FROM payments WHERE payments.id = collection_transactions.source_id ORDER BY payments.id DESC LIMIT 1)
+					ELSE 0
+				END AS is_bounced_check")
+			)
+			->join('collections', 'collections.id', '=', 'collection_transactions.collection_id')
+			->join('customers', 'customers.id', '=', 'collections.customer_id')
+			->leftJoin('loans', function ($join) {
+				$join->on('loans.id', '=', 'collection_transactions.loan_id')
+					->where('loans.confirmed_amortization', 1);
+			})
+			->leftJoin('amortization_schedules', 'amortization_schedules.id', '=', 'collection_transactions.amortization_schedule_id')
+			->leftJoin('borrowers', 'borrowers.id', '=', 'collection_transactions.borrower_id')
+			->leftJoin('collection_groups', 'collection_groups.id', '=', 'collection_transactions.collection_group_id')
+			->leftJoin('collection_transactions as parent_collection_transactions', 'parent_collection_transactions.id', '=', 'collection_transactions.reference_id')
+			->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
+			->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
+			->whereNull('collection_transactions.deleted_at')
+			->where('collections.id', $collectionId)
+			->when($collectionGroupId != 'All', function($query) use ($collectionGroupId) {
+				$query->where('collection_transactions.collection_group_id', $collectionGroupId);
+			});
+
+		switch ($selectedFilter) {
+			case 'payment':
+				$query->where('collection_transactions.source_type', Payment::class);
+				break;
+
+			case 'unpaid':
+				$query->where('collection_transactions.balance', '>', 0)
+					->where('collection_transactions.source_type', '!=', Payment::class);
+				break;
+				
+			case 'paid':
+				$query->where('collection_transactions.balance', 0);
+				break;
+				
+			case 'partiallyPaid':
+				$query->whereHas('payments')
+					->where('collection_transactions.balance', '>', 0);
+				break;
+		}
+
+		$query->orderBy('collection_transactions.created_at', $sortBy);
+
+		if (!is_null($perPage)) {
+			return $query->paginate($perPage);
+		}
+
+		return $query->get();
+	}
 }
