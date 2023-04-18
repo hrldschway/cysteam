@@ -388,7 +388,7 @@
                                                         Loan&nbsp;{{ $collectionTransaction->extra_parameter }}
                                                     </span>
                                                     <span class="font-weight-bolder text-muted">
-                                                        #<span class="text-primary">
+                                                        #<span class="text-dark-75">
                                                             {{ $collectionTransaction->id }}
                                                         </span>
                                                     </span>
