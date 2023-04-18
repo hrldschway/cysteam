@@ -195,7 +195,7 @@
 
     <div class="card card-custom gutter-b gutter-t">
         <div class="card-body">
-            @if ($collectionTransactions->isNotEmpty())
+            @if ($payments['payments']->isNotEmpty())
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
                         <div class="col-md-12">
@@ -207,51 +207,51 @@
                                         <th>Month</th>
                                         <th>Principal</th>
                                         <th>Interest</th>
-                                        <th>Penalty</th>
                                         <th>VAT</th>
+                                        <th>Penalty</th>
                                         <th>Total Amount</th>
                                     </thead>
                                     <tbody>
-                                        @foreach ($amortizationSchedules as $amortizationSchedule)
+                                        @foreach ($payments['payments'] as $payment)
                                             <tr>
                                                 <td>
                                                     <span class="d-block font-weight-bold whitespace-no-wrap">
-                                                        {{ $amortizationSchedule->year }}
+                                                        {{ $payment->amortization_year }}
                                                     </span>
                                                 </td>
                                                 <td>
                                                     <span class="d-block font-weight-bold">
-                                                        {{ date('F', strtotime($amortizationSchedule->month)) }}
-                                                    </span>
-                                                </td>
-
-                                                <td>
-                                                    <span class="d-block font-weight-bold">
-                                                        @money($amortizationSchedule->paid_principal_amount ?? 0, 'PHP')
+                                                        {{ date('F', strtotime($payment->amortization_month)) }}
                                                     </span>
                                                 </td>
 
                                                 <td>
                                                     <span class="d-block font-weight-bold">
-                                                        @money($amortizationSchedule->paid_interest_amount ?? 0, 'PHP')
+                                                        @money($payment->total_principal ?? 0, 'PHP')
                                                     </span>
                                                 </td>
 
                                                 <td>
                                                     <span class="d-block font-weight-bold">
-                                                        @money($amortizationSchedule->paid_penalty_amount ?? 0, 'PHP')
+                                                        @money($payment->total_interest ?? 0, 'PHP')
                                                     </span>
                                                 </td>
 
                                                 <td>
                                                     <span class="d-block font-weight-bold">
-                                                        @money($amortizationSchedule->paid_vat_amount ?? 0, 'PHP')
+                                                        @money($payment->total_vat ?? 0, 'PHP')
                                                     </span>
                                                 </td>
 
                                                 <td>
                                                     <span class="d-block font-weight-bold">
-                                                        @money($amortizationSchedule->total_paid_amount ?? 0, 'PHP')
+                                                        @money($payment->total_penalty ?? 0, 'PHP')
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="d-block font-weight-bold">
+                                                        @money(($payment->total_principal + $payment->total_interest + $payment->total_vat + $payment->total_penalty) ?? 0, 'PHP')
                                                     </span>
                                                 </td>
                                             </tr>
@@ -262,19 +262,19 @@
                                                 TOTAL
                                             </th>
                                             <th>
-                                                @money($loan->paid_principal_amount ?? 0, 'PHP')
+                                                @money($payments['totals']['total_principal'] ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($loan->paid_interest_amount ?? 0, 'PHP')
+                                                @money($payments['totals']['total_interest'] ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($loan->paid_penalty_amount ?? 0, 'PHP')
+                                                @money($payments['totals']['total_vat'] ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($loan->paid_vat_amount ?? 0, 'PHP')
+                                                @money($payments['totals']['total_penalty'] ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($loan->total_paid_amount ?? 0, 'PHP')
+                                                @money($payments['totals']['total_payment'] ?? 0, 'PHP')
                                             </th>
                                         </tr>
                                     </tbody>
@@ -303,7 +303,7 @@
                             <!--end::Svg Icon-->
                         </span>
                         <span class="text-lg text-dark mt-5">
-                            There are currently no collection transactions.
+                            There are currently no amortization payments.
                         </span>
                     </div>
                 </div>
