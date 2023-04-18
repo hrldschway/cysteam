@@ -105,6 +105,31 @@ class Transaction extends Component
         return $collectionTransactions;
     }
 
+    protected function getTotalPaidAmount(): float
+    {
+        $totalAmount = 0;
+        if (
+            $this->selectedCollectionGroup &&
+            $loan = Loan::where(
+                'loan_number',
+                $collectionGroupName = CollectionGroup::select('name')
+                    ->where('id', $this->selectedCollectionGroup)
+                    ->pluck('name')->first()
+            )->first()
+        ) {
+            $principalAmount = $loan->total_paid_amount;
+        } else {
+            $borrower = Borrower::where(
+                'customer_id',
+                Collection::select('customer_id')
+                    ->where('id', $this->collectionId)
+                    ->pluck('customer_id')->first()
+            )->first();
+            $principalAmount = $borrower->total_paid_amount;
+        }
+        return $principalAmount;
+    }
+
     protected function getPaidPrincipalAmount(): float
     {
         $principalAmount = 0;
@@ -665,16 +690,7 @@ class Transaction extends Component
             ->orderBy('payments.date')
             ->paginate();
 
-        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
-            ->whereNull('cancelled.id')
-            ->pluck('total_paid')->first();
+        $totalAmountPaid = $this->getTotalPaidAmount();
 
         $totalPrincipalAmountPaid = $this->getPaidPrincipalAmount();
 
