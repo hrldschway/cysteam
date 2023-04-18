@@ -318,7 +318,7 @@ trait AccountReceivableTrait
 				break;
 
 			case 'unpaid':
-				$query->where('collection_transactions.balance', '!=', 0)
+				$query->where('collection_transactions.balance', '>', 0)
 					->where('collection_transactions.source_type', '!=', Payment::class);
 				break;
 				
