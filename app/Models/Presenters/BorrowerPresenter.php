@@ -72,6 +72,28 @@ trait BorrowerPresenter
         return null;
     }
 
+    public function getTotalPaidAmountAttribute(): float
+    {
+        return CollectionTransaction::selectRaw(
+            'COALESCE(SUM(collection_transactions.amount), 0) AS total_paid'
+        )
+            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
+                $leftJoin->on('cancelled.source_id', 'collection_transactions.source_id')
+                    ->where('cancelled.source_type', Payment::class)
+                    ->where('collection_transactions.type', CollectionTransactionType::CANCEL);
+            })
+            ->where('collection_transactions.borrower_id', $this->id)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->whereIn(
+                'collection_transactions.payment_type',
+                [PaymentAmountType::LENDING_LOAN_PRINCIPAL, PaymentAmountType::LENDING_LOAN_INTEREST, PaymentAmountType::LENDING_LOAN_VAT]
+            )
+            ->whereNull('cancelled.id')
+            ->pluck('total_paid')
+            ->first();
+    }
+
     public function getPaidPrincipalAmountAttribute(): float
     {
         return CollectionTransaction::selectRaw(
