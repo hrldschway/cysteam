@@ -135,7 +135,7 @@ class LoanController extends Controller
             ->pluck('paid_principal')
             ->first();
 
-        return round((AttributeAccessorHelper::divnum($paidPrincipalAmount, $borrowerPrincipalAmount) * 100), 2);
+        return round(min((AttributeAccessorHelper::divnum($paidPrincipalAmount, $borrowerPrincipalAmount) * 100), 100), 2);
     }
 
     public function loanPaymentProgressChart(Loan $loan)
@@ -148,6 +148,6 @@ class LoanController extends Controller
             ->pluck('paid_principal')
             ->first();
 
-        return round(AttributeAccessorHelper::divnum($loanPaidPrincipal, $loan->amount) * 100, 2);
+        return round(min(AttributeAccessorHelper::divnum($loanPaidPrincipal, $loan->amount) * 100, 100), 2);
     }
 }
