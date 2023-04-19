@@ -340,4 +340,47 @@ trait AccountReceivableTrait
 
 		return $query->get();
 	}
+
+	public function getAccountReceivablesPastDueDays($search, $from, $to = null, $perPage = null) {
+		$query = CollectionTransaction::selectRaw('
+				CASE 
+					WHEN collection_transactions.due_date_at IS NOT NULL AND DATE(collection_transactions.due_date_at) < DATE(NOW()) AND collection_transactions.balance > 0
+					THEN DATEDIFF(DATE(NOW()), DATE(collection_transactions.due_date_at))
+					ELSE 0
+				END AS days_past_due,
+				customers.id as customer_id, 
+				customers.name, 
+				collection_transactions.id as collection_transaction_id, 
+				collection_transactions.amount, 
+				collection_transactions.due_date_at, 
+				collection_transactions.balance,
+				collection_transactions.remarks, 
+				collection_transactions.source_id,
+				collection_transactions.source_type,
+				collection_transactions.type,
+				collection_transactions.created_at, 
+				collection_transactions.updated_at
+			')
+			->join('collections', 'collections.id', '=', 'collection_transactions.collection_id')
+			->join('customers', 'customers.id', '=', 'collections.customer_id')
+			->whereNull('customers.deleted_at')
+			->whereNull('collection_transactions.deleted_at')
+			->where('collection_transactions.type', 'add')
+			->where('collection_transactions.balance', '>', 0)
+			->whereDate('collection_transactions.due_date_at', '<=', now()->toDateString())
+			->where('customers.name', 'LIKE', '%' . $search . '%')
+			->when($from && $to, function ($query) use ($from, $to) {
+				$query->havingRaw('days_past_due BETWEEN ? AND ? ', [$from, $to]);
+			})
+			->when($from && !$to, function ($query) use ($from) {
+				$query->havingRaw('days_past_due > ? ', [$from]);
+			})
+			->orderByDesc('days_past_due');
+
+			if (!is_null($perPage)) {
+				return $query->paginate($perPage);
+			}
+	
+		return $query->get();
+	}
 }
