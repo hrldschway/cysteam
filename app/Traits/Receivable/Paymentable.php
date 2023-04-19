@@ -71,8 +71,15 @@ trait Paymentable
         }
     }
 
-    public function chargePayment(Loan $loan, ChargeType $chargeType, float $amount, string $datePaid, int $userId, ?bool $isSubmitted = false)
-    {
+    public function chargePayment(
+        Loan $loan,
+        ChargeType $chargeType,
+        float $amount,
+        string $datePaid,
+        int $userId,
+        ?bool $isSubmitted = false,
+        ?string $remarks = null
+    ) {
         if (
             $customer = Customer::where(
                 'id',
@@ -83,7 +90,7 @@ trait Paymentable
             $loanPenalty = new LoanPenalty([
                 'loan_id' => $loan->id,
                 'charge_type' => $chargeType,
-                'description' => $description ?? 'n/a',
+                'description' => $remarks ?? 'n/a',
                 'amount' => $amount,
                 'user_id' => $userId,
                 'is_submitted' => $isSubmitted
@@ -97,7 +104,7 @@ trait Paymentable
                 ->pluck('amortization_schedule_id')
                 ->first();
 
-            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::PAYMENT(), $amount, $datePaid, null, null, $amortizationScheduleId);
+            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::PAYMENT(), $amount, $datePaid, $remarks, null, $amortizationScheduleId);
         }
     }
 
