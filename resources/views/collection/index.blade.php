@@ -70,13 +70,39 @@
 						</thead>
 						<tbody>
 							<tr>
-								<td>@money($getAgingAccountReceivablesSummary->current ?? 0, 'PHP')</td>
-								<td>@money($getAgingAccountReceivablesSummary->ar_1_15_days ?? 0, 'PHP')</td>
-								<td>@money($getAgingAccountReceivablesSummary->ar_16_30_days ?? 0, 'PHP')</td>
-								<td>@money($getAgingAccountReceivablesSummary->ar_31_45_days ?? 0, 'PHP')</td>
-								<td>@money($getAgingAccountReceivablesSummary->ar_46_60_days ?? 0, 'PHP')</td>
-								<td>@money($getAgingAccountReceivablesSummary->ar_61_90_days ?? 0, 'PHP')</td>
-								<td>@money($getAgingAccountReceivablesSummary->ar_90_days_up ?? 0, 'PHP')</td>
+								<td>
+                                    @money($getAgingAccountReceivablesSummary->current ?? 0, 'PHP')
+                                </td>
+								<td>
+                                    <a href="{{ route('collections.viewAgingReceivableAccounts', ['from' => 1, 'to' => 15]) }}" class="text-dark-75">
+                                        @money($getAgingAccountReceivablesSummary->ar_1_15_days ?? 0, 'PHP')
+                                    </a>
+                                </td>
+								<td>
+                                    <a href="{{ route('collections.viewAgingReceivableAccounts', ['from' => 16, 'to' => 30]) }}" class="text-dark-75">
+                                        @money($getAgingAccountReceivablesSummary->ar_16_30_days ?? 0, 'PHP')
+                                    </a>
+                                </td>
+								<td>
+                                    <a href="{{ route('collections.viewAgingReceivableAccounts', ['from' => 31, 'to' => 45]) }}" class="text-dark-75">
+                                        @money($getAgingAccountReceivablesSummary->ar_31_45_days ?? 0, 'PHP')
+                                    </a>
+                                </td>
+								<td>
+                                    <a href="{{ route('collections.viewAgingReceivableAccounts', ['from' => 46, 'to' => 60]) }}" class="text-dark-75">
+                                        @money($getAgingAccountReceivablesSummary->ar_46_60_days ?? 0, 'PHP')
+                                    </a>
+                                </td>
+								<td>
+                                    <a href="{{ route('collections.viewAgingReceivableAccounts', ['from' => 61, 'to' => 90]) }}" class="text-dark-75">
+                                        @money($getAgingAccountReceivablesSummary->ar_61_90_days ?? 0, 'PHP')
+                                    </a>
+                                </td>
+								<td>
+                                    <a href="{{ route('collections.viewAgingReceivableAccounts', ['from' => 90]) }}" class="text-dark-75">
+                                        @money($getAgingAccountReceivablesSummary->ar_90_days_up ?? 0, 'PHP')
+                                    </a>
+                                </td>
 							</tr>
 						</tbody>
 					</table>
