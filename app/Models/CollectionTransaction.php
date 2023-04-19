@@ -32,7 +32,8 @@ class CollectionTransaction extends Model
         'balance',
         'extra_parameter',
         'transaction_code',
-        'payment_type'
+        'payment_type',
+        'amortization_schedule_id'
     ];
 
     protected $dates = [
@@ -116,4 +117,10 @@ class CollectionTransaction extends Model
                 break;
         }
     }
+
+    public function amortizationSchedules()
+    {
+        return $this->hasMany(AmortizationSchedule::class);
+    }
+
 }

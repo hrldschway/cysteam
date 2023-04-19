@@ -13,6 +13,7 @@ use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
 use App\Models\Payment;
+use App\Traits\AccountReceivableTrait;
 use App\Traits\Cart\CartVoidable;
 use App\Traits\Receivable\Paymentable;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,7 @@ class Transaction extends Component
     use LivewireAlert;
     use Paymentable;
     use CartVoidable;
+    use AccountReceivableTrait;
 
     protected $paginationTheme  = 'bootstrap';
 
@@ -38,7 +40,7 @@ class Transaction extends Component
 
     public $selectedCollectionGroup = 'All';
 
-    public $sortBy = 'all';
+    public $sortBy = 'desc';
 
     public $startDateRange;
 
@@ -57,6 +59,7 @@ class Transaction extends Component
     protected $queryString = [
         'selectedFilter' => ['except' => 'All'],
         'selectedCollectionGroup' => ['except' => 'All'],
+        'sortBy' => ['except' => 'desc'],
     ];
 
     protected function rules()
@@ -514,6 +517,39 @@ class Transaction extends Component
         ]);
     }
 
+    public function getTotalBalance()
+    {
+        return $this->getStatementOfAccounts(
+            $this->collectionId,
+            $this->selectedCollectionGroup,
+            $this->selectedFilter,
+            $this->sortBy,
+            null
+        )->where('source_type', '!=', Payment::class)->pluck('balance')->sum();
+    }
+
+    public function getTotalAmountPaid()
+    {
+        return $this->getStatementOfAccounts(
+            $this->collectionId,
+            $this->selectedCollectionGroup,
+            $this->selectedFilter,
+            $this->sortBy,
+            null
+        )->where('source_type', Payment::class)->pluck('amount')->sum();
+    }
+
+    public function fetchCollectionTransactions()
+    {
+        return $this->getStatementOfAccounts(
+            $this->collectionId,
+            $this->selectedCollectionGroup,
+            $this->selectedFilter,
+            $this->sortBy,
+            15
+        );
+    }
+
     public function render()
     {
         $collection = $this->getCollection();
@@ -521,58 +557,6 @@ class Transaction extends Component
         $customer = Customer::find($this->customerId);
 
         $collectionGroups = $customer->collectionGroups()->get();
-
-        $collectionTransactions = CollectionTransaction::select('collection_transactions.*', 'payments.date')
-            ->selectRaw('COALESCE(collection_transactions.reference_id, collection_transactions.id) AS ref_id')
-            ->leftJoin('payments', 'payments.id', 'collection_transactions.source_id')
-            ->where('collection_id', $collection->id)
-            ->when($this->startDateRange && $this->endDateRange, function ($query) {
-                $query->whereDate('collection_transactions.due_date_at', '>=', $this->startDateRange)
-                    ->whereDate('collection_transactions.due_date_at', '<=', $this->endDateRange);
-            })
-            ->when($this->selectedFilter == 'payment', function ($query) {
-                $query->where('collection_transactions.source_type', Payment::class);
-            })
-            ->when($this->selectedCollectionGroup != 'All', function ($query) {
-                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
-            })
-            ->when($this->selectedFilter == 'unpaid', function ($query) {
-                $query->where('collection_transactions.balance', '!=', 0)
-                    ->where('collection_transactions.source_type', '!=', Payment::class);
-            })->when($this->selectedFilter == 'paid', function ($query) {
-                $query->where('collection_transactions.balance', '==', 0);
-            })->when($this->selectedFilter == 'partiallyPaid', function ($query) {
-                $query->whereHas('payments')
-                    ->where('balance', '>', 0);
-            })->when($this->sortBy == 'desc' || $this->sortBy == 'asc', function ($query) {
-                $query->orderBy('collection_transactions.due_date_at', $this->sortBy);
-            })->whereNotIn(
-                'collection_transactions.id',
-                CollectionTransaction::select('collection_transactions.id')
-                    ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                        $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                            ->where('cancelled.type', CollectionTransactionType::CANCEL)
-                            ->where('cancelled.source_type', Payment::class);
-                    })
-                    ->where('collection_transactions.collection_id', $collection->id)
-                    ->where('collection_transactions.source_type', Payment::class)
-                    ->where('cancelled.id', '!=', null)
-                    ->pluck('collection_transactions.id')
-            )
-            ->orderByDesc('ref_id')
-            ->orderBy('payments.date')
-            ->paginate();
-
-        $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL);
-            })
-            ->where('collection_transactions.collection_id', $collection->id)
-            ->where('collection_transactions.source_type', Payment::class)
-            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
-            ->whereNull('cancelled.id')
-            ->pluck('total_paid')->first();
 
         $totalPrincipalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) AS total_amount')
             ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
@@ -622,6 +606,10 @@ class Transaction extends Component
             ->whereNull('cancelled.id')
             ->pluck('total_amount')->first();
 
+        $collectionTransactions = $this->fetchCollectionTransactions();
+        $totalBalance = $this->getTotalBalance();
+        $totalAmountPaid = $this->getTotalAmountPaid();
+
         return view('livewire.collection.transaction', compact(
             'collection',
             'collectionTransactions',
@@ -630,7 +618,8 @@ class Transaction extends Component
             'totalPrincipalAmountPaid',
             'totalInterestAmountPaid',
             'totalVatAmountPaid',
-            'totalPenaltyAmountPaid'
+            'totalPenaltyAmountPaid',
+            'totalBalance'
         ));
     }
 }

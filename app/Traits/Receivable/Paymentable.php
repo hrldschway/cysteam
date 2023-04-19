@@ -13,7 +13,6 @@ use App\Models\Customer;
 use App\Models\Loan;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
-use App\Models\User;
 use App\Traits\CollectionTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -44,7 +43,7 @@ trait Paymentable
             $payment->payment_amount_type = $paymentAmountType;
             $payment->save();
 
-            $this->collectionTransaction($payment, $customer, CollectionTransactionType::PAYMENT(), $payment->amount, null, $paymentAmountType, $transactionCode);
+            $this->collectionTransaction($payment, $customer, CollectionTransactionType::PAYMENT(), $payment->amount, null, $paymentAmountType, $transactionCode, $collectionTransaction->source_id);
 
             $amortizationAmount = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_amortization')
                 ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
@@ -72,8 +71,15 @@ trait Paymentable
         }
     }
 
-    public function chargePayment(Loan $loan, ChargeType $chargeType, float $amount, string $description, int $userId)
-    {
+    public function chargePayment(
+        Loan $loan,
+        ChargeType $chargeType,
+        float $amount,
+        string $datePaid,
+        int $userId,
+        ?bool $isSubmitted = false,
+        ?string $remarks = null
+    ) {
         if (
             $customer = Customer::where(
                 'id',
@@ -84,12 +90,21 @@ trait Paymentable
             $loanPenalty = new LoanPenalty([
                 'loan_id' => $loan->id,
                 'charge_type' => $chargeType,
-                'description' => $description ?? 'n/a',
+                'description' => $remarks ?? 'n/a',
                 'amount' => $amount,
-                'user_id' => $userId
+                'user_id' => $userId,
+                'is_submitted' => $isSubmitted
             ]);
             $loanPenalty->save();
-            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::ADD(), $amount, $description);
+
+            $amortizationScheduleId = CollectionTransaction::select('amortization_schedule_id')
+                ->where('loan_id', $loan->id)
+                ->where('source_type', AmortizationSchedule::class)
+                ->where('due_date_at', '>=', $datePaid)
+                ->pluck('amortization_schedule_id')
+                ->first();
+
+            $this->collectionTransaction($loanPenalty, $customer, CollectionTransactionType::PAYMENT(), $amount, $datePaid, $remarks, null, $amortizationScheduleId);
         }
     }
 

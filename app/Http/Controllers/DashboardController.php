@@ -29,6 +29,7 @@ use App\Models\Refund;
 use App\Models\User;
 use App\Models\Receipt;
 use App\Models\ReceiptItem;
+use App\Models\Salesperson;
 use App\Traits\CartItemUpdateCostTrait;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -39,6 +40,8 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
+        $salesperson = Salesperson::where('user_id', auth()->user()->id)->first();
+
         if (auth()->user()->hasAllRoles([UserRole::ADMIN, UserRole::PURCHASER])) {
             return view('landingPage.adminPurchaser');
         } elseif (auth()->user()->hasAllRoles([UserRole::CASHIER, UserRole::PURCHASER])) {
@@ -55,6 +58,8 @@ class DashboardController extends Controller
             return view('landingPage.accountant');
         } elseif (auth()->user()->hasRole(UserRole::SUPPLIER)) {
             return redirect()->route('supplierReports.index');
+        } elseif (auth()->user()->hasRole(UserRole::AGENT) && $salesperson) {
+            return redirect()->route('salespersons.dashboard', $salesperson->id);
         } elseif (ENV('LENDING')) {
             return redirect()->route('lendingDashboards.portfolio');
         }

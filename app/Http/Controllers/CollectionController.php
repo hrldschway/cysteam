@@ -13,19 +13,35 @@ use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Traits\AccountReceivableTrait;
 
 class CollectionController extends Controller
 {
+	use AccountReceivableTrait;
+
     public function index(Request $request)
     {
-        $totalCustomers = Customer::whereHas('collections')->count();
+        $overallAccountReceivables = $this->accountReceivablesOverview(null, null);
+		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
+        $from = $request->from;
+        $to = $request->to;
 
-        $totalReceivables = Collection::sum('balance');
-
-        $collections = Collection::all();
-
-        return view('collection.index', compact('totalCustomers', 'totalReceivables'));
+        return view('collection.index', compact('overallAccountReceivables', 'getAgingAccountReceivablesSummary', 'from', 'to'));
     }
+
+	public function receivablesVsCollectionsChart($year){
+		$getMonthlySalesOfTheYearReceivables = $this->getMonthlySalesOfTheYear('due_date_at', 'add', $year)->pluck('total_amount');
+		$getMonthlySalesOfTheYearCollections = $this->getMonthlySalesOfTheYear('created_at', 'payment', $year)->pluck('total_amount');
+		$invoiceTransactions = $this->getMonthlyTransactionOfTheYear('due_date_at', 'add', $year)->pluck('total_transactions');
+		$paymentTransactions = $this->getMonthlyTransactionOfTheYear('created_at', 'payment', $year)->pluck('total_transactions');
+
+		return [
+			"receivables" => $getMonthlySalesOfTheYearReceivables,
+			"collections" => $getMonthlySalesOfTheYearCollections,
+			"invoiceTransactions" => $invoiceTransactions,
+			"paymentTransactions" => $paymentTransactions
+		];
+	}
 
     public function transactions(Customer $customer, Request $request)
     {
@@ -174,5 +190,10 @@ class CollectionController extends Controller
             'results' => $items,
             'hasMorePages' => $customers->hasMorePages()
         ]);
+    }
+
+    public function viewAgingReceivableAccounts()
+    {
+        return view('collection.aging_receivable_accounts');
     }
 }

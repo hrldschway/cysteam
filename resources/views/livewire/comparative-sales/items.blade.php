@@ -1,0 +1,262 @@
+<div class="col-md-12">
+    <div class="card card-custom card-stretch">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Comparative Sales Per Item
+                </h3>
+            </div>
+        </div>
+        <div class="card-body pt-3">
+            <div class="w-100 d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center">
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap">
+                            <select wire:model.lazy="overviewDisplay" name="overview-display" id="overview-display"
+                                class="form-control searchable-select">
+                                <option value="trimestral-item-activities">Current month & last 3 months</option>
+                                <option value="weekly-item-activities">Weeks in current month</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap ml-3">
+                            <select wire:model="selectedSupplier" id="supplier-select" style="width: 330px"
+                                class="appearance-none border rounded p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div wire:ignore class="d-flex flex-nowrap border border-muted rounded-md p-1 ml-2">
+                    @switch($overviewDisplay)
+                        @case('trimestral-item-activities')
+                            <div wire:ignore>
+                                <div class="input-group d-flex flex-nowrap">
+                                    <select wire:model.lazy="sortField" id="sort-field" name="sort-field"
+                                        class="form-control searchable-select">
+                                        <option value="name">Name</option>
+                                        <option value="current_month_sold">Current Month Sold</option>
+                                        <option value="last_month_sold">Last Month Sold</option>
+                                        <option value="last_2_months_sold">Last 2 Months Sold</option>
+                                        <option value="last_3_months_sold">Last 3 Months Sold</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div wire:ignore>
+                                <div class="input-group d-flex flex-nowrap ml-2">
+                                    <select wire:model.lazy="sortOrder" id="sort-order" name="sort-order"
+                                        class="form-control searchable-select">
+                                        <option value="asc">Ascending</option>
+                                        <option value="desc">Descending</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center text-muted font-weight-bold flex-nowrap mx-2">
+                                <i class="fas fa-sort mr-1"></i>
+                                Sort
+                            </div>
+                        @break
+                    @endswitch
+                </div>
+            </div>
+            <div class="w-100">
+                <div class="form-group mb-0">
+                    <div class="input-group">
+                        <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..."/>
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div wire:loading class="col-md-12 my-3">
+                <div class="w-100 d-flex justify-content-center align-items-center">
+                    <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="text-dark-75 text-xl">Loading...</span>
+                </div>
+            </div>
+            @if ($overviewDisplay == 'trimestral-item-activities' ? $consolidatedItems->isNotEmpty() : !empty($consolidatedItems))
+                @switch($overviewDisplay)
+                    @case('trimestral-item-activities')
+                        <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                            <thead>
+                                <th class="text-left">
+                                    Item
+                                </th>
+                                <th class="text-center">
+                                    {{ date('F', strtotime($last3Month)) }}
+                                </th>
+                                <th class="text-center">
+                                    {{ date('F', strtotime($last2Month)) }}
+                                </th>
+                                <th class="text-center">
+                                    {{ date('F', strtotime($lastMonth)) }}
+                                </th>
+                                <th class="text-center">
+                                    {{ date('F', strtotime($currentMonth)) }}
+                                </th>
+                            
+                            </thead>
+                            <tbody>
+                                @foreach ($consolidatedItems as $item)
+                                    <tr>
+                                        <td title="{{ $item->name }}" data-toggle="tooltip" class="text-truncate text-left" style="max-width: 200px">
+                                            <a href="{{ route('items.show', $item->id) }}">
+                                                {{ $item->name }}
+                                            </a>
+                                        </td>
+                                        <td class="text-center @if ($sortField == 'last_3_months_sold') bg-light-success text-success @endif">
+                                            {{ number_format($item->last_3_months_sold, 2) }}
+                                        </td>
+                                        <td class="text-center @if ($sortField == 'last_2_months_sold') bg-light-success text-success @endif">
+                                            {{ number_format($item->last_2_months_sold, 2) }}
+                                        </td>
+                                        <td class="text-center @if ($sortField == 'last_month_sold') bg-light-success text-success @endif">
+                                            {{ number_format($item->last_month_sold, 2) }}
+                                        </td>
+                                        <td class="text-center @if ($sortField == 'current_month_sold') bg-light-success text-success @endif">
+                                            {{ number_format($item->current_month_sold, 2) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @break
+                    @case('weekly-item-activities')
+                        <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
+                            <thead>
+                                <th>
+                                    Item
+                                </th>
+                                <th class="whitespace-no-wrap">
+                                    1st Week
+                                </th>
+                                <th class="whitespace-no-wrap">
+                                    2nd Week
+                                </th>
+                                <th class="whitespace-no-wrap">
+                                    3rd Week
+                                </th>
+                                <th class="whitespace-no-wrap">
+                                    4th Week
+                                </th>
+                            </thead>
+                            <tbody>
+                                @foreach ($consolidatedItems as $item)
+                                    <tr>
+                                        <td>
+                                            <a href="{{ route('items.show', $item['id']) }}">
+                                                {{ $item['name'] }}
+                                            </a>
+                                        </td>
+                                        <td style="color: {{ $item['colors']['firstWeekColor'] }}">{{ number_format($item['firstWeek'], 2) }}</td>
+                                        <td style="color: {{ $item['colors']['secondWeekColor'] }}">{{ number_format($item['secondWeek'], 2) }}</td>
+                                        <td style="color: {{ $item['colors']['thirdWeekColor'] }}">{{ number_format($item['thirdWeek'], 2) }}</td>
+                                        <td style="color: {{ $item['colors']['fourthWeekColor'] }}">{{ number_format($item['fourthWeek'], 2) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @break
+                @endswitch 
+                @if(method_exists($consolidatedItems, 'links'))
+                    <div class="d-flex justify-content-center">
+                        {{ $consolidatedItems->links() }}
+                    </div>
+                @endif
+            @else
+                <div class="w-100 d-flex justify-content-center">
+                    <div class="d-flex flex-col align-items-center">
+                        <span class="svg-icon svg-icon-primary svg-icon-8x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                <rect x="0" y="0" width="24" height="24"/>
+                                <path d="M3.5,21 L20.5,21 C21.3284271,21 22,20.3284271 22,19.5 L22,8.5 C22,7.67157288 21.3284271,7 20.5,7 L10,7 L7.43933983,4.43933983 C7.15803526,4.15803526 6.77650439,4 6.37867966,4 L3.5,4 C2.67157288,4 2,4.67157288 2,5.5 L2,19.5 C2,20.3284271 2.67157288,21 3.5,21 Z" fill="#000000" opacity="0.3"/>
+                                <path d="M10.5857864,14 L9.17157288,12.5857864 C8.78104858,12.1952621 8.78104858,11.5620972 9.17157288,11.1715729 C9.56209717,10.7810486 10.1952621,10.7810486 10.5857864,11.1715729 L12,12.5857864 L13.4142136,11.1715729 C13.8047379,10.7810486 14.4379028,10.7810486 14.8284271,11.1715729 C15.2189514,11.5620972 15.2189514,12.1952621 14.8284271,12.5857864 L13.4142136,14 L14.8284271,15.4142136 C15.2189514,15.8047379 15.2189514,16.4379028 14.8284271,16.8284271 C14.4379028,17.2189514 13.8047379,17.2189514 13.4142136,16.8284271 L12,15.4142136 L10.5857864,16.8284271 C10.1952621,17.2189514 9.56209717,17.2189514 9.17157288,16.8284271 C8.78104858,16.4379028 8.78104858,15.8047379 9.17157288,15.4142136 L10.5857864,14 Z" fill="#000000"/>
+                            </g>
+                        </svg><!--end::Svg Icon--></span>
+                        @if ($search)
+                            <span class="text-lg text-dark mt-5">There are no results for "{{ $search }}".</span>
+                        @else
+                            <span class="text-lg text-dark mt-5">No results found.</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            renderOverviewDisplaySelect();
+            renderSuppliersSelect();
+            renderSortFieldSelect();
+            renderSortOrderSelect();
+        });
+
+        function renderOverviewDisplaySelect() {
+            $('#overview-display').select2({
+                placeholder: 'Select overview display',
+                width: "100%",
+            });
+
+            $('#overview-display').on('change', function(e) {
+                @this.set('overviewDisplay', e.target.value);
+            });
+        }
+
+        function renderSuppliersSelect() {
+            $('#supplier-select').select2({
+                placeholder: 'Select supplier.',
+                width: "100%",
+                ajax: {
+                    url: "{{ route('salespersons.suppliers') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        console.log('has more pages: ', data.hasMorePages)
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#supplier-select').on('change', function(e) {
+                @this.set('selectedSupplier', e.target.value);
+            });
+        }
+
+        function renderSortFieldSelect() {
+            $('#sort-field').select2({
+                placeholder: 'Select sort field',
+                width: "100%",
+            });
+
+            $('#sort-field').on('change', function(e) {
+                @this.set('sortField', e.target.value);
+            });
+        }
+
+        function renderSortOrderSelect() {
+            $('#sort-order').select2({
+                placeholder: 'Select sort order',
+                width: "100%",
+            });
+
+            $('#sort-order').on('change', function(e) {
+                @this.set('sortOrder', e.target.value);
+            });
+        }
+    </script>
+@endpush

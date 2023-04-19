@@ -41,26 +41,26 @@ class InventoryExpiration extends Command
      */
     public function handle()
     {
-        $lots = Lot::whereHas('inventories')->get();
+        // $lots = Lot::whereHas('inventories')->get();
         
-        foreach ($lots as $lot) {
-            if (Carbon::parse($lot->expiration_date) >= Carbon::today()) {
-                foreach ($lot->inventories as $inventory) {
-                    if (Carbon::parse($lot->expiration_date)->diffInMonths(Carbon::today()) <= $inventory->item->duration_before_expiration && $inventory->state != InventoryState::EXPIRED) {
-                        $expiredInventory = new ExpiredInventory($inventory->getOriginal());
-                        $expiredInventory->state = InventoryState::EXPIRED;
-                        $expiredInventory->lot_number = $lot->lot_number;
-                        $expiredInventory->expiration_date = $lot->expiration_date;
-                        $expiredInventory->save();
+        // foreach ($lots as $lot) {
+        //     if (Carbon::parse($lot->expiration_date) >= Carbon::today()) {
+        //         foreach ($lot->inventories as $inventory) {
+        //             if (Carbon::parse($lot->expiration_date)->diffInMonths(Carbon::today()) <= $inventory->item->duration_before_expiration && $inventory->state != InventoryState::EXPIRED) {
+        //                 $expiredInventory = new ExpiredInventory($inventory->getOriginal());
+        //                 $expiredInventory->state = InventoryState::EXPIRED;
+        //                 $expiredInventory->lot_number = $lot->lot_number;
+        //                 $expiredInventory->expiration_date = $lot->expiration_date;
+        //                 $expiredInventory->save();
     
-                        $inventory->quantity = 0;
-                        $inventory->state = InventoryState::EXPIRED;
-                        $inventory->save();
+        //                 $inventory->quantity = 0;
+        //                 $inventory->state = InventoryState::EXPIRED;
+        //                 $inventory->save();
     
-                        $lot->delete();
-                    }
-                }
-            }
-        }
+        //                 $lot->delete();
+        //             }
+        //         }
+        //     }
+        // }
     }
 }

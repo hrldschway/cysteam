@@ -113,6 +113,7 @@ use App\Http\Controllers\PettyCashDisbursementController;
 use App\Http\Controllers\ReasonController;
 use App\Http\Controllers\BankTransactionController;
 
+
 use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
@@ -191,6 +192,7 @@ use Spatie\Permission\Models\Role;
 use App\Http\Controllers\CalenderController;
 use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\CollateralTypeController;
+use App\Http\Controllers\ComparativeSalesController;
 use App\Http\Controllers\CustomerDivisionController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
@@ -411,6 +413,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::delete('truckings/{trucking}/batch-delivery/{batchDelivery}/detach', [TruckingController::class, 'detachBatchDelivery'])->middleware('can:update,trucking')->name('detachBatchDelivery');
     });
 
+    Route::name('comparativeSales.')->group(function () {
+        Route::get('comparative-sales', [ComparativeSalesController::class, 'index'])->name('index');
+        Route::get('comparative-sales/items', [ComparativeSalesController::class, 'items'])->name('items');
+        Route::get('comparative-sales/customers', [ComparativeSalesController::class, 'customers'])->name('customers');
+    });
 
     /**
      * Routes or collections.
@@ -421,6 +428,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections', [CollectionController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('collections/collection-transactions', [CollectionController::class, 'collectionTransactions'])->middleware('can:viewAny,' . Customer::class)->name('collectionTransactions');
         Route::get('collections/statement-of-accounts', [CollectionController::class, 'statementOfAccounts'])->middleware('can:viewAny,' . Customer::class)->name('statementOfAccounts');
+        Route::get('collections/aging-receivable-accounts', [CollectionController::class, 'viewAgingReceivableAccounts'])->name('viewAgingReceivableAccounts');
         Route::get('collections/collection-groups', [CollectionController::class, 'renderCollectionGroups'])->name('renderCollectionGroups');
         Route::get('collections/collection-transactions/customers', [CollectionController::class, 'customers'])->name('customers');
         Route::get('collections/collection-transactions/export', [CollectionController::class, 'exportCollectionTransactions'])->middleware('can:viewAny,' . Customer::class)->name('exportCollectionTransactions');
@@ -432,6 +440,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/{collection}/type/{type}/collection-groups/{collectionGroup}/export', [CollectionTransactionController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
         Route::get('collections/sales-person/{salesPerson}/export-statement-of-account', [CollectionController::class, 'exportStatementOfAccount'])->middleware('can:viewAny,' . Customer::class)->name('exportStatementOfAccount');
         Route::get('collections/customers/{customer}/transactions/cancel/{collectionTransaction}', [CollectionTransactionController::class, 'cancel'])->middleware('can:view,customer')->name('cancel');
+
+        Route::get('collections/receivables-vs-collections-chart/{year}', [CollectionController::class, 'receivablesVsCollectionsChart'])->name('receivablesVsCollectionsChart');
     });
 
     /**
@@ -1612,6 +1622,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('supplierReports.')->group(function () {
         Route::get('supplier-reports', [SupplierReportController::class, 'index'])->name('index');
+        Route::get('supplier-reports/all-items', [SupplierReportController::class, 'viewAllItems'])->name('viewAllItems');
+        Route::get('supplier-reports/comparative-sales/items', [SupplierReportController::class, 'comparativeSalesPerItem'])->name('comparativeSalesPerItem');
         Route::get('supplier-reports/supplierInventory', [SupplierReportController::class, 'supplierInventory'])->name('supplierInventory');
         Route::get('supplier-reports/export', [SupplierReportController::class, 'export'])->name('export');
         Route::get('supplier-reports/{item}/sales-by-item-details', [SupplierReportController::class, 'salesByItemDetails'])->name('salesByItemDetails');
@@ -1959,6 +1971,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('portfolio/processing-fees', [LendingDashboardController::class, 'processingFees'])->name('processingFees');
         Route::get('portfolio/receivable-penalties', [LendingDashboardController::class, 'receivablePenalties'])->name('receivablePenalties');
         Route::get('portfolio/loan-releases', [LendingDashboardController::class, 'loanReleases'])->name('loanReleases');
+        Route::get('lending/database-uploader', [LendingDashboardController::class, 'uploadDatabase'])->name('uploadDatabase');
     });
 
     /**
@@ -2016,3 +2029,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('calendar-event', [CalenderController::class, 'index']);
     Route::post('calendar-crud-ajax', [CalenderController::class, 'calendarEvents']);
 });
+
+include 'web/charts/sales.route.php';
+include 'web/dashboard/sales_summary.route.php';

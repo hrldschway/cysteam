@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Customer;
 use App\Models\PaymentAmountDetail;
 use App\Models\PricingItem;
 use App\Models\Trucking;
@@ -184,7 +185,14 @@ trait Cartable
         foreach($booking->bookingItems as $bookingItem)
         {
             $pricingItem = $this->getPricingItem($booking, $bookingItem);
-            $hasPricing = object_get($booking->customer, 'pricing', false);
+            $hasPricingItem =  PricingItem::where('item_id', $bookingItem->item_id)
+            ->where(
+                'pricing_id',
+                Customer::select('pricing_id')
+                    ->where('id', $booking->customer_id)
+                    ->pluck('pricing_id')->first()
+            )
+            ->exists();
 
             $cartItem = $bookingItem->cartItem;
             !$cartItem && $cartItem = new CartItem();
@@ -194,8 +202,8 @@ trait Cartable
             $cartItem->quantity = $bookingItem->served_quantity;
             $cartItem->price = $bookingItem->price;
             $cartItem->discount = $bookingItem->total_discount;
-            $cartItem->item_discount = $hasPricing ? object_get($pricingItem, 'discount', 0) : $bookingItem->discount;
-            $cartItem->is_item_discount_percentage = $hasPricing ? object_get($pricingItem, 'is_percentage', 0) : $bookingItem->is_discount_percentage;
+            $cartItem->item_discount = $hasPricingItem ? object_get($pricingItem, 'discount', 0) : $bookingItem->discount;
+            $cartItem->is_item_discount_percentage = $hasPricingItem ? object_get($pricingItem, 'is_percentage', 0) : $bookingItem->is_discount_percentage;
             $cartItem->receipt_date = $cart->receipt_date;
             $cartItem->total_amount = $cartItem->quantity * $cartItem->unit_price_with_discount;
             $cartItem->save();
