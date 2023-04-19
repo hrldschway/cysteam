@@ -23,8 +23,10 @@ class CollectionController extends Controller
     {
         $overallAccountReceivables = $this->accountReceivablesOverview(null, null);
 		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
+        $from = $request->from;
+        $to = $request->to;
 
-        return view('collection.index', compact('overallAccountReceivables', 'getAgingAccountReceivablesSummary'));
+        return view('collection.index', compact('overallAccountReceivables', 'getAgingAccountReceivablesSummary', 'from', 'to'));
     }
 
 	public function receivablesVsCollectionsChart($year){
@@ -188,5 +190,10 @@ class CollectionController extends Controller
             'results' => $items,
             'hasMorePages' => $customers->hasMorePages()
         ]);
+    }
+
+    public function viewAgingReceivableAccounts()
+    {
+        return view('collection.aging_receivable_accounts');
     }
 }
