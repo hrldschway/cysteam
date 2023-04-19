@@ -29,6 +29,9 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
 
     private function saveAmortizationSchedule(Loan $loan, array $row)
     {
+        $loan->balance = $loan->amount;
+        $loan->save();
+
         if ($hasNoExistingAmortizationSchedule = AmortizationSchedule::where('loan_id', $loan->id)
             ->where('due_date', gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)))
             ->where('total_payment', (float) Arr::get($row, 'total_payment', 0))
