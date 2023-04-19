@@ -51,12 +51,14 @@
         <div class="d-flex justify-content-between">
           <div class=" d-flex justify-content-between">
             <div class="d-flex flex-col justify-content-between">
-              <span class="text-left font-weight-bold text-xl">Purchase Order No:</span>
-              <span class="text-left font-weight-bold text-xl">Purchase Request No:</span>
-              <span class="text-left font-weight-bold text-xl">Terms:</span>
+              <span class="text-right font-weight-bold text-xl">Date:</span>
+              <span class="text-right font-weight-bold text-xl">Purchase Order No:</span>
+              <span class="text-right font-weight-bold text-xl">Purchase Request No:</span>
+              <span class="text-right font-weight-bold text-xl">Terms:</span>
             </div>
 
             <div class="d-flex flex-col justify-content-between">
+              <span class="text-left text-xl ml-5">{{ date('F j, Y') }}</span>
               <span class="text-left text-xl ml-5">{{ $purchaseOrder->purchase_order_no }}</span>
               <span class="text-left text-xl ml-5">{{ $purchaseOrder->name }}</span>
               <span class="text-left text-xl ml-5">{{ $purchaseOrder->terms }}</span>
