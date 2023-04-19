@@ -23,6 +23,7 @@ class Items extends Component
     public $supplierId;
     public $isLoading = false;
     public $sortField = 'name';
+    public $weeklySortField = 'name';
     public $sortOrder = 'asc';
     public $currentYear, $currentMonth, $lastMonth, $last2Month,
         $last3Month, $firstWeekOfMonth, $secondWeekOfMonth, 
@@ -58,6 +59,27 @@ class Items extends Component
         $this->thirdWeekOfMonth = $weeks[2];
         $this->fourthWeekOfMonth = $weeks[3];
         $this->fifthWeekOfMonth = $weeks[4];
+    } 
+    
+    public function updatedOverviewDisplay($value)
+    {
+        switch ($value) {
+            case 'trimestral-customer-activities':
+                $this->dispatchBrowserEvent('trimestral-sorting-selects');
+                $this->sortField = 'name';
+                $this->weeklySortField = 'name';
+                break;
+            case 'weekly-customer-activities':
+                $this->dispatchBrowserEvent('weekly-sorting-selects');
+                $this->weeklySortField = 'name';
+                $this->sortField = 'name';
+                break;
+        }
+
+        return redirect()->route('supplierReports.comparativeSalesPerItem', [
+                'overviewDisplay' => $this->overviewDisplay,
+                'sortOrder' => $this->sortOrder
+            ]);
     }
 
     public function fetchData()
@@ -78,7 +100,18 @@ class Items extends Component
             
             case 'weekly-item-activities':
                 $this->isLoading = true;
-                $consolidatedItems = [];
+                $consolidatedItems = $this->getWeeklySalesByItem(
+                    $this->firstWeekOfMonth,
+                    $this->secondWeekOfMonth,
+                    $this->thirdWeekOfMonth,
+                    $this->fourthWeekOfMonth,
+                    null,
+                    $this->supplierId,
+                    $this->weeklySortField,
+                    $this->sortOrder,
+                    $this->search,
+                    50
+                );
                 $this->isLoading = false;
                 break;
         }
