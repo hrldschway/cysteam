@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Enums\CartPaymentType;
 use App\Enums\CollectionTransactionType;
+use App\Enums\LoanState;
 use App\Enums\PaymentTerms;
 use App\Models\AdjustmentRequest;
 use App\Models\CancelTransaction;
@@ -81,14 +82,12 @@ trait CollectionTrait
 
                     $collectionTransaction->save();
 
-                    // Update loan balance if payment is made for loan
-                    if (
-                        is_int($collectionTransaction->loan_id) && is_int($collectionTransaction->borrower_id) &&
-                        $collectionTransaction->loan_id > 0 && $collectionTransaction->borrower_id > 0
-                    ) {
-                        $loan = Loan::find($parentCollectionTransaction->loan_id);
-                        if ($loan->balance > 0) {
-                            $loan->balance = ($amount > $loan->balance) ? 0 : max($loan->balance - $amount, 0);
+                    if ($loan = Loan::find($parentCollectionTransaction->loan_id)) {
+                        $loan->balance = $loan->amount - $loan->paid_principal_amount;
+                        $loan->save();
+
+                        if ($loan->balance == 0) {
+                            $loan->state = LoanState::FULLY_PAID;
                             $loan->save();
                         }
                     }
