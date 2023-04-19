@@ -77,7 +77,8 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
                     (float) Arr::get($row, 'amount_paid', 0),
                     gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)),
                     $this->userId,
-                    true
+                    true,
+                    'Lending Loan ' . PaymentAmountType::PENALTY
                 );
                 break;
             default:
@@ -87,7 +88,8 @@ class LoanAmortizationsImport implements ShouldQueue, ToModel, WithCalculatedFor
                     (float) Arr::get($row, 'amount_paid', 0),
                     gmdate("Y-m-d", ((Arr::get($row, 'due_date') - 25569) * 86400)),
                     $this->userId,
-                    true
+                    true,
+                    Arr::get($row, 'payment_amount_type') . ' Overpaid'
                 );
                 break;
         }

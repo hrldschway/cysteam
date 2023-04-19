@@ -33,8 +33,8 @@ trait CollectionTrait
             $collectionTransaction->collection_id = $collection->id;
             $collectionTransaction->source_id = $model->id;
             $collectionTransaction->source_type = get_class($model);
-            $collectionTransaction->amount = $amount;
-            $collectionTransaction->balance = $amount;
+            $collectionTransaction->amount = max($amount, 0);
+            $collectionTransaction->balance = max($amount, 0);
             $collectionTransaction->type = $type;
             $collectionTransaction->remarks = $remarks;
 
@@ -62,13 +62,13 @@ trait CollectionTrait
 
                     $parentCollectionTransaction = CollectionTransaction::find($model->collection_transaction_id);
 
-                    $collectionTransaction->balance = $parentCollectionTransaction->balance;
+                    $collectionTransaction->balance = max($parentCollectionTransaction->balance, 0);
                     $collectionTransaction->transaction_code = $transaction_code;
                     $collectionTransaction->payment_type = $model->payment_amount_type ? $model->payment_amount_type : $remarks;
                     $collectionTransaction->due_date_at = $model->date;
                     $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
 
-                    $parentCollectionTransaction->balance = $parentCollectionTransaction->balance - $amount;
+                    $parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
                     $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
                     $parentCollectionTransaction->save();
 
@@ -88,7 +88,7 @@ trait CollectionTrait
                     ) {
                         $loan = Loan::find($parentCollectionTransaction->loan_id);
                         if ($loan->balance > 0) {
-                            $loan->balance = ($amount > $loan->balance) ? 0 : $loan->balance - $amount;
+                            $loan->balance = ($amount > $loan->balance) ? 0 : max($loan->balance - $amount, 0);
                             $loan->save();
                         }
                     }
@@ -107,7 +107,7 @@ trait CollectionTrait
                 case LoanPenalty::class:
                     $collectionTransaction->borrower_id = $model->loan->borrower_id;
                     $collectionTransaction->loan_id = $model->loan->id;
-                    $collectionTransaction->balance = $amount;
+                    $collectionTransaction->balance = object_get($model, 'is_submitted', false) ? 0 : $amount;
                     $collectionTransaction->remarks = $model->description;
                     $collectionTransaction->extra_parameter = $model->charge_type;
                     $collectionTransaction->payment_type = $model->charge_type;
