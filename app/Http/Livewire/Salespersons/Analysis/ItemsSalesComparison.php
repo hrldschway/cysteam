@@ -17,6 +17,7 @@ class ItemsSalesComparison extends Component
         'overviewDisplay' => ['except' => 'trimestral-item-activities'],
         'selectedSupplier' => ['except' => 'All'],
         'sortField' => ['except' => 'name'],
+        'weeklySortField' => ['except' => 'name'],
         'sortOrder' => ['except' => 'asc']
     ];
 
@@ -26,6 +27,7 @@ class ItemsSalesComparison extends Component
     public $selectedSupplier = 'All';
     public $isLoading = false;
     public $sortField = 'name';
+    public $weeklySortField = 'name';
     public $sortOrder = 'asc';
     public $currentYear, $currentMonth, $lastMonth, $last2Month,
         $last3Month, $firstWeekOfMonth, $secondWeekOfMonth, 
@@ -64,6 +66,28 @@ class ItemsSalesComparison extends Component
         $this->fifthWeekOfMonth = $weeks[4];
     }
 
+    public function updatedOverviewDisplay($value)
+    {
+        switch ($value) {
+            case 'trimestral-customer-activities':
+                $this->dispatchBrowserEvent('trimestral-sorting-selects');
+                $this->sortField = 'name';
+                $this->weeklySortField = 'name';
+                break;
+            case 'weekly-customer-activities':
+                $this->dispatchBrowserEvent('weekly-sorting-selects');
+                $this->weeklySortField = 'name';
+                $this->sortField = 'name';
+                break;
+        }
+
+        return redirect()->route('salespersons.itemsSalesComparison', [
+                $this->salesperson->id, 
+                'overviewDisplay' => $this->overviewDisplay,
+                'sortOrder' => $this->sortOrder
+            ]);
+    }
+
     public function fetchData()
     {
         switch ($this->overviewDisplay) {
@@ -75,23 +99,24 @@ class ItemsSalesComparison extends Component
                     $this->sortField,
                     $this->sortOrder,
                     $this->search,
-                    15
+                    50
                 );
                 $this->isLoading = false;
                 break;
             
             case 'weekly-item-activities':
                 $this->isLoading = true;
-                $consolidatedItems = $this->weeklyItemActivities(
-                    $this->currentYear,
-                    $this->currentMonth,
+                $consolidatedItems = $this->getWeeklySalesByItem(
                     $this->firstWeekOfMonth,
                     $this->secondWeekOfMonth,
                     $this->thirdWeekOfMonth,
                     $this->fourthWeekOfMonth,
-                    $this->fifthWeekOfMonth,
                     $this->salesperson->id,
-                    $this->selectedSupplier
+                    $this->selectedSupplier,
+                    $this->weeklySortField,
+                    $this->sortOrder,
+                    $this->search,
+                    50
                 );
                 $this->isLoading = false;
                 break;
