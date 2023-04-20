@@ -33,34 +33,30 @@ class Transaction extends Component
     use AccountReceivableTrait;
 
     protected $paginationTheme  = 'bootstrap';
-
-    public $collectionId;
-
-    public $selectedFilter = 'All';
-
-    public $selectedCollectionGroup = 'All';
-
-    public $sortBy = 'desc';
-
-    public $startDateRange;
-
-    public $endDateRange;
-
-    public $pendingDocumentHistoryId, $completedDocumentHistoryDocumentLink, $pendingDocumentHistoryFilePath;
-
-    public $isModal = false;
-
-    public $collectionTransactionId;
-
-    public $collectionGroupId;
-
-    public $customerId;
-
     protected $queryString = [
         'selectedFilter' => ['except' => 'All'],
         'selectedCollectionGroup' => ['except' => 'All'],
         'sortBy' => ['except' => 'desc'],
+        'dateFilter' => ['except' => 'due_date_at'],
+        'startDateRange' => ['except' => null],
+        'endDateRange' => ['except' => null],
+
     ];
+
+    public $collectionId;
+    public $selectedFilter = 'All';
+    public $selectedCollectionGroup = 'All';
+    public $sortBy = 'desc';
+    public $dateFilter = 'due_date_at';
+    public $startDateRange;
+    public $endDateRange;
+    public $isModal = false;
+    public $collectionTransactionId;
+    public $collectionGroupId;
+    public $customerId;
+    public $pendingDocumentHistoryId, 
+        $completedDocumentHistoryDocumentLink, 
+        $pendingDocumentHistoryFilePath;
 
     protected function rules()
     {
@@ -524,6 +520,9 @@ class Transaction extends Component
             $this->selectedCollectionGroup,
             $this->selectedFilter,
             $this->sortBy,
+            $this->dateFilter,
+            $this->startDateRange,
+            $this->endDateRange,
             null
         )->where('source_type', '!=', Payment::class)->pluck('balance')->sum();
     }
@@ -535,6 +534,9 @@ class Transaction extends Component
             $this->selectedCollectionGroup,
             $this->selectedFilter,
             $this->sortBy,
+            $this->dateFilter,
+            $this->startDateRange,
+            $this->endDateRange,
             null
         )->where('source_type', Payment::class)->pluck('amount')->sum();
     }
@@ -546,6 +548,9 @@ class Transaction extends Component
             $this->selectedCollectionGroup,
             $this->selectedFilter,
             $this->sortBy,
+            $this->dateFilter,
+            $this->startDateRange,
+            $this->endDateRange,
             15
         );
     }
