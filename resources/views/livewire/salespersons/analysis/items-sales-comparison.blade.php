@@ -42,21 +42,39 @@
                                     </select>
                                 </div>
                             </div>
+                        @break
+                        @case('weekly-item-activities')
                             <div wire:ignore>
-                                <div class="input-group d-flex flex-nowrap ml-2">
-                                    <select wire:model.lazy="sortOrder" id="sort-order" name="sort-order"
+                                <div class="input-group d-flex flex-nowrap">
+                                    <select wire:model.lazy="weeklySortField" id="weekly-sort-field" name="weekly-sort-field"
                                         class="form-control searchable-select">
-                                        <option value="asc">Ascending</option>
-                                        <option value="desc">Descending</option>
+                                        <option value="name">Name</option>
+                                        <option value="week1_total_quantity">Week 1 total quantity</option>
+                                        <option value="week2_total_quantity">Week 2 total quantity</option>
+                                        <option value="week3_total_quantity">Week 3 total quantity</option>
+                                        <option value="week4_total_quantity">Week 4 total quantity</option>
+                                        <option value="week1_total_sales">Week 1 total sales</option>
+                                        <option value="week2_total_sales">Week 2 total sales</option>
+                                        <option value="week3_total_sales">Week 3 total sales</option>
+                                        <option value="week4_total_sales">Week 4 total sales</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="d-flex align-items-center text-muted font-weight-bold flex-nowrap mx-2">
-                                <i class="fas fa-sort mr-1"></i>
-                                Sort
-                            </div>
                         @break
                     @endswitch
+                    <div wire:ignore>
+                        <div class="input-group d-flex flex-nowrap ml-2">
+                            <select wire:model.lazy="sortOrder" id="sort-order" name="sort-order"
+                                class="form-control searchable-select">
+                                <option value="asc">Ascending</option>
+                                <option value="desc">Descending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center text-muted font-weight-bold flex-nowrap mx-2">
+                        <i class="fas fa-sort mr-1"></i>
+                        Sort
+                    </div>
                 </div>
             </div>
             <div class="w-100">
@@ -75,7 +93,7 @@
                     <span class="text-dark-75 text-xl">Loading...</span>
                 </div>
             </div>
-            @if ($overviewDisplay == 'trimestral-item-activities' ? $consolidatedItems->isNotEmpty() : !empty($consolidatedItems))
+            @if ($consolidatedItems->isNotEmpty())
                 @switch($overviewDisplay)
                     @case('trimestral-item-activities')
                         <table wire:loading.remove class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
@@ -145,14 +163,22 @@
                                 @foreach ($consolidatedItems as $item)
                                     <tr>
                                         <td>
-                                            <a href="{{ route('items.show', $item['id']) }}">
-                                                {{ $item['name'] }}
+                                            <a href="{{ route('items.show', $item->id) }}">
+                                                {{ $item->name }}
                                             </a>
                                         </td>
-                                        <td style="color: {{ $item['colors']['firstWeekColor'] }}">{{ number_format($item['firstWeek'], 2) }}</td>
-                                        <td style="color: {{ $item['colors']['secondWeekColor'] }}">{{ number_format($item['secondWeek'], 2) }}</td>
-                                        <td style="color: {{ $item['colors']['thirdWeekColor'] }}">{{ number_format($item['thirdWeek'], 2) }}</td>
-                                        <td style="color: {{ $item['colors']['fourthWeekColor'] }}">{{ number_format($item['fourthWeek'], 2) }}</td>
+                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week1_total_quantity' || $weeklySortField == 'week1_total_sales') bg-light-success text-success @endif">
+                                            {{ number_format($item->week1_total_quantity) }} - (@money($item->week1_total_sales, 'PHP'))
+                                        </td>
+                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week2_total_quantity' || $weeklySortField == 'week2_total_sales') bg-light-success text-success @endif">
+                                            {{ number_format($item->week2_total_quantity) }} - (@money($item->week2_total_sales, 'PHP'))
+                                        </td>
+                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week3_total_quantity' || $weeklySortField == 'week3_total_sales') bg-light-success text-success @endif">
+                                            {{ number_format($item->week3_total_quantity) }} - (@money($item->week3_total_sales, 'PHP'))
+                                        </td>
+                                        <td class="whitespace-no-wrap  @if ($weeklySortField == 'week4_total_quantity' || $weeklySortField == 'week4_total_sales') bg-light-success text-success @endif">
+                                            {{ number_format($item->week4_total_quantity) }} - (@money($item->week4_total_sales, 'PHP'))
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -192,6 +218,17 @@
             renderOverviewDisplaySelect();
             renderSuppliersSelect();
             renderSortFieldSelect();
+            renderWeeklySortFieldSelect()
+            renderSortOrderSelect();
+        });
+
+        window.addEventListener('trimestral-sorting-selects', event => {
+            renderSortFieldSelect();
+            renderSortOrderSelect();
+        });
+
+        window.addEventListener('weekly-sorting-selects', event => {
+            renderWeeklySortFieldSelect();
             renderSortOrderSelect();
         });
 
@@ -245,6 +282,17 @@
 
             $('#sort-field').on('change', function(e) {
                 @this.set('sortField', e.target.value);
+            });
+        }
+
+        function renderWeeklySortFieldSelect() {
+            $('#weekly-sort-field').select2({
+                placeholder: 'Select sort field',
+                width: "100%",
+            });
+
+            $('#weekly-sort-field').on('change', function(e) {
+                @this.set('weeklySortField', e.target.value);
             });
         }
 
