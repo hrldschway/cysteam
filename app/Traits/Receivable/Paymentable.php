@@ -4,7 +4,6 @@ namespace App\Traits\Receivable;
 
 use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
-use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\Collection;
@@ -32,42 +31,28 @@ trait Paymentable
         )
             ->first()
         ) {
-            $payment = new Payment();
-            $payment->collection_transaction_id = $collectionTransaction->id;
-            $payment->customer_id = $customer->id;
-            $payment->user_id = Arr::get($paymentAttrs, 'user_id');
-            $payment->date = Carbon::parse(Arr::get($paymentAttrs, 'date'))->format('Y-m-d');
-            $payment->amount = Arr::get($paymentAttrs, 'amount', 0);
-            $payment->amount_to_words = convertNumberToWords(Arr::get($paymentAttrs, 'amount', 0));
-            $payment->payment_type = Arr::get($paymentAttrs, 'payment_type');
-            $payment->payment_amount_type = $paymentAmountType;
+            $payment = new Payment([
+                'collection_transaction_id' => $collectionTransaction->id,
+                'customer_id' => $customer->id,
+                'user_id' => Arr::get($paymentAttrs, 'user_id'),
+                'date' => Carbon::parse(Arr::get($paymentAttrs, 'date'))->format('Y-m-d'),
+                'amount' => Arr::get($paymentAttrs, 'amount', 0),
+                'amount_to_words' => convertNumberToWords((float) Arr::get($paymentAttrs, 'amount', 0)),
+                'payment_type' => Arr::get($paymentAttrs, 'payment_type'),
+                'payment_amount_type' => $paymentAmountType
+            ]);
             $payment->save();
 
-            $this->collectionTransaction($payment, $customer, CollectionTransactionType::PAYMENT(), $payment->amount, null, $paymentAmountType, $transactionCode, $collectionTransaction->source_id);
-
-            $amortizationAmount = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_amortization')
-                ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
-                ->where('collection_transactions.source_type', AmortizationSchedule::class)
-                ->pluck('total_amortization')
-                ->first();
-
-            $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
-                ->join('payments', 'payments.id', 'collection_transactions.source_id')
-                ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                    $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                        ->where('cancelled.type', CollectionTransactionType::CANCEL);
-                })
-                ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
-                ->where('collection_transactions.source_type', Payment::class)
-                ->where('payments.payment_amount_type', '!=', PaymentAmountType::PENALTY)
-                ->whereNull('cancelled.id')
-                ->pluck('total_paid')
-                ->first();
-
-            $loan = Loan::find($collectionTransaction->loan_id);
-            $loan->state = (($amortizationAmount - $paidAmount) == 0)
-                ? LoanState::FULLY_PAID : LoanState::OPEN;
-            $loan->save();
+            $this->collectionTransaction(
+                $payment,
+                $customer,
+                CollectionTransactionType::PAYMENT(),
+                $payment->amount,
+                null,
+                $paymentAmountType,
+                $transactionCode,
+                $collectionTransaction->source_id
+            );
         }
     }
 
