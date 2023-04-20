@@ -361,13 +361,13 @@
                             @foreach ($collectionTransactions as $collectionTransaction)
                                 <tr @if (
                                     $collectionTransaction->balance <= 0 &&
-                                    $collectionTransaction->source_type != App\Models\Payment::class &&
-                                    $collectionTransaction->source_type != App\Models\CancelTransaction::class) class="table-success" @endif>
+                                        $collectionTransaction->source_type != App\Models\Payment::class &&
+                                        $collectionTransaction->source_type != App\Models\CancelTransaction::class) class="table-success" @endif>
                                     <td class="align-top">
                                         <div class="d-flex flex-col line-height-md">
-                                            @if($collectionTransaction->source_type != App\Models\LoanPenalty::class)
+                                            @if ($collectionTransaction->source_type != App\Models\LoanPenalty::class)
                                                 <span class="text-dark-75">
-                                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($collectionTransaction->source_type))  }}
+                                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($collectionTransaction->source_type)) }}
                                                 </span>
                                                 <span class="font-weight-bolder text-muted">
                                                     #<span class="text-dark-75">
@@ -377,12 +377,13 @@
                                             @endif
                                             @switch($collectionTransaction->source_type)
                                                 @case(App\Models\Cart::class)
-                                                    @if($collectionTransaction->receipt_number)
+                                                    @if ($collectionTransaction->receipt_number)
                                                         <span class="text-dark-75">
                                                             {{ $collectionTransaction->receipt_number }}
                                                         </span>
                                                     @endif
                                                 @break
+
                                                 @case(App\Models\LoanPenalty::class)
                                                     <span class="text-dark-75">
                                                         Loan&nbsp;{{ $collectionTransaction->extra_parameter }}
@@ -393,15 +394,15 @@
                                                         </span>
                                                     </span>
                                                 @break
+
                                                 @case(App\Models\Payment::class)
-                                                    <span class="text-muted">Payment to: 
-                                                        <span class="text-primary cursor-pointer" 
-                                                            title="Balance: @money($collectionTransaction->parent_collection_transaction_balance, 'PHP')" 
-                                                            data-toggle="tooltip">
+                                                    <span class="text-muted">Payment to:
+                                                        <span class="text-primary cursor-pointer"
+                                                            title="Balance: @money($collectionTransaction->parent_collection_transaction_balance, 'PHP')" data-toggle="tooltip">
                                                             {{ $collectionTransaction->parent_collection_transaction_id }}
                                                         </span>
                                                     </span>
-                                                    @if($collectionTransaction->is_bounced_check)
+                                                    @if ($collectionTransaction->is_bounced_check)
                                                         <span class="text-danger font-weight-bold">Bounced Check</span>
                                                     @endif
                                                 @break
@@ -425,8 +426,9 @@
                                         </div>
                                     </td>
                                     <td class="align-top">
-                                        @if($collectionTransaction->collection_group_name)
-                                            <span class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
+                                        @if ($collectionTransaction->collection_group_name)
+                                            <span
+                                                class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
                                                 {{ $collectionTransaction->collection_group_name }}
                                             </span>
                                         @endif
@@ -446,7 +448,8 @@
                                             @break
 
                                             @case('App\Models\Payment')
-                                                <span class="whitespace-no-wrap">{{ $collectionTransaction->amount > 0 ? '-' : '' }}@money($collectionTransaction->amount ?? 0, 'PHP')</span>
+                                                <span
+                                                    class="whitespace-no-wrap">{{ $collectionTransaction->amount > 0 ? '-' : '' }}@money($collectionTransaction->amount ?? 0, 'PHP')</span>
 
                                                 <!-- Todo: Improve payment modal -->
                                                 {{-- @if ($collectionTransaction->source->paymentAmountDetails->isNotEmpty())
@@ -500,7 +503,7 @@
                                         @money($collectionTransaction->balance, 'PHP')
                                     </td>
                                     <td class="align-top">
-                                        @if($collectionTransaction->due_date_at)
+                                        @if ($collectionTransaction->due_date_at)
                                             {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
                                         @endif
                                     </td>
@@ -667,7 +670,7 @@
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                         style="width: 250px">
                                                         <ul class="navi navi-hover">
-                                                            @if ($collectionTransaction->balance > 0)
+                                                            @if ($collectionTransaction->balance > 0 && !$collectionTransaction->is_cancelled)
                                                                 <li class="navi-item">
                                                                     <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
                                                                         class="navi-link">
@@ -970,7 +973,7 @@
                                                             @php
                                                                 $payment = App\Models\Payment::find($collectionTransaction->source_id);
                                                             @endphp
-                                                            @if($payment->payment_type == App\Enums\PaymentType::CHECK && !$payment->is_bounced_check)
+                                                            @if ($payment->payment_type == App\Enums\PaymentType::CHECK && !$payment->is_bounced_check)
                                                                 <li class="navi-item">
                                                                     <a wire:click="confirmBounceCheck({{ $collectionTransaction->id }})"
                                                                         class="navi-link cursor-pointer">
@@ -1058,12 +1061,15 @@
                                 }
                             ).then(validationMessage => {
                                 if (validationMessage) {
-                                    swal.showValidationMessage(validationMessage);
+                                    swal.showValidationMessage(
+                                        validationMessage);
                                     Swal.enableButtons();
                                 } else {
                                     swal.resetValidationMessage();
                                     resolve({
-                                        'password': $('#void-cart-password').val(),
+                                        'password': $(
+                                                '#void-cart-password')
+                                            .val(),
                                     });
                                 }
                             });
@@ -1090,19 +1096,23 @@
                     reverseButtons: true,
                     preConfirm: function() {
                         return new Promise((resolve, reject) => {
-                            const collectionTransactionId = event.detail.collectionTransactionId;
+                            const collectionTransactionId = event.detail
+                                .collectionTransactionId;
                             @this.validateBounceCheckPassword(
                                 collectionTransactionId, {
                                     'password': $('#bounce-check-password').val()
                                 }
                             ).then(validationMessage => {
                                 if (validationMessage) {
-                                    swal.showValidationMessage(validationMessage);
+                                    swal.showValidationMessage(
+                                        validationMessage);
                                     Swal.enableButtons();
                                 } else {
                                     swal.resetValidationMessage();
                                     resolve({
-                                        'password': $('#bounce-check-password').val(),
+                                        'password': $(
+                                            '#bounce-check-password'
+                                        ).val(),
                                     });
                                 }
                             });
