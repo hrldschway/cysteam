@@ -18,12 +18,15 @@ use App\Models\LoanPenalty;
 use App\Models\Payment;
 use App\Models\AmortizationSchedule;
 use App\Models\CollectionGroup;
+use App\Traits\Lending\Loanable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 trait CollectionTrait
 {
+    use Loanable;
+
     public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null, $remarks = '', $transaction_code = null, $amortization_schedule_id = null)
     {
         DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at, $remarks, $transaction_code, $amortization_schedule_id) {
@@ -87,6 +90,7 @@ trait CollectionTrait
                         $loan->save();
 
                         if ($loan->balance == 0) {
+                            $this->completeAmortizationSchedules($loan);
                             $loan->state = LoanState::FULLY_PAID;
                             $loan->save();
                         }
