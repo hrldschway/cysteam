@@ -5,16 +5,15 @@ namespace App\Console\Commands\Lending;
 use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
-use App\Models\AmortizationSchedule;
 use App\Models\Loan;
 use App\Models\Payment;
-use App\Traits\Lending\AmortizationSchedulable;
+use App\Traits\Lending\Loanable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 class PurgeLoanAmortizationSchedules extends Command
 {
-    use AmortizationSchedulable;
+    use Loanable;
 
     /**
      * The name and signature of the console command.
@@ -90,17 +89,7 @@ class PurgeLoanAmortizationSchedules extends Command
         try {
             $progressBar = $this->output->createProgressBar($loans->count());
             foreach ($loans as $loan) {
-                foreach ($amortization = AmortizationSchedule::select('amortization_schedules.*')
-                    ->join('collection_transactions as transaction', function ($join) {
-                        $join->on('transaction.source_id', 'amortization_schedules.id')
-                            ->where('transaction.source_type', AmortizationSchedule::class)
-                            ->whereNull('transaction.deleted_at');
-                    })
-                    ->where('amortization_schedules.loan_id', $loan->id)
-                    ->where('transaction.balance', '>', 0)
-                    ->get() as $amortization) {
-                    $this->purgeAmortizationSchedule($amortization);
-                }
+                $this->completeAmortizationSchedules($loan);
                 $loan->state = LoanState::FULLY_PAID;
                 $loan->save();
                 $progressBar->advance();
