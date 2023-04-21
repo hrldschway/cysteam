@@ -6,9 +6,12 @@ use App\Exports\SalespersonReceivablesExport;
 use App\Models\Salesperson;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use App\Traits\SalespersonAnalysisTrait;
 
 class SalespersonController extends Controller
 {
+	use SalespersonAnalysisTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -16,7 +19,10 @@ class SalespersonController extends Controller
      */
     public function index()
     {
-        return view('salesperson.index');
+		$last4MonthsSales = $this->getLast4MonthsSales();
+		$salesPerSalespersonLast4Months = $this->getSalesPerSalespersonLast4Months();
+
+        return view('salesperson.index', compact('last4MonthsSales', 'salesPerSalespersonLast4Months'));
     }
 
     /**
