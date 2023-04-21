@@ -8,10 +8,12 @@ use App\Models\Supplier;
 use App\Traits\ItemSalesTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Traits\SalespersonAnalysisTrait;
 
 class SalespersonController extends Controller
 {
     use ItemSalesTrait;
+	use SalespersonAnalysisTrait;
 
     /**
      * Display a listing of the resource.
@@ -20,7 +22,10 @@ class SalespersonController extends Controller
      */
     public function index()
     {
-        return view('salesperson.index');
+		$last4MonthsSales = $this->getLast4MonthsSales();
+		$salesPerSalespersonLast4Months = $this->getSalesPerSalespersonLast4Months();
+
+        return view('salesperson.index', compact('last4MonthsSales', 'salesPerSalespersonLast4Months'));
     }
 
     /**

@@ -678,7 +678,7 @@
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                             style="width: 250px">
                                                             <ul class="navi navi-hover">
-                                                                @if ($collectionTransaction->balance > 0)
+                                                                @if ($collectionTransaction->balance > 0 && !$collectionTransaction->is_cancelled)
                                                                     <li class="navi-item">
                                                                         <a href="{{ route('payments.repayment', [$collection->id, $collectionTransaction->id]) }}"
                                                                             class="navi-link">
@@ -1084,12 +1084,15 @@
                                 }
                             ).then(validationMessage => {
                                 if (validationMessage) {
-                                    swal.showValidationMessage(validationMessage);
+                                    swal.showValidationMessage(
+                                        validationMessage);
                                     Swal.enableButtons();
                                 } else {
                                     swal.resetValidationMessage();
                                     resolve({
-                                        'password': $('#void-cart-password').val(),
+                                        'password': $(
+                                                '#void-cart-password')
+                                            .val(),
                                     });
                                 }
                             });
@@ -1116,19 +1119,23 @@
                     reverseButtons: true,
                     preConfirm: function() {
                         return new Promise((resolve, reject) => {
-                            const collectionTransactionId = event.detail.collectionTransactionId;
+                            const collectionTransactionId = event.detail
+                                .collectionTransactionId;
                             @this.validateBounceCheckPassword(
                                 collectionTransactionId, {
                                     'password': $('#bounce-check-password').val()
                                 }
                             ).then(validationMessage => {
                                 if (validationMessage) {
-                                    swal.showValidationMessage(validationMessage);
+                                    swal.showValidationMessage(
+                                        validationMessage);
                                     Swal.enableButtons();
                                 } else {
                                     swal.resetValidationMessage();
                                     resolve({
-                                        'password': $('#bounce-check-password').val(),
+                                        'password': $(
+                                            '#bounce-check-password'
+                                        ).val(),
                                     });
                                 }
                             });

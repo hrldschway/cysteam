@@ -40,6 +40,7 @@ class BorrowerLoanImport implements ShouldQueue, ToModel, WithCalculatedFormulas
                 'borrower_id' => (int) $borrower->id,
                 'loan_number' => Arr::get($row, 'loan_number'),
                 'amount' => (float) Arr::get($row, 'principal_amount', 0),
+                'balance' => (float) Arr::get($row, 'principal_amount', 0),
                 'total_interest' => (float) Arr::get($row, 'total_interest', 0),
                 'total_vat' => (float) Arr::get($row, 'total_vat', 0),
                 'total_amount' => (float) Arr::get($row, 'total_amount'),

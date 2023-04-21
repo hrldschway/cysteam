@@ -7,10 +7,12 @@ use App\Enums\PaymentType;
 use App\Models\AmortizationSchedule;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
+use App\Models\Loan;
 use App\Models\Payment;
 use App\Traits\CollectionTrait;
 use App\Traits\Receivable\Paymentable;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class RepaymentForm extends Component
@@ -19,6 +21,7 @@ class RepaymentForm extends Component
     use Paymentable;
 
     public $collectionId, $collectionTransactionId;
+    public $loanPrincipalBalance;
     public Payment $payment;
 
     public $principal_amount;
@@ -30,13 +33,17 @@ class RepaymentForm extends Component
     protected function rules()
     {
         return [
-            'payment.amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
+            'payment.amount' => ['nullable', 'numeric', 'gt:0'],
             'payment.date' => ['required'],
             'payment.payment_type' => ['required'],
             'payment.bank'  => ['nullable'],
             'payment.check_number' => ['nullable'],
             'payment.payment_amount_type' => ['nullable'],
-            'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
+            'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0', function ($attr, $val, $fail) {
+                if ($val > $this->loanPrincipalBalance) {
+                    $fail('The paid amount exceeds the loan balance.');
+                }
+            }],
             'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
             'vat_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
         ];
@@ -80,46 +87,54 @@ class RepaymentForm extends Component
 
         $transactionCode = $collectionTransaction->source_id . rand(1, 999999) . time() . auth()->user()->id;
 
-        if ($this->principal_amount > 0) {
-            $this->makeRepayment(
-                $collectionTransaction,
-                PaymentAmountType::LENDING_LOAN_PRINCIPAL,
-                $transactionCode,
-                [
-                    'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
-                    'amount' => $this->principal_amount,
-                    'payment_type' => $this->payment->payment_type,
-                    'user_id' => auth()->user()->id
-                ]
-            );
-        }
+        try {
+            DB::beginTransaction();
+            if ($this->principal_amount > 0) {
+                $this->makeRepayment(
+                    $collectionTransaction,
+                    PaymentAmountType::LENDING_LOAN_PRINCIPAL,
+                    $transactionCode,
+                    [
+                        'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+                        'amount' => $this->principal_amount,
+                        'payment_type' => $this->payment->payment_type,
+                        'user_id' => auth()->user()->id
+                    ]
+                );
+            }
 
-        if ($this->vat_amount > 0) {
-            $this->makeRepayment(
-                $collectionTransaction,
-                PaymentAmountType::LENDING_LOAN_VAT,
-                $transactionCode,
-                [
-                    'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
-                    'amount' => $this->vat_amount,
-                    'payment_type' => $this->payment->payment_type,
-                    'user_id' => auth()->user()->id
-                ]
-            );
-        }
+            if ($this->vat_amount > 0) {
+                $this->makeRepayment(
+                    $collectionTransaction,
+                    PaymentAmountType::LENDING_LOAN_VAT,
+                    $transactionCode,
+                    [
+                        'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+                        'amount' => $this->vat_amount,
+                        'payment_type' => $this->payment->payment_type,
+                        'user_id' => auth()->user()->id
+                    ]
+                );
+            }
 
-        if ($this->interest_amount > 0) {
-            $this->makeRepayment(
-                $collectionTransaction,
-                PaymentAmountType::LENDING_LOAN_INTEREST,
-                $transactionCode,
-                [
-                    'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
-                    'amount' => $this->interest_amount,
-                    'payment_type' => $this->payment->payment_type,
-                    'user_id' => auth()->user()->id
-                ]
-            );
+            if ($this->interest_amount > 0) {
+                $this->makeRepayment(
+                    $collectionTransaction,
+                    PaymentAmountType::LENDING_LOAN_INTEREST,
+                    $transactionCode,
+                    [
+                        'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+                        'amount' => $this->interest_amount,
+                        'payment_type' => $this->payment->payment_type,
+                        'user_id' => auth()->user()->id
+                    ]
+                );
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+        } catch (\Exception $e) {
+            DB::rollBack();
         }
     }
 
@@ -132,6 +147,16 @@ class RepaymentForm extends Component
         $this->remainingAmount = $collectionTransaction->balance;
 
         $this->payment = new Payment();
+        $this->loanPrincipalBalance = Loan::select('balance')
+            ->where(
+                'id',
+                CollectionTransaction::select('loan_id')
+                    ->where('id', $this->collectionTransactionId)
+                    ->pluck('loan_id')
+                    ->first()
+            )
+            ->pluck('balance')
+            ->first();
     }
 
     public function render()

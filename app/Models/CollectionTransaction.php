@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\CollectionTransactionPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -10,6 +11,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class CollectionTransaction extends Model
 {
+    use CollectionTransactionPresenter;
     use HasFactory, SoftDeletes, Loggable;
 
     /**
@@ -84,8 +86,8 @@ class CollectionTransaction extends Model
                     ->orWhere('extension_name', 'LIKE', '%' . $search . '%')
                     ->orWhereHas('customerCarts', function ($query) use ($search) {
                         $query->where('reference_number', 'LIKE', '%' . $search . '%')
-                        ->orWhere('si_number', 'LIKE', '%' . $search . '%')
-                        ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
+                            ->orWhere('si_number', 'LIKE', '%' . $search . '%')
+                            ->orWhere('dr_number', 'LIKE', '%' . $search . '%');
                     });
             });
         });
@@ -122,5 +124,4 @@ class CollectionTransaction extends Model
     {
         return $this->hasMany(AmortizationSchedule::class);
     }
-
 }
