@@ -51,6 +51,8 @@ class ItemController extends Controller
      */
     public function index(Request $request)
     {
+		dd($items = $this->getItemsWithStockAndSaleInfo('2023-03-01', '2023-03-30', 1));
+		
         $items = Item::all();
 
         $itemGoods = $items->where('item_type', ItemType::GOODS)->count();
@@ -61,6 +63,44 @@ class ItemController extends Controller
 
         return $items->isEmpty() ? view('item.empty') : view('item.index', compact('itemGoods', 'itemServices', 'itemRentals'));
     }
+
+
+	public function getItemsWithStockAndSaleInfo($dateFrom = null, $dateTo = null, $supplierId = null)
+	{
+		$results = DB::select("
+			SELECT id, name, unit_of_measurement, COALESCE(stocks/uom_quantity,0) as stocks, COALESCE(sold/uom_quantity,0) as sold, 
+			COALESCE(supplier_withdrawal/uom_quantity,0) as supplier_withdrawal, COALESCE((sold + supplier_withdrawal)/uom_quantity,0) as total_dispose, 
+			COALESCE((((sold + supplier_withdrawal)-stocks))/uom_quantity,0) as suggestion_order, 
+			COALESCE((((sold + supplier_withdrawal)-stocks)+(((sold + supplier_withdrawal)-stocks)*0.05))/uom_quantity,0) as plus_5_percent_suggestion_order,
+			COALESCE((((sold + supplier_withdrawal)-stocks)+(((sold + supplier_withdrawal)-stocks)*0.10))/uom_quantity,0) as plus_10_percent_suggestion_order,
+			COALESCE((((sold + supplier_withdrawal)-stocks)+(((sold + supplier_withdrawal)-stocks)*0.15))/uom_quantity,0) as plus_15_percent_suggestion_order,
+			COALESCE((((sold + supplier_withdrawal)-stocks)+(((sold + supplier_withdrawal)-stocks)*0.20))/uom_quantity,0) as plus_20_percent_suggestion_order,
+			COALESCE((((sold + supplier_withdrawal)-stocks)+(((sold + supplier_withdrawal)-stocks)*0.30))/uom_quantity,0) as plus_30_percent_suggestion_order
+			FROM (
+			SELECT items.id, items.name, items.unit_of_measurement, items.uom_quantity,
+			COALESCE((
+				SELECT SUM(inventories.quantity) FROM inventories WHERE inventories.quantity > 0 AND item_id = items.id
+			),0) as stocks,
+			COALESCE((
+				SELECT SUM(cart_items.quantity) AS quantity
+				FROM cart_items 
+				INNER JOIN carts ON carts.id = cart_items.item_id
+				WHERE cart_items.item_id = items.id AND carts.state = 'Completed' AND DATE(cart_items.receipt_date) BETWEEN ? AND ?
+			),0) as sold,
+			COALESCE((
+				SELECT SUM(inventory_withdrawal_items.quantity) AS quantity
+				FROM inventory_withdrawal_items
+				INNER JOIN inventory_withdrawals ON inventory_withdrawals.id = inventory_withdrawal_items.inventory_withdrawal_id
+				WHERE inventory_withdrawals.is_submitted = 1 AND inventory_withdrawal_items.item_id = items.id AND DATE(inventory_withdrawals.date) BETWEEN ? AND ?
+			),0) as supplier_withdrawal
+			FROM items
+			INNER JOIN supplier_items ON supplier_items.item_id = items.id
+			WHERE supplier_items.supplier_id = ?
+			) as items
+		", [$dateFrom, $dateTo, $dateFrom, $dateTo, $supplierId]);
+
+		return $results;
+	}
 
     /**
      * Show the form for creating a new item.

@@ -14,7 +14,7 @@ class AddSupplierIdToInventoryWithdrawalsTable extends Migration
     public function up()
     {
         Schema::table('inventory_withdrawals', function (Blueprint $table) {
-            $table->unsignedBigInteger('supplier_id')->nullable();
+            $table->unsignedBigInteger('supplier_id')->after('employee_id')->nullable();
 
             $table->foreign('supplier_id')
                 ->references('id')
