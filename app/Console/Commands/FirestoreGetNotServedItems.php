@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Kreait\Firebase\Firestore;
 use App\Models\NotServedItem;
 
 class FirestoreGetNotServedItems extends Command
@@ -34,11 +33,9 @@ class FirestoreGetNotServedItems extends Command
      *
      * @return void
      */
-    public function __construct(Firestore $firestore)
+    public function __construct()
     {
         parent::__construct();
-
-        $this->firestore = $firestore;
     }
 
     /**
@@ -48,22 +45,22 @@ class FirestoreGetNotServedItems extends Command
      */
     public function handle()
     {
-        $firestoreDatabase = $this->firestore->database();
-        $query = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/not-serve-items');
-        $snapshot = $query->documents();
+        // $firestoreDatabase = $this->firestore->database();
+        // $query = $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/not-serve-items');
+        // $snapshot = $query->documents();
 
-        foreach ($snapshot as $document) {
-			$item = $document->data();
-			$notServedItem = new NotServedItem();
-			$notServedItem->document_id = $document->id();
-			$notServedItem->item_id = $item['id'];
-			$notServedItem->user_id = $item['user_id'] ?? null;
-			$notServedItem->not_served_at = $item['not_served_at'] ?? now();
+        // foreach ($snapshot as $document) {
+		// 	$item = $document->data();
+		// 	$notServedItem = new NotServedItem();
+		// 	$notServedItem->document_id = $document->id();
+		// 	$notServedItem->item_id = $item['id'];
+		// 	$notServedItem->user_id = $item['user_id'] ?? null;
+		// 	$notServedItem->not_served_at = $item['not_served_at'] ?? now();
 
-			$notServedItem->save();
+		// 	$notServedItem->save();
 
-			$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/not-serve-items')->document($document->id())->delete();
-        }
+		// 	$firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/not-serve-items')->document($document->id())->delete();
+        // }
 
         return 1;
     }

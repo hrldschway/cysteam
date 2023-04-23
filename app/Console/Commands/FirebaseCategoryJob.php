@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Category;
-use Kreait\Firebase\Firestore;
+
 
 class FirebaseCategoryJob extends Command
 {
@@ -30,10 +30,9 @@ class FirebaseCategoryJob extends Command
      *
      * @return void
      */
-    public function __construct(Firestore $firestore)
+    public function __construct()
 	{
 		parent::__construct();
-		$this->firestore = $firestore;
 	}
 
     /**
@@ -43,24 +42,24 @@ class FirebaseCategoryJob extends Command
      */
     public function handle()
     {
-		$firestoreDatabase = $this->firestore->database();
+		// $firestoreDatabase = $this->firestore->database();
 
-		$categories = Category::all();
-		foreach ($categories as $category) {
-			$queryName = strtolower(trim($category->name));
-            $myCategory = [
-                "id" => $category->id,
-                "name" => $category->name,
-                "image" => $category->image ?? null,
-								"query_name" => $queryName
-            ];
+		// $categories = Category::all();
+		// foreach ($categories as $category) {
+		// 	$queryName = strtolower(trim($category->name));
+        //     $myCategory = [
+        //         "id" => $category->id,
+        //         "name" => $category->name,
+        //         "image" => $category->image ?? null,
+		// 						"query_name" => $queryName
+        //     ];
 
-            $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('categories')->document($category->id);
-            $snapshot = $docRef->snapshot();
-            if (!$snapshot->exists()) {
-                $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')->document($category->id)->set($myCategory);
-            }
-		}
+        //     $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('categories')->document($category->id);
+        //     $snapshot = $docRef->snapshot();
+        //     if (!$snapshot->exists()) {
+        //         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/categories')->document($category->id)->set($myCategory);
+        //     }
+		// }
 
         return  "Categories sync to firebase";
     }
