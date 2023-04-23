@@ -41,6 +41,7 @@ class Item extends Model
         'is_prescribed',
         'reorder_point',
         'unit_of_measurement',
+		'uom_quantity',
         'brand_id',
         'category_id',
         'section_id',
