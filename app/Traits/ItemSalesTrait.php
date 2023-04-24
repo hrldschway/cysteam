@@ -108,7 +108,7 @@ trait ItemSalesTrait
             });
 
         if ($search) {
-            $query->where('customers.name', 'like', '%' . $search . '%')
+            $query->orWhere('customers.name', 'like', '%' . $search . '%')
 			->orWhere('customers.contact_number', 'like', '%' . $search . '%')
 			->orWhere('municipalities.name', 'like', '%' . $search . '%')
 			->orWhere('barangays.name', 'like', '%' . $search . '%');
