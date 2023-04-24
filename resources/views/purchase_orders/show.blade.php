@@ -194,10 +194,13 @@
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Terms</span>
                                             </td>
-                                            <td>
+                                            <td colspan="2">
                                                 {{ $purchaseOrder->terms }}
+                                                <button class="btn btn-xs btn-icon btn-primary"
+                                                    onclick="Livewire.emit('openModal', 'purchase-orders.edit-terms', {{ json_encode(['purchaseOrderId' => $purchaseOrder->id]) }})">
+                                                    <i class="la la-pencil"></i>
+                                                </button>
                                             </td>
-                                            <td></td>
                                         </tr>
 
                                         <tr>
@@ -313,29 +316,31 @@
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Total Volume</span>
                                             </td>
-                                                <td>
-                                                    @if($purchaseOrder->volume)
-                                                        {{ number_format($purchaseOrder->volume, 2) }}
-                                                    @endif
-                                                </td>
+                                            <td>
+                                                @if ($purchaseOrder->volume)
+                                                    {{ number_format($purchaseOrder->volume, 2) }}
+                                                @endif
+                                            </td>
                                             <td class="text-right">
-                                                <a href="{{ route('purchaseOrders.calculateVolume', $purchaseOrder->id) }}" class="btn btn-sm btn-primary">
+                                                <a href="{{ route('purchaseOrders.calculateVolume', $purchaseOrder->id) }}"
+                                                    class="btn btn-sm btn-primary">
                                                     Calculate Volume
                                                 </a>
                                             </td>
                                         </tr>
-                                        
+
                                         <tr>
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Total Weight</span>
                                             </td>
                                             <td>
-                                                @if($purchaseOrder->weight)
+                                                @if ($purchaseOrder->weight)
                                                     {{ number_format($purchaseOrder->weight, 2) }}
                                                 @endif
                                             </td>
                                             <td class="text-right">
-                                                <a href="{{ route('purchaseOrders.calculateWeight', $purchaseOrder->id) }}" class="btn btn-sm btn-primary">
+                                                <a href="{{ route('purchaseOrders.calculateWeight', $purchaseOrder->id) }}"
+                                                    class="btn btn-sm btn-primary">
                                                     Calculate Weight
                                                 </a>
                                             </td>
@@ -419,8 +424,7 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if (method_exists($purchaseOrderItem->item, 'thumbnails') &&
-                                                    $purchaseOrderItem->item->thumbnails()->isNotEmpty())
+                                                @if (method_exists($purchaseOrderItem->item, 'thumbnails') && $purchaseOrderItem->item->thumbnails()->isNotEmpty())
                                                     <img src="{{ $purchaseOrderItem->item->thumbnails()->first()->thumbnail_url }}"
                                                         class="img-thumbnail text-center" style="height: 50px">
                                                 @else
@@ -527,8 +531,9 @@
 
                                         <td class="text-right">
                                             <div class="d-inline-flex">
-                                                @if (($purchaseOrder->state != 'Cancelled' && !$purchaseOrderItem->receiptEntry) ||
-                                                    ($purchaseOrderItem->receiptEntry && $purchaseOrderItem->receiptEntry->is_saved == false))
+                                                @if (
+                                                    ($purchaseOrder->state != 'Cancelled' && !$purchaseOrderItem->receiptEntry) ||
+                                                        ($purchaseOrderItem->receiptEntry && $purchaseOrderItem->receiptEntry->is_saved == false))
                                                     <a class="btn btn-sm btn-clean"
                                                         href="{{ route('purchaseOrderItems.comment', [$purchaseOrder->id, $purchaseOrderItem->id]) }}">
                                                         <i class="la la-clock"></i>
