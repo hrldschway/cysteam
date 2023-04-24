@@ -279,6 +279,7 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('items.')->group(function () {
         Route::get('items', [ItemController::class, 'index'])->middleware('can:viewAny,' . Item::class)->name('index');
+        Route::get('items/item-placement', [ItemController::class, 'itemPlacement'])->middleware('can:viewAny,' . Item::class)->name('itemPlacement');
         Route::get('item-inventory-movements', [ItemController::class, 'itemInventoryMovements'])->middleware('can:viewAny,' . Item::class)->name('itemInventoryMovements');
         Route::get('not-served-items', [ItemController::class, 'notServedItems'])->middleware('can:viewAny,' . Item::class)->name('notServedItems');
         Route::get('items/create', [ItemController::class, 'create'])->middleware('can:create,' . Item::class)->name('create');
@@ -290,6 +291,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/import-beginning-inventory', [ItemController::class, 'importBeginningInventoryForm'])->middleware('can:create,' . Item::class)->name('importBeginningInventoryForm');
         Route::get('items/edit/{item}', [ItemController::class, 'edit'])->middleware('can:update,item')->name('edit');
         Route::get('items/{item}', [ItemController::class, 'show'])->middleware('can:view,item')->name('show');
+        Route::get('items/item-placement/{item}/total-customers-placement', [ItemController::class, 'totalCustomersPlacement'])->middleware('can:viewAny,' . Item::class)->name('totalCustomersPlacement');
         Route::get('items/{item}/export-customer-purchases', [ItemController::class, 'exportCustomerPurchases'])->middleware('can:view,item')->name('exportCustomerPurchases');
         Route::get('items/{item}/label/attach', [ItemController::class, 'attachLabelForm'])->middleware('can:update,item')->name('attachLabelForm');
         Route::get('items/{item}/manufacturer/attach', [ItemController::class, 'attachManufacturerForm'])->middleware('can:update,item')->name('attachManufacturerForm');

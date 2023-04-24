@@ -546,6 +546,21 @@
                                             </a>
                                         </li>
                                         {{-- Item Inventory Movements --}}
+
+                                        {{-- Item Placement --}}
+                                        <li class="menu-item menu-item-submenu @route('items.itemPlacement')
+                                            menu-item-active
+                                            @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('items.itemPlacement') }}"
+                                                class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Item Placement</span>
+                                            </a>
+                                        </li>
+                                        {{-- Item Placement --}}
                                     @endif
                                 </ul>
                             </div>

@@ -556,4 +556,14 @@ class ItemController extends Controller
     {
         return view('item.item-inventory-movement');
     }
+
+    public function itemPlacement()
+    {
+        return view('item.item-placement');
+    }
+
+    public function totalCustomersPlacement(Item $item)
+    {
+        return view('item.total-customers-placement', compact('item'));
+    }
 }
