@@ -92,21 +92,26 @@ trait ItemSalesTrait
         return $query->get();
     }
 
-    public function getCustomersByItemIdAndDate($itemId, $startDateRange, $endDateRange, $salespersonId = null, $customerName = null, $perPage = null)
+    public function getCustomersByItemIdAndDate($itemId, $startDateRange, $endDateRange, $salespersonId = null, $search = null, $perPage = null)
     {
         $query = DB::table('cart_items')
             ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
             ->join('items', 'items.id', '=', 'cart_items.item_id')
             ->join('customers', 'customers.id', '=', 'carts.customer_id')
-            ->select('customers.id', 'customers.name', 'items.id as item_id', 'items.name as item_name')
+			->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
+			->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
+            ->select('customers.id', 'customers.name', 'customers.contact_number', 'municipalities.name as municipality', 'barangays.name as barangay', 'items.id as item_id', 'items.name as item_name')
             ->where('carts.state', '=', 'Completed')
             ->where('cart_items.item_id', '=', $itemId)
             ->when($startDateRange && $endDateRange, function ($query) use ($startDateRange, $endDateRange) {
                 $query->whereBetween('carts.receipt_date', [$startDateRange, $endDateRange]);
             });
 
-        if ($customerName) {
-            $query->where('customers.name', 'like', '%' . $customerName . '%');
+        if ($search) {
+            $query->where('customers.name', 'like', '%' . $search . '%')
+			->orWhere('customers.contact_number', 'like', '%' . $search . '%')
+			->orWhere('municipalities.name', 'like', '%' . $search . '%')
+			->orWhere('barangays.name', 'like', '%' . $search . '%');
         }
 
         if ($salespersonId) {

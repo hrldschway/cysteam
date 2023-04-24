@@ -64,7 +64,7 @@
                                                     <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                         <ul class="navi navi-hover">
                                                             <li class="navi-item">
-                                                                <a href="{{ route('items.totalCustomersPlacement', $item->id) }}" class="navi-link">
+                                                                <a href="{{ route('items.totalCustomersPlacement', [$item->id, 'filter'=>'range', 'start'=>$startDateRange, 'end'=>$endDateRange]) }}" class="navi-link">
                                                                     <span class="navi-icon"><i class="la la-eye"></i></span>
                                                                     <span class="navi-text">View Customers</span>
                                                                 </a>

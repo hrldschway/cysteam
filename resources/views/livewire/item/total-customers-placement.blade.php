@@ -4,10 +4,7 @@
             <div class="card-header flex-wrap">
                 <div class="card-title">
                     <h3 class="card-label">
-                        <span class="text-primary">
-                            {{ $itemName }}    
-                        </span> 
-                        Customers Placement
+                        {{ $itemName }} customers placement
                     </h3>
                 </div>
             </div>
@@ -39,6 +36,9 @@
                                     <thead>
                                         <tr>
                                             <th>Name</th>
+											<th>Contact Number</th>
+											<th>Municipality</th>
+											<th>Barangay</th>
                                         </tr>
                                     </thead>
             
@@ -49,6 +49,15 @@
                                                 <a href="{{ route('customers.show', $customer->id) }}">
                                                     {{ $customer->name  }}
                                                 </a>
+                                            </td>
+											<td>
+                                                {{ $customer->contact_number  }}
+                                            </td>
+											<td>
+                                                {{ $customer->municipality  }}
+                                            </td>
+											<td>
+                                                {{ $customer->barangay  }}
                                             </td>
                                         </tr>
                                         @endforeach
