@@ -12,14 +12,14 @@
         </div>
         <div class="card-toolbar">
             <!--begin::Button-->
-            <form class="d-inline" action="{{ route('chartOfAccounts.destroy', $chartOfAccount->id)}}" method="post">
+            {{-- <form class="d-inline" action="{{ route('chartOfAccounts.destroy', $chartOfAccount->id)}}" method="post">
                 @csrf
                 @method('DELETE')
                 <button class="btn btn-danger font-weight-bolder m-2"
                     type="submit">
                     <i class="icon-xl la la-trash"></i>
                 </button>
-            </form>
+            </form> --}}
             <!--end::Button-->
         </div>
     </div>

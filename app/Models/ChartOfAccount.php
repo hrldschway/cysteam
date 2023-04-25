@@ -16,6 +16,8 @@ class ChartOfAccount extends Model
         'name',
         'code',
         'account_type',
+		'type',
+		'balance',
         'financial_statement_classification',
         'notes_classification',
         'account_number',

@@ -11,5 +11,8 @@ use BenSampo\Enum\Enum;
 final class AccountType extends Enum
 {
     const ASSETS = 'Assets';
-    const EXPENSES = 'Expenses';
+    const LIABILITIES = 'Liabilities';
+	const EQUITY = 'Equity';
+	const INCOME = 'Income';
+	const EXPENSES = 'Expenses';
 }
