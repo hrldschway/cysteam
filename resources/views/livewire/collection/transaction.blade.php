@@ -932,9 +932,7 @@
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                             style="width: 250px">
                                                             <ul class="navi navi-hover">
-                                                                @if (
-                                                                    $payment->collectionTransaction->source_type == App\Models\AmortizationSchedule::class &&
-                                                                        $collectionTransaction->loan_id)
+                                                                @if ($collectionTransaction->loan_id)
                                                                     <li class="navi-item">
                                                                         <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan_id]) }}"
                                                                             class="navi-link" target="_blank">
@@ -943,6 +941,15 @@
                                                                             <span class="navi-text">View Cash Receipt</span>
                                                                         </a>
                                                                     </li>
+																@else
+																	<li class="navi-item">
+																		<a href="{{ route('payments.receipt', [$collection->customer->id, $collectionTransaction->source_id]) }}"
+																			class="navi-link">
+																			<span class="navi-icon"><i
+																					class="la la-receipt"></i></span>
+																			<span class="navi-text">View Receipts</span>
+																		</a>
+																	</li>
                                                                 @endif
 
                                                                 @if ($collectionTransaction->source_type == App\Models\Payment::class)
@@ -991,15 +998,7 @@
                                                                             <span class="navi-text">Mark as Bounced Check</span>
                                                                         </a>
                                                                     </li>
-                                                                @endif
-                                                                <li class="navi-item">
-                                                                    <a href="{{ route('payments.receipt', [$collection->customer->id, $collectionTransaction->source_id]) }}"
-                                                                        class="navi-link">
-                                                                        <span class="navi-icon"><i
-                                                                                class="la la-receipt"></i></span>
-                                                                        <span class="navi-text">View Receipts</span>
-                                                                    </a>
-                                                                </li>
+                                                                @endif 
 
                                                                 <li class="navi-item">
                                                                     @if ($collectionTransaction->collection_group_id)
