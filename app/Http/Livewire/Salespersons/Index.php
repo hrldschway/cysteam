@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Salespersons;
 
 use App\Models\Salesperson;
+use App\Traits\SalespersonAnalysisTrait;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -12,8 +13,10 @@ class Index extends Component
 {
     use WithPagination;
     use LivewireAlert;
+    use SalespersonAnalysisTrait;
 
     public $search;
+    public $isLoading = false;
 
     protected $queryString = [
         'page' => ['except' => 1],
@@ -69,9 +72,20 @@ class Index extends Component
         }
     }
 
+    public function fetchData()
+    {
+        $this->isLoading = true;
+        $result = $this->getSalesPerSalespersonLast4Months(
+            $this->search
+        );
+        $this->isLoading = false;
+
+        return $result;
+    }
+
     public function render()
     {
-        $salespersons = Salesperson::searchSalespersons($this->search)->latest()->paginate();
+        $salespersons = $this->fetchData();
 
         return view('livewire.salespersons.index', compact('salespersons'));
     }
