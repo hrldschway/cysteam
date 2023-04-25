@@ -932,9 +932,9 @@
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                             style="width: 250px">
                                                             <ul class="navi navi-hover">
-                                                                @if ($collectionTransaction->loan)
+                                                                @if ($collectionTransaction->loan_id)
                                                                     <li class="navi-item">
-                                                                        <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan->id]) }}"
+                                                                        <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan_id]) }}"
                                                                             class="navi-link" target="_blank">
                                                                             <span class="navi-icon"><i
                                                                                     class="la la-receipt"></i></span>
