@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\Supplier;
 use App\Traits\FirestoreTrait;
 use Illuminate\Console\Command;
-use Kreait\Firebase\Firestore;
 
 class SyncSuppliersToFirestore extends Command
 {
@@ -32,10 +31,9 @@ class SyncSuppliersToFirestore extends Command
      *
      * @return void
      */
-    public function __construct(Firestore $firestore)
+    public function __construct()
     {
         parent::__construct();
-        $this->firestore = $firestore;
     }
 
     /**
@@ -45,22 +43,22 @@ class SyncSuppliersToFirestore extends Command
      */
     public function handle()
     {
-        $suppliers = Supplier::all();
+        // $suppliers = Supplier::all();
 
-        if ($this->confirm('Sync ' . $suppliers->count() . ' supplier/s to firestore.' . PHP_EOL . 'Do you wish to continue?')) {
-            $this->info('Syncing supplier/s to firestore...');
+        // if ($this->confirm('Sync ' . $suppliers->count() . ' supplier/s to firestore.' . PHP_EOL . 'Do you wish to continue?')) {
+        //     $this->info('Syncing supplier/s to firestore...');
 
-            try {
-                $this->withProgressBar($suppliers, function ($supplier) {
-                    $this->updateSupplierInFirestore($supplier);
-                });
+        //     try {
+        //         $this->withProgressBar($suppliers, function ($supplier) {
+        //             $this->updateSupplierInFirestore($supplier);
+        //         });
                 
-                $this->newLine();
-                $this->info($suppliers->count() . ' supplier/s are successfully synced to firestore.');
-            } catch (\Throwable $th) {
-                $this->error('Something went wrong, undoing changes.');
-                throw $th;
-            }
-        }
+        //         $this->newLine();
+        //         $this->info($suppliers->count() . ' supplier/s are successfully synced to firestore.');
+        //     } catch (\Throwable $th) {
+        //         $this->error('Something went wrong, undoing changes.');
+        //         throw $th;
+        //     }
+        // }
     }
 }

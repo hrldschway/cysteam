@@ -246,7 +246,12 @@ trait AccountReceivableTrait
 		return $result->sortBy('month');
 	}
 
-	public function getStatementOfAccounts($collectionId, $collectionGroupId = 'All', $selectedFilter = 'All', $sortBy = 'desc', $perPage = null)
+	public function getStatementOfAccounts(
+		$collectionId, $collectionGroupId = 'All', 
+		$selectedFilter = 'All', $sortBy = 'desc', 
+		$dateFilter = 'due_date_at', $startDateRange = null, 
+		$endDateRange = null, $perPage = null
+	)
 	{
 		$query = CollectionTransaction::
 			select(
@@ -310,6 +315,9 @@ trait AccountReceivableTrait
 			->where('collections.id', $collectionId)
 			->when($collectionGroupId != 'All', function($query) use ($collectionGroupId) {
 				$query->where('collection_transactions.collection_group_id', $collectionGroupId);
+			})
+			->when($startDateRange && $endDateRange, function ($query) use ($dateFilter, $startDateRange, $endDateRange) {
+				$query->whereBetween('collection_transactions.' . $dateFilter, [$startDateRange, $endDateRange]);
 			});
 
 		switch ($selectedFilter) {

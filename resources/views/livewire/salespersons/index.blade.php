@@ -40,6 +40,11 @@
                                     <tr>
                                         <th>Name</th>
                                         <th>Description</th>
+                                        <th>Current Month</th>
+                                        <th>Last Month</th>
+                                        <th>Last 2 Months</th>
+                                        <th>Last 3 Months</th>
+                                        <th>Total Sales</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -48,14 +53,44 @@
                                     @foreach($salespersons as $salesperson)
                                     <tr>
                                         <td>
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $salesperson->user->name  }}
-                                            </span>
+                                            <a href="{{ route('users.show', $salesperson->id) }}">
+                                                {{ $salesperson->name  }}
+                                            </a>
                                         </td>
 
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
                                                 {{ $salesperson->description  }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($salesperson->current_month_sales ?? 0, 'PHP')
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($salesperson->last_month_sales ?? 0, 'PHP')
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($salesperson->last_2_months_sales ?? 0, 'PHP')
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($salesperson->last_3_months_sales ?? 0, 'PHP')
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                @money($salesperson->total_sales ?? 0, 'PHP')
                                             </span>
                                         </td>
         
@@ -69,7 +104,7 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('salespersons.dashboard', $salesperson->id) }}" class="navi-link">
+                                                            <a href="{{ route('salespersons.dashboard', $salesperson->salesperson_id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
                                                             <span class="navi-text">View</span>
                                                             </a>
@@ -78,13 +113,13 @@
                                                         @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
                                                             <li class="navi-item">
                                                                 <a class="navi-link" style="cursor:pointer"
-                                                                    wire:click="$emit('openModal', 'salespersons.form', {{ json_encode(['salespersonId' => $salesperson->id]) }})">
+                                                                    wire:click="$emit('openModal', 'salespersons.form', {{ json_encode(['salespersonId' => $salesperson->salesperson_id]) }})">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                                 </a>
                                                             </li>
                                                             <li class="navi-item">
-                                                                <a wire:click="confirm({{ $salesperson->id }})"
+                                                                <a wire:click="confirm({{ $salesperson->salesperson_id }})"
                                                                     class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
                                                                     <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                     <span class="navi-text">Delete</span>

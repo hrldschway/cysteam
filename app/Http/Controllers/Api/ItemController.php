@@ -49,6 +49,7 @@ class ItemController extends Controller
             'is_prescribed' => ['nullable'],
             'reorder_point' => ['nullable'],
             'unit_of_measurement' => ['nullable'],
+			'uom_quantity' => ['nullable'],
             'duration_before_expiration' => ['nullable'],
             'description' => ['nullable'],
             'is_available' => ['nullable'],
@@ -211,6 +212,7 @@ class ItemController extends Controller
      * @bodyParam is_prescribed boolean If the item is prescribed or not. (Used for medicinal items.) Example: false
      * @bodyParam reorder_point int The inventory quantity left before notifying to order the item. Example: 0
      * @bodyParam unit_of_measurement string The unit of measurement of the item. Example: PC
+	 * @bodyParam uom_quantity fdecimal The unit of measurement quantity of the item. Example: 1, 1.5, 20
      * @bodyParam duration_before_expiration string The duration of the item before expiration. No-example
      * @bodyParam description string The description of the item. No-example
      * @bodyParam is_available boolean The availability of the item. Example: true

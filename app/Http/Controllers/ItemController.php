@@ -38,6 +38,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class ItemController extends Controller
 {
@@ -555,5 +556,21 @@ class ItemController extends Controller
     public function itemInventoryMovements()
     {
         return view('item.item-inventory-movement');
+    }
+
+    public function itemPlacement(Request $request)
+    {
+		if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("items/item-placement?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
+
+        return view('item.item-placement');
+    }
+
+    public function totalCustomersPlacement(Item $item)
+    {
+        return view('item.total-customers-placement', compact('item'));
     }
 }

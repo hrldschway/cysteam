@@ -71,6 +71,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             'quantity' => 'QTY',
             'unit' => 'UNIT',
             'unit_price' => 'UNIT PRICE',
+            'discounted_price' => 'DISCOUNTED PRICE',
             'amount' => 'AMOUNT',
         ];
     }
@@ -84,6 +85,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             'quantity' => null,
             'unit' => null,
             'unit_price' => null,
+            'discounted_price' => null,
             'amount' => $collectionTransactionItemTotalAmount
         ];
     }
@@ -126,7 +128,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
     protected function generateSoaNoGroup(?string $soaNo)
     {
         $soaNo = $soaNo ? 'Statement of Account No: ' . $soaNo : 'No SOA Number Attached';
-        return collect([[$soaNo, null, null, null, null, null, null]]);
+        return collect([[$soaNo, null, null, null, null, null, null, null]]);
     }
 
     public function forCollection(Collection $collection)
@@ -186,7 +188,8 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                     'quantity',
                     'price',
                     'item_discount',
-                    'is_item_discount_percentage'
+                    'is_item_discount_percentage',
+                    'discount'
                 )->get() as $cartItem) {
                     foreach ($cartItem->sizes as $key => $cartItemSize) {
                         if ($key != 0) {
@@ -202,7 +205,8 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                             'description' => object_get($cartItem->item, 'name'),
                             'quantity' => object_get($cartItemSize->pivot, 'total'),
                             'unit' => $cartItemSize->unit_of_measurement,
-                            'unit_price' => $cartItem->unit_price_with_discount,
+                            'unit_price' => $cartItem->taxed_price_with_markup_amount,
+                            'discounted_price' => $cartItem->unit_price_with_discount,
                             'amount' => $cartItemSizeTotalAmount,
                         ]);
                     }
@@ -221,7 +225,8 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                             'description' => object_get($cartItem->item, 'name'),
                             'quantity' => $cartItem->quantity_by_piece,
                             'unit' => UnitOfMeasurement::PIECE,
-                            'unit_price' => $cartItem->unit_price_with_discount,
+                            'unit_price' => $cartItem->taxed_price_with_markup_amount,
+                            'discounted_price' => $cartItem->unit_price_with_discount,
                             'amount' => $cartItemSizeTotalAmount,
                         ]);
                     }
@@ -254,23 +259,23 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         return [
             'A' => NumberFormat::FORMAT_DATE_XLSX15,
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
-            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
+            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
         ];
     }
 
     public function styles(Worksheet $sheet)
     {
         $endingCell = $this->collectionTransactionItemCount + 8;
-        $footerRow = 'A' . $endingCell . ':G' . $endingCell;
+        $footerRow = 'A' . $endingCell . ':H' . $endingCell;
 
         $sheet->mergeCells('A1:C1')->setCellValue('A1', 'MAJB TRADING');
-        $sheet->mergeCells('E1:G1')->setCellValue('E1', 'STATEMENT OF ACCOUNT');
+        $sheet->mergeCells('F1:H1')->setCellValue('F1', 'STATEMENT OF ACCOUNT');
         $sheet->mergeCells('A2:C2')->setCellValue('A2', $this->getCompanyAddress());
         $sheet->mergeCells('A3:C3')->setCellValue('A3', $this->getCompanyProvince());
-        $sheet->setCellValue('F3', 'SOA DATE');
-        $sheet->setCellValue('F4', 'SOA NO.');
-        $sheet->setCellValue('G3', Carbon::today()->format('d/m/Y'));
-        $sheet->setCellValueExplicit('G4', $soaNos = $this->getCollectionGroupIds()->implode(', '), DataType::TYPE_STRING);
+        $sheet->setCellValue('G3', 'SOA DATE');
+        $sheet->setCellValue('G4', 'SOA NO.');
+        $sheet->setCellValue('H3', Carbon::today()->format('d/m/Y'));
+        $sheet->setCellValueExplicit('H4', $soaNos = $this->getCollectionGroupIds()->implode(', '), DataType::TYPE_STRING);
         $sheet->setCellValue('A6', 'Bill To:');
         $sheet->mergeCells('B6:C6', $this->getCustomerName());
 
@@ -289,16 +294,16 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             ->setCellValue('E' . $labelCell, 'APPROVED BY:');
         $sheet->mergeCells('E' . $valueCell . ':F' . $valueCell)
             ->setCellValue('E' . $valueCell, NULL);
-        $sheet->setCellValue('G' . $labelCell, 'RECEIVED BY:');
-        $sheet->setCellValue('G' . $valueCell, NULL);
+        $sheet->setCellValue('H' . $labelCell, 'RECEIVED BY:');
+        $sheet->setCellValue('H' . $valueCell, NULL);
 
         return [
-            'A:G' => [
+            'A:H' => [
                 'font' => ['size' => 8, 'name' => 'Cambria'],
                 'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]
             ],
             'C' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT]],
-            'F:G' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
+            'F:H' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]],
             'A1:C1' => [
                 'font' => ['size' => 14],
                 'fill' => ['fillType' => Fill::FILL_SOLID, 'color' => ['argb' => 'FFEEECE1']],
@@ -319,7 +324,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
                     'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER],
                 ]
             ],
-            'A9:G9' => [
+            'A9:H9' => [
                 'fill' => ['fillType' => Fill::FILL_SOLID, 'color' => ['argb' => 'FF3C5291']],
                 'font' => ['color' => ['argb' => Color::COLOR_WHITE], 'size' => '9', 'bold' => 'true'],
                 'alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]

@@ -9,7 +9,5 @@
 @endsection
 
 @section('content')
-
     @livewire('salespersons.index')
-
 @endsection

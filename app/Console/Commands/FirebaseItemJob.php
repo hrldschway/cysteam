@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\Item;
 use App\Traits\Firestore\ItemFirestoreTrait;
-use Kreait\Firebase\Firestore;
 
 class FirebaseItemJob extends Command
 {
@@ -37,13 +36,9 @@ class FirebaseItemJob extends Command
      *
      * @return void
      */
-    public function __construct(Firestore $firestore)
+    public function __construct()
     {
         parent::__construct();
-
-        $this->database = app('firebase.database');
-
-        $this->firestore = $firestore;
     }
 
     /**
@@ -53,12 +48,12 @@ class FirebaseItemJob extends Command
      */
     public function handle()
     {
-        if ($this->confirm('Do you want to synchronize your items to firestore?', true)) {
-            $this->withProgressBar($items = Item::where('is_available', true)->get(), function (Item $item) {
-                $this->updateItemInFirestore($item);
-            });
-        }
-        $this->newLine();
+        // if ($this->confirm('Do you want to synchronize your items to firestore?', true)) {
+        //     $this->withProgressBar($items = Item::where('is_available', true)->get(), function (Item $item) {
+        //         $this->updateItemInFirestore($item);
+        //     });
+        // }
+        // $this->newLine();
         $this->info('The items has been synchronized to firestore.');
     }
 }

@@ -196,6 +196,22 @@
 </div>
 {{-- Unit Of Measurement --}}
 
+{{-- Unit Of Measurement quantity --}}
+<div class="form-group row">
+    <label for="uom_quantity" class="col-md-4 col-form-label text-md-right">Unit Of Measurement quantity:</label>
+    <div class="col-md-6">
+        <input id="uom_quantity" type="number" class="form-control @error('uom_quantity') is-invalid @enderror" 
+            name="uom_quantity" value="{{ old('uom_quantity', $item->uom_quantity ?? null) }}" 
+            placeholder="uom_quantity" required>
+        @error('uom_quantity')
+            <span class="invalid-feedback mr-2" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+{{-- Unit Of Measurement quantity --}}
+
 {{-- Width --}}
 <div class="form-group row">
     <label for="width" class="col-md-4 col-form-label text-md-right">Width:</label>

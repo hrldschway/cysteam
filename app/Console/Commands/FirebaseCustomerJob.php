@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Customer;
-use Kreait\Firebase\Firestore;
 
 class FirebaseCustomerJob extends Command
 {
@@ -31,10 +30,9 @@ class FirebaseCustomerJob extends Command
      *
      * @return void
      */
-    public function __construct(Firestore $firestore)
+    public function __construct()
     {
         parent::__construct();
-        $this->firestore = $firestore;
     }
 
     /**
@@ -44,25 +42,25 @@ class FirebaseCustomerJob extends Command
      */
     public function handle()
     {
-        $firestoreDatabase = $this->firestore->database();
+        // $firestoreDatabase = $this->firestore->database();
 
-        $customers = Customer::all();
-        foreach ($customers as $customer) {
-            $myCustomer = [
-                "id" => $customer->id,
-                "name" => $customer->personnel_name,
-                "contact_number" => $customer->contact_number,
-				"street" => $customer->street,
-                "email" => $customer->email,
-                "credit_limit" => $customer->credit_limit
-            ];
+        // $customers = Customer::all();
+        // foreach ($customers as $customer) {
+        //     $myCustomer = [
+        //         "id" => $customer->id,
+        //         "name" => $customer->personnel_name,
+        //         "contact_number" => $customer->contact_number,
+		// 		"street" => $customer->street,
+        //         "email" => $customer->email,
+        //         "credit_limit" => $customer->credit_limit
+        //     ];
 
-            $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('customers')->document($customer->id);
-            $snapshot = $docRef->snapshot();
-            if (!$snapshot->exists()) {
-                $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
-            }
-        }
+        //     $docRef = $firestoreDatabase->collection('sprintydigital')->document(env('BUSINESS_CODE'))->collection('customers')->document($customer->id);
+        //     $snapshot = $docRef->snapshot();
+        //     if (!$snapshot->exists()) {
+        //         $firestoreDatabase->collection('sprintydigital/' . env('BUSINESS_CODE') . '/customers')->document($customer->id)->set($myCustomer);
+        //     }
+        // }
 
         return  "Customers sync to firebase";
     }
