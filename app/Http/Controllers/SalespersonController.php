@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exports\SalespersonReceivablesExport;
+use App\Models\Item;
 use App\Models\Salesperson;
 use App\Models\Supplier;
 use App\Traits\ItemSalesTrait;
@@ -23,9 +24,8 @@ class SalespersonController extends Controller
     public function index()
     {
 		$last4MonthsSales = $this->getLast4MonthsSales();
-		$salesPerSalespersonLast4Months = $this->getSalesPerSalespersonLast4Months();
 
-        return view('salesperson.index', compact('last4MonthsSales', 'salesPerSalespersonLast4Months'));
+        return view('salesperson.index', compact('last4MonthsSales'));
     }
 
     /**
@@ -133,5 +133,15 @@ class SalespersonController extends Controller
     public function viewAllItems(Salesperson $salesperson)
     {
         return view('salesperson.popular-unpopular-items', compact('salesperson'));
+    }
+
+    public function itemPlacement(Salesperson $salesperson)
+    {
+        return view('salesperson.analysis.item-placement', compact('salesperson'));
+    }
+
+    public function totalCustomersPlacement(Salesperson $salesperson, Item $item)
+    {
+        return view('salesperson.analysis.total-customers-placement', compact('salesperson', 'item'));
     }
 }
