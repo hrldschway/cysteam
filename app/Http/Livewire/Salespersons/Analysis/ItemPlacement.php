@@ -37,6 +37,7 @@ class ItemPlacement extends Component
             $this->startDateRange,
             $this->endDateRange,
             $this->salespersonId,
+            null,
             $this->search,
             50
         );
