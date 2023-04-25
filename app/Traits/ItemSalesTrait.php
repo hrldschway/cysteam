@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use App\Enums\CartItemState;
 use App\Models\ReceiptItem;
 use App\Models\Salesperson;
 use Illuminate\Http\Request;
@@ -84,7 +83,7 @@ trait ItemSalesTrait
                 'items.id',
                 'items.name'
             )
-            ->orderByDesc('total_customers_placement');
+            ->orderBy('total_customers_placement', 'desc');
 
         if (intval($perPage)) {
             return $query->paginate($perPage);
@@ -108,10 +107,10 @@ trait ItemSalesTrait
             });
 
         if ($search) {
-            $query->orWhere('customers.name', 'like', '%' . $search . '%')
-			->orWhere('customers.contact_number', 'like', '%' . $search . '%')
-			->orWhere('municipalities.name', 'like', '%' . $search . '%')
-			->orWhere('barangays.name', 'like', '%' . $search . '%');
+            $query->where('customers.name', 'LIKE', '%' . $search . '%')
+			->orWhere('customers.contact_number', 'LIKE', '%' . $search . '%')
+			->orWhere('municipalities.name', 'LIKE', '%' . $search . '%')
+			->orWhere('barangays.name', 'LIKE', '%' . $search . '%');
         }
 
         if ($salespersonId) {
