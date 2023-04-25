@@ -932,9 +932,7 @@
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                             style="width: 250px">
                                                             <ul class="navi navi-hover">
-                                                                @if (
-                                                                    $payment->collectionTransaction->source_type == App\Models\AmortizationSchedule::class &&
-                                                                        $collectionTransaction->loan)
+                                                                @if ($collectionTransaction->loan)
                                                                     <li class="navi-item">
                                                                         <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan->id]) }}"
                                                                             class="navi-link" target="_blank">
