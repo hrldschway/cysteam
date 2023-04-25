@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\ToSyncItem;
 use App\Traits\FirestoreTrait;
 use Illuminate\Console\Command;
-use Kreait\Firebase\Firestore;
 
 class SyncItemsToFirestore extends Command
 {
@@ -33,13 +32,9 @@ class SyncItemsToFirestore extends Command
      *
      * @return void
      */
-    public function __construct(Firestore $firestore)
+    public function __construct()
     {
         parent::__construct();
-
-        $this->database = app('firebase.database');
-
-        $this->firestore = $firestore;
     }
 
     /**
@@ -49,20 +44,20 @@ class SyncItemsToFirestore extends Command
      */
     public function handle()
     {
-        $toSyncItems = ToSyncItem::where('is_done', false)->get();
+        // $toSyncItems = ToSyncItem::where('is_done', false)->get();
 
-        if(!count($toSyncItems)) {
-            return $this->info('No items needed to be synced to firestore.');
-        }
+        // if(!count($toSyncItems)) {
+        //     return $this->info('No items needed to be synced to firestore.');
+        // }
 
-        foreach ($toSyncItems as $toSyncItem) {
-            $this->updateItemInFirestore($toSyncItem->item);
+        // foreach ($toSyncItems as $toSyncItem) {
+        //     $this->updateItemInFirestore($toSyncItem->item);
 
-            $toSyncItem->is_done = true;
-            $toSyncItem->save();
-        }
+        //     $toSyncItem->is_done = true;
+        //     $toSyncItem->save();
+        // }
 
-        $this->newLine();
+        // $this->newLine();
         $this->info('Completed synching items to firestore.');
     }
 }

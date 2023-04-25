@@ -2,9 +2,9 @@
 
 namespace App\Traits;
 
-use App\Models\Customer;
-use App\Models\Item;
+use App\Models\Cart;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 
 trait SalespersonAnalysisTrait
 {
@@ -521,4 +521,71 @@ trait SalespersonAnalysisTrait
 
         return $query->get();
     }
+
+	function getLast4MonthsSales() {
+		$currentMonthSales = Cart::selectRaw('SUM(total_sales) as sales')
+					->whereBetween('receipt_date', [
+						now()->startOfMonth()->toDateTimeString(),
+						now()->endOfMonth()->toDateTimeString(),
+					])
+					->where('state', 'Completed')
+					->pluck('sales')
+					->first();
+
+		$lastMonthSales = Cart::selectRaw('SUM(total_sales) as sales')
+					->whereBetween('receipt_date', [
+						now()->subMonth(1)->startOfMonth()->toDateTimeString(),
+						now()->subMonth(1)->endOfMonth()->toDateTimeString(),
+					])
+					->where('state', 'Completed')
+					->pluck('sales')
+					->first();
+
+		$last2MonthsSales = Cart::selectRaw('SUM(total_sales) as sales')
+						->whereBetween('receipt_date', [
+							now()->subMonth(2)->startOfMonth()->toDateTimeString(),
+							now()->subMonth(2)->endOfMonth()->toDateTimeString(),
+						])
+						->where('state', 'Completed')
+						->pluck('sales')
+						->first();
+
+		$last3MonthsSales = Cart::selectRaw('SUM(total_sales) as sales')
+						->whereBetween('receipt_date', [
+							now()->subMonth(3)->startOfMonth()->toDateTimeString(),
+							now()->subMonth(3)->endOfMonth()->toDateTimeString(),
+						])
+						->where('state', 'Completed')
+						->pluck('sales')
+						->first();
+
+		return [
+			'currentMonthSales' => $currentMonthSales,
+			'lastMonthSales' => $lastMonthSales,
+			'last2MonthsSales' => $last2MonthsSales,
+			'last3MonthsSales' => $last3MonthsSales
+		];
+	}
+
+	public function getSalesPerSalespersonLast4Months() {
+		$startDate = Carbon::now()->startOfMonth()->subMonths(3)->format('Y-m-d');
+	
+		$sales = DB::table('carts')
+			->select('carts.salesperson_id', 'users.name',
+				DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(NOW()) THEN total_sales ELSE 0 END) AS current_month_sales'),
+				DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH)) THEN carts.total_sales ELSE 0 END) AS last_month_sales'),
+				DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH)) THEN carts.total_sales ELSE 0 END) AS last_2_months_sales'),
+				DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) THEN carts.total_sales ELSE 0 END) AS last_3_months_sales'),
+				DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) >= MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) THEN carts.total_sales ELSE 0 END) AS total_sales')
+			)
+			->join('salespersons', 'salespersons.id', '=', 'carts.salesperson_id')
+			->join('users', 'users.id', '=', 'salespersons.user_id')
+			->where('carts.state', '=', 'Completed')
+			->where('carts.receipt_date', '>=', $startDate)
+			->groupBy('carts.salesperson_id')
+			->get();
+	
+		return $sales;
+	}
+	  
 }

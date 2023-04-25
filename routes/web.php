@@ -1095,6 +1095,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/suppliers', [SalespersonController::class, 'suppliers'])->name('suppliers');
         Route::get('salespersons/{salesperson}', [SalespersonController::class, 'show'])->name('show');
         Route::get('salespersons/{salesperson}/dashboard', [SalespersonController::class, 'dashboard'])->name('dashboard');
+        Route::get('salespersons/{salesperson}/all-items', [SalespersonController::class, 'viewAllItems'])->name('viewAllItems');
         Route::get('salespersons/{salesperson}/customers', [SalespersonController::class, 'customers'])->name('customers');
         Route::get('salespersons/{salesperson}/sales', [SalespersonController::class, 'sales'])->name('sales');
         Route::get('salespersons/{salesperson}/receivables', [SalespersonController::class, 'receivables'])->name('receivables');

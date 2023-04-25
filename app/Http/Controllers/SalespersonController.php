@@ -5,10 +5,16 @@ namespace App\Http\Controllers;
 use App\Exports\SalespersonReceivablesExport;
 use App\Models\Salesperson;
 use App\Models\Supplier;
+use App\Traits\ItemSalesTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Traits\SalespersonAnalysisTrait;
 
 class SalespersonController extends Controller
 {
+    use ItemSalesTrait;
+	use SalespersonAnalysisTrait;
+
     /**
      * Display a listing of the resource.
      *
@@ -16,7 +22,10 @@ class SalespersonController extends Controller
      */
     public function index()
     {
-        return view('salesperson.index');
+		$last4MonthsSales = $this->getLast4MonthsSales();
+		$salesPerSalespersonLast4Months = $this->getSalesPerSalespersonLast4Months();
+
+        return view('salesperson.index', compact('last4MonthsSales', 'salesPerSalespersonLast4Months'));
     }
 
     /**
@@ -30,9 +39,32 @@ class SalespersonController extends Controller
         return view('salesperson.show', compact('salesperson'));
     }
 
-    public function dashboard(Salesperson $salesperson)
+    public function dashboard(Request $request, Salesperson $salesperson)
     {
-        return view('salesperson.details.dashboard', compact('salesperson'));
+        $popularItems = $this->popularAndUnpopularItems($request, $salesperson->id)->orderByDesc('quantity')->take(10)->get();
+        $popularItems->map(function ($popularItem, $index) {
+            $popularItem->number = $index + 1;
+            return $popularItem;
+        });
+
+        $unpopularItems = $this->popularAndUnpopularItems($request, $salesperson->id)->orderBy('quantity')->take(10)->get();
+        $unpopularItems->map(function ($unpopularItem, $index) {
+            $unpopularItem->number = $index + 1;
+            return $unpopularItem;
+        });
+
+        $currentMonth = Carbon::now()->startOfMonth()->format('Y-m');
+        $lastMonth = Carbon::now()->startOfMonth()->subMonth()->format('Y-m');
+        $last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
+        $last3Month  = Carbon::now()->startOfMonth()->subMonth(3)->format('Y-m');
+
+        return view('salesperson.details.dashboard', 
+            compact(
+                'salesperson', 'popularItems', 
+                'unpopularItems', 'currentMonth',
+                'lastMonth', 'last2Month',
+                'last3Month'
+            ));
     }
 
     public function customers(Salesperson $salesperson)
@@ -97,4 +129,9 @@ class SalespersonController extends Controller
             'hasMorePages' => $suppliers->hasMorePages(),
         ]);
 	}
+
+    public function viewAllItems(Salesperson $salesperson)
+    {
+        return view('salesperson.popular-unpopular-items', compact('salesperson'));
+    }
 }

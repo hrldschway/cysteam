@@ -18,11 +18,11 @@
 @endsection
 
 @section('content')
-<div class="col-xl-12 d-flex">
-    <div class="col-xl-8">
+<div class="col-xl-12 d-flex px-0">
+    <div class="col-xl-8 pl-0">
         <div class="row">
             <div class="col-xl-12">
-                <div class="card card-custom card-stretch gutter-b p-5">
+                <div class="card card-custom card-stretch p-5 gutter-b">
                     <h5>Sales Summary</h5>
                     <div class="row d-flex justify-content-center">
                         <div class="col-xl-12">
@@ -32,6 +32,127 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 d-flex flex-col flex-row-fluid pr-0">
+        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                    @money(0 ?? 0, 'PHP') 
+                </span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    {{ date('F', strtotime($currentMonth)) }}
+                </span>
+            </div>
+        </div>
+        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                    @money(0 ?? 0, 'PHP') 
+                </span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    {{ date('F', strtotime($lastMonth)) }}
+                </span>
+            </div>
+        </div>
+        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                    @money(0 ?? 0, 'PHP') 
+                </span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    {{ date('F', strtotime($last2Month)) }}
+                </span>
+            </div>
+        </div>
+        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+            <div class="card-body">
+                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                    @money(0 ?? 0, 'PHP') 
+                </span>
+                <span class="font-weight-bold text-muted  font-size-sm">
+                    {{ date('F', strtotime($last3Month)) }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row mb-5">
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="pt-3 px-5 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mt-2">
+                    <span class="font-weight-bolder text-dark">Popular Items</span>
+                </h5>
+                <a href="{{ route('salespersons.viewAllItems', ['filter' => request()->filter, 'start' => request()->start,
+                    'end' => request()->end, 'orderBy' => 'desc', $salesperson->id]) }}" class="text-success">
+                    View All Items
+                </a>
+            </div>
+            <div class="px-2">
+                <table class="table border-bottom-0">
+                    <tbody>
+                        <thead>
+                            <th>Rank</th>
+                            <th>Item</th>
+                            <th class="text-center">Quantity</th>
+                        </thead>
+                        @foreach ($popularItems as $popularItem)
+                        <tr>
+                            <td class="mr-2 border-top-0">
+                                {{ $popularItem->number }}
+                            </td>
+                            <td class="mr-2 border-top-0">
+                                <span class="text-md text-dark-75">{{ $popularItem->name }}</span>
+                            </td>
+        
+                            <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
+                                <span> {{ number_format($popularItem->quantity) }}</span>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+        
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="pt-3 px-5 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mt-2">
+                    <span class="font-weight-bolder text-dark">Unpopular Items</span>
+                </h5>
+                <a href="{{ route('salespersons.viewAllItems', ['filter' => request()->filter, 'start' => request()->start,
+                    'end' => request()->end, 'orderBy' => 'asc', $salesperson->id]) }}" class="text-success">
+                    View All Items
+                </a>
+            </div>
+            <div class="px-2">
+                <table class="table border-bottom-0">
+                    <tbody>
+                        <thead>
+                            <th>Rank</th>
+                            <th>Item</th>
+                            <th class="text-center">Quantity</th>
+                        </thead>
+                        @foreach ($unpopularItems as $unpopularItem)
+                        <tr>
+                            <td class="mr-2 border-top-0">
+                                {{ $unpopularItem->number }}
+                            </td>
+                            <td class="mr-2 border-top-0">
+                                <span class="text-md text-dark-75">{{ $unpopularItem->name }}</span>
+                            </td>
+        
+                            <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
+                                <span> {{ number_format($unpopularItem->quantity) }}</span>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
