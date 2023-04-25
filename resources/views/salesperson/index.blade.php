@@ -9,11 +9,5 @@
 @endsection
 
 @section('content')
-
-	{{-- {{ dd($salesPerSalespersonLast4Months) }} --}}
-
-	@include('salesperson.details.sales_per_salesperson')
-
     @livewire('salespersons.index')
-
 @endsection
