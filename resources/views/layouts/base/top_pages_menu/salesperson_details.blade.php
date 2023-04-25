@@ -27,6 +27,11 @@
                         <span class="navi-text">Comparative Sales Per Customer</span>
                         </a>
                     </li>
+                    <li class="navi-item">
+                        <a href="{{ route('salespersons.itemPlacement', $salesperson->id) }}" class="navi-link">
+                        <span class="navi-text">Item Placement</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </li>
