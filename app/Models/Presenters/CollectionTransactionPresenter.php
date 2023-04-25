@@ -8,6 +8,6 @@ trait CollectionTransactionPresenter
 {
     public function getIsCancelledAttribute(): bool
     {
-        return $this->type = CollectionTransactionType::CANCEL;
+        return $this->type == CollectionTransactionType::CANCEL;
     }
 }
