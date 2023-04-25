@@ -162,4 +162,22 @@ class SupplierReportController extends Controller
 
         return view('supplier.comparative_sales_per_items', compact('supplierId'));
     }
+
+    public function itemPlacement()
+    {
+        $supplierId = Supplier::whereHas('user', function ($query) {
+            $query->where('id', Auth::user()->id);
+        })->first()->id;
+
+        return view('supplier.item_placement', compact('supplierId'));
+    }
+
+    public function totalCustomersPlacement(Item $item)
+    {
+        $supplierId = Supplier::whereHas('user', function ($query) {
+            $query->where('id', Auth::user()->id);
+        })->first()->id;
+
+        return view('supplier.total_customers_placement', compact('supplierId', 'item'));
+    }
 }

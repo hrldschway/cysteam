@@ -1579,6 +1579,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('supplierReports.')->group(function () {
         Route::get('supplier-reports', [SupplierReportController::class, 'index'])->name('index');
         Route::get('supplier-reports/all-items', [SupplierReportController::class, 'viewAllItems'])->name('viewAllItems');
+        Route::get('supplier-reports/item-placement', [SupplierReportController::class, 'itemPlacement'])->name('itemPlacement');
         Route::get('supplier-reports/comparative-sales/items', [SupplierReportController::class, 'comparativeSalesPerItem'])->name('comparativeSalesPerItem');
         Route::get('supplier-reports/supplierInventory', [SupplierReportController::class, 'supplierInventory'])->name('supplierInventory');
         Route::get('supplier-reports/export', [SupplierReportController::class, 'export'])->name('export');
@@ -1587,6 +1588,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('supplier-reports/customer-sales-report/export', [SupplierReportController::class, 'exportCustomerSalesReport'])->name('exportCustomerSalesReport');
         Route::get('supplier-reports/supplier-channel/export', [SupplierReportController::class, 'exportSupplierChannel'])->name('exportSupplierChannel');
         Route::get('supplier-reports/supplier-area/export', [SupplierReportController::class, 'exportSupplierArea'])->name('exportSupplierArea');
+        Route::get('supplier-reports/item-placement/{item}/total-customers-placement', [SupplierReportController::class, 'totalCustomersPlacement'])->name('totalCustomersPlacement');
     });
 
     /**

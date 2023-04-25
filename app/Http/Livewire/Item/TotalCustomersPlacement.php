@@ -34,6 +34,7 @@ class TotalCustomersPlacement extends Component
             $this->startDateRange,
             $this->endDateRange,
             null,
+            null,
             $this->search,
             50
         );
