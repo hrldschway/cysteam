@@ -5,17 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Haruncpi\LaravelUserActivity\Traits\Loggable;
 
 class ChartOfAccount extends Model
 {
-    use HasFactory, SoftDeletes, Loggable;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'parent_id',
         'name',
         'code',
         'account_type',
+		'type',
+		'balance',
         'financial_statement_classification',
         'notes_classification',
         'account_number',

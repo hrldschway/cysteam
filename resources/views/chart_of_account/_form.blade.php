@@ -13,6 +13,20 @@
 </div>
 
 <div class="form-group row">
+    <label for="type" class="col-md-4 col-form-label text-md-right">Account Type:</label>
+
+    <div class="col-md-6">
+        <input id="type" type="text" class="form-control @error('type') is-invalid @enderror" name="type" value="{{ old('type', $chartOfAccount->type ?? null) }}"  placeholder="Type" required autofocus>
+
+        @error('type')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
+<div class="form-group row">
     <label for="financial_statement_classification" class="col-md-4 col-form-label text-md-right">FS Classification:</label>
 
     <div class="col-md-6">
