@@ -202,4 +202,68 @@ class SupplierReportController extends Controller
 
         return view('supplier_report.supplier_inventory_withdrawals', compact('supplierId'));
     }
+
+    public function nationalKeyAccounts(Request $request)
+    {
+        $supplierId = Supplier::whereHas('user', function ($query) {
+            $query->where('id', Auth::user()->id);
+        })->first()->id;
+
+        $popularItems = $this->getTopItems(
+            $supplierId,
+            $request->start,
+            $request->end,
+            'quantity',
+            'desc',
+            null
+        )->take(10);  
+        $popularItems->map(function ($popularItem, $index) {
+            $popularItem->number = $index + 1;
+            return $popularItem;
+        });
+
+        $unpopularItems = $this->getTopItems(
+            $supplierId,
+            $request->start,
+            $request->end,
+            'quantity',
+            'asc',
+            null
+        )->take(10);  
+        $unpopularItems->map(function ($unpopularItem, $index) {
+            $unpopularItem->number = $index + 1;
+            return $unpopularItem;
+        });
+
+        if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("supplier-reports/national-key-accounts?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
+
+        return view('supplier_report.national_key_accounts', 
+            compact('popularItems', 'unpopularItems'));
+    }
+
+    public function nkaViewAllItems(Request $request)
+    {
+        $supplierId = Supplier::whereHas('user', function ($query) {
+            $query->where('id', Auth::user()->id);
+        })->first()->id;
+
+        $allItems = $this->getTopItems(
+            $supplierId,
+            $request->start,
+            $request->end,
+            'quantity',
+            $request->orderBy,
+            null
+        );
+        $allItems->map(function ($allItem, $index) {
+            $allItem->number = $index + 1;
+            return $allItem;
+        });
+
+        return view('supplier_report.nka_all_items', compact('allItems'));
+    }
 }
