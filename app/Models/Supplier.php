@@ -86,6 +86,11 @@ class Supplier extends Model
         return $this->hasMany(PurchaseOrder::class);
     }
 
+    public function inventoryWithdrawals()
+    {
+        return $this->hasMany(InventoryWithdrawal::class);
+    }
+
     /**
      * Register thumbnails media group.
      *

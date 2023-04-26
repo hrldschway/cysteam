@@ -14,6 +14,13 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+
+        <li class="menu-item">
+            <a href="{{ route('inventoryWithdrawals.suppliersList') }}" class="menu-link">
+                <span class="menu-text">Supplier Inventory Withdrawal</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->

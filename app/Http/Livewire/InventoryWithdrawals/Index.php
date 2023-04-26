@@ -17,13 +17,15 @@ class Index extends Component
     public $isModal = false;
 
     public $inventoryWithdrawalId;
-    public $description, $employee_id, $employeeName, $date;
     public $isButtonEnabled = true;
+    public $description, $employee_id, 
+        $supplier_id, $employeeName, $supplierName, $date;
 
     protected function rules()
     {
         return [
             'employee_id' => ['required'],
+            'supplier_id' => ['nullable'],
             'description' => ['nullable'],
             'date' => ['required']
         ];
@@ -74,6 +76,10 @@ class Index extends Component
         if ($this->employee_id) {
             $this->dispatchBrowserEvent('reset-selected-employee');
         }
+
+        if ($this->supplier_id) {
+            $this->dispatchBrowserEvent('reset-selected-employee');
+        }
     }
 
     public function openEditModal($inventoryWithdrawalId)
@@ -84,8 +90,12 @@ class Index extends Component
         $this->inventoryWithdrawalId = $inventoryWithdrawalId;
 
         $this->employee_id = $inventoryWithdrawal->employee_id;
+        $this->supplier_id = $inventoryWithdrawal->supplier_id;
         $this->description = $inventoryWithdrawal->description;
         $this->date = $inventoryWithdrawal->date;
+        if ($inventoryWithdrawal->supplier) {
+            $this->supplierName = $inventoryWithdrawal->supplier->name;
+        }
 
         $employee = $inventoryWithdrawal->employee;
         $this->employeeName = $employee->full_name;
@@ -104,6 +114,7 @@ class Index extends Component
 
         InventoryWithdrawal::updateOrCreate(['id' => $this->inventoryWithdrawalId], [
             'employee_id' => $validated['employee_id'],
+            'supplier_id' => $validated['supplier_id'],
             'description' => $validated['description'],
             'date' => $validated['date']
         ]);
@@ -138,6 +149,8 @@ class Index extends Component
         $inventoryWithdrawals = InventoryWithdrawal::when($this->search, function ($query) {
             $query->whereHas('employee', function ($query) {
                 $query->searchEmployees($this->search);
+            })->orWhereHas('supplier', function ($query) {
+                $query->searchSuppliers($this->search);
             });
         })->latest()->paginate();
 
