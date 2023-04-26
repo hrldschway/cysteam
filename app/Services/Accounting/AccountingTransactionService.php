@@ -3,6 +3,9 @@
 namespace App\Services\Accounting;
 
 use App\Models\AccountingTransaction;
+use App\Services\Accounting\JournalEntryService;
+use App\Enums\AccountTitleTypeEnum;
+use App\Models\ChartOfAccount;
 
 class AccountingTransactionService
 {
@@ -41,12 +44,32 @@ class AccountingTransactionService
             return false;
         }
 
-        // Process the transaction
-        // ...
+        $this->processDebitCredit($transaction);
 
         $transaction->is_processed = true;
         $transaction->save();
-
+		
         return true;
     }
+
+	private function processDebitCredit($transaction){
+		$journalEntryService = new JournalEntryService;
+
+
+		switch($transaction->source_type) {
+			case "App\Models\Cart":
+				if ($transaction->source->payment_type === 'Cash') {
+					$chartOfAccountCash = ChartOfAccount::where('name', AccountTitleTypeEnum::CASH)->first();
+					if ($chartOfAccountCash) {
+						$journalEntryService->create($chartOfAccountCash->id, $transaction->id, $transaction->source->total_sales, 0);
+					}
+				}elseif ($transaction->source->payment_type === 'Credit') {
+					$chartOfAccountReceivables = ChartOfAccount::where('name', AccountTitleTypeEnum::ACCOUNTS_RECEIVABLE)->first();
+					if ($chartOfAccountReceivables) {
+						$journalEntryService->create($chartOfAccountReceivables->id, $transaction->id, $transaction->source->total_sales, 0);
+					}
+				}
+				break;
+		}
+	}
 }

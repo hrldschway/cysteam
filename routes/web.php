@@ -1506,18 +1506,6 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for account title
-     *
-     * @return route
-     */
-    Route::name('accountTitles.')->group(function () {
-        Route::get('account-titles', [AccountTitleController::class, 'index'])->middleware('can:viewAny,' . AccountTitle::class)->name('index');
-        Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->middleware('can:view,accountTitle')->name('show');
-
-        Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->middleware('can:delete,accountTitle')->name('destroy');
-    });
-
-    /**
      * Routes for claim type
      *
      * @return route
@@ -1987,3 +1975,4 @@ Route::group(['middleware' => ['auth']], function () {
 include 'web/charts/sales.route.php';
 include 'web/dashboard/sales_summary.route.php';
 include 'web/items/items.route.php';
+include 'web/accounting/accounting.route.php';

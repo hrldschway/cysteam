@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\Accounting\AccountingTransactionService;
 use Illuminate\Console\Command;
+use App\Models\AccountingTransaction;
 
 class ProcessAccountingTransactions extends Command
 {
@@ -20,12 +21,10 @@ class ProcessAccountingTransactions extends Command
 
     public function handle()
     {
-        $transactions = $this->transactionService->getUnprocessed();
+        $transactions = AccountingTransaction::where('is_processed', false)->get(); //$this->transactionService->getUnprocessed();
 
         foreach ($transactions as $transaction) {
             $this->transactionService->process($transaction);
         }
-
-        $this->info('Processing complete!');
     }
 }
