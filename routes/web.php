@@ -1892,18 +1892,18 @@ Route::group(['middleware' => ['auth']], function () {
      *
      * @return route
      */
-    Route::name('collaterals.')->group(function () {
-        Route::get('collaterals', [CollateralController::class, 'index'])->name('index');
-        Route::get('collaterals/create', [CollateralController::class, 'create'])->name('create');
-        Route::get('collaterals/edit/{collateral}', [CollateralController::class, 'edit'])->name('edit');
-        Route::get('collaterals/{collateral}', [CollateralController::class, 'show'])->name('show');
+    // Route::name('collaterals.')->group(function () {
+    //     Route::get('collaterals', [CollateralController::class, 'index'])->name('index');
+    //     Route::get('collaterals/create', [CollateralController::class, 'create'])->name('create');
+    //     Route::get('collaterals/edit/{collateral}', [CollateralController::class, 'edit'])->name('edit');
+    //     Route::get('collaterals/{collateral}', [CollateralController::class, 'show'])->name('show');
 
-        Route::post('collaterals', [CollateralController::class, 'store'])->name('store');
+    //     Route::post('collaterals', [CollateralController::class, 'store'])->name('store');
 
-        Route::put('collaterals/{collateral}', [CollateralController::class, 'update'])->name('update');
+    //     Route::put('collaterals/{collateral}', [CollateralController::class, 'update'])->name('update');
 
-        Route::delete('collaterals/{collateral}', [CollateralController::class, 'destroy'])->name('destroy');
-    });
+    //     Route::delete('collaterals/{collateral}', [CollateralController::class, 'destroy'])->name('destroy');
+    // });
 
     /**
      * Route for lending dashboard
