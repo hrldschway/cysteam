@@ -14,6 +14,7 @@ use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Models\Supplier;
 use App\Traits\SupplierReportTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -163,11 +164,17 @@ class SupplierReportController extends Controller
         return view('supplier.comparative_sales_per_items', compact('supplierId'));
     }
 
-    public function itemPlacement()
+    public function itemPlacement(Request $request)
     {
         $supplierId = Supplier::whereHas('user', function ($query) {
             $query->where('id', Auth::user()->id);
         })->first()->id;
+
+        if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("supplier-reports/item-placement?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
 
         return view('supplier.item_placement', compact('supplierId'));
     }
@@ -179,5 +186,20 @@ class SupplierReportController extends Controller
         })->first()->id;
 
         return view('supplier.total_customers_placement', compact('supplierId', 'item'));
+    }
+
+    public function supplierInventoryWithdrawals(Request $request)
+    {
+        $supplierId = Supplier::whereHas('user', function ($query) {
+            $query->where('id', Auth::user()->id);
+        })->first()->id;
+
+        if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("supplier-reports/inventory-withdrawals?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
+
+        return view('supplier_report.supplier_inventory_withdrawals', compact('supplierId'));
     }
 }
