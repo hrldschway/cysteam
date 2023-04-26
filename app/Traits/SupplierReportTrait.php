@@ -8,6 +8,7 @@ use App\Models\Inventory;
 use App\Models\ReceiptItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 trait SupplierReportTrait
 {
@@ -140,5 +141,31 @@ trait SupplierReportTrait
             });
 
         return $inventories->groupBy('item_id')->paginate();
+    }
+
+    public function getTopItems($supplierId = null, $startDateRange = null, $endDateRange = null, $orderBy = 'quantity', $orderByDirection = 'desc', $perPage = null)
+    {
+        $query = DB::table('inventory_withdrawal_items')
+            ->join('inventory_withdrawals', 'inventory_withdrawals.id', '=', 'inventory_withdrawal_items.inventory_withdrawal_id')
+            ->join('items', 'items.id', '=', 'inventory_withdrawal_items.item_id')
+            ->select('items.id AS item_id', 'items.name', DB::raw('SUM(inventory_withdrawal_items.quantity) AS quantity'))
+            ->where('inventory_withdrawals.is_submitted', '=', 1);
+
+        if ($supplierId !== null) {
+            $query->where('inventory_withdrawals.supplier_id', '=', $supplierId);
+        }
+
+        if ($startDateRange !== null && $endDateRange !== null) {
+            $query->whereBetween(DB::raw('DATE(inventory_withdrawals.date)'), [$startDateRange, $endDateRange]);
+        }
+
+        $query->groupBy('items.id', 'items.name')
+            ->orderBy($orderBy, $orderByDirection);
+
+        if (!is_null($perPage)) {
+            return $query->paginate($perPage);
+        }
+
+        return $query->get();
     }
 }
