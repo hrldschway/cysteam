@@ -285,13 +285,13 @@
             ->where('loan_id', $collectionTransaction->loan->id)->sum('amount');
 
         $principalPaymentAmount = App\Models\Payment::where('payment_amount_type', App\Enums\PaymentAmountType::LENDING_LOAN_PRINCIPAL)
-            ->where('collection_transaction_id', $sourceTransaction->id)->first()->amount;
+            ->where('collection_transaction_id', $sourceTransaction->id)->sum('amount');
 
         $interestPaymentAmount = App\Models\Payment::where('payment_amount_type', App\Enums\PaymentAmountType::LENDING_LOAN_INTEREST)
-            ->where('collection_transaction_id', $sourceTransaction->id)->first()->amount;
+            ->where('collection_transaction_id', $sourceTransaction->id)->sum('amount');
 
         $vatPaymentAmount = App\Models\Payment::where('payment_amount_type', App\Enums\PaymentAmountType::LENDING_LOAN_VAT)
-            ->where('collection_transaction_id', $sourceTransaction->id)->first()->amount;
+            ->where('collection_transaction_id', $sourceTransaction->id)->sum('amount');
             
         $runningBalance = App\Models\CollectionTransaction::where('loan_id', $collectionTransaction->loan->id)
             ->where('source_type', '!=', 'App\Models\Payment')

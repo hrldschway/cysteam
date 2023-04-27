@@ -22,6 +22,7 @@ use App\Models\Waybill;
 use App\Traits\InventoryWithdrawalItemTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class InventoryWithdrawalController extends Controller
 {
@@ -129,5 +130,39 @@ class InventoryWithdrawalController extends Controller
     public function inventoryWithdrawalPrint(InventoryWithdrawal $inventoryWithdrawal, InventoryWithdrawalItem $inventoryWithdrawalItem)
     {
         return view('inventory_withdrawal.print', compact('inventoryWithdrawal', 'inventoryWithdrawalItem'));
+    }
+
+    public function suppliers(Request $request)
+    {
+        $suppliers = Supplier::where('is_principal', 1);
+
+        $suppliers->select('id')
+            ->selectRaw('name as text');
+
+        if ($request->search) {
+            $suppliers->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $suppliers = $suppliers->paginate(5);
+
+        return response()->json([
+            'results' => $suppliers->items(),
+            'hasMorePages' => $suppliers->hasMorePages()
+        ]);
+    }
+
+    public function suppliersList()
+    {
+        return view('inventory_withdrawal.suppliers_list');
+    }
+
+    public function supplierInventoryWithdrawal(Request $request, Supplier $supplier)
+    {
+        if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("supplier-inventory-withdrawals/suppliers-list/" . $supplier->id . "?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
+        return view('inventory_withdrawal.supplier_inventory_withdrawal', compact('supplier'));
     }
 }

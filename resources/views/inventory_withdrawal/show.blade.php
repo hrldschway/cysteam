@@ -69,6 +69,17 @@
                                     </td>
                                 </tr>
 
+                                @if($inventoryWithdrawal->supplier)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Supplier</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('suppliers.show', $inventoryWithdrawal->supplier->id) }}">{{ $inventoryWithdrawal->supplier->name }}</a> 
+                                        </td>
+                                    </tr>
+                                @endif
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Description</span>

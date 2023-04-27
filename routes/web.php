@@ -1278,6 +1278,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('inventoryWithdrawals.')->group(function () {
         Route::get('inventory-withdrawals', [InventoryWithdrawalController::class, 'index'])->middleware('can:viewAny,' . InventoryWithdrawal::class)->name('index');
         Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
+        Route::get('supplier-inventory-withdrawals/suppliers-list', [InventoryWithdrawalController::class, 'suppliersList'])->name('suppliersList');
+        Route::get('inventory-withdrawals/suppliers', [InventoryWithdrawalController::class, 'suppliers'])->name('suppliers');
+        Route::get('supplier-inventory-withdrawals/suppliers-list/{supplier}', [InventoryWithdrawalController::class, 'supplierInventoryWithdrawal'])->name('supplierInventoryWithdrawal');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/print', [InventoryWithdrawalController::class, 'inventoryWithdrawalPrint'])->middleware('can:view,inventoryWithdrawal')->name('inventoryWithdrawalPrint');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/inventory-withdrawal-items/export', [InventoryWithdrawalController::class, 'export'])->middleware('can:view,inventoryWithdrawal')->name('export');
@@ -1508,18 +1511,6 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for account title
-     *
-     * @return route
-     */
-    Route::name('accountTitles.')->group(function () {
-        Route::get('account-titles', [AccountTitleController::class, 'index'])->middleware('can:viewAny,' . AccountTitle::class)->name('index');
-        Route::get('account-titles/{accountTitle}', [AccountTitleController::class, 'show'])->middleware('can:view,accountTitle')->name('show');
-
-        Route::delete('account-titles/{accountTitle}', [AccountTitleController::class, 'destroy'])->middleware('can:delete,accountTitle')->name('destroy');
-    });
-
-    /**
      * Routes for claim type
      *
      * @return route
@@ -1579,6 +1570,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('supplierReports.')->group(function () {
         Route::get('supplier-reports', [SupplierReportController::class, 'index'])->name('index');
         Route::get('supplier-reports/all-items', [SupplierReportController::class, 'viewAllItems'])->name('viewAllItems');
+        Route::get('supplier-reports/item-placement', [SupplierReportController::class, 'itemPlacement'])->name('itemPlacement');
+        Route::get('supplier-reports/inventory-withdrawals', [SupplierReportController::class, 'supplierInventoryWithdrawals'])->name('supplierInventoryWithdrawals');
+        Route::get('supplier-reports/national-key-accounts', [SupplierReportController::class, 'nationalKeyAccounts'])->name('nationalKeyAccounts');
+        Route::get('supplier-reports/national-key-accounts/top-items', [SupplierReportController::class, 'nkaViewAllItems'])->name('nkaViewAllItems');
         Route::get('supplier-reports/comparative-sales/items', [SupplierReportController::class, 'comparativeSalesPerItem'])->name('comparativeSalesPerItem');
         Route::get('supplier-reports/supplierInventory', [SupplierReportController::class, 'supplierInventory'])->name('supplierInventory');
         Route::get('supplier-reports/export', [SupplierReportController::class, 'export'])->name('export');
@@ -1587,6 +1582,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('supplier-reports/customer-sales-report/export', [SupplierReportController::class, 'exportCustomerSalesReport'])->name('exportCustomerSalesReport');
         Route::get('supplier-reports/supplier-channel/export', [SupplierReportController::class, 'exportSupplierChannel'])->name('exportSupplierChannel');
         Route::get('supplier-reports/supplier-area/export', [SupplierReportController::class, 'exportSupplierArea'])->name('exportSupplierArea');
+        Route::get('supplier-reports/item-placement/{item}/total-customers-placement', [SupplierReportController::class, 'totalCustomersPlacement'])->name('totalCustomersPlacement');
     });
 
     /**
@@ -1899,18 +1895,18 @@ Route::group(['middleware' => ['auth']], function () {
      *
      * @return route
      */
-    Route::name('collaterals.')->group(function () {
-        Route::get('collaterals', [CollateralController::class, 'index'])->name('index');
-        Route::get('collaterals/create', [CollateralController::class, 'create'])->name('create');
-        Route::get('collaterals/edit/{collateral}', [CollateralController::class, 'edit'])->name('edit');
-        Route::get('collaterals/{collateral}', [CollateralController::class, 'show'])->name('show');
+    // Route::name('collaterals.')->group(function () {
+    //     Route::get('collaterals', [CollateralController::class, 'index'])->name('index');
+    //     Route::get('collaterals/create', [CollateralController::class, 'create'])->name('create');
+    //     Route::get('collaterals/edit/{collateral}', [CollateralController::class, 'edit'])->name('edit');
+    //     Route::get('collaterals/{collateral}', [CollateralController::class, 'show'])->name('show');
 
-        Route::post('collaterals', [CollateralController::class, 'store'])->name('store');
+    //     Route::post('collaterals', [CollateralController::class, 'store'])->name('store');
 
-        Route::put('collaterals/{collateral}', [CollateralController::class, 'update'])->name('update');
+    //     Route::put('collaterals/{collateral}', [CollateralController::class, 'update'])->name('update');
 
-        Route::delete('collaterals/{collateral}', [CollateralController::class, 'destroy'])->name('destroy');
-    });
+    //     Route::delete('collaterals/{collateral}', [CollateralController::class, 'destroy'])->name('destroy');
+    // });
 
     /**
      * Route for lending dashboard
@@ -1989,3 +1985,4 @@ Route::group(['middleware' => ['auth']], function () {
 include 'web/charts/sales.route.php';
 include 'web/dashboard/sales_summary.route.php';
 include 'web/items/items.route.php';
+include 'web/accounting/accounting.route.php';

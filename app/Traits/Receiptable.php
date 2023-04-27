@@ -10,6 +10,7 @@ use App\Models\Receipt;
 use App\Models\ReceiptItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use App\Services\Accounting\AccountingTransactionService;
 
 trait Receiptable
 {
@@ -127,24 +128,28 @@ trait Receiptable
         
         try {
             DB::beginTransaction();
-            $receipt = $this->generateReceiptFromCart($cart, $recentlyCreated);
-            
-            if($receiptableModel && $receiptableModel instanceof Model) {
-                $receiptableModel->receipt()->save($receipt);
-            }
+				$receipt = $this->generateReceiptFromCart($cart, $recentlyCreated);
+				
+				if($receiptableModel && $receiptableModel instanceof Model) {
+					$receiptableModel->receipt()->save($receipt);
+				}
 
-            foreach($cart->cartItems as $cartItem) {
-                if($cartItem->quantity_by_piece) {
-                    $this->generateReceiptItem($cartItem, $receipt);
-                }
+				foreach($cart->cartItems as $cartItem) {
+					if($cartItem->quantity_by_piece) {
+						$this->generateReceiptItem($cartItem, $receipt);
+					}
 
-                foreach($cartItem->sizes as $size) {
-                    $this->generateReceiptItem($cartItem, $receipt, $size);
-                }              
-            }
+					foreach($cartItem->sizes as $size) {
+						$this->generateReceiptItem($cartItem, $receipt, $size);
+					}              
+				}
 
-            $cart->is_updated = false;
-            $cart->save();
+				$cart->is_updated = false;
+				$cart->save();
+
+				$accountingTransactionService = new AccountingTransactionService;
+				// tag to AccountingTransaction
+				$accountingTransactionService->create($cart->id, Cart::class, $cart->receipt_date);
 
             DB::commit();
             if(!$recentlyCreated && !app()->runningInConsole()) {
