@@ -17,31 +17,32 @@ use App\Traits\AccountReceivableTrait;
 
 class CollectionController extends Controller
 {
-	use AccountReceivableTrait;
+    use AccountReceivableTrait;
 
     public function index(Request $request)
     {
         $overallAccountReceivables = $this->accountReceivablesOverview(null, null);
-		$getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
+        $getAgingAccountReceivablesSummary = $this->getAgingAccountReceivablesSummary();
         $from = $request->from;
         $to = $request->to;
 
         return view('collection.index', compact('overallAccountReceivables', 'getAgingAccountReceivablesSummary', 'from', 'to'));
     }
 
-	public function receivablesVsCollectionsChart($year){
-		$getMonthlySalesOfTheYearReceivables = $this->getMonthlySalesOfTheYear('due_date_at', 'add', $year)->pluck('total_amount');
-		$getMonthlySalesOfTheYearCollections = $this->getMonthlySalesOfTheYear('created_at', 'payment', $year)->pluck('total_amount');
-		$invoiceTransactions = $this->getMonthlyTransactionOfTheYear('due_date_at', 'add', $year)->pluck('total_transactions');
-		$paymentTransactions = $this->getMonthlyTransactionOfTheYear('created_at', 'payment', $year)->pluck('total_transactions');
+    public function receivablesVsCollectionsChart($year)
+    {
+        $getMonthlySalesOfTheYearReceivables = $this->getMonthlySalesOfTheYear('due_date_at', 'add', $year)->pluck('total_amount');
+        $getMonthlySalesOfTheYearCollections = $this->getMonthlySalesOfTheYear('created_at', 'payment', $year)->pluck('total_amount');
+        $invoiceTransactions = $this->getMonthlyTransactionOfTheYear('due_date_at', 'add', $year)->pluck('total_transactions');
+        $paymentTransactions = $this->getMonthlyTransactionOfTheYear('created_at', 'payment', $year)->pluck('total_transactions');
 
-		return [
-			"receivables" => $getMonthlySalesOfTheYearReceivables,
-			"collections" => $getMonthlySalesOfTheYearCollections,
-			"invoiceTransactions" => $invoiceTransactions,
-			"paymentTransactions" => $paymentTransactions
-		];
-	}
+        return [
+            "receivables" => $getMonthlySalesOfTheYearReceivables,
+            "collections" => $getMonthlySalesOfTheYearCollections,
+            "invoiceTransactions" => $invoiceTransactions,
+            "paymentTransactions" => $paymentTransactions
+        ];
+    }
 
     public function transactions(Customer $customer, Request $request)
     {
@@ -73,6 +74,8 @@ class CollectionController extends Controller
             'collection_transactions.balance',
             'collection_transactions.extra_parameter',
             'collection_transactions.transaction_code',
+            'collection_transactions.created_at',
+            'collection_transactions.updated_at',
             'payments.payment_type',
             'payments.bank',
             'payments.check_number',
@@ -94,15 +97,9 @@ class CollectionController extends Controller
             ->paginate();
 
         $totalAmountPaid = (float) CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
-            ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                    ->where('cancelled.type', CollectionTransactionType::CANCEL)
-                    ->where('cancelled.source_type', Payment::class);
-            })
             ->where('collection_transactions.reference_id', $collectionTransaction->id)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
-            ->whereNull('cancelled.id')
             ->pluck('total_paid')->first();
 
         return view('collection.histories', compact('collection', 'collectionTransaction', 'histories', 'totalAmountPaid'));
