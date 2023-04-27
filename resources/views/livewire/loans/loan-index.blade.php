@@ -112,7 +112,7 @@
 
                                                         <td>
                                                             <span class="d-block font-weight-bold">
-                                                                @money($loan->running_balance ?? 0, 'PHP')
+                                                                @money($loan->balance ?? 0, 'PHP')
                                                             </span>
                                                         </td>
 
