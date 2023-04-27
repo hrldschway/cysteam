@@ -122,15 +122,8 @@ trait Paymentable
         try {
             DB::beginTransaction();
             if ($paymentCollectionTransaction->source_type == Payment::class) {
-                $cancelCollectionTransactionPayment = $paymentCollectionTransaction->replicate([
-                    'type',
-                    'extra_parameter',
-                    'transaction_code',
-                    'payment_type',
-                    'deleted_at'
-                ]);
-                $cancelCollectionTransactionPayment->type = CollectionTransactionType::CANCEL;
-                $cancelCollectionTransactionPayment->save();
+                $paymentCollectionTransaction->type = CollectionTransactionType::CANCEL;
+                $paymentCollectionTransaction->save();
 
                 if ($collectionTransaction = CollectionTransaction::find($paymentCollectionTransaction->reference_id)) {
                     $collectionTransaction->balance += $paymentCollectionTransaction->amount;
@@ -142,11 +135,8 @@ trait Paymentable
                         'collection_transactions.amount',
                         'payments.date'
                     )
-                        ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                            $leftJoin->on('cancelled.id', 'collection_transactions.source_id')
-                                ->where('cancelled.type', CollectionTransactionType::CANCEL);
-                        })
                         ->join('payments', 'payments.id', 'collection_transactions.source_id')
+                        ->where('collection_transactions.source_type', Payment::class)
                         ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
                         ->where('collection_transactions.collection_id', $collection->id)
                         ->orderByDesc('payments.date')
@@ -159,20 +149,17 @@ trait Paymentable
                 }
 
                 if ($loan = Loan::where('id', $paymentCollectionTransaction->loan_id)->first()) {
-                    $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(collection_transactions.amount), 0) as total_paid')
-                        ->join('payments', 'payments.id', 'collection_transactions.source_id')
-                        ->leftJoin('collection_transactions as cancelled', function ($leftJoin) {
-                            $leftJoin->on('collection_transactions.source_id', 'cancelled.source_id')
-                                ->where('cancelled.type', CollectionTransactionType::CANCEL);
-                        })
-                        ->where('collection_transactions.loan_id', $collectionTransaction->loan_id)
-                        ->where('collection_transactions.source_type', Payment::class)
-                        ->where('payments.payment_amount_type', '!=', PaymentAmountType::PENALTY)
-                        ->whereNull('cancelled.id')
-                        ->pluck('total_paid')
+                    $paidPrincipalAmount = CollectionTransaction::selectRaw(
+                        'COALESCE(SUM(collection_transactions.amount), 0) AS paid_principal'
+                    )
+                        ->where('source_type', Payment::class)
+                        ->where('type', CollectionTransactionType::PAYMENT)
+                        ->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+                        ->where('loan_id', $loan->id)
+                        ->pluck('paid_principal')
                         ->first();
 
-                    $loan->balance = $loan->amount - $paidAmount;
+                    $loan->balance = $loan->amount - $paidPrincipalAmount;
                     $loan->save();
                 }
             }
