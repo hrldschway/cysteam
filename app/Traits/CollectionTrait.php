@@ -110,7 +110,7 @@ trait CollectionTrait
                 case LoanPenalty::class:
                     $collectionTransaction->borrower_id = $model->loan->borrower_id;
                     $collectionTransaction->loan_id = $model->loan->id;
-                    $collectionTransaction->balance = object_get($model, 'is_submitted', false) ? 0 : $amount;
+                    $collectionTransaction->balance = $amount;
                     $collectionTransaction->remarks = $model->description;
                     $collectionTransaction->extra_parameter = $model->charge_type;
                     $collectionTransaction->payment_type = $model->charge_type;
