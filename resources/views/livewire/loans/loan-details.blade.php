@@ -16,16 +16,18 @@
                 <div class="card-body pt-5">
                     <!--begin::User-->
                     <div class="d-flex align-items-center">
-    
-                        @if($loan->borrower->image)
-                            <a href="{{ $loan->borrower->image }}" target="_blank" class="symbol symbol-60 symbol-lg-60 mr-5">
-                                <img src="{{ $loan->borrower->image }}" alt="image" style="
+
+                        @if ($loan->borrower->image)
+                            <a href="{{ $loan->borrower->image }}" target="_blank"
+                                class="symbol symbol-60 symbol-lg-60 mr-5">
+                                <img src="{{ $loan->borrower->image }}" alt="image"
+                                    style="
                                 max-height: 60px;
                                 min-height: 60px;
                                 max-width: 60px;
                                 min-width: 60px;
                                 object-fit: cover;">
-                            </a> 
+                            </a>
                         @else
                             <div class="symbol symbol-primary symbol-60 mr-5 align-self-start align-self-xxl-center">
                                 <span class="text-lg symbol-label font-weight-boldest">
@@ -40,52 +42,62 @@
                                 <span class="text-muted">{{ $loan->borrower->company }}</span>
                             </div>
                             <div class="d-flex align-items-center">
-                                @if($loan->loan_number)
-                                    <span class="label label-md label-light-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
+                                @if ($loan->loan_number)
+                                    <span
+                                        class="label label-md label-light-dark font-weight-bolder label-inline mt-2 mr-2">{{ $loan->loan_number }}</span>
                                 @endif
                                 @switch($loan->state)
                                     @case(App\Enums\LoanState::PROCESSING)
                                         <div class="label label-md label-light-warning label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
-                                        @break
+                                    @break
+
                                     @case(App\Enums\LoanState::OPEN)
                                         <div class="label label-md label-light-primary label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
-                                        @break
+                                    @break
+
                                     @case(App\Enums\LoanState::FULLY_PAID)
-                                        <div class="label label-md label-light-success label-inline mt-2 mr-2 whitespace-no-wrap">
+                                        <div
+                                            class="label label-md label-light-success label-inline mt-2 mr-2 whitespace-no-wrap">
                                             {{ $loan->state }}
                                         </div>
-                                        @break
+                                    @break
+
                                     @case(App\Enums\LoanState::DEFAULT)
                                         <div class="label label-md label-light-info label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
-                                        @break
+                                    @break
+
                                     @case(App\Enums\LoanState::NOT_TAKEN_UP)
-                                        <div class="label label-md label-light-secondary label-inline mt-2 mr-2 whitespace-no-wrap">
+                                        <div
+                                            class="label label-md label-light-secondary label-inline mt-2 mr-2 whitespace-no-wrap">
                                             {{ $loan->state }}
                                         </div>
-                                        @break
+                                    @break
+
                                     @case(App\Enums\LoanState::APPROVED)
                                         <div class="label label-md label-light-success label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
-                                        @break
+                                    @break
+
                                     @case(App\Enums\LoanState::REJECTED)
                                         <div class="label label-md label-light-danger label-inline mt-2 mr-2">
                                             {{ $loan->state }}
                                         </div>
-                                        @break
+                                    @break
                                 @endswitch
                                 @php
                                     $collectionGroup = App\Models\CollectionGroup::where('name', $loan->loan_number)->first();
                                 @endphp
-                                @if($loan->loan_number)
+                                @if ($loan->loan_number)
                                     <a href="{{ route('collections.transactions', [$loan->borrower->customer->id, 'selectedCollectionGroup' => $collectionGroup->id]) }}"
-                                        class="mt-2" title="View SOA of this loan." data-toggle="tooltip" target="_blank">
+                                        class="mt-2" title="View SOA of this loan." data-toggle="tooltip"
+                                        target="_blank">
                                         <i class="flaticon-file-2"></i>
                                     </a>
                                 @endif
@@ -93,20 +105,28 @@
                         </div>
                     </div>
                     <!--end::User-->
-                    
+
                     <div class="border-top my-4"></div>
                     <!--begin::Nav-->
                     <div class="navi navi-bold navi-hover navi-active navi-link-rounded">
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('statistics')" class="navi-link py-4  @if ($loanTabDisplay == 'statistics') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('statistics')"
+                                class="navi-link py-4  @if ($loanTabDisplay == 'statistics') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <rect x="0" y="0" width="24" height="24"/>
-                                                <path d="M5,3 L6,3 C6.55228475,3 7,3.44771525 7,4 L7,20 C7,20.5522847 6.55228475,21 6,21 L5,21 C4.44771525,21 4,20.5522847 4,20 L4,4 C4,3.44771525 4.44771525,3 5,3 Z M10,3 L11,3 C11.5522847,3 12,3.44771525 12,4 L12,20 C12,20.5522847 11.5522847,21 11,21 L10,21 C9.44771525,21 9,20.5522847 9,20 L9,4 C9,3.44771525 9.44771525,3 10,3 Z" fill="#000000"/>
-                                                <rect fill="#000000" opacity="0.3" transform="translate(17.825568, 11.945519) rotate(-19.000000) translate(-17.825568, -11.945519) " x="16.3255682" y="2.94551858" width="3" height="18" rx="1"/>
+                                                <rect x="0" y="0" width="24" height="24" />
+                                                <path
+                                                    d="M5,3 L6,3 C6.55228475,3 7,3.44771525 7,4 L7,20 C7,20.5522847 6.55228475,21 6,21 L5,21 C4.44771525,21 4,20.5522847 4,20 L4,4 C4,3.44771525 4.44771525,3 5,3 Z M10,3 L11,3 C11.5522847,3 12,3.44771525 12,4 L12,20 C12,20.5522847 11.5522847,21 11,21 L10,21 C9.44771525,21 9,20.5522847 9,20 L9,4 C9,3.44771525 9.44771525,3 10,3 Z"
+                                                    fill="#000000" />
+                                                <rect fill="#000000" opacity="0.3"
+                                                    transform="translate(17.825568, 11.945519) rotate(-19.000000) translate(-17.825568, -11.945519) "
+                                                    x="16.3255682" y="2.94551858" width="3" height="18"
+                                                    rx="1" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -116,15 +136,23 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('amortizations')" class="navi-link py-4  @if ($loanTabDisplay == 'amortizations') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('amortizations')"
+                                class="navi-link py-4  @if ($loanTabDisplay == 'amortizations') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <rect x="0" y="0" width="24" height="24"/>
-                                                <path d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z" fill="#000000" opacity="0.3" transform="translate(11.500000, 12.000000) rotate(-345.000000) translate(-11.500000, -12.000000) "/>
-                                                <path d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z M11.5,14 C12.6045695,14 13.5,13.1045695 13.5,12 C13.5,10.8954305 12.6045695,10 11.5,10 C10.3954305,10 9.5,10.8954305 9.5,12 C9.5,13.1045695 10.3954305,14 11.5,14 Z" fill="#000000"/>
+                                                <rect x="0" y="0" width="24" height="24" />
+                                                <path
+                                                    d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z"
+                                                    fill="#000000" opacity="0.3"
+                                                    transform="translate(11.500000, 12.000000) rotate(-345.000000) translate(-11.500000, -12.000000) " />
+                                                <path
+                                                    d="M2,6 L21,6 C21.5522847,6 22,6.44771525 22,7 L22,17 C22,17.5522847 21.5522847,18 21,18 L2,18 C1.44771525,18 1,17.5522847 1,17 L1,7 C1,6.44771525 1.44771525,6 2,6 Z M11.5,16 C13.709139,16 15.5,14.209139 15.5,12 C15.5,9.790861 13.709139,8 11.5,8 C9.290861,8 7.5,9.790861 7.5,12 C7.5,14.209139 9.290861,16 11.5,16 Z M11.5,14 C12.6045695,14 13.5,13.1045695 13.5,12 C13.5,10.8954305 12.6045695,10 11.5,10 C10.3954305,10 9.5,10.8954305 9.5,12 C9.5,13.1045695 10.3954305,14 11.5,14 Z"
+                                                    fill="#000000" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -134,16 +162,22 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('collaterals')" class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('collaterals')"
+                                class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <rect x="0" y="0" width="24" height="24"/>
-                                                <rect fill="#000000" opacity="0.3" x="2" y="5" width="20" height="14" rx="2"/>
-                                                <rect fill="#000000" x="2" y="8" width="20" height="3"/>
-                                                <rect fill="#000000" opacity="0.3" x="16" y="14" width="4" height="2" rx="1"/>
+                                                <rect x="0" y="0" width="24" height="24" />
+                                                <rect fill="#000000" opacity="0.3" x="2" y="5"
+                                                    width="20" height="14" rx="2" />
+                                                <rect fill="#000000" x="2" y="8" width="20"
+                                                    height="3" />
+                                                <rect fill="#000000" opacity="0.3" x="16" y="14"
+                                                    width="4" height="2" rx="1" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -153,15 +187,22 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('guarantors')" class="navi-link py-4 @if ($loanTabDisplay == 'guarantors') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('guarantors')"
+                                class="navi-link py-4 @if ($loanTabDisplay == 'guarantors') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <polygon points="0 0 24 0 24 24 0 24"/>
-                                                <path d="M18,14 C16.3431458,14 15,12.6568542 15,11 C15,9.34314575 16.3431458,8 18,8 C19.6568542,8 21,9.34314575 21,11 C21,12.6568542 19.6568542,14 18,14 Z M9,11 C6.790861,11 5,9.209139 5,7 C5,4.790861 6.790861,3 9,3 C11.209139,3 13,4.790861 13,7 C13,9.209139 11.209139,11 9,11 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
-                                                <path d="M17.6011961,15.0006174 C21.0077043,15.0378534 23.7891749,16.7601418 23.9984937,20.4 C24.0069246,20.5466056 23.9984937,21 23.4559499,21 L19.6,21 C19.6,18.7490654 18.8562935,16.6718327 17.6011961,15.0006174 Z M0.00065168429,20.1992055 C0.388258525,15.4265159 4.26191235,13 8.98334134,13 C13.7712164,13 17.7048837,15.2931929 17.9979143,20.2 C18.0095879,20.3954741 17.9979143,21 17.2466999,21 C13.541124,21 8.03472472,21 0.727502227,21 C0.476712155,21 -0.0204617505,20.45918 0.00065168429,20.1992055 Z" fill="#000000" fill-rule="nonzero"/>
+                                                <polygon points="0 0 24 0 24 24 0 24" />
+                                                <path
+                                                    d="M18,14 C16.3431458,14 15,12.6568542 15,11 C15,9.34314575 16.3431458,8 18,8 C19.6568542,8 21,9.34314575 21,11 C21,12.6568542 19.6568542,14 18,14 Z M9,11 C6.790861,11 5,9.209139 5,7 C5,4.790861 6.790861,3 9,3 C11.209139,3 13,4.790861 13,7 C13,9.209139 11.209139,11 9,11 Z"
+                                                    fill="#000000" fill-rule="nonzero" opacity="0.3" />
+                                                <path
+                                                    d="M17.6011961,15.0006174 C21.0077043,15.0378534 23.7891749,16.7601418 23.9984937,20.4 C24.0069246,20.5466056 23.9984937,21 23.4559499,21 L19.6,21 C19.6,18.7490654 18.8562935,16.6718327 17.6011961,15.0006174 Z M0.00065168429,20.1992055 C0.388258525,15.4265159 4.26191235,13 8.98334134,13 C13.7712164,13 17.7048837,15.2931929 17.9979143,20.2 C18.0095879,20.3954741 17.9979143,21 17.2466999,21 C13.541124,21 8.03472472,21 0.727502227,21 C0.476712155,21 -0.0204617505,20.45918 0.00065168429,20.1992055 Z"
+                                                    fill="#000000" fill-rule="nonzero" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -171,18 +212,35 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('loan-files')" class="navi-link py-4 @if ($loanTabDisplay == 'loan-files') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('loan-files')"
+                                class="navi-link py-4 @if ($loanTabDisplay == 'loan-files') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <polygon points="0 0 24 0 24 24 0 24"/>
-                                                <path d="M5.85714286,2 L13.7364114,2 C14.0910962,2 14.4343066,2.12568431 14.7051108,2.35473959 L19.4686994,6.3839416 C19.8056532,6.66894833 20,7.08787823 20,7.52920201 L20,20.0833333 C20,21.8738751 19.9795521,22 18.1428571,22 L5.85714286,22 C4.02044787,22 4,21.8738751 4,20.0833333 L4,3.91666667 C4,2.12612489 4.02044787,2 5.85714286,2 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
-                                                <rect fill="#000000" opacity="0.3" transform="translate(8.984240, 12.127098) rotate(-45.000000) translate(-8.984240, -12.127098) " x="7.41281179" y="10.5556689" width="3.14285714" height="3.14285714" rx="0.75"/>
-                                                <rect fill="#000000" opacity="0.3" transform="translate(15.269955, 12.127098) rotate(-45.000000) translate(-15.269955, -12.127098) " x="13.6985261" y="10.5556689" width="3.14285714" height="3.14285714" rx="0.75"/>
-                                                <rect fill="#000000" transform="translate(12.127098, 15.269955) rotate(-45.000000) translate(-12.127098, -15.269955) " x="10.5556689" y="13.6985261" width="3.14285714" height="3.14285714" rx="0.75"/>
-                                                <rect fill="#000000" transform="translate(12.127098, 8.984240) rotate(-45.000000) translate(-12.127098, -8.984240) " x="10.5556689" y="7.41281179" width="3.14285714" height="3.14285714" rx="0.75"/>
+                                                <polygon points="0 0 24 0 24 24 0 24" />
+                                                <path
+                                                    d="M5.85714286,2 L13.7364114,2 C14.0910962,2 14.4343066,2.12568431 14.7051108,2.35473959 L19.4686994,6.3839416 C19.8056532,6.66894833 20,7.08787823 20,7.52920201 L20,20.0833333 C20,21.8738751 19.9795521,22 18.1428571,22 L5.85714286,22 C4.02044787,22 4,21.8738751 4,20.0833333 L4,3.91666667 C4,2.12612489 4.02044787,2 5.85714286,2 Z"
+                                                    fill="#000000" fill-rule="nonzero" opacity="0.3" />
+                                                <rect fill="#000000" opacity="0.3"
+                                                    transform="translate(8.984240, 12.127098) rotate(-45.000000) translate(-8.984240, -12.127098) "
+                                                    x="7.41281179" y="10.5556689" width="3.14285714"
+                                                    height="3.14285714" rx="0.75" />
+                                                <rect fill="#000000" opacity="0.3"
+                                                    transform="translate(15.269955, 12.127098) rotate(-45.000000) translate(-15.269955, -12.127098) "
+                                                    x="13.6985261" y="10.5556689" width="3.14285714"
+                                                    height="3.14285714" rx="0.75" />
+                                                <rect fill="#000000"
+                                                    transform="translate(12.127098, 15.269955) rotate(-45.000000) translate(-12.127098, -15.269955) "
+                                                    x="10.5556689" y="13.6985261" width="3.14285714"
+                                                    height="3.14285714" rx="0.75" />
+                                                <rect fill="#000000"
+                                                    transform="translate(12.127098, 8.984240) rotate(-45.000000) translate(-12.127098, -8.984240) "
+                                                    x="10.5556689" y="7.41281179" width="3.14285714"
+                                                    height="3.14285714" rx="0.75" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -192,15 +250,22 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('disclosure-statement')" class="navi-link py-4 @if ($loanTabDisplay == 'disclosure-statement') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('disclosure-statement')"
+                                class="navi-link py-4 @if ($loanTabDisplay == 'disclosure-statement') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <polygon points="0 0 24 0 24 24 0 24"/>
-                                                <path d="M5.85714286,2 L13.7364114,2 C14.0910962,2 14.4343066,2.12568431 14.7051108,2.35473959 L19.4686994,6.3839416 C19.8056532,6.66894833 20,7.08787823 20,7.52920201 L20,20.0833333 C20,21.8738751 19.9795521,22 18.1428571,22 L5.85714286,22 C4.02044787,22 4,21.8738751 4,20.0833333 L4,3.91666667 C4,2.12612489 4.02044787,2 5.85714286,2 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
-                                                <path d="M14.5,12 C15.0522847,12 15.5,12.4477153 15.5,13 L15.5,16 C15.5,16.5522847 15.0522847,17 14.5,17 L9.5,17 C8.94771525,17 8.5,16.5522847 8.5,16 L8.5,13 C8.5,12.4477153 8.94771525,12 9.5,12 L9.5,11.5 C9.5,10.1192881 10.6192881,9 12,9 C13.3807119,9 14.5,10.1192881 14.5,11.5 L14.5,12 Z M12,10 C11.1715729,10 10.5,10.6715729 10.5,11.5 L10.5,12 L13.5,12 L13.5,11.5 C13.5,10.6715729 12.8284271,10 12,10 Z" fill="#000000"/>
+                                                <polygon points="0 0 24 0 24 24 0 24" />
+                                                <path
+                                                    d="M5.85714286,2 L13.7364114,2 C14.0910962,2 14.4343066,2.12568431 14.7051108,2.35473959 L19.4686994,6.3839416 C19.8056532,6.66894833 20,7.08787823 20,7.52920201 L20,20.0833333 C20,21.8738751 19.9795521,22 18.1428571,22 L5.85714286,22 C4.02044787,22 4,21.8738751 4,20.0833333 L4,3.91666667 C4,2.12612489 4.02044787,2 5.85714286,2 Z"
+                                                    fill="#000000" fill-rule="nonzero" opacity="0.3" />
+                                                <path
+                                                    d="M14.5,12 C15.0522847,12 15.5,12.4477153 15.5,13 L15.5,16 C15.5,16.5522847 15.0522847,17 14.5,17 L9.5,17 C8.94771525,17 8.5,16.5522847 8.5,16 L8.5,13 C8.5,12.4477153 8.94771525,12 9.5,12 L9.5,11.5 C9.5,10.1192881 10.6192881,9 12,9 C13.3807119,9 14.5,10.1192881 14.5,11.5 L14.5,12 Z M12,10 C11.1715729,10 10.5,10.6715729 10.5,11.5 L10.5,12 L13.5,12 L13.5,11.5 C13.5,10.6715729 12.8284271,10 12,10 Z"
+                                                    fill="#000000" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -210,15 +275,21 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('promissory-note')" target="_blank" class="navi-link py-4 @if ($loanTabDisplay == 'promissory-note') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('promissory-note')" target="_blank"
+                                class="navi-link py-4 @if ($loanTabDisplay == 'promissory-note') active @endif cursor-pointer">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <rect x="0" y="0" width="24" height="24"/>
-                                                <path d="M16,17 L16,21 C16,21.5522847 15.5522847,22 15,22 L9,22 C8.44771525,22 8,21.5522847 8,21 L8,17 L5,17 C3.8954305,17 3,16.1045695 3,15 L3,8 C3,6.8954305 3.8954305,6 5,6 L19,6 C20.1045695,6 21,6.8954305 21,8 L21,15 C21,16.1045695 20.1045695,17 19,17 L16,17 Z M17.5,11 C18.3284271,11 19,10.3284271 19,9.5 C19,8.67157288 18.3284271,8 17.5,8 C16.6715729,8 16,8.67157288 16,9.5 C16,10.3284271 16.6715729,11 17.5,11 Z M10,14 L10,20 L14,20 L14,14 L10,14 Z" fill="#000000"/>
-                                                <rect fill="#000000" opacity="0.3" x="8" y="2" width="8" height="2" rx="1"/>
+                                                <rect x="0" y="0" width="24" height="24" />
+                                                <path
+                                                    d="M16,17 L16,21 C16,21.5522847 15.5522847,22 15,22 L9,22 C8.44771525,22 8,21.5522847 8,21 L8,17 L5,17 C3.8954305,17 3,16.1045695 3,15 L3,8 C3,6.8954305 3.8954305,6 5,6 L19,6 C20.1045695,6 21,6.8954305 21,8 L21,15 C21,16.1045695 20.1045695,17 19,17 L16,17 Z M17.5,11 C18.3284271,11 19,10.3284271 19,9.5 C19,8.67157288 18.3284271,8 17.5,8 C16.6715729,8 16,8.67157288 16,9.5 C16,10.3284271 16.6715729,11 17.5,11 Z M10,14 L10,20 L14,20 L14,14 L10,14 Z"
+                                                    fill="#000000" />
+                                                <rect fill="#000000" opacity="0.3" x="8" y="2"
+                                                    width="8" height="2" rx="1" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -231,15 +302,20 @@
                         <div class="border-top my-4"></div>
 
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('charges')" id="scrollButton" class="navi-link py-4 @if ($loanTabDisplay == 'charges') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('charges')" id="scrollButton"
+                                class="navi-link py-4 @if ($loanTabDisplay == 'charges') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <rect x="0" y="0" width="24" height="24"/>
-                                                <circle fill="#000000" opacity="0.3" cx="12" cy="12" r="10"/>
-                                                <rect fill="#000000" x="6" y="11" width="12" height="2" rx="1"/>
+                                                <rect x="0" y="0" width="24" height="24" />
+                                                <circle fill="#000000" opacity="0.3" cx="12" cy="12"
+                                                    r="10" />
+                                                <rect fill="#000000" x="6" y="11" width="12"
+                                                    height="2" rx="1" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -250,14 +326,19 @@
                         </div>
 
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('settings')" class="navi-link py-4 @if ($loanTabDisplay == 'settings') active @endif cursor-pointer scrollButton">
+                            <a wire:click="changeTabDisplay('settings')"
+                                class="navi-link py-4 @if ($loanTabDisplay == 'settings') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                <rect x="0" y="0" width="24" height="24"/>
-                                                <path d="M5,8.6862915 L5,5 L8.6862915,5 L11.5857864,2.10050506 L14.4852814,5 L19,5 L19,9.51471863 L21.4852814,12 L19,14.4852814 L19,19 L14.4852814,19 L11.5857864,21.8994949 L8.6862915,19 L5,19 L5,15.3137085 L1.6862915,12 L5,8.6862915 Z M12,15 C13.6568542,15 15,13.6568542 15,12 C15,10.3431458 13.6568542,9 12,9 C10.3431458,9 9,10.3431458 9,12 C9,13.6568542 10.3431458,15 12,15 Z" fill="#000000"/>
+                                                <rect x="0" y="0" width="24" height="24" />
+                                                <path
+                                                    d="M5,8.6862915 L5,5 L8.6862915,5 L11.5857864,2.10050506 L14.4852814,5 L19,5 L19,9.51471863 L21.4852814,12 L19,14.4852814 L19,19 L14.4852814,19 L11.5857864,21.8994949 L8.6862915,19 L5,19 L5,15.3137085 L1.6862915,12 L5,8.6862915 Z M12,15 C13.6568542,15 15,13.6568542 15,12 C15,10.3431458 13.6568542,9 12,9 C10.3431458,9 9,10.3431458 9,12 C9,13.6568542 10.3431458,15 12,15 Z"
+                                                    fill="#000000" />
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
@@ -274,76 +355,88 @@
             <!--end::Profile Card-->
         </div>
         <!--end::Aside-->
-    
+
         <div class="flex-row-fluid col-lg-8" id="rightTab">
             @switch($loanTabDisplay)
                 @case('statistics')
                     @livewire('loans.loan-statistics', ['loanId' => $loan->id], key('loan-statistics-' . $loan->id))
-                    @break 
+                @break
+
                 @case('collaterals')
                     @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
-                    @break
+                @break
+
                 @case('guarantors')
                     @livewire('loan-guarantors.loan-guarantor-index', ['loanId' => $loan->id], key('loan-guarantors-' . $loan->id))
-                    @break
+                @break
+
                 @case('amortizations')
-                    @livewire('loans.amortizations.amortizations-index', ['loanId' => $loan->id])  
-                    @break
+                    @livewire('loans.amortizations.amortizations-index', ['loanId' => $loan->id])
+                    @if ($loan->confirmed_amortization)
+                        @livewire('loans.amortizations.manual-amortization-index', ['loanId' => $loan->id], key('manual-loan-amortizations'))
+                    @endif
+                @break
+
                 @case('disclosure-statement')
                     @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
-                    @break 
+                @break
+
                 @case('promissory-note')
                     @livewire('loan-promissory-note.index', ['loanId' => $loan->id], key('loan-promissory-note-' . $loan->id))
-                    @break 
+                @break
+
                 @case('loan-files')
                     @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
-                    @break 
+                @break
+
                 @case('charges')
                     @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-charges-' . $loan->id))
-                    @break 
+                @break
+
                 @case('settings')
                     @livewire('loan-settings.loan-setting-form', ['loanId' => $loan->id, 'loanSettingId' => $loan->loanSetting ? $loan->loanSetting->id : null], key('loan-settings-' . $loan->id))
-                    @break 
+                @break
+
             @endswitch
         </div>
     </div>
 </div>
 
 <script>
-    $(document).ready(function(){
+    $(document).ready(function() {
         // Add smooth scrolling to all links
         $("#button").on('click', function(event) {
 
             // Make sure this.hash has a value before overriding default behavior
             if (this.hash !== "") {
-            // Prevent default anchor click behavior
-            event.preventDefault();
+                // Prevent default anchor click behavior
+                event.preventDefault();
 
-            // Store hash
-            var hash = this.hash;
+                // Store hash
+                var hash = this.hash;
 
-            // Using jQuery's animate() method to add smooth page scroll
-            // The optional number (800) specifies the number of milliseconds it takes to scroll to the specified area
-            $('html, body').animate({
-                scrollTop: $(hash).offset().top
-            }, 800, function(){
+                // Using jQuery's animate() method to add smooth page scroll
+                // The optional number (800) specifies the number of milliseconds it takes to scroll to the specified area
+                $('html, body').animate({
+                    scrollTop: $(hash).offset().top
+                }, 800, function() {
 
-                // Add hash (#) to URL when done scrolling (default click behavior)
-                window.location.hash = hash;
-            });
+                    // Add hash (#) to URL when done scrolling (default click behavior)
+                    window.location.hash = hash;
+                });
             } // End if
         });
     });
-    $(document).scroll(function(){
+    $(document).scroll(function() {
         var scroll_pos = $(window).scrollTop()
-        if(scroll_pos > 10){
-            $('.scrollButton').click(function(){
+        if (scroll_pos > 10) {
+            $('.scrollButton').click(function() {
                 $("html, body").scrollTop(0).animate();
             });
 
         }
     });
-    
+
     $(document).ready(function() {
         renderChart()
 
@@ -351,69 +444,68 @@
             renderChart();
         })
 
-        function renderChart()
-        {
+        function renderChart() {
             $.ajax({
                 type: "POST",
                 url: "/loans/chart/loan-payment-progress-chart/{{ $loan->id }}",
-                data: { 
-                        _token: $('input[name="_token"]').val()
-                    }
-                }).done(function( data ) {
-                    paymentProgressChart(data);
-                });
+                data: {
+                    _token: $('input[name="_token"]').val()
+                }
+            }).done(function(data) {
+                paymentProgressChart(data);
+            });
 
             function paymentProgressChart(value) {
                 var options = {
-                chart: {
-                    height: 280,
-                    type: "radialBar",
-                },
+                    chart: {
+                        height: 280,
+                        type: "radialBar",
+                    },
 
-                series: [value],
-                colors: ["#20E647"],
-                plotOptions: {
-                    radialBar: {
-                    hollow: {
-                        margin: 0,
-                        size: "80%",
-                        background: "#293450"
-                    },
-                    track: {
-                        dropShadow: {
-                        enabled: true,
-                        top: 2,
-                        left: 0,
-                        blur: 4,
-                        opacity: 0.15
+                    series: [value],
+                    colors: ["#20E647"],
+                    plotOptions: {
+                        radialBar: {
+                            hollow: {
+                                margin: 0,
+                                size: "80%",
+                                background: "#293450"
+                            },
+                            track: {
+                                dropShadow: {
+                                    enabled: true,
+                                    top: 2,
+                                    left: 0,
+                                    blur: 4,
+                                    opacity: 0.15
+                                }
+                            },
+                            dataLabels: {
+                                name: {
+                                    offsetY: -10,
+                                    color: "#fff",
+                                    fontSize: "13px"
+                                },
+                                value: {
+                                    color: "#fff",
+                                    fontSize: "30px",
+                                    show: true
+                                }
+                            }
                         }
                     },
-                    dataLabels: {
-                        name: {
-                        offsetY: -10,
-                        color: "#fff",
-                        fontSize: "13px"
-                        },
-                        value: {
-                        color: "#fff",
-                        fontSize: "30px",
-                        show: true
+                    fill: {
+                        type: "gradient",
+                        gradient: {
+                            shade: "dark",
+                            type: "vertical",
+                            gradientToColors: ["#87D4F9"],
+                            stops: [0, 100]
                         }
-                    }
-                    }
-                },
-                fill: {
-                    type: "gradient",
-                    gradient: {
-                    shade: "dark",
-                    type: "vertical",
-                    gradientToColors: ["#87D4F9"],
-                    stops: [0, 100]
-                    }
-                },
-                stroke: {
-                    lineCap: "round"
-                },
+                    },
+                    stroke: {
+                        lineCap: "round"
+                    },
                     labels: ["Payment Progress"]
                 };
 

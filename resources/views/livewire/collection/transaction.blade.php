@@ -237,6 +237,24 @@
                                         @money($totalAmountPaid ?? 0, 'PHP')
                                     </td>
                                 </tr>
+
+                                @if ($loans->isNotEmpty())
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">
+                                                Loans
+                                            </span>
+                                        </td>
+                                        <td class="align-top">
+                                            @foreach ($loans as $loan)
+                                                <a href="{{ route('loans.show', $loan->id) }}" target="_blank"
+                                                    class="label label-lg label-light-primary font-weight-bold label-inline whitespace-no-wrap">
+                                                    {{ $loan->loan_number }}
+                                                </a>
+                                            @endforeach
+                                        </td>
+                                    </tr>
+                                @endif
                             </tbody>
 
                         </table>

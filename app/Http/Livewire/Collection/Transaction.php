@@ -7,11 +7,13 @@ use App\Enums\DocumentHistoryTypeEnum;
 use App\Enums\PaymentAmountType;
 use App\Exports\StatementOfAccountItemizedExport;
 use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
+use App\Models\Borrower;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
+use App\Models\Loan;
 use App\Models\Payment;
 use App\Traits\AccountReceivableTrait;
 use App\Traits\Cart\CartVoidable;
@@ -54,8 +56,8 @@ class Transaction extends Component
     public $collectionTransactionId;
     public $collectionGroupId;
     public $customerId;
-    public $pendingDocumentHistoryId, 
-        $completedDocumentHistoryDocumentLink, 
+    public $pendingDocumentHistoryId,
+        $completedDocumentHistoryDocumentLink,
         $pendingDocumentHistoryFilePath;
 
     protected function rules()
@@ -485,14 +487,13 @@ class Transaction extends Component
                 ->pluck('source_id');
             $payments = Payment::whereIn('id', $paymentIds)->get();
 
-            $paymentTransactions = CollectionTransaction::
-                where('transaction_code', $collectionTransaction->transaction_code)
-                    ->get();
-                    
+            $paymentTransactions = CollectionTransaction::where('transaction_code', $collectionTransaction->transaction_code)
+                ->get();
+
             foreach ($paymentTransactions as $paymentTransaction) {
                 $paymentTransaction->amount = 0;
                 $paymentTransaction->save();
-            }        
+            }
 
             foreach ($payments as $payment) {
                 $sourceTransaction->balance += $payment->amount;
@@ -615,10 +616,20 @@ class Transaction extends Component
         $totalBalance = $this->getTotalBalance();
         $totalAmountPaid = $this->getTotalAmountPaid();
 
+        $loans = Loan::select('id', 'loan_number')
+            ->where(
+                'borrower_id',
+                Borrower::select('id')
+                    ->where('customer_id', $this->customerId)
+                    ->pluck('id')
+                    ->first()
+            )->get();
+
         return view('livewire.collection.transaction', compact(
             'collection',
             'collectionTransactions',
             'collectionGroups',
+            'loans',
             'totalAmountPaid',
             'totalPrincipalAmountPaid',
             'totalInterestAmountPaid',
