@@ -52,9 +52,38 @@ class FixLoanPenaltyCollectionTransaction extends Command
     {
         $this->info('Searching for imported loan penalties...');
         $importedLoanPenalties = CollectionTransaction::select('collection_transactions.*')
+            ->selectRaw('COALESCE(SUM(payments.amount), 0) AS paid_penalty')
+            ->leftJoin('collection_transactions as payments', function ($leftJoin) {
+                $leftJoin->on('payments.reference_id', 'collection_transactions.id')
+                    ->where('payments.source_type', Payment::class)
+                    ->where('payments.type', CollectionTransactionType::PAYMENT);
+            })
             ->where('collection_transactions.source_type', LoanPenalty::class)
             ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
             ->where('collection_transactions.remarks', ('Lending Loan ' . PaymentAmountType::PENALTY))
+            ->groupBy(
+                'collection_transactions.id',
+                'collection_transactions.collection_id',
+                'collection_transactions.collection_group_id',
+                'collection_transactions.borrower_id',
+                'collection_transactions.loan_id',
+                'collection_transactions.amortization_schedule_id',
+                'collection_transactions.source_id',
+                'collection_transactions.source_type',
+                'collection_transactions.due_date_at',
+                'collection_transactions.type',
+                'collection_transactions.amount',
+                'collection_transactions.remarks',
+                'collection_transactions.reference_id',
+                'collection_transactions.balance',
+                'collection_transactions.extra_parameter',
+                'collection_transactions.transaction_code',
+                'collection_transactions.payment_type',
+                'collection_transactions.created_at',
+                'collection_transactions.updated_at',
+                'collection_transactions.deleted_at'
+            )
+            ->havingRaw('(collection_transactions.amount - paid_penalty) > 0')
             ->get();
         try {
             $progressBar = $this->output->createProgressBar($importedLoanPenalties->count());
@@ -67,6 +96,7 @@ class FixLoanPenaltyCollectionTransaction extends Command
                         ->where('id', $importedLoanPenalty->borrower_id)
                         ->pluck('customer_id')->first()
                 )->first()) {
+                    $loanPenaltyBalance = (float) $importedLoanPenalty->amount - $importedLoanPenalty->paid_penalty;
                     $payment = new Payment([
                         'collection_transaction_id' => $importedLoanPenalty->id,
                         'customer_id' => Borrower::select('customer_id')
@@ -74,8 +104,8 @@ class FixLoanPenaltyCollectionTransaction extends Command
                             ->pluck('customer_id')->first(),
                         'user_id' => User::select('id')->pluck('id')->first(),
                         'date' => $importedLoanPenalty->due_date_at,
-                        'amount' => $importedLoanPenalty->amount,
-                        'amount_to_words' => convertNumberToWords((float) $importedLoanPenalty->amount),
+                        'amount' => $loanPenaltyBalance,
+                        'amount_to_words' => convertNumberToWords((float) $loanPenaltyBalance),
                         'payment_type' => PaymentType::CASH,
                         'payment_amount_type' => PaymentAmountType::PENALTY
                     ]);
