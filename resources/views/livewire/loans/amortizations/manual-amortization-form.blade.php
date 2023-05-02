@@ -50,7 +50,7 @@
                 <div class="input-group date">
                     <input wire:model.lazy="amortization.due_date" id="due-date" type="text"
                         class="form-control datepicker @error('amortization.due_date') is-invalid @enderror"
-                        name="amortization.due_date" readonly placeholder="Select date (OPTIONAL)" />
+                        name="amortization.due_date" readonly placeholder="Select due date" />
                     <div class="input-group-append">
                         <span class="input-group-text">
                             <i class="la la-calendar-check-o"></i>
