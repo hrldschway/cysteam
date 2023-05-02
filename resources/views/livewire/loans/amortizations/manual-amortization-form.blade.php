@@ -43,7 +43,7 @@
 
         <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-1">
-                Delivery Date:
+                Due Date:
             </label>
 
             <div class="flex items-center">
