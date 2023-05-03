@@ -3,10 +3,12 @@
 namespace App\Exports;
 
 use App\Models\AmortizationSchedule;
+use App\Models\CancelTransaction;
 use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
+use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
@@ -16,10 +18,17 @@ use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Reader\Xml\Style\NumberFormat as StyleNumberFormat;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+class CollectionExport implements FromQuery, Responsable, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize
 {
     use Exportable;
 
@@ -37,9 +46,19 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
         $this->collection = $collection;
         $this->selectedFilter = Str::lower($selectedFilter);
         $this->selectedCollectionGroup = $selectedCollectionGroup;
+        $this->fileName = $this->getFileName($collection);
     }
 
     private $fileName = 'collection.xlsx';
+
+    private function getFileName(Collection $collection): string
+    {
+        $customerName = Customer::selectRaw('COALESCE(name, personnel_name) AS customer')
+            ->where('id', $collection->customer_id)
+            ->pluck('customer')
+            ->first();
+        return 'Transactions of ' . $customerName . '.xlsx';
+    }
 
     public function query()
     {
@@ -66,7 +85,9 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
             );
         }
 
-        $collectionTransactions = $collectionTransactions->orderByDesc('created_at');
+        $collectionTransactions = $collectionTransactions
+            ->where('source_type', '!=', CancelTransaction::class)
+            ->orderByDesc('created_at');
 
         return $collectionTransactions;
     }
@@ -89,6 +110,22 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
     protected function getSource($sourceClass)
     {
         return class_basename($sourceClass);
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'F:G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
+            'H:I' => NumberFormat::FORMAT_DATE_XLSX15
+        ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        return [
+            'A1:I1' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]],
+            'H:I' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]]
+        ];
     }
 
     public function map($collectionTransaction): array
@@ -153,8 +190,8 @@ class CollectionExport implements FromQuery, Responsable, WithHeadings, WithMapp
             $collectionGroup,
             $amount,
             $balance,
-            $collectionTransaction->due_date_at,
-            $collectionTransaction->created_at,
+            Date::dateTimeToExcel($collectionTransaction->due_date_at),
+            Date::dateTimeToExcel($collectionTransaction->created_at),
         ];
     }
 }
