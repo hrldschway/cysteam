@@ -22,7 +22,7 @@ class FirebaseService
 
     public function getAuthHeader()
     {
-		$jsonKeyFilePath = storage_path('app/firebase_credentials.json');
+		$jsonKeyFilePath = base_path('/firebase_credentials.json');
 		$scopes = ['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/cloud-platform'];
 
 		$client = new Google_Client();
