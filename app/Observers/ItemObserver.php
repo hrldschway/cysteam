@@ -18,7 +18,7 @@ class ItemObserver
     public function created(Item $item)
     {
         if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE')) {
-            $this->updateItemInFirestore($item);
+            $this->createItemInFirestore($item);
             $this->itemPreparation($item);
         }
     }
