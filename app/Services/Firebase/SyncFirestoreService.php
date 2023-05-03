@@ -32,7 +32,7 @@ class SyncFirestoreService
 
 	public function processPendingItems()
 	{
-		$pendingItems = SyncFirestore::where('is_sync', false)->limit(5)->get();
+		$pendingItems = SyncFirestore::where('is_sync', false)->limit(10)->get();
 
 		foreach ($pendingItems as $pendingItem) {
 			
