@@ -2,24 +2,82 @@
 
 namespace App\Exports;
 
+use App\Enums\ModeOfPayment;
 use App\Models\Customer;
+use Carbon\Carbon;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class CustomersExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize
+class CustomersExport implements FromQuery, Responsable, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize
 {
     use Exportable;
 
-    /**
-     * The name of file to be exported.
-     *
-     * @return string
-     */
-    private $fileName = 'Customers.xlsx';
+    public $search, $category, $modeOfPayment, $municipality, $accountType;
+
+    public function __construct()
+    {
+        $this->fileName = $this->getFileName();
+    }
+
+    private function getFileName(): string
+    {
+        return 'Customers for ' . Carbon::today()->format('F j, Y') . '.xlsx';
+    }
+
+    public function forSearch(?string $search)
+    {
+        $this->search = $search;
+        return $this;
+    }
+
+    public function forCategory(?string $category)
+    {
+        $this->category = $category;
+        return $this;
+    }
+
+    public function forMunicipality(?string $municipality)
+    {
+        $this->municipality = $municipality;
+        return $this;
+    }
+
+    public function forAccountType(?string $accountType)
+    {
+        $this->accountType = $accountType;
+        return $this;
+    }
+
+    public function forModeOfPayment(?string $modeOfPayment)
+    {
+        $this->modeOfPayment = $modeOfPayment;
+        return $this;
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
+        ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        return [
+            'A1:L1' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]],
+            'H' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]],
+            'K' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]]
+        ];
+    }
 
     /**
      * Prepare the customer model for querying.
@@ -28,7 +86,23 @@ class CustomersExport implements FromQuery, Responsable, WithHeadings, WithMappi
      */
     public function query()
     {
-        return Customer::query();
+        return Customer::searchCustomers($this->search)
+            ->when($this->category != 'All', function ($query) {
+                $query->where('customer_category_id', $this->category);
+            })
+            ->when($this->municipality != 'All', function ($query) {
+                $query->where('municipality_id', $this->municipality);
+            })
+            ->when($this->accountType == 'isKeyAccount', function ($query) {
+                $query->where('is_key_account', 1);
+            })
+            ->when($this->accountType == 'isLocalAccount', function ($query) {
+                $query->where('is_key_account', 0);
+            })
+            ->when(in_array($this->modeOfPayment, ModeOfPayment::getValues()), function ($query) {
+                $query->where('mode_of_payment', $this->modeOfPayment);
+            })
+            ->orderBy('company');
     }
 
     /**
@@ -39,7 +113,7 @@ class CustomersExport implements FromQuery, Responsable, WithHeadings, WithMappi
     public function headings(): array
     {
         return [
-            'Id',
+            'ID',
             'Company',
             'Personnel Name',
             'Extension Name',
