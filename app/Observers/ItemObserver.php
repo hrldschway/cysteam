@@ -9,16 +9,33 @@ use App\Models\Size;
 use App\Traits\Firestore\ItemFirestoreTrait;
 use App\Traits\ItemPreparationTrait;
 use Illuminate\Support\Str;
+use App\Services\Firebase\SyncFirestoreService;
 
 class ItemObserver
 {
     use ItemFirestoreTrait;
     use ItemPreparationTrait;
 
+	private $syncFirestoreService;
+
+	public function __construct(SyncFirestoreService $syncFirestoreService)
+    {
+        $this->syncFirestoreService = $syncFirestoreService;
+    }
+
     public function created(Item $item)
     {
         if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE')) {
-            $this->updateItemInFirestore($item);
+			$data = [
+				'source_id' => $item->id,
+				'source_type' => get_class($item),
+				'event' => 'create',
+				'is_sync' => false,
+			];
+	
+			$this->syncFirestoreService->create($data);
+	
+            // $this->createItemInFirestore($item);
             $this->itemPreparation($item);
         }
     }
@@ -26,7 +43,16 @@ class ItemObserver
     public function updated(Item $item)
     {
         if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE')) {
-            $this->updateItemInFirestore($item);
+			$data = [
+				'source_id' => $item->id,
+				'source_type' => get_class($item),
+				'event' => 'update',
+				'is_sync' => false,
+			];
+	
+			$this->syncFirestoreService->create($data);
+
+            // $this->updateItemInFirestore($item);
             $this->itemPreparation($item);
         }
     }
@@ -39,7 +65,16 @@ class ItemObserver
      */
     public function deleted(Item $item)
     {
-        if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE') && $this->checkIfItemExistsInFirestore($item)) {
+    	//    if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE') && $this->checkIfItemExistsInFirestore($item)) {
+		if (env('APP_ENABLED') == 1 && env('BUSINESS_CODE')) {
+			$data = [
+				'source_id' => $item->id,
+				'source_type' => get_class($item),
+				'event' => 'delete',
+				'is_sync' => false,
+			];
+	
+			$this->syncFirestoreService->create($data);
             $this->deleteItemInFirestore($item);
         }
     }

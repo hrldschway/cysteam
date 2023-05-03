@@ -43,7 +43,8 @@ class Kernel extends ConsoleKernel
             // $schedule->command('prepare:items')->everyMinute();
             // $schedule->command('sync:items-to-firestore')->everyMinute();
             // $schedule->command('advance:item-inventory-movement')->dailyAt('02:00');
-            // $schedule->command(FirestoreGetNotServedItems::class)->everyFifteenMinutes();
+            $schedule->command(FirestoreGetNotServedItems::class)->everyFifteenMinutes();
+			$schedule->command('sync:firestore')->everyMinute();
         }
     }
 
