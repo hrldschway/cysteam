@@ -23,6 +23,7 @@ class AmortizationSchedule extends Model
         'vat',
         'total_payment',
         'running_balance',
+        'is_manual'
     ];
 
     public function loan()

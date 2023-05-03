@@ -157,6 +157,7 @@
                                     <th>Amount</th>
                                     <th>Payment Date</th>
                                     <th>Payment Type</th>
+                                    <th class="text-center">Status</th>
                                     <th>Bank</th>
                                     <th>Check No.</th>
                                     <th>User</th>
@@ -181,6 +182,18 @@
                                         </td>
                                         <td>{{ $history->payment_date }}</td>
                                         <td>{{ $history->payment_type }}</td>
+                                        <td class="text-center">
+                                            <span class="text-dark-75 line-height-sm d-block">
+                                                {{ $history->type }}
+                                            </span>
+                                            @if ($history->updated_at && $history->is_cancelled)
+                                                <span
+                                                    class="text-light-75 line-height-sm
+                                                    label label-primary label-inline font-weight-bold">
+                                                    Cancelled Date: {{ $history->updated_at->format('F j, Y') }}
+                                                </span>
+                                            @endif
+                                        </td>
                                         <td>{{ $history->bank }}</td>
                                         <td>{{ $history->check_number }}</td>
                                         <td>

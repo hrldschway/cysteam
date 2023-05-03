@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Models\ReceiptItem;
 use App\Models\Salesperson;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +49,7 @@ trait ItemSalesTrait
      * @param  int|null  $perPage
      * @return Illuminate\Support\Collection
      */
-    public function getItemPlacement($startDateRange, $endDateRange, $salespersonId = 'All', $itemName, $perPage = null)
+    public function getItemPlacement($startDateRange, $endDateRange, $salespersonId = 'All', $supplierId = null, $itemName, $perPage = null)
     {
         $query = DB::table('items')
             ->select('items.id', 'items.name')
@@ -60,6 +61,7 @@ trait ItemSalesTrait
                     });
             })
             ->join('carts', 'cart_items.cart_id', '=', 'carts.id')
+            ->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
             ->where('carts.state', '=', 'Completed')
             ->when(
                 checkIfValidDate($startDateRange) && checkIfValidDate($endDateRange),
@@ -74,6 +76,12 @@ trait ItemSalesTrait
                 Salesperson::where('id', $salespersonId)->exists(),
                 function ($query) use ($salespersonId) {
                     $query->where('carts.salesperson_id', $salespersonId);
+                }
+            )
+            ->when(
+                Supplier::where('id', $supplierId)->exists(),
+                function ($query) use ($supplierId) {
+                    $query->where('supplier_items.supplier_id', $supplierId);
                 }
             )
             ->when($itemName, function ($query) use ($itemName) {
@@ -91,11 +99,12 @@ trait ItemSalesTrait
         return $query->get();
     }
 
-    public function getCustomersByItemIdAndDate($itemId, $startDateRange, $endDateRange, $salespersonId = null, $search = null, $perPage = null)
+    public function getCustomersByItemIdAndDate($itemId, $startDateRange, $endDateRange, $salespersonId = null, $supplierId = null, $search = null, $perPage = null)
     {
         $query = DB::table('cart_items')
             ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
             ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
             ->join('customers', 'customers.id', '=', 'carts.customer_id')
 			->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
 			->leftJoin('barangays', 'barangays.id', '=', 'customers.barangay_id')
@@ -115,6 +124,10 @@ trait ItemSalesTrait
 
         if ($salespersonId) {
             $query->where('carts.salesperson_id', $salespersonId);
+        }
+
+        if ($supplierId) {
+            $query->where('supplier_items.supplier_id', $supplierId);
         }
 
         if (!is_null($perPage)) {

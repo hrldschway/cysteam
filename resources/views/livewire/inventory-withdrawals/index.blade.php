@@ -58,6 +58,7 @@
                                 <thead>
                                     <tr>
                                         <th>Employee</th>
+                                        <th>Supplier</th>
                                         <th>Description</th>
                                         <th>Total Cost</th>
                                         <th>Total Sales</th>
@@ -83,6 +84,14 @@
                                                     </span>
                                                 </div>
                                             </div>
+                                        </td>
+
+                                        <td>
+                                            @if($inventoryWithdrawal->supplier)
+                                                <a href="{{ route('suppliers.show', $inventoryWithdrawal->supplier->id) }}">
+                                                    {{ $inventoryWithdrawal->supplier->name }}
+                                                </a>
+                                            @endif
                                         </td>
 
                                         <td>
