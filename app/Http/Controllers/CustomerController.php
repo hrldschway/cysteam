@@ -3,24 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModeOfPayment;
+use App\Enums\PaymentTerms;
+use App\Exports\CustomerTransactionExport;
+use App\Exports\CustomersExport;
+use App\Http\Requests\CustomerRequest;
+use App\Imports\CustomersImport;
+use App\Models\Barangay;
 use App\Models\Cart;
 use App\Models\Customer;
+use App\Models\CustomerCategory;
 use App\Models\Pricing;
 use App\Models\PurchaseOrder;
-use App\Exports\CustomersExport;
-use App\Imports\CustomersImport;
-use App\Http\Requests\CustomerRequest;
-use App\Models\Barangay;
+use App\Models\Municipality;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Models\CustomerCategory;
-use App\Models\Municipality;
-use App\Enums\PaymentTerms;
-use App\Exports\CustomerTransactionExport;
-use App\Models\BorrowerGroup;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
@@ -38,10 +36,10 @@ class CustomerController extends Controller
         $totalCustomerCounts = Customer::all()->count();
 
         $totalCustomerIndebted = Customer::whereHas('collections', function ($query) {
-            $query->where('balance', '<>' ,0);
+            $query->where('balance', '<>', 0);
         })->count();
 
-        $totalCustomerTransactions = Customer::wherehas('carts', function ($query){
+        $totalCustomerTransactions = Customer::wherehas('carts', function ($query) {
             $query->whereDate('created_at', '>=', Carbon::today()->subDays(30));
         })->count();
 
@@ -86,7 +84,6 @@ class CustomerController extends Controller
             $middleName = $request->middle_name ? $request->middle_name . ' ' : '';
             $fullName = $request->first_name . ' ' . $middleName . $request->last_name;
             $customer->name = $fullName;
-            
         } else {
             if (!env('RETAIL')) {
                 $extensionName = $request->extension_name ? ' ' . '(' . $request->extension_name . ')' : '';
@@ -96,18 +93,18 @@ class CustomerController extends Controller
 
         $customer->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
 
-        $customer->credit_limit 
-            ? $customer->credit_limit = $request->credit_limit 
+        $customer->credit_limit
+            ? $customer->credit_limit = $request->credit_limit
             : $customer->credit_limit = $request->credit_limit = 0;
 
         $customer->save();
 
-        if($request->from) {
+        if ($request->from) {
             return redirect($request->from . '?customerId=' . $customer->id)->with(['status' => 'Customer was created.']);
         }
         return redirect()->route('customers.index')->withStatus('Customer was added!');
     }
-    
+
 
     /**
      * Display the specified resource.
@@ -119,9 +116,9 @@ class CustomerController extends Controller
     public function show(Request $request, Customer $customer)
     {
         $carts = Cart::where('customer_id', $customer->id)->searchCarts($request->get('searchCart'))->orderBy('created_at', 'desc')->paginate(15);
-        
+
         $carts->appends(['searchCart' => $request->get('searchCart')]);
-        
+
         return view('customer.show', compact('customer', 'carts'));
     }
 
@@ -167,9 +164,9 @@ class CustomerController extends Controller
                 $customer->name = $request->company . $extensionName;
             }
         }
-        
+
         $customer->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
-        
+
         $customer->save();
 
         return redirect()->route('customers.show', compact('customer'))->withStatus('Customer was updated!');
@@ -234,8 +231,14 @@ class CustomerController extends Controller
      *
      * @return void
      */
-    public function export() {
-        return new CustomersExport();
+    public function export(Request $request)
+    {
+        return (new CustomersExport())
+            ->forSearch($request->search)
+            ->forAccountType($request->accountType)
+            ->forCategory($request->category)
+            ->forMunicipality($request->municipality)
+            ->forModeOfPayment($request->modeOfPayment);
     }
 
     /**
@@ -243,7 +246,8 @@ class CustomerController extends Controller
      *
      * @return void
      */
-    public function importForm() {
+    public function importForm()
+    {
         return view('customer.import');
     }
 
@@ -253,7 +257,8 @@ class CustomerController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
-    public function import(Request $request) {
+    public function import(Request $request)
+    {
         Validator::make(
             $request->all(),
             ['file' => ['bail', 'required', 'mimes:xlsx']],
@@ -269,7 +274,7 @@ class CustomerController extends Controller
     {
         $customer = null;
 
-        if($request->customer && Customer::whereId($request->customer)->exists()) {
+        if ($request->customer && Customer::whereId($request->customer)->exists()) {
             $customer = Customer::find($request->customer);
         }
 
