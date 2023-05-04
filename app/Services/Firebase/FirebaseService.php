@@ -17,7 +17,7 @@ class FirebaseService
             'base_uri' => 'https://firestore.googleapis.com/v1/',
             'timeout'  => 20.0,
         ]);
-        $this->projectID = env('FIREBASE_PROJECT_ID');
+        $this->projectID = 'cysteam-2c20d'; //env('FIREBASE_PROJECT_ID');
     }
 
     public function getAuthHeader()
