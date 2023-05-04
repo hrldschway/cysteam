@@ -10,6 +10,7 @@ use App\Jobs\NotifyUserOfCompletedDocumentHistoryExport;
 use App\Models\Borrower;
 use App\Models\Cart;
 use App\Models\Collection;
+use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\DocumentHistory;
@@ -573,6 +574,11 @@ class Transaction extends Component
             ->where('collection_transactions.collection_id', $collection->id)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->when(CollectionGroup::where('customer_id', $this->customerId)
+                ->where('id', $this->selectedCollectionGroup)
+                ->exists(), function ($query) {
+                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
+            })
             ->whereNull('cancelled.id')
             ->pluck('total_amount')->first();
 
@@ -585,6 +591,11 @@ class Transaction extends Component
             ->where('collection_transactions.collection_id', $collection->id)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_INTEREST)
+            ->when(CollectionGroup::where('customer_id', $this->customerId)
+                ->where('id', $this->selectedCollectionGroup)
+                ->exists(), function ($query) {
+                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
+            })
             ->whereNull('cancelled.id')
             ->pluck('total_amount')->first();
 
@@ -597,6 +608,11 @@ class Transaction extends Component
             ->where('collection_transactions.collection_id', $collection->id)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_VAT)
+            ->when(CollectionGroup::where('customer_id', $this->customerId)
+                ->where('id', $this->selectedCollectionGroup)
+                ->exists(), function ($query) {
+                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
+            })
             ->whereNull('cancelled.id')
             ->pluck('total_amount')->first();
 
@@ -609,6 +625,11 @@ class Transaction extends Component
             ->where('collection_transactions.collection_id', $collection->id)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.remarks', PaymentAmountType::PENALTY)
+            ->when(CollectionGroup::where('customer_id', $this->customerId)
+                ->where('id', $this->selectedCollectionGroup)
+                ->exists(), function ($query) {
+                $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
+            })
             ->whereNull('cancelled.id')
             ->pluck('total_amount')->first();
 
