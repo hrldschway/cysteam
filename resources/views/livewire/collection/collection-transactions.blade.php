@@ -1,18 +1,53 @@
 <div>
-    <div class="d-flex justify-content-end">
-        <a class="btn btn-primary m-2 float-right"
-            href="
-         {{ route('collections.exportCollectionTransactions', [
-             'customer' => $selectedCustomer,
-             'salesperson' => $selectedSalesperson,
-             'paymentStatus' => $selectedPaymentStatus,
-             'receiptNo' => $receiptNo,
-             'dueDateFilter' => $dueDateFilter,
-             'startingDate' => $startingDate,
-             'endingDate' => $endingDate,
-         ]) }}">
-            <i class="icon-xl la la-download"></i> Export
-        </a>
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex justify-content-end">
+        <div class="card-toolbar">
+            <div class="dropdown dropdown-inline">
+                <a href="#" class="btn btn-white no-printme m-1 dropdown-toggle" data-toggle="dropdown"
+                    aria-haspopup="true" aria-expanded="false">
+                    Quick Actions
+                </a>
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                    <!--begin::Navigation-->
+                    <ul class="navi navi-hover">
+                        <li class="navi-header pb-1">
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                Select Action:
+                            </span>
+                        </li>
+                        <li class="navi-item">
+                            <a href="
+                 {{ route('collections.exportCollectionTransactions', [
+                     'customer' => $selectedCustomer,
+                     'salesperson' => $selectedSalesperson,
+                     'paymentStatus' => $selectedPaymentStatus,
+                     'receiptNo' => $receiptNo,
+                     'dueDateFilter' => $dueDateFilter,
+                     'startingDate' => $startingDate,
+                     'endingDate' => $endingDate,
+                 ]) }}"
+                                class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="la la-download"></i>
+                                </span>
+                                <span class="navi-text">
+                                    Export
+                                </span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a wire:click="checkIfCanGenerateTransactionsToday" class="navi-link cursor-pointer">
+                                <span class="navi-icon">
+                                    <i class="la la-download"></i>
+                                </span>
+                                <span class="navi-text">
+                                    Export Today's Transactions
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="card card-custom mb-10">
@@ -46,21 +81,22 @@
 
         <div class="card-body">
             @if ($filterToggle)
-                <div class="d-flex justify-content-between mb-5">
-                    <div class="col-md-6 px-0">
-                        <div class="input-group d-flex justify-content-start" wire:ignore>
+                <div class="col-md-12 row d-flex justify-content-between mb-5">
+                    <div class="col-md-6" wire:ignore>
+                        <div class="input-group mb-3">
                             <select name="selectedCustomer" id="customer-select" class="form-control">
                             </select>
                             <div class="input-group-append">
                                 <span class="input-group-text">
-                                    Customer <i class="la la-filter"></i>
+                                    Customer
+                                    <i class="la la-filter"></i>
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-md-6 px-0">
-                        <div class="input-group d-flex justify-content-end" wire:ignore>
+                    <div class="col-md-6" wire:ignore>
+                        <div class="input-group mb-3">
                             <select name="selectedSalesperson" id="salesperson-select" class="form-control">
                                 <option value="All">All</option>
                                 @foreach ($salesPersons as $salesPerson)
@@ -70,17 +106,15 @@
                                 @endforeach
                             </select>
                             <div class="input-group-append">
-                                <span class="input-group-text" type="submit">
+                                <span class="input-group-text">
                                     Salesperson <i class="la la-filter"></i>
                                 </span>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="d-flex justify-content-between mb-5">
-                    <div class="col-md-6 px-0">
-                        <div class="input-group d-flex" wire:ignore>
+                    <div class="col-md-6" wire:ignore>
+                        <div class="input-group mb-3">
                             <select name="dueDateFilter" id="due-date-select" class="form-control searchable-select"
                                 style="width: 70%">
                                 @foreach ($dueDateTypes as $id => $text)
@@ -91,15 +125,16 @@
                                 @endforeach
                             </select>
                             <div class="input-group-append">
-                                <span class="input-group-text" type="submit">
-                                    Due Date <i class="la la-filter"></i>
+                                <span class="input-group-text">
+                                    Due Date
+                                    <i class="la la-filter"></i>
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-md-6 px-0">
-                        <div class="input-group">
+                    <div class="col-md-6">
+                        <div class="input-group mb-3">
                             <input wire:model="receiptNo" type="text" class="form-control"
                                 placeholder="Search by receipt number" />
                             <div class="input-group-append">
@@ -109,11 +144,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="d-flex justify-content-between mb-5">
-                    <div class="col-md-8 px-0">
-                        <div class="input-group d-flex" wire:ignore>
+                    <div class="col-md-6">
+                        <div class="input-group mb-3" wire:ignore>
                             <select name="selectedPaymentStatus" id="payment-status-select"
                                 class="form-control searchable-select" style="width: 60%">
                                 @foreach ($paymentStatuses as $paymentStatus)
@@ -129,9 +162,10 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4 px-0">
-                        <div class="input-group d-flex justify-content-end" wire:ignore>
-                            <div class="input-group-text">
+
+                    <div class="col-md-6">
+                        <div class="input-group mb-3 justify-content-end" wire:ignore>
+                            <div class="input-group-text cursor-pointer">
                                 <span id="kt_dashboard_daterangepicker" data-toggle="tooltip"
                                     title="Select Transactions Date Range" data-placement="left">
                                     <span class="text-muted font-size-base font-weight-bold"
@@ -176,7 +210,7 @@
                         @foreach ($collectionTransactions as $collectionTransaction)
                             <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
                                 <td>
-                                    @if($collectionTransaction->collection->customer)
+                                    @if ($collectionTransaction->collection->customer)
                                         <div class="d-flex flex-column">
                                             <a
                                                 href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
@@ -254,8 +288,7 @@
                                                         <li class="navi-item">
                                                             <a href="{{ route('reports.receiptDetail', $collectionTransaction->source_id) }}"
                                                                 class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-receipt"></i></span>
+                                                                <span class="navi-icon"><i class="la la-receipt"></i></span>
                                                                 <span class="navi-text">View Receipt</span>
                                                             </a>
                                                         </li>
@@ -270,16 +303,14 @@
                                                         <li class="navi-item">
                                                             <a href="{{ route('collections.histories', [$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
                                                                 class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-history"></i></span>
+                                                                <span class="navi-icon"><i class="la la-history"></i></span>
                                                                 <span class="navi-text">History</span>
                                                             </a>
                                                         </li>
                                                         <li class="navi-item">
                                                             <a href="{{ route('cart.setDueDate', [$collectionTransaction->source_id, $collectionTransaction->id]) }}"
                                                                 class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-calendar"></i></span>
+                                                                <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                                 <span class="navi-text">Set Due Date</span>
                                                             </a>
                                                         </li>
@@ -316,8 +347,7 @@
                                                         <li class="navi-item">
                                                             {{-- Todo: set due date of CollectionTransaction --}}
                                                             <a href="" class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-calendar"></i></span>
+                                                                <span class="navi-icon"><i class="la la-calendar"></i></span>
                                                                 <span class="navi-text">Set Due Date</span>
                                                             </a>
                                                         </li>
@@ -397,7 +427,8 @@
                                 fromLabel: 'From',
                                 toLabel: 'To',
                                 customRangeLabel: 'Custom Range',
-                                monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                                monthNames: ['January', 'February', 'March', 'April', 'May',
+                                    'June', 'July',
                                     'August',
                                     'September', 'October', 'November', 'December'
                                 ],
