@@ -7,14 +7,15 @@ use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\Customer;
 use App\Models\Salesperson;
-use App\Models\User;
 use App\Traits\CustomWithPagination;
-use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class CollectionTransactions extends Component
 {
     use CustomWithPagination;
+    use LivewireAlert;
 
     protected $pageName = 'collectionTransactionPage';
     protected $paginationTheme = 'bootstrap';
@@ -36,7 +37,7 @@ class CollectionTransactions extends Component
     protected function getSalesPersons()
     {
         $salesPersons = Salesperson::all();
-        
+
         return $salesPersons;
     }
 
@@ -50,7 +51,7 @@ class CollectionTransactions extends Component
         }
         $collectionTransactions = $collectionTransactions->whereHasMorph('source', [Cart::class], function ($query) {
             if (Salesperson::where('id', $this->selectedSalesperson)->exists()) {
-                $query->where('salesperson_id', $this->selectedSalesperson); 
+                $query->where('salesperson_id', $this->selectedSalesperson);
             }
 
             if ($this->receiptNo) {
@@ -109,6 +110,29 @@ class CollectionTransactions extends Component
         $this->filterToggle = !$this->filterToggle;
         if ($this->filterToggle) {
             $this->dispatchBrowserEvent('render-filter-inputs');
+        }
+    }
+
+    public function checkIfCanGenerateTransactionsToday()
+    {
+        $hasTransaction = (bool) CollectionTransaction::whereIn(
+            'collection_transactions.source_type',
+            [Cart::class]
+        )
+            ->whereDate(
+                'collection_transactions.created_at',
+                $this->date ?? Carbon::today()->format('Y-m-d')
+            )->exists();
+
+        if (!$hasTransaction) {
+            $this->alert('warning', 'No Transactions', [
+                'position' => 'center',
+                'timer' => '2000',
+                'toast' => false,
+                'text' => 'Create a transaction first to be able to generate a report.',
+            ]);
+        } else {
+            return redirect()->route('collections.exportCollectionTransactionsToday');
         }
     }
 
