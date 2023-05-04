@@ -383,7 +383,7 @@
                     {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidVatAmount, 2) }}
+                    {{ number_format($paidVatAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
                     {{ number_format($amortizationSchedules->vat - $paidVatLoanAmount, 2) }}
@@ -576,7 +576,7 @@
                     {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidVatAmount, 2) }}
+                    {{ number_format($paidVatAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
                     {{ number_format($amortizationSchedules->vat - $paidVatLoanAmount, 2) }}
