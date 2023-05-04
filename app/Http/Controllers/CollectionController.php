@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CollectionTransactionType;
 use App\Exports\Collection\CollectionTransactionsExport;
 use App\Exports\CollectionOverviewExport;
+use App\Exports\CollectionTransaction\DailyCollectionTransactionExport;
 use App\Exports\StatementOfAccountExport;
 use App\Models\Collection;
 use App\Models\CollectionTransaction;
@@ -122,6 +123,15 @@ class CollectionController extends Controller
                 ->forReceiptNo($request->receiptNo)->forDueDateFilter($request->dueDateFilter)
                 ->forStartingDate($request->startingDate)->forEndingDate($request->endingDate),
             Carbon::today()->format('Y-m-d') . '-collection-transactions.xlsx'
+        );
+    }
+
+    public function exportCollectionTransactionsToday(Request $request)
+    {
+        return Excel::download(
+            (new DailyCollectionTransactionExport())
+                ->forDate(Carbon::today()->format('Y-m-d')),
+            'Transactions for ' . Carbon::today()->format('F j, Y') . '.xlsx'
         );
     }
 
