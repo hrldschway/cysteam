@@ -32,21 +32,21 @@ class SyncFirestoreService
 
 	public function processPendingItems()
 	{
-		$pendingItems = SyncFirestore::where('is_sync', false)->limit(30)->get();
+		$pendingItems = SyncFirestore::where('is_sync', false)->limit(45)->get();
 
 		foreach ($pendingItems as $pendingItem) {
-			
+			if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
+				$item = Item::find($pendingItem->source_id);
+			}
+
 			switch($pendingItem->source_type) {
 				case 'App\Models\Item':
-					$item = Item::find($pendingItem->source_id);
-
 					if ($pendingItem->event === 'create') {
 						$this->createItemInFirestore($item);
 					}elseif ($pendingItem->event === 'update') {
 						$this->updateItemInFirestore($item);
 					}elseif ($pendingItem->event === 'delete') {
-						// todo: Use bd query to get deleted item
-						// $this->deleteItemInFirestore($item);
+						$this->deleteItemInFirestore($pendingItem->source_id);
 					}
 					break;
 			}

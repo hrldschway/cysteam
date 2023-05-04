@@ -189,9 +189,9 @@ trait ItemFirestoreTrait
 		$this->firebaseService->updateDocument('items', $item->id, $data);
     }
 
-    public function deleteItemInFirestore(Item $item)
+    public function deleteItemInFirestore($itemId)
     {
-        $this->firebaseService->deleteDocument('items', $item->id);
+        $this->firebaseService->deleteDocument('items', $itemId);
     }
 
     public function attachItemSizesInFirestore(Item $item, array $sizeIds)
