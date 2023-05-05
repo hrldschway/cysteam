@@ -251,7 +251,60 @@
 
                                                 <td>
                                                     <span class="d-block font-weight-bold">
-                                                        @money(($payment->total_principal + $payment->total_interest + $payment->total_vat + $payment->total_penalty) ?? 0, 'PHP')
+                                                        @money($payment->total_principal + $payment->total_interest + $payment->total_vat + $payment->total_penalty ?? 0, 'PHP')
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+
+                                        @if ($overDuePayments->isNotEmpty())
+                                            <tr>
+                                                <td colspan="7">
+                                                    <hr />
+                                                </td>
+                                            </tr>
+                                        @endif
+
+                                        @foreach ($overDuePayments as $overDuePayment)
+                                            <tr>
+                                                <td>
+                                                    <span class="d-block font-weight-bold whitespace-no-wrap">
+                                                        {{ $overDuePayment->amortization_year }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="d-block font-weight-bold">
+                                                        {{ $overDuePayment->amortization_month }}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="d-block font-weight-bold">
+                                                        @money($overDuePayment->total_principal ?? 0, 'PHP')
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="d-block font-weight-bold">
+                                                        @money($overDuePayment->total_interest ?? 0, 'PHP')
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="d-block font-weight-bold">
+                                                        @money($overDuePayment->total_vat ?? 0, 'PHP')
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="d-block font-weight-bold">
+                                                        @money($overDuePayment->total_penalty ?? 0, 'PHP')
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="d-block font-weight-bold">
+                                                        @money($overDuePayment->total_payment ?? 0, 'PHP')
                                                     </span>
                                                 </td>
                                             </tr>
@@ -262,19 +315,19 @@
                                                 TOTAL
                                             </th>
                                             <th>
-                                                @money($payments['totals']['total_principal'] ?? 0, 'PHP')
+                                                @money($payments['totals']['total_principal'] + $overDuePayments->sum('total_principal') ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($payments['totals']['total_interest'] ?? 0, 'PHP')
+                                                @money($payments['totals']['total_interest'] + $overDuePayments->sum('total_interest') ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($payments['totals']['total_vat'] ?? 0, 'PHP')
+                                                @money($payments['totals']['total_vat'] + $overDuePayments->sum('total_vat') ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($payments['totals']['total_penalty'] ?? 0, 'PHP')
+                                                @money($payments['totals']['total_penalty'] + $overDuePayments->sum('total_penalty') ?? 0, 'PHP')
                                             </th>
                                             <th>
-                                                @money($payments['totals']['total_payment'] ?? 0, 'PHP')
+                                                @money($payments['totals']['total_payment'] + $overDuePayments->sum('total_payment') ?? 0, 'PHP')
                                             </th>
                                         </tr>
                                     </tbody>

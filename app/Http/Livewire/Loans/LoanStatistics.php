@@ -53,8 +53,9 @@ class LoanStatistics extends Component
 
         $payments = $this->getAmortizationPayments($this->loan->id);
 
-        return view(
-            'livewire.loans.loan-statistics',
+        $overDuePayments = $this->getOverduePayments($this->loan);
+
+        return view('livewire.loans.loan-statistics',
             compact(
                 'principalAmountBalance',
                 'interestAmountBalance',
@@ -64,7 +65,8 @@ class LoanStatistics extends Component
                 'runningBalance',
                 'loanPenalty',
                 'collectionTransactions',
-                'payments'
+                'payments',
+                'overDuePayments'
             )
         );
     }
