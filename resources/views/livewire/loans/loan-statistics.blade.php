@@ -194,6 +194,14 @@
     </div>
 
     <div class="card card-custom gutter-b gutter-t">
+		<div class="card-header flex-wrap">
+			<div class="card-title">
+				<p class="card-label">
+					Monthly Payment View
+				</p>
+			</div>
+		</div>
+
         <div class="card-body">
             @if ($payments['payments']->isNotEmpty())
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">

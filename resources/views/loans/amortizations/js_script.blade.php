@@ -66,8 +66,8 @@
 		})
 		.done(function( response ) {
 			var responseObj = $.parseJSON(response);
-			if (responseObj.amortizations) {
-				$.each (responseObj.amortizations, function(index, item) {
+			if (responseObj.amortizationSchedules) {
+				$.each (responseObj.amortizationSchedules, function(index, item) {
 					$('.amortizationSchedules').append(amortizationScheduleTr(item));
 				});
 				$('.amortization-table').show();
@@ -81,12 +81,12 @@
 			<tr>
 				<td>
 					<span class="text-dark-75 line-height-md d-block pb-2">
-						${data.dueDate}
+						${data.due_date}
 					</span>
 				</td>
 				<td>
 					<span class="text-dark-75 line-height-md d-block pb-2">
-						${data.principalAmount}
+						${data.principal_amount}
 					</span>
 				</td>
 				<td>
@@ -101,12 +101,12 @@
 				</td>
 				<td>
 					<span class="text-dark-75 line-height-md d-block pb-2">
-						${data.totalDue}
+						${data.total_due}
 					</span>
 				</td>
 				<td class="text-right">
 					<span class="text-dark-75 line-height-md d-block pb-2">
-						${data.runningBalance}
+						${data.running_balance}
 					</span>
 				</td>
 			</tr>

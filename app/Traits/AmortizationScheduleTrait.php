@@ -50,6 +50,7 @@ trait AmortizationScheduleTrait
                     AND collection_transactions.loan_id = ?
             ), 0) AS total_penalty', [$loanId])
             ->where('loan_id', $loanId)
+			->where('deleted_at', null)
             ->get();
 
         $totals = [

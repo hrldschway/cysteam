@@ -158,7 +158,8 @@ trait CollectionTrait
                     $collectionTransaction->borrower_id = $model->loan->borrower_id;
                     $collectionTransaction->loan_id = $model->loan->id;
                     $collectionTransaction->amortization_schedule_id = $model->id;
-                    $collectionTransaction->balance = $amount;
+                    $collectionTransaction->balance = (float) $amount;
+					$collectionTransaction->amount = (float) $amount;
                     $collectionTransaction->remarks = 'Amortization schedule ' . $model->due_date;
                     $collectionTransaction->due_date_at = $model->due_date;
 

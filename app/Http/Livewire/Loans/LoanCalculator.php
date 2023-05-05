@@ -17,7 +17,7 @@ class LoanCalculator extends Component
 {
     public $repaymentFrequencies;
 
-    public $principalAmount, $interest, $firstDueDate, $noOfTerms, $terms, $selectedRepaymentFrequency, $amortizationScheduleDates;
+    public $principalAmount, $interest, $firstDueDate, $noOfTerms, $terms, $termsType, $selectedRepaymentFrequency, $amortizationScheduleDates;
 
     public $totalInterest, $totalVatAmount, $totalAmount, $numberOfRepayments; 
 	public $amortizationSchedules = [];
@@ -54,7 +54,6 @@ class LoanCalculator extends Component
 
 		$this->firstDueDate = $firstDueDate;
 		$this->selectedRepaymentFrequency = $repaymentFrequency;
-		// $this->noOfTerms = $term;
 		$this->interest = $interestRate;
 		$this->amortizationSchedules = $this->amortizationScheduleDates['amortizationSchedules'];
 		$this->principalAmount = $this->amortizationScheduleDates['principalAmount'];
@@ -127,8 +126,8 @@ class LoanCalculator extends Component
         $principalAmount = $this->principalAmount;
         $loanInterest = $this->interest;
         $firstDueDate = $this->firstDueDate;
-        $terms = $this->terms; // Months | Years
-        $noOfTerms = ($this->terms == 'Years') ? $this->noOfTerms * 12 : $this->noOfTerms;
+        $terms = (float) $this->terms; // Months | Years
+        $noOfTerms = (float) $this->terms; // Months | Years
         $repaymentFrequency = $this->selectedRepaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
 
         return $this->getCalculatorAmortizationSchedules($firstDueDate, $principalAmount, $terms, $noOfTerms, $loanInterest, $repaymentFrequency);
