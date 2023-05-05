@@ -122,18 +122,18 @@ class AmortizationScheduleService
 		}
 
 		foreach ($amortizationDates as $due_date) {
-			$vat = $amortizationScheduleInterest * $vat;
+			$tempVat = $amortizationScheduleInterest * $vat;
 
 			$totalPaymentAmount = $amortizationSchedulePrincipalAmount + $amortizationScheduleInterest + $vat;
 			$runningBalance -= $amortizationSchedulePrincipalAmount;
 
 			$amortizationSchedule[] = [
 				'due_date' => $due_date,
-				'total_due' => round($totalPaymentAmount, 3),
-				'principal_amount' => round($amortizationSchedulePrincipalAmount, 3),
-				'interest' => round($amortizationScheduleInterest, 3),
-				'vat' => round($vat, 3),
-				'running_balance' => round($runningBalance, 3),
+				'total_due' => round($totalPaymentAmount, 2),
+				'principal_amount' => round($amortizationSchedulePrincipalAmount, 2),
+				'interest' => round($amortizationScheduleInterest, 2),
+				'vat' => round($tempVat, 2),
+				'running_balance' => round($runningBalance, 2),
 			];
 
 			if ($runningBalance <= 0) {
