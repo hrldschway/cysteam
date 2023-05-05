@@ -65,7 +65,8 @@ class LoanStatistics extends Component
                 'runningBalance',
                 'loanPenalty',
                 'collectionTransactions',
-                'payments'
+                'payments',
+                'overDuePayments'
             )
         );
     }
