@@ -36,12 +36,17 @@
                             <div wire:ignore>
                                 <select class="form-control searchable-select field" id="interest-input"
                                     data-placeholder="Select interest">
-                                    <option value=""></option>
+                                    <option value="">Select Interest Rate</option>
                                     <option value="1">1%</option>
                                     <option value="2">2%</option>
                                     <option value="3">3%</option>
                                     <option value="4">4%</option>
                                     <option value="5">5%</option>
+									<option value="6">6%</option>
+									<option value="7">7%</option>
+									<option value="8">8%</option>
+									<option value="9">9%</option>
+									<option value="10">10%</option>
                                 </select>
                             </div>
                             @error('interest')
@@ -98,7 +103,6 @@
                                         data-placeholder="Select term">
                                         <option value=""></option>
                                         <option value="Months">Months</option>
-                                        <option value="Years">Years</option>
                                     </select>
                                 </div>
                                 @error('terms')
@@ -153,7 +157,7 @@
             </div>
         </div>
 
-        @if ($amortizationSchedules->isNotEmpty())
+        @if (count($amortizationSchedules) > 0)
             <div class="card card-custom mb-10 mt-5">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
