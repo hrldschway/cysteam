@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CollectionTransactionType;
+use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
@@ -91,9 +92,60 @@ trait AmortizationScheduleTrait
                 'year(collection_transactions.due_date_at) AS amortization_year'
             )
                 ->selectRaw(
-                    'month(collection_transactions.due_date_at) AS amortization_month'
+                    "DATE_FORMAT(collection_transactions.due_date_at, '%M') AS amortization_month"
                 )
-                ->selectRaw('SUM(collection_transactions.amount) AS total')
+                ->selectRaw(
+                    'month(collection_transactions.due_date_at) AS amortization_month_value'
+                )
+                ->selectSub(function ($query) use ($loan) {
+                    $query->from('collection_transactions as payments')
+                        ->selectRaw('COALESCE(SUM(payments.amount), 0) AS paid_principal')
+                        ->where('payments.loan_id', $loan->id)
+                        ->where('payments.source_type', Payment::class)
+                        ->where('payments.type', CollectionTransactionType::PAYMENT)
+                        ->where('payments.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+                        ->whereRaw('YEAR(payments.due_date_at) = amortization_year')
+                        ->whereRaw('MONTH(payments.due_date_at) = amortization_month_value');
+                }, 'total_principal')
+                ->selectSub(function ($query) use ($loan) {
+                    $query->from('collection_transactions as payments')
+                        ->selectRaw('COALESCE(SUM(payments.amount), 0) AS paid_interest')
+                        ->where('payments.loan_id', $loan->id)
+                        ->where('payments.source_type', Payment::class)
+                        ->where('payments.type', CollectionTransactionType::PAYMENT)
+                        ->where('payments.payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+                        ->whereRaw('YEAR(payments.due_date_at) = amortization_year')
+                        ->whereRaw('MONTH(payments.due_date_at) = amortization_month_value');
+                }, 'total_interest')
+                ->selectSub(function ($query) use ($loan) {
+                    $query->from('collection_transactions as payments')
+                        ->selectRaw('COALESCE(SUM(payments.amount), 0) AS paid_vat')
+                        ->where('payments.loan_id', $loan->id)
+                        ->where('payments.source_type', Payment::class)
+                        ->where('payments.type', CollectionTransactionType::PAYMENT)
+                        ->where('payments.payment_type', PaymentAmountType::LENDING_LOAN_VAT)
+                        ->whereRaw('YEAR(payments.due_date_at) = amortization_year')
+                        ->whereRaw('MONTH(payments.due_date_at) = amortization_month_value');
+                }, 'total_vat')
+                ->selectSub(function ($query) use ($loan) {
+                    $query->from('collection_transactions as payments')
+                        ->selectRaw('COALESCE(SUM(payments.amount), 0) AS paid_penalty')
+                        ->where('payments.loan_id', $loan->id)
+                        ->where('payments.source_type', Payment::class)
+                        ->where('payments.type', CollectionTransactionType::PAYMENT)
+                        ->where('payments.payment_type', PaymentAmountType::PENALTY)
+                        ->whereRaw('YEAR(payments.due_date_at) = amortization_year')
+                        ->whereRaw('MONTH(payments.due_date_at) = amortization_month_value');
+                }, 'total_penalty')
+                ->selectSub(function ($query) use ($loan) {
+                    $query->from('collection_transactions as payments')
+                        ->selectRaw('COALESCE(SUM(payments.amount), 0) AS total_payment')
+                        ->where('payments.loan_id', $loan->id)
+                        ->where('payments.source_type', Payment::class)
+                        ->where('payments.type', CollectionTransactionType::PAYMENT)
+                        ->whereRaw('YEAR(payments.due_date_at) = amortization_year')
+                        ->whereRaw('MONTH(payments.due_date_at) = amortization_month_value');
+                }, 'total_payment')
                 ->where(
                     'collection_transactions.source_type',
                     Payment::class
@@ -103,6 +155,7 @@ trait AmortizationScheduleTrait
                 ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
                 ->groupByRaw('year(collection_transactions.due_date_at)')
                 ->groupByRaw('month(collection_transactions.due_date_at)')
+                ->groupByRaw('amortization_month')
                 ->get();
 
             return $overDueCollectionTransactionPayments;
