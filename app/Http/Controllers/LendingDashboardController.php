@@ -18,6 +18,7 @@ use App\Models\LoanPenalty;
 use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Models\CollectionTransaction;
 
 class LendingDashboardController extends Controller
 {
@@ -149,6 +150,13 @@ class LendingDashboardController extends Controller
     {
         $filter = $request->filter;
 
+		if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("portfolio?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
+	
+
         $totalLoanReleases = Loan::filterByDate($filter)->where('state', '!=', LoanState::REJECTED)->sum('amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
@@ -165,17 +173,36 @@ class LendingDashboardController extends Controller
 
         $totalReceivables = $totalOutstandingOpenLoans + $totalPenalty;
 
-        $totalPrincipalAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->filterByDate($filter)->sum('amount');
+		$totalPrincipalAmount = CollectionTransaction::whereDate('due_date_at', '>=', request()->start)
+			->whereDate('due_date_at', '<=', request()->end)
+			->where('type', 'payment')
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+			->where('deleted_at', null)
+			->sum('amount');
 
-        $totalInterestAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_INTEREST)->filterByDate($filter)->sum('amount');
+        $totalInterestAmount = CollectionTransaction::whereDate('due_date_at', '>=', request()
+			->start)->whereDate('due_date_at', '<=', request()->end)
+			->where('type', 'payment')
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+			->where('deleted_at', null)
+			->sum('amount');
 
-        $totalVatAmount = Payment::where('payment_amount_type', PaymentAmountType::LENDING_LOAN_VAT)->filterByDate($filter)->sum('amount');
+		$totalVatAmount = CollectionTransaction::whereDate('due_date_at', '>=', request()
+			->start)->whereDate('due_date_at', '<=', request()->end)
+			->where('type', 'payment')
+			->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)
+			->where('deleted_at', null)
+			->sum('amount');
 
+		// Todo: decide if we get this from collection transaction
         $totalProcessingFee = LoanDeduction::where('loan_deduction_type', LoanDeductionType::LOAN_PROCESSING)->filterByDate($filter)->sum('amount');
 
-        $totalPenaltyCollected = Payment::whereHas('collectionTransaction', function ($query) {
-            $query->where('source_type', 'App\Models\LoanPenalty');
-        })->filterByDate($filter)->sum('amount');
+		$totalPenaltyCollected = CollectionTransaction::whereDate('due_date_at', '>=', request()
+			->start)->whereDate('due_date_at', '<=', request()->end)
+			->where('type', 'payment')
+			->where('payment_type', PaymentAmountType::PENALTY)
+			->where('deleted_at', null)
+			->sum('amount');
 
         $totalCollected = $totalPrincipalAmount + $totalInterestAmount + $totalVatAmount + $totalProcessingFee + $totalPenaltyCollected;
 

@@ -127,7 +127,8 @@ class LoanCalculator extends Component
         $loanInterest = $this->interest;
         $firstDueDate = $this->firstDueDate;
         $terms = (float) $this->terms; // Months | Years
-        $noOfTerms = (float) $this->terms; // Months | Years
+        $noOfTerms = (float) $this->noOfTerms; // Months | Years
+		
         $repaymentFrequency = $this->selectedRepaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
 
         return $this->getCalculatorAmortizationSchedules($firstDueDate, $principalAmount, $terms, $noOfTerms, $loanInterest, $repaymentFrequency);
