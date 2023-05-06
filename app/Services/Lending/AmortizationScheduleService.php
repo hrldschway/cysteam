@@ -11,30 +11,32 @@ use App\Enums\RepaymentFrequencyEnum;
 
 class AmortizationScheduleService
 {
+    public function generateAmortizationSchedule($principalAmount, $interestRate, $firstDueDate, $term, $repaymentFrequency)
+    {
+        $totalPayments = $term * $this->getPaymentsPerTerm($repaymentFrequency, $firstDueDate);
 
-	public function generateAmortizationSchedule($principalAmount, $interestRate, $firstDueDate, $term, $repaymentFrequency)
+        $amortizationDates = $this->getAmortizationDates($firstDueDate, $totalPayments, $repaymentFrequency);
+        $vat = (float)env('TAX');
+
+        $totalInterest = ((float)$principalAmount * (float)($interestRate / 100)) * $term;
+        $totalVat = (float)((($principalAmount * ($interestRate / 100)) * $term) * $vat);
+
+        return [
+            "principalAmount" => (float)$principalAmount,
+            "totalInterest" => $totalInterest,
+            "totalVat" => $totalVat,
+            "totalPayments" => (float)$principalAmount + $totalInterest + $totalVat,
+            "amortizationSchedules" => $this->calculateAmortizationSchedule($principalAmount, $term, $interestRate, $amortizationDates, $repaymentFrequency),
+        ];
+    }
+
+    private function getPaymentsPerTerm($repaymentFrequency, $firstDueDate)
 	{
-		$totalPayments = $term * $this->getPaymentsPerTerm($repaymentFrequency);
-		$amortizationDates = $this->getAmortizationDates($firstDueDate, $totalPayments, $repaymentFrequency);
-		$vat = (float) env('TAX');
-		
-		$totalInterest = ((float) $principalAmount * (float) ($interestRate/100)) * $term;
-		$totalVat = (float) ((($principalAmount * ($interestRate/100)) * $term) * $vat);
+		$daysInMonth = (new DateTime($firstDueDate))->format('t');
 
-		return [
-			"principalAmount" => (float) $principalAmount,
-			"totalInterest" => $totalInterest,
-			"totalVat" => $totalVat,
-			"totalPayments" => (float) $principalAmount + $totalInterest + $totalVat,
-			"amortizationSchedules" => $this->calculateAmortizationSchedule($principalAmount, $term, $interestRate, $amortizationDates, $repaymentFrequency)
-		];
-	}
-
-	private function getPaymentsPerTerm($repaymentFrequency)
-	{
 		switch ($repaymentFrequency) {
 			case RepaymentFrequencyEnum::DAILY:
-				return 30;
+				return $daysInMonth;
 			case RepaymentFrequencyEnum::WEEKLY:
 				return 4;
 			case RepaymentFrequencyEnum::BIMONTHLY:
@@ -51,25 +53,22 @@ class AmortizationScheduleService
 		// Declare an empty array
 		$array = [];
 
-		$paymentsPerTerm = $this->getPaymentsPerTerm($repaymentFrequency);
+		$paymentsPerTerm = $this->getPaymentsPerTerm($repaymentFrequency, $start);
 		$interval = $this->getInterval($repaymentFrequency);
-
 		$currentDate = new DateTime($start);
+		$orginalDay = $currentDate->format('j');
 		$currentMonth = $currentDate->format('Y-m');
 
 		// Use loop to store date into array
-		for ($i = 0; $i < $totalPayments; $i++) {
+
+		if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
+			for ($i = 0; $i < $totalPayments; $i++) {
 			$month = $currentDate->format('Y-m');
 
 			if ($month !== $currentMonth) {
 				$currentMonth = $month;
 			}
 
-			// Disabled group by month
-			// if (!isset($array[$currentMonth])) {
-			// 	$array[$currentMonth] = [];
-			// }
-			// $array[$currentMonth][] = $currentDate->format($format);
 			$array[] = $currentDate->format($format);
 
 			// Increment the current date
@@ -80,6 +79,23 @@ class AmortizationScheduleService
 				$remainingPayments = $totalPayments - $i - 1;
 				$daysToAdd = $remainingPayments * $interval->days / $paymentsPerTerm;
 				$currentDate->add(new DateInterval("P{$daysToAdd}D"));
+			}
+		}
+		}else{
+			for ($i = 0; $i < $totalPayments; $i++) {
+				$array[] = $currentDate->format($format);
+	
+				// Get the current day of the month
+				$currentDay = $currentDate->format('j');
+	
+				// Increment the current date
+				$currentDate->add($interval);
+	
+				if ($orginalDay > 28 && $currentDate->format('j') < $currentDay) {
+					$currentDate->modify('last day of previous month');
+				}else{
+					$currentDate->setDate($currentDate->format('Y'), $currentDate->format('m'), $orginalDay);
+				}
 			}
 		}
 
@@ -103,44 +119,45 @@ class AmortizationScheduleService
 		}
 	}
 
-	private function calculateAmortizationSchedule($principalAmount, $term, $interestRate, $amortizationDates, $repaymentFrequency)
-	{
-		$amortizationSchedule = [];
-		$runningBalance = $principalAmount;
-		$interestRateDecimal = $interestRate / 100;
-		$vat = (float) env('TAX');
+    private function calculateAmortizationSchedule($principalAmount, $term, $interestRate, $amortizationDates, $repaymentFrequency)
+    {
+        $amortizationSchedule = [];
+        $runningBalance = $principalAmount;
+        $interestRateDecimal = $interestRate / 100;
+        $vat = (float)env('TAX');
 
-		$amortizationSchedulePrincipalAmount = $principalAmount / $term;
-		$amortizationScheduleInterest = ($principalAmount * $interestRateDecimal) * $term;
-		
-		if ($repaymentFrequency === RepaymentFrequencyEnum::MONTHLY) {
-			$amortizationScheduleInterest = ($principalAmount * $interestRateDecimal);
-		}
-		if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
-			$amortizationSchedulePrincipalAmount = $principalAmount / count($amortizationDates);
-			$amortizationScheduleInterest = $amortizationScheduleInterest/count($amortizationDates);
-		}
+        $amortizationSchedulePrincipalAmount = $principalAmount / $term;
+        $amortizationScheduleInterest = ($principalAmount * $interestRateDecimal) * $term;
 
-		foreach ($amortizationDates as $due_date) {
-			$tempVat = $amortizationScheduleInterest * $vat;
+        if ($repaymentFrequency === RepaymentFrequencyEnum::MONTHLY) {
+            $amortizationScheduleInterest = ($principalAmount * $interestRateDecimal);
+        }
+        if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY)
+        {
+            $amortizationSchedulePrincipalAmount = $principalAmount / count($amortizationDates);
+            $amortizationScheduleInterest = $amortizationScheduleInterest / count($amortizationDates);
+        }
 
-			$totalPaymentAmount = $amortizationSchedulePrincipalAmount + $amortizationScheduleInterest + $vat;
-			$runningBalance -= $amortizationSchedulePrincipalAmount;
+        foreach ($amortizationDates as $due_date) {
+            $tempVat = $amortizationScheduleInterest * $vat;
 
-			$amortizationSchedule[] = [
-				'due_date' => $due_date,
-				'total_due' => round($totalPaymentAmount, 2),
-				'principal_amount' => round($amortizationSchedulePrincipalAmount, 2),
-				'interest' => round($amortizationScheduleInterest, 2),
-				'vat' => round($tempVat, 2),
-				'running_balance' => round($runningBalance, 2),
-			];
+            $totalPaymentAmount = $amortizationSchedulePrincipalAmount + $amortizationScheduleInterest + $tempVat;
+            $runningBalance -= $amortizationSchedulePrincipalAmount;
 
-			if ($runningBalance <= 0) {
-				break;
-			}
-		}
+            $amortizationSchedule[] = [
+                'due_date' => $due_date,
+                'total_due' => round($totalPaymentAmount, 2),
+                'principal_amount' => round($amortizationSchedulePrincipalAmount, 2),
+                'interest' => round($amortizationScheduleInterest, 2),
+                'vat' => round($tempVat, 2),
+                'running_balance' => round($runningBalance, 2),
+            ];
 
-		return $amortizationSchedule;
-	}
+            if ($runningBalance <= 0) {
+                break;
+            }
+        }
+
+        return $amortizationSchedule;
+    }
 }

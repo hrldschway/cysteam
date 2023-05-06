@@ -52,6 +52,7 @@ class LoanCalculator extends Component
 
 		$this->amortizationScheduleDates = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestRate, $firstDueDate, $term, $repaymentFrequency);
 
+		// dd($this->amortizationScheduleDates['amortizationSchedules']);
 		$this->firstDueDate = $firstDueDate;
 		$this->selectedRepaymentFrequency = $repaymentFrequency;
 		$this->interest = $interestRate;
