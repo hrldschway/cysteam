@@ -3,10 +3,6 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\RepaymentFrequencyEnum;
-use Carbon\Carbon;
-use DateInterval;
-use DatePeriod;
-use DateTime;
 use Illuminate\Support\Arr;
 use Livewire\Component;
 use PDF;
@@ -93,23 +89,23 @@ class LoanCalculator extends Component
     {
 		try{
 			return response()->streamDownload(function () {
-				$pdf = PDF::loadView('pdf.loan-calculator-amortization', [
-					'amortizationSchedules' => $this->amortizationSchedules,
-					'numberOfRepayments' => $this->numberOfRepayments,
-					'termsType' => $this->terms,
-					'principalAmount' => $this->principalAmount,
-					'totalAmount' => $this->totalAmount,
-					'totalInterest' => $this->totalInterest,
-					'totalVatAmount' => $this->totalVatAmount,
-					'firstDueDate' => $this->amortizationSchedules[0]['due_date'],
-					'lastDueDate' => $this->amortizationSchedules[count($this->amortizationSchedules) - 1]['due_date'],
-					'amortizationPrincipalAmount' => $this->principalAmount,
-					'amortizationInterestAmount' => $this->totalInterest,
-					'amortizationVatAmount' => $this->totalVatAmount,
-					'amortizationTotalAmount' => $this->amortizationScheduleDates['totalPayments']
-				])->setPaper('letter');
-				echo $pdf->stream();
-			}, 'loan-calculator-amortization-schedule.pdf');
+                $pdf = PDF::loadView('pdf.loan-calculator-amortization', [
+                    'amortizationSchedules' => $this->amortizationSchedules,
+                    'numberOfRepayments' => $this->numberOfRepayments,
+                    'termsType' => $this->terms,
+                    'principalAmount' => $this->principalAmount,
+                    'totalAmount' => $this->totalAmount,
+                    'totalInterest' => $this->totalInterest,
+                    'totalVatAmount' => $this->totalVatAmount,
+                    'firstDueDate' => $this->amortizationSchedules[0]['due_date'],
+                    'lastDueDate' => $this->amortizationSchedules[count($this->amortizationSchedules) - 1]['due_date'],
+                    'amortizationPrincipalAmount' => $this->principalAmount,
+                    'amortizationInterestAmount' => $this->totalInterest,
+                    'amortizationVatAmount' => $this->totalVatAmount,
+                    'amortizationTotalAmount' => $this->amortizationScheduleDates['totalPayments']
+                ])->setPaper('letter');
+                echo $pdf->stream();
+            }, 'loan-calculator-amortization-schedule.pdf');
 		}catch(Exception $e) {
 			dd($e);
 		}

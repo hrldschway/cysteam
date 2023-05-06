@@ -8,6 +8,7 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use App\Enums\RepaymentFrequencyEnum;
+use App\Helpers\AttributeAccessorHelper;
 
 class AmortizationScheduleService
 {
@@ -31,93 +32,93 @@ class AmortizationScheduleService
     }
 
     private function getPaymentsPerTerm($repaymentFrequency, $firstDueDate)
-	{
-		$daysInMonth = (new DateTime($firstDueDate))->format('t');
+    {
+        $daysInMonth = (new DateTime($firstDueDate))->format('t');
 
-		switch ($repaymentFrequency) {
-			case RepaymentFrequencyEnum::DAILY:
-				return $daysInMonth;
-			case RepaymentFrequencyEnum::WEEKLY:
-				return 4;
-			case RepaymentFrequencyEnum::BIMONTHLY:
-				return 2;
-			case RepaymentFrequencyEnum::MONTHLY:
-				return 1;
-			default:
-				throw new InvalidArgumentException("Invalid repayment frequency.");
-		}
-	}
+        switch ($repaymentFrequency) {
+            case RepaymentFrequencyEnum::DAILY:
+                return $daysInMonth;
+            case RepaymentFrequencyEnum::WEEKLY:
+                return 4;
+            case RepaymentFrequencyEnum::BIMONTHLY:
+                return 2;
+            case RepaymentFrequencyEnum::MONTHLY:
+                return 1;
+            default:
+                throw new InvalidArgumentException("Invalid repayment frequency.");
+        }
+    }
 
-	private function getAmortizationDates($start, $totalPayments, $repaymentFrequency, $format = 'Y-m-d')
-	{
-		// Declare an empty array
-		$array = [];
+    private function getAmortizationDates($start, $totalPayments, $repaymentFrequency, $format = 'Y-m-d')
+    {
+        // Declare an empty array
+        $array = [];
 
-		$paymentsPerTerm = $this->getPaymentsPerTerm($repaymentFrequency, $start);
-		$interval = $this->getInterval($repaymentFrequency);
-		$currentDate = new DateTime($start);
-		$orginalDay = $currentDate->format('j');
-		$currentMonth = $currentDate->format('Y-m');
+        $paymentsPerTerm = $this->getPaymentsPerTerm($repaymentFrequency, $start);
+        $interval = $this->getInterval($repaymentFrequency);
+        $currentDate = new DateTime($start);
+        $orginalDay = $currentDate->format('j');
+        $currentMonth = $currentDate->format('Y-m');
 
-		// Use loop to store date into array
+        // Use loop to store date into array
 
-		if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
-			for ($i = 0; $i < $totalPayments; $i++) {
-			$month = $currentDate->format('Y-m');
+        if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
+            for ($i = 0; $i < $totalPayments; $i++) {
+                $month = $currentDate->format('Y-m');
 
-			if ($month !== $currentMonth) {
-				$currentMonth = $month;
-			}
+                if ($month !== $currentMonth) {
+                    $currentMonth = $month;
+                }
 
-			$array[] = $currentDate->format($format);
+                $array[] = $currentDate->format($format);
 
-			// Increment the current date
-			$currentDate->add($interval);
+                // Increment the current date
+                $currentDate->add($interval);
 
-			// If we're not on the last payment, adjust the date for non-monthly frequencies
-			if ($i < $totalPayments - 1 && $repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
-				$remainingPayments = $totalPayments - $i - 1;
-				$daysToAdd = $remainingPayments * $interval->days / $paymentsPerTerm;
-				$currentDate->add(new DateInterval("P{$daysToAdd}D"));
-			}
-		}
-		}else{
-			for ($i = 0; $i < $totalPayments; $i++) {
-				$array[] = $currentDate->format($format);
-	
-				// Get the current day of the month
-				$currentDay = $currentDate->format('j');
-	
-				// Increment the current date
-				$currentDate->add($interval);
-	
-				if ($orginalDay > 28 && $currentDate->format('j') < $currentDay) {
-					$currentDate->modify('last day of previous month');
-				}else{
-					$currentDate->setDate($currentDate->format('Y'), $currentDate->format('m'), $orginalDay);
-				}
-			}
-		}
+                // If we're not on the last payment, adjust the date for non-monthly frequencies
+                if ($i < $totalPayments - 1 && $repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
+                    $remainingPayments = $totalPayments - $i - 1;
+                    $daysToAdd = $remainingPayments * $interval->days / $paymentsPerTerm;
+                    $currentDate->add(new DateInterval("P{$daysToAdd}D"));
+                }
+            }
+        } else {
+            for ($i = 0; $i < $totalPayments; $i++) {
+                $array[] = $currentDate->format($format);
 
-		// Return the array elements
-		return $array;
-	}
+                // Get the current day of the month
+                $currentDay = $currentDate->format('j');
 
-	private function getInterval($repaymentFrequency)
-	{
-		switch ($repaymentFrequency) {
-			case RepaymentFrequencyEnum::DAILY:
-				return new DateInterval('P1D');
-			case RepaymentFrequencyEnum::WEEKLY:
-				return new DateInterval('P1W');
-			case RepaymentFrequencyEnum::BIMONTHLY:
-				return new DateInterval('P15D');
-			case RepaymentFrequencyEnum::MONTHLY:
-				return new DateInterval('P1M');
-			default:
-				throw new InvalidArgumentException("Invalid repayment frequency.");
-		}
-	}
+                // Increment the current date
+                $currentDate->add($interval);
+
+                if ($orginalDay > 28 && $currentDate->format('j') < $currentDay) {
+                    $currentDate->modify('last day of previous month');
+                } else {
+                    $currentDate->setDate($currentDate->format('Y'), $currentDate->format('m'), $orginalDay);
+                }
+            }
+        }
+
+        // Return the array elements
+        return $array;
+    }
+
+    private function getInterval($repaymentFrequency)
+    {
+        switch ($repaymentFrequency) {
+            case RepaymentFrequencyEnum::DAILY:
+                return new DateInterval('P1D');
+            case RepaymentFrequencyEnum::WEEKLY:
+                return new DateInterval('P1W');
+            case RepaymentFrequencyEnum::BIMONTHLY:
+                return new DateInterval('P15D');
+            case RepaymentFrequencyEnum::MONTHLY:
+                return new DateInterval('P1M');
+            default:
+                throw new InvalidArgumentException("Invalid repayment frequency.");
+        }
+    }
 
     private function calculateAmortizationSchedule($principalAmount, $term, $interestRate, $amortizationDates, $repaymentFrequency)
     {
@@ -126,14 +127,13 @@ class AmortizationScheduleService
         $interestRateDecimal = $interestRate / 100;
         $vat = (float)env('TAX');
 
-        $amortizationSchedulePrincipalAmount = $principalAmount / $term;
+        $amortizationSchedulePrincipalAmount = AttributeAccessorHelper::divnum($principalAmount, $term);
         $amortizationScheduleInterest = ($principalAmount * $interestRateDecimal) * $term;
 
         if ($repaymentFrequency === RepaymentFrequencyEnum::MONTHLY) {
             $amortizationScheduleInterest = ($principalAmount * $interestRateDecimal);
         }
-        if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY)
-        {
+        if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
             $amortizationSchedulePrincipalAmount = $principalAmount / count($amortizationDates);
             $amortizationScheduleInterest = $amortizationScheduleInterest / count($amortizationDates);
         }
