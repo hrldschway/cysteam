@@ -8,6 +8,7 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use App\Enums\RepaymentFrequencyEnum;
+use App\Helpers\AttributeAccessorHelper;
 
 class AmortizationScheduleService
 {
@@ -17,9 +18,9 @@ class AmortizationScheduleService
 		$totalPayments = $term * $this->getPaymentsPerTerm($repaymentFrequency);
 		$amortizationDates = $this->getAmortizationDates($firstDueDate, $totalPayments, $repaymentFrequency);
 		$vat = (float) env('TAX');
-		
-		$totalInterest = ((float) $principalAmount * (float) ($interestRate/100)) * $term;
-		$totalVat = (float) ((($principalAmount * ($interestRate/100)) * $term) * $vat);
+
+		$totalInterest = ((float) $principalAmount * (float) ($interestRate / 100)) * $term;
+		$totalVat = (float) ((($principalAmount * ($interestRate / 100)) * $term) * $vat);
 
 		return [
 			"principalAmount" => (float) $principalAmount,
@@ -110,15 +111,15 @@ class AmortizationScheduleService
 		$interestRateDecimal = $interestRate / 100;
 		$vat = (float) env('TAX');
 
-		$amortizationSchedulePrincipalAmount = $principalAmount / $term;
+		$amortizationSchedulePrincipalAmount = AttributeAccessorHelper::divnum($principalAmount, $term);
 		$amortizationScheduleInterest = ($principalAmount * $interestRateDecimal) * $term;
-		
+
 		if ($repaymentFrequency === RepaymentFrequencyEnum::MONTHLY) {
 			$amortizationScheduleInterest = ($principalAmount * $interestRateDecimal);
 		}
 		if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
 			$amortizationSchedulePrincipalAmount = $principalAmount / count($amortizationDates);
-			$amortizationScheduleInterest = $amortizationScheduleInterest/count($amortizationDates);
+			$amortizationScheduleInterest = $amortizationScheduleInterest / count($amortizationDates);
 		}
 
 		foreach ($amortizationDates as $due_date) {
