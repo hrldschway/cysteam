@@ -3,9 +3,7 @@
 namespace App\Services\Lending;
 
 use DateInterval;
-use DatePeriod;
 use DateTime;
-use Exception;
 use InvalidArgumentException;
 use App\Enums\RepaymentFrequencyEnum;
 use App\Helpers\AttributeAccessorHelper;
