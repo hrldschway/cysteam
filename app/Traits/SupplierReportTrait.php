@@ -23,7 +23,7 @@ trait SupplierReportTrait
                 $query->where('items.name', 'LIKE', '%' . $request->searchQuery . '%')
                     ->whereHas('supplierItems', function ($query) use ($supplierId) {
                         $query->whereHas('supplier', function ($query) use ($supplierId) {
-                            $query->whereHas('user', function ($query) use ($supplierId) {
+                            $query->whereHas('users', function ($query) use ($supplierId) {
                                 $query->where('id', $supplierId);
                             });
                         });
@@ -49,7 +49,7 @@ trait SupplierReportTrait
                 $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
                     ->whereHas('supplierItems', function ($query) use ($supplierId) {
                         $query->whereHas('supplier', function ($query) use ($supplierId) {
-                            $query->whereHas('user', function ($query) use ($supplierId) {
+                            $query->whereHas('users', function ($query) use ($supplierId) {
                                 $query->where('id', $supplierId);
                             });
                         });
@@ -71,7 +71,7 @@ trait SupplierReportTrait
                 $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
                     ->whereHas('supplierItems', function ($query) use ($supplierId) {
                         $query->whereHas('supplier', function ($query) use ($supplierId) {
-                            $query->whereHas('user', function ($query) use ($supplierId) {
+                            $query->whereHas('users', function ($query) use ($supplierId) {
                                 $query->where('id', $supplierId);
                             });
                         });
@@ -133,7 +133,7 @@ trait SupplierReportTrait
                 $query->where('items.name', 'LIKE', '%' . $request->searchItem . '%')
                 ->whereHas('supplierItems', function ($query) use ($supplierId) {
                     $query->whereHas('supplier', function ($query) use ($supplierId) {
-                        $query->whereHas('user', function ($query) use ($supplierId) {
+                        $query->whereHas('users', function ($query) use ($supplierId) {
                             $query->where('id', $supplierId);
                         });
                     });

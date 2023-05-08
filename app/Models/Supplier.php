@@ -45,12 +45,12 @@ class Supplier extends Model
      */
     public function scopeSearchSuppliers($query, $searchQuery = '')
     {
-        return  $query->where(function($query) use($searchQuery) {
-                    $query->where('name', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('email', $searchQuery)
-                        ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
-                        ->orWhere('contacts', $searchQuery);
-                });
+        return $query->where(function ($query) use ($searchQuery) {
+            $query->where('name', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('email', $searchQuery)
+                ->orWhere('address', 'LIKE', '%' . $searchQuery . '%')
+                ->orWhere('contacts', $searchQuery);
+        });
     }
 
     /**
@@ -61,9 +61,9 @@ class Supplier extends Model
     public function supplierItems($searchQuery = '')
     {
         return $this->hasMany(SupplierItem::class)
-                    ->WhereHas('item', function($query) use ($searchQuery){
-                        $query->where('name', 'LIKE', '%' . $searchQuery . '%');;
-                    });
+            ->WhereHas('item', function ($query) use ($searchQuery) {
+                $query->where('name', 'LIKE', '%' . $searchQuery . '%');;
+            });
     }
 
     /**
@@ -166,9 +166,9 @@ class Supplier extends Model
         return $this->hasMany(PettyCashDisbursement::class);
     }
 
-    public function user()
+    public function users()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsToMany(User::class);
     }
 
     public function purchaseRequests()

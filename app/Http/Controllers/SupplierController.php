@@ -13,7 +13,6 @@ use App\Imports\SuppliersImport;
 use App\Models\Item;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
-use App\Models\User;
 use App\Traits\AttachTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -222,32 +221,22 @@ class SupplierController extends Controller
         return redirect()->route('suppliers.index')->withStatus('Suppliers was imported!');
     }
 
-    public function attachUserForm(Supplier $supplier)
+    public function users(Request $request)
     {
-        $users = User::whereDoesntHave('supplier')->orderBy('email')->get()->except(1);
+        $users = DB::table('users')
+            ->select('id', 'name as text')
+            ->where('name', 'LIKE', '%' . $request->search . '%')
+            ->orderBy('name')
+            ->simplePaginate(5);
 
-        return view('supplier.attach.user', compact('supplier', 'users'));
-    }
-
-    public function attachUserStore(Request $request, Supplier $supplier)
-    {
-        $supplier->user_id = $request->user_id;
-        $supplier->save();
-
-        return redirect()->route('suppliers.show', $supplier->id)->withStatus('User was attached!');
-    }
-
-    public function detachUser(Supplier $supplier)
-    {
-        $supplier->user_id = null;
-        $supplier->save();
-
-        return redirect()->route('suppliers.show', $supplier->id)->withStatus('User was detached!');
+        return response()->json([
+            'results' => $users->items(),
+            'hasMorePages' => $users->hasMorePages()
+        ]);
     }
 
     public function items(Request $request)
     {
-
         $items = Item::select('id', 'name as text')
             ->where('name', 'LIKE', '%' . $request->search . '%');
 
@@ -265,7 +254,7 @@ class SupplierController extends Controller
 
     public function itemsInventoryActivities(Request $request, Supplier $supplier)
     {
-       return view('supplier.items_inventory_activities', compact('supplier', 'request'));
+        return view('supplier.items_inventory_activities', compact('supplier', 'request'));
     }
 
     public function itemsInventoryActivitiesData(Request $request, Supplier $supplier)

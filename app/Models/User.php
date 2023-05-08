@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Carbon;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Passport\HasApiTokens;
@@ -225,17 +224,17 @@ class User extends Authenticatable
 
     public function cancelTransactions()
     {
-      return $this->hasMany(CancelTransaction::class);
+        return $this->hasMany(CancelTransaction::class);
     }
 
     public function payments()
     {
-      return $this->hasMany(Payment::class);
+        return $this->hasMany(Payment::class);
     }
 
-    public function supplier()
+    public function suppliers()
     {
-        return $this->hasOne(Supplier::class);
+        return $this->belongsToMany(Supplier::class);
     }
 
     public function team()
