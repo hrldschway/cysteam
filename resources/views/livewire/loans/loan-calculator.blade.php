@@ -42,11 +42,11 @@
                                     <option value="3">3%</option>
                                     <option value="4">4%</option>
                                     <option value="5">5%</option>
-									<option value="6">6%</option>
-									<option value="7">7%</option>
-									<option value="8">8%</option>
-									<option value="9">9%</option>
-									<option value="10">10%</option>
+                                    <option value="6">6%</option>
+                                    <option value="7">7%</option>
+                                    <option value="8">8%</option>
+                                    <option value="9">9%</option>
+                                    <option value="10">10%</option>
                                 </select>
                             </div>
                             @error('interest')
@@ -105,7 +105,7 @@
                                         <option value="Months">Months</option>
                                     </select>
                                 </div>
-                                @error('terms')
+                                @error('termsType')
                                     <span class="text-danger">
                                         {{ $message }}
                                     </span>
@@ -157,7 +157,7 @@
             </div>
         </div>
 
-        @if (count($amortizationSchedules) > 0)
+        @if ($amortizationSchedules->isNotEmpty())
             <div class="card card-custom mb-10 mt-5">
                 <div class="card-header flex-wrap">
                     <div class="card-title">
@@ -259,7 +259,7 @@
 
         function renderTermsSelect() {
             $('#terms-input').on('change', function(e) {
-                @this.set('terms', e.target.value);
+                @this.set('termsType', e.target.value);
             });
         }
 
