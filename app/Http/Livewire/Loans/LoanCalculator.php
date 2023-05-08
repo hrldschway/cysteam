@@ -13,9 +13,19 @@ class LoanCalculator extends Component
 {
     public $repaymentFrequencies;
 
-    public $principalAmount, $interest, $firstDueDate, $noOfTerms, $terms, $termsType, $selectedRepaymentFrequency, $amortizationScheduleDates;
+    public $principalAmount;
+    public $interest;
+    public $firstDueDate;
+    public $noOfTerms;
+    public $terms;
+    public $termsType;
+    public $selectedRepaymentFrequency;
+    public $amortizationScheduleDates;
 
-    public $totalInterest, $totalVatAmount, $totalAmount, $numberOfRepayments;
+    public $totalInterest;
+    public $totalVatAmount;
+    public $totalAmount;
+    public $numberOfRepayments;
     public $amortizationSchedules = [];
 
     protected function rules()
@@ -48,6 +58,7 @@ class LoanCalculator extends Component
 
         $this->amortizationScheduleDates = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestRate, $firstDueDate, $term, $repaymentFrequency);
 
+        // dd($this->amortizationScheduleDates['amortizationSchedules']);
         $this->firstDueDate = $firstDueDate;
         $this->selectedRepaymentFrequency = $repaymentFrequency;
         $this->interest = $interestRate;

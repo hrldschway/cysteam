@@ -119,6 +119,20 @@ if (!function_exists('filterByDate')) {
     }
 }
 
+if (!function_exists('filterBydueDateAt')) {
+    function filterBydueDateAt($query, $columnName = 'due_date_at')
+    {
+        if (isValidDate(request()->start) && isValidDate(request()->end)) {
+            $query->whereDate($columnName, '>=', request()->start)
+                ->whereDate($columnName, '<=', request()->end);
+        } else {
+            $query->whereDate($columnName, Carbon::today());
+        }
+
+        return $query;
+    }
+}
+
 if (!function_exists('filterByDateTime')) {
     function filterByDateTime(Builder $query, $columnName = 'receipt_date')
     {
