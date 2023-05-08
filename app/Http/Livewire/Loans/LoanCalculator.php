@@ -3,39 +3,36 @@
 namespace App\Http\Livewire\Loans;
 
 use App\Enums\RepaymentFrequencyEnum;
+use App\Services\Lending\AmortizationScheduleService;
 use Illuminate\Support\Arr;
 use Livewire\Component;
 use PDF;
-use App\Services\Lending\AmortizationScheduleService;
-use Exception;
 
 class LoanCalculator extends Component
 {
-    public $repaymentFrequencies;
-
+    public $isConfirmedGenerate;
     public $principalAmount;
     public $interest;
     public $firstDueDate;
     public $noOfTerms;
-    public $terms;
     public $termsType;
     public $selectedRepaymentFrequency;
-    public $amortizationScheduleDates;
 
-    public $totalInterest;
+    public $totalInterestAmount;
     public $totalVatAmount;
     public $totalAmount;
     public $numberOfRepayments;
-    public $amortizationSchedules = [];
 
-    protected function rules()
+    protected $noOfRepayments;
+
+    protected function rules(): array
     {
         return [
             'principalAmount' => ['required', 'numeric', 'gt:0'],
             'interest' => ['required', 'numeric', 'gt:0'],
             'firstDueDate' => ['required', 'date'],
             'noOfTerms' => ['required', 'numeric', 'gt:0'],
-            'terms' => ['required'],
+            'termsType' => ['required'],
             'selectedRepaymentFrequency' => ['required'],
         ];
     }
@@ -47,100 +44,85 @@ class LoanCalculator extends Component
             'interest.required' => 'Fill out the interest.',
             'firstDueDate.required' => 'Fill out the first due date.',
             'noOfTerms.required' => 'Fill out the number of terms.',
-            'terms.required' => 'Fill out the terms.',
+            'termsType.required' => 'Fill out the terms.',
             'selectedRepaymentFrequency.required' => 'Fill out the repayment frequency.'
         ];
     }
 
-    private function getCalculatorAmortizationSchedules($firstDueDate, $principalAmount, $termsType, $term, $interestRate, $repaymentFrequency)
+    protected function getRepaymentFrequencies()
     {
+        return RepaymentFrequencyEnum::getValues();
+    }
+
+    protected function getAmortizationSchedules()
+    {
+        if (!$this->isConfirmedGenerate) {
+            return collect();
+        }
         $amortizationScheduleService = new AmortizationScheduleService();
+        $amortizationSchedules = $amortizationScheduleService->generateAmortizationSchedule(
+            $this->principalAmount,
+            $this->interest,
+            $this->firstDueDate,
+            $this->noOfTerms,
+            $this->selectedRepaymentFrequency
+        );
 
-        $this->amortizationScheduleDates = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestRate, $firstDueDate, $term, $repaymentFrequency);
-
-        // dd($this->amortizationScheduleDates['amortizationSchedules']);
-        $this->firstDueDate = $firstDueDate;
-        $this->selectedRepaymentFrequency = $repaymentFrequency;
-        $this->interest = $interestRate;
-        $this->amortizationSchedules = $this->amortizationScheduleDates['amortizationSchedules'];
-        $this->principalAmount = $this->amortizationScheduleDates['principalAmount'];
-        $this->totalInterest = $this->amortizationScheduleDates['totalInterest'];
-        $this->totalVatAmount = $this->amortizationScheduleDates['totalVat'];
-        $this->totalAmount = $this->amortizationScheduleDates['totalPayments'];
-        $this->terms = $term;
-        $this->numberOfRepayments = count($this->amortizationScheduleDates['amortizationSchedules']);
-
-        $loanObject = [
-            "principalAmount" => $this->amortizationScheduleDates['principalAmount'],
-            "totalInterest" => $this->amortizationScheduleDates['totalInterest'],
-            "totalVatAmount" => $this->amortizationScheduleDates['totalVat'],
-            "totalAmount" => $this->amortizationScheduleDates['totalPayments'],
-            "termsType" => $termsType,
-            "terms" => $term,
-            "repaymentFrequency" => $repaymentFrequency,
-            "numberOfRepayments" => count($this->amortizationScheduleDates['amortizationSchedules']),
-            "amortizations" => $this->amortizationSchedules
-        ];
-
-        return $loanObject;
+        $this->totalInterestAmount = Arr::get($amortizationSchedules, 'totalInterest', 0);
+        $this->totalVatAmount = Arr::get($amortizationSchedules, 'totalVat', 0);
+        $this->totalAmount = Arr::get($amortizationSchedules, 'totalPayments', 0);
+        $this->numberOfRepayments = collect(Arr::get($amortizationSchedules, 'amortizationSchedules', []))->count();
+        return collect(Arr::get($amortizationSchedules, 'amortizationSchedules', []));
     }
 
     public function generateAmortization()
     {
         $this->validate();
-        $calculatedAmortizations = $this->calculatorGenerateAmortizations();
-        $this->totalInterest = Arr::get($calculatedAmortizations, 'totalInterest');
-        $this->totalVatAmount = Arr::get($calculatedAmortizations, 'totalVatAmount');
-        $this->totalAmount = Arr::get($calculatedAmortizations, 'totalAmount');
-        $this->numberOfRepayments = Arr::get($calculatedAmortizations, 'numberOfRepayments');
+        $this->isConfirmedGenerate = true;
+        $this->getAmortizationSchedules();
     }
+
 
     public function printAmortizationSchedule()
     {
+        $amortizationSchedules = $this->getAmortizationSchedules();
         try {
-            return response()->streamDownload(function () {
+            return response()->streamDownload(function () use ($amortizationSchedules) {
                 $pdf = PDF::loadView('pdf.loan-calculator-amortization', [
-                    'amortizationSchedules' => $this->amortizationSchedules,
+                    'amortizationSchedules' => $amortizationSchedules,
                     'numberOfRepayments' => $this->numberOfRepayments,
-                    'termsType' => $this->terms,
+                    'termsType' => $this->termsType,
                     'principalAmount' => $this->principalAmount,
                     'totalAmount' => $this->totalAmount,
-                    'totalInterest' => $this->totalInterest,
+                    'totalInterest' => $this->totalInterestAmount,
                     'totalVatAmount' => $this->totalVatAmount,
-                    'firstDueDate' => $this->amortizationSchedules[0]['due_date'],
-                    'lastDueDate' => $this->amortizationSchedules[count($this->amortizationSchedules) - 1]['due_date'],
-                    'amortizationPrincipalAmount' => $this->principalAmount,
-                    'amortizationInterestAmount' => $this->totalInterest,
-                    'amortizationVatAmount' => $this->totalVatAmount,
-                    'amortizationTotalAmount' => $this->amortizationScheduleDates['totalPayments']
+                    'firstDueDate' => $this->firstDueDate,
+                    'lastDueDate' => Arr::get($amortizationSchedules->last(), 'due_date'),
+                    'amortizationPrincipalAmount' => Arr::get($amortizationSchedules->first(), 'principal_amount'),
+                    'amortizationInterestAmount' => Arr::get($amortizationSchedules->last(), 'interest'),
+                    'amortizationVatAmount' => Arr::get($amortizationSchedules->last(), 'vat'),
+                    'amortizationTotalAmount' => Arr::get($amortizationSchedules->last(), 'total_due')
                 ])->setPaper('letter');
                 echo $pdf->stream();
             }, 'loan-calculator-amortization-schedule.pdf');
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             dd($e);
         }
     }
 
     public function mount()
     {
-        $this->repaymentFrequencies = RepaymentFrequencyEnum::getValues();
-        $this->amortizationSchedules = collect();
-    }
-
-    public function calculatorGenerateAmortizations()
-    {
-        $principalAmount = $this->principalAmount;
-        $loanInterest = $this->interest;
-        $firstDueDate = $this->firstDueDate;
-        $terms = (float) $this->terms; // Months | Years
-        $noOfTerms = (float) $this->noOfTerms; // Months | Years
-        $repaymentFrequency = $this->selectedRepaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
-
-        return $this->getCalculatorAmortizationSchedules($firstDueDate, $principalAmount, $terms, $noOfTerms, $loanInterest, $repaymentFrequency);
+        $this->selectedRepaymentFrequency = RepaymentFrequencyEnum::MONTHLY;
+        $this->isConfirmedGenerate = false;
     }
 
     public function render()
     {
-        return view('livewire.loans.loan-calculator');
+        $repaymentFrequencies = $this->getRepaymentFrequencies();
+        $amortizationSchedules = $this->getAmortizationSchedules();
+        return view('livewire.loans.loan-calculator', compact(
+            'amortizationSchedules',
+            'repaymentFrequencies'
+        ));
     }
 }
