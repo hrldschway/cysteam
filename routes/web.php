@@ -517,6 +517,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/items', [SupplierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
+        Route::get('suppliers/{supplier}/users', [SupplierController::class, 'users'])->middleware('can:update,supplier')->name('users');
         Route::get('suppliers/{supplier}/items-inventory-activities', [SupplierController::class, 'itemsInventoryActivities'])->middleware('can:view,supplier')->name('itemsInventoryActivities');
         Route::get('suppliers/{supplier}/items-inventory-activities-data', [SupplierController::class, 'itemsInventoryActivitiesData'])->middleware('can:view,supplier')->name('itemsInventoryActivitiesData');
         Route::get('suppliers/{supplier}/supplier-items/export', [SupplierController::class, 'exportSupplierItem'])->middleware('can:viewAny,' . Supplier::class)->name('exportSupplierItem');
@@ -525,10 +526,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
-
-        Route::get('suppliers/{supplier}/users/attach', [SupplierController::class, 'attachUserForm'])->middleware('can:update,supplier')->name('attachUserForm');
-        Route::get('suppliers/{supplier}/users/detach', [SupplierController::class, 'detachUser'])->middleware('can:update,supplier')->name('detachUser');
-        Route::put('suppliers/{supplier}/users', [SupplierController::class, 'attachUserStore'])->middleware('can:update,supplier')->name('attachUserStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');
 
