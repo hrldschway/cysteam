@@ -1836,6 +1836,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
         Route::post('borrowers/loan-calculator/calculator-generate-amortizations', [BorrowerController::class, 'calculatorGenerateAmortizations'])->name('calculatorGenerateAmortizations');
         Route::get('borrowers/{borrower}/loan-files', [BorrowerController::class, 'borrowerLoanFiles'])->name('borrowerLoanFiles');
+        Route::get('borrowers/{borrower}/comments', [BorrowerController::class, 'borrowerComments'])->name('borrowerComments');
         Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
         Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
         Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');
