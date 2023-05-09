@@ -18,6 +18,7 @@ use App\Exports\BorrowerExport;
 use App\Exports\Borrowers\BorrowerLoanExport;
 use App\Models\BankTransaction;
 use App\Models\CollectionTransaction;
+use App\Models\Comment;
 use App\Models\LoanDeduction;
 use App\Models\LoanPenalty;
 use Illuminate\Support\Carbon;
@@ -46,7 +47,14 @@ class BorrowerController extends Controller
 			$query->where('borrower_id', $borrower->id);
 		})->count();
 
-		return view('borrower.show', compact('borrower', 'totalLoanPenaltiesAmount', 'borrowerBankTransactionsCount'));
+		$borrowerComments = Comment::where('commentable_type', Borrower::class)
+			->where('commentable_id', $borrower->id)->count();
+
+		return view('borrower.show', 
+			compact(
+				'borrower', 'totalLoanPenaltiesAmount', 
+				'borrowerBankTransactionsCount', 'borrowerComments'
+			));
 	}
 
 	public function edit(Borrower $borrower)
@@ -213,5 +221,10 @@ class BorrowerController extends Controller
 	public function borrowerBankTransactions(Borrower $borrower)
 	{
 		return view('borrower.borrower_bank_transaction.borrower_bank_transactions', compact('borrower'));
+	}
+
+	public function borrowerComments(Borrower $borrower)
+	{
+		return view('borrower.borrower-comments', compact('borrower'));
 	}
 }
