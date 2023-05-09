@@ -166,17 +166,6 @@
                                                     class="btn-link"> View Supporting Documents </a>
                                             </td>
                                         </tr>
-
-                                        <tr>
-                                            <td style="width: 25%;">
-                                                <span class="text-muted">
-                                                    User Accounts:
-                                                </span>
-                                            </td>
-                                            <td>
-                                                @livewire('suppliers.supplier-user-index', ['supplierId' => $supplier->id], key('supplier-users'))
-                                            </td>
-                                        </tr>
                                     </tbody>
                                 </table>
                                 <!--end: Datatable-->
@@ -258,6 +247,6 @@
     </div>
 
     @livewire('supplier-items.index', ['supplierId' => $supplier->id])
-
     @livewire('supplier.purchase-orders', ['supplierId' => $supplier->id])
+    @livewire('suppliers.supplier-user-index', ['supplierId' => $supplier->id], key('supplier-users'))
 @endsection
