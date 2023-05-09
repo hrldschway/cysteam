@@ -164,6 +164,15 @@
                     </div>
                 </div>
                 <!--end::Item-->
+                <div class="d-flex align-items-center flex-lg-fill mr-5 mb-2">
+                    <span class="mr-4">
+                        <i class="flaticon-chat-1 display-4 text-muted font-weight-bold"></i>
+                    </span>
+                    <div class="d-flex flex-column">
+                        <span class="text-dark-75 font-weight-bolder font-size-sm">{{ number_format($borrowerComments ?? 0) }} Comments</span>
+                        <a href="{{ route('borrowers.borrowerComments', $borrower->id) }}" target="_blank" class="text-primary font-weight-bolder">View</a>
+                    </div>
+                </div>
             </div>
             <!--begin::Items-->
         </div>
