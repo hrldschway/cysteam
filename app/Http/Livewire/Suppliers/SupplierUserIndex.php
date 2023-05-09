@@ -51,11 +51,13 @@ class SupplierUserIndex extends Component
             'position' => 'center',
             'timer' => '',
             'toast' => false,
-            'text' => 'Detach User?',
+            'title' => 'Detach User?',
+            'text' => 'Are you sure you want to do this?',
             'showConfirmButton' => true,
             'onConfirmed' => 'detachUser',
             'showCancelButton' => true,
             'onDismissed' => '',
+            'reverseButtons' => true,
             'confirmButtonText' => 'Detach',
             'data' => ['userId' => $user->id]
         ]);
