@@ -1277,6 +1277,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
         Route::get('supplier-inventory-withdrawals/suppliers-list', [InventoryWithdrawalController::class, 'suppliersList'])->name('suppliersList');
         Route::get('inventory-withdrawals/suppliers', [InventoryWithdrawalController::class, 'suppliers'])->name('suppliers');
+        Route::get('inventory-withdrawals/customers', [InventoryWithdrawalController::class, 'customers'])->name('customers');
         Route::get('supplier-inventory-withdrawals/suppliers-list/{supplier}', [InventoryWithdrawalController::class, 'supplierInventoryWithdrawal'])->name('supplierInventoryWithdrawal');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/print', [InventoryWithdrawalController::class, 'inventoryWithdrawalPrint'])->middleware('can:view,inventoryWithdrawal')->name('inventoryWithdrawalPrint');
