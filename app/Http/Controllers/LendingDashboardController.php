@@ -149,6 +149,8 @@ class LendingDashboardController extends Controller
     public function portfolio(Request $request)
     {
         $filter = $request->filter;
+        $start = $request->start;
+        $end = $request->end;
 
 		if (!$request->start && !$request->filter=='range') {
 			$now = Carbon::now();
@@ -157,7 +159,9 @@ class LendingDashboardController extends Controller
 		}
 	
 
-        $totalLoanReleases = Loan::filterByDate($filter)->where('state', '!=', LoanState::REJECTED)->sum('amount');
+        $totalLoanReleases = BorrowerApplication::when($start && $end, function ($query) use ($start, $end) {
+                $query->whereBetween('released_date', [$start, $end]);
+            })->where('state', '!=', BorrowerApplicationState::REJECTED)->sum('approved_amount');
 
         $totalOutstandingOpenLoans = AmortizationSchedule::filterByDate($filter)->sum('total_payment');
 

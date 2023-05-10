@@ -277,8 +277,8 @@ trait AccountReceivableTrait
 			'collection_transactions.extra_parameter',
 			'collection_transactions.transaction_code',
 			'collection_transactions.payment_type',
-			'collection_transactions.due_date_at',
-			'collection_transactions.created_at',
+			'collection_transactions.due_date_at as due_date_at',
+			'collection_transactions.created_at as created_at',
 			'collection_transactions.updated_at',
 			'loans.id as loan_id',
 			'loans.borrower_id',
@@ -353,7 +353,7 @@ trait AccountReceivableTrait
 				break;
 		}
 
-		$query->orderBy('collection_transactions.created_at', $sortBy);
+		$query->orderBy($dateFilter, $sortBy);
 
 		if (!is_null($perPage)) {
 			return $query->paginate($perPage);
