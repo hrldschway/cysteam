@@ -38,26 +38,19 @@
         @if(!$this->borrower->id)
             <div class="mb-4">
                 <label for="borrower_prefix_type" class="block text-gray-700 text-sm font-bold mb-2">
-                    Customer Number Prefix:
+                    Borrower Number Prefix:
                 </label>
                 <div class="radio-inline">
                     @foreach ($borrowerPrefixTypes as $borrowerPrefixType)
                         <label for="{{ $borrowerPrefixType }}" class="radio mr-5">
-                            <input wire:model="prefix_type" type="radio" name="prefix"
+                            <input wire:model="borrower.borrower_prefix" type="radio" name="prefix"
                                 id="{{ $borrowerPrefixType }}" value="{{ $borrowerPrefixType }}"/>
                             <span></span>
                             {{ $borrowerPrefixType }}
                         </label>
                     @endforeach
                 </div>
-                
-                <div class="col-md-6 offset-md-4">
-                    @error('prefix_type')
-                        <span class="text-red-500">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
+                @error('borrower.borrower_prefix') <span class="text-red-500">{{ $message }}</span> @enderror
             </div>
         @endif
 
