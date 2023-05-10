@@ -3,7 +3,9 @@
 namespace App\Http\Livewire\BorrowerApplication;
 
 use App\Enums\BorrowerApplicationState;
+use App\Enums\BorrowerPrefixType;
 use App\Enums\LoanState;
+use App\Models\Borrower;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionGroup;
 use App\Models\Customer;
@@ -281,8 +283,21 @@ class Index extends Component
 			$borrowerApplication->released_date = Carbon::parse($releasedDate)->format('Y-m-d');
 			$borrowerApplication->save();
 
+			$borrower = $borrowerApplication->loan->borrower;
+
+			$borrowersCount = Borrower::whereHas('loans', function ($query) {
+				$query->where('loan_number', '!=', null);
+			})->where('borrower_prefix', $borrower->borrower_prefix)->count(); 
+
+			$borrowerLoansCount = $borrower->loans()->where('loan_number', '!=', null)->count();
+
+			if ($borrowerLoansCount == 0) {
+				$borrower->borrower_no = $borrower->borrower_no . str_pad($borrowersCount + 1, 6, '0', STR_PAD_LEFT);
+			}
+
+			$borrower->save();
+
 			if ($loan = $borrowerApplication->loan) {
-				$borrower = $loan->borrower;
 				$loansCount = $borrower->loans()->count();
 				$loanNo = 'LN' . str_pad($loansCount, 2, '0', STR_PAD_LEFT);
 				$loan->loan_number = $loanNo . $borrower->borrower_no;

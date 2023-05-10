@@ -18,7 +18,7 @@ class Form extends ModalComponent
 
     public $borrower;
 
-    public $customer_id, $prefix_type = BorrowerPrefixType::LRP;
+    public $customer_id;
 
     public $selectedCustomer;
 
@@ -30,7 +30,7 @@ class Form extends ModalComponent
                     $fail('The customer already has a borrower profile.');
                 }
             }],
-            'prefix_type' => ['bail', 'required', new EnumValue(BorrowerPrefixType::class)],
+            'borrower.borrower_prefix' => ['bail', 'required'],
             'borrower.working_status' => ['bail', 'required', new EnumValue(WorkingStatus::class)],
             'borrower.description' => ['bail', 'nullable']
         ];
@@ -78,11 +78,11 @@ class Form extends ModalComponent
         }
         
         $this->borrower->customer_id = $this->customer_id;
+        $this->borrower->borrower_prefix = $this->borrower->borrower_prefix;
         $this->borrower->save();
         
         if (!$this->borrower->borrower_no) {
-            $prefix = $this->prefix_type == BorrowerPrefixType::LRP ? 'LRP' : 'LRPM';
-            $this->borrower->borrower_no = $prefix . str_pad($this->borrower->id, 6, '0', STR_PAD_LEFT);
+            $this->borrower->borrower_no = $this->borrower->borrower_prefix;
             $this->borrower->save();
         }
 
@@ -120,7 +120,7 @@ class Form extends ModalComponent
     public function render()
     {
         $workingStatuses = WorkingStatus::getValues();
-        $borrowerPrefixTypes = BorrowerPrefixType::getValues();
+        $borrowerPrefixTypes = [env('BORROWER_PREFIX_1'), env('BORROWER_PREFIX_2')];
 
         return view('livewire.borrowers.form', compact('workingStatuses', 'borrowerPrefixTypes'));
     }
