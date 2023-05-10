@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Enums\CartPaymentType;
 use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
+use App\Enums\PaymentAmountType;
 use App\Enums\PaymentTerms;
 use App\Models\AdjustmentRequest;
 use App\Models\CancelTransaction;
@@ -71,6 +72,7 @@ trait CollectionTrait
                     $collectionTransaction->payment_type = $model->payment_amount_type ? $model->payment_amount_type : $remarks;
                     $collectionTransaction->due_date_at = $model->date;
                     $collectionTransaction->amortization_schedule_id = $amortization_schedule_id;
+                    $collectionTransaction->save();
 
                     $parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
                     $parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
@@ -81,9 +83,45 @@ trait CollectionTrait
                     ) {
                         $collectionTransaction->borrower_id = $parentCollectionTransaction->borrower_id;
                         $collectionTransaction->loan_id = $parentCollectionTransaction->loan_id;
-                    }
 
-                    $collectionTransaction->save();
+                        $loanAmount = 0;
+                        switch ($collectionTransaction->payment_type) {
+                            case PaymentAmountType::LENDING_LOAN_PRINCIPAL:
+                                $loanAmount = (float) Loan::select('amount')
+                                    ->where('id', $collectionTransaction->loan_id)
+                                    ->pluck('amount')
+                                    ->first();
+                                break;
+                            case PaymentAmountType::LENDING_LOAN_INTEREST:
+                                $loanAmount = (float) AmortizationSchedule::selectRaw(
+                                    'SUM(amortization_schedules.interest) AS interest'
+                                )
+                                    ->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
+                                    ->pluck('interest')
+                                    ->first();
+                                break;
+                            case PaymentAmountType::LENDING_LOAN_VAT:
+                                $loanAmount = AmortizationSchedule::selectRaw(
+                                    'SUM(amortization_schedules.vat) AS vat'
+                                )
+                                    ->where('amortization_schedules.loan_id', $collectionTransaction->loan_id)
+                                    ->pluck('vat')
+                                    ->first();
+                                break;
+                        }
+
+                        $paidAmount = CollectionTransaction::selectRaw('COALESCE(SUM(amount), 0) AS paid_amount')
+                            ->where('loan_id', $collectionTransaction->loan_id)
+                            ->where('payment_type', $collectionTransaction->payment_type)
+                            ->where('source_type', Payment::class)
+                            ->where('type', CollectionTransactionType::PAYMENT)
+                            ->where('due_date_at', '<=', $collectionTransaction->due_date_at)
+                            ->pluck('paid_amount')
+                            ->first();
+
+                        $collectionTransaction->loan_balance = ($loanAmount - ($paidAmount + $amount));
+                        $collectionTransaction->save();
+                    }
 
                     if ($loan = Loan::find($parentCollectionTransaction->loan_id)) {
                         $loan->balance = $loan->amount - $loan->paid_principal_amount;
@@ -159,7 +197,7 @@ trait CollectionTrait
                     $collectionTransaction->loan_id = $model->loan->id;
                     $collectionTransaction->amortization_schedule_id = $model->id;
                     $collectionTransaction->balance = (float) $amount;
-					$collectionTransaction->amount = (float) $amount;
+                    $collectionTransaction->amount = (float) $amount;
                     $collectionTransaction->remarks = 'Amortization schedule ' . $model->due_date;
                     $collectionTransaction->due_date_at = $model->due_date;
 
