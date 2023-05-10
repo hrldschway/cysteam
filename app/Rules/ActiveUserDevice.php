@@ -32,20 +32,17 @@ class ActiveUserDevice implements Rule
      */
     public function passes($attribute, $value)
     {
-		if ($this->email == "google@sprintydigital.com" || $this->email == "cyrus@sprintydigital.com") {
-			return true;
-		}
-
-        $user = User::where('email', $this->email)->first();
-        if ($user) {
-            if ($user->active_user_device) {
-                return $value === object_get($user->active_user_device, 'device_id', null);
-            } else {
-                return true;
-            }
-        } else {
-            return false;
+        if ($this->email == "google@sprintydigital.com" || $this->email == "cyrus@sprintydigital.com") {
+            return true;
         }
+
+        if ($user = User::where('email', $this->email)->first()) {
+            if (!object_get($user, 'allow_multiple_device', true) && $user->active_user_device) {
+                return $value === object_get($user->active_user_device, 'device_id', null);
+            }
+            return true;
+        }
+        return false;
     }
 
     /**
