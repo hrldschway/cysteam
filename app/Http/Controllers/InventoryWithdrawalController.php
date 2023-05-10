@@ -9,6 +9,7 @@ use App\Http\Requests\InventoryRequest;
 use App\Http\Requests\InventoryWithdrawalRequest;
 use App\Http\Resources\ItemResourceCollection;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\Inventory;
 use App\Models\InventoryWithdrawal;
@@ -148,6 +149,25 @@ class InventoryWithdrawalController extends Controller
         return response()->json([
             'results' => $suppliers->items(),
             'hasMorePages' => $suppliers->hasMorePages()
+        ]);
+    }
+
+    public function customers(Request $request)
+    {
+        $customers = Customer::query();
+
+        $customers->select('id')
+            ->selectRaw('name as text');
+
+        if ($request->search) {
+            $customers->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $customers = $customers->paginate(5);
+
+        return response()->json([
+            'results' => $customers->items(),
+            'hasMorePages' => $customers->hasMorePages()
         ]);
     }
 
