@@ -32,6 +32,7 @@ class CollectionTransaction extends Model
         'type',
         'reference_id',
         'balance',
+        'loan_balance',
         'extra_parameter',
         'transaction_code',
         'payment_type',
