@@ -37,6 +37,23 @@
                 </div>
 
                 <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">
+                        Customer
+                    </label>
+
+                    <div wire:ignore class="d-flex">
+                        <select wire:model.lazy="customer_id" id="customer"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        </select>
+                        <a href="{{ route('customers.create') }}" class="btn-sm btn-light ml-2" target="_blank">
+                            <i class="icon-xl la la-plus"></i>
+                        </a>
+                    </div>
+    
+                    @error('customer_id') <span class="text-red-500">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Description</label>
     
                     <textarea wire:model.lazy="description" type="text" placeholder="Enter Description"
@@ -81,11 +98,16 @@
         $(document).on('change','#supplier',function (e){
             @this.set('supplier_id', e.target.value);
         });
+
+        $(document).on('change','#customer',function (e){
+            @this.set('customer_id', e.target.value);
+        });
         
         $(document).ready(function() {
-            window.addEventListener('load-employees', event => {
+            window.addEventListener('load-selects', event => {
                 renderEmployeeSelect();
                 renderSupplierSelect();
+                renderCustomerSelect();
 
                 function renderEmployeeSelect()
                 {   
@@ -153,15 +175,51 @@
                         var $newOption = $("<option selected='selected'></option>")
                             .val(@this.supplier_id)
                             .text(@this.supplierName);
-                        $("#employee").append($newOption).trigger('change');
+                        $("#supplier").append($newOption).trigger('change');
+                    }
+                }
+
+                function renderCustomerSelect()
+                {   
+                    $('#customer').select2({
+                        placeholder: 'Select customer.',
+                        width: "100%",
+                        allowClear: true,
+                        ajax: {
+                            url: "{{ route('inventoryWithdrawals.customers') }}",
+                            data: function (params) {
+                                var query = {
+                                    search: params.term,
+                                    page: params.page || 1
+                                }
+
+                                return query;
+                            },
+                            processResults: function (data) {
+                                return {
+                                    results: data.results,
+                                    pagination: {
+                                        more: data.hasMorePages,
+                                    },
+                                };
+                            }
+                        },
+                    });
+
+                    if(@this.customer_id) {
+                        var $newOption = $("<option selected='selected'></option>")
+                            .val(@this.customer_id)
+                            .text(@this.customerName);
+                        $("#customer").append($newOption).trigger('change');
                     }
                 }
             })
         });
 
-        window.addEventListener('reset-selected-employee', event => {
+        window.addEventListener('reset-selected-values', event => {
             $('#employee').val(null).trigger('change');
             $('#supplier').val(null).trigger('change');
+            $('#customer').val(null).trigger('change');
         });
     </script>
 @endpush
