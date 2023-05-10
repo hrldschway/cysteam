@@ -370,6 +370,11 @@ class Customer extends Model
         return $this->hasMany(SalesReturn::class);
     }
 
+    public function inventoryWithdrawals()
+    {
+        return $this->hasMany(InventoryWithdrawal::class);
+    }
+
     public function cartItems()
     {
         return $this->hasManyThrough(CartItem::class, Cart::class);
