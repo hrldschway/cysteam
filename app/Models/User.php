@@ -40,6 +40,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'allow_multiple_device'
     ];
 
     /**
