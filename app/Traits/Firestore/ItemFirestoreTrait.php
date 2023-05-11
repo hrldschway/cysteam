@@ -58,7 +58,7 @@ trait ItemFirestoreTrait
 			"updated_at" => (string) $item->updated_at
         ];
 
-		$this->deleteDocument('items', $item->id);
+		$this->firebaseService->deleteDocument('items', $item->id);
 		$this->firebaseService->createDocument('items', $finalItem);
 
 		foreach ($item->sizes as $itemSize) {
