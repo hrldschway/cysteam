@@ -140,6 +140,23 @@ class FirebaseService
         return json_decode($response->getBody(), true);
     }
 
+	public function createDocumentSize($collection, $id, $data)
+    {
+		try {
+			$this->deleteDocument($collection, $id);
+			$response = $this->client->post("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}?documentId=" . $id, [
+				'headers' => $this->getAuthHeader(),
+				'json' => [
+					'fields' => $data,
+				],
+			]);
+	
+			return json_decode($response->getBody(), true);
+		}catch(Exception $e){
+			dd($e);
+		}
+    }
+
     public function updateDocument($collection, $documentId, $data, $updateMask = [])
     {
         $requestData = [

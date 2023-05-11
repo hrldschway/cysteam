@@ -59,29 +59,9 @@ trait ItemFirestoreTrait
         ];
 
 		$this->firebaseService->createDocument('items', $finalItem);
-    }
 
-    public function updateItemInFirestore(Item $item)
-    {
-        // $variants = $item->itemVariants->map(function ($itemVariant) {
-        //     return [
-        //         'id' => [
-		// 			'integerValue' => $itemVariant->id
-		// 		],
-        //         'name' => [
-		// 			'stringValue' => $itemVariant->name
-		// 		],
-        //         'acronym' => [
-		// 			'stringValue' => $itemVariant->acronym
-		// 		],
-        //         'price' => [
-		// 			'integerValue' => $itemVariant->price
-		// 		]
-        //     ];
-        // })->toArray();
-
-		$itemSizes = $item->sizes->map(function ($itemSize) {
-			return [
+		foreach ($item->sizes as $itemSize) {
+			$sizeData = [
 				'id' => [
 					'integerValue' => $itemSize->id
 				],
@@ -92,36 +72,16 @@ trait ItemFirestoreTrait
 					'stringValue' => $itemSize->unit_of_measurement
 				],
 				'quantity' => [
-					'numberValue' => (float) $itemSize->quantity
+					'doubleValue' => (float) $itemSize->quantity
 				]
 			];
-		})->toArray();
-		
-		$itemSizes = array_unique($itemSizes, SORT_REGULAR);
+	
+			$this->firebaseService->createDocumentSize("items/{$item->id}/sizes", $itemSize->id, $sizeData);
+		}
+    }
 
-        // $modifiers = $item->modifiers->map(function ($modifier) {
-        //     return [
-        //         'name' => $modifier->name,
-        //         'modifierItems' => $modifier->modifierItems->map(function ($modifierItem) {
-        //             return [
-        //                 'id' => $modifierItem->id,
-        //                 'item_id' => $modifierItem->item_id,
-        //                 'name' => object_get($modifierItem->item, 'name'),
-        //                 'quantity' => (float) $modifierItem->quantity,
-        //                 'price' => (float) $modifierItem->price
-        //             ];
-        //         })->toArray()
-        //     ];
-        // })->toArray();
-
-        // $medias = $item->itemMedias->map(function ($media) {
-        //     return [
-        //         'id' => $media->id,
-        //         'image' => [],
-        //         'isCover' => (bool) $media->is_cover,
-        //     ];
-        // })->toArray();
-
+	public function updateItemInFirestore(Item $item)
+	{
 		$data = [
 			'id' => [
 				'integerValue' => $item->id
@@ -182,23 +142,31 @@ trait ItemFirestoreTrait
 			],
 			'updated_at' => [
 				'stringValue' => (string) $item->updated_at
-			],
-			'sizes' => $itemSizes
-			// 'variants' => $variants,
-			// 'modifiers' => [
-			// 	'arrayValue' => [
-			// 		'values' => []
-			// 	]
-			// ],
-			// 'images' => [
-			// 	'arrayValue' => [
-			// 		'values' => []
-			// 	]
-			// ]
+			]
 		];
-
+	
 		$this->firebaseService->updateDocument('items', $item->id, $data);
-    }
+	
+		foreach ($item->sizes as $itemSize) {
+			$sizeData = [
+				'id' => [
+					'integerValue' => $itemSize->id
+				],
+				'name' => [
+					'stringValue' => $itemSize->name
+				],
+				'unit_of_measurement' => [
+					'stringValue' => $itemSize->unit_of_measurement
+				],
+				'quantity' => [
+					'doubleValue' => (float) $itemSize->quantity
+				]
+			];
+	
+			$this->firebaseService->createDocumentSize("items/{$item->id}/sizes", $itemSize->id, $sizeData);
+		}
+	}
+	
 
     public function deleteItemInFirestore($itemId)
     {
