@@ -205,7 +205,8 @@ class ReceiptEntryInventory extends ModalComponent
                 $receiptEntryInventory->has_inventory = true;
                 $receiptEntryInventory->save();
 
-                if ($item = $receiptEntry->item) {
+                if ($receiptEntry->item()->exists() && floatval($this->sellingPrice)) {
+                    $item = $receiptEntry->item;
                     $item->price = $this->sellingPrice;
                     $item->save();
                 }
