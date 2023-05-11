@@ -978,6 +978,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
     Route::name('chartOfAccounts.')->group(function () {
         Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('index');
+        Route::get('chart-of-accounts/overview', [ChartOfAccountController::class, 'overview'])->name('overview');
         Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('treeView');
         Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->middleware('can:create,' . ChartOfAccount::class)->name('create');
         Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->middleware('can:update,chartOfAccount')->name('edit');
