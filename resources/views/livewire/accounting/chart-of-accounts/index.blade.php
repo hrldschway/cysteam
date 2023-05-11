@@ -114,15 +114,5 @@
                 </div>
             @endif
         </div>
-        {{-- <div class="card-body">
-            <div class="tab-content mt-5" id="myTabContent">
-                <div class="tab-pane fade show active" id="kt_tab_pane_1" role="tabpanel" aria-labelledby="kt_tab_pane_2">All Accounts</div>
-                <div class="tab-pane fade" id="Assets" role="tabpanel" aria-labelledby="Assets">Assets</div>
-                <div class="tab-pane fade" id="Liabilities" role="tabpanel" aria-labelledby="Liabilities">Liabilities</div>
-                <div class="tab-pane fade" id="Equity" role="tabpanel" aria-labelledby="Equity">Equity</div>
-                <div class="tab-pane fade" id="Income" role="tabpanel" aria-labelledby="Income">Income</div>
-                <div class="tab-pane fade" id="Expenses" role="tabpanel" aria-labelledby="Expenses">Expenses</div>
-            </div>
-        </div> --}}
     </div>
 </div>
