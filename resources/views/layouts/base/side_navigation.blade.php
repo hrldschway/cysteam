@@ -1220,6 +1220,23 @@
                                 <i class="menu-arrow"></i>
                             </a>
 
+                            <div class="menu-submenu ">
+                                <ul class="menu-subnav">
+                                    <i class="menu-arrow"></i>
+                                    <li class="menu-item menu-item-submenu @route('chartOfAccounts.overview')
+                                        menu-item-active
+                                        @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('chartOfAccounts.overview') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Chart Of Accounts</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
                             @can('account_titles_access')
                                 <div class="menu-submenu ">
                                     <ul class="menu-subnav">
