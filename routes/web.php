@@ -517,6 +517,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('suppliers/items', [SupplierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
         Route::get('suppliers/edit/{supplier}', [SupplierController::class, 'edit'])->middleware('can:update,supplier')->name('edit');
         Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:view,supplier')->name('show');
+        Route::get('suppliers/{supplier}/users', [SupplierController::class, 'users'])->middleware('can:update,supplier')->name('users');
         Route::get('suppliers/{supplier}/items-inventory-activities', [SupplierController::class, 'itemsInventoryActivities'])->middleware('can:view,supplier')->name('itemsInventoryActivities');
         Route::get('suppliers/{supplier}/items-inventory-activities-data', [SupplierController::class, 'itemsInventoryActivitiesData'])->middleware('can:view,supplier')->name('itemsInventoryActivitiesData');
         Route::get('suppliers/{supplier}/supplier-items/export', [SupplierController::class, 'exportSupplierItem'])->middleware('can:viewAny,' . Supplier::class)->name('exportSupplierItem');
@@ -525,10 +526,6 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('suppliers', [SupplierController::class, 'store'])->middleware('can:create,' . Supplier::class)->name('store');
         Route::post('suppliers/import', [SupplierController::class, 'import'])->middleware('can:create,' . Supplier::class)->name('import');
         Route::post('suppliers/{supplier}/purchase-orders/attach', [SupplierController::class, 'attachPurchaseOrderStore'])->middleware('can:update,supplier')->name('attachPurchaseOrderStore');
-
-        Route::get('suppliers/{supplier}/users/attach', [SupplierController::class, 'attachUserForm'])->middleware('can:update,supplier')->name('attachUserForm');
-        Route::get('suppliers/{supplier}/users/detach', [SupplierController::class, 'detachUser'])->middleware('can:update,supplier')->name('detachUser');
-        Route::put('suppliers/{supplier}/users', [SupplierController::class, 'attachUserStore'])->middleware('can:update,supplier')->name('attachUserStore');
 
         Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:update,supplier')->name('update');
 
@@ -1280,6 +1277,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('inventory-withdrawals/items', [InventoryWithdrawalController::class, 'items'])->middleware('can:create,' . InventoryWithdrawal::class)->name('items');
         Route::get('supplier-inventory-withdrawals/suppliers-list', [InventoryWithdrawalController::class, 'suppliersList'])->name('suppliersList');
         Route::get('inventory-withdrawals/suppliers', [InventoryWithdrawalController::class, 'suppliers'])->name('suppliers');
+        Route::get('inventory-withdrawals/customers', [InventoryWithdrawalController::class, 'customers'])->name('customers');
         Route::get('supplier-inventory-withdrawals/suppliers-list/{supplier}', [InventoryWithdrawalController::class, 'supplierInventoryWithdrawal'])->name('supplierInventoryWithdrawal');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}', [InventoryWithdrawalController::class, 'show'])->middleware('can:view,inventoryWithdrawal')->name('show');
         Route::get('inventory-withdrawals/{inventoryWithdrawal}/print', [InventoryWithdrawalController::class, 'inventoryWithdrawalPrint'])->middleware('can:view,inventoryWithdrawal')->name('inventoryWithdrawalPrint');
@@ -1839,6 +1837,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('borrowers/borrower-applications/export', [BorrowerController::class, 'exportBorrowerApplications'])->name('exportBorrowerApplications');
         Route::post('borrowers/loan-calculator/calculator-generate-amortizations', [BorrowerController::class, 'calculatorGenerateAmortizations'])->name('calculatorGenerateAmortizations');
         Route::get('borrowers/{borrower}/loan-files', [BorrowerController::class, 'borrowerLoanFiles'])->name('borrowerLoanFiles');
+        Route::get('borrowers/{borrower}/comments', [BorrowerController::class, 'borrowerComments'])->name('borrowerComments');
         Route::post('borrowers/{borrower}/loans/{loan}/generate-amortizations', [BorrowerController::class, 'generateAmortizations'])->name('generateAmortizations');
         Route::get('borrowers/{borrower}', [BorrowerController::class, 'show'])->name('show');
         Route::get('borrowers/edit/{borrower}', [BorrowerController::class, 'edit'])->name('edit');

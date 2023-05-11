@@ -36,12 +36,17 @@
                             <div wire:ignore>
                                 <select class="form-control searchable-select field" id="interest-input"
                                     data-placeholder="Select interest">
-                                    <option value=""></option>
+                                    <option value="">Select Interest Rate</option>
                                     <option value="1">1%</option>
                                     <option value="2">2%</option>
                                     <option value="3">3%</option>
                                     <option value="4">4%</option>
                                     <option value="5">5%</option>
+                                    <option value="6">6%</option>
+                                    <option value="7">7%</option>
+                                    <option value="8">8%</option>
+                                    <option value="9">9%</option>
+                                    <option value="10">10%</option>
                                 </select>
                             </div>
                             @error('interest')
@@ -98,10 +103,9 @@
                                         data-placeholder="Select term">
                                         <option value=""></option>
                                         <option value="Months">Months</option>
-                                        <option value="Years">Years</option>
                                     </select>
                                 </div>
-                                @error('terms')
+                                @error('termsType')
                                     <span class="text-danger">
                                         {{ $message }}
                                     </span>
@@ -255,7 +259,7 @@
 
         function renderTermsSelect() {
             $('#terms-input').on('change', function(e) {
-                @this.set('terms', e.target.value);
+                @this.set('termsType', e.target.value);
             });
         }
 

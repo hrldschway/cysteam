@@ -140,6 +140,23 @@ class FirebaseService
         return json_decode($response->getBody(), true);
     }
 
+	public function createDocumentSize($collection, $id, $data)
+    {
+		try {
+			$this->deleteDocument($collection, $id);
+			$response = $this->client->post("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}?documentId=" . $id, [
+				'headers' => $this->getAuthHeader(),
+				'json' => [
+					'fields' => $data,
+				],
+			]);
+	
+			return json_decode($response->getBody(), true);
+		}catch(Exception $e){
+			dd($e);
+		}
+    }
+
     public function updateDocument($collection, $documentId, $data, $updateMask = [])
     {
         $requestData = [
@@ -162,10 +179,21 @@ class FirebaseService
 
     public function deleteDocument($collection, $documentId)
     {
-        $response = $this->client->delete("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
-            'headers' => $this->getAuthHeader(),
-        ]);
+		try {
 
-        return $response->getStatusCode() === 200;
+			$isExist = $this->getDocument($collection, $documentId);
+
+			if ($isExist) {
+				$response = $this->client->delete("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
+					'headers' => $this->getAuthHeader(),
+				]);
+
+				return $response->getStatusCode() === 200;
+			}
+
+			return true;
+		}catch(Exception $e){
+			// dd($e);
+		}
     }
 }

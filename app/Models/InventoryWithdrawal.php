@@ -14,6 +14,7 @@ class InventoryWithdrawal extends Model
     protected $fillable = [
         'employee_id',
         'supplier_id',
+        'customer_id',
         'description',
         'date'
     ];
@@ -26,6 +27,11 @@ class InventoryWithdrawal extends Model
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function inventoryWithdrawalItems()

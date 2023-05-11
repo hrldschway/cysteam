@@ -8,7 +8,7 @@ use App\Enums\PurchaseOrderItemState;
 use App\Events\Items\ItemHistoryWasGenerated;
 use App\Helpers\AttributeAccessorHelper;
 use App\Models\Inventory;
-use App\Models\PayableTransaction;
+use App\Models\Item;
 use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntry;
 use App\Models\ReceiptEntryInventory as ModelsReceiptEntryInventory;
@@ -36,6 +36,7 @@ class ReceiptEntryInventory extends ModalComponent
     public $lot_number;
     public $expiration_at;
     public $isLate;
+    public $sellingPrice, $sellingPriceWithTax;
 
     protected function rules()
     {
@@ -53,6 +54,7 @@ class ReceiptEntryInventory extends ModalComponent
             'receivedAt' => ['required', 'date_format:y/m/d'],
             'lot_number' => ['nullable'],
             'expiration_at' => ['nullable'],
+            'sellingPrice' => ['required', 'numeric', 'gt:0']
         ];
     }
 
@@ -69,6 +71,11 @@ class ReceiptEntryInventory extends ModalComponent
     public static function modalMaxWidth(): string
     {
         return '7xl';
+    }
+
+    public function updatedSellingPrice($value)
+    {
+        $this->sellingPriceWithTax = round(applyTax(floatval($value)), 2);
     }
 
     public function getReceiptEntry()
@@ -107,6 +114,8 @@ class ReceiptEntryInventory extends ModalComponent
         $this->validate();
 
         DB::transaction(function () {
+
+
             $receiptEntryInventory = $this->getReceiptEntryInventory();
             $freeQuantity = $receiptEntryInventory->free_quantity;
 
@@ -160,9 +169,13 @@ class ReceiptEntryInventory extends ModalComponent
             session()->flash('error', 'The total quantity of draft receipt entry inventory is not equal to receipt entry received quantity.');
         }
 
-        DB::transaction(function () use ($receiptEntry) {
-            foreach ($receiptEntryInventories = $receiptEntry->receiptEntryInventories()
-                ->whereNull('batch')->where('has_inventory', false)->get() as $receiptEntryInventory) {
+        try {
+            DB::beginTransaction();
+            foreach ($receiptEntryInventories = $receiptEntry
+                ->receiptEntryInventories()
+                ->whereNull('batch')
+                ->where('has_inventory', false)
+                ->get() as $receiptEntryInventory) {
                 $inventory = new Inventory($receiptEntryInventory->getOriginal());
                 $inventory->source_type = PurchaseOrderItem::class;
                 $inventory->source_id = $receiptEntryInventory->purchase_order_item_id;
@@ -191,8 +204,19 @@ class ReceiptEntryInventory extends ModalComponent
 
                 $receiptEntryInventory->has_inventory = true;
                 $receiptEntryInventory->save();
+
+                if ($receiptEntry->item()->exists() && floatval($this->sellingPrice)) {
+                    $item = $receiptEntry->item;
+                    $item->price = $this->sellingPrice;
+                    $item->save();
+                }
             }
-        });
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+        }
 
         session()->flash('status', 'The receipt entry inventories was inserted to inventory!');
         $this->closeModal();
@@ -207,6 +231,16 @@ class ReceiptEntryInventory extends ModalComponent
         $this->purchase_date = Carbon::today()->format('y/m/d');
         $this->receivedAt = Carbon::today()->format('y/m/d');
         $this->isLate = $isLate;
+        $this->sellingPrice = Item::select('price')->where(
+            'id',
+            ReceiptEntry::select('item_id')
+                ->where('id', $this->receiptEntryId)
+                ->pluck('item_id')
+                ->first()
+        )
+            ->pluck('price')
+            ->first();
+        $this->sellingPriceWithTax = round(applyTax($this->sellingPrice), 2);
     }
 
     public function render()

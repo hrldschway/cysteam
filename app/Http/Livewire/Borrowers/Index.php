@@ -138,7 +138,7 @@ class Index extends Component
                         ->orWhere('customers.personnel_name', 'LIKE', '%' . $this->search . '%')
                         ->orWhere('customers.name', 'LIKE', '%' . $this->search . '%');
                 }
-            })->orderByRaw('LENGTH(borrower_no)')->paginate();
+            })->orderBy('id', 'DESC')->paginate();
 
         return view('livewire.borrowers.index', compact('borrowers'));
     }

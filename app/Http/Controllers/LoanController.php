@@ -130,7 +130,7 @@ class LoanController extends Controller
         $totalAmortizationPayment = (float) CollectionTransaction::selectRaw(
             'SUM(collection_transactions.amount) AS paid_amortization_amount'
         )
-            ->where('collection_transactions.amortization_schedule_id', $collectionTransaction->amortization_schedule_id)
+            ->where('collection_transactions.transaction_code', $collectionTransaction->transaction_code)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
             ->pluck('paid_amortization_amount')
@@ -139,7 +139,7 @@ class LoanController extends Controller
         $paidPrincipalAmortizationAmount = CollectionTransaction::selectRaw(
             'SUM(collection_transactions.amount) AS paid_principal'
         )
-            ->where('collection_transactions.amortization_schedule_id', $collectionTransaction->amortization_schedule_id)
+            ->where('collection_transactions.transaction_code', $collectionTransaction->transaction_code)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
             ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
@@ -149,21 +149,45 @@ class LoanController extends Controller
         $paidInterestAmortizationAmount = CollectionTransaction::selectRaw(
             'SUM(collection_transactions.amount) AS paid_interest'
         )
-            ->where('collection_transactions.amortization_schedule_id', $collectionTransaction->amortization_schedule_id)
+            ->where('collection_transactions.transaction_code', $collectionTransaction->transaction_code)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
             ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
             ->pluck('paid_interest')
             ->first();
 
-        $paidVatAmount = CollectionTransaction::selectRaw(
+        $paidVatAmortizationAmount = CollectionTransaction::selectRaw(
             'SUM(collection_transactions.amount) AS paid_interest'
         )
-            ->where('collection_transactions.amortization_schedule_id', $collectionTransaction->amortization_schedule_id)
+            ->where('collection_transactions.transaction_code', $collectionTransaction->transaction_code)
             ->where('collection_transactions.source_type', Payment::class)
             ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
             ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_VAT)
             ->pluck('paid_interest')
+            ->first();
+
+        $principalLoanBalanceAmount = CollectionTransaction::select('loan_balance')
+            ->where('collection_transactions.due_date_at', $collectionTransaction->due_date_at)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
+            ->pluck('loan_balance')
+            ->first();
+
+        $interestLoanBalanceAmount = CollectionTransaction::select('loan_balance')
+            ->where('collection_transactions.due_date_at', $collectionTransaction->due_date_at)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)
+            ->pluck('loan_balance')
+            ->first();
+
+        $vatLoanBalanceAmount = CollectionTransaction::select('loan_balance')
+            ->where('collection_transactions.due_date_at', $collectionTransaction->due_date_at)
+            ->where('collection_transactions.source_type', Payment::class)
+            ->where('collection_transactions.type', CollectionTransactionType::PAYMENT)
+            ->where('collection_transactions.payment_type', PaymentAmountType::LENDING_LOAN_VAT)
+            ->pluck('loan_balance')
             ->first();
 
         $pdf = PDF::loadView('pdf.cash-receipt', compact(
@@ -177,7 +201,10 @@ class LoanController extends Controller
             'paidVatLoanAmount',
             'paidPrincipalAmortizationAmount',
             'paidInterestAmortizationAmount',
-            'paidVatAmount'
+            'paidVatAmortizationAmount',
+            'principalLoanBalanceAmount',
+            'interestLoanBalanceAmount',
+            'vatLoanBalanceAmount'
         ))
             ->setPaper('letter');
 

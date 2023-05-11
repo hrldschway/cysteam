@@ -62,6 +62,37 @@
                             </div>
                             {{-- Cost --}}
 
+                            {{-- Selling Price --}}
+                            <div class="form-group row">
+                                <label for="sellingPrice" class="col-md-4 col-form-label text-md-right">
+                                    Selling Price:
+                                </label>
+
+                                <div class="col-md-6">
+                                    <input wire:model="sellingPrice" id="sellingPrice" type="text" step=".001"
+                                        min="0"
+                                        class="form-control text-right @error('sellingPrice') is-invalid @enderror"
+                                        name="sellingPrice" placeholder="Selling Price">
+                                    <div class="d-flex justify-content-between text-muted text-sm">
+                                        <span>
+                                            Price with Tax:
+                                        </span>
+                                        <span>
+                                            @money($sellingPriceWithTax ?? 0, 'PHP')
+                                        </span>
+                                    </div>
+
+                                    @error('sellingPrice')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>
+                                                {{ $message }}
+                                            </strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+                            {{-- Selling Price --}}
+
                             {{-- Quantity --}}
                             <div class="form-group row">
                                 <label for="quantity" class="col-md-4 col-form-label text-md-right">

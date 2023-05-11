@@ -33,7 +33,7 @@ class Index extends Component
             'deleteBooking'
         ];
     }
-    
+
     public $search;
 
     public $selectedStatus = 'All';
@@ -47,15 +47,22 @@ class Index extends Component
 
     public function filteredBookings()
     {
-        $bookings = Booking::searchBookings($this->search)
-        ->when($this->selectedSalesperson != 'All', function ($query) {
-            $query->where('salesperson_id', $this->selectedSalesperson);
-        })->when($this->selectedStatus == 'isCompleted', function($query){
-            $query->where('is_done', 1);
-        })->when($this->selectedStatus == 'isInprogress', function($query) {
-            $query->where('is_done', 0);
-        });
-
+        $bookings = Booking::select('bookings.*')
+            ->selectRaw('COALESCE(customers.credit_limit, 0) AS credit_limit')
+            ->leftJoin('customers', 'customers.id', 'bookings.customer_id')
+            ->where(function ($query) {
+                $query->where('bookings.id', 'LIKE', '%' . $this->search . '%')
+                    ->orWhere('customers.company', 'LIKE', '%' . $this->search . '%')
+                    ->orWhere('customers.personnel_name', 'LIKE', '%' . $this->search . '%')
+                    ->orWhere('customers.extension_name', 'LIKE', '%' . $this->search . '%');
+            })
+            ->when($this->selectedSalesperson != 'All', function ($query) {
+                $query->where('salesperson_id', $this->selectedSalesperson);
+            })->when($this->selectedStatus == 'isCompleted', function ($query) {
+                $query->where('is_done', 1);
+            })->when($this->selectedStatus == 'isInprogress', function ($query) {
+                $query->where('is_done', 0);
+            });
         return $bookings;
     }
 
@@ -97,7 +104,7 @@ class Index extends Component
             $duplicateBooking->shipping_method = $booking->shipping_method;
             $duplicateBooking->is_done = 0;
             $duplicateBooking->save();
-    
+
             foreach ($booking->bookingItems as $bookingItem) {
                 $newBookingItem = new BookingItem();
                 $newBookingItem->booking_id = $duplicateBooking->id;
@@ -117,7 +124,7 @@ class Index extends Component
                     $newBookingItem->sizes()->attach($sizeIds);
                 }
             }
-            
+
             $this->emitTo('booking.index', 'refresh');
             $this->alert('success', '', [
                 'position' => 'center',
@@ -148,7 +155,7 @@ class Index extends Component
     }
 
     public function deleteBooking($data)
-    { 
+    {
         if ($booking = Booking::find(Arr::get($data, 'data.booking'))) {
             if ($booking->cart && $booking->booking_module == BookingModule::BOOKING) {
                 return redirect()->back()->withStatus('The booking has been finished. You can view the receipt instead.');
@@ -162,7 +169,7 @@ class Index extends Component
             } catch (Throwable $th) {
                 info($th);
             }
-            
+
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,
@@ -170,7 +177,6 @@ class Index extends Component
                 'text' => 'Booking was successfully deleted.',
             ]);
         }
-        
     }
 
     public function render(Request $request)

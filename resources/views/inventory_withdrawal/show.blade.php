@@ -80,6 +80,17 @@
                                     </tr>
                                 @endif
 
+                                @if($inventoryWithdrawal->customer)
+                                    <tr>
+                                        <td style="width: 25%;">
+                                            <span class="text-muted">Customer</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('customers.show', $inventoryWithdrawal->customer->id) }}">{{ $inventoryWithdrawal->customer->name }}</a> 
+                                        </td>
+                                    </tr>
+                                @endif
+
                                 <tr>
                                     <td style="width: 25%;">
                                         <span class="text-muted">Description</span>

@@ -352,7 +352,7 @@
                     {{ number_format($paidPrincipalAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($loan->amount - $paidPrincipalLoanAmount, 2) }}
+                    {{ number_format($principalLoanBalanceAmount ?? 0, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -369,7 +369,7 @@
                     {{ number_format($paidInterestAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($amortizationSchedules->interest - $paidInterestLoanAmount, 2) }}
+                    {{ number_format($interestLoanBalanceAmount ?? 0, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -383,10 +383,10 @@
                     {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidVatAmount, 2) }}
+                    {{ number_format($paidVatAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($amortizationSchedules->vat - $paidVatLoanAmount, 2) }}
+                    {{ number_format($vatLoanBalanceAmount ?? 0, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -545,7 +545,7 @@
                     {{ number_format($paidPrincipalAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($loan->amount - $paidPrincipalAmortizationAmount, 2) }}
+                    {{ number_format($principalLoanBalanceAmount ?? 0, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -562,7 +562,7 @@
                     {{ number_format($paidInterestAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($amortizationSchedules->interest - $paidInterestLoanAmount, 2) }}
+                    {{ number_format($interestLoanBalanceAmount ?? 0, 2) }}
                 </td>
             </tr>
             <tr class="no-border">
@@ -576,10 +576,10 @@
                     {{ number_format($amortizationSchedule->vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($paidVatAmount, 2) }}
+                    {{ number_format($paidVatAmortizationAmount, 2) }}
                 </td>
                 <td class="text-md text-right no-border">
-                    {{ number_format($amortizationSchedules->vat - $paidVatLoanAmount, 2) }}
+                    {{ number_format($vatLoanBalanceAmount ?? 0, 2) }}
                 </td>
             </tr>
             <tr class="no-border">

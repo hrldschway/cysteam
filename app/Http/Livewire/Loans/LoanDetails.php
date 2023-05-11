@@ -6,6 +6,7 @@ use App\Enums\BorrowerApplicationState;
 use App\Enums\PaymentAmountType;
 use App\Models\BorrowerApplication;
 use App\Models\CollectionTransaction;
+use App\Models\Comment;
 use App\Models\Loan;
 use App\Models\LoanPenalty;
 use App\Models\Payment;
@@ -161,7 +162,9 @@ class LoanDetails extends Component
     {
         $loan = $this->getLoan();
         $loanApplication = $this->getLoanApplication();
+        $commentsCount = Comment::where('commentable_type', Loan::class)
+            ->where('commentable_id', $loan->id)->count();
 
-        return view('livewire.loans.loan-details', compact('loan', 'loanApplication'));
+        return view('livewire.loans.loan-details', compact('loan', 'loanApplication', 'commentsCount'));
     }
 }
