@@ -179,10 +179,14 @@ class FirebaseService
 
     public function deleteDocument($collection, $documentId)
     {
-        $response = $this->client->delete("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
-            'headers' => $this->getAuthHeader(),
-        ]);
+		try {
+			$response = $this->client->delete("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
+				'headers' => $this->getAuthHeader(),
+			]);
 
-        return $response->getStatusCode() === 200;
+			return $response->getStatusCode() === 200;
+		}catch(Exception $e){
+			// dd($e);
+		}
     }
 }
