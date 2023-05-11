@@ -80,14 +80,22 @@ trait ItemFirestoreTrait
         //     ];
         // })->toArray();
 
-		// $itemSizes = $item->sizes->map(function ($itemSize) {
-        //     return [
-        //         'id' => $itemSize->id,
-        //         'name' => $itemSize->name,
-		// 		'unit_of_measurement' => $itemSize->unit_of_measurement,
-        //         'quantity' => (float) $itemSize->quantity
-        //     ];
-        // })->toArray();
+		$itemSizes = $item->sizes->map(function ($itemSize) {
+            return [
+                'id' => [
+					'integerValue' => $itemSize->id
+				],
+                'name' => [
+					'stringValue' => $itemSize->name
+				],
+				'unit_of_measurement' => [
+					'stringValue' => $itemSize->unit_of_measurement
+				],
+                'quantity' => [
+					'numberValue' => (float) $itemSize->quantity
+				]
+            ];
+        })->toArray();
 
         // $modifiers = $item->modifiers->map(function ($modifier) {
         //     return [
@@ -172,7 +180,8 @@ trait ItemFirestoreTrait
 			],
 			'updated_at' => [
 				'stringValue' => (string) $item->updated_at
-			]
+			],
+			'sizes' => $itemSizes
 			// 'variants' => $variants,
 			// 'modifiers' => [
 			// 	'arrayValue' => [
