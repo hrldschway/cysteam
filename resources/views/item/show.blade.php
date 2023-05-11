@@ -161,13 +161,24 @@
                                             </td>
                                         </tr>
 
+                                        @if($item->uom_quantity)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> UOM Quantity</span>
+                                                </td>
+                                                <td>
+                                                    {{ number_format($item->uom_quantity, 4) }}
+                                                </td>
+                                            </tr>
+                                        @endif
+
                                         @if($item->width)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Width</span>
                                                 </td>
                                                 <td>
-                                                    {{ $item->width }}
+                                                    {{ number_format($item->width, 2) }}
                                                 </td>
                                             </tr>
                                         @endif
@@ -178,7 +189,7 @@
                                                     <span class="text-muted"> Height</span>
                                                 </td>
                                                 <td>
-                                                    {{ $item->height }}
+                                                    {{ number_format($item->height, 2) }}
                                                 </td>
                                             </tr>
                                         @endif
@@ -189,7 +200,7 @@
                                                     <span class="text-muted"> Length</span>
                                                 </td>
                                                 <td>
-                                                    {{ $item->length }}
+                                                    {{ number_format($item->length, 2) }}
                                                 </td>
                                             </tr>
                                         @endif
@@ -200,7 +211,7 @@
                                                     <span class="text-muted"> Weight</span>
                                                 </td>
                                                 <td>
-                                                    {{ $item->weight }}
+                                                    {{ number_format($item->weight, 2) }}
                                                 </td>
                                             </tr>
                                         @endif
