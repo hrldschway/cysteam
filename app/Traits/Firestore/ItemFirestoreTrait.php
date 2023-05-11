@@ -81,21 +81,23 @@ trait ItemFirestoreTrait
         // })->toArray();
 
 		$itemSizes = $item->sizes->map(function ($itemSize) {
-            return [
-                'id' => [
+			return [
+				'id' => [
 					'integerValue' => $itemSize->id
 				],
-                'name' => [
+				'name' => [
 					'stringValue' => $itemSize->name
 				],
 				'unit_of_measurement' => [
 					'stringValue' => $itemSize->unit_of_measurement
 				],
-                'quantity' => [
+				'quantity' => [
 					'numberValue' => (float) $itemSize->quantity
 				]
-            ];
-        })->toArray();
+			];
+		})->toArray();
+		
+		$itemSizes = array_unique($itemSizes, SORT_REGULAR);
 
         // $modifiers = $item->modifiers->map(function ($modifier) {
         //     return [
