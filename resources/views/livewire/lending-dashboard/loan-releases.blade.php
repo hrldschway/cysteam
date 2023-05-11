@@ -11,6 +11,17 @@
         <div class="card-body">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
+                    <div class="w-100">
+                        <div class="form-group mb-0">
+                            <div class="input-group">
+                                <input wire:model="search" type="search" class="form-control" name="search"
+                                    placeholder="Search for..." />
+                                <div class="input-group-append">
+                                    <button class="btn btn-secondary" type="submit">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="col-md-12 table-responsive">
                         <!--begin: Datatable-->
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
