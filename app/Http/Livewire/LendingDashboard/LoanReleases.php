@@ -16,6 +16,7 @@ class LoanReleases extends Component
         'page' => ['except' => 1]
     ];
 
+    public $search;
     public $startDateRange;
     public $endDateRange;
 
@@ -32,7 +33,8 @@ class LoanReleases extends Component
 
     public function fetchData()
     {
-        $loanReleases = BorrowerApplication::whereNotNull('released_date')->whereBetween('released_date', [$this->startDateRange, $this->endDateRange]);
+        $loanReleases = BorrowerApplication::whereNotNull('released_date')
+            ->searchBorrowerApplications($this->search);
 
         if (checkIfValidDate($this->startDateRange) && checkIfValidDate($this->endDateRange)) {
             $loanReleases->whereBetween('released_date', [$this->startDateRange, $this->endDateRange]);
