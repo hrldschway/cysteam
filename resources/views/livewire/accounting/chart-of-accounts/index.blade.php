@@ -53,17 +53,20 @@
                                     class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
                                     <thead>
                                         <th></th>
-                                        <th style="padding-left: 13px !important">
+                                        <th>
                                             Code
                                         </th>
-                                        <th style="padding-left: 13px !important">
+                                        <th>
                                             Name
                                         </th>
                                         @if ($accountTypeTab == 'All Accounts')
                                             <th>Account Type</th>
                                         @endif
-                                        <th style="padding-left: 13px !important">
+                                        <th>
                                             Balance
+                                        </th>
+                                        <th>
+                                            Updated At
                                         </th>
                                         <th></th>
                                     </thead>
@@ -104,22 +107,13 @@
                                                         @money($chartOfAccount->balance, 'PHP')
                                                     </span>
                                                 </td>
+                                                <td style="padding-left: 13px !important">
+                                                    <span class="text-dark-75 line-height-md d-block">
+                                                        {{ date('F j, Y', strtotime($chartOfAccount->updated_at)) }}
+                                                    </span>
+                                                </td>
                                                 <td class="text-right" style="width: 3%; padding-right: 10px !important">
                                                     <div class="d-flex align-items-center">
-                                                        @if (!$chartOfAccount->is_locked && !$chartOfAccount->is_archived)
-                                                            <a wire:click="lock({{ $chartOfAccount->id }})"
-                                                                class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="Lock" data-toggle="tooltip">
-                                                                <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                                        <mask fill="white">
-                                                                            <use xlink:href="#path-1"/>
-                                                                        </mask>
-                                                                        <g/>
-                                                                        <path d="M7,10 L7,8 C7,5.23857625 9.23857625,3 12,3 C14.7614237,3 17,5.23857625 17,8 L17,10 L18,10 C19.1045695,10 20,10.8954305 20,12 L20,18 C20,19.1045695 19.1045695,20 18,20 L6,20 C4.8954305,20 4,19.1045695 4,18 L4,12 C4,10.8954305 4.8954305,10 6,10 L7,10 Z M12,5 C10.3431458,5 9,6.34314575 9,8 L9,10 L15,10 L15,8 C15,6.34314575 13.6568542,5 12,5 Z" fill="#000000"/>
-                                                                    </g>
-                                                                </svg><!--end::Svg Icon--></span>
-                                                            </a>
-                                                        @endif
                                                         @if(!$chartOfAccount->is_locked && !$chartOfAccount->is_archived)
                                                             <a wire:click="archive({{ $chartOfAccount->id }})"
                                                                 class="btn btn-icon btn-light btn-hover-danger btn-sm mx-1" title="Archive" data-toggle="tooltip">
