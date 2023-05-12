@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\Collection;
 use App\Models\CollectionGroup;
 use App\Models\CompanyDetail;
+use App\Models\Customer;
 use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -55,11 +56,14 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
             ->pluck('content')->first();
     }
 
-    protected function getCustomerName(): ?string
+    protected function getCustomerName(): string
     {
-        return object_get($this->collection->customer()
-            ->select('company', 'personnel_name', 'extension_name')
-            ->first(), 'name');
+        return Customer::selectRaw(
+            'COALESCE(company, name, personnel_name) AS customer'
+        )
+            ->where('id', $this->collection->customer_id)
+            ->pluck('customer')
+            ->first();
     }
 
     protected function getHeadings(): array
@@ -277,7 +281,7 @@ class StatementOfAccountItemizedExport implements FromCollection, WithHeadings, 
         $sheet->setCellValue('H3', Carbon::today()->format('d/m/Y'));
         $sheet->setCellValueExplicit('H4', $soaNos = $this->getCollectionGroupIds()->implode(', '), DataType::TYPE_STRING);
         $sheet->setCellValue('A6', 'Bill To:');
-        $sheet->mergeCells('B6:C6', $this->getCustomerName());
+        $sheet->mergeCells('B6:C6')->setCellValue('B6', $this->getCustomerName());
 
         $labelCell = $endingCell + 2;
         $valueCell = $labelCell + 2;
