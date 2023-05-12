@@ -76,7 +76,8 @@ class AuthenticationController extends Controller
             'access_token' => $accessToken,
             'token_type' => 'Bearer',
             'user' => new UserResource($request->user()),
-			'salesperson' => $request->user()->salesperson ?? []
+			'salesperson' => $request->user()->salesperson ?? [],
+			'customers' => 'customers'
         ], 200);
     }
 
