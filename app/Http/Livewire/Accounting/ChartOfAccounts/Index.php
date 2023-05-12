@@ -99,37 +99,6 @@ class Index extends Component
         return $results;
     }
 
-    public function lock(ChartOfAccount $chartOfAccount)
-    {
-        $this->alert('warning', '', [
-            'position' => 'center',
-            'toast' => false,
-            'title' => 'Lock this Chart of Account?',
-            'text' => 'Are you sure you want to do this?',
-            'showConfirmButton' => true,
-            'onConfirmed' => 'confirmLock',
-            'showCancelButton' => true,
-            'onDismissed' => '',
-            'confirmButtonText' => 'Lock',
-            'reverseButtons' => true,
-            'data' => ['chartOfAccount' => $chartOfAccount->id]
-        ]);
-    }
-
-    public function confirmLock($data)
-    {
-        if ($chartOfAccount = ChartOfAccount::find(Arr::get($data, 'data.chartOfAccount'))) {
-            $chartOfAccount->is_locked = true;
-            $chartOfAccount->save();
-            $this->alert('success', '', [
-                'position' => 'center',
-                'timer' => 3000,
-                'toast' => false,
-                'text' => 'Chart of account is locked.',
-            ]);
-        }
-    }
-
     public function archive(ChartOfAccount $chartOfAccount)
     {
         $this->alert('warning', '', [
@@ -141,7 +110,7 @@ class Index extends Component
             'onConfirmed' => 'confirmArchive',
             'showCancelButton' => true,
             'onDismissed' => '',
-            'confirmButtonText' => 'Lock',
+            'confirmButtonText' => 'Archive',
             'reverseButtons' => true,
             'data' => ['chartOfAccount' => $chartOfAccount->id]
         ]);
@@ -172,7 +141,7 @@ class Index extends Component
             'onConfirmed' => 'confirmUnarchive',
             'showCancelButton' => true,
             'onDismissed' => '',
-            'confirmButtonText' => 'Lock',
+            'confirmButtonText' => 'Unarchive',
             'reverseButtons' => true,
             'data' => ['chartOfAccount' => $chartOfAccount->id]
         ]);
