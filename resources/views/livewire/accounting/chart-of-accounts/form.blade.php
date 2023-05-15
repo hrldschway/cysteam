@@ -1,0 +1,136 @@
+<div class="card card-custom">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Create Chart Of Account
+            </h3>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="mb-4">
+            <label for="exampleFormControlInput1"
+                class="block text-gray-700 text-sm font-bold mb-2">Account Type:</label>
+            <div wire:ignore>
+                <select wire:model.lazy="account_type" id="account-type" 
+                    @if ($childrenAccountTypes->isEmpty() && $accountTypeTab != 'All Accounts') disabled @endif 
+                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                    <option value="{{ null }}">Select account type</option>
+                    @switch($accountTypeTab)
+                        @case(App\Enums\AccountType::ASSETS)
+                            <optgroup label="Assets">
+                                @foreach ($childrenAccountTypes as $childrenAccountType)
+                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @break
+                        @case(App\Enums\AccountType::LIABILITIES)
+                            <optgroup label="Liabilities">
+                                @foreach ($childrenAccountTypes as $childrenAccountType)
+                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @break
+                        @case(App\Enums\AccountType::EQUITY)
+                            <optgroup label="Equity">
+                                @foreach ($childrenAccountTypes as $childrenAccountType)
+                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @break
+                        @case(App\Enums\AccountType::INCOME)
+                            <optgroup label="Equity">
+                                @foreach ($childrenAccountTypes as $childrenAccountType)
+                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @break
+                        @case(App\Enums\AccountType::EXPENSES)
+                            <optgroup label="Equity">
+                                @foreach ($childrenAccountTypes as $childrenAccountType)
+                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @break
+                        @default
+                            <optgroup label="Assets">
+                                @foreach ($assetParentAccountTypes as $assetParentAccountType)
+                                    <option value="{{ $assetParentAccountType->id }}">{{ $assetParentAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                            <optgroup label="Liabilities">
+                                @foreach ($liabilityParentAccountTypes as $liabilityParentAccountType)
+                                    <option value="{{ $liabilityParentAccountType->id }}">{{ $liabilityParentAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                            <optgroup label="Equity">
+                                @foreach ($equityParentAccountTypes as $equityParentAccountType)
+                                    <option value="{{ $equityParentAccountType->id }}">{{ $equityParentAccountType->name }}</option>
+                                @endforeach
+                            </optgroup>
+                    @endswitch
+                </select>
+            </div>
+            @if($childrenAccountTypes->isEmpty() && $accountTypeTab != 'All Accounts')
+                <span class="text-dark-75">
+                    <i class="flaticon-warning-sign text-warning"></i>    
+                    Please create {{ $parentId == 9 ? 'income' : 'expense' }}
+                    chart of account first under equity.
+                </span>
+            @endif
+            @error('account_type')
+                <span class="text-red-500">{{ $message }}</span>
+            @enderror
+        </div>
+        
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2">
+                Name:
+            </label>
+
+            <input wire:model.lazy="name" type="text" placeholder="Enter name"
+                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+
+            @error('name')
+                <span class="text-red-500">
+                    {{ $message }}
+                </span>
+            @enderror
+        </div>
+
+        <div class="bg-white-50 flex justify-end">
+            <span class="flex w-full rounded-md mt-0 w-auto">
+                <button wire:click="$emit('closeModal')" type="button"
+                    class="inline-flex justify-center w-full rounded-md bg-red-500 text-md px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
+                    Close
+                </button>
+            </span>
+
+            <span class="flex w-full rounded-md ml-3 w-auto">
+                <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+                    <span wire:loading wire:target="save" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <span wire:loading.remove wire:target="save">Create</span>
+                </button>
+            </span>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        renderAccountTypesSelect();
+    });
+
+    function renderAccountTypesSelect() {
+        $('#account-type').select2({
+            placeholder: 'Select an account type.',
+            width: "100%",
+            // disabled: @this.loanPenalty.id ? true : false,
+        });
+        
+
+        $('#account-type').on('change', function(e) {
+            @this.set('account_type', e.target.value);
+        });
+    }
+</script>
