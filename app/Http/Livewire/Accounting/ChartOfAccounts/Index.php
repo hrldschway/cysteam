@@ -5,7 +5,6 @@ namespace App\Http\Livewire\Accounting\ChartOfAccounts;
 use App\Enums\AccountType;
 use App\Models\ChartOfAccount;
 use App\Traits\CustomWithPagination;
-use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -18,11 +17,13 @@ class Index extends Component
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
-        'accountTypeTab' => ['except' => 'All Accounts']
+        'accountTypeTab' => ['except' => 'All Accounts'],
+        'parentId' => ['except' => null]
     ];
 
     public $page = 1;
     public $search;
+    public $parentId = null;
     public $accountTypeTab = 'All Accounts';
 
     protected function getListeners()
@@ -35,50 +36,25 @@ class Index extends Component
         ];
     }
 
-    public function changeTabDisplay($value)
+    public function changeTabDisplay($accountType, $parentId = null)
     {
         $this->page = 1;
-        $this->accountTypeTab = $value;
+        $this->parentId = $parentId;
+        $this->accountTypeTab = $accountType;
     }
 
     public function fetchData()
     {
+        $accountType = $this->accountTypeTab;
+        if ($this->accountTypeTab == AccountType::INCOME || $this->accountTypeTab == AccountType::EXPENSES) {
+            $accountType = AccountType::EQUITY;
+        }
+
         switch ($this->accountTypeTab) {
-            case AccountType::ASSETS:
+            case 'All Accounts':
                 $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id')
                     ->searchChartOfAccounts($this->search)
-                        ->where('account_type', AccountType::ASSETS)
-                            ->where('is_archived', 0);
-                break;
-
-            case AccountType::LIABILITIES:
-                $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id')
-                    ->searchChartOfAccounts($this->search)
-                        ->where('account_type', AccountType::LIABILITIES)
-                            ->where('is_archived', 0);
-                break;
-
-            case AccountType::EQUITY:
-                $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id')
-                    ->searchChartOfAccounts($this->search)
-                        ->where('account_type', AccountType::EQUITY)
-                            ->where('is_archived', 0);
-                break;
-
-            case AccountType::INCOME:
-                $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id')
-                    ->searchChartOfAccounts($this->search)
-                        ->where('account_type', AccountType::EQUITY)
-                            ->where('parent_id', 9)
-                                ->where('is_archived', 0);
-                break;
-
-            case AccountType::EXPENSES:
-                $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id')
-                    ->searchChartOfAccounts($this->search)
-                        ->where('account_type', AccountType::EQUITY)
-                            ->where('parent_id', 10)
-                                ->where('is_archived', 0);
+                        ->where('is_archived', 0);
                 break;
 
             case 'Archive':
@@ -88,8 +64,8 @@ class Index extends Component
                 break;
             
             default:
-                $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id')
-                    ->searchChartOfAccounts($this->search)
+                $chartOfAccounts = ChartOfAccount::where('parent_id', $this->parentId)
+                    ->searchChartOfAccounts($this->search)->where('account_type', $accountType)
                         ->where('is_archived', 0);
                 break;
         }
@@ -161,12 +137,16 @@ class Index extends Component
         }
     }
 
+    public function viewCoa($parentId)
+    {
+        $this->parentId = $parentId;
+    }
+
     public function render()
     {
-        $accountTypes = AccountType::getValues();
         $chartOfAccounts = $this->fetchData();
 
         return view('livewire.accounting.chart-of-accounts.index', 
-            compact('accountTypes', 'chartOfAccounts'));
+            compact('chartOfAccounts'));
     }
 }
