@@ -227,6 +227,66 @@
             </div>
 
             <div class="col-md-5">
+                <div class="card card-stretch gutter-b">
+                    <div class="card-body">
+                        {{-- Income --}}
+                        <div class="form-group row">
+                            <label for="income_coa_id" class="col-md-4 col-form-label text-md-right">Income:</label>
+
+                            <div class="col-md-6 d-inline">
+                                <div wire:ignore>
+                                    <select wire:model="item.income_coa_id" id="income-coa" name="income_coa_id"></select>
+                                </div>
+
+                                @error('item.income_coa_id')
+                                    <span class="text-danger" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Income --}}
+
+                        {{-- Inventory --}}
+                        {{-- @if($item->item_type == App\Enums\ItemType::GOODS) --}}
+                            <div class="form-group row">
+                                <label for="inventory_coa_id" class="col-md-4 col-form-label text-md-right">Inventory:</label>
+
+                                <div class="col-md-6 d-inline">
+                                    <div wire:ignore>
+                                        <select wire:model="item.inventory_coa_id" id="inventory-coa" name="inventory_coa_id"></select>
+                                    </div>
+
+                                    @error('item.inventory_coa_id')
+                                        <span class="text-danger" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+                        {{-- @endif --}}
+                        {{-- Inventory --}}
+
+                        {{-- Expense --}}
+                        <div class="form-group row">
+                            <label for="expense_coa_id" class="col-md-4 col-form-label text-md-right">Expense:</label>
+
+                            <div class="col-md-6 d-inline">
+                                <div wire:ignore>
+                                    <select wire:model="item.expense_coa_id" id="expense-coa" name="expense_coa_id"></select>
+                                </div>
+
+                                @error('item.expense_coa_id')
+                                    <span class="text-danger" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- Expense --}}
+                    </div>
+                </div>
+
                 <div class="card">
                     <div class="card-body">
                         {{-- Category --}}
@@ -342,6 +402,9 @@
             renderItemTypesSelect();
             renderCostingMethodsSelect();
             renderUnitOfMeasurementsSelect();
+            renderIncomeCoaSelect();
+            renderInventoryCoaSelect();
+            renderExpenseCoaSelect();
 
             renderCategoriesSelect();
             renderSectionsSelect();
@@ -426,6 +489,102 @@
                         };
                     }
                 },
+            });
+        }
+
+        function renderIncomeCoaSelect()
+        {
+            $('#income-coa').select2({
+                placeholder: 'Select account',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('items.incomeChartOfAccounts') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+            
+            $('#income-coa').on('change', function(e) {
+                @this.set('item.income_coa_id', e.target.value);
+            });
+        }
+
+        function renderInventoryCoaSelect()
+        {
+            $('#inventory-coa').select2({
+                placeholder: 'Select account',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('items.inventoryChartOfAccounts') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+            
+            $('#inventory-coa').on('change', function(e) {
+                @this.set('item.inventory_coa_id', e.target.value);
+            });
+        }
+
+        function renderExpenseCoaSelect()
+        {
+            $('#expense-coa').select2({
+                placeholder: 'Select account',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('items.expenseChartOfAccounts') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+            
+            $('#expense-coa').on('change', function(e) {
+                @this.set('item.expense_coa_id', e.target.value);
             });
         }
 
@@ -527,6 +686,9 @@
             renderCategoriesSelect();
             renderSectionsSelect();
             renderBrandsSelect();
+            renderIncomeCoaSelect();
+            renderInventoryCoaSelect();
+            renderExpenseCoaSelect();
         });
 
         window.addEventListener('hide-suppliers-select', event => {
