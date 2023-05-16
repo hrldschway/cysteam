@@ -7,98 +7,142 @@
         </div>
     </div>
 
-    <div class="card-body">
-        <div class="mb-4">
-            <label for="exampleFormControlInput1"
-                class="block text-gray-700 text-sm font-bold mb-2">Account Type:</label>
-            <div wire:ignore>
-                <select wire:model.lazy="account_type" id="account-type" 
-                    @if ($childrenAccountTypes->isEmpty() && $accountTypeTab != 'All Accounts') disabled @endif 
-                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                    <option value="{{ null }}">Select account type</option>
-                    @switch($accountTypeTab)
-                        @case(App\Enums\AccountType::ASSETS)
-                            <optgroup label="Assets">
-                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                        @break
-                        @case(App\Enums\AccountType::LIABILITIES)
-                            <optgroup label="Liabilities">
-                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                        @break
-                        @case(App\Enums\AccountType::EQUITY)
-                            <optgroup label="Equity">
-                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                        @break
-                        @case(App\Enums\AccountType::INCOME)
-                            <optgroup label="Equity">
-                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                        @break
-                        @case(App\Enums\AccountType::EXPENSES)
-                            <optgroup label="Equity">
-                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                        @break
-                        @default
-                            <optgroup label="Assets">
-                                @foreach ($assetParentAccountTypes as $assetParentAccountType)
-                                    <option value="{{ $assetParentAccountType->id }}">{{ $assetParentAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                            <optgroup label="Liabilities">
-                                @foreach ($liabilityParentAccountTypes as $liabilityParentAccountType)
-                                    <option value="{{ $liabilityParentAccountType->id }}">{{ $liabilityParentAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                            <optgroup label="Equity">
-                                @foreach ($equityParentAccountTypes as $equityParentAccountType)
-                                    <option value="{{ $equityParentAccountType->id }}">{{ $equityParentAccountType->name }}</option>
-                                @endforeach
-                            </optgroup>
-                    @endswitch
-                </select>
+    <div class="card-body d-flex flex-col">
+        <div class="col-md-12 d-flex p-0">
+            <div class="col-md-6 h-100 d-flex flex-col justify-content-between p-0 pr-5">
+                <div class="h-100">
+                    <div class="mb-4">
+                        <label for="exampleFormControlInput1"
+                            class="block text-gray-700 text-sm font-bold mb-2">Account Type:</label>
+                        <div wire:ignore>
+                            <select wire:model.lazy="account_type" id="account-type" 
+                                @if ($childrenAccountTypes->isEmpty() && $accountTypeTab != 'All Accounts') disabled @endif 
+                                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                                <option value="{{ null }}">Select account type</option>
+                                @switch($accountTypeTab)
+                                    @case(App\Enums\AccountType::ASSETS)
+                                        <optgroup label="Assets">
+                                            @foreach ($childrenAccountTypes as $childrenAccountType)
+                                                <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @break
+                                    @case(App\Enums\AccountType::LIABILITIES)
+                                        <optgroup label="Liabilities">
+                                            @foreach ($childrenAccountTypes as $childrenAccountType)
+                                                <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @break
+                                    @case(App\Enums\AccountType::EQUITY)
+                                        <optgroup label="Equity">
+                                            @foreach ($childrenAccountTypes as $childrenAccountType)
+                                                <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @break
+                                    @case(App\Enums\AccountType::INCOME)
+                                        <optgroup label="Equity">
+                                            @foreach ($childrenAccountTypes as $childrenAccountType)
+                                                <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @break
+                                    @case(App\Enums\AccountType::EXPENSES)
+                                        <optgroup label="Equity">
+                                            @foreach ($childrenAccountTypes as $childrenAccountType)
+                                                <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @break
+                                    @default
+                                        <optgroup label="Assets">
+                                            @foreach ($assetParentAccountTypes as $assetParentAccountType)
+                                                <option value="{{ $assetParentAccountType->id }}">{{ $assetParentAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                        <optgroup label="Liabilities">
+                                            @foreach ($liabilityParentAccountTypes as $liabilityParentAccountType)
+                                                <option value="{{ $liabilityParentAccountType->id }}">{{ $liabilityParentAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                        <optgroup label="Equity">
+                                            @foreach ($equityParentAccountTypes as $equityParentAccountType)
+                                                <option value="{{ $equityParentAccountType->id }}">{{ $equityParentAccountType->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                @endswitch
+                            </select>
+                        </div>
+                        @if($childrenAccountTypes->isEmpty() && $accountTypeTab != 'All Accounts')
+                            <span class="text-dark-75">
+                                <i class="flaticon-warning-sign text-warning"></i>    
+                                Please create {{ $parentId == 9 ? 'income' : 'expense' }}
+                                chart of account first under equity.
+                            </span>
+                        @endif
+                        @error('account_type')
+                            <span class="text-red-500">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Name:
+                        </label>
+            
+                        <input wire:model.lazy="name" type="text" placeholder="Enter name"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+            
+                        @error('name')
+                            <span class="text-red-500">
+                                {{ $message }}
+                            </span>
+                        @enderror
+                    </div>
+                </div>
             </div>
-            @if($childrenAccountTypes->isEmpty() && $accountTypeTab != 'All Accounts')
-                <span class="text-dark-75">
-                    <i class="flaticon-warning-sign text-warning"></i>    
-                    Please create {{ $parentId == 9 ? 'income' : 'expense' }}
-                    chart of account first under equity.
-                </span>
-            @endif
-            @error('account_type')
-                <span class="text-red-500">{{ $message }}</span>
-            @enderror
+            <div class="col-md-6 p-0 pl-5" style="border-left: 1px solid #eee">
+                <label class="block text-gray-700 text-sm font-bold mb-2">
+                    Map View
+                </label>
+                <div wire:loading class="col-md-12">
+                    <div class="h-100px w-100 d-flex justify-content-center align-items-center">
+                        <span class="spinner spinner-track spinner-primary spinner-sm mr-8" role="status" aria-hidden="true"></span>
+                        <span class="text-muted text-md">Loading...</span>
+                    </div>
+                </div>
+                <div wire:loading.remove>
+                    @if($account_type)
+                        <div class="max-h-200px overflow-y-auto">
+                            <div class="timeline timeline-2">
+                                @foreach ($parents as $parent)
+                                    <div class="timeline-bar"></div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge timeline-badge-primary"></div>
+                                        <div class="timeline-content d-flex align-items-center justify-content-between">
+                                            <span class="mr-3">
+                                                <span class="text-dark-75">{{ $parent->code }}&nbsp;{{ $parent->name }}</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                                <div class="timeline-bar"></div>
+                                <div class="timeline-item">
+                                    <div class="timeline-badge timeline-badge-primary"></div>
+                                    <div class="timeline-content d-flex align-items-center justify-content-between">
+                                        <span class="mr-3">
+                                            <span class="text-muted">Your new COA</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
-        
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-bold mb-2">
-                Name:
-            </label>
-
-            <input wire:model.lazy="name" type="text" placeholder="Enter name"
-                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-
-            @error('name')
-                <span class="text-red-500">
-                    {{ $message }}
-                </span>
-            @enderror
-        </div>
-
-        <div class="bg-white-50 flex justify-end">
+        <div class="bg-white-50 flex justify-end mt-10">
             <span class="flex w-full rounded-md mt-0 w-auto">
                 <button wire:click="$emit('closeModal')" type="button"
                     class="inline-flex justify-center w-full rounded-md bg-red-500 text-md px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
