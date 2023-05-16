@@ -106,32 +106,40 @@
                 <label class="block text-gray-700 text-sm font-bold mb-2">
                     Map View
                 </label>
-                @if($account_type)
-                    <div wire:loading.remove wire:target="parents" class="max-h-200px overflow-y-auto">
-                        <div class="timeline timeline-2">
-                            @foreach ($parents as $parent)
+                <div wire:loading class="col-md-12">
+                    <div class="h-100px w-100 d-flex justify-content-center align-items-center">
+                        <span class="spinner spinner-track spinner-primary spinner-sm mr-8" role="status" aria-hidden="true"></span>
+                        <span class="text-muted text-md">Loading...</span>
+                    </div>
+                </div>
+                <div wire:loading.remove>
+                    @if($account_type)
+                        <div class="max-h-200px overflow-y-auto">
+                            <div class="timeline timeline-2">
+                                @foreach ($parents as $parent)
+                                    <div class="timeline-bar"></div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge timeline-badge-primary"></div>
+                                        <div class="timeline-content d-flex align-items-center justify-content-between">
+                                            <span class="mr-3">
+                                                <span class="text-dark-75">{{ $parent->code }}&nbsp;{{ $parent->name }}</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endforeach
                                 <div class="timeline-bar"></div>
                                 <div class="timeline-item">
                                     <div class="timeline-badge timeline-badge-primary"></div>
                                     <div class="timeline-content d-flex align-items-center justify-content-between">
                                         <span class="mr-3">
-                                            <span class="text-dark-75">{{ $parent->code }}&nbsp;{{ $parent->name }}</span>
+                                            <span class="text-muted">Your new COA</span>
                                         </span>
                                     </div>
                                 </div>
-                            @endforeach
-                            <div class="timeline-bar"></div>
-                            <div class="timeline-item">
-                                <div class="timeline-badge timeline-badge-primary"></div>
-                                <div class="timeline-content d-flex align-items-center justify-content-between">
-                                    <span class="mr-3">
-                                        <span class="text-muted">Your new COA</span>
-                                    </span>
-                                </div>
                             </div>
                         </div>
-                    </div>
-                @endif
+                    @endif
+                </div>
             </div>
         </div>
         <div class="bg-white-50 flex justify-end mt-10">
