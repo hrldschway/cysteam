@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\CostingMethod;
 use App\Enums\ItemHistoryType;
 use App\Enums\ItemType;
@@ -21,6 +22,7 @@ use App\Imports\ItemsImport;
 use App\Imports\BeginningInventory;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\ChartOfAccount;
 use App\Models\Item;
 use App\Models\ItemCounterpart;
 use App\Models\ItemVariant;
@@ -573,4 +575,62 @@ class ItemController extends Controller
     {
         return view('item.total-customers-placement', compact('item'));
     }
+
+    public function incomeChartOfAccounts(Request $request)
+	{
+		$incomeAccounts = ChartOfAccount::where('parent_id', 9);
+
+		$incomeAccounts->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$incomeAccounts->where('name', 'LIKE', '%' . $request->search . '%')
+				->orWhere('code', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$incomeAccounts = $incomeAccounts->paginate(5);
+
+		return response()->json([
+			'results' => $incomeAccounts->items(),
+			'hasMorePages' => $incomeAccounts->hasMorePages()
+		]);
+	}
+
+    public function inventoryChartOfAccounts(Request $request)
+	{
+		$inventoryAccounts = ChartOfAccount::where('account_type', AccountType::ASSETS)
+            ->whereNotNull('parent_id');
+
+		$inventoryAccounts->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$inventoryAccounts->where('name', 'LIKE', '%' . $request->search . '%')
+				->orWhere('code', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$inventoryAccounts = $inventoryAccounts->paginate(5);
+
+		return response()->json([
+			'results' => $inventoryAccounts->items(),
+			'hasMorePages' => $inventoryAccounts->hasMorePages()
+		]);
+	}
+
+    public function expenseChartOfAccounts(Request $request)
+	{
+		$expenseAccounts = ChartOfAccount::where('parent_id', 10);
+
+		$expenseAccounts->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$expenseAccounts->where('name', 'LIKE', '%' . $request->search . '%')
+				->orWhere('code', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$expenseAccounts = $expenseAccounts->paginate(5);
+
+		return response()->json([
+			'results' => $expenseAccounts->items(),
+			'hasMorePages' => $expenseAccounts->hasMorePages()
+		]);
+	}
 }
