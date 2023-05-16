@@ -127,17 +127,21 @@ class FirebaseService
 	
 			return json_decode($response->getBody(), true);
 		}catch(Exception $e){
-			dd($e);
+			
 		}
     }
 
 	public function getDocument($collection, $documentId)
     {
-        $response = $this->client->get("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
-            'headers' => $this->getAuthHeader(),
-        ]);
+		try{
+			$response = $this->client->get("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
+				'headers' => $this->getAuthHeader(),
+			]);
 
-        return json_decode($response->getBody(), true);
+			return json_decode($response->getBody(), true);
+		}catch(Exception $e){
+			return [];
+		}
     }
 
 	public function createDocumentSize($collection, $id, $data)
@@ -153,7 +157,7 @@ class FirebaseService
 	
 			return json_decode($response->getBody(), true);
 		}catch(Exception $e){
-			dd($e);
+			
 		}
     }
 
@@ -193,7 +197,77 @@ class FirebaseService
 
 			return true;
 		}catch(Exception $e){
-			// dd($e);
+			
+		}
+    }
+
+
+	public function createFirestoreDocument($collection, $documentId, $data)
+    {
+		try {
+			$response = $this->client->post("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}?documentId=" . $documentId, [
+				'headers' => $this->getAuthHeader(),
+				'json' => [
+					'fields' => $data,
+				],
+			]);
+	
+			return json_decode($response->getBody(), true);
+		}catch(Exception $e){
+			
+		}
+    }
+
+	public function updateFirestoreDocument($collection, $documentId, $data, $updateMask = [])
+    {
+        $requestData = [
+            'headers' => $this->getAuthHeader(),
+            'json' => [
+                'fields' => $data,
+            ],
+        ];
+
+        if (!empty($updateMask)) {
+            $requestData['json']['updateMask'] = [
+                'fieldPaths' => $updateMask,
+            ];
+        }
+
+        $response = $this->client->patch("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", $requestData);
+
+        return json_decode($response->getBody(), true);
+    }
+
+	public function deleteFirestoreDocument($collection, $documentId)
+    {
+		try {
+
+			$isExist = $this->getDocument($collection, $documentId);
+
+			if ($isExist) {
+				$response = $this->client->delete("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
+					'headers' => $this->getAuthHeader(),
+				]);
+
+				return $response->getStatusCode() === 200;
+			}
+
+			return true;
+		}catch(Exception $e){
+			
+		}
+    }
+
+	public function getFirestoreDocument($collection, $documentId)
+    {
+		try {
+			$response = $this->client->get("projects/{$this->projectID}/databases/(default)/documents/sprintydigital/".env('BUSINESS_CODE')."/{$collection}/{$documentId}", [
+				'headers' => $this->getAuthHeader(),
+			]);
+
+			return json_decode($response->getBody(), true);
+		}catch(Exception $e){
+			return [];
 		}
     }
 }

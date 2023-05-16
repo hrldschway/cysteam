@@ -9,4 +9,14 @@ class CustomerSalesperson extends Model
 {
     public $table = 'customer_salesperson';
     use HasFactory;
+
+	public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+	public function salesperson()
+    {
+        return $this->belongsTo(Salesperson::class);
+    }
 }
