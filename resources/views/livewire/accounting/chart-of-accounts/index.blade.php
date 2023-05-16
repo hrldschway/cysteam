@@ -133,7 +133,7 @@
                                                 </span>
                                             </td>
                                             <td class="text-right" style="width: 3%; padding-right: 10px !important">
-                                                <div class="d-flex align-items-center">
+                                                <div class="d-flex justify-content-end align-items-center">
                                                     @if(!$chartOfAccount->is_locked && !$chartOfAccount->is_archived)
                                                         <a wire:click="archive({{ $chartOfAccount->id }})"
                                                             class="btn btn-icon btn-light btn-hover-danger btn-sm mx-1" title="Archive" data-toggle="tooltip">
@@ -146,16 +146,18 @@
                                                             </svg><!--end::Svg Icon--></span>
                                                         </a>
                                                     @endif
-                                                    <a wire:click="viewCoa({{ $chartOfAccount->id }})"
-                                                        class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="View Chart of Account" data-toggle="tooltip">
-                                                        <span class="svg-icon svg-icon-primary svg-icon-lg"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                                <rect x="0" y="0" width="24" height="24"/>
-                                                                <path d="M3,12 C3,12 5.45454545,6 12,6 C16.9090909,6 21,12 21,12 C21,12 16.9090909,18 12,18 C5.45454545,18 3,12 3,12 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
-                                                                <path d="M12,15 C10.3431458,15 9,13.6568542 9,12 C9,10.3431458 10.3431458,9 12,9 C13.6568542,9 15,10.3431458 15,12 C15,13.6568542 13.6568542,15 12,15 Z" fill="#000000" opacity="0.3"/>
-                                                            </g>
-                                                        </svg><!--end::Svg Icon--></span>
-                                                    </a>
+                                                    @if($chartOfAccount->childrens->count() > 0)
+                                                        <a wire:click="viewCoa({{ $chartOfAccount->id }})"
+                                                            class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="View Chart of Account" data-toggle="tooltip">
+                                                            <span class="svg-icon svg-icon-primary svg-icon-lg"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                                    <rect x="0" y="0" width="24" height="24"/>
+                                                                    <path d="M3,12 C3,12 5.45454545,6 12,6 C16.9090909,6 21,12 21,12 C21,12 16.9090909,18 12,18 C5.45454545,18 3,12 3,12 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
+                                                                    <path d="M12,15 C10.3431458,15 9,13.6568542 9,12 C9,10.3431458 10.3431458,9 12,9 C13.6568542,9 15,10.3431458 15,12 C15,13.6568542 13.6568542,15 12,15 Z" fill="#000000" opacity="0.3"/>
+                                                                </g>
+                                                            </svg><!--end::Svg Icon--></span>
+                                                        </a>
+                                                    @endif
                                                     @if($chartOfAccount->is_archived)
                                                         <a wire:click="unarchive({{ $chartOfAccount->id }})"
                                                             class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="Unarchive" data-toggle="tooltip">
