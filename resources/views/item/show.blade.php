@@ -161,6 +161,44 @@
                                             </td>
                                         </tr>
 
+                                        @if(env('ACCOUNTING'))
+                                            @php
+                                                $incomeCoa = App\Models\ChartOfAccount::find($item->income_coa_id);
+                                                $inventoryCoa = App\Models\ChartOfAccount::find($item->inventory_coa_id);
+                                                $expenseCoa = App\Models\ChartOfAccount::find($item->expense_coa_id);
+                                            @endphp
+                                            @if($incomeCoa)
+                                                <tr>
+                                                    <td style="width: 25%;">
+                                                        <span class="text-muted"> Income COA</span>
+                                                    </td>
+                                                    <td>
+                                                        {{ $incomeCoa->code }}&nbsp;{{ $incomeCoa->name }}
+                                                    </td>
+                                                </tr>
+                                            @endif
+                                            @if($inventoryCoa && $item->item_type == App\Enums\ItemType::GOODS)
+                                                <tr>
+                                                    <td style="width: 25%;">
+                                                        <span class="text-muted"> Inventory COA</span>
+                                                    </td>
+                                                    <td>
+                                                        {{ $inventoryCoa->code }}&nbsp;{{ $inventoryCoa->name }}
+                                                    </td>
+                                                </tr>
+                                            @endif
+                                            @if($expenseCoa)
+                                                <tr>
+                                                    <td style="width: 25%;">
+                                                        <span class="text-muted"> Expense COA</span>
+                                                    </td>
+                                                    <td>
+                                                        {{ $expenseCoa->code }}&nbsp;{{ $expenseCoa->name }}
+                                                    </td>
+                                                </tr>
+                                            @endif
+                                        @endif
+
                                         @if($item->uom_quantity)
                                             <tr>
                                                 <td style="width: 25%;">
