@@ -25,17 +25,43 @@
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
                         id="exampleFormControlInput1" placeholder="Enter particulars" wire:model.lazy="particulars"/>
-                    <small class="form-text text-muted d-block font-italic">Input the expenses particulars or description.</small>
                     @error('particulars') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="mb-3">
                     <label for="exampleFormControlInput1"
-                        class="block text-gray-700 text-sm font-bold mb-1">Amount</label>
+                        class="block text-gray-700 text-sm font-bold mb-1">Description</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter amount" wire:model.lazy="amount"/>
-                    @error('amount') <span class="text-red-500">{{ $message }}</span>@enderror
+                        id="exampleFormControlInput1" placeholder="Enter description (OPTIONAL)" wire:model.lazy="description"/>
+                    @error('description') <span class="text-red-500">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="exampleFormControlInput1"
+                        class="block text-gray-700 text-sm font-bold mb-1">Quantity</label>
+                    <input type="text"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                        id="exampleFormControlInput1" placeholder="Enter quantity" wire:model.debounce.200ms="quantity"/>
+                    @error('quantity') <span class="text-red-500">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="exampleFormControlInput1"
+                        class="block text-gray-700 text-sm font-bold mb-1">Unit Price</label>
+                    <input type="text"
+                        class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                        id="exampleFormControlInput1" placeholder="Enter unit price" wire:model.debounce.200ms="unit_price"/>
+                    @error('unit_price') <span class="text-red-500">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex align-items-center">
+                        <label for="exampleFormControlInput1"
+                            class="block text-gray-700 text-sm font-bold mb-0 mr-5">Amount</label>
+                        <span class="text-dark-75">@money($amount ?? 0, 'PHP')</span>
+                    </div>
+                        
                 </div>
 
                 <div wire:ignore class="bg-white-50 flex justify-end">
