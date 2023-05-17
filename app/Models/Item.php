@@ -133,7 +133,7 @@ class Item extends Model
         return $this->belongsTo(Brand::class);
     }
 
-    public function chartOfAccounts()
+    public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);
     }
