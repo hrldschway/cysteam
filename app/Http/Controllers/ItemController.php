@@ -203,6 +203,11 @@ class ItemController extends Controller
         $updatedPrice = applyTax(Arr::get($request, 'price', 0));
 
         $item->fill($request->validated());
+        $item->income_coa_id = $request->income_coa_id;
+        if ($item->item_type == ItemType::GOODS) {
+            $item->inventory_coa_id = $request->inventory_coa_id;
+        }
+        $item->expense_coa_id = $request->expense_coa_id;
         $item->reorder_point = $request->reorder_point ? $request->reorder_point : 0;
         $item->save();
 
@@ -580,7 +585,7 @@ class ItemController extends Controller
 	{
 		$incomeAccounts = ChartOfAccount::where('parent_id', 9);
 
-		$incomeAccounts->select('id')->selectRaw('name as text');
+		$incomeAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
 
 		if ($request->search) {
 			$incomeAccounts->where('name', 'LIKE', '%' . $request->search . '%')
@@ -600,7 +605,7 @@ class ItemController extends Controller
 		$inventoryAccounts = ChartOfAccount::where('account_type', AccountType::ASSETS)
             ->whereNotNull('parent_id');
 
-		$inventoryAccounts->select('id')->selectRaw('name as text');
+		$inventoryAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
 
 		if ($request->search) {
 			$inventoryAccounts->where('name', 'LIKE', '%' . $request->search . '%')
@@ -619,7 +624,7 @@ class ItemController extends Controller
 	{
 		$expenseAccounts = ChartOfAccount::where('parent_id', 10);
 
-		$expenseAccounts->select('id')->selectRaw('name as text');
+		$expenseAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
 
 		if ($request->search) {
 			$expenseAccounts->where('name', 'LIKE', '%' . $request->search . '%')
