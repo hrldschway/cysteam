@@ -17,7 +17,7 @@
 @endsection
 
 @section('content')<!--begin::Card-->
-<div class="card card-custom mb-10 row">
+<div class="card card-custom gutter-b row">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -168,6 +168,65 @@
 </div>
 <!--end::Card-->
 
+<div class="card card-custom gutter-b row">
+    <div class="card-header flex-wrap">
+        <div class="card-title">
+            <h3 class="card-label">
+                Create Multiple Expense Distributions
+            </h3>
+        </div>
+    </div>
+    <div class="card-body pt-5">
+        <table id="itemTable" class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+            <thead>
+                <tr>
+                    <th>Particulars</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Account</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="item-row">
+                    <td><input type="text" name="particulars[]" class="form-control"></td>
+                    <td><input type="text" name="description[]" class="form-control"></td>
+                    <td><input type="number" name="quantity[]" class="form-control"></td>
+                    <td><input type="number" name="unitPrice[]" class="form-control"></td>
+                    <td>
+                        {{-- <select name="account[]"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md account_title"
+                            style="width: 150px !important">
+                        </select> --}}
+                        <select name="account[]" class="form-control">
+                            <option value="{{ null }}">Select an account</option>
+                            @foreach ($accountTitles as $accountTitle)
+                                <option value="{{ $accountTitle->id }}">{{ $accountTitle->name }}</option>
+                            @endforeach
+                        </select>
+                    </td>
+                    <td class="align-middle"><div class="amount"></div></td>
+                    <td class="align-middle"><button type="button" class="btn btn-danger remove-row btn-sm">Remove</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="w-100 d-flex flex-col align-items-end">
+            <div class="d-flex align-items-center">
+                <button type="button" id="add-row" class="btn btn-primary mr-2">Add Row</button>
+                <button type="button" id="save-button" class="btn btn-success">Save</button>
+            </div>
+    
+            <div class="mt-3">
+                <strong>Total Amount:</strong>
+                <span id="total-amount"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
 @livewire('expenses.expense-distribution', ['expenseId' => $expense->id])
 
 @endsection
@@ -210,6 +269,188 @@
                 }).then(function(result) {
                     if (result.value) {
                         location.href = $('.btn-mark-as-paid').attr('href');
+                    }
+                });
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function() {
+            renderAccountTitle1Select();
+            // Add new row
+            $('#add-row').on('click', function() {
+                var newRow = $('.item-row:last').clone();
+                newRow.find('input').val('');
+                newRow.find('.amount').text('');
+                newRow.insertAfter('.item-row:last');
+                renderAccountTitleSelect(newRow);
+            });
+
+            // Remove row
+            $(document).on('click', '.remove-row', function() {
+                if ($('.item-row').length > 1) {
+                    $(this).closest('.item-row').remove();
+                    calculateTotalAmount();
+                }
+            });
+
+            // Calculate amount
+            $(document).on('input', 'input[name="quantity[]"], input[name="unitPrice[]"]', function() {
+                var row = $(this).closest('.item-row');
+                var quantity = parseFloat(row.find('input[name="quantity[]"]').val()) || 0;
+                var unitPrice = parseFloat(row.find('input[name="unitPrice[]"]').val()) || 0;
+                var amount = quantity * unitPrice;
+                row.find('.amount').text(amount.toFixed(2));
+
+                calculateTotalAmount();
+            });
+
+            function renderAccountTitleSelect(newRow)
+            {
+                newRow.find('.account_title').select2({
+                    placeholder: 'Select Account Title.',
+                    allowClear: true,
+                    ajax: {
+                        url: "{{ route('expenses.accountTitles') }}",
+                        data: function (params) {
+                            var query = {
+                                search: params.term,
+                                page: params.page || 1
+                            }
+
+                            return query;
+                        },
+                        processResults: function (data) {
+                            return {
+                                results: data.results,
+                                pagination: {
+                                    more: data.hasMorePages,
+                                },
+                            };
+                        }
+                    },
+                });
+            }
+
+            function renderAccountTitle1Select()
+            {
+                $('.account_title').select2({
+                    placeholder: 'Select Account Title.',
+                    allowClear: true,
+                    ajax: {
+                        url: "{{ route('expenses.accountTitles') }}",
+                        data: function (params) {
+                            var query = {
+                                search: params.term,
+                                page: params.page || 1
+                            }
+
+                            return query;
+                        },
+                        processResults: function (data) {
+                            return {
+                                results: data.results,
+                                pagination: {
+                                    more: data.hasMorePages,
+                                },
+                            };
+                        }
+                    },
+                });
+            }
+
+            // Calculate total amount
+            function calculateTotalAmount() {
+                var totalAmount = 0;
+                $('.item-row').each(function() {
+                    var amount = parseFloat($(this).find('.amount').text()) || 0;
+                    totalAmount += amount;
+                });
+                $('#total-amount').text(totalAmount.toFixed(2));
+            }
+
+            // Save button click
+            $('#save-button').on('click', function() {
+                // Show confirmation message using SweetAlert
+                Swal.fire({
+                    title: 'Confirmation',
+                    text: 'Are you sure you want to save the data?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Save',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var data = [];
+
+                        $('.item-row').each(function() {
+                            var row = $(this);
+                            var particulars = row.find('input[name="particulars[]"]').val();
+                            var description = row.find('input[name="description[]"]').val();
+                            var quantity = parseFloat(row.find('input[name="quantity[]"]').val()) || 0;
+                            var unitPrice = parseFloat(row.find('input[name="unitPrice[]"]').val()) || 0;
+                            var account = row.find('select[name="account[]"]').val();
+                            var amount = parseFloat(row.find('.amount').text()) || 0;
+
+                            console.log('select', account);
+
+                            if (row.find('input[name="particulars[]"]').val().trim().length > 0 && row.find('.amount').text().length > 0) {
+                                data.push({
+                                    particulars: particulars,
+                                    description: description,
+                                    quantity: quantity,
+                                    unitPrice: unitPrice,
+                                    account: account,
+                                    amount: amount
+                                });
+                            }
+                        });
+
+
+                        if (!data) {
+                            reutrn;
+                        }
+                        // Disable save button and show loading state
+                        $('#save-button').prop('disabled', true).text('Saving...');
+                        console.log('data', data);
+                        // Send data to the backend API
+                        $.ajax({
+                            url: '/expenses/{{ $expense->id }}/save-expense-distribution',
+                            method: 'POST',
+                            data: JSON.stringify(data),
+                            contentType: 'application/json',
+                            success: function(response) {
+                                // Handle success response
+                                console.log('Data saved successfully:', response);
+                                // Enable save button and reset text
+                                $('#save-button').prop('disabled', false).text('Save');
+                                // Show success message using SweetAlert
+                                Swal.fire('Success', 'Data saved successfully!', 'success');
+                            },
+                            error: function(error) {
+
+                                if (error.status === 422) {
+                                    // Validation errors occurred
+                                    var errors = error.responseJSON.errors;
+                                    var errorMessage = '';
+
+                                    // Concatenate all error messages
+                                    for (var key in errors) {
+                                        if (errors.hasOwnProperty(key)) {
+                                            errorMessage += errors[key].join('<br>') + '<br>';
+                                        }
+                                    }
+
+                                    // Show error message using SweetAlert
+                                    Swal.fire('Validation Error', errorMessage, 'error');
+                                } else {
+                                    // Show generic error message using SweetAlert
+                                    Swal.fire('Error', 'Error saving data. Please try again.', 'error');
+                                }
+                                $('#save-button').prop('disabled', false).text('Save');
+                            }
+                        });
                     }
                 });
             });
