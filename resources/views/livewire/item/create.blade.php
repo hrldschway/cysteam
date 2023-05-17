@@ -227,65 +227,67 @@
             </div>
 
             <div class="col-md-5">
-                <div class="card card-stretch gutter-b">
-                    <div class="card-body">
-                        {{-- Income --}}
-                        <div class="form-group row">
-                            <label for="income_coa_id" class="col-md-4 col-form-label text-md-right">Income:</label>
-
-                            <div class="col-md-6 d-inline">
-                                <div wire:ignore>
-                                    <select wire:model="item.income_coa_id" id="income-coa" name="income_coa_id"></select>
-                                </div>
-
-                                @error('item.income_coa_id')
-                                    <span class="text-danger" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                        {{-- Income --}}
-
-                        {{-- Inventory --}}
-                        {{-- @if($item->item_type == App\Enums\ItemType::GOODS) --}}
+                @if(env('ACCOUNTING'))
+                    <div class="card card-stretch gutter-b">
+                        <div class="card-body">
+                            {{-- Income --}}
                             <div class="form-group row">
-                                <label for="inventory_coa_id" class="col-md-4 col-form-label text-md-right">Inventory:</label>
+                                <label for="income_coa_id" class="col-md-4 col-form-label text-md-right">Income COA:</label>
 
                                 <div class="col-md-6 d-inline">
                                     <div wire:ignore>
-                                        <select wire:model="item.inventory_coa_id" id="inventory-coa" name="inventory_coa_id"></select>
+                                        <select wire:model="item.income_coa_id" id="income-coa" name="income_coa_id"></select>
                                     </div>
 
-                                    @error('item.inventory_coa_id')
+                                    @error('item.income_coa_id')
                                         <span class="text-danger" role="alert">
                                             <strong>{{ $message }}</strong>
                                         </span>
                                     @enderror
                                 </div>
                             </div>
-                        {{-- @endif --}}
-                        {{-- Inventory --}}
+                            {{-- Income --}}
 
-                        {{-- Expense --}}
-                        <div class="form-group row">
-                            <label for="expense_coa_id" class="col-md-4 col-form-label text-md-right">Expense:</label>
+                            {{-- Inventory --}}
+                            {{-- @if($item->item_type == App\Enums\ItemType::GOODS) --}}
+                                <div class="form-group row">
+                                    <label for="inventory_coa_id" class="col-md-4 col-form-label text-md-right">Inventory COA:</label>
 
-                            <div class="col-md-6 d-inline">
-                                <div wire:ignore>
-                                    <select wire:model="item.expense_coa_id" id="expense-coa" name="expense_coa_id"></select>
+                                    <div class="col-md-6 d-inline">
+                                        <div wire:ignore>
+                                            <select wire:model="item.inventory_coa_id" id="inventory-coa" name="inventory_coa_id"></select>
+                                        </div>
+
+                                        @error('item.inventory_coa_id')
+                                            <span class="text-danger" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
                                 </div>
+                            {{-- @endif --}}
+                            {{-- Inventory --}}
 
-                                @error('item.expense_coa_id')
-                                    <span class="text-danger" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                            {{-- Expense --}}
+                            <div class="form-group row">
+                                <label for="expense_coa_id" class="col-md-4 col-form-label text-md-right">Expense COA:</label>
+
+                                <div class="col-md-6 d-inline">
+                                    <div wire:ignore>
+                                        <select wire:model="item.expense_coa_id" id="expense-coa" name="expense_coa_id"></select>
+                                    </div>
+
+                                    @error('item.expense_coa_id')
+                                        <span class="text-danger" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
                             </div>
+                            {{-- Expense --}}
                         </div>
-                        {{-- Expense --}}
                     </div>
-                </div>
+                @endif
 
                 <div class="card">
                     <div class="card-body">
@@ -495,7 +497,7 @@
         function renderIncomeCoaSelect()
         {
             $('#income-coa').select2({
-                placeholder: 'Select account',
+                placeholder: 'Select an account',
                 width: "100%",
                 allowClear: true,
                 ajax: {
@@ -527,7 +529,7 @@
         function renderInventoryCoaSelect()
         {
             $('#inventory-coa').select2({
-                placeholder: 'Select account',
+                placeholder: 'Select an account',
                 width: "100%",
                 allowClear: true,
                 ajax: {
@@ -559,7 +561,7 @@
         function renderExpenseCoaSelect()
         {
             $('#expense-coa').select2({
-                placeholder: 'Select account',
+                placeholder: 'Select an account',
                 width: "100%",
                 allowClear: true,
                 ajax: {
