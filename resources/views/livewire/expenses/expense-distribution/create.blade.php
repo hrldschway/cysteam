@@ -42,7 +42,7 @@
                         class="block text-gray-700 text-sm font-bold mb-1">Quantity</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter quantity" wire:model.debounce.200ms="quantity"/>
+                        id="exampleFormControlInput1" placeholder="Enter quantity" wire:model.lazy="quantity"/>
                     @error('quantity') <span class="text-red-500">{{ $message }}</span>@enderror
                 </div>
 
@@ -51,17 +51,8 @@
                         class="block text-gray-700 text-sm font-bold mb-1">Unit Price</label>
                     <input type="text"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                        id="exampleFormControlInput1" placeholder="Enter unit price" wire:model.debounce.200ms="unit_price"/>
+                        id="exampleFormControlInput1" placeholder="Enter unit price" wire:model.lazy="unit_price"/>
                     @error('unit_price') <span class="text-red-500">{{ $message }}</span>@enderror
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex align-items-center">
-                        <label for="exampleFormControlInput1"
-                            class="block text-gray-700 text-sm font-bold mb-0 mr-5">Amount</label>
-                        <span class="text-dark-75">@money($amount ?? 0, 'PHP')</span>
-                    </div>
-                        
                 </div>
 
                 <div wire:ignore class="bg-white-50 flex justify-end">
