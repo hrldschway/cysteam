@@ -33,6 +33,9 @@ class Create extends Component
             'item.costing_method' => ['required', new EnumValue(CostingMethod::class)],
             'item.reorder_point' => ['nullable', 'numeric', 'min:0'],
             'item.unit_of_measurement' => ['nullable', new EnumValue(UnitOfMeasurement::class)],
+            'item.income_coa_id' => ['nullable', 'exists:chart_of_accounts,id'],
+            'item.inventory_coa_id' => ['nullable', 'exists:chart_of_accounts,id'],
+            'item.expense_coa_id' => ['nullable', 'exists:chart_of_accounts,id'],
             'item.category_id' => ['nullable', 'exists:categories,id'],
             'item.section_id' => ['nullable', 'exists:sections,id'],
             'item.brand_id' => ['nullable', 'exists:brands,id'],
@@ -109,6 +112,13 @@ class Create extends Component
             $item->costing_method             = $validatedData['item']['costing_method'];
             $item->reorder_point              = $validatedData['item']['reorder_point'] ?? 0;
             $item->unit_of_measurement        = $validatedData['item']['unit_of_measurement'] ?? null;
+            $item->income_coa_id              = $validatedData['item']['income_coa_id'] ?? null;
+
+            if ($item->item_type == ItemType::GOODS) {
+                $item->inventory_coa_id       = $validatedData['item']['inventory_coa_id'] ?? null;
+            }
+
+            $item->expense_coa_id             = $validatedData['item']['expense_coa_id'] ?? null;
             $item->category_id                = $validatedData['item']['category_id'] ?? null;
             $item->section_id                 = $validatedData['item']['section_id'] ?? null;
             $item->brand_id                   = $validatedData['item']['brand_id'] ?? null;

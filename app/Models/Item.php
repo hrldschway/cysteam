@@ -30,6 +30,9 @@ class Item extends Model
      * @var array
      */
     protected $fillable = [
+        'income_coa_id',
+        'inventory_coa_id',
+        'expense_coa_id',
         'name',
         'item_code',
         'box_code',
@@ -128,6 +131,11 @@ class Item extends Model
     public function brand()
     {
         return $this->belongsTo(Brand::class);
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
     }
 
     public function section()
