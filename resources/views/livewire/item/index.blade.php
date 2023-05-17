@@ -308,7 +308,7 @@
                                                                 <a href="{{ route('items.edit', $item->id) }}"
                                                                     class="navi-link" style="cursor:pointer">
                                                                     <span class="navi-icon"><i
-                                                                            class="la la-eye"></i></span>
+                                                                            class="la la-pencil"></i></span>
                                                                     <span class="navi-text">Edit</span>
                                                                 </a>
                                                             </li>
