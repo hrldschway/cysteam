@@ -119,13 +119,24 @@
                             <tr class="po-row">
                                 <td class="whitespace-no-wrap">
                                     <div class="d-flex align-items-center">
-                                        <div class="ml-3">
-                                            <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $purchaseOrder->name }}
-                                            </span>
-                                            <span class="text-muted font-weight-bold">
-                                                {{ $purchaseOrder->purchase_order_no }}
-                                            </span>
+                                        @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance == 0)
+                                            <span class="bullet bullet-bar bg-success align-self-stretch"></span>
+                                        @endif
+                                        @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance == $purchaseOrder->total_amount)
+                                            <span class="bullet bullet-bar bg-secondary align-self-stretch"></span>
+                                        @endif
+                                        @if($purchaseOrder->payableTransaction && $purchaseOrder->payableTransaction->balance !== $purchaseOrder->total_amount && $purchaseOrder->payableTransaction->balance != 0)
+                                            <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
+                                        @endif
+                                        <div class="d-flex align-items-center">
+                                            <div class="ml-3">
+                                                <span class="text-dark-75 line-height-sm d-block pb-2">
+                                                    {{ $purchaseOrder->name }}
+                                                </span>
+                                                <span class="text-muted font-weight-bold">
+                                                    {{ $purchaseOrder->purchase_order_no }}
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
