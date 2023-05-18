@@ -30,15 +30,19 @@ class ExpenseDistribution extends Component
 
     public $accountTitles;
 
-    public $expense_id, $account_title_id, $particulars, $amount;
+    public $expense_id, $account_title_id, 
+            $particulars, $amount, $quantity, $description,
+            $unit_price;
     public $isButtonEnabled = true;
 
     protected function rules()
     {       
         return [
-            'account_title_id' => ['required'],
-            'particulars' => ['nullable'],
-            'amount' => ['numeric', 'required', 'gt:0']
+            'account_title_id' => ['bail', 'required'],
+            'particulars' => ['bail', 'required'],
+            'description' => ['bail', 'nullable'],
+            'quantity' => ['bail', 'numeric', 'required', 'gt:0'],
+            'unit_price' => ['bail', 'numeric', 'required', 'gt:0'],
         ];
     }
 
@@ -57,12 +61,32 @@ class ExpenseDistribution extends Component
         $this->resetPage();
     }
 
+    public function updatedQuantity()
+    {
+        $this->calculateAmount();
+    }
+
+    public function updatedUnitPrice()
+    {
+        $this->calculateAmount();
+    }
+
+    public function calculateAmount()
+    {
+        $this->amount = $this->quantity * $this->unit_price;
+
+        return $this->amount;
+    }
+
     private function resetForm()
     {
         $this->reset([
             'expense_id',
             'account_title_id',
             'particulars',
+            'description',
+            'quantity',
+            'unit_price',
             'amount',
             'selectedAccountTitle',
             'expenseDistributionId',
@@ -116,7 +140,10 @@ class ExpenseDistribution extends Component
             'expense_id' => $this->expenseId,
             'account_title_id' => $validated['account_title_id'],
             'particulars' => $validated['particulars'],
-            'amount' => $validated['amount'],
+            'description' => $validated['description'],
+            'quantity' => $validated['quantity'],
+            'unit_price' => $validated['unit_price'],
+            'amount' => $this->amount,
         ]);
 
         session()->flash('message', $this->expenseDistributionId ? 'Expense Distribution was updated.' : 'Expense Distribution was created.');

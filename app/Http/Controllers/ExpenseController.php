@@ -8,12 +8,14 @@ use App\Models\AccountTitle;
 use App\Models\Disbursement;
 use App\Models\Employee;
 use App\Models\Expense;
+use App\Models\ExpenseDistribution;
 use App\Models\Supplier;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ExpenseController extends Controller
 {
@@ -74,7 +76,9 @@ class ExpenseController extends Controller
      */
     public function show(Expense $expense)
     {
-        return view('expense.show', compact('expense'));
+        $accountTitles = AccountTitle::all();
+
+        return view('expense.show', compact('expense', 'accountTitles'));
     }
 
     public function details($expenseCategory, $date = 'today')
@@ -212,5 +216,25 @@ class ExpenseController extends Controller
             'results' => $accountTitles->items(),
             'hasMorePages' => $accountTitles->hasMorePages()
         ]);
+    }
+
+    public function saveExpenseDistribution(Request $request, Expense $expense)
+    {
+        $data = $request->all();
+
+        foreach ($data as $item) {
+            $expenseDistribution = new ExpenseDistribution();
+            $expenseDistribution->expense_id = $expense->id;
+            $expenseDistribution->particulars = $item['particulars'];
+            $expenseDistribution->description = $item['description'];
+            $expenseDistribution->quantity = $item['quantity'];
+            $expenseDistribution->unit_price = $item['unitPrice'];
+            $expenseDistribution->account_title_id = $item['account'];
+            $expenseDistribution->amount = $item['amount'];
+            $expenseDistribution->expense_at = $expense->expense_at;
+            $expenseDistribution->save();
+        } 
+
+        return redirect()->route('expenses.show', compact('expense'));
     }
 }

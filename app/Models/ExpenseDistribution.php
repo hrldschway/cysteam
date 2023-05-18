@@ -15,6 +15,9 @@ class ExpenseDistribution extends Model
         'expense_id',
         'account_title_id',
         'particulars',
+        'description',
+        'quantity',
+        'unit_price',
         'amount',
         'expense_at'
     ];

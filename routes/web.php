@@ -852,6 +852,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('expenses/details/{expenseCategory}/{date?}', [ExpenseController::class, 'details'])->middleware('can:viewAny,' . Expense::class)->name('details');
 
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware('can:create,' . Expense::class)->name('store');
+        Route::post('expenses/{expense}/save-expense-distribution', [ExpenseController::class, 'saveExpenseDistribution'])->name('saveExpenseDistribution');
         Route::get('expenses/{expense}/submit', [ExpenseController::class, 'submit'])->middleware('can:update,expense')->name('submit');
 
         Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->middleware('can:update,expense')->name('update');
