@@ -40,7 +40,7 @@ class Transaction extends Component
         'isIncludedFullyPaid' => ['except' => false],
         'selectedFilter' => ['except' => 'All'],
         'selectedCollectionGroup' => ['except' => 'All'],
-        'sortBy' => ['except' => 'desc'],
+        'sortBy' => ['except' => 'due-date-at-asc'],
         'dateFilter' => ['except' => 'due_date_at'],
         'startDateRange' => ['except' => null],
         'endDateRange' => ['except' => null],
