@@ -37,6 +37,7 @@ class Transaction extends Component
 
     protected $paginationTheme  = 'bootstrap';
     protected $queryString = [
+        'isIncludedFullyPaid' => ['except' => false],
         'selectedFilter' => ['except' => 'All'],
         'selectedCollectionGroup' => ['except' => 'All'],
         'sortBy' => ['except' => 'desc'],
@@ -47,9 +48,10 @@ class Transaction extends Component
     ];
 
     public $collectionId;
+    public $isIncludedFullyPaid = false;
     public $selectedFilter = 'All';
     public $selectedCollectionGroup = 'All';
-    public $sortBy = 'desc';
+    public $sortBy = 'due-date-at-asc';
     public $dateFilter = 'due_date_at';
     public $startDateRange;
     public $endDateRange;
@@ -82,6 +84,11 @@ class Transaction extends Component
     protected function getCollection(): Collection
     {
         return Collection::find($this->collectionId);
+    }
+
+    public function updatedIsIncludedFullyPaid($value)
+    {
+        $this->isIncludedFullyPaid = $value;
     }
 
     protected function getCollectionTransactionQuery()
@@ -547,6 +554,7 @@ class Transaction extends Component
     {
         return $this->getStatementOfAccounts(
             $this->collectionId,
+            $this->isIncludedFullyPaid,
             $this->selectedCollectionGroup,
             $this->selectedFilter,
             $this->sortBy,
