@@ -168,7 +168,7 @@
 </div>
 <!--end::Card-->
 
-<div class="card card-custom gutter-b row">
+<div id="multiple-create-form" class="card card-custom gutter-b row">
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
@@ -277,6 +277,7 @@
     <script>
         $(document).ready(function() {
             renderAccountTitle1Select();
+            initializeForm();
             // Add new row
             $('#add-row').on('click', function() {
                 var newRow = $('.item-row:last').clone();
@@ -304,6 +305,15 @@
 
                 calculateTotalAmount();
             });
+
+            function initializeForm()
+            {
+                var isMultipleCreateFormHidden = localStorage.getItem('isMultipleCreateFormHidden');
+                console.log('isMultipleCreateFormHidden', isMultipleCreateFormHidden);
+                if (isMultipleCreateFormHidden === 'true') {
+                    $('#multiple-create-form').hide();
+                }
+            }
 
             function renderAccountTitleSelect(newRow)
             {
@@ -421,6 +431,8 @@
                             data: JSON.stringify(data),
                             contentType: 'application/json',
                             success: function(response) {
+                                $('#multiple-create-form').hide();
+                                localStorage.setItem('isMultipleCreateFormHidden', 'true');
                                 // Handle success response
                                 console.log('Data saved successfully:', response);
                                 // Enable save button and reset text
