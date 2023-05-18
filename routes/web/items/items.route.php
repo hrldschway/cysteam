@@ -13,6 +13,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('item-inventory-movements', [ItemController::class, 'itemInventoryMovements'])->middleware('can:viewAny,' . Item::class)->name('itemInventoryMovements');
         Route::get('not-served-items', [ItemController::class, 'notServedItems'])->middleware('can:viewAny,' . Item::class)->name('notServedItems');
         Route::get('items/create', [ItemController::class, 'create'])->middleware('can:create,' . Item::class)->name('create');
+        Route::get('items/income-chart-of-accounts', [ItemController::class, 'incomeChartOfAccounts'])->name('incomeChartOfAccounts');
+        Route::get('items/inventory-chart-of-accounts', [ItemController::class, 'inventoryChartOfAccounts'])->name('inventoryChartOfAccounts');
+        Route::get('items/expense-chart-of-accounts', [ItemController::class, 'expenseChartOfAccounts'])->name('expenseChartOfAccounts');
         Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
         Route::get('items/suppliers', [ItemController::class, 'getSuppliers'])->middleware('can:create,' . Item::class)->name('getSuppliers');
         Route::get('items/item-variants/{item}', [ItemController::class, 'getItemVariants'])->middleware('can:create,' . Item::class)->name('getItemVariants');

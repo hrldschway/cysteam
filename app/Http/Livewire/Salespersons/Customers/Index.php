@@ -7,6 +7,7 @@ use App\Models\CustomerSalesperson;
 use App\Models\Salesperson;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
+use App\Models\SyncFirestore;
 
 class Index extends Component
 {
@@ -19,7 +20,7 @@ class Index extends Component
     public $isModal = false;
 
     public $customer_id;
-
+	
     protected function rules()
     {
         return [
@@ -88,6 +89,17 @@ class Index extends Component
         $this->validate();
         $salesperson = Salesperson::find($this->salespersonId);
         $salesperson->customers()->attach($this->customer_id);
+
+		$customerSalesperson = CustomerSalesperson::where('customer_id', $this->customer_id)->first();
+		if ($customerSalesperson) {
+			$syncFirestore = new SyncFirestore();
+			$syncFirestore->source_id = $customerSalesperson->id;
+			$syncFirestore->source_type = get_class($customerSalesperson);
+			$syncFirestore->event = 'create';
+			$syncFirestore->is_sync = 0;
+			$syncFirestore->save();
+		}
+		
         session()->flash('message', '');
         $this->closeModal();
     }
@@ -96,8 +108,19 @@ class Index extends Component
     {
         $customer = Customer::find($customerId);
         if ($customer) {
+			$customerSalesperson = CustomerSalesperson::where('customer_id', $customer->id)->first();
+			if ($customerSalesperson) {
+				$syncFirestore = new SyncFirestore();
+				$syncFirestore->source_id = $customerSalesperson->id;
+				$syncFirestore->source_type = get_class($customerSalesperson);
+				$syncFirestore->event = 'delete';
+				$syncFirestore->is_sync = 0;
+				$syncFirestore->save();
+			}
+
             $salesperson = Salesperson::find($this->salespersonId);
             $salesperson->customers()->detach($customer->id);
+			
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,

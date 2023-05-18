@@ -161,8 +161,9 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if($expense->user && (method_exists($expense->user, 'thumbnails') && $expense->user->thumbnails()->isNotEmpty()))
-                                                    <img src="{{ $expense->user->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" style="height: 50px">
+                                                @if ($expense->user->file)
+                                                    <img src="{{ $expense->user->file->url }}"
+                                                        class="img-thumbnail img-fluid text-center" style="min-height: 50px; max-height: 50px; min-width: 50px; max-width: 50px; object-fit:fill">
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">

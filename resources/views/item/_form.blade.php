@@ -218,7 +218,7 @@
     <div class="col-md-6">
         <input id="width" type="number" class="form-control @error('width') is-invalid @enderror" 
             name="width" value="{{ old('width', $item->width ?? null) }}" 
-            placeholder="Width" required>
+            placeholder="Width">
         @error('width')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -234,7 +234,7 @@
     <div class="col-md-6">
         <input id="height" type="number" class="form-control @error('height') is-invalid @enderror" 
             name="height" value="{{ old('height', $item->height ?? null) }}" 
-            placeholder="Height" required>
+            placeholder="Height">
         @error('height')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -250,7 +250,7 @@
     <div class="col-md-6">
         <input id="length" type="number" class="form-control @error('length') is-invalid @enderror" 
             name="length" value="{{ old('length', $item->length ?? null) }}" 
-            placeholder="Length" required>
+            placeholder="Length">
         @error('length')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -266,7 +266,7 @@
     <div class="col-md-6">
         <input id="weight" type="number" class="form-control @error('weight') is-invalid @enderror" 
             name="weight" value="{{ old('weight', $item->weight ?? null) }}" 
-            placeholder="Weight" required>
+            placeholder="Weight">
         @error('weight')
             <span class="invalid-feedback mr-2" role="alert">
                 <strong>{{ $message }}</strong>
@@ -275,6 +275,65 @@
     </div>
 </div>
 {{-- Weight --}}
+
+@if(env('ACCOUNTING'))
+    {{-- Income --}}
+    <div class="form-group row">
+        <label for="income_coa_id" class="col-md-4 col-form-label text-md-right">Income COA:</label>
+
+        <div class="col-md-6 d-inline">
+            <div wire:ignore>
+                <select wire:model="income_coa_id" id="income-coa" name="income_coa_id" 
+                    value="{{ old('income_coa_id', $item->income_coa_id ?? null) }}"></select>
+            </div>
+
+            @error('income_coa_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+    {{-- Income --}}
+
+    {{-- Inventory --}}
+    <div class="form-group row">
+        <label for="inventory_coa_id" class="col-md-4 col-form-label text-md-right">Inventory COA:</label>
+
+        <div class="col-md-6 d-inline">
+            <div wire:ignore>
+                <select wire:model="inventory_coa_id" id="inventory-coa" name="inventory_coa_id" 
+                    value="{{ old('inventory_coa_id', $item->inventory_coa_id ?? null) }}"></select>
+            </div>
+
+            @error('inventory_coa_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+    {{-- Inventory --}}
+
+    {{-- Expense --}}
+    <div class="form-group row">
+        <label for="expense_coa_id" class="col-md-4 col-form-label text-md-right">Expense COA:</label>
+
+        <div class="col-md-6 d-inline">
+            <div wire:ignore>
+                <select wire:model="expense_coa_id" id="expense-coa" name="expense_coa_id" 
+                    value="{{ old('expense_coa_id', $item->expense_coa_id ?? null) }}"></select>
+            </div>
+
+            @error('expense_coa_id')
+                <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+    </div>
+    {{-- Expense --}}
+@endif
 
 {{-- Category --}}
 <div class="form-group row">
@@ -424,6 +483,9 @@
             renderCategoriesSelect();
             renderSectionsSelect();
             renderItemTypesSelect();
+            renderIncomeCoaSelect();
+            renderInventoryCoaSelect();
+            renderExpenseCoaSelect();
         });
 
         function renderUnitOfMeasurementsSelect()
@@ -546,6 +608,111 @@
                     .val("{{ object_get($selectedSection, 'id', request()->sectionId) }}")
                     .text("{{ object_get($selectedSection, 'name', request()->sectionId) }}");
                 $("#section").append($selected).trigger('change');
+            }
+        }
+
+        function renderIncomeCoaSelect()
+        {
+            $('#income-coa').select2({
+                placeholder: 'Select an account. (Optional)',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('items.incomeChartOfAccounts') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            if("{{ $selectedIncomeCoa = App\Models\ChartOfAccount::find(isset($item) && $item->income_coa_id ? $item->income_coa_id : request()->income_coa_id) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                .val("{{ object_get($selectedIncomeCoa, 'id', null) }}")
+                .text("{{ object_get($selectedIncomeCoa, 'code', null) }} {{ object_get($selectedIncomeCoa, 'name', null) }}");
+                $("#income-coa").append($selected).trigger('change');
+            }
+        }
+
+        function renderInventoryCoaSelect()
+        {
+            $('#inventory-coa').select2({
+                placeholder: 'Select an account. (Optional)',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('items.inventoryChartOfAccounts') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            if("{{ $selectedInventoryCoa = App\Models\ChartOfAccount::find(isset($item) && $item->inventory_coa_id ? $item->inventory_coa_id : request()->inventory_coa_id) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                .val("{{ object_get($selectedInventoryCoa, 'id', null) }}")
+                .text("{{ object_get($selectedInventoryCoa, 'code', null) }} {{ object_get($selectedInventoryCoa, 'name', null) }}");
+                $("#inventory-coa").append($selected).trigger('change');
+            }
+        }
+
+        function renderExpenseCoaSelect()
+        {
+            $('#expense-coa').select2({
+                placeholder: 'Select an account. (Optional)',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('items.expenseChartOfAccounts') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            if("{{ $selectedExpenseCoa = App\Models\ChartOfAccount::find(isset($item) && $item->expense_coa_id ? $item->expense_coa_id : request()->expense_coa_id) }}") {
+                let $selected = $("<option selected='selected'></option>")
+                .val("{{ object_get($selectedExpenseCoa, 'id', null) }}")
+                .text("{{ object_get($selectedExpenseCoa, 'code', null) }} {{ object_get($selectedExpenseCoa, 'name', null) }}");
+                $("#expense-coa").append($selected).trigger('change');
             }
         }
 

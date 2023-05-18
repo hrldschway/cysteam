@@ -61,6 +61,32 @@ class Form extends ModalComponent
         ]);
     }
 
+    public function getParentIds($accountId, $parentIds = [])
+    {
+        $account = ChartOfAccount::find($accountId);
+        if ($account) {
+            $parentIds[] = $account->parent_id;
+            if ($account->parent_id !== null) {
+                return $this->getParentIds($account->parent_id, $parentIds);
+            }
+        }
+        return collect($parentIds)->reverse();
+    }
+
+    public function fetchData()
+    {
+        $parentIds = $this->getParentIds($this->account_type);
+        $parents = ChartOfAccount::whereIn('id', $parentIds)->get();
+        
+        $parents->transform(function ($account) use ($parentIds) {
+            $account->id = $parentIds->shift();
+            return $account;
+        });
+
+        $selectedCoa = ChartOfAccount::find($this->account_type);
+        return $parents->push($selectedCoa);
+    }
+
     public function render()
     {
         $assetParentAccountTypes = ChartOfAccount::where('parent_id', 1)
@@ -82,12 +108,15 @@ class Form extends ModalComponent
             ->where('account_type', $accountType)
                 ->where('is_archived', 0)->get();
 
+        $parents = $this->fetchData();
+
         return view('livewire.accounting.chart-of-accounts.form', 
             compact(
                 'assetParentAccountTypes',
                 'liabilityParentAccountTypes',
                 'equityParentAccountTypes',
-                'childrenAccountTypes'
+                'childrenAccountTypes',
+                'parents'
             ));
     }
 }
