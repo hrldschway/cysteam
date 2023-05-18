@@ -168,66 +168,85 @@
 </div>
 <!--end::Card-->
 
-<div id="multiple-create-form" class="card card-custom gutter-b row">
-    <div class="card-header flex-wrap">
-        <div class="card-title">
-            <h3 class="card-label">
-                Create Multiple Expense Distributions
-            </h3>
-        </div>
-    </div>
-    <div class="card-body pt-5">
-        <table id="itemTable" class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-            <thead>
-                <tr>
-                    <th>Particulars</th>
-                    <th>Description</th>
-                    <th>Quantity</th>
-                    <th>Unit Price</th>
-                    <th>Account</th>
-                    <th>Amount</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr class="item-row">
-                    <td><input type="text" name="particulars[]" class="form-control"></td>
-                    <td><input type="text" name="description[]" class="form-control"></td>
-                    <td><input type="number" name="quantity[]" class="form-control"></td>
-                    <td><input type="number" name="unitPrice[]" class="form-control"></td>
-                    <td>
-                        {{-- <select name="account[]"
-                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md account_title"
-                            style="width: 150px !important">
-                        </select> --}}
-                        <select name="account[]" class="form-control">
-                            <option value="{{ null }}">Select an account</option>
-                            @foreach ($accountTitles as $accountTitle)
-                                <option value="{{ $accountTitle->id }}">{{ $accountTitle->name }}</option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td class="align-middle"><div class="amount"></div></td>
-                    <td class="align-middle"><button type="button" class="btn btn-danger remove-row btn-sm">Remove</button></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div class="w-100 d-flex flex-col align-items-end">
-            <div class="d-flex align-items-center">
-                <button type="button" id="add-row" class="btn btn-primary mr-2">Add Row</button>
-                <button type="button" id="save-button" class="btn btn-success">Save</button>
-            </div>
-    
-            <div class="mt-3">
-                <strong>Total Amount:</strong>
-                <span id="total-amount"></span>
+@if($expense->expenseDistributions->isEmpty())
+    <div class="card card-custom gutter-b row">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Create Multiple Expense Distributions
+                </h3>
             </div>
         </div>
+        <div class="card-body pt-5">
+            <table id="itemTable" class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                <thead>
+                    <tr>
+                        <th>Particulars</th>
+                        <th>Description</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Account</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="item-row">
+                        <td><input type="text" name="particulars[]" class="form-control"></td>
+                        <td><input type="text" name="description[]" class="form-control"></td>
+                        <td><input type="number" name="quantity[]" class="form-control"></td>
+                        <td><input type="number" name="unitPrice[]" class="form-control"></td>
+                        <td>
+                            <select name="account[]" class="form-control">
+                                <option value="{{ null }}">Select an account</option>
+                                @foreach ($accountTitles as $accountTitle)
+                                    <option value="{{ $accountTitle->id }}">{{ $accountTitle->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td class="align-middle"><div class="amount"></div></td>
+                        <td class="align-middle text-right">
+                            {{-- <button type="button" class="btn btn-danger remove-row btn-sm">Remove</button> --}}
+                            <button
+                                class="btn btn-icon btn-light btn-hover-danger remove-row btn-sm mx-1" title="Remove row">
+                                <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                        <rect x="0" y="0" width="24" height="24"/>
+                                        <path d="M6,8 L6,20.5 C6,21.3284271 6.67157288,22 7.5,22 L16.5,22 C17.3284271,22 18,21.3284271 18,20.5 L18,8 L6,8 Z" fill="#000000" fill-rule="nonzero"/>
+                                        <path d="M14,4.5 L14,4 C14,3.44771525 13.5522847,3 13,3 L11,3 C10.4477153,3 10,3.44771525 10,4 L10,4.5 L5.5,4.5 C5.22385763,4.5 5,4.72385763 5,5 L5,5.5 C5,5.77614237 5.22385763,6 5.5,6 L18.5,6 C18.7761424,6 19,5.77614237 19,5.5 L19,5 C19,4.72385763 18.7761424,4.5 18.5,4.5 L14,4.5 Z" fill="#000000" opacity="0.3"/>
+                                    </g>
+                                </svg><!--end::Svg Icon--></span>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="border-0">
+                            <button type="button" id="add-row" class="btn btn-secondary btn-sm">
+                                <i class="la la-plus"></i>
+                                Add Row
+                            </button>
+                        </td>
+                        <td class="border-0"></td>
+                        <td class="border-0"></td>
+                        <td class="border-0"></td>
+                        <td class="border-0 text-right">
+                            <strong>Total Amount:</strong>
+                        </td>
+                        <td class="border-0">
+                            <span id="total-amount"></span>
+                        </td>
+                        <td class="border-0"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="w-100 d-flex justify-content-end">
+                <button type="button" id="save-button" class="btn btn-primary">Save</button>
+            </div>
+        </div>
     </div>
-</div>
-
-@livewire('expenses.expense-distribution', ['expenseId' => $expense->id])
+@else
+    @livewire('expenses.expense-distribution', ['expenseId' => $expense->id])
+@endif
 
 @endsection
 
@@ -277,7 +296,6 @@
     <script>
         $(document).ready(function() {
             renderAccountTitle1Select();
-            initializeForm();
             // Add new row
             $('#add-row').on('click', function() {
                 var newRow = $('.item-row:last').clone();
@@ -305,15 +323,6 @@
 
                 calculateTotalAmount();
             });
-
-            function initializeForm()
-            {
-                var isMultipleCreateFormHidden = localStorage.getItem('isMultipleCreateFormHidden');
-                console.log('isMultipleCreateFormHidden', isMultipleCreateFormHidden);
-                if (isMultipleCreateFormHidden === 'true') {
-                    $('#multiple-create-form').hide();
-                }
-            }
 
             function renderAccountTitleSelect(newRow)
             {
@@ -419,7 +428,7 @@
 
 
                         if (!data) {
-                            reutrn;
+                            return;
                         }
                         // Disable save button and show loading state
                         $('#save-button').prop('disabled', true).text('Saving...');
@@ -431,35 +440,23 @@
                             data: JSON.stringify(data),
                             contentType: 'application/json',
                             success: function(response) {
-                                $('#multiple-create-form').hide();
-                                localStorage.setItem('isMultipleCreateFormHidden', 'true');
                                 // Handle success response
                                 console.log('Data saved successfully:', response);
                                 // Enable save button and reset text
                                 $('#save-button').prop('disabled', false).text('Save');
                                 // Show success message using SweetAlert
-                                Swal.fire('Success', 'Data saved successfully!', 'success');
+                                Swal.fire({
+                                    title: "Success",
+                                    text: "Data saved successfully!",
+                                    icon: "success",
+                                    confirmButtonText: "Ok"
+                                }).then(function(result) {
+                                    location.reload();
+                                });
                             },
                             error: function(error) {
-
-                                if (error.status === 422) {
-                                    // Validation errors occurred
-                                    var errors = error.responseJSON.errors;
-                                    var errorMessage = '';
-
-                                    // Concatenate all error messages
-                                    for (var key in errors) {
-                                        if (errors.hasOwnProperty(key)) {
-                                            errorMessage += errors[key].join('<br>') + '<br>';
-                                        }
-                                    }
-
-                                    // Show error message using SweetAlert
-                                    Swal.fire('Validation Error', errorMessage, 'error');
-                                } else {
-                                    // Show generic error message using SweetAlert
-                                    Swal.fire('Error', 'Error saving data. Please try again.', 'error');
-                                }
+                                // Show generic error message using SweetAlert
+                                Swal.fire('Error', 'Error saving data. Please try again.', 'error');
                                 $('#save-button').prop('disabled', false).text('Save');
                             }
                         });
