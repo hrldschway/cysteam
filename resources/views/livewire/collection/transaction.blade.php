@@ -281,6 +281,11 @@
                 </h3>
             </div>
             <div class="card-toolbar d-flex justify-content-end align-items-center col-md-8 px-0">
+                <div class="d-flex mr-7">
+                    <label class="checkbox checkbox-square">
+                        <input wire:model="isIncludedFullyPaid" type="checkbox" name="Checkboxes13_1">
+                        <span class="mr-2"></span>Include fully paid</label>
+                </div>
                 <div class="d-flex rounded border border-gray-500 p-1">
                     <div wire:ignore>
                         <div class="input-group d-flex flex-nowrap">
@@ -338,9 +343,11 @@
                         <select wire:model="selectedFilter" name="filter" id="filter"
                             class="form-control searchable-select">
                             <option value="All">All</option>
+                            @if(env('LENDING'))
+                                <option value="amortization">Amortization</option>
+                            @endif
                             <option value="payment">Payment</option>
                             <option value="unpaid">Unpaid</option>
-                            <option value="paid">Fully Paid</option>
                             <option value='partiallyPaid'>Partially Paid</option>
                         </select>
                         <div class="input-group-append">
@@ -357,8 +364,22 @@
                     <div class="input-group d-flex flex-nowrap">
                         <select wire:model="sortBy" name="sort" id="sort"
                             class="form-control searchable-select">
-                            <option value="desc">Newest</option>
-                            <option value="asc">Oldest</option>
+                            <optgroup label="Due date">
+                                <option value="due-date-at-asc">Due date ascending</option>
+                                <option value="due-date-at-desc">Due date descending</option>
+                            </optgroup>
+                            <optgroup label="Created at">
+                                <option value="created-at-asc">Created at ascending</option>
+                                <option value="created-at-desc">Created at descending</option>
+                            </optgroup>
+                            <optgroup label="Payment at">
+                                <option value="payment-at-asc">Payment at ascending</option>
+                                <option value="payment-at-desc">Payment at descending</option>
+                            </optgroup>
+                            <optgroup label="Balance">
+                                <option value="balance-asc">Balance ascending</option>
+                                <option value="balance-desc">Balance descending</option>
+                            </optgroup>
                         </select>
                         <div class="input-group-append">
                             <span class="input-group-text" type="submit">Sort by<i class="la la-filter"></i></span>
@@ -369,7 +390,13 @@
         </div>
 
         <div class="card-body pt-0">
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div wire:loading class="col-md-12 my-3">
+                <div class="w-100 d-flex justify-content-center align-items-center">
+                    <span class="spinner spinner-track spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="text-dark-75 text-xl">Loading...</span>
+                </div>
+            </div>
+            <div wire:loading.remove class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     @if ($collectionTransactions->isNotEmpty())
                         <table

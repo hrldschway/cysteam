@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CollectionTransactionType;
+use App\Models\AmortizationSchedule;
 use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
 use App\Models\Payment;
@@ -255,9 +256,10 @@ trait AccountReceivableTrait
 
 	public function getStatementOfAccounts(
 		$collectionId,
+		$isIncludedFullyPaid,
 		$collectionGroupId = 'All',
 		$selectedFilter = 'All',
-		$sortBy = 'desc',
+		$sortBy = 'due-date-at-asc',
 		$dateFilter = 'due_date_at',
 		$startDateRange = null,
 		$endDateRange = null,
@@ -332,19 +334,25 @@ trait AccountReceivableTrait
 					$query->whereBetween('collection_transactions.' . $dateFilter, [$startDateRange, $endDateRange]);
 				}
 			);
+		
+		if (!$isIncludedFullyPaid) {
+			$query->where('collection_transactions.balance', '>', 0);
+		} else {
+			$query->where('collection_transactions.balance', '>=', 0);
+		}
 
 		switch ($selectedFilter) {
 			case 'payment':
 				$query->where('collection_transactions.source_type', Payment::class);
 				break;
 
+			case 'amortization':
+				$query->where('collection_transactions.source_type', AmortizationSchedule::class);
+				break;
+
 			case 'unpaid':
 				$query->where('collection_transactions.balance', '>', 0)
 					->where('collection_transactions.source_type', '!=', Payment::class);
-				break;
-
-			case 'paid':
-				$query->where('collection_transactions.balance', 0);
 				break;
 
 			case 'partiallyPaid':
@@ -353,7 +361,45 @@ trait AccountReceivableTrait
 				break;
 		}
 
-		$query->orderBy($dateFilter, $sortBy);
+		switch ($sortBy) {
+			case 'due-date-at-asc':
+				$query->where('collection_transactions.source_type', '!=', Payment::class)
+					->orderBy('due_date_at');
+				break;
+				
+			case 'due-date-at-desc':
+				$query->where('collection_transactions.source_type', '!=', Payment::class)
+					->orderByDesc('due_date_at');
+				break;
+
+			case 'created-at-asc':
+				$query->orderBy('created_at');
+				break;
+
+			case 'created-at-desc':
+				$query->orderByDesc('created_at');
+				break;
+
+			case 'payment-at-asc':
+				$query->where('collection_transactions.source_type', Payment::class)
+					->orderBy('due_date_at');
+				break;
+
+			case 'payment-at-desc':
+				$query->where('collection_transactions.source_type', Payment::class)
+					->orderByDesc('due_date_at');
+				break;
+
+			case 'balance-asc':
+				$query->where('collection_transactions.source_type', '!=', Payment::class)
+					->orderBy('balance');
+				break;
+
+			case 'balance-desc':
+				$query->where('collection_transactions.source_type', '!=', Payment::class)
+					->orderByDesc('balance');
+				break;
+		}
 
 		if (!is_null($perPage)) {
 			return $query->paginate($perPage);
