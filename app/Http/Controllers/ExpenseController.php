@@ -220,34 +220,6 @@ class ExpenseController extends Controller
 
     public function saveExpenseDistribution(Request $request, Expense $expense)
     {
-        $rules = [
-            'particulars.*' => 'required|string',
-            'description.*' => 'required|string',
-            'quantity.*' => 'required|numeric',
-            'unitPrice.*' => 'required|numeric',
-            'account.*' => 'required|string',
-            'amount.*' => 'required|numeric',
-        ];
-
-        $messages = [
-            'particulars.*.required' => 'Item is required.',
-            'description.*.required' => 'Description is required.',
-            'quantity.*.required' => 'Quantity is required.',
-            'quantity.*.numeric' => 'Quantity must be a number.',
-            'unitPrice.*.required' => 'Unit Price is required.',
-            'unitPrice.*.numeric' => 'Unit Price must be a number.',
-            'account.*.required' => 'Account is required.',
-            'amount.*.required' => 'Amount is required.',
-            'amount.*.numeric' => 'Amount must be a number.',
-        ];
-
-        $validator = Validator::make($request->all(), $rules, $messages);
-
-        if ($validator->fails()) {
-            dd('test');
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
         $data = $request->all();
 
         foreach ($data as $item) {
