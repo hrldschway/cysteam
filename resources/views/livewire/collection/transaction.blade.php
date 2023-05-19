@@ -345,6 +345,11 @@
                             <option value="All">All</option>
                             @if(env('LENDING'))
                                 <option value="amortization">Amortization</option>
+                                <option value="principal">Principal</option>
+                                <option value="interest">Interest</option>
+                                <option value="vat">VAT</option>
+                                <option value="loan-charges">Loan Charges</option>
+                                <option value="loan-penalty">Loan Penalty</option>
                             @endif
                             <option value="payment">Payment</option>
                             <option value="unpaid">Unpaid</option>
