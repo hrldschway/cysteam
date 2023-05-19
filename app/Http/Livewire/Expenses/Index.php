@@ -167,7 +167,7 @@ class Index extends Component
             return;
         }
 
-        Expense::updateOrCreate(['id' => $this->expenseId], [
+        $expense = Expense::updateOrCreate(['id' => $this->expenseId], [
             'employee_id' => $this->employee_id,
             'supplier_id' => $this->supplier_id,
             'reference'   => $this->reference,
@@ -182,6 +182,8 @@ class Index extends Component
         $this->isButtonEnabled = false;
         
         $this->closeCreateModal();
+
+        return redirect()->route('expenses.show', $expense->id);
     }
     
     public function hydrate()

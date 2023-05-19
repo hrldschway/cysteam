@@ -62,7 +62,7 @@ class SyncFirestoreService
 						break;
 					}
 					
-					$isExist = $firebaseService->getFirestoreDocument("salespersons/$customerSalesperson->id/customers", $customerSalesperson->customer->id);
+					$isExist = $firebaseService->getFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id, $customerSalesperson->customer->id);
 
 					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
 						$data = [
@@ -93,13 +93,13 @@ class SyncFirestoreService
 						];
 
 						if (empty($isExist)) {
-							$firebaseService->createFirestoreDocument("salespersons/$customerSalesperson->id/customers", $customerSalesperson->customer->id, $data);
+							$firebaseService->createFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id ."/customers", $customerSalesperson->customer->id, $data);
 						}else{
-							$firebaseService->updateFirestoreDocument("salespersons/$customerSalesperson->id/customers", $customerSalesperson->customer->id, $data);
+							$firebaseService->updateFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id ."/customers", $customerSalesperson->customer->id, $data);
 						}
 					}elseif ($pendingItem->event === 'delete') {
 						if (!empty($isExist)) {
-							$firebaseService->deleteFirestoreDocument("salespersons/$customerSalesperson->id/customers", $customerSalesperson->customer->id);
+							$firebaseService->deleteFirestoreDocument("salespersons/" . $customerSalesperson->salesperson->id ."/customers", $customerSalesperson->customer->id);
 						}
 					}
 				break;
