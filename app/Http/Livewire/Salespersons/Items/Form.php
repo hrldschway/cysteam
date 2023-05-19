@@ -16,7 +16,7 @@ class Form extends ModalComponent
 
     public $salespersonId;
     public $salespersonItem;
-    public $itemPrice = 0;
+    public $itemPrice = null;
     public $selectedItem;
     public $selectedCustomerCategory;
     public $item_id;
@@ -48,8 +48,10 @@ class Form extends ModalComponent
 
     public function updatedItemId($value)
     {
-        $item = Item::find($value);
-        $this->itemPrice = $item->price_with_tax;
+        if ($value != '') {
+            $item = Item::find($value);
+            $this->itemPrice = $item->price_with_tax;
+        }
     }
 
     public function mount($salespersonId, $salespersonItemId = null)
