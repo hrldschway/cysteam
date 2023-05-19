@@ -55,7 +55,7 @@
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
 
             <div class="d-flex flex-col">
-                @if($itemPrice !== 0)
+                @if($item_id)
                     <span class="text-muted text-sm font-italic mt-1">
                         Item original price <span class="text-primary">@money($itemPrice, 'PHP')</span>
                     </span>
