@@ -2,10 +2,13 @@
 
 namespace App\Traits;
 
+use App\Enums\ChargeType;
 use App\Enums\CollectionTransactionType;
+use App\Enums\PaymentAmountType;
 use App\Models\AmortizationSchedule;
 use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
+use App\Models\LoanPenalty;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
@@ -348,6 +351,31 @@ trait AccountReceivableTrait
 
 			case 'amortization':
 				$query->where('collection_transactions.source_type', AmortizationSchedule::class);
+				break;
+
+			case 'principal':
+				$query->where('collection_transactions.source_type', Payment::class)
+					->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_PRINCIPAL);
+				break;
+
+			case 'interest':
+				$query->where('collection_transactions.source_type', Payment::class)
+					->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_INTEREST);
+				break;
+
+			case 'vat':
+				$query->where('collection_transactions.source_type', Payment::class)
+					->where('collection_transactions.remarks', PaymentAmountType::LENDING_LOAN_VAT);
+				break;
+
+			case 'loan-charges':
+				$query->where('collection_transactions.source_type', LoanPenalty::class)
+					->where('collection_transactions.extra_parameter', ChargeType::CHARGES);
+				break;
+
+			case 'loan-penalty':
+				$query->where('collection_transactions.source_type', LoanPenalty::class)
+					->where('collection_transactions.extra_parameter', ChargeType::PENALTY);
 				break;
 
 			case 'unpaid':
