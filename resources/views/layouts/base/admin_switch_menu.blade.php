@@ -4,6 +4,8 @@
     @case('salespersons')
             @if(Request()->segment(2))
                 @include('layouts.base.top_pages_menu.salesperson_details')
+            @else
+                @include('layouts.base.top_pages_menu.salespersons')
             @endif
         @break
         

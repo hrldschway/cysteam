@@ -1044,6 +1044,10 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::name('salespersons.')->group(function () {
         Route::get('salespersons', [SalespersonController::class, 'index'])->name('index');
+        Route::get('salespersons-customer-categories', [SalespersonController::class, 'salespersonCustomerCategories'])->name('salespersonCustomerCategories');
+        Route::get('salespersons/items', [SalespersonController::class, 'items'])->name('items');
+        Route::get('salespersons/customer-categories', [SalespersonController::class, 'customerCategories'])->name('customerCategories');
+        Route::get('salespersons/filter-by-customer-categories', [SalespersonController::class, 'filterByCustomerCategories'])->name('filterByCustomerCategories');
         Route::get('salespersons/suppliers', [SalespersonController::class, 'suppliers'])->name('suppliers');
         Route::get('salespersons/{salesperson}', [SalespersonController::class, 'show'])->name('show');
         Route::get('salespersons/{salesperson}/dashboard', [SalespersonController::class, 'dashboard'])->name('dashboard');
@@ -1052,6 +1056,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/{salesperson}/sales', [SalespersonController::class, 'sales'])->name('sales');
         Route::get('salespersons/{salesperson}/receivables', [SalespersonController::class, 'receivables'])->name('receivables');
         Route::get('salespersons/{salesperson}/collections', [SalespersonController::class, 'collections'])->name('collections');
+        Route::get('salespersons/{salesperson}/salesperson-items', [SalespersonController::class, 'salespersonItems'])->name('salespersonItems');
         Route::get('salespersons/{salesperson}/performance', [SalespersonController::class, 'performance'])->name('performance');
         Route::get('salespersons/{salesperson}/items-sales-comparison', [SalespersonController::class, 'itemsSalesComparison'])->name('itemsSalesComparison');
         Route::get('salespersons/{salesperson}/customers-sales-comparison', [SalespersonController::class, 'customersSalesComparison'])->name('customersSalesComparison');

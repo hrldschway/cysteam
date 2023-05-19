@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ItemType;
 use App\Exports\SalespersonReceivablesExport;
 use App\Models\Item;
 use App\Models\Salesperson;
+use App\Models\SalespersonCustomerCategory;
 use App\Models\Supplier;
 use App\Traits\ItemSalesTrait;
 use Carbon\Carbon;
@@ -87,6 +89,11 @@ class SalespersonController extends Controller
         return view('salesperson.details.collections', compact('salesperson'));
     }
 
+    public function salespersonItems(Salesperson $salesperson)
+    {
+        return view('salesperson.details.items', compact('salesperson'));
+    }
+
     public function performance(Salesperson $salesperson)
     {
         return view('salesperson.details.performance', compact('salesperson'));
@@ -144,4 +151,64 @@ class SalespersonController extends Controller
     {
         return view('salesperson.analysis.total-customers-placement', compact('salesperson', 'item'));
     }
+
+    public function salespersonCustomerCategories()
+    {
+        return view('salesperson.customer-category.index');
+    }
+
+    public function items(Request $request)
+	{
+        $query = Item::where('item_type', ItemType::GOODS);
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function customerCategories(Request $request)
+	{
+        $query = SalespersonCustomerCategory::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+	}
+
+    public function filterByCustomerCategories(Request $request)
+	{
+        $query = SalespersonCustomerCategory::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+        $items = collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+	}
 }

@@ -205,6 +205,11 @@ class Item extends Model
         return $this->hasMany(SupplierItem::class);
     }
 
+    public function salespersonItems()
+    {
+        return $this->hasMany(SalespersonItem::class);
+    }
+
     /**
      * The suppliers that belongs to item.
      *

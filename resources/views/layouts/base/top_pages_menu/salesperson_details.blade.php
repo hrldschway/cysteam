@@ -65,6 +65,13 @@
         </li>
         
         <li class="menu-item">
+            <a href="{{ route('salespersons.salespersonItems', $salesperson->id) }}" class="menu-link">
+                <span class="menu-text">Items</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+        
+        <li class="menu-item">
             <a href="{{ route('salespersons.performance', $salesperson->id) }}" class="menu-link">
                 <span class="menu-text">Performance</span>
                 <i class="menu-arrow"></i>
