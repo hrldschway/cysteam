@@ -346,6 +346,31 @@
                                             </td>
                                         </tr>
 
+                                        @if($purchaseOrder->supplier_receipt_number)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Supplier Receipt</span>
+                                                </td>
+                                                <td>
+                                                    @if($purchaseOrder->supplier_receipt_type)
+                                                        @switch($purchaseOrder->supplier_receipt_type)
+                                                            @case('Delivery Receipt')
+                                                                    DR -
+                                                                @break
+                                                            @case('Sales Invoice')
+                                                                    SI -
+                                                                @break
+                                                            @case('Original Receipt')
+                                                                    OR -
+                                                                @break
+                                                        @endswitch
+                                                    @endif
+                                                    {{ $purchaseOrder->supplier_receipt_number }}
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        @endif
+
                                         <tr>
                                             <td style="width: 25%;">
                                                 <span class="text-muted"> Created at</span>
