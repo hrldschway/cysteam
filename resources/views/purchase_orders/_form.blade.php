@@ -34,6 +34,38 @@
     </div>
 </div>
 
+<div class="form-group row">
+    <label for="supplier_receipt_type" class="col-md-4 col-form-label text-md-right">Supplier Receipt Type:</label>
+
+    <div class="col-md-6">
+        <select name="supplier_receipt_type" class="form-control @error('supplier_receipt_type') is-invalid @enderror searchable-select">
+            <option value="{{ null }}">Select supplier receipt type.</option>
+            @foreach ($receiptTypes as $receiptType)
+                <option value="{{ $receiptType }}" {{ (isset($purchaseOrder) && $purchaseOrder->supplier_receipt_type == $receiptType ? 'selected' : null) }}>{{ $receiptType }}</option>
+            @endforeach
+        </select>
+
+        @error('supplier_receipt_type')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>
+
+<div class="form-group row">
+    <label for="supplier_receipt_number" class="col-md-4 col-form-label text-md-right">Supplier Receipt Number:</label>
+    <div class="col-md-6">
+        <input type="text" id="supplier_receipt_number" class="form-control @error('supplier_receipt_number') is-invalid @enderror" name="supplier_receipt_number" value="{{ old('supplier_receipt_number', $purchaseOrder->supplier_receipt_number) }}" placeholder="Receipt Number" autofocus>
+
+        @error('supplier_receipt_number')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+         @enderror
+    </div>
+</div>
+
 <div id="checkModeOfPayment">
     {{-- Bank --}}
     <div class="form-group row">
@@ -66,6 +98,20 @@
         </div>
     </div>
     {{-- Check Number --}}
+</div>
+
+<div class="form-group row">
+    <label for="description" class="col-md-4 col-form-label text-md-right">Description:</label>
+
+    <div class="col-md-6">
+        <textarea id="description" placeholder="Enter description." class="form-control @error('description') is-invalid @enderror" rows="3" name="description">{{ old('description', $purchaseOrder->description ?? null) }}</textarea>
+
+        @error('description')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
 </div>
 
 <div class="form-group row">
