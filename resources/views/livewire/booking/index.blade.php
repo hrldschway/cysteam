@@ -135,7 +135,7 @@
                                                             @endif
                                                         </div>
                                                     </div>
-                                                    <div class="ml-3">
+                                                    <div class="ml-3 line-height-md">
                                                         @if ($booking->customer)
                                                             <a class="d-flex flex-col"
                                                                 href="{{ route('customers.show', $booking->customer->id) }}">
@@ -191,14 +191,12 @@
                                                                 Quotation
                                                             </label>
                                                         @endif
-                                                        <div class="d-flex align-items-center">
-                                                            <span class="d-block text-muted font-weight-bold mr-2">
-                                                                #{{ $booking->id }}
-                                                            </span>
-                                                            <span class="d-block text-muted">
-                                                                {{ $booking->created_at->format('F j, Y h:i:s A') }}
-                                                            </span>
-                                                        </div>
+                                                        <span class="d-block text-muted font-weight-bold mr-2">
+                                                            #{{ $booking->id }}
+                                                        </span>
+                                                        <span class="d-block text-muted text-sm whitespace-no-wrap">
+                                                            {{ $booking->created_at->format('F j, Y h:i:s A') }}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </td>
