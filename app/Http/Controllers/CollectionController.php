@@ -120,7 +120,8 @@ class CollectionController extends Controller
         return Excel::download((new CollectionTransactionsExport)->forCustomer($request->customer)
                 ->forSalesperson($request->salesperson)->forPaymentStatus($request->paymentStatus)
                 ->forReceiptNo($request->receiptNo)->forDueDateFilter($request->dueDateFilter)
-                ->forStartingDate($request->startingDate)->forEndingDate($request->endingDate),
+                ->forStartingDate($request->startingDate)->forEndingDate($request->endingDate)
+                ->forOrderBy($request->orderBy)->forIsIncludedFullyPaid($request->isIncludedFullyPaid),
             Carbon::today()->format('Y-m-d') . '-collection-transactions.xlsx'
         );
     }

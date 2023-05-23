@@ -22,12 +22,16 @@ class CollectionTransactions extends Component
         'page' => ['except' => 1],
         'dueDateFilter' => ['except' => ''],
         'selectedPaymentStatus' => ['except' => ''],
-        'receiptNo' => ['except' => '']
+        'receiptNo' => ['except' => ''],
+        'startingDate' => ['except' => null],
+        'endingDate' => ['except' => null],
+        'orderBy' => ['except' => 'due_date_at'],
+        'isIncludedFullyPaid' => ['except' => false],
     ];
 
     public $selectedCustomer, $selectedCustomerText;
-    public $selectedSalesperson;
-    public $dueDateFilter, $dueDateTypes;
+    public $selectedSalesperson, $isIncludedFullyPaid = false;
+    public $dueDateFilter, $dueDateTypes, $orderBy = 'due_date_at';
     public $receiptNo, $startingDate, $endingDate;
     public $selectedPaymentStatus, $paymentStatuses;
     public $salesPersons;
@@ -38,6 +42,11 @@ class CollectionTransactions extends Component
         $salesPersons = Salesperson::all();
         
         return $salesPersons;
+    }
+    
+    public function updatedIsIncludedFullyPaid($value)
+    {
+        $this->isIncludedFullyPaid = $value;
     }
 
     protected function getCollectionTransactions()
@@ -87,10 +96,15 @@ class CollectionTransactions extends Component
             }
         }
         if (checkIfValidDate($this->startingDate) && checkIfValidDate($this->endingDate)) {
-            $collectionTransactions = $collectionTransactions->whereDate('due_date_at', '>=', $this->startingDate)
-                ->whereDate('due_date_at', '<=', $this->endingDate);
+            $collectionTransactions = $collectionTransactions->whereDate($this->orderBy, '>=', $this->startingDate)
+                ->whereDate($this->orderBy, '<=', $this->endingDate);
         }
-        return $collectionTransactions->orderBy('due_date_at')
+        if (!$this->isIncludedFullyPaid) {
+			$collectionTransactions->where('balance', '>', 0);
+		} else {
+			$collectionTransactions->where('balance', '>=', 0);
+		}
+        return $collectionTransactions->orderBy($this->orderBy)
             ->paginate(15, ['*'], 'collectionTransactionPage');
     }
 
