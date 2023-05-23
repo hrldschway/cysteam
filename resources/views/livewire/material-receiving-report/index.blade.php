@@ -219,16 +219,22 @@
                                                 {{ $receiptEntryInventory->batch }}
                                             </td>
                                             <td class="text-center">
-                                                {{ $receiptEntryInventory->purchase_order_id }}
+                                                <a href="{{ route('purchaseOrders.show', $receiptEntryInventory->purchase_order_id) }}" target="_blank">
+                                                    {{ $receiptEntryInventory->purchase_order_id }}
+                                                </a>
                                             </td>
                                             <td class="text-center">
-                                                {{ $receiptEntryInventory->purchase_request_id }}
+                                                <a href="{{ route('purchaseRequests.show', $receiptEntryInventory->purchase_request_id) }}" target="_blank">
+                                                    {{ $receiptEntryInventory->purchase_request_id }}
+                                                </a>
                                             </td>
                                             <td class="text-center">
                                                 MR ID
                                             </td>
                                             <td class="text-center">
-                                                {{ object_get($receiptEntryInventory->supplier, 'name') }}
+                                                <a href="{{ route('suppliers.show', $receiptEntryInventory->supplier->id) }}" target="_blank">
+                                                    {{ object_get($receiptEntryInventory->supplier, 'name') }}
+                                                </a>
                                             </td>
                                             <td class="text-center">
                                                 {{ object_get($receiptEntryInventory->payable_transaction, 'invoice_number') }}
