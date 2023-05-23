@@ -30,6 +30,8 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
     public $startingDate;
     public $endingDate;
     public $dueDateTypes;
+    public $orderBy;
+    public $isIncludedFullyPaid;
 
     public function __construct()
     {
@@ -75,6 +77,18 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
     public function forEndingDate(?string $endingDate)
     {
         $this->endingDate = $endingDate;
+        return $this;
+    }
+
+    public function forOrderBy(?string $orderBy)
+    {
+        $this->orderBy = $orderBy;
+        return $this;
+    }
+
+    public function forIsIncludedFullyPaid(bool $isIncludedFullyPaid)
+    {
+        $this->isIncludedFullyPaid = $isIncludedFullyPaid;
         return $this;
     }
 
@@ -184,9 +198,14 @@ class CollectionTransactionsExport implements FromCollection, ShouldAutoSize, Wi
             }
         }
         if (checkIfValidDate($this->startingDate) && checkIfValidDate($this->endingDate)) {
-            $collectionTransactions = $collectionTransactions->whereDate('due_date_at', '>=', $this->startingDate)
-                ->whereDate('due_date_at', '<=', $this->endingDate);
+            $collectionTransactions = $collectionTransactions->whereDate($this->orderBy, '>=', $this->startingDate)
+                ->whereDate($this->orderBy, '<=', $this->endingDate);
         }
-        return $collectionTransactions->orderBy('due_date_at')->get();
+        if (!$this->isIncludedFullyPaid) {
+			$collectionTransactions->where('balance', '>', 0);
+		} else {
+			$collectionTransactions->where('balance', '>=', 0);
+		}
+        return $collectionTransactions->orderBy($this->orderBy)->get();
     }
 }

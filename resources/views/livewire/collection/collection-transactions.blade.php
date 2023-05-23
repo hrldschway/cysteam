@@ -10,6 +10,8 @@
              'dueDateFilter' => $dueDateFilter,
              'startingDate' => $startingDate,
              'endingDate' => $endingDate,
+             'orderBy' => $orderBy,
+             'isIncludedFullyPaid' => $isIncludedFullyPaid,
          ]) }}">
             <i class="icon-xl la la-download"></i> Export
         </a>
@@ -23,6 +25,11 @@
                 </h3>
             </div>
             <div class="card-toolbar">
+                <div class="d-flex mr-7">
+                    <label class="checkbox checkbox-square">
+                        <input wire:model="isIncludedFullyPaid" type="checkbox" name="Checkboxes13_1">
+                        <span class="mr-2"></span>Include fully paid</label>
+                </div>
                 <button wire:click="toggleFilters()" class="btn btn-icon btn-clean">
                     @if ($filterToggle)
                         <svg id="solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
@@ -115,7 +122,7 @@
                     <div class="col-md-8 px-0">
                         <div class="input-group d-flex" wire:ignore>
                             <select name="selectedPaymentStatus" id="payment-status-select"
-                                class="form-control searchable-select" style="width: 60%">
+                                class="form-control searchable-select" style="width: 50%">
                                 @foreach ($paymentStatuses as $paymentStatus)
                                     <option value="{{ $paymentStatus }}" @if ($this->selectedPaymentStatus === $paymentStatus)  @endif>
                                         {{ $paymentStatus }}
@@ -130,220 +137,247 @@
                         </div>
                     </div>
                     <div class="col-md-4 px-0">
-                        <div class="input-group d-flex justify-content-end" wire:ignore>
-                            <div class="input-group-text">
-                                <span id="kt_dashboard_daterangepicker" data-toggle="tooltip"
-                                    title="Select Transactions Date Range" data-placement="left">
-                                    <span class="text-muted font-size-base font-weight-bold"
-                                        id="kt_dashboard_daterangepicker_title">
-                                        Custom Date
-                                    </span>
-                                    <span class="text-primary font-size-base font-weight-bolder"
+                        <div class="d-flex align-items-center rounded border border-gray-500 p-1">
+                            <div wire:ignore>
+                                <div class="input-group d-flex flex-nowrap">
+                                    <select wire:model.lazy="orderBy" id="date-filter" name="date-filter"
+                                        class="form-control searchable-select">
+                                        <option value="due_date_at">Filter by due date</option>
+                                        <option value="created_at">Filter by date created</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div wire:ignore>
+                                <a class="btn btn-sm font-weight-bold" id="kt_dashboard_daterangepicker"
+                                    data-toggle="tooltip" title="Select Due Date daterange" data-placement="left">
+                                    <span class="text-muted font-size-base font-weight-bold whitespace-no-wrap"
+                                        id="kt_dashboard_daterangepicker_title">Custom Date</span>
+                                    <span class="text-primary font-size-base font-weight-bolder whitespace-no-wrap"
                                         id="kt_dashboard_daterangepicker_date">
                                         @if (request()->start)
                                             {{ date('M j', strtotime(request()->start)) . ' - ' }}
                                         @endif
-
+        
                                         @if (request()->end)
                                             {{ date('M j', strtotime(request()->end)) }}
                                         @endif
                                     </span>
-                                </span>
+                                </a>
                             </div>
                         </div>
                     </div>
                 </div>
             @endif
-
-            @if ($collectionTransactions->isNotEmpty())
-                <table
-                    class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                    <thead>
-                        <tr>
-                            <th>Customer</th>
-                            <th>SI/DR Number</th>
-                            <th>Source Type</th>
-                            <th>Amount</th>
-                            <th>Balance</th>
-                            <th>Due Date</th>
-                            <th>Date Created</th>
-                            <th>Remarks</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach ($collectionTransactions as $collectionTransaction)
-                            <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
-                                <td>
-                                    @if($collectionTransaction->collection->customer)
-                                        <div class="d-flex flex-column">
-                                            <a
-                                                href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
-                                                @if (!$collectionTransaction->collection->customer->company)
-                                                    {{ $collectionTransaction->collection->customer->personnel_name }}
-                                                @else
-                                                    {{ $collectionTransaction->collection->customer->company }}
-                                                @endif
-                                            </a>
-                                            @if (env('DISTRIBUTOR_POS'))
-                                                <span class="text-muted">
-                                                    {{ $collectionTransaction->collection->customer->extension_name }}
-                                                </span>
-                                            @else
-                                                <span class="text-muted">
-                                                    {{ $collectionTransaction->collection->customer->personnel_name }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    @endif
-                                </td>
-                                <td>
-                                    @switch($collectionTransaction->source_type)
-                                        @case(App\Models\Cart::class)
-                                            @if ($collectionTransaction->source->si_number)
-                                                <span>{{ $collectionTransaction->source->si_number }} </span>
-                                            @elseif ($collectionTransaction->source->dr_number)
-                                                <span>{{ $collectionTransaction->source->dr_number }} </span>
-                                            @else
-                                                <span>{{ $collectionTransaction->source->reference_number }} </span>
-                                            @endif
-                                        @break
-
-                                        @case(App\Models\Debt::class)
-                                            <span>Debt</span>
-                                        @break
-                                    @endswitch
-                                </td>
-                                <td>
-                                    @if ($collectionTransaction->source_type == App\Models\Cart::class)
-                                        Cart
-                                    @else
-                                        Debt
-                                    @endif
-                                </td>
-                                <td>
-                                    @money($collectionTransaction->amount ?? 0, 'PHP')
-                                </td>
-                                <td>
-                                    @money($collectionTransaction->balance ?? 0, 'PHP')
-                                </td>
-                                <td>
-                                    @if ($collectionTransaction->due_date_at)
-                                        {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
-                                    @endif
-                                </td>
-                                <td>
-                                    {{ $collectionTransaction->created_at->format('F j, Y') }}
-                                </td>
-                                <td>
-                                    {{ $collectionTransaction->remarks }}
-                                </td>
-                                <td class="text-right">
-                                    @switch($collectionTransaction->source_type)
-                                        @case('App\Models\Cart')
-                                            <div class="dropdown dropdown-inline">
-                                                <a href="#"
-                                                    class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                    <i class="ki ki-bold-more-ver"></i>
-                                                </a>
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
-                                                    style="">
-                                                    <ul class="navi navi-hover">
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('reports.receiptDetail', $collectionTransaction->source_id) }}"
-                                                                class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-receipt"></i></span>
-                                                                <span class="navi-text">View Receipt</span>
-                                                            </a>
-                                                        </li>
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('payments.create', [$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
-                                                                class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-credit-card"></i></span>
-                                                                <span class="navi-text">Make Payment</span>
-                                                            </a>
-                                                        </li>
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('collections.histories', [$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
-                                                                class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-history"></i></span>
-                                                                <span class="navi-text">History</span>
-                                                            </a>
-                                                        </li>
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('cart.setDueDate', [$collectionTransaction->source_id, $collectionTransaction->id]) }}"
-                                                                class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-calendar"></i></span>
-                                                                <span class="navi-text">Set Due Date</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        @break
-
-                                        @case('App\Models\Debt')
-                                            <div class="dropdown dropdown-inline">
-                                                <a href="#"
-                                                    class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
-                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="ki ki-bold-more-ver"></i>
-                                                </a>
-                                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
-                                                    style="">
-                                                    <ul class="navi navi-hover">
-                                                        <li class="navi-item">
-                                                            <a href="{{ route('payments.create', [$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
-                                                                class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-credit-card"></i></span>
-                                                                <span class="navi-text">Make Payment</span>
-                                                            </a>
-                                                        </li>
-                                                        <li class="navi-item">
-                                                            {{-- Todo: View details of debt --}}
-                                                            <a href="" class="navi-link">
-                                                                <span class="navi-icon"><i class="la la-eye"></i></span>
-                                                                <span class="navi-text">View Details</span>
-                                                            </a>
-                                                        </li>
-                                                        <li class="navi-item">
-                                                            {{-- Todo: set due date of CollectionTransaction --}}
-                                                            <a href="" class="navi-link">
-                                                                <span class="navi-icon"><i
-                                                                        class="la la-calendar"></i></span>
-                                                                <span class="navi-text">Set Due Date</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        @break
-
-                                        @default
-                                    @endswitch
-                                </td>
+            <div wire:loading class="col-md-12 my-3">
+                <div class="w-100 d-flex justify-content-center align-items-center">
+                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="text-dark-75 text-xl">Loading...</span>
+                </div>
+            </div>
+            <div wire:loading.remove>
+                @if ($collectionTransactions->isNotEmpty())
+                    <table
+                        class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>SI/DR Number</th>
+                                <th>Source Type</th>
+                                <th>Amount</th>
+                                <th>Balance</th>
+                                <th>Due Date</th>
+                                <th>Date Created</th>
+                                <th>Remarks</th>
+                                <th></th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
 
-                @if (method_exists($collectionTransactions, 'links'))
-                    <div class="d-flex justify-content-center">
-                        {{ $collectionTransactions->links() }}
+                        <tbody>
+                            @foreach ($collectionTransactions as $collectionTransaction)
+                                <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
+                                    <td>
+                                        @if($collectionTransaction->collection->customer)
+                                            <div class="d-flex flex-column">
+                                                <a
+                                                    href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
+                                                    @if (!$collectionTransaction->collection->customer->company)
+                                                        {{ $collectionTransaction->collection->customer->personnel_name }}
+                                                    @else
+                                                        {{ $collectionTransaction->collection->customer->company }}
+                                                    @endif
+                                                </a>
+                                                @if (env('DISTRIBUTOR_POS'))
+                                                    <span class="text-muted">
+                                                        {{ $collectionTransaction->collection->customer->extension_name }}
+                                                    </span>
+                                                @else
+                                                    <span class="text-muted">
+                                                        {{ $collectionTransaction->collection->customer->personnel_name }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @switch($collectionTransaction->source_type)
+                                            @case(App\Models\Cart::class)
+                                                @if ($collectionTransaction->source->si_number)
+                                                    <span>{{ $collectionTransaction->source->si_number }} </span>
+                                                @elseif ($collectionTransaction->source->dr_number)
+                                                    <span>{{ $collectionTransaction->source->dr_number }} </span>
+                                                @else
+                                                    <span>{{ $collectionTransaction->source->reference_number }} </span>
+                                                @endif
+                                            @break
+
+                                            @case(App\Models\Debt::class)
+                                                <span>Debt</span>
+                                            @break
+                                        @endswitch
+                                    </td>
+                                    <td>
+                                        @if ($collectionTransaction->source_type == App\Models\Cart::class)
+                                            Cart
+                                        @else
+                                            Debt
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @money($collectionTransaction->amount ?? 0, 'PHP')
+                                    </td>
+                                    <td>
+                                        @money($collectionTransaction->balance ?? 0, 'PHP')
+                                    </td>
+                                    <td>
+                                        @if ($collectionTransaction->due_date_at)
+                                            {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
+                                        @endif
+                                    </td>
+                                    <td>
+                                        {{ $collectionTransaction->created_at->format('F j, Y') }}
+                                    </td>
+                                    <td>
+                                        {{ $collectionTransaction->remarks }}
+                                    </td>
+                                    <td class="text-right">
+                                        @switch($collectionTransaction->source_type)
+                                            @case('App\Models\Cart')
+                                                <div class="dropdown dropdown-inline">
+                                                    <a href="#"
+                                                        class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                        <i class="ki ki-bold-more-ver"></i>
+                                                    </a>
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                        style="">
+                                                        <ul class="navi navi-hover">
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('reports.receiptDetail', $collectionTransaction->source_id) }}"
+                                                                    class="navi-link">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-receipt"></i></span>
+                                                                    <span class="navi-text">View Receipt</span>
+                                                                </a>
+                                                            </li>
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('payments.create', [$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
+                                                                    class="navi-link">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-credit-card"></i></span>
+                                                                    <span class="navi-text">Make Payment</span>
+                                                                </a>
+                                                            </li>
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('collections.histories', [$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
+                                                                    class="navi-link">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-history"></i></span>
+                                                                    <span class="navi-text">History</span>
+                                                                </a>
+                                                            </li>
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('cart.setDueDate', [$collectionTransaction->source_id, $collectionTransaction->id]) }}"
+                                                                    class="navi-link">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-calendar"></i></span>
+                                                                    <span class="navi-text">Set Due Date</span>
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            @break
+
+                                            @case('App\Models\Debt')
+                                                <div class="dropdown dropdown-inline">
+                                                    <a href="#"
+                                                        class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <i class="ki ki-bold-more-ver"></i>
+                                                    </a>
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                        style="">
+                                                        <ul class="navi navi-hover">
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('payments.create', [$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
+                                                                    class="navi-link">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-credit-card"></i></span>
+                                                                    <span class="navi-text">Make Payment</span>
+                                                                </a>
+                                                            </li>
+                                                            <li class="navi-item">
+                                                                {{-- Todo: View details of debt --}}
+                                                                <a href="" class="navi-link">
+                                                                    <span class="navi-icon"><i class="la la-eye"></i></span>
+                                                                    <span class="navi-text">View Details</span>
+                                                                </a>
+                                                            </li>
+                                                            <li class="navi-item">
+                                                                {{-- Todo: set due date of CollectionTransaction --}}
+                                                                <a href="" class="navi-link">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-calendar"></i></span>
+                                                                    <span class="navi-text">Set Due Date</span>
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            @break
+
+                                            @default
+                                        @endswitch
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                    @if (method_exists($collectionTransactions, 'links'))
+                        <div class="d-flex justify-content-center">
+                            {{ $collectionTransactions->links() }}
+                        </div>
+                    @endif
+                @else
+                    <div class="w-100 d-flex justify-content-center">
+                        <div class="d-flex flex-col align-items-center">
+                            <span class="svg-icon svg-icon-primary svg-icon-8x"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                    <rect x="0" y="0" width="24" height="24"/>
+                                    <path d="M3.5,21 L20.5,21 C21.3284271,21 22,20.3284271 22,19.5 L22,8.5 C22,7.67157288 21.3284271,7 20.5,7 L10,7 L7.43933983,4.43933983 C7.15803526,4.15803526 6.77650439,4 6.37867966,4 L3.5,4 C2.67157288,4 2,4.67157288 2,5.5 L2,19.5 C2,20.3284271 2.67157288,21 3.5,21 Z" fill="#000000" opacity="0.3"/>
+                                    <path d="M10.5857864,14 L9.17157288,12.5857864 C8.78104858,12.1952621 8.78104858,11.5620972 9.17157288,11.1715729 C9.56209717,10.7810486 10.1952621,10.7810486 10.5857864,11.1715729 L12,12.5857864 L13.4142136,11.1715729 C13.8047379,10.7810486 14.4379028,10.7810486 14.8284271,11.1715729 C15.2189514,11.5620972 15.2189514,12.1952621 14.8284271,12.5857864 L13.4142136,14 L14.8284271,15.4142136 C15.2189514,15.8047379 15.2189514,16.4379028 14.8284271,16.8284271 C14.4379028,17.2189514 13.8047379,17.2189514 13.4142136,16.8284271 L12,15.4142136 L10.5857864,16.8284271 C10.1952621,17.2189514 9.56209717,17.2189514 9.17157288,16.8284271 C8.78104858,16.4379028 8.78104858,15.8047379 9.17157288,15.4142136 L10.5857864,14 Z" fill="#000000"/>
+                                </g>
+                            </svg><!--end::Svg Icon--></span>
+                            @if ($receiptNo)
+                                <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $receiptNo }}"</strong>.</span>
+                            @else
+                                <span class="text-lg text-dark mt-5">There are currently no receivables.</span>
+                            @endif
+                        </div>
                     </div>
                 @endif
-            @else
-                <div class="h1 text-center">
-                    There are currently no transaction.
-                </div>
-            @endif
+            </div>
         </div>
     </div>
 </div>
@@ -355,12 +389,14 @@
             renderSalespersonSelect();
             renderDueDateSelect();
             renderPaymentStatusSelect();
+            renderDateFilterSelect();
 
             window.addEventListener('render-filter-inputs', event => {
                 renderCustomerSelect();
                 renderSalespersonSelect();
                 renderDueDateSelect();
                 renderPaymentStatusSelect();
+                renderDateFilterSelect();
 
                 $(function() {
                     var start = moment("{{ request()->start ?? now() }}");
@@ -501,6 +537,17 @@
 
             $('#payment-status-select').on('change', function(e) {
                 @this.set('selectedPaymentStatus', e.target.value);
+            });
+        }
+
+        function renderDateFilterSelect() {
+            $('#date-filter').select2({
+                placeholder: 'Select date filter.',
+                width: "100%",
+            });
+
+            $('#date-filter').on('change', function(e) {
+                @this.set('orderBy', e.target.value);
             });
         }
     </script>
