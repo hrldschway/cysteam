@@ -30,6 +30,8 @@ class PurchaseOrder extends Model
         'mode_of_payment',
         'bank',
         'check_number',
+        'supplier_receipt_type',
+        'supplier_receipt_number',
         'due_date_at',
         'is_paid',
         'expected_delivery_at',

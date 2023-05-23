@@ -8,6 +8,7 @@ use App\Enums\PurchaseOrderDetailType;
 use App\Enums\PurchaseOrderModeOfPayment;
 use App\Enums\PurchaseOrderState;
 use App\Enums\ReceiptDetailType;
+use App\Enums\ReceiptType;
 use App\Exports\PurchaseOrderExport;
 use App\Http\Requests\PurchaseOrderRequest;
 use App\Models\CompanyDetail;
@@ -51,10 +52,10 @@ class PurchaseOrderController extends Controller
     public function edit(PurchaseOrder $purchaseOrder)
     {
         $modeOfPayments = PurchaseOrderModeOfPayment::getValues();
-
+        $receiptTypes = ['Delivery Receipt', 'Sales Invoice', 'Original Receipt'];
         $paymentTerms = PaymentTerms::getValues();
 
-        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms'));
+        return view('purchase_orders.edit', compact('purchaseOrder', 'modeOfPayments', 'paymentTerms', 'receiptTypes'));
     }
 
     public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder)

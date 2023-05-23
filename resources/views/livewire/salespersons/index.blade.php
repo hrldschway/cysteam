@@ -104,7 +104,7 @@
                                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
                                                     <ul class="navi navi-hover">
                                                         <li class="navi-item">
-                                                            <a href="{{ route('salespersons.dashboard', $salesperson->salesperson_id) }}" class="navi-link">
+                                                            <a href="{{ route('salespersons.dashboard', $salesperson->id) }}" class="navi-link">
                                                             <span class="navi-icon"><i class="la la-eye"></i></span>
                                                             <span class="navi-text">View</span>
                                                             </a>
@@ -113,13 +113,13 @@
                                                         @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
                                                             <li class="navi-item">
                                                                 <a class="navi-link" style="cursor:pointer"
-                                                                    wire:click="$emit('openModal', 'salespersons.form', {{ json_encode(['salespersonId' => $salesperson->salesperson_id]) }})">
+                                                                    wire:click="$emit('openModal', 'salespersons.form', {{ json_encode(['salespersonId' => $salesperson->id]) }})">
                                                                 <span class="navi-icon"><i class="la la-pencil"></i></span>
                                                                 <span class="navi-text">Edit</span>
                                                                 </a>
                                                             </li>
                                                             <li class="navi-item">
-                                                                <a wire:click="confirm({{ $salesperson->salesperson_id }})"
+                                                                <a wire:click="confirm({{ $salesperson->id }})"
                                                                     class="btn-delete-employee-schedule navi-link" style="cursor: pointer">
                                                                     <span class="navi-icon"><i class="la la-trash"></i></span>
                                                                     <span class="navi-text">Delete</span>
