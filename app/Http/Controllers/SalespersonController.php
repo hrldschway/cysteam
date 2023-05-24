@@ -64,10 +64,10 @@ class SalespersonController extends Controller
             $salesperson->id
         );
 
-        $currentMonthSales = $sales[0]->current_month_sales;
-        $lastMonthSales = $sales[0]->last_month_sales;
-        $last2MonthsSales = $sales[0]->last_2_months_sales;
-        $last3MonthsSales = $sales[0]->last_3_months_sales;
+        $currentMonthSales = $sales[0]->current_month_sales ?? 0;
+        $lastMonthSales = $sales[0]->last_month_sales ?? 0;
+        $last2MonthsSales = $sales[0]->last_2_months_sales ?? 0;
+        $last3MonthsSales = $sales[0]->last_3_months_sales ?? 0;
 
         return view('salesperson.details.dashboard', 
             compact(
