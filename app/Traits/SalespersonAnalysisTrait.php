@@ -590,5 +590,32 @@ trait SalespersonAnalysisTrait
 
         return $sales;
 	}
+
+    public function getSalespersonSalesForLast4Months($salespersonId)
+    {
+        $startDate = Carbon::now()->startOfMonth()->subMonths(3)->format('Y-m-d');
+
+        $sales = DB::table('carts')
+            ->select(
+                'salespersons.id',
+                'salespersons.description',
+                'users.id as user_id',
+                'users.name',
+                DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(NOW()) THEN carts.total_sales ELSE 0 END) AS current_month_sales'),
+                DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH)) THEN carts.total_sales ELSE 0 END) AS last_month_sales'),
+                DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 2 MONTH)) THEN carts.total_sales ELSE 0 END) AS last_2_months_sales'),
+                DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) = MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) THEN carts.total_sales ELSE 0 END) AS last_3_months_sales'),
+                DB::raw('SUM(CASE WHEN MONTH(carts.receipt_date) >= MONTH(DATE_SUB(NOW(), INTERVAL 3 MONTH)) THEN carts.total_sales ELSE 0 END) AS total_sales')
+            )
+            ->join('salespersons', 'salespersons.id', '=', 'carts.salesperson_id')
+            ->join('users', 'users.id', '=', 'salespersons.user_id')
+            ->where('carts.state', '=', 'Completed')
+            ->where('carts.receipt_date', '>=', $startDate)
+            ->where('salespersons.id', $salespersonId)
+            ->groupBy('salespersons.id', 'salespersons.description', 'user_id', 'users.name')
+            ->get();
+
+        return $sales;
+    }
 	  
 }
