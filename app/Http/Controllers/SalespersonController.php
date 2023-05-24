@@ -60,8 +60,8 @@ class SalespersonController extends Controller
         $last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
         $last3Month  = Carbon::now()->startOfMonth()->subMonth(3)->format('Y-m');
 
-        $sales = $this->getSalesPerSalespersonLast4Months(
-            null
+        $sales = $this->getSalespersonSalesForLast4Months(
+            $salesperson->id
         );
 
         $currentMonthSales = $sales[0]->current_month_sales;
