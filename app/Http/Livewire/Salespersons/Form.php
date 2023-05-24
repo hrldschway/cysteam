@@ -16,7 +16,7 @@ class Form extends ModalComponent
     {
         return [
             'salesperson.user_id' => ['bail', 'required', 'exists:users,id'],
-            'salesperson.description' => ['bail', 'nullable']
+            'salesperson.description' => ['bail', 'required']
         ];
     }
 
