@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Salespersons;
 
 use App\Models\Salesperson;
 use App\Traits\SalespersonAnalysisTrait;
+use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
@@ -17,11 +18,21 @@ class Index extends Component
 
     public $search;
     public $isLoading = false;
+    public $currentMonth, $lastMonth,
+            $last2Month, $last3Month;
 
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
     ];
+
+    public function mount()
+    {
+        $this->currentMonth = Carbon::now()->startOfMonth()->format('Y-m');
+        $this->lastMonth = Carbon::now()->startOfMonth()->subMonth()->format('Y-m');
+        $this->last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
+        $this->last3Month  = Carbon::now()->startOfMonth()->subMonth(3)->format('Y-m');
+    }
 
     public function updatedSearch()
     {
@@ -31,14 +42,9 @@ class Index extends Component
     public function getListeners()
     {
         return [
-            'refresh',
+            'refresh' => '$refresh',
             'deleteSalesperson'
         ];
-    }
-
-    public function refresh()
-    {
-        $refresh;
     }
 
     public function confirm(Salesperson $salesperson)
