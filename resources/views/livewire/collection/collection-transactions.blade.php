@@ -181,67 +181,68 @@
                         <thead>
                             <tr>
                                 <th>Customer</th>
-                                <th>SI/DR Number</th>
-                                <th>Source Type</th>
+                                @if(!env('LENDING'))
+                                    <th>SI/DR Number</th>
+                                @endif
                                 <th>Amount</th>
                                 <th>Balance</th>
                                 <th>Due Date</th>
-                                <th>Date Created</th>
                                 <th>Remarks</th>
+                                <th>Date Created</th>
                                 <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @foreach ($collectionTransactions as $collectionTransaction)
-                                <tr @if ($collectionTransaction->balance <= 0 && $collectionTransaction->source_type != Payment::class) class="table-success" @endif>
+                                <tr>
                                     <td>
-                                        @if($collectionTransaction->collection->customer)
-                                            <div class="d-flex flex-column">
-                                                <a
-                                                    href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
-                                                    @if (!$collectionTransaction->collection->customer->company)
-                                                        {{ $collectionTransaction->collection->customer->personnel_name }}
+                                        <div class="d-flex align-items-center">
+                                            @if ($collectionTransaction->balance <= 0 &&
+                                                $collectionTransaction->source_type != App\Models\Payment::class &&
+                                                $collectionTransaction->source_type != App\Models\CancelTransaction::class)
+                                                <span class="bullet bullet-bar bg-success align-self-stretch"></span>
+                                            @endif
+                                            @if($collectionTransaction->collection->customer)
+                                                <div class="d-flex flex-column line-height-md ml-3">
+                                                    <a href="{{ route('collections.transactions', $collectionTransaction->collection->customer_id) }}">
+                                                        {{ $collectionTransaction->collection->customer->name }}
+                                                    </a>
+                                                    <span class="text-dark-75">
+                                                        @if($collectionTransaction->source_type != App\Models\LoanPenalty::class)
+                                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($collectionTransaction->source_type)) }}
+                                                        @else
+                                                            Loan {{ $collectionTransaction->extra_parameter }}
+                                                        @endif
+                                                    </span>
+                                                    <span class="font-weight-bolder text-muted">
+                                                        #<span class="text-dark-75">
+                                                            {{ $collectionTransaction->id }}
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    @if(!env('LENDING'))
+                                        <td>
+                                            @switch($collectionTransaction->source_type)
+                                                @case(App\Models\Cart::class)
+                                                    @if ($collectionTransaction->source->si_number)
+                                                        <span>{{ $collectionTransaction->source->si_number }} </span>
+                                                    @elseif ($collectionTransaction->source->dr_number)
+                                                        <span>{{ $collectionTransaction->source->dr_number }} </span>
                                                     @else
-                                                        {{ $collectionTransaction->collection->customer->company }}
+                                                        <span>{{ $collectionTransaction->source->reference_number }} </span>
                                                     @endif
-                                                </a>
-                                                @if (env('DISTRIBUTOR_POS'))
-                                                    <span class="text-muted">
-                                                        {{ $collectionTransaction->collection->customer->extension_name }}
-                                                    </span>
-                                                @else
-                                                    <span class="text-muted">
-                                                        {{ $collectionTransaction->collection->customer->personnel_name }}
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @switch($collectionTransaction->source_type)
-                                            @case(App\Models\Cart::class)
-                                                @if ($collectionTransaction->source->si_number)
-                                                    <span>{{ $collectionTransaction->source->si_number }} </span>
-                                                @elseif ($collectionTransaction->source->dr_number)
-                                                    <span>{{ $collectionTransaction->source->dr_number }} </span>
-                                                @else
-                                                    <span>{{ $collectionTransaction->source->reference_number }} </span>
-                                                @endif
-                                            @break
+                                                @break
 
-                                            @case(App\Models\Debt::class)
-                                                <span>Debt</span>
-                                            @break
-                                        @endswitch
-                                    </td>
-                                    <td>
-                                        @if ($collectionTransaction->source_type == App\Models\Cart::class)
-                                            Cart
-                                        @else
-                                            Debt
-                                        @endif
-                                    </td>
+                                                @case(App\Models\Debt::class)
+                                                    <span>Debt</span>
+                                                @break
+                                            @endswitch
+                                        </td>
+                                    @endif
                                     <td>
                                         @money($collectionTransaction->amount ?? 0, 'PHP')
                                     </td>
@@ -254,14 +255,14 @@
                                         @endif
                                     </td>
                                     <td>
-                                        {{ $collectionTransaction->created_at->format('F j, Y') }}
+                                        {{ $collectionTransaction->remarks }}
                                     </td>
                                     <td>
-                                        {{ $collectionTransaction->remarks }}
+                                        {{ $collectionTransaction->created_at->format('F j, Y') }}
                                     </td>
                                     <td class="text-right">
                                         @switch($collectionTransaction->source_type)
-                                            @case('App\Models\Cart')
+                                            @case(App\Models\Cart::class)
                                                 <div class="dropdown dropdown-inline">
                                                     <a href="#"
                                                         class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
@@ -308,7 +309,7 @@
                                                 </div>
                                             @break
 
-                                            @case('App\Models\Debt')
+                                            @case(App\Models\Debt::class)
                                                 <div class="dropdown dropdown-inline">
                                                     <a href="#"
                                                         class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
