@@ -101,6 +101,11 @@ class RepaymentForm extends Component
 
         try {
             DB::beginTransaction();
+
+			$principalBalanceAfterPayment = $this->principalBalance - $this->principal_amount;
+			$interestBalanceAfterPayment = $this->interestBalance - $this->interest_amount;
+			$vatBalanceAfterPayment = $this->vatBalance - $this->vat_amount;
+			
             if ($this->principal_amount > 0) {
                 $this->makeRepayment(
                     $collectionTransaction,
@@ -110,21 +115,10 @@ class RepaymentForm extends Component
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
                         'amount' => $this->principal_amount,
                         'payment_type' => $this->payment->payment_type,
-                        'user_id' => auth()->user()->id
-                    ]
-                );
-            }
-
-            if ($this->vat_amount > 0) {
-                $this->makeRepayment(
-                    $collectionTransaction,
-                    PaymentAmountType::LENDING_LOAN_VAT,
-                    $transactionCode,
-                    [
-                        'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
-                        'amount' => $this->vat_amount,
-                        'payment_type' => $this->payment->payment_type,
-                        'user_id' => auth()->user()->id
+                        'user_id' => auth()->user()->id,
+						'principal_balance' => $principalBalanceAfterPayment,
+						'interest_balance' => $interestBalanceAfterPayment,
+						'vat_balance' => $vatBalanceAfterPayment
                     ]
                 );
             }
@@ -138,10 +132,32 @@ class RepaymentForm extends Component
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
                         'amount' => $this->interest_amount,
                         'payment_type' => $this->payment->payment_type,
-                        'user_id' => auth()->user()->id
+                        'user_id' => auth()->user()->id,
+						'principal_balance' => $principalBalanceAfterPayment,
+						'interest_balance' => $interestBalanceAfterPayment,
+						'vat_balance' => $vatBalanceAfterPayment
                     ]
                 );
             }
+
+
+            if ($this->vat_amount > 0) {
+                $this->makeRepayment(
+                    $collectionTransaction,
+                    PaymentAmountType::LENDING_LOAN_VAT,
+                    $transactionCode,
+                    [
+                        'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
+                        'amount' => $this->vat_amount,
+                        'payment_type' => $this->payment->payment_type,
+                        'user_id' => auth()->user()->id,
+						'principal_balance' => $principalBalanceAfterPayment,
+						'interest_balance' => $interestBalanceAfterPayment,
+						'vat_balance' => $vatBalanceAfterPayment
+                    ]
+                );
+            }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -180,8 +196,6 @@ class RepaymentForm extends Component
 
         $this->payment = new Payment();
         $this->loanPrincipalBalance = $this->principalBalance;
-
-			
     }
 
     public function render()

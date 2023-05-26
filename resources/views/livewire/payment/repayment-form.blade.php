@@ -9,8 +9,8 @@
                 <div class="card-body">
                     {{-- Customer --}}
                     <div class="form-group row d-flex align-items-center">
-                        <label for="name" class="col-md-4 col-form-label text-md-right">Customer:</label>
-                        <a href="{{ route('customers.show', $collection->customer->id) }}"
+                        <label for="name" class="col-md-4 col-form-label text-md-right">Borrower:</label>
+                        <a href="{{ route('borrowers.show', $loan->borrower->id) }}"
                             class="col-md-4 col-form-label d-flex flex-col">
                             @switch(1)
                                 @case(env('LENDING'))

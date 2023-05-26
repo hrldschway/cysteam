@@ -28,9 +28,9 @@ trait CollectionTrait
 {
     use Loanable;
 
-    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null, $remarks = '', $transaction_code = null, $amortization_schedule_id = null)
+    public function collectionTransaction(Model $model, Customer $customer, CollectionTransactionType $type, $amount = 0, $due_date_at = null, $remarks = '', $transaction_code = null, $amortization_schedule_id = null, $extraData = null)
     {
-        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at, $remarks, $transaction_code, $amortization_schedule_id) {
+        DB::transaction(function () use ($model, $customer, $type, $amount, $due_date_at, $remarks, $transaction_code, $amortization_schedule_id, $extraData) {
             $collection = $this->getCollection($customer);
             $amount = $amount <> 0 ? $amount : $model->amount;
 
@@ -83,6 +83,11 @@ trait CollectionTrait
                     ) {
                         $collectionTransaction->borrower_id = $parentCollectionTransaction->borrower_id;
                         $collectionTransaction->loan_id = $parentCollectionTransaction->loan_id;
+						$loan = Loan::find($parentCollectionTransaction->loan_id);
+
+						if (!$loan) {
+							break;
+						}
 
                         $loanAmount = 0;
                         switch ($collectionTransaction->payment_type) {
@@ -119,19 +124,24 @@ trait CollectionTrait
                             ->pluck('paid_amount')
                             ->first();
 
+						// Todo: column to drop
                         $collectionTransaction->loan_balance = ($loanAmount - ($paidAmount + $amount));
-                        $collectionTransaction->save();
-                    }
+                        
+						if ($extraData) {
+							$collectionTransaction->principal_balance = $extraData['principal_balance'];
+							$collectionTransaction->interest_balance = $extraData['interest_balance'];
+							$collectionTransaction->vat_balance = $extraData['vat_balance'];
+							$collectionTransaction->save();
+						}
 
-                    if ($loan = Loan::find($parentCollectionTransaction->loan_id)) {
-                        $loan->balance = $loan->amount - $loan->paid_principal_amount;
-                        $loan->save();
+						$loan->balance = $loan->amount - $loan->paid_principal_amount;
+						$loan->save();
 
-                        if ($loan->balance == 0) {
-                            $this->completeAmortizationSchedules($loan);
-                            $loan->state = LoanState::FULLY_PAID;
-                            $loan->save();
-                        }
+						if ($loan->balance <= 0) {
+							$this->completeAmortizationSchedules($loan);
+							$loan->state = LoanState::FULLY_PAID;
+							$loan->save();
+						}
                     }
 
                     $this->updateCollection($collection);
