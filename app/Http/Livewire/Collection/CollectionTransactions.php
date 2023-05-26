@@ -57,19 +57,16 @@ class CollectionTransactions extends Component
                 $query->where('customer_id', $this->selectedCustomer);
             });
         }
-        $collectionTransactions = $collectionTransactions->whereHasMorph('source', [Cart::class], function ($query) {
-            if (Salesperson::where('id', $this->selectedSalesperson)->exists()) {
-                $query->where('salesperson_id', $this->selectedSalesperson); 
-            }
-
-            if ($this->receiptNo) {
-                $query->where(function ($query) {
-                    $query->where('si_number', 'LIKE', '%' . $this->receiptNo . '%')
-                        ->orWhere('dr_number', 'LIKE', '%' . $this->receiptNo . '%')
-                        ->orWhere('po_number', 'LIKE', '%' . $this->receiptNo . '%');
-                });
-            }
-        });
+        if (Salesperson::where('id', $this->selectedSalesperson)->exists()) {
+            $collectionTransactions = $collectionTransactions->where('salesperson_id', $this->selectedSalesperson); 
+        }
+        if ($this->receiptNo) {
+            $collectionTransactions = $collectionTransactions->where(function ($query) {
+                $query->where('si_number', 'LIKE', '%' . $this->receiptNo . '%')
+                    ->orWhere('dr_number', 'LIKE', '%' . $this->receiptNo . '%')
+                    ->orWhere('po_number', 'LIKE', '%' . $this->receiptNo . '%');
+            });
+        }
         if ($this->dueDateTypes->has($this->dueDateFilter)) {
             $collectionTransactions = $collectionTransactions->where('balance', '>', 0);
             switch ($this->dueDateFilter) {
