@@ -56,9 +56,12 @@
             </span>
 
             <span class="flex w-full rounded-md ml-3 w-auto">
-                <button wire:click.prevent="save()" wire:loading.attr="disabled" type="button"
-                    class="inline-flex justify-center w-full rounded-md border-transparent text-md bg-blue-500 px-4 py-3 text-white leading-6 font-bold hover:text-gray-700 focus:outline-none focus:border-blue-300-blue transition ease-in-out sm:text-md sm:leading-5">
-                    Save
+                <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+                    <div class="d-flex align-items-center">
+                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="save">Creating...</span>
+                    </div>
+                    <span wire:loading.remove wire:target="save">Create</span>
                 </button>
             </span>
         </div>

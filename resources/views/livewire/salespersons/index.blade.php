@@ -28,8 +28,13 @@
                     </div>
                 </div>
             </div>
-    
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+            <div wire:loading class="col-md-12 mt-8">
+                <div class="w-100 d-flex justify-content-center align-items-center">
+                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="text-dark-75 text-xl">Loading...</span>
+                </div>
+            </div>
+            <div wire:loading.remove class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12">
                         @if($salespersons->isNotEmpty())
@@ -40,10 +45,10 @@
                                     <tr>
                                         <th>Name</th>
                                         <th>Description</th>
-                                        <th>Current Month</th>
-                                        <th>Last Month</th>
-                                        <th>Last 2 Months</th>
-                                        <th>Last 3 Months</th>
+                                        <th>{{ date('F', strtotime($currentMonth)) }}</th>
+                                        <th>{{ date('F', strtotime($lastMonth)) }}</th>
+                                        <th>{{ date('F', strtotime($last2Month)) }}</th>
+                                        <th>{{ date('F', strtotime($last3Month)) }}</th>
                                         <th>Total Sales</th>
                                         <th></th>
                                     </tr>
@@ -53,7 +58,7 @@
                                     @foreach($salespersons as $salesperson)
                                     <tr>
                                         <td>
-                                            <a href="{{ route('users.show', $salesperson->id) }}">
+                                            <a href="{{ route('users.show', $salesperson->user_id) }}">
                                                 {{ $salesperson->name  }}
                                             </a>
                                         </td>
@@ -145,7 +150,7 @@
                                         </g>
                                     </svg><!--end::Svg Icon--></span>
                                     @if ($search)
-                                        <span class="text-lg text-dark mt-5">There are no results for "{{ $search }}".</span>
+                                        <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $search }}"</strong>.</span>
                                     @else
                                         <span class="text-lg text-dark mt-5">There are currently no salespersons.</span>
                                     @endif

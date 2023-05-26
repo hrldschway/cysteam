@@ -60,12 +60,23 @@ class SalespersonController extends Controller
         $last2Month  = Carbon::now()->startOfMonth()->subMonth(2)->format('Y-m');
         $last3Month  = Carbon::now()->startOfMonth()->subMonth(3)->format('Y-m');
 
+        $sales = $this->getSalespersonSalesForLast4Months(
+            $salesperson->id
+        );
+
+        $currentMonthSales = $sales[0]->current_month_sales ?? 0;
+        $lastMonthSales = $sales[0]->last_month_sales ?? 0;
+        $last2MonthsSales = $sales[0]->last_2_months_sales ?? 0;
+        $last3MonthsSales = $sales[0]->last_3_months_sales ?? 0;
+
         return view('salesperson.details.dashboard', 
             compact(
                 'salesperson', 'popularItems', 
                 'unpopularItems', 'currentMonth',
                 'lastMonth', 'last2Month',
-                'last3Month'
+                'last3Month', 'currentMonthSales',
+                'lastMonthSales', 'last2MonthsSales',
+                'last3MonthsSales'
             ));
     }
 

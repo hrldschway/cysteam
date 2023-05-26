@@ -1852,32 +1852,6 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
-     * Routes for loans
-     * 
-     * @return route
-     */
-    Route::name('loans.')->group(function () {
-        Route::get('loans', [LoanController::class, 'index'])->name('index');
-        Route::get('loans/create', [LoanController::class, 'create'])->name('create');
-        Route::get('loans/loan-calculator', [LoanController::class, 'loanCalculator'])->name('loanCalculator');
-        Route::get('borrowers/{borrower}/loans/loansExport', [LoanController::class, 'loansExport'])->name('loansExport');
-        Route::get('loans/{loan}/amortization-schedule/amortizationScheduleExport', [LoanController::class, 'amortizationScheduleExport'])->name('amortizationScheduleExport');
-        Route::get('loans/{loan}/amortization-schedule/print', [LoanController::class, 'printAmortizationSchedule'])->name('printAmortizationSchedule');
-        Route::get('collection-transactions/{collectionTransaction}/loans/{loan}/cash-receipt/print', [LoanController::class, 'printCashReceipt'])->name('printCashReceipt');
-        Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/print', [LoanController::class, 'printDisclosureReceipt'])->name('printDisclosureReceipt');
-        Route::get('loans/{loan}/non-negotiable-promisory-note/print', [LoanController::class, 'printNonNegotiablePromisoryNote'])->name('printNonNegotiablePromisoryNote');
-        Route::get('borrowers/{borrower}/loans/{loan}/amortizations/create', [LoanController::class, 'createAmortization'])->name('createAmortization');
-        Route::get('loans/{loan}/loan-disclosure-and-acknowledgement/update', [LoanController::class, 'createDisclosureReceipt'])->name('createDisclosureReceipt');
-        Route::get('loans/{loan}/loan-files', [LoanController::class, 'loanFiles'])->name('loanFiles');
-        Route::get('loans/edit/{loan}', [LoanController::class, 'edit'])->name('edit');
-        Route::get('loans/{loan}', [LoanController::class, 'show'])->name('show');
-        Route::get('loans/{loan}/collaterals/{collateral}', [LoanController::class, 'collateral'])->name('collateral');
-
-        Route::post('loans/chart/borrower-payment-progress-chart/borrowers/{borrower}', [LoanController::class, 'borrowerPaymentProgressChart'])->name('borrowerPaymentProgressChart');
-        Route::post('loans/chart/loan-payment-progress-chart/{loan}', [LoanController::class, 'loanPaymentProgressChart'])->name('loanPaymentProgressChart');
-    });
-
-    /**
      * Route for borrowers
      * 
      * @return route
@@ -1894,42 +1868,6 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('collateralTypes.')->group(function () {
         Route::get('collateral-types', [CollateralTypeController::class, 'index'])->name('index');
-    });
-
-    /**
-     * Routes for collateral
-     *
-     * @return route
-     */
-    // Route::name('collaterals.')->group(function () {
-    //     Route::get('collaterals', [CollateralController::class, 'index'])->name('index');
-    //     Route::get('collaterals/create', [CollateralController::class, 'create'])->name('create');
-    //     Route::get('collaterals/edit/{collateral}', [CollateralController::class, 'edit'])->name('edit');
-    //     Route::get('collaterals/{collateral}', [CollateralController::class, 'show'])->name('show');
-
-    //     Route::post('collaterals', [CollateralController::class, 'store'])->name('store');
-
-    //     Route::put('collaterals/{collateral}', [CollateralController::class, 'update'])->name('update');
-
-    //     Route::delete('collaterals/{collateral}', [CollateralController::class, 'destroy'])->name('destroy');
-    // });
-
-    /**
-     * Route for lending dashboard
-     * 
-     * @return route
-     */
-    Route::name('lendingDashboards.')->group(function () {
-        Route::get('lending-dashboard', [LendingDashboardController::class, 'lendingDashboard'])->name('lendingDashboard');
-        Route::get('portfolio', [LendingDashboardController::class, 'portfolio'])->name('portfolio');
-        Route::get('accounts-overview', [LendingDashboardController::class, 'accountsOverview'])->name('accountsOverview');
-        Route::get('portfolio/loan-collection-details', [LendingDashboardController::class, 'loanCollectionDetails'])->name('loanCollectionDetails');
-        Route::get('accounts-overview/loan-status', [LendingDashboardController::class, 'loanStatus'])->name('loanStatus');
-        Route::get('portfolio/loan-receivable-details', [LendingDashboardController::class, 'loanReceivables'])->name('loanReceivables');
-        Route::get('portfolio/processing-fees', [LendingDashboardController::class, 'processingFees'])->name('processingFees');
-        Route::get('portfolio/receivable-penalties', [LendingDashboardController::class, 'receivablePenalties'])->name('receivablePenalties');
-        Route::get('portfolio/loan-releases', [LendingDashboardController::class, 'loanReleases'])->name('loanReleases');
-        Route::get('lending/database-uploader', [LendingDashboardController::class, 'uploadDatabase'])->name('uploadDatabase');
     });
 
     /**
@@ -1992,3 +1930,5 @@ include 'web/charts/sales.route.php';
 include 'web/dashboard/sales_summary.route.php';
 include 'web/items/items.route.php';
 include 'web/accounting/accounting.route.php';
+include 'web/lending/dashboard.route.php';
+include 'web/lending/loans.route.php';
