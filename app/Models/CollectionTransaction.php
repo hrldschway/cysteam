@@ -51,6 +51,18 @@ class CollectionTransaction extends Model
         return $this->belongsTo(Collection::class);
     }
 
+	// Define the relationship for the reference_id foreign key
+    public function referenceParent()
+    {
+        return $this->belongsTo(CollectionTransaction::class, 'reference_id');
+    }
+
+    // Define the inverse relationship for the reference_id foreign key
+    public function referenceParentBy()
+    {
+        return $this->hasMany(CollectionTransaction::class, 'reference_id');
+    }
+
     public function collectionGroup()
     {
         return $this->belongsTo(CollectionGroup::class);
@@ -124,8 +136,8 @@ class CollectionTransaction extends Model
         }
     }
 
-    public function amortizationSchedules()
+    public function amortizationSchedule()
     {
-        return $this->hasMany(AmortizationSchedule::class);
+        return $this->belongsTo(AmortizationSchedule::class, 'amortization_schedule_id');
     }
 }
