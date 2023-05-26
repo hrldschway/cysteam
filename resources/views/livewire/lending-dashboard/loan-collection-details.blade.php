@@ -56,26 +56,25 @@
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        <!--begin: Datatable-->
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th>Borrower</th>
                                     <th>Payment Type</th>
-                                    <th>Collection for</th>
+                                    <th>Collection For</th>
                                     <th>Amount</th>
                                 </tr>
                             </thead>
     
                             <tbody>
-                                @foreach($payments as $payment)
+                                @foreach($collectionTransactions as $collectionTransaction)
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                @if ($payment->customer->file)
-                                                    <a href="{{ $payment->customer->file->url }}"
+                                                @if ($collectionTransaction->collection->customer->file)
+                                                    <a href="{{ $collectionTransaction->collection->customer->file->url }}"
                                                         target="_blank" class="img-thumbnail mr-3">
-                                                        <img src="{{ $payment->customer->file->url }}"
+                                                        <img src="{{ $collectionTransaction->collection->customer->file->url }}"
                                                             class="rounded-sm" alt="image"
                                                             style="
                                                         min-width: 40px;
@@ -87,55 +86,65 @@
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success mr-3">
                                                         <div class="symbol-label text-md">
-                                                            {{ getNameInitials($payment->customer->name) }}
+                                                            {{ getNameInitials($collectionTransaction->collection->customer->name) }}
                                                         </div>
                                                     </div>
                                                 @endif
-                                                @if($payment->collectionTransaction && $payment->collectionTransaction->loan && $payment->collectionTransaction->loan->borrower)
-                                                    <div>
-                                                        <a href="{{ route('borrowers.show', $payment->collectionTransaction->loan->borrower->id) }}"
-                                                            class="text-primary line-height-sm d-block">
-                                                            {{ $payment->customer->name }}
-                                                        </a>
-                                                        <span
-                                                            class="text-sm text-muted">{{ $payment->customer->company }}</span>
-                                                    </div>
-                                                @endif
+												<div>
+													<a href="{{ route('borrowers.show', $collectionTransaction->loan->borrower->id) }}"
+														class="text-primary line-height-sm d-block">
+														{{ $collectionTransaction->collection->customer->name }}
+													</a>
+													<span
+														class="text-sm text-muted">{{ $collectionTransaction->collection->customer->company }}</span>
+												</div>
                                             </div>
                                         </td>
 
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $payment->payment_type  }}
+                                                {{ $collectionTransaction->payment_type  }}
                                             </span>
                                         </td>
 
-                                        <td>
+										<td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                {{ $payment->payment_amount_type  }}
+												
+												@if ($collectionTransaction->referenceParent)
+														@switch($collectionTransaction->referenceParent->source_type)
+														@case('App\Models\AmortizationSchedule')
+															<a href="/loans/{{ $collectionTransaction->loan->id }}?loanTabDisplay=amortizations">
+																Amortization Due Date {{ $collectionTransaction->referenceParent->amortizationSchedule->due_date  }}
+															</a>
+														@break
+														@default
+															{{ $collectionTransaction->referenceParent->remarks }}
+													@endswitch
+												@endif
+												
+												
                                             </span>
                                         </td>
     
                                         <td>
                                             <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                @money($payment->amount ?? 0, 'PHP')
+                                                @money($collectionTransaction->amount ?? 0, 'PHP')
                                             </span>
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
-                        <!--end: Datatable-->
-    
-                        @if(method_exists($payments, 'links'))
+                        @if(method_exists($collectionTransactions, 'links'))
                             <div class="d-flex justify-content-center">
-                                {{ $payments->links() }}
+                                {{ $collectionTransactions->links() }}
                             </div>
                         @endif
                     </div>
                 </div>
             </div>
         </div>
+		
     </div>
 </div>
 

@@ -157,7 +157,6 @@ class LendingDashboardController extends Controller
 			// Todo: get url from route
 			return redirect("portfolio?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
 		}
-	
 
         $totalLoanReleases = BorrowerApplication::when($start && $end, function ($query) use ($start, $end) {
                 $query->whereBetween('released_date', [$start, $end]);
