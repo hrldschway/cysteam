@@ -36,7 +36,10 @@ class CollectionTransaction extends Model
         'extra_parameter',
         'transaction_code',
         'payment_type',
-        'amortization_schedule_id'
+        'amortization_schedule_id',
+		'principal_balance',
+		'interest_balance',
+		'vat_balance'
     ];
 
     protected $dates = [

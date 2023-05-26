@@ -9,8 +9,8 @@
                 <div class="card-body">
                     {{-- Customer --}}
                     <div class="form-group row d-flex align-items-center">
-                        <label for="name" class="col-md-4 col-form-label text-md-right">Customer:</label>
-                        <a href="{{ route('customers.show', $collection->customer->id) }}"
+                        <label for="name" class="col-md-4 col-form-label text-md-right">Borrower:</label>
+                        <a href="{{ route('borrowers.show', $loan->borrower->id) }}"
                             class="col-md-4 col-form-label d-flex flex-col">
                             @switch(1)
                                 @case(env('LENDING'))
@@ -62,7 +62,7 @@
 
                     {{-- Outstanding Balance --}}
                     <div class="form-group row">
-                        <label for="balance" class="col-md-4 col-form-label text-md-right">Balance:</label>
+                        <label for="balance" class="col-md-4 col-form-label text-md-right">Total Amortization Balance:</label>
 
                         <span class="col-md-6 col-form-label">
                             @money($collectionTransaction->balance ?? 0, 'PHP')
@@ -92,7 +92,7 @@
                                     class="form-control" placeholder="Enter principal amount" autocomplete="off"
                                     autofocus>
                                 <span class="text-muted text-xs">
-                                    Loan Principal Balance: @money($loanPrincipalBalance ?? 0, 'PHP')
+                                    Amortization Principal Balance: @money($amortizationSchedule->principal_amount ?? 0, 'PHP')
                                 </span>
 
                                 @error('principal_amount')
@@ -112,7 +112,9 @@
                                 <input type="text" wire:model.lazy="interest_amount" id="interest_amount"
                                     class="form-control" placeholder="Enter interest amount" autocomplete="off"
                                     autofocus>
-                                <span class="text-muted text-xs">@money($amortizationSchedule->interest ?? 0, 'PHP')</span>
+								<span class="text-muted text-xs">
+                                    Amortization Interest Balance: @money($amortizationSchedule->interest ?? 0, 'PHP')
+                                </span>
 
                                 @error('interest_amount')
                                     <span class="text-red-500">
@@ -129,8 +131,9 @@
                             <div class="col-md-6">
                                 <input type="text" wire:model.lazy="vat_amount" id="vat_amount" class="form-control"
                                     placeholder="Enter VAT amount" autocomplete="off" autofocus>
-                                <span class="text-muted text-xs">@money($amortizationSchedule->vat ?? 0, 'PHP')</span>
-
+								<span class="text-muted text-xs">
+                                    Amortization Vat Balance: @money($amortizationSchedule->vat ?? 0, 'PHP')
+                                </span>
                                 @error('vat_amount')
                                     <span class="text-red-500">
                                         <strong>{{ $message }}</strong>
@@ -143,7 +146,7 @@
                         {{-- Date --}}
                         <div class="form-group row">
                             <label for="paymentDate" class="col-md-4 col-form-label text-md-right">
-                                Date:
+                                Payment Date:
                             </label>
 
                             <div class="col-md-6">
@@ -226,7 +229,7 @@
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                                 <button wire:click.prevent="savePayment" type="button" class="btn btn-primary mr-3">
-                                    Pay
+                                    Create Payment
                                 </button>
                             </div>
                         </div>
@@ -234,6 +237,9 @@
                 </div>
             </div>
         </div>
+		<div class="col-md-4">
+			@include('livewire.payment.loan.loan_details')
+		</div>
     </div>
 </div>
 
