@@ -17,7 +17,7 @@
         </a>
     </li> --}}
     <li class="breadcrumb-item">
-        <a class="text-muted">Make Rrepayment</a>
+        <a class="text-muted">Make Repayment</a>
     </li>
 @endsection
 

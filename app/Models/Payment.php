@@ -23,6 +23,7 @@ class Payment extends Model
         'payment_for',
         'is_full',
         'payment_type',
+        'payment_amount_type',
         'receipt_type',
         'receipt_number',
         'bank',
