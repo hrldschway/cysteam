@@ -18,8 +18,9 @@ use App\Models\User;
 use App\Models\Size;
 use App\Http\Requests\CartRequest;
 use App\Http\Requests\ItemAdjustmentRequest;
-use App\Models\CancelTransaction;
 use App\Models\CompanyDetail;
+use App\Models\File;
+use App\Models\Receipt;
 use App\Models\ReceiptItem;
 use App\Traits\Cart\CartVoidable;
 use App\Traits\CartItemInventorable;
@@ -29,9 +30,12 @@ use App\Traits\GeneralInventorable;
 use App\Traits\Receiptable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use AttributeAccessor;
+use Dompdf\Options;
+use PDF;
 
 class CartController extends Controller
 {
@@ -657,5 +661,75 @@ class CartController extends Controller
         $receiptItem->save();
 
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Item Expiration was set!');
+    }
+
+    public function printCartReceipt(Cart $cart)
+    {
+        $latestReceipt = Receipt::where('cart_id', $cart->id)
+            ->latest()->first();
+
+        $companyName = CompanyDetail::select('content')
+            ->where('type', CompanyDetailType::NAME)
+            ->pluck('content')
+            ->first();
+
+        $companyAddress = CompanyDetail::select('content')
+            ->where('type', CompanyDetailType::ADDRESS)
+            ->pluck('content')
+            ->first();
+
+        $receiptLogo = File::select('url')
+            ->where('file_type', CompanyDetail::class)
+            ->pluck('url')
+            ->first();
+
+        $subquery = DB::table('receipt_items')
+            ->select(
+                DB::raw('
+                    receipt_items.*,
+                    name, 
+                    CEIL(CHAR_LENGTH(name) / 40) AS name_divisible_count, 
+                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 40) 
+                    AS cumulative_count
+                ')
+            )
+            ->crossJoin(DB::raw('(SELECT @cumulative_count := 0) AS init'))
+            ->join('items', 'items.id', 'receipt_items.item_id')
+            ->where('receipt_items.receipt_id', $latestReceipt->id);
+
+        $receiptItems = DB::table(DB::raw("({$subquery->toSql()}) as subquery"))
+            ->mergeBindings($subquery)
+            ->where('cumulative_count', '<=', 19)
+            ->get();
+
+        $remainingItemSpace = (int) (19 - object_get($receiptItems->last(), 'cumulative_count', 0));
+
+        // dd($receiptItems);
+
+        $options = new Options([
+            'isPHPEnabled' => true,
+            'margin-top' => '5mm',
+            'margin-bottom' => '5mm',
+            'margin-right' => '5mm',
+            'margin-left' => '5mm'
+        ]);
+
+        $pdf = PDF::loadView('cart.pdf.index', compact(
+            'companyName',
+            'companyAddress',
+            'latestReceipt',
+            'receiptLogo',
+            'receiptItems',
+            'remainingItemSpace'
+        ));
+        $pdf->setOptions([
+            'isPHPEnabled' => true,
+            'margin-top' => 0,
+            'margin-bottom' => 0,
+            'margin-right' => 0,
+            'margin-left' => 0
+        ]);
+
+        return $pdf->stream($cart->reference_number . '-receipt-detail.pdf');
     }
 }
