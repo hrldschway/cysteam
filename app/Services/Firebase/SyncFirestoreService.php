@@ -48,8 +48,8 @@ class SyncFirestoreService
 						break;
 					}
 
-					$isExist = $firebaseService->getFirestoreDocument("items/$item->id", $item->id);
 					$path = 'items';
+					$isExist = $firebaseService->getFirestoreDocument("$path/$item->id", $item->id);
 
 					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
 						if (empty($isExist)) {
@@ -81,7 +81,7 @@ class SyncFirestoreService
 						$path = "salespersons/$salespersonItem[0]['salesperson_id']/items";
 					}
 					
-					$isExist = $firebaseService->getFirestoreDocument("salespersons/$salespersonItem->salesperson_id/items/$item->id", $item->id);
+					$isExist = $firebaseService->getFirestoreDocument("$path/$item->id", $item->id);
 					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
 						if (empty($isExist)) {
 							$this->createItemInFirestore($item, $path);
