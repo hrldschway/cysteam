@@ -221,6 +221,8 @@ if (!function_exists('convertNumberToWords')) {
         $wholeNumber = strstr($number, '.') ? strstr($number, '.') : $number;
         $wholeNumberToWords = Terbilang::make($number);
         $decimalNumberToWords = Terbilang::make(substr(strrchr($number, '.'), 1));
+
+        $wholeNumberToWords = str_replace(',', '', $wholeNumberToWords);
         
         if ((int) $number <= 1) {
             $wholeNumberToWords .= ' peso ';
