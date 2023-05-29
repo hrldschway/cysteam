@@ -241,16 +241,16 @@ trait CheckoutTrait
 			// $amountToWords = $numberToWords->format(floatval($firestoreCart['payment']['partial_amount']));
 			// $amountToWords .= ($firestoreCart['payment']['partial_amount'] > 1) ? ' pesos' : ' peso';
 
-			if ($collectionTransaction) {
+			if ($collectionTransaction && isset($firestoreCart['payment']['partial_amount']) && $firestoreCart['payment']['partial_amount'] > 0) {
 				$payment = new Payment([
 					'customer_id' => $cart->customer_id,
 					'user_id' => $cart->user_id,
 					'collection_transaction_id' => $collectionTransaction->id,
-					'amount' => floatval($firestoreCart['payment']['partial_amount']),
-					'amount_to_words' => floatval($firestoreCart['payment']['partial_amount']),
+					'amount' => floatval($firestoreCart['payment']['partial_amount'] ?? 0),
+					'amount_to_words' => floatval($firestoreCart['payment']['partial_amount'] ?? 0),
 					'payment_for' => 'partial payment',
 					'payment_type' => PaymentType::CASH,
-					'date' => date('Y-m-d', strtotime($firestoreCart['receipt_date'])),
+					'date' => date('Y-m-d', isset($firestoreCart['receipt_date']) ? strtotime($firestoreCart['receipt_date']) : strtotime(now())),
 				]);
 				$payment->save();
 			}
