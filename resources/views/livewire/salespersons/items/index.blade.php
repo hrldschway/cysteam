@@ -10,7 +10,7 @@
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'salespersons.items.form', {{ json_encode(['salespersonId' => $salespersonId]) }})">
                     <i class="la la-plus"></i>
-                    Add Item
+                    Attach item
                 </button>
             </div>
         </div>

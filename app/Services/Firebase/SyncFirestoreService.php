@@ -6,7 +6,10 @@ use App\Models\SyncFirestore;
 use App\Models\CustomerSalesperson;
 use App\Traits\Firestore\ItemFirestoreTrait;
 use App\Models\Item;
+use App\Models\Salesperson;
 use App\Services\Firebase\FirebaseService;
+use App\Models\SalespersonItem;
+use Illuminate\Support\Facades\DB;
 
 class SyncFirestoreService
 {
@@ -46,14 +49,47 @@ class SyncFirestoreService
 					}
 
 					$isExist = $firebaseService->getFirestoreDocument("items/$item->id", $item->id);
+					$path = 'items';
+
 					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
 						if (empty($isExist)) {
-							$this->createItemInFirestore($item);
+							$this->createItemInFirestore($item, $path);
 						}else{
-							$this->updateItemInFirestore($item);
+							$this->updateItemInFirestore($item, $path);
 						}
 					}else{
-						$this->deleteItemInFirestore($pendingItem->source_id);
+						$this->deleteItemInFirestore($pendingItem->source_id, $path);
+					}
+				break;
+				case 'App\Models\SalespersonItem':
+					$item = Item::find($pendingItem->source_id);
+					if(!$item) {
+						break;
+					}
+
+					$salespersonItem = SalespersonItem::find($pendingItem->source_id);
+
+					if ($salespersonItem) {
+						$path = "salespersons/$salespersonItem->salesperson_id/items";
+					}else{
+						$salespersonItem = DB::select('SELECT * FROM salesperson_items id = ? ORDER by id DESC', [$pendingItem->source_id]);
+
+						if (!$salespersonItem) {
+							break;
+						}
+
+						$path = "salespersons/$salespersonItem[0]['salesperson_id']/items";
+					}
+					
+					$isExist = $firebaseService->getFirestoreDocument("salespersons/$salespersonItem->salesperson_id/items/$item->id", $item->id);
+					if ($pendingItem->event === 'create' || $pendingItem->event === 'update') {
+						if (empty($isExist)) {
+							$this->createItemInFirestore($item, $path);
+						}else{
+							$this->updateItemInFirestore($item, $path);
+						}
+					}else{
+						$this->deleteItemInFirestore($pendingItem->source_id, $path);
 					}
 				break;
 				case 'App\Models\CustomerSalesperson':

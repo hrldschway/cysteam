@@ -33,8 +33,13 @@ trait ItemFirestoreTrait
 		return false;
     }
 
-	public function createItemInFirestore(Item $item)
+	public function createItemInFirestore(Item $item, $path=null)
     {
+		// Todo: to remove after few weeks of production use
+		if (!$path) {
+			return;
+		}
+
         $finalItem = [
             "id" => $item->id,
             "query_name" => Str::lower(trim($item->name)),
@@ -58,8 +63,8 @@ trait ItemFirestoreTrait
 			"updated_at" => (string) $item->updated_at
         ];
 
-		$this->firebaseService->deleteDocument('items', $item->id);
-		$this->firebaseService->createDocument('items', $finalItem);
+		$this->firebaseService->deleteDocument($path, $item->id);
+		$this->firebaseService->createDocument($path, $finalItem);
 
 		foreach ($item->sizes as $itemSize) {
 			$sizeData = [
@@ -77,12 +82,17 @@ trait ItemFirestoreTrait
 				]
 			];
 	
-			$this->firebaseService->createDocumentSize("items/{$item->id}/sizes", $itemSize->id, $sizeData);
+			$this->firebaseService->createDocumentSize("$path/{$item->id}/sizes", $itemSize->id, $sizeData);
 		}
     }
 
-	public function updateItemInFirestore(Item $item)
+	public function updateItemInFirestore(Item $item, $path=null)
 	{
+		// Todo: to remove after few weeks of production use
+		if (!$path) {
+			return;
+		}
+
 		$data = [
 			'id' => [
 				'integerValue' => $item->id
@@ -146,7 +156,7 @@ trait ItemFirestoreTrait
 			]
 		];
 	
-		$this->firebaseService->updateDocument('items', $item->id, $data);
+		$this->firebaseService->updateDocument($path, $item->id, $data);
 	
 		foreach ($item->sizes as $itemSize) {
 			$sizeData = [
@@ -164,70 +174,18 @@ trait ItemFirestoreTrait
 				]
 			];
 	
-			$this->firebaseService->createDocumentSize("items/{$item->id}/sizes", $itemSize->id, $sizeData);
+			$this->firebaseService->createDocumentSize("$path/{$item->id}/sizes", $itemSize->id, $sizeData);
 		}
 	}
 	
 
-    public function deleteItemInFirestore($itemId)
+    public function deleteItemInFirestore($itemId, $path = null)
     {
-        $this->firebaseService->deleteDocument('items', $itemId);
-    }
+		// Todo: to remove after few weeks of production use
+		if (!$path) {
+			return;
+		}
 
-    public function attachItemSizesInFirestore(Item $item, array $sizeIds)
-    {
-        // foreach ($sizeIds as $sizeId) {
-        //     if ($size = Size::find($sizeId)) {
-        //         $this->attachSizeInFirestore($item, $size);
-        //     }
-        // }
-
-        // $this->firestore->database()->collection('sprintydigital')
-        //     ->document(env('BUSINESS_CODE'))->collection('items')
-        //     ->document($item->id)->update([
-        //         ['path' => 'relationships', 'value' => FieldValue::arrayUnion(['sizes'])]
-        //     ]);
-    }
-
-    public function detachItemSizesInFirestore(Item $item, array $sizeIds)
-    {
-        // foreach ($sizeIds as $sizeId) {
-        //     if ($size = Size::find($sizeId)) {
-        //         $this->detachSizeInFirestore($item, $size);
-        //     }
-        // }
-
-        // if ($item->sizes()->doesntExist()) {
-        //     $this->firestore->database()->collection('sprintydigital')
-        //         ->document(env('BUSINESS_CODE'))->collection('items')
-        //         ->document($item->id)->update([
-        //             ['path' => 'relationships', 'value' => FieldValue::arrayRemove(['sizes'])]
-        //         ]);
-        // }
-    }
-
-    public function attachSizeInFirestore(Item $item, Size $size)
-    {
-        // $this->firestore->database()->collection('sprintydigital')
-        //     ->document(env('BUSINESS_CODE'))->collection('items')
-        //     ->document($item->id)->collection('sizes')
-        //     ->document($size->id)->set(
-        //         $sizeFirestoreData = [
-        //             'id' => $size->id,
-        //             'name' => $size->name,
-        //             'unit_of_measurement' => $size->unit_of_measurement,
-        //             'quantity' => (float) $size->quantity
-        //         ]
-        //     );
-    }
-
-    public function detachSizeInFirestore(Item $item, Size $size)
-    {
-        // if ($isSizeExistsInFirestore = $this->checkIfSizeExistsInFirestore($item, $size->id)) {
-        //     $this->firestore->database()->collection('sprintydigital')
-        //         ->document(env('BUSINESS_CODE'))->collection('items')
-        //         ->document($item->id)->collection('sizes')
-        //         ->document($size->id)->delete();
-        // }
+        $this->firebaseService->deleteDocument($path, $itemId);
     }
 }
