@@ -8,7 +8,9 @@
             <x-font-family />
             <div class="dropdown dropdown-inline mb-2">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Quick Actions</a>
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Quick Actions
+                </a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
                     <!--begin::Navigation-->
                     <ul class="navi navi-hover">
@@ -17,13 +19,28 @@
                                 Select Action:
                             </span>
                         </li>
+
+                        <li class="navi-item">
+                            <a href="{{ route('cart.printCartReceipt', $cart->id) }}" class="navi-link">
+                                <span class="navi-icon">
+                                    <i class="fas fa-print"></i>
+                                </span>
+                                <span class="navi-text">
+                                    Print
+                                </span>
+                            </a>
+                        </li>
+
                         @if ($cart->state != App\Enums\CartState::VOID)
                             <li class="navi-item">
                                 @livewire('reports.void-cart', ['cartId' => $cart->id])
                             </li>
                         @endif
 
-                        @if ($cart->customer && ($cart->payment_type == App\Enums\ModeOfPayment::CASH || $cart->payment_type == App\Enums\ModeOfPayment::CREDIT))
+                        @if (
+                            $cart->customer &&
+                                ($cart->payment_type == App\Enums\ModeOfPayment::CASH ||
+                                    $cart->payment_type == App\Enums\ModeOfPayment::CREDIT))
                             <li class="navi-item">
                                 @livewire('reports.cash-credit-switch', ['cartId' => $cart->id])
                             </li>
@@ -61,7 +78,9 @@
                                     <span class="navi-icon">
                                         <i class="fas fa-pen"></i>
                                     </span>
-                                    <span class="navi-text">Update SI No.</span>
+                                    <span class="navi-text">
+                                        Update SI No.
+                                    </span>
                                 </a>
                             </li>
                         @endif
@@ -72,7 +91,9 @@
                                     <span class="navi-icon">
                                         <i class="fas fa-pen"></i>
                                     </span>
-                                    <span class="navi-text">Update DR No.</span>
+                                    <span class="navi-text">
+                                        Update DR No.
+                                    </span>
                                 </a>
                             </li>
                         @endif
@@ -84,7 +105,9 @@
                                         <span class="navi-icon">
                                             <i class="fas fa-paperclip"></i>
                                         </span>
-                                        <span class="navi-text">Add PO No.</span>
+                                        <span class="navi-text">
+                                            Add PO No.
+                                        </span>
                                     </a>
                                 </li>
                             @endcan
@@ -96,7 +119,9 @@
                                     <span class="navi-icon">
                                         <i class="fas fa-paperclip"></i>
                                     </span>
-                                    <span class="navi-text">Add Ship to</span>
+                                    <span class="navi-text">
+                                        Add Ship to
+                                    </span>
                                 </a>
                             </li>
                         @endif
@@ -108,7 +133,9 @@
                                         <span class="navi-icon">
                                             <i class="fas fa-user"></i>
                                         </span>
-                                        <span class="navi-text">Attach Salesman</span>
+                                        <span class="navi-text">
+                                            Attach Salesman
+                                        </span>
                                     </a>
                                 </li>
                             @endcan
@@ -119,7 +146,9 @@
                                         <span class="navi-icon">
                                             <i class="fas fa-user-alt-slash"></i>
                                         </span>
-                                        <span class="navi-text">Detach Salesman</span>
+                                        <span class="navi-text">
+                                            Detach Salesman
+                                        </span>
                                     </a>
                                 </li>
                             @endcan
@@ -132,7 +161,9 @@
                                         <span class="navi-icon">
                                             <i class="fas fa-truck"></i>
                                         </span>
-                                        <span class="navi-text">Create Delivery</span>
+                                        <span class="navi-text">
+                                            Create Delivery
+                                        </span>
                                     </a>
                                 </li>
                             @endcan
@@ -143,7 +174,9 @@
                                         <span class="navi-icon">
                                             <i class="fas fa-truck"></i>
                                         </span>
-                                        <span class="navi-text">View Delivery</span>
+                                        <span class="navi-text">
+                                            View Delivery
+                                        </span>
                                     </a>
                                 </li>
                             @endcan
@@ -155,7 +188,9 @@
                                     <span class="navi-icon">
                                         <i class="flaticon2-writing"></i>
                                     </span>
-                                    <span class="navi-text">Details</span>
+                                    <span class="navi-text">
+                                        Details
+                                    </span>
                                 </a>
                             </li>
                         @endcan
@@ -166,7 +201,9 @@
                                     <span class="navi-icon">
                                         <i class="flaticon-file-2"></i>
                                     </span>
-                                    <span class="navi-text">Split Receipts</span>
+                                    <span class="navi-text">
+                                        Split Receipts
+                                    </span>
                                 </a>
                             </li>
                         @endcan
@@ -177,7 +214,9 @@
                                     <span class="navi-icon">
                                         <i class="la la-download"></i>
                                     </span>
-                                    <span class="navi-text">Export</span>
+                                    <span class="navi-text">
+                                        Export
+                                    </span>
                                 </a>
                             </li>
                         @endcan
@@ -188,7 +227,9 @@
                                     <span class="navi-icon">
                                         <i class="fas fa-folder-open"></i>
                                     </span>
-                                    <span class="navi-text">View Documents</span>
+                                    <span class="navi-text">
+                                        View Documents
+                                    </span>
                                 </a>
                             </li>
                         @endcan
@@ -199,7 +240,9 @@
                                     <span class="navi-icon">
                                         <i class="fas fa-calendar-alt"></i>
                                     </span>
-                                    <span class="navi-text">Set Receipt Date</span>
+                                    <span class="navi-text">
+                                        Set Receipt Date
+                                    </span>
                                 </a>
                             </li>
 
@@ -208,7 +251,9 @@
                                     <span class="navi-icon">
                                         <i class="fas fa-calendar-alt"></i>
                                     </span>
-                                    <span class="navi-text">Set Expiration Date</span>
+                                    <span class="navi-text">
+                                        Set Expiration Date
+                                    </span>
                                 </a>
                             </li>
                         @endcan
@@ -219,7 +264,9 @@
                                     <span class="navi-icon">
                                         <i class="fas fa-pen-alt"></i>
                                     </span>
-                                    <span class="navi-text">Remarks</span>
+                                    <span class="navi-text">
+                                        Remarks
+                                    </span>
                                 </a>
                             </li>
                         @endcan
