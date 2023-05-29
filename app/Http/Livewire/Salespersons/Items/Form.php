@@ -3,12 +3,11 @@
 namespace App\Http\Livewire\Salespersons\Items;
 
 use App\Models\Item;
-use App\Models\SalespersonCustomerCategory;
 use App\Models\SalespersonItem;
-use App\Rules\UniqueSalespersonItem;
 use Illuminate\Validation\Rule;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
+use App\Models\SyncFirestore;
 
 class Form extends ModalComponent
 {
@@ -83,6 +82,15 @@ class Form extends ModalComponent
         $this->salesperson_customer_category_id != '' ? $this->salesperson_customer_category_id : null;
         $this->salespersonItem->price = $this->salespersonItem->price;
         $this->salespersonItem->save();
+
+		if ($this->salespersonItem) {
+			$syncFirestore = new SyncFirestore();
+			$syncFirestore->source_id = $this->salespersonItem->id;
+			$syncFirestore->source_type = get_class($this->salespersonItem);
+			$syncFirestore->event = 'create';
+			$syncFirestore->is_sync = 0;
+			$syncFirestore->save();
+		}
 
         $this->closeModal();
         $this->emitTo('salespersons.items.index', 'refresh');

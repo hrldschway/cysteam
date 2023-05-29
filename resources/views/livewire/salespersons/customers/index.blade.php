@@ -9,7 +9,7 @@
         <div class="card-toolbar">
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager']))
                 <x-jet-button wire:click="openAttachModal">
-                    <i class="icon-md la la-plus text-white mr-2"></i>Attach Customer
+                    <i class="icon-md la la-plus text-white mr-2"></i> Attach Customer
                 </x-jet-button>
             @endif
 
