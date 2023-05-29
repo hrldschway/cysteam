@@ -52,7 +52,7 @@ class PenaltyForm extends Component
     public function calculatePenaltyVatAmount()
     {
         if ($this->penalty_amount > 0) {
-            $this->penalty_vat_amount = $this->penalty_amount * (12 / 100);
+            $this->penalty_vat_amount = $this->penalty_amount * env('TAX');
         } else {
             $this->penalty_vat_amount = 0;
         }
@@ -68,7 +68,7 @@ class PenaltyForm extends Component
 
         $amount = floatval($collectionTransaction->balance);
 
-        $this->totalPenaltyAmount = $amount / (1 + (12 / 100));
+        $this->totalPenaltyAmount = $amount / (1 + env('TAX'));
         $this->totalPenaltyVatAmount = $amount - $this->totalPenaltyAmount;
 
         $this->payment = new Payment();
