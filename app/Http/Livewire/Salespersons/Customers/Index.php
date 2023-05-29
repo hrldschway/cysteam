@@ -8,6 +8,7 @@ use App\Models\Salesperson;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use App\Models\SyncFirestore;
+use Illuminate\Support\Arr;
 
 class Index extends Component
 {
@@ -29,6 +30,13 @@ class Index extends Component
                     $fail('The customer is already attached.');
                 }
             }]
+        ];
+    }
+
+    public function getListeners()
+    {
+        return [
+            'detachCustomer'
         ];
     }
 
@@ -104,10 +112,27 @@ class Index extends Component
         $this->closeModal();
     }
 
-    public function detachCustomer($customerId)
+    public function detach(Customer $customer)
     {
-        $customer = Customer::find($customerId);
-        if ($customer) {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Detach Customer',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'detachCustomer',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Detach',
+            'reverseButtons' => true,
+            'data' => ['customer' => $customer->id]
+        ]);
+    }
+
+    public function detachCustomer($data)
+    {
+        if ($customer = Customer::find(Arr::get($data, 'data.customer'))) {
 			$customerSalesperson = CustomerSalesperson::where('customer_id', $customer->id)->first();
 			if ($customerSalesperson) {
 				$syncFirestore = new SyncFirestore();
@@ -119,7 +144,7 @@ class Index extends Component
 			}
 
             $salesperson = Salesperson::find($this->salespersonId);
-            $salesperson->customers()->detach($customer->id);
+            $salesperson->customers()->updateExistingPivot($customer->id, ['deleted_at' => now()]);
 			
             $this->alert('success', '', [
                 'position' => 'center',
@@ -134,7 +159,9 @@ class Index extends Component
     {
         $salesperson = Salesperson::find($this->salespersonId);
 
-        $customers = $salesperson->customers()->searchCustomers($this->search)->latest()->paginate();
+        $customers = $salesperson->customers()->searchCustomers($this->search)
+            ->whereNull('customer_salesperson.deleted_at')
+                ->latest()->paginate();
 
         return view('livewire.salespersons.customers.index', compact('customers'));
     }

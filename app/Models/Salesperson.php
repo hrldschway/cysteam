@@ -23,14 +23,16 @@ class Salesperson extends Model
                 });
     }
 
+    public function customers()
+    {
+        return $this->belongsToMany(Customer::class, 'customer_salesperson')
+            ->withTimestamps()
+            ->withTrashed(); // Include soft-deleted customers in the relationship
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function customers()
-    {
-        return $this->belongsToMany(Customer::class)->withTimestamps();
     }
 
     public function carts()
