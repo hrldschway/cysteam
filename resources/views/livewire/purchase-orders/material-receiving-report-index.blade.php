@@ -41,7 +41,9 @@
             <div class="card-body">
                 <div class="d-flex flex-col align-items-center justify-content-start">
                     <div class="w-100 d-flex justify-content-center">
-                        <img src="{{ $companyLogo->content }}" alt="" style="height: 100px; width: 180px">
+                        @if ($companyLogo)
+                            <img src="{{ $companyLogo->content }}" alt="" style="height: 100px; width: 180px">
+                        @endif
                     </div>
                     <h1 class="text-dark mt-5 font-weight-bolder">
                         Material Receiving Report
