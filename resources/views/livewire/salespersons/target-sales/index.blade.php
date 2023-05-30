@@ -43,6 +43,8 @@
                                     <th>Month</th>
                                     <th>Target Amount</th>
                                     <th>Actual Amount</th>
+                                    <th>Updated At</th>
+                                    <th>Progress</th>
                                     <th></th>
                                 </thead>
                                 <tbody>
@@ -85,7 +87,59 @@
                                                 @money($salespersonTargetSale->actual_amount, 'PHP')
                                             </td>
                                             <td>
-                                                <div class="d-flex justify-content-end align-items-center">
+                                                {{ date('F j, Y', strtotime($salespersonTargetSale->updated_at)) }}
+                                            </td>
+                                            <td>
+                                                <div class="d-flex flex-col">
+                                                    <span class="text-sm">{{ floatval(number_format($salespersonTargetSale->actual_amount / $salespersonTargetSale->target_amount * 100, 2)) }}%</span>
+                                                    <div class="progress progress-xs mt-1 bg-success-o-60">
+                                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ $salespersonTargetSale->actual_amount / $salespersonTargetSale->target_amount * 100 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-right">
+                                                <div class="dropdown dropdown-inline">
+                                                    <a href="#"
+                                                        class="btn btn-clean btn-hover-light-primary btn-sm btn-icon"
+                                                        data-toggle="dropdown" aria-haspopup="true"
+                                                        aria-expanded="true">
+                                                        <i class="ki ki-bold-more-ver"></i>
+                                                    </a>
+                                                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
+                                                        style="">
+                                                        <ul class="navi navi-hover">
+                                                            <li class="navi-item">
+                                                                <a href="{{ route('salespersonTargetSales.show', $salespersonTargetSale->id) }}"
+                                                                    class="navi-link">
+
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-eye"></i></span>
+                                                                    <span class="navi-text">View Details</span>
+                                                                </a>
+                                                            </li>
+
+                                                            <li class="navi-item">
+                                                                <a wire:click="$emit('openModal', 'salespersons.target-sales.form', {{ json_encode(['salespersonTargetSaleId' => $salespersonTargetSale->id]) }})"
+                                                                    class="navi-link cursor-pointer">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-pencil"></i></span>
+                                                                    <span class="navi-text">Edit</span>
+                                                                </a>
+                                                            </li>
+
+                                                            <li class="navi-item">
+                                                                <a wire:click="delete({{ $salespersonTargetSale->id }})"
+                                                                    class="btn-delete-employee-schedule navi-link"
+                                                                    style="cursor: pointer">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-trash"></i></span>
+                                                                    <span class="navi-text">Delete</span>
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                {{-- <div class="d-flex justify-content-end align-items-center">
                                                     <a href="{{ route('salespersonTargetSales.show', $salespersonTargetSale->id) }}"
                                                         class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="View target sale details" data-toggle="tooltip">
                                                         <span class="svg-icon svg-icon-primary svg-icon-lg"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
@@ -116,7 +170,7 @@
                                                             </g>
                                                         </svg><!--end::Svg Icon--></span>
                                                     </a>
-                                                </div>
+                                                </div> --}}
                                             </td>
                                         </tr>
                                     @endforeach
