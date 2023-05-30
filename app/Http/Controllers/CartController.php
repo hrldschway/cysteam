@@ -665,8 +665,17 @@ class CartController extends Controller
 
     public function printCartReceipt(Cart $cart)
     {
-        $latestReceipt = Receipt::where('cart_id', $cart->id)
-            ->latest()->first();
+        $latestReceipt = Receipt::selectRaw('receipts.*')
+            ->selectRaw('customers.name as customer')
+            ->selectRaw('customers.tin')
+            ->selectRaw('customers.payment_terms')
+            ->selectRaw("CONCAT_WS(', ', barangays.name, municipalities.name) AS address")
+            ->join('customers', 'customers.id', 'receipts.customer_id')
+            ->leftJoin('municipalities', 'municipalities.id', 'customers.municipality_id')
+            ->leftJoin('barangays', 'barangays.id', 'customers.barangay_id')
+            ->where('cart_id', $cart->id)
+            ->latest()
+            ->first();
 
         $companyName = CompanyDetail::select('content')
             ->where('type', CompanyDetailType::NAME)
@@ -688,8 +697,8 @@ class CartController extends Controller
                 DB::raw('
                     receipt_items.*,
                     name, 
-                    CEIL(CHAR_LENGTH(name) / 40) AS name_divisible_count, 
-                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 40) 
+                    CEIL(CHAR_LENGTH(name) / 75) AS name_divisible_count, 
+                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 75) 
                     AS cumulative_count
                 ')
             )
@@ -702,9 +711,9 @@ class CartController extends Controller
             ->where('cumulative_count', '<=', 19)
             ->get();
 
+        $totalSales = (float) $receiptItems->sum('total_amount');
+        $vatableSales = (float) bcsub($totalSales, getVatAmount($totalSales), 2);
         $remainingItemSpace = (int) (19 - object_get($receiptItems->last(), 'cumulative_count', 0));
-
-        // dd($receiptItems);
 
         $options = new Options([
             'isPHPEnabled' => true,
@@ -720,7 +729,9 @@ class CartController extends Controller
             'latestReceipt',
             'receiptLogo',
             'receiptItems',
-            'remainingItemSpace'
+            'remainingItemSpace',
+            'vatableSales',
+            'totalSales'
         ));
         $pdf->setOptions([
             'isPHPEnabled' => true,
