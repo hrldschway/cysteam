@@ -35,7 +35,7 @@
                                     <th class="whitespace-no-wrap">Balance</th>
                                     <th class="whitespace-no-wrap">Last Payment</th>
                                     <th class="whitespace-no-wrap">Last Payment At</th>
-                                    <th class="whitespace-no-wrap">Future</th>
+                                    {{-- <th class="whitespace-no-wrap">Future</th> --}}
                                     <th class="whitespace-no-wrap">Current</th>
                                     <th class="whitespace-no-wrap">1-15 Days</th>
                                     <th class="whitespace-no-wrap">16-30 Days</th>
@@ -59,12 +59,10 @@
                                         <td>
                                             <span class="text-muted text-sm">@money($accountReceivables->sum('last_payment') ?? 0, 'PHP')</span>
                                         </td>
-                                        <td>
-                                            
-                                        </td>
-                                        <td>
+                                        <td></td>
+                                        {{-- <td>
                                             <span class="text-muted text-sm">@money($accountReceivables->sum('ar_future') ?? 0, 'PHP')</span>
-                                        </td>
+                                        </td> --}}
                                         <td>
                                             <span class="text-muted text-sm">@money($accountReceivables->sum('ar_current') ?? 0, 'PHP')</span>
                                         </td>
@@ -113,9 +111,9 @@
                                             <td>
                                                 {{ isset($accountReceivable->last_payment_at) ? Carbon\Carbon::parse($accountReceivable->last_payment_at)->diffForHumans() : '' }}
                                             </td>
-                                            <td>
+                                            {{-- <td>
                                                 @money($accountReceivable->ar_future ?? 0, 'PHP')
-                                            </td>
+                                            </td> --}}
                                             <td>
                                                 @money($accountReceivable->ar_current ?? 0, 'PHP')
                                             </td>
