@@ -127,12 +127,12 @@
 
         .input-label {
             font-size: 13px;
-            line-height: 23px;
+            line-height: 22px;
         }
 
         .input-value {
-            font-size: 10px;
-            line-height: 23px;
+            font-size: 11px;
+            line-height: 22px;
         }
 
         .item-header {
@@ -141,7 +141,7 @@
         }
 
         .item-value {
-            font-size: 9px;
+            font-size: 11px;
             line-height: 22px;
         }
 
