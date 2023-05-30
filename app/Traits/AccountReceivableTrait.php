@@ -26,7 +26,7 @@ trait AccountReceivableTrait
 				DB::raw('(IFNULL(NULLIF((SELECT SUM(collection_transactions.balance) FROM collection_transactions INNER JOIN collections ON collections.id = collection_transactions.collection_id WHERE collections.customer_id = customers.id AND collection_transactions.type=\'add\' AND collection_transactions.deleted_at IS NULL),0),0)) AS balance'),
 				'collections.last_payment',
 				'collections.last_payment_at',
-				DB::raw('(IFNULL(NULLIF((SELECT SUM(collection_transactions.balance) FROM collection_transactions INNER JOIN collections ON collections.id = collection_transactions.collection_id WHERE collection_transactions.deleted_at IS NULL AND collections.customer_id = customers.id AND collection_transactions.balance > 0 AND collection_transactions.type=\'add\' AND DATEDIFF(NOW(), collection_transactions.due_date_at) < 0),0),0)) AS ar_future'),
+				//DB::raw('(IFNULL(NULLIF((SELECT SUM(collection_transactions.balance) FROM collection_transactions INNER JOIN collections ON collections.id = collection_transactions.collection_id WHERE collection_transactions.deleted_at IS NULL AND collections.customer_id = customers.id AND collection_transactions.balance > 0 AND collection_transactions.type=\'add\' AND DATEDIFF(NOW(), collection_transactions.due_date_at) < 0),0),0)) AS ar_future'),
 				DB::raw('(IFNULL(NULLIF((SELECT SUM(collection_transactions.balance) FROM collection_transactions INNER JOIN collections ON collections.id = collection_transactions.collection_id WHERE collection_transactions.deleted_at IS NULL AND collections.customer_id = customers.id AND collection_transactions.balance > 0 AND collection_transactions.type=\'add\' AND DATE(collection_transactions.due_date_at) < DATE(NOW()) AND DATEDIFF(NOW(), collection_transactions.due_date_at) = 0),0),0)) AS ar_current'),
 				DB::raw('(IFNULL(NULLIF((SELECT SUM(collection_transactions.balance) FROM collection_transactions INNER JOIN collections ON collections.id = collection_transactions.collection_id WHERE collection_transactions.deleted_at IS NULL AND collections.customer_id = customers.id AND collection_transactions.balance > 0 AND collection_transactions.type=\'add\' AND DATE(collection_transactions.due_date_at) < DATE(NOW()) AND DATEDIFF(NOW(), collection_transactions.due_date_at) BETWEEN 1 AND 15),0),0)) AS ar_1_15_days'),
 				DB::raw('(IFNULL(NULLIF((SELECT SUM(collection_transactions.balance) FROM collection_transactions INNER JOIN collections ON collections.id = collection_transactions.collection_id WHERE collection_transactions.deleted_at IS NULL AND collections.customer_id = customers.id AND collection_transactions.balance > 0 AND collection_transactions.type=\'add\' AND DATE(collection_transactions.due_date_at) < DATE(NOW()) AND DATEDIFF(NOW(), collection_transactions.due_date_at) BETWEEN 16 AND 30),0),0)) AS ar_16_30_days'),
@@ -153,7 +153,6 @@ trait AccountReceivableTrait
 				AND collection_transactions.deleted_at IS NULL 
 				AND collection_transactions.`type` = 'add'
 				AND collection_transactions.balance > 0
-				AND date(collection_transactions.due_date_at) <= DATE(NOW())
 			ORDER BY collection_transactions.created_at DESC) as aging_ar
 			group by days_past_due) AS aging_summary");
 
@@ -179,7 +178,6 @@ trait AccountReceivableTrait
 			->whereNull('collection_transactions.deleted_at')
 			->where('collection_transactions.type', '=', 'add')
 			->where('collection_transactions.balance', '>', 0)
-			->whereDate('collection_transactions.due_date_at', '<=', DB::raw('NOW()'))
 			->whereBetween('days_past_due', [$minDays, $maxDays])
 			->orderBy('collection_transactions.due_date_at', 'asc')
 			->get();
