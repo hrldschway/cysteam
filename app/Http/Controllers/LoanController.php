@@ -96,13 +96,13 @@ class LoanController extends Controller
 		$loanInterestPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->first();
 		$loanVatPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->first();
 
-		$principalLoanBalanceAmount = $loanPrincipalPayment ? (float)$loanPrincipalPayment->principal_balance : 0;
-		$interestLoanBalanceAmount = $loanInterestPayment ? (float)$loanInterestPayment->interest_balance : 0;
-		$vatLoanBalanceAmount = $loanVatPayment ? (float)$loanVatPayment->vat_balance : 0;
+		$principalLoanBalanceAmount = $loanPrincipalPayment ? (float) $loanPrincipalPayment->principal_balance : 0;
+		$interestLoanBalanceAmount = $loanInterestPayment ? (float) $loanInterestPayment->interest_balance : 0;
+		$vatLoanBalanceAmount = $loanVatPayment ? (float) $loanVatPayment->vat_balance : 0;
 
-		$paidPrincipalAmortizationAmount = $loanPrincipalPayment ? (float)$loanPrincipalPayment->amount : 0;
-		$paidInterestAmortizationAmount = $loanInterestPayment ? (float)$loanInterestPayment->amount : 0;
-		$paidVatAmortizationAmount = $loanVatPayment ? (float)$loanVatPayment->amount : 0;
+		$paidPrincipalAmortizationAmount = $loanPrincipalPayment ? (float) $loanPrincipalPayment->amount : 0;
+		$paidInterestAmortizationAmount = $loanInterestPayment ? (float) $loanInterestPayment->amount : 0;
+		$paidVatAmortizationAmount = $loanVatPayment ? (float) $loanVatPayment->amount : 0;
 
         $amortizationSchedules = AmortizationSchedule::where('loan_id', $loan->id)->orderBy('id','DESC')->first();
 		$totalAmortizationPayment = (float) $collectionTransactions->sum('amount');
