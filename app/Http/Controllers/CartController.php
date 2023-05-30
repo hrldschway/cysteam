@@ -697,8 +697,8 @@ class CartController extends Controller
                 DB::raw('
                     receipt_items.*,
                     name, 
-                    CEIL(CHAR_LENGTH(name) / 75) AS name_divisible_count, 
-                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 75) 
+                    CEIL(CHAR_LENGTH(name) / 60) AS name_divisible_count, 
+                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 60) 
                     AS cumulative_count
                 ')
             )
