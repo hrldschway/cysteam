@@ -92,7 +92,7 @@
             &nbsp;
         </td>
         <td class="no-border input-value" style="width: 17%;">
-            P.0 123
+            &nbsp;
         </td>
     </tr>
 </table>
@@ -146,16 +146,16 @@
                         <td class="text-center item-value no-border" style="width: 7%">
                             {{ $receiptItem->unit_of_measurement }}
                         </td>
-                        <td class="text-center item-value no-border" style="width: 45%">
-                            {{ Str::substr($receiptItem->name, $i * 75, 75) }}
+                        <td class="text-center item-value no-border" style="width: 48.5%">
+                            {{ Str::substr($receiptItem->name, $i * 60, 60) }}
                         </td>
-                        <td class="text-right item-value no-border" style="width: 13%">
+                        <td class="text-right item-value no-border" style="width: 12.5%">
                             {{ number_format($receiptItem->price ?? 0, 2) }}
                         </td>
-                        <td class="text-right item-value no-border" style="width: 13%">
+                        <td class="text-right item-value no-border" style="width: 12.5%">
                             {{ number_format($receiptItem->discount ?? 0, 2) }}
                         </td>
-                        <td class="text-right item-value no-border" style="width: 13%">
+                        <td class="text-right item-value no-border" style="width: 12.5%">
                             {{ number_format($receiptItem->total_amount ?? 0, 2) }}
                         </td>
                     </tr>
@@ -167,16 +167,16 @@
                         <td class="text-center item-value no-border" style="width: 7%">
                             &nbsp;
                         </td>
-                        <td class="text-center item-value no-border" style="width: 45%">
-                            {{ Str::substr($receiptItem->name, $i * 75, 75) }}
+                        <td class="text-center item-value no-border" style="width: 48.5%">
+                            {{ Str::substr($receiptItem->name, $i * 60, 60) }}
                         </td>
-                        <td class="text-right item-value no-border" style="width: 13%">
+                        <td class="text-right item-value no-border" style="width: 12.5%">
                             &nbsp;
                         </td>
-                        <td class="text-right item-value no-border" style="width: 13%">
+                        <td class="text-right item-value no-border" style="width: 12.5%">
                             &nbsp;
                         </td>
-                        <td class="text-right item-value no-border" style="width: 13%">
+                        <td class="text-right item-value no-border" style="width: 12.5%">
                             &nbsp;
                         </td>
                     </tr>
@@ -191,31 +191,31 @@
                 <td class="text-center item-value no-border" style="width: 7%">
                     &nbsp;
                 </td>
-                <td class="text-center item-value no-border" style="width: 45%">
+                <td class="text-center item-value no-border" style="width: 48.5%">
                     &nbsp;
                 </td>
-                <td class="text-right item-value no-border" style="width: 13%">
+                <td class="text-right item-value no-border" style="width: 12.5%">
                     &nbsp;
                 </td>
-                <td class="text-right item-value no-border" style="width: 13%">
+                <td class="text-right item-value no-border" style="width: 12.5%">
                     &nbsp;
                 </td>
-                <td class="text-right item-value no-border" style="width: 13%">
+                <td class="text-right item-value no-border" style="width: 12.5%">
                     &nbsp;
                 </td>
             </tr>
         @endfor
         <tr>
-            <td class="text-center item-value no-border" style="width: 15%" colspan="2">
+            <td class="text-center item-value no-border" style="width: 14%" colspan="2">
                 &nbsp;
             </td>
-            <td class="text-center item-value no-border" style="width: 59%" colspan="2">
+            <td class="text-center item-value no-border" style="width: 61%" colspan="2">
                 &nbsp;
             </td>
-            <td class="text-right item-value no-border" style="width: 13%">
+            <td class="text-right item-value no-border" style="width: 12.5%">
                 &nbsp;
             </td>
-            <td class="text-right item-value no-border" style="width: 13%">
+            <td class="text-right item-value no-border" style="width: 12.5%">
                 &nbsp;
             </td>
         </tr>
@@ -224,112 +224,112 @@
 
 <table class="no-border">
     <tr>
-        <td class="text-left no-border" style="width: 13%">
+        <td class="text-left no-border" style="width: 14%">
             &nbsp;
         </td>
-        <td class="text-right item-value no-border" style="width: 29%">
+        <td class="text-right item-value no-border" style="width: 29.5%">
             {{ number_format($vatableSales ?? 0, 2) }}
         </td>
-        <td class="no-border" style="width: 30%">
+        <td class="no-border" style="width: 31.5%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="text-right item-value no-border" style="width: 13%">
+        <td class="text-right item-value no-border" style="width: 12.5%">
             {{ number_format($totalSales ?? 0, 2) }}
         </td>
-        <td class="text-right item-value no-border" style="width: 13%">
+        <td class="text-right item-value no-border" style="width: 12.5%">
             &nbsp;
         </td>
     </tr>
 
     <tr>
-        <td class="text-left no-border" style="width: 13%">
+        <td class="text-left no-border" style="width: 14%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 29%">
+        <td class="text-right item-value bold no-border" style="width: 29.5%">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 30%">
+        <td class="no-border" style="width: 31.5%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 13%">
+        <td class="item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 13%">
+        <td class="text-right item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
     </tr>
 
     <tr>
-        <td class="text-left no-border" style="width: 13%">
+        <td class="text-left no-border" style="width: 14%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 29%">
+        <td class="text-right item-value bold no-border" style="width: 29.5%">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 30%">
+        <td class="no-border" style="width: 31.5%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 13%">
+        <td class="item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 13%">
+        <td class="text-right item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
     </tr>
 
     <tr>
-        <td class="text-left no-border" style="width: 42%" colspan="2">
+        <td class="text-left no-border" style="width: 43.5%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 30%">
+        <td class="no-border" style="width: 31.5%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 13%">
+        <td class="item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 13%">
+        <td class="text-right item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
     </tr>
 
     <tr>
-        <td class="text-left no-border" style="width: 42%" colspan="2">
+        <td class="text-left no-border" style="width: 43.5%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 30%">
+        <td class="no-border" style="width: 31.5%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 13%">
+        <td class="item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 13%">
+        <td class="text-right item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
     </tr>
 
     <tr>
-        <td class="text-left no-border" style="width: 42%" colspan="2">
+        <td class="text-left no-border" style="width: 43.5%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 30%">
+        <td class="no-border" style="width: 31.5%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 13%">
+        <td class="item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 13%">
+        <td class="text-right item-value bold no-border" style="width: 12.5%">
             &nbsp;
         </td>
     </tr>
