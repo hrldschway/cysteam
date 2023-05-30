@@ -1,0 +1,347 @@
+<table class="no-border">
+    <tr>
+        <td class="no-border text-center">
+            <span id="company-name" class="bold" style="font-size: 1.85rem;">
+                &nbsp;
+            </span>
+        </td>
+    </tr>
+    <tr>
+        <td class="no-border text-center">
+            <span>
+                &nbsp;
+            </span>
+        </td>
+    </tr>
+    <tr>
+        <td class="no-border text-center">
+            <span class="bold">
+                &nbsp;
+            </span>
+        </td>
+    </tr>
+    <tr>
+        <td class="no-border text-center">
+            <span class="bold">
+                &nbsp;
+            </span>
+        </td>
+    </tr>
+</table>
+
+<table class="no-border">
+    <tr>
+        <td class="no-border text-left" style="width: 75%;">
+            <span class="bold" style="font-size: 1.3rem;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="no-border input-label text-left" style="width: 6%;">
+            <span class="arial">
+                &nbsp;
+            </span>
+        </td>
+        <td class="no-border input-value" style="width: 19%;">
+            {{ Carbon\Carbon::parse($latestReceipt->receipt_date)->format('F j, Y') }}
+        </td>
+    </tr>
+</table>
+
+<table class="no-border" style="margin-top: 10px;">
+    <tr>
+        <td class="no-border input-label text-left" style="width: 9%;">
+            &nbsp;
+        </td>
+        <td class="no-border input-value" style="width: 60%;">
+            {{ $latestReceipt->customer }}
+        </td>
+        <td class="no-border input-label text-left" style="width: 4%">
+            &nbsp;
+        </td>
+        <td class="no-border input-value" style="width: 20%;">
+            {{ $latestReceipt->tin }}
+        </td>
+    </tr>
+</table>
+
+<table class="no-border">
+    <tr>
+        <td class="no-border input-label text-left" style="width: 8%">
+            &nbsp;
+        </td>
+        <td class="no-border input-value" style="width: 90%;">
+            {{ $latestReceipt->address }}
+        </td>
+    </tr>
+</table>
+
+<table class="no-border">
+    <tr>
+        <td class="no-border input-label text-left" style="width: 10%">
+            &nbsp;
+        </td>
+        <td class="no-border input-value" style="width: 44%;">
+        </td>
+        <td class="no-border input-label text-center" style="width: 3%;">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 20%;">
+            {{ $latestReceipt->payment_terms }}
+        </td>
+        <td class="no-border input-label text-center" style="width: 3%">
+            &nbsp;
+        </td>
+        <td class="no-border input-value" style="width: 17%;">
+            P.0 123
+        </td>
+    </tr>
+</table>
+
+<table class="no-border">
+    <tr>
+        <td class="no-border input-label text-left" style="width: 13%;">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 20%;">
+        </td>
+        <td class="no-border input-label text-center" style="width: 15%">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 20%;">
+        </td>
+    </tr>
+</table>
+
+<table class="no-border" style="margin-top: 4px;">
+    <thead>
+        <tr>
+            <th class="item-header text-center no-border">
+                &nbsp;
+            </th>
+            <th class="item-header text-center no-border">
+                &nbsp;
+            </th>
+            <th class="item-header text-center no-border">
+                &nbsp;
+            </th>
+            <th class="item-header text-center no-border">
+                &nbsp;
+            </th>
+            <th class="item-header text-center no-border">
+                &nbsp;
+            </th>
+            <th class="item-header text-center no-border">
+                &nbsp;
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach ($receiptItems as $receiptItem)
+            @for ($i = 0; $i < $receiptItem->name_divisible_count; $i++)
+                @if ($i === 0)
+                    <tr>
+                        <td class="text-center item-value no-border" style="width: 7%">
+                            {{ number_format($receiptItem->quantity, 2) }}
+                        </td>
+                        <td class="text-center item-value no-border" style="width: 7%">
+                            {{ $receiptItem->unit_of_measurement }}
+                        </td>
+                        <td class="text-center item-value no-border" style="width: 45%">
+                            {{ Str::substr($receiptItem->name, $i * 75, 75) }}
+                        </td>
+                        <td class="text-right item-value no-border" style="width: 13%">
+                            {{ number_format($receiptItem->price ?? 0, 2) }}
+                        </td>
+                        <td class="text-right item-value no-border" style="width: 13%">
+                            {{ number_format($receiptItem->discount ?? 0, 2) }}
+                        </td>
+                        <td class="text-right item-value no-border" style="width: 13%">
+                            {{ number_format($receiptItem->total_amount ?? 0, 2) }}
+                        </td>
+                    </tr>
+                @else
+                    <tr>
+                        <td class="text-center item-value no-border" style="width: 7%">
+                            &nbsp;
+                        </td>
+                        <td class="text-center item-value no-border" style="width: 7%">
+                            &nbsp;
+                        </td>
+                        <td class="text-center item-value no-border" style="width: 45%">
+                            {{ Str::substr($receiptItem->name, $i * 75, 75) }}
+                        </td>
+                        <td class="text-right item-value no-border" style="width: 13%">
+                            &nbsp;
+                        </td>
+                        <td class="text-right item-value no-border" style="width: 13%">
+                            &nbsp;
+                        </td>
+                        <td class="text-right item-value no-border" style="width: 13%">
+                            &nbsp;
+                        </td>
+                    </tr>
+                @endif
+            @endfor
+        @endforeach
+        @for ($i = 0; $i < $remainingItemSpace; $i++)
+            <tr>
+                <td class="text-center item-value no-border" style="width: 7%">
+                    &nbsp;
+                </td>
+                <td class="text-center item-value no-border" style="width: 7%">
+                    &nbsp;
+                </td>
+                <td class="text-center item-value no-border" style="width: 45%">
+                    &nbsp;
+                </td>
+                <td class="text-right item-value no-border" style="width: 13%">
+                    &nbsp;
+                </td>
+                <td class="text-right item-value no-border" style="width: 13%">
+                    &nbsp;
+                </td>
+                <td class="text-right item-value no-border" style="width: 13%">
+                    &nbsp;
+                </td>
+            </tr>
+        @endfor
+        <tr>
+            <td class="text-center item-value no-border" style="width: 15%" colspan="2">
+                &nbsp;
+            </td>
+            <td class="text-center item-value no-border" style="width: 59%" colspan="2">
+                &nbsp;
+            </td>
+            <td class="text-right item-value no-border" style="width: 13%">
+                &nbsp;
+            </td>
+            <td class="text-right item-value no-border" style="width: 13%">
+                &nbsp;
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<table class="no-border">
+    <tr>
+        <td class="text-left no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value no-border" style="width: 29%">
+            {{ number_format($vatableSales ?? 0, 2) }}
+        </td>
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="text-right item-value no-border" style="width: 13%">
+            {{ number_format($totalSales ?? 0, 2) }}
+        </td>
+        <td class="text-right item-value no-border" style="width: 13%">
+            &nbsp;
+        </td>
+    </tr>
+
+    <tr>
+        <td class="text-left no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 29%">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+    </tr>
+
+    <tr>
+        <td class="text-left no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 29%">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+    </tr>
+
+    <tr>
+        <td class="text-left no-border" style="width: 42%" colspan="2">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+    </tr>
+
+    <tr>
+        <td class="text-left no-border" style="width: 42%" colspan="2">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+    </tr>
+
+    <tr>
+        <td class="text-left no-border" style="width: 42%" colspan="2">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 13%">
+            &nbsp;
+        </td>
+    </tr>
+
+    <tr>
+        <td class="text-left no-border" style="width: 40%" colspan="2">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 60%" colspan="3">
+            <span class="item-value bold" style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+    </tr>
+</table>
