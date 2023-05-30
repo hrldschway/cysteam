@@ -9,7 +9,7 @@ class Index extends Component
 {
     public $modelId;
     public $modelType;
-    public $commentMessage;
+    public $commentMessage = '';
 
     public function mount($modelId, $modelType)
     {
