@@ -147,9 +147,10 @@ trait Receiptable
 				$cart->is_updated = false;
 				$cart->save();
 
-				$accountingTransactionService = new AccountingTransactionService;
-				// tag to AccountingTransaction
-				$accountingTransactionService->create($cart->id, Cart::class, $cart->receipt_date);
+				// TOdo: disabled account stuff
+				// $accountingTransactionService = new AccountingTransactionService;
+				// // tag to AccountingTransaction
+				// $accountingTransactionService->create($cart->id, Cart::class, $cart->receipt_date);
 
             DB::commit();
             if(!$recentlyCreated && !app()->runningInConsole()) {

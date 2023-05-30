@@ -100,9 +100,9 @@ class LoanController extends Controller
 		$interestLoanBalanceAmount = (float)$loanInterestPayment->interest_balance ?? 0;
 		$vatLoanBalanceAmount = (float)$loanVatPayment->vat_balance ?? 0;
 
-		$paidPrincipalAmortizationAmount = (float)$loanPrincipalPayment->amount ?? 0;
-		$paidInterestAmortizationAmount = (float)$loanInterestPayment->amount ?? 0;
-		$paidVatAmortizationAmount = (float)$loanVatPayment->amount ?? 0;
+		$paidPrincipalAmortizationAmount = (float)$loanPrincipalPayment ? $loanPrincipalPayment->amount : 0;
+		$paidInterestAmortizationAmount = (float)$interestLoanBalanceAmount ? $loanInterestPayment->amount : 0;
+		$paidVatAmortizationAmount = (float)$loanVatPayment ? $loanVatPayment->amount : 0;
 
         $amortizationSchedules = AmortizationSchedule::where('loan_id', $loan->id)->orderBy('id','DESC')->first();
 		$totalAmortizationPayment = (float) $collectionTransactions->sum('amount');
