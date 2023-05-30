@@ -96,12 +96,12 @@ class LoanController extends Controller
 		$loanInterestPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->first();
 		$loanVatPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->first();
 
-		$principalLoanBalanceAmount = (float)$loanPrincipalPayment->principal_balance ?? 0;
-		$interestLoanBalanceAmount = (float)$loanInterestPayment->interest_balance ?? 0;
-		$vatLoanBalanceAmount = (float)$loanVatPayment->vat_balance ?? 0;
+		$principalLoanBalanceAmount = (float)$loanPrincipalPayment ? $loanPrincipalPayment->principal_balance : 0;
+		$interestLoanBalanceAmount = (float)$loanInterestPayment ? $loanInterestPayment->interest_balance : 0;
+		$vatLoanBalanceAmount = (float)$loanVatPayment ? $loanVatPayment->vat_balance : 0;
 
 		$paidPrincipalAmortizationAmount = (float)$loanPrincipalPayment ? $loanPrincipalPayment->amount : 0;
-		$paidInterestAmortizationAmount = (float)$interestLoanBalanceAmount ? $loanInterestPayment->amount : 0;
+		$paidInterestAmortizationAmount = (float)$loanInterestPayment ? $loanInterestPayment->amount : 0;
 		$paidVatAmortizationAmount = (float)$loanVatPayment ? $loanVatPayment->amount : 0;
 
         $amortizationSchedules = AmortizationSchedule::where('loan_id', $loan->id)->orderBy('id','DESC')->first();
