@@ -26,7 +26,7 @@
                                     <i class="fas fa-print"></i>
                                 </span>
                                 <span class="navi-text">
-                                    Print
+                                    Print Charge Sales Invoice
                                 </span>
                             </a>
                         </li>
