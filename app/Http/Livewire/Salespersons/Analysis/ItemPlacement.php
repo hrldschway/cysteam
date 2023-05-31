@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Salespersons\Analysis;
 
+use App\Models\Salesperson;
 use App\Traits\CustomWithPagination;
 use App\Traits\ItemSalesTrait;
 use Illuminate\Http\Request;
@@ -20,12 +21,14 @@ class ItemPlacement extends Component
     public $search;
     public $request;
     public $isLoading = false;
+    public $salesperson;
     public $salespersonId;
     public $startDateRange, $endDateRange;
 
     public function mount(Request $request, $salespersonId)
     {
         $this->salespersonId = $salespersonId;
+        $this->salesperson = Salesperson::find($salespersonId);
         $this->startDateRange = $request->start;
         $this->endDateRange = $request->end;
     }
