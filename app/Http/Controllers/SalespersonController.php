@@ -12,6 +12,7 @@ use App\Traits\ItemSalesTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Traits\SalespersonAnalysisTrait;
+use Illuminate\Support\Facades\DB;
 
 class SalespersonController extends Controller
 {
@@ -222,4 +223,25 @@ class SalespersonController extends Controller
             'hasMorePages' => $query->hasMorePages(),
         ]);
 	}
+
+    public function otherSalespersons(Request $request, Salesperson $salesperson)
+    {
+        $salespersons = DB::table('salespersons')
+                  ->join('users', 'salespersons.user_id', '=', 'users.id')
+                  ->selectRaw("salespersons.*, CONCAT(users.name, ' (', salespersons.description, ')') as text")
+                  ->where('salespersons.id', '!=', $salesperson->id);
+
+        if ($request->search) {
+            $salespersons->whereHas('user', function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            });
+        }
+        
+        $salespersons = $salespersons->paginate(5);
+
+        return response()->json([
+            'results' => $salespersons->items(),
+            'hasMorePages' => $salespersons->hasMorePages()
+        ]);
+    }
 }

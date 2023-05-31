@@ -33,7 +33,7 @@ class SalespersonTargetSaleController extends Controller
     {
         $salespersons = DB::table('salespersons')
                   ->join('users', 'salespersons.user_id', '=', 'users.id')
-                  ->selectRaw('salespersons.*, CONCAT(users.name) as text');
+                  ->selectRaw("salespersons.*, CONCAT(users.name, ' (', salespersons.description, ')') as text");
 
         if ($request->search) {
             $salespersons->whereHas('user', function ($query) use ($request) {
