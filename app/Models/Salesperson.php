@@ -26,8 +26,7 @@ class Salesperson extends Model
     public function customers()
     {
         return $this->belongsToMany(Customer::class, 'customer_salesperson')
-            ->withTimestamps()
-            ->withTrashed(); // Include soft-deleted customers in the relationship
+            ->withTimestamps();
     }
 
     public function user()
