@@ -10,7 +10,7 @@ class SalespersonItem extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillables = [
+    protected $fillable = [
         'salesperson_id',
         'item_id',
         'salesperson_customer_category_id',
