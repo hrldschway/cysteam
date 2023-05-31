@@ -154,8 +154,12 @@ class SalespersonController extends Controller
         return view('salesperson.popular-unpopular-items', compact('salesperson'));
     }
 
-    public function itemPlacement(Salesperson $salesperson)
-    {
+    public function itemPlacement(Request $request, Salesperson $salesperson)
+    { 
+        if (!$request->start && !$request->filter =='range') {
+            $now = Carbon::now();
+            return redirect("salespersons/".$salesperson->id."/item-placement?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+        }
         return view('salesperson.analysis.item-placement', compact('salesperson'));
     }
 

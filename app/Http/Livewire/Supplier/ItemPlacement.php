@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Supplier;
 
+use App\Models\Customer;
 use App\Traits\CustomWithPagination;
 use App\Traits\ItemSalesTrait;
 use Illuminate\Http\Request;
@@ -49,7 +50,8 @@ class ItemPlacement extends Component
     public function render()
     {
         $items = $this->fetchData();
+        $totalCustomers = Customer::count();
 
-        return view('livewire.supplier.item-placement', compact('items'));
+        return view('livewire.supplier.item-placement', compact('items', 'totalCustomers'));
     }
 }
