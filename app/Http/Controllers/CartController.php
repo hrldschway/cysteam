@@ -663,8 +663,11 @@ class CartController extends Controller
         return redirect()->route('reports.receiptDetail', $cart->id)->withStatus('Item Expiration was set!');
     }
 
-    public function printCartReceipt(Cart $cart)
+    public function printCartReceipt(Request $request, Cart $cart)
     {
+        $endingPageCount = (int) ((object_get($request, 'page', 1) * object_get($request, 'perPage', 19)));
+        $startingPageCount = (int) (($endingPageCount - object_get($request, 'perPage', 19)) + 1);
+
         $latestReceipt = Receipt::selectRaw('receipts.*')
             ->selectRaw('customers.name as customer')
             ->selectRaw('customers.tin')
@@ -708,7 +711,7 @@ class CartController extends Controller
 
         $receiptItems = DB::table(DB::raw("({$subquery->toSql()}) as subquery"))
             ->mergeBindings($subquery)
-            ->where('cumulative_count', '<=', 19)
+            ->whereBetween('cumulative_count', [$startingPageCount, $endingPageCount])
             ->get();
 
         $totalSales = (float) $receiptItems->sum('total_amount');
