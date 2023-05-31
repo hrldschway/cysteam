@@ -3,9 +3,47 @@
 @section('title', "Receipt's Details")
 
 @section('content')
-    <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
+    <div class="d-flex justify-content-between">
+        <div class="ml-2 mt-3">
+            <span class="label label-xl label-info label-inline">
+                Payment Status: {{ $receipt->payment_type }}
+            </span>
+        </div>
         <div class="card-toolbar">
+            <div class="dropdown dropdown-inline mb-2">
+                <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Charge Sales Invoice
+                </a>
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="width: 350px">
+                    <!--begin::Navigation-->
+                    <ul class="navi navi-hover">
+                        <li class="navi-header pb-1">
+                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                Print Charge Sales Invoice:
+                            </span>
+                        </li>
+
+                        @foreach ($receiptItemPages as $receiptItemPage)
+                            <li class="navi-item">
+                                <a href="{{ route('cart.printCartReceipt', ['cart' => $cart->id, 'page' => $receiptItemPage]) }}"
+                                    class="navi-link" target="_blank">
+                                    <span class="navi-icon">
+                                        <i class="fas fa-print"></i>
+                                    </span>
+                                    <span class="navi-text">
+                                        Page {{ $receiptItemPage }}
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <!--end::Navigation-->
+                </div>
+            </div>
+
             <x-font-family />
+
             <div class="dropdown dropdown-inline mb-2">
                 <a href="#" class="btn btn-white font-weight-bolder no-printme m-1 dropdown-toggle"
                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -275,6 +313,9 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div class="card-toolbar text-right m-2 offset-md-4 d-flex flex-col justify-content-start">
         <div class="DefaultClass" id="font">
             @include('reports.details.distributor')
         </div>
