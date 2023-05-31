@@ -7,6 +7,10 @@
                 </h3>
             </div>
             <div class="card-toolbar">
+                <button wire:click="$emit('openModal', 'salespersons.items.copy-items-form', {{ json_encode(['salespersonId' => $salespersonId]) }})" 
+                    class="btn btn-sm btn-primary mr-2">
+                    Copy Items From Another Salesperson
+                </button>
                 <button class="btn btn-sm btn-primary"
                 wire:click="$emit('openModal', 'salespersons.items.form', {{ json_encode(['salespersonId' => $salespersonId]) }})">
                     <i class="la la-plus"></i>
@@ -136,7 +140,6 @@
             $('#filter-customer-category').select2({
                 placeholder: 'Select customer category.',
                 width: '220px',
-                allowClear: true,
                 ajax: {
                     url: "{{ route('salespersons.filterByCustomerCategories') }}",
                     data: function (params) {
