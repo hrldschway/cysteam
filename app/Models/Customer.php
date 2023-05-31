@@ -80,8 +80,7 @@ class Customer extends Model
     public function salespersons()
     {
         return $this->belongsToMany(Salesperson::class, 'customer_salesperson')
-            ->withTimestamps()
-            ->withTrashed(); // Include soft-deleted salespersons in the relationship
+            ->withTimestamps();
     }
 
     // Todo: move to trait or use date range
