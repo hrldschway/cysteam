@@ -29,7 +29,7 @@
     </tr>
 </table>
 
-<table class="no-border">
+<table class="no-border" style="margin-top: 3px;">
     <tr>
         <td class="no-border text-left" style="width: 75%;">
             <span class="bold" style="font-size: 1.3rem;">
