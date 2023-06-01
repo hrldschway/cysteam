@@ -19,7 +19,8 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
         'page' => ['except' => 1],
-        'search' => ['except' => '']
+        'search' => ['except' => ''],
+        'selectedSource' => ['except' => 'All']
     ];
 
     public $search;
