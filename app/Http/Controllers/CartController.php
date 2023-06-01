@@ -714,10 +714,14 @@ class CartController extends Controller
             ->whereBetween('cumulative_count', [$startingPageCount, $endingPageCount])
             ->get();
 
-        $totalSales = (float) $receiptItems->sum('total_amount');
+			
+        $totalSales = $cart->total_sales + ($cart->total_item_discount + $cart->discount);
+		$salesAfterDiscount = $cart->total_sales - ($cart->total_item_discount + $cart->discount);
+		
+		$vat = $salesAfterDiscount * env('TAX');
         $vatableSales = (float) bcsub($totalSales, getVatAmount($totalSales), 2);
         $remainingItemSpace = (int) (19 - object_get($receiptItems->last(), 'cumulative_count', 0));
-
+		
         $options = new Options([
             'isPHPEnabled' => true,
             'margin-top' => '5mm',
@@ -734,7 +738,9 @@ class CartController extends Controller
             'receiptItems',
             'remainingItemSpace',
             'vatableSales',
-            'totalSales'
+            'totalSales',
+			'vat',
+			'cart'
         ));
         $pdf->setOptions([
             'isPHPEnabled' => true,

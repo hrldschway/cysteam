@@ -1,3 +1,4 @@
+
 <table class="no-border">
     <tr>
         <td class="no-border text-center">
@@ -29,7 +30,7 @@
     </tr>
 </table>
 
-<table class="no-border" style="margin-top: 3px;">
+<table class="no-border" style="margin-top: 7px;">
     <tr>
         <td class="no-border text-left" style="width: 75%;">
             <span class="bold" style="font-size: 1.3rem;">
@@ -146,7 +147,7 @@
                         <td class="text-center item-value no-border" style="width: 7%">
                             {{ $receiptItem->unit_of_measurement }}
                         </td>
-                        <td class="text-center item-value no-border" style="width: 48.5%">
+                        <td class="text-center item-value no-border" style="width: 47%">
                             {{ Str::substr($receiptItem->name, $i * 60, 60) }}
                         </td>
                         <td class="text-right item-value no-border" style="width: 12.5%">
@@ -167,7 +168,7 @@
                         <td class="text-center item-value no-border" style="width: 7%">
                             &nbsp;
                         </td>
-                        <td class="text-center item-value no-border" style="width: 48.5%">
+                        <td class="text-center item-value no-border" style="width: 47%">
                             {{ Str::substr($receiptItem->name, $i * 60, 60) }}
                         </td>
                         <td class="text-right item-value no-border" style="width: 12.5%">
@@ -191,7 +192,7 @@
                 <td class="text-center item-value no-border" style="width: 7%">
                     &nbsp;
                 </td>
-                <td class="text-center item-value no-border" style="width: 48.5%">
+                <td class="text-center item-value no-border" style="width: 47%">
                     &nbsp;
                 </td>
                 <td class="text-right item-value no-border" style="width: 12.5%">
@@ -228,18 +229,38 @@
             &nbsp;
         </td>
         <td class="text-right item-value no-border" style="width: 29.5%">
-            {{ number_format($vatableSales ?? 0, 2) }}
+			&nbsp;
         </td>
-        <td class="no-border" style="width: 31.5%">
+        <td class="no-border" style="width: 30%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
+        </td>
+        <td class="text-right item-value no-border" style="width: 14%">
+            &nbsp;
         </td>
         <td class="text-right item-value no-border" style="width: 12.5%">
             {{ number_format($totalSales ?? 0, 2) }}
         </td>
+    </tr>
+
+    <tr>
+        <td class="text-left no-border" style="width: 14%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 29.5%">
+            &nbsp;
+        </td>
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
+                &nbsp;
+            </span>
+        </td>
+        <td class="text-right item-value no-border" style="width: 14%">
+            &nbsp;
+        </td>
         <td class="text-right item-value no-border" style="width: 12.5%">
-            &nbsp;
+            {{ number_format($cart->vat_amount ?? 0, 2) }}
         </td>
     </tr>
 
@@ -250,36 +271,16 @@
         <td class="text-right item-value bold no-border" style="width: 29.5%">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 31.5%">
+        <td class="no-border" style="width: 30%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 12.5%">
-            &nbsp;
+		<td class="text-right item-value no-border" style="width: 14%">
+			&nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 12.5%">
-            &nbsp;
-        </td>
-    </tr>
-
-    <tr>
-        <td class="text-left no-border" style="width: 14%">
-            &nbsp;
-        </td>
-        <td class="text-right item-value bold no-border" style="width: 29.5%">
-            &nbsp;
-        </td>
-        <td class="no-border" style="width: 31.5%">
-            <span style="margin-left: 10px;">
-                &nbsp;
-            </span>
-        </td>
-        <td class="item-value bold no-border" style="width: 12.5%">
-            &nbsp;
-        </td>
-        <td class="text-right item-value bold no-border" style="width: 12.5%">
-            &nbsp;
+        <td class="text-right item-value no-border" style="width: 12.5%">
+            {{ number_format($cart->vatable_sales ?? 0, 2) }}
         </td>
     </tr>
 
@@ -287,16 +288,16 @@
         <td class="text-left no-border" style="width: 43.5%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 31.5%">
-            <span style="margin-left: 10px;">
-                &nbsp;
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 115px; font-size: 11px">
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ Other Discount 
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 12.5%">
-            &nbsp;
+        <td class="text-right item-value no-border" style="width: 14%">
+			&nbsp; 
         </td>
-        <td class="text-right item-value bold no-border" style="width: 12.5%">
-            &nbsp;
+        <td class="text-right item-value no-border" style="width: 12.5%">
+            {{ number_format($cart->total_item_discount + $cart->discount ?? 0, 2) }}
         </td>
     </tr>
 
@@ -304,16 +305,16 @@
         <td class="text-left no-border" style="width: 43.5%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 31.5%">
+        <td class="no-border" style="width: 30%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 12.5%">
+        <td class="text-right item-value no-border" style="width: 14%;">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 12.5%">
-            &nbsp;
+        <td class="text-right item-value no-border" style="width: 12.5%">
+            {{ number_format($cart->total_sales ?? 0, 2) }}
         </td>
     </tr>
 
@@ -321,27 +322,33 @@
         <td class="text-left no-border" style="width: 43.5%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 31.5%">
+        <td class="no-border" style="width: 30%">
             <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
-        <td class="item-value bold no-border" style="width: 12.5%">
+        <td class="text-right item-value no-border" style="width: 14%">
             &nbsp;
         </td>
-        <td class="text-right item-value bold no-border" style="width: 12.5%">
-            &nbsp;
+        <td class="text-right item-value no-border" style="width: 12.5%">
+            {{ number_format($cart->vat_amount ?? 0, 2) }}
         </td>
     </tr>
-
-    <tr>
-        <td class="text-left no-border" style="width: 40%" colspan="2">
+	<tr>
+        <td class="text-left no-border" style="width: 43.5%" colspan="2">
             &nbsp;
         </td>
-        <td class="no-border" style="width: 60%" colspan="3">
-            <span class="item-value bold" style="margin-left: 10px;">
+        <td class="no-border" style="width: 30%">
+            <span style="margin-left: 10px;">
                 &nbsp;
             </span>
         </td>
+        <td class="text-right item-value no-border" style="width: 14%">
+            &nbsp;
+        </td>
+        <td class="text-right item-value bold no-border" style="width: 12.5%">
+            {{ number_format($cart->total_sales ?? 0, 2) }}
+        </td>
     </tr>
+
 </table>
