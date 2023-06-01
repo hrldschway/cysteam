@@ -667,6 +667,7 @@ class CartController extends Controller
     {
         $endingPageCount = (int) ((object_get($request, 'page', 1) * object_get($request, 'perPage', 19)));
         $startingPageCount = (int) (($endingPageCount - object_get($request, 'perPage', 19)) + 1);
+		$printTotal = (int) $request->printTotal;
 
         $latestReceipt = Receipt::selectRaw('receipts.*')
             ->selectRaw('customers.name as customer')
@@ -741,7 +742,8 @@ class CartController extends Controller
             'vatableSales',
             'totalSales',
 			'vat',
-			'cart'
+			'cart',
+			'printTotal'
         ));
         $pdf->setOptions([
             'isPHPEnabled' => true,
