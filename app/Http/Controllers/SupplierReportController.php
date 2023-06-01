@@ -13,15 +13,24 @@ use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\ReceiptItem;
 use App\Models\Supplier;
+use App\Models\User;
 use App\Traits\SupplierReportTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class SupplierReportController extends Controller
 {
     use SupplierReportTrait;
+
+    public function getSuppplierId()
+    {
+        return 
+            DB::table('supplier_user')->where('user_id', auth()
+                ->user()->id)->first()->supplier_id;
+    }
 
     public function index(Request $request)
     {
@@ -157,18 +166,14 @@ class SupplierReportController extends Controller
 
     public function comparativeSalesPerItem()
     {
-        $supplierId = Supplier::whereHas('user', function ($query) {
-            $query->where('id', Auth::user()->id);
-        })->first()->id;
+        $supplierId = $this->getSuppplierId();
 
         return view('supplier.comparative_sales_per_items', compact('supplierId'));
     }
 
     public function itemPlacement(Request $request)
     {
-        $supplierId = Supplier::whereHas('user', function ($query) {
-            $query->where('id', Auth::user()->id);
-        })->first()->id;
+        $supplierId = $this->getSuppplierId();
 
         if (!$request->start && !$request->filter=='range') {
 			$now = Carbon::now();
@@ -181,18 +186,14 @@ class SupplierReportController extends Controller
 
     public function totalCustomersPlacement(Item $item)
     {
-        $supplierId = Supplier::whereHas('user', function ($query) {
-            $query->where('id', Auth::user()->id);
-        })->first()->id;
+        $supplierId = $this->getSuppplierId();
 
         return view('supplier.total_customers_placement', compact('supplierId', 'item'));
     }
 
     public function supplierInventoryWithdrawals(Request $request)
     {
-        $supplierId = Supplier::whereHas('user', function ($query) {
-            $query->where('id', Auth::user()->id);
-        })->first()->id;
+        $supplierId = $this->getSuppplierId();
 
         if (!$request->start && !$request->filter=='range') {
 			$now = Carbon::now();
@@ -205,9 +206,7 @@ class SupplierReportController extends Controller
 
     public function nationalKeyAccounts(Request $request)
     {
-        $supplierId = Supplier::whereHas('user', function ($query) {
-            $query->where('id', Auth::user()->id);
-        })->first()->id;
+        $supplierId = $this->getSuppplierId();
 
         $popularItems = $this->getTopItems(
             $supplierId,
@@ -247,9 +246,7 @@ class SupplierReportController extends Controller
 
     public function nkaViewAllItems(Request $request)
     {
-        $supplierId = Supplier::whereHas('user', function ($query) {
-            $query->where('id', Auth::user()->id);
-        })->first()->id;
+        $supplierId = $this->getSuppplierId();
 
         $allItems = $this->getTopItems(
             $supplierId,

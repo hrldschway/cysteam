@@ -70,6 +70,18 @@ class SalespersonController extends Controller
         $last2MonthsSales = $sales[0]->last_2_months_sales ?? 0;
         $last3MonthsSales = $sales[0]->last_3_months_sales ?? 0;
 
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.dashboard', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.dashboard', 
             compact(
                 'salesperson', 'popularItems', 
@@ -86,18 +98,54 @@ class SalespersonController extends Controller
         return view('salesperson.details.customers', compact('salesperson'));
     }
 
-    public function sales(Salesperson $salesperson)
-    {
+    public function sales(Request $request, Salesperson $salesperson)
+    { 
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.sales', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.sales', compact('salesperson'));
     }
 
-    public function receivables(Salesperson $salesperson)
+    public function receivables(Request $request, Salesperson $salesperson)
     {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.receivables', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.receivables', compact('salesperson'));
     }
 
-    public function collections(Salesperson $salesperson)
+    public function collections(Request $request, Salesperson $salesperson)
     {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.collections', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.collections', compact('salesperson'));
     }
 
@@ -154,8 +202,20 @@ class SalespersonController extends Controller
         return view('salesperson.popular-unpopular-items', compact('salesperson'));
     }
 
-    public function itemPlacement(Salesperson $salesperson)
-    {
+    public function itemPlacement(Request $request, Salesperson $salesperson)
+    { 
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.itemPlacement', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.analysis.item-placement', compact('salesperson'));
     }
 

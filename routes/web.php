@@ -792,6 +792,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('cart/{cart}/checkout', [CartController::class, 'checkout'])->middleware('can:create,' . Cart::class)->name('checkout');
         Route::post('cart/{cart}/charge', [CartController::class, 'charge'])->middleware('can:create,' . Cart::class)->name('charge');
         Route::get('cart/{cart}/details', [CartController::class, 'details'])->middleware('can:view,cart')->name('details');
+        Route::get('cart/{cart}/print-receipt', [CartController::class, 'printCartReceipt'])->middleware('can:view,cart')->name('printCartReceipt');
         Route::get('cart/{cart}/cartItem/{cartItem}/adjustment', [CartController::class, 'adjustment'])->middleware('can:update,cart')->name('adjustment');
         Route::get('cart/{cart}/salesInvoiceNumber/add', [CartController::class, 'addSalesInvoice'])->middleware('can:update,cart')->name('addSalesInvoice');
         Route::get('cart/{cart}/driver/add', [CartController::class, 'addDriver'])->middleware('can:update,cart')->name('addDriver');

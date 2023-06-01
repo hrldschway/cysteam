@@ -162,6 +162,28 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
+                            <a wire:click="changeTabDisplay('payment-history')"
+                                class="navi-link py-4  @if ($loanTabDisplay == 'payment-history') active @endif cursor-pointer scrollButton">
+                                <span class="navi-icon mr-2">
+                                    <span class="svg-icon">
+                                        <!--begin::Svg Icon | path:assets/media/svg/icons/Design/Layers.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
+                                            viewBox="0 0 24 24" version="1.1">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <polygon points="0 0 24 0 24 24 0 24"/>
+                                                <path d="M5.85714286,2 L13.7364114,2 C14.0910962,2 14.4343066,2.12568431 14.7051108,2.35473959 L19.4686994,6.3839416 C19.8056532,6.66894833 20,7.08787823 20,7.52920201 L20,20.0833333 C20,21.8738751 19.9795521,22 18.1428571,22 L5.85714286,22 C4.02044787,22 4,21.8738751 4,20.0833333 L4,3.91666667 C4,2.12612489 4.02044787,2 5.85714286,2 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
+                                                <rect fill="#000000" x="6" y="11" width="9" height="2" rx="1"/>
+                                                <rect fill="#000000" x="6" y="15" width="5" height="2" rx="1"/>
+                                            </g>
+                                        </svg>
+                                        <!--end::Svg Icon-->
+                                    </span>
+                                </span>
+                                <span class="navi-text font-size-lg">Payment History</span>
+                            </a>
+                        </div>
+                        <div class="navi-item mb-2">
                             <a wire:click="changeTabDisplay('collaterals')"
                                 class="navi-link py-4  @if ($loanTabDisplay == 'collaterals') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
@@ -275,8 +297,8 @@
                             </a>
                         </div>
                         <div class="navi-item mb-2">
-                            <a wire:click="changeTabDisplay('promissory-note')" target="_blank"
-                                class="navi-link py-4 @if ($loanTabDisplay == 'promissory-note') active @endif cursor-pointer">
+                            <a wire:click="changeTabDisplay('promissory-note')" target="_blank" id="scrollButton"
+                                class="navi-link py-4 @if ($loanTabDisplay == 'promissory-note') active @endif cursor-pointer scrollButton">
                                 <span class="navi-icon mr-2">
                                     <span class="svg-icon">
                                         <!--begin::Svg Icon | path:assets/media/svg/icons/General/User.svg-->
@@ -379,51 +401,67 @@
         <!--end::Aside-->
 
         <div class="flex-row-fluid col-lg-8" id="rightTab">
-            @switch($loanTabDisplay)
-                @case('statistics')
-                    @livewire('loans.loan-statistics', ['loanId' => $loan->id], key('loan-statistics-' . $loan->id))
-                @break
+            <div wire:loading class="w-100 card card-custom">
+                <div class="card-body">
+                    <div class="col-md-12 mt-6">
+                        <div class="w-100 d-flex flex-col justify-content-center align-items-center">
+                            <span class="spinner spinner-track spinner-primary spinner-lg mr-10" role="status" aria-hidden="true"></span>
+                            <span class="text-dark-75 text-xl mt-7">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div wire:loading.remove>
+                @switch($loanTabDisplay)
+                    @case('statistics')
+                        @livewire('loans.loan-statistics', ['loanId' => $loan->id], key('loan-statistics-' . $loan->id))
+                    @break
 
-                @case('collaterals')
-                    @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
-                @break
+                    @case('amortizations')
+                        @livewire('loans.amortizations.amortizations-index', ['loanId' => $loan->id])
+                        @if ($loan->confirmed_amortization)
+                            @livewire('loans.amortizations.manual-amortization-index', ['loanId' => $loan->id], key('manual-loan-amortizations'))
+                        @endif
+                    @break
 
-                @case('guarantors')
-                    @livewire('loan-guarantors.loan-guarantor-index', ['loanId' => $loan->id], key('loan-guarantors-' . $loan->id))
-                @break
+                    @case('payment-history')
+                        @livewire('loans.payment-history', ['loanId' => $loan->id], key('loan-payment-history-' . $loan->id))
+                    @break
 
-                @case('amortizations')
-                    @livewire('loans.amortizations.amortizations-index', ['loanId' => $loan->id])
-                    @if ($loan->confirmed_amortization)
-                        @livewire('loans.amortizations.manual-amortization-index', ['loanId' => $loan->id], key('manual-loan-amortizations'))
-                    @endif
-                @break
+                    @case('collaterals')
+                        @livewire('loan-collaterals.loan-collateral-index', ['loanId' => $loan->id], key('loan-collaterals-' . $loan->id))
+                    @break
 
-                @case('disclosure-statement')
-                    @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
-                @break
+                    @case('guarantors')
+                        @livewire('loan-guarantors.loan-guarantor-index', ['loanId' => $loan->id], key('loan-guarantors-' . $loan->id))
+                    @break
 
-                @case('promissory-note')
-                    @livewire('loan-promissory-note.index', ['loanId' => $loan->id], key('loan-promissory-note-' . $loan->id))
-                @break
+                    @case('disclosure-statement')
+                        @livewire('loan-disclosures.loan-disclosure-index', ['loanId' => $loan->id], key('loan-disclosures-' . $loan->id))
+                    @break
 
-                @case('loan-files')
-                    @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
-                @break
+                    @case('promissory-note')
+                        @livewire('loan-promissory-note.index', ['loanId' => $loan->id], key('loan-promissory-note-' . $loan->id))
+                    @break
 
-                @case('charges')
-                    @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-charges-' . $loan->id))
-                @break
+                    @case('loan-files')
+                        @livewire('loans.loanfile', ['loanId' => $loan->id], key('loan-files-' . $loan->id))
+                    @break
 
-                @case('comments')
-                    @livewire('comments.index', ['modelId' => $loan->id, 'modelType' => App\Models\Loan::class])
-                @break
+                    @case('charges')
+                        @livewire('loan-penalties.loan-penalty-index', ['loanId' => $loan->id], key('loan-charges-' . $loan->id))
+                    @break
 
-                @case('settings')
-                    @livewire('loan-settings.loan-setting-form', ['loanId' => $loan->id, 'loanSettingId' => $loan->loanSetting ? $loan->loanSetting->id : null], key('loan-settings-' . $loan->id))
-                @break
+                    @case('comments')
+                        @livewire('comments.index', ['modelId' => $loan->id, 'modelType' => App\Models\Loan::class])
+                    @break
 
-            @endswitch
+                    @case('settings')
+                        @livewire('loan-settings.loan-setting-form', ['loanId' => $loan->id, 'loanSettingId' => $loan->loanSetting ? $loan->loanSetting->id : null], key('loan-settings-' . $loan->id))
+                    @break
+
+                @endswitch
+            </div>
         </div>
     </div>
 </div>

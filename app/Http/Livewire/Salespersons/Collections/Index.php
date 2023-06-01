@@ -6,39 +6,45 @@ use App\Models\CollectionGroup;
 use App\Models\CollectionTransaction;
 use App\Models\Payment;
 use App\Models\Salesperson;
+use App\Traits\CustomWithPagination;
+use Illuminate\Http\Request;
 use Livewire\Component;
 
 class Index extends Component
 {
-    public $salesperson;
+    use CustomWithPagination;
 
-    public $search;
-
-    public $selectedCollectionGroup = 'All';
-
-    public $startDateRange;
-
-    public $endDateRange;
-
+    protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'selectedCollectionGroup' => ['except' => 'All']
+        'page' => ['except' => 1],
+        'search' => ['except' => ''],
+        'selectedCollectionGroup' => ['except' => 'All'],
+        'start' => ['except' => null],
+        'end' => ['except' => null],
     ];
 
-    public function mount($salespersonId)
+    public $search;
+    public $salesperson;
+    public $selectedCollectionGroup = 'All';
+    public $start;
+    public $end;
+
+    public function mount(Request $request, $salespersonId)
     {
         $this->salesperson = Salesperson::find($salespersonId);
+        $this->start = $request->start;
+        $this->end = $request->end;
     }
 
     public function getSalespersonCollectionTransactions()
     {
         $customerIds = $this->salesperson->customers->pluck('id');
-        // dd($customerIds);
 
         $collectionTransactions = CollectionTransaction::join('collections', 'collections.id', '=', 'collection_transactions.collection_id')
             ->whereIn('collections.customer_id', $customerIds)
-                ->when($this->startDateRange && $this->endDateRange, function ($query) {
-                    $query->whereDate('collection_transactions.created_at', '>=', $this->startDateRange)
-                        ->whereDate('collection_transactions.created_at', '<=', $this->endDateRange);
+                ->when($this->start && $this->end, function ($query) {
+                    $query->whereDate('collection_transactions.created_at', '>=', $this->start)
+                        ->whereDate('collection_transactions.created_at', '<=', $this->end);
                 })->where('collection_transactions.balance', '>', 0)
                     ->where('source_type', Payment::class)
                         ->whereHas('collection', function ($query) {
@@ -48,9 +54,7 @@ class Index extends Component
                         })->when($this->selectedCollectionGroup != 'All', function ($query) {
                                 $query->where('collection_transactions.collection_group_id', $this->selectedCollectionGroup);
                             })->select('*')->orderByDesc('collection_transactions.id')->paginate();
-
-
-                            // dd($collectionTransactions);
+                            
         return $collectionTransactions;
     }
 
