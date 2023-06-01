@@ -194,6 +194,7 @@ use App\Http\Controllers\ComparativeSalesController;
 use App\Http\Controllers\CustomerDivisionController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
+use App\Http\Controllers\EmployeeCommissionController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\InventoryWithdrawalGroupController;
@@ -1397,6 +1398,20 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employeeBenefitTypes.')->group(function () {
         Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->middleware('can:viewAny,' . EmployeeBenefitType::class)->name('index');
         Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->middleware('can:view,employeeBenefitType')->name('show');
+    });
+
+    /**
+     * Routes for employee commission
+     *
+     * @return route
+     */
+    Route::name('employeeCommissions.')->group(function () {
+        Route::get('employee-commissions', [EmployeeCommissionController::class, 'index'])->name('index');
+        Route::get('employee-commissions/users', [EmployeeCommissionController::class, 'users'])->name('users');
+        Route::get('employee-commissions/teams', [EmployeeCommissionController::class, 'teams'])->name('teams');
+        Route::get('employee-commissions/employees', [EmployeeCommissionController::class, 'employees'])->name('employees');
+        Route::get('employee-commissions/salespersons', [EmployeeCommissionController::class, 'salespersons'])->name('salespersons');
+        Route::get('employee-commissions/{employeeCommission}', [EmployeeCommissionController::class, 'show'])->name('show');
     });
 
     /** Routes for employee Rates
