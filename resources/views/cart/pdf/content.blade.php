@@ -71,7 +71,7 @@
             &nbsp;
         </td>
         <td class="no-border input-value" style="width: 90%;">
-            {{ $latestReceipt->address }}
+            {{ $latestReceipt->street }}
         </td>
     </tr>
 </table>
