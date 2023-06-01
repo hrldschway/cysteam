@@ -24,19 +24,34 @@
                             </span>
                         </li>
 
-                        @foreach ($receiptItemPages as $receiptItemPage)
-                            <li class="navi-item">
-                                <a href="{{ route('cart.printCartReceipt', ['cart' => $cart->id, 'page' => $receiptItemPage]) }}"
-                                    class="navi-link" target="_blank">
-                                    <span class="navi-icon">
-                                        <i class="fas fa-print"></i>
-                                    </span>
-                                    <span class="navi-text">
-                                        Page {{ $receiptItemPage }}
-                                    </span>
-                                </a>
-                            </li>
-                        @endforeach
+                        @foreach ($receiptItemPages as $key => $receiptItemPage)
+							@if ($loop->last)
+								<li class="navi-item">
+									<a href="{{ route('cart.printCartReceipt', ['cart' => $cart->id, 'page' => $receiptItemPage, 'printTotal' => 1]) }}"
+										class="navi-link" target="_blank">
+										<span class="navi-icon">
+											<i class="fas fa-print"></i>
+										</span>
+										<span class="navi-text">
+											Page {{ $receiptItemPage }}
+										</span>
+									</a>
+								</li>
+							@else
+								<li class="navi-item">
+									<a href="{{ route('cart.printCartReceipt', ['cart' => $cart->id, 'page' => $receiptItemPage, 'printTotal' => 0]) }}"
+										class="navi-link" target="_blank">
+										<span class="navi-icon">
+											<i class="fas fa-print"></i>
+										</span>
+										<span class="navi-text">
+											Page {{ $receiptItemPage }}
+										</span>
+									</a>
+								</li>
+							@endif
+						@endforeach
+
                     </ul>
                     <!--end::Navigation-->
                 </div>
