@@ -120,5 +120,11 @@
                 </div>
             </div>
         </li>
+        <li class="menu-item">
+            <a href="{{ route('employeeCommissions.index') }}" class="menu-link">
+                <span class="menu-text">Employee Commissions</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
