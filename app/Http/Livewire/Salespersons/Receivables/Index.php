@@ -7,6 +7,7 @@ use App\Models\Salesperson;
 use App\Traits\CustomWithPagination;
 use Livewire\Component;
 use App\Traits\AccountReceivableTrait;
+use Illuminate\Http\Request;
 
 class Index extends Component
 {
@@ -18,8 +19,8 @@ class Index extends Component
         'search' => ['except' => ''],
         'page' => ['except' => 1],
         'selectedCollectionGroup' => ['except' => 'All'],
-        'startDateRange' => ['except' => null],
-        'endDateRange' => ['except' => null]
+        'start' => ['except' => null],
+        'end' => ['except' => null]
     ];
 
     public $salesperson;
@@ -28,9 +29,9 @@ class Index extends Component
 
     public $selectedCollectionGroup = 'All';
 
-    public $startDateRange;
+    public $start;
 
-    public $endDateRange;
+    public $end;
 
     public $isLoading = false;
 
@@ -41,9 +42,11 @@ class Index extends Component
         ];
     }
 
-    public function mount($salespersonId)
+    public function mount(Request $request, $salespersonId)
     {
         $this->salesperson = Salesperson::find($salespersonId);
+        $this->start = $request->start;
+        $this->end = $request->end;
     }
 
     public function getSalespersonCollectionTransactions()
@@ -52,8 +55,8 @@ class Index extends Component
         $collectionTransactions = $this->accountReceivables(
             $this->salesperson->id, 
             $this->selectedCollectionGroup,
-            $this->startDateRange,
-            $this->endDateRange,
+            $this->start,
+            $this->end,
             $this->search
         );
         $this->isLoading = false;
@@ -63,8 +66,8 @@ class Index extends Component
 
     public function close()
     {
-      $this->startDateRange = null;
-      $this->endDateRange = null;
+      $this->start = null;
+      $this->end = null;
     }
 
     public function render()
