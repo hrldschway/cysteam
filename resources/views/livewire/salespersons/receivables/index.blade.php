@@ -1,8 +1,8 @@
 <div>
     <div class="d-flex justify-content-end">
         <a class="btn btn-sm btn-primary mb-2 float-right" href="
-        {{ route('salespersons.salespersonReceivablesExport', [$salesperson->id,'startDate' => $startDateRange,
-        'endDate' => $endDateRange,]) }}">
+        {{ route('salespersons.salespersonReceivablesExport', [$salesperson->id,'startDate' => $start,
+        'endDate' => $end,]) }}">
             <i class="icon-lg la la-download"></i> Export
         </a>
     </div>
