@@ -292,4 +292,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(Salesperson::class);
     }
+
+    public function employeeCommissions()
+    {
+        return $this->hasMany(EmployeeCommission::class);
+    }
 }
