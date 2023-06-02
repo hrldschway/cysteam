@@ -322,24 +322,33 @@
                                         <span class="mr-4">
                                             <i class="flaticon-network icon-2x text-muted font-weight-bold"></i>
                                         </span>
-                                        <div class="d-flex flex-col align-items-center">
-                                            <div class="symbol-group symbol-hover">
-                                                @foreach ($members as $member)
-                                                    @if ($member->file)
-                                                        <div class="symbol symbol-30 symbol-circle" data-toggle="tooltip" title="{{ $member->name }}">
-                                                            <img alt="Pic" src="{{ $member->file->url }}" style="min-width: 30px; max-width:30x; min-height: 30px; max-height:30x; object-fit: cover;">
-                                                        </div>
-                                                    @else
-                                                        <div class="symbol symbol-circle symbol-30 symbol-lg-30 symbol-light-primary" data-toggle="tooltip" title="{{ $member->name }}">
-                                                            <span class="text-sm symbol-label font-weight-boldest">{{ getNameInitials($member->name) }}</span>
-                                                        </div>
-                                                    @endif
-                                                @endforeach
+                                        @if($members->isNotEmpty())
+                                            <div class="d-flex flex-col align-items-center">
+                                                <div class="symbol-group symbol-hover">
+                                                    @foreach ($members as $member)
+                                                        @if ($member->file)
+                                                            <div class="symbol symbol-30 symbol-circle" data-toggle="tooltip" title="{{ $member->name }}">
+                                                                <img alt="Pic" src="{{ $member->file->url }}" style="min-width: 30px; max-width:30x; min-height: 30px; max-height:30x; object-fit: cover;">
+                                                            </div>
+                                                        @else
+                                                            <div class="symbol symbol-circle symbol-30 symbol-lg-30 symbol-light-primary" data-toggle="tooltip" title="{{ $member->name }}">
+                                                                <span class="text-sm symbol-label font-weight-boldest">{{ getNameInitials($member->name) }}</span>
+                                                            </div>
+                                                        @endif
+                                                    @endforeach
+                                                </div>
+                                                <a href="{{ route('teams.show', $team->id) }}" target="_blank" class="font-weight-bold mt-1 text-sm">
+                                                    View Members
+                                                </a>
                                             </div>
-                                            <a href="{{ route('teams.show', $team->id) }}" class="font-weight-bold mt-1 text-sm">
-                                                View Members
-                                            </a>
-                                        </div>
+                                        @else
+                                            <div class="d-flex flex-col align-items-center">
+                                                <span class="text-muted">No team member yet.</span>
+                                                <a href="{{ route('teams.show', $team->id) }}" target="_blank" class="font-weight-bold mt-1 text-sm">
+                                                    Add Member
+                                                </a>
+                                            </div>
+                                        @endif
                                     </div>
                                     <!--end: Item-->
                                 @endif
