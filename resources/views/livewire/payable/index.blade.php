@@ -87,6 +87,9 @@
                             @case(App\Models\CompanyDetail::class)
                                 <a href="{{ route('companyDetails.index') }}" target="_blank">
                                 @break
+                            @case(App\Models\EmployeeCommission::class)
+                                <a href="{{ route('employeeCommissions.show', $payable->partner->id) }}" target="_blank">
+                                @break
                         @endswitch
                             {{ $payable->partner->name ?? $payable->partner->full_name }}
                         </a>

@@ -56,10 +56,39 @@
                 </div>
             </div>
         @endif
+        
+        @if($employeeCommission->source_type)
+            <div class="mb-4">
+                <label for="exampleFormControlInput1"
+                    class="block text-gray-700 text-sm font-bold mb-2">Commission Type</label>
+                <div wire:ignore>
+                    @if ($employeeCommission->id)
+                        <input readonly value="{{ $employeeCommission->commission_type }}"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                    @else
+                        <select wire:model.lazy="employeeCommission.commission_type" id="commission-type"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                        </select>
+                    @endif
+                </div>
+                @error('employeeCommission.commission_type')
+                    <span class="text-red-500">{{ $message }}</span>
+                @enderror
+            </div>
+        @endif
+
+        <div class="mb-4">
+            <label for="exampleFormControlInput1"
+                class="block text-gray-700 text-sm font-bold mb-2">Description</label>
+            <textarea wire:model.lazy="employeeCommission.description" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                id="exampleFormControlInput1" placeholder="Enter Description"></textarea>
+            @error('employeeCommission.description') <span class="text-red-500">{{ $message }}</span>@enderror
+        </div>
+        
 
         <div class="mb-8">
             <label class="block text-gray-700 text-sm font-bold mb-2">
-                Percentage:
+                Target Percentage:
             </label>
 
             <input wire:model.lazy="employeeCommission.percentage" type="number" placeholder="Enter percentage"
@@ -81,6 +110,21 @@
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
             @error('employeeCommission.target_amount')
+                <span class="text-red-500">
+                    {{ $message }}
+                </span>
+            @enderror
+        </div>
+
+        <div class="mb-8">
+            <label class="block text-gray-700 text-sm font-bold mb-2">
+                Commission Amount:
+            </label>
+
+            <input wire:model.lazy="employeeCommission.commission_amount" type="number" placeholder="Enter target amount"
+                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+            
+            @error('employeeCommission.commission_amount')
                 <span class="text-red-500">
                     {{ $message }}
                 </span>
@@ -137,6 +181,7 @@
 
         window.addEventListener('render-employee-select', function() {
                 renderSourceIdSelect();
+                renderCommissionTypeSelect();
             });
 
         function renderSourceTypeSelect()
@@ -213,6 +258,45 @@
             $('#month-year').on('change', function(e) {
                 @this.set('employeeCommission.month', e.target.value);
             });
+        }
+        
+        function renderCommissionTypeSelect() {
+            $('#commission-type').select2({
+                placeholder: 'Select a commission type.',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('employeeCommissions.commissionTypes') }}",
+                    data: function (params) {
+                        var query = {
+                            source_type: @this.employeeCommission.source_type,
+                            search: params.term,
+                            page: params.page || 1,
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#commission-type').on('change', function(e) {
+                @this.set('employeeCommission.commission_type', e.target.value);
+            });
+
+            if(@this.employeeCommission.commission_type) {
+                var $newOption = $("<option selected='selected'></option>")
+                    .val(@this.employeeCommission.commission_type)
+                    .text("{{ Str::upper($employeeCommission->commission_type) }}");
+                $("#employee-select").append($newOption).trigger('change');
+            }
         }
     });
 </script>

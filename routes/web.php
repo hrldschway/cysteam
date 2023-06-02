@@ -1412,6 +1412,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-commissions/teams', [EmployeeCommissionController::class, 'teams'])->name('teams');
         Route::get('employee-commissions/employees', [EmployeeCommissionController::class, 'employees'])->name('employees');
         Route::get('employee-commissions/salespersons', [EmployeeCommissionController::class, 'salespersons'])->name('salespersons');
+        Route::get('employee-commissions/commission-types', [EmployeeCommissionController::class, 'commissionTypes'])->name('commissionTypes');
         Route::get('employee-commissions/{employeeCommission}', [EmployeeCommissionController::class, 'show'])->name('show');
     });
 
