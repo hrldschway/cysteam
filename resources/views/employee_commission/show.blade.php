@@ -61,6 +61,22 @@
                         </tr>
                         <tr>
                             <td style="width: 25%;">
+                                <span class="text-muted"> Commission Type</span>
+                            </td>
+                            <td>
+                                {{ $employeeCommission->commission_type }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width: 25%;">
+                                <span class="text-muted"> Description</span>
+                            </td>
+                            <td>
+                                {{ $employeeCommission->description }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width: 25%;">
                                 <span class="text-muted"> Percentage</span>
                             </td>
                             <td>
