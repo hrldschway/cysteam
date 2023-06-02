@@ -16,6 +16,8 @@ class EmployeeCommission extends Model
         'created_by',
         'source_id',
         'source_type',
+        'commission_type',
+        'description',
         'percentage',
         'target_amount',
         'actual_amount',
