@@ -42,8 +42,8 @@ class Form extends ModalComponent
         $chartOfAccount->name = $this->name;
         $chartOfAccount->code = $parentCoa->code . '-' . str_pad(1, 2, '0', STR_PAD_LEFT);
         
-        if ($parentCoa->childrens->isNotEmpty()) {
-            $previousChartOfAccount = $parentCoa->childrens()->latest()->first();
+        if ($parentCoa->children->isNotEmpty()) {
+            $previousChartOfAccount = $parentCoa->children()->latest()->first();
             $code = explode('-', $previousChartOfAccount->code);
             
             $chartOfAccount->code = $parentCoa->code . '-' . str_pad(intval(last($code)) + 1, 2, '0', STR_PAD_LEFT);
