@@ -142,11 +142,40 @@ class Index extends Component
         $this->parentId = $parentId;
     }
 
+    public function getParentIds($accountId, $parentIds = [])
+    {
+        $account = ChartOfAccount::find($accountId);
+        if ($account) {
+            $parentIds[] = $account->parent_id;
+            if ($account->parent_id !== null) {
+                return $this->getParentIds($account->parent_id, $parentIds);
+            }
+        }
+        return collect($parentIds)->reverse();
+    }
+
+    public function fetchParentsData()
+    {
+        $parentIds = $this->getParentIds($this->parentId);
+        $parents = ChartOfAccount::whereIn('id', $parentIds)
+            ->whereNotNull('parent_id')->get();
+
+        $selectedCoa = ChartOfAccount::find($this->parentId);
+
+        if ($selectedCoa && !is_null($selectedCoa->parent_id)) {
+            return $parents->push($selectedCoa);
+        }
+
+        return $parents;
+
+    }
+
     public function render()
     {
         $chartOfAccounts = $this->fetchData();
+        $parents = $this->fetchParentsData();
 
         return view('livewire.accounting.chart-of-accounts.index', 
-            compact('chartOfAccounts'));
+            compact('chartOfAccounts', 'parents'));
     }
 }
