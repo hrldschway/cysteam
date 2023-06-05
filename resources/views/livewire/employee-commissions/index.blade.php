@@ -88,27 +88,51 @@
                                                 <div class="d-flex align-items-center">
                                                     @switch($employeeCommission->source_type)
                                                         @case(App\Models\User::class)
-                                                                <a href="{{ route('users.show', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark text-hover-primary font-size-h5 font-weight-bold mr-3">
+                                                                <a href="{{ route('users.show', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark font-size-h5 font-weight-bold mr-3">
                                                                     {{ $employeeCommission->name }}
-                                                                    <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @if($employeeCommission->is_locked && !$employeeCommission->is_released && !$employeeCommission->is_closed)
+                                                                        <i class="fas fa-lock text-warning icon-md ml-2"></i>
+                                                                    @elseif ($employeeCommission->is_locked && $employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @elseif($employeeCommission->is_locked && !$employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="fas fa-window-close text-danger icon-md ml-2"></i>
+                                                                    @endif
                                                                 </a>
                                                             @break
                                                         @case(App\Models\Team::class)
-                                                                <a href="{{ route('teams.show', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark text-hover-primary font-size-h5 font-weight-bold mr-3">
+                                                                <a href="{{ route('teams.show', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark font-size-h5 font-weight-bold mr-3">
                                                                     {{ $employeeCommission->name }}
-                                                                    <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @if($employeeCommission->is_locked && !$employeeCommission->is_released && !$employeeCommission->is_closed)
+                                                                        <i class="fas fa-lock text-warning icon-md ml-2"></i>
+                                                                    @elseif ($employeeCommission->is_locked && $employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @elseif($employeeCommission->is_locked && !$employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="fas fa-window-close text-danger icon-md ml-2"></i>
+                                                                    @endif
                                                                 </a>
                                                             @break
                                                         @case(App\Models\Salesperson::class)
-                                                                <a href="{{ route('salespersons.dashboard', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark text-hover-primary font-size-h5 font-weight-bold mr-3">
+                                                                <a href="{{ route('salespersons.dashboard', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark font-size-h5 font-weight-bold mr-3">
                                                                     {{ $employeeCommission->name }}
-                                                                    <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @if($employeeCommission->is_locked && !$employeeCommission->is_released && !$employeeCommission->is_closed)
+                                                                        <i class="fas fa-lock text-warning icon-md ml-2"></i>
+                                                                    @elseif ($employeeCommission->is_locked && $employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @elseif($employeeCommission->is_locked && !$employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="fas fa-window-close text-danger icon-md ml-2"></i>
+                                                                    @endif
                                                                 </a>
                                                             @break
                                                         @case(App\Models\Employee::class)
-                                                                <a href="{{ route('employees.show', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark text-hover-primary font-size-h5 font-weight-bold mr-3">
+                                                                <a href="{{ route('employees.show', $employeeCommission->source_id) }}" class="d-flex align-items-center text-dark font-size-h5 font-weight-bold mr-3">
                                                                     {{ $employeeCommission->name }}
-                                                                    <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @if($employeeCommission->is_locked && !$employeeCommission->is_released && !$employeeCommission->is_closed)
+                                                                        <i class="fas fa-lock text-warning icon-md ml-2"></i>
+                                                                    @elseif ($employeeCommission->is_locked && $employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="flaticon2-correct text-success icon-md ml-2"></i>
+                                                                    @elseif($employeeCommission->is_locked && !$employeeCommission->is_released && $employeeCommission->is_closed)
+                                                                        <i class="fas fa-window-close text-danger icon-md ml-2"></i>
+                                                                    @endif
                                                                 </a>
                                                             @break
                                                     @endswitch
@@ -121,24 +145,6 @@
                                                     <span class="text-dark-50 font-weight-bold">
                                                         {{ date('F, Y', strtotime($employeeCommission->month)) }}
                                                     </span>
-                                                    @if($employeeCommission->is_locked && !$employeeCommission->is_released && !$employeeCommission->is_closed)
-                                                        <span class="text-muted mx-2">&#x25CF;</span>
-                                                        <span class="text-dark-50 font-weight-bold">
-                                                            Locked
-                                                        </span>
-                                                    @endif
-                                                    @if($employeeCommission->is_locked && $employeeCommission->is_released && !$employeeCommission->is_closed)
-                                                        <span class="text-muted mx-2">&#x25CF;</span>
-                                                        <span class="text-dark-50 font-weight-bold">
-                                                            Released
-                                                        </span>
-                                                    @endif
-                                                    @if($employeeCommission->is_locked && $employeeCommission->is_released && $employeeCommission->is_closed)
-                                                        <span class="text-muted mx-2">&#x25CF;</span>
-                                                        <span class="text-dark-50 font-weight-bold">
-                                                            Closed
-                                                        </span>
-                                                    @endif
                                                 </div>
                                             </div>
                                             <!--end::Name-->
@@ -157,7 +163,7 @@
                                                         </g>
                                                     </svg><!--end::Svg Icon--></span>
                                                 </a>
-                                                @if (!$employeeCommission->is_locked && !$employeeCommission->is_released && !$employeeCommission->closed)
+                                                @if (!$employeeCommission->is_locked)
                                                     <a wire:click="$emit('openModal', 'employee-commissions.form', {{ json_encode(['employeeCommissionId' => $employeeCommission->id]) }})"
                                                         class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1" title="Update employee commission" data-toggle="tooltip">
                                                         <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
@@ -169,7 +175,7 @@
                                                         </svg><!--end::Svg Icon--></span>
                                                     </a>
                                                 @endif
-                                                @if(!$employeeCommission->is_released && !$employeeCommission->is_closed && !$employeeCommission->is_locked)
+                                                @if(!$employeeCommission->is_locked)
                                                     <a wire:click="delete({{ $employeeCommission->id }})"
                                                         class="btn btn-icon btn-light btn-hover-danger btn-sm mx-1" title="Delete employee commission" data-toggle="tooltip">
                                                         <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
@@ -181,12 +187,26 @@
                                                         </svg><!--end::Svg Icon--></span>
                                                     </a>
                                                 @endif
-                                                @if($employeeCommission->is_locked && !$employeeCommission->is_released)
+                                                @if(!$employeeCommission->is_locked)
+                                                    <a wire:click="lock({{ $employeeCommission->id }})"
+                                                        class="btn btn-icon btn-light btn-hover-warning btn-sm mx-1" title="Lock employee commission" data-toggle="tooltip">
+                                                        <span class="svg-icon svg-icon-warning svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                                <mask fill="white">
+                                                                    <use xlink:href="#path-1"/>
+                                                                </mask>
+                                                                <g/>
+                                                                <path d="M7,10 L7,8 C7,5.23857625 9.23857625,3 12,3 C14.7614237,3 17,5.23857625 17,8 L17,10 L18,10 C19.1045695,10 20,10.8954305 20,12 L20,18 C20,19.1045695 19.1045695,20 18,20 L6,20 C4.8954305,20 4,19.1045695 4,18 L4,12 C4,10.8954305 4.8954305,10 6,10 L7,10 Z M12,5 C10.3431458,5 9,6.34314575 9,8 L9,10 L15,10 L15,8 C15,6.34314575 13.6568542,5 12,5 Z" fill="#000000"/>
+                                                            </g>
+                                                        </svg><!--end::Svg Icon--></span>
+                                                    </a>
+                                                @endif
+                                                @if($employeeCommission->is_locked && !$employeeCommission->is_released && (floatval(number_format($employeeCommission->actual_amount / $employeeCommission->target_amount * 100, 2)) >= $employeeCommission->percentage ))
                                                     <button wire:click="mark({{ $employeeCommission->id }})" class="btn btn-sm btn-light-primary mx-1">
                                                         Mark as released
                                                     </button>
                                                 @endif
-                                                @if($employeeCommission->is_locked && $employeeCommission->is_released && !$employeeCommission->is_closed)
+                                                @if($employeeCommission->is_locked && !$employeeCommission->is_closed)
                                                     <button wire:click="close({{ $employeeCommission->id }})" class="btn btn-sm btn-light-success mx-1">
                                                         Mark as closed
                                                     </button>
@@ -196,35 +216,34 @@
                                         <!--end::Actions-->
                                     </div>
                                     <!--end::Title-->
-                                        
-                                    <div class="d-flex flex-col mt-1" style="line-height: 18px;">
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-50 mr-3">Percentage:</span>
-                                            <span class="text-dark-75 font-weight-bold">{{ floatval(number_format($employeeCommission->percentage, 2)) }}%</span>
-                                        </div>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-50 mr-3">Target Amount:</span>
-                                            <span class="text-dark-75 font-weight-bold">@money($employeeCommission->target_amount, 'PHP')</span>
-                                        </div>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-50 mr-3">Actual Amount:&nbsp;</span>
-                                            <span class="text-dark-75 font-weight-bold">@money($employeeCommission->actual_amount, 'PHP')</span>
-                                        </div>
-                                        <div class="d-flex align-items-center">
-                                            <span class="text-dark-50 mr-3">Commission Amount:&nbsp;</span>
-                                            <span class="text-dark-75 font-weight-bold">@money($employeeCommission->commission_amount, 'PHP')</span>
-                                        </div>
-                                    </div>
 
-                                    <div class="d-flex justify-content-between">
-                                        <div class="d-flex mt-0">
-                                            <span class="font-weight-bold mr-4">Progress</span>
-                                            <div class="progress progress-xs mt-2 mb-2 flex-shrink-0 w-150px w-xl-250px">
-                                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ $employeeCommission->actual_amount / $employeeCommission->target_amount * 100 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
-                                            </div>
-                                            <span class="font-weight-bolder text-dark-75 ml-4">{{ floatval(number_format($employeeCommission->actual_amount / $employeeCommission->target_amount * 100, 2)) }}%</span>
+                                    <div class="d-flex flex-col align-items-start flex-wrap justify-content-between">
+                                        @php
+                                            $percentage = floatval(number_format($employeeCommission->actual_amount / $employeeCommission->target_amount * 100, 2));
+                                        @endphp
+                                        <div class="d-flex align-items-center mt-1">
+                                            <span class="text-dark-50 mr-2">Commission Type: </span>
+                                            <span class="text-dark-75 font-weight-bold">{{ $employeeCommission->commission_type }}</span>
                                         </div>
-                                        <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1 font-weight-bold text-dark-50 pb-2 pt-1 mr-5">
+                                            {{ $employeeCommission->description }}
+                                        </div>
+                                        <div class="w-100 d-flex mt-0">
+                                            <span class="font-weight-bold mr-4">Progress</span>
+                                            <div class="progress progress-xs mt-2 mb-2 flex-shrink-0 w-300px">
+                                                @if($percentage <= 25)
+                                                    <div class="progress-bar bg-danger" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                                @elseif($percentage >= 26 && $percentage <= 50)
+                                                    <div class="progress-bar bg-warning" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                                @elseif($percentage >= 51 && $percentage <= 99)
+                                                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                                @elseif($percentage >= 100)
+                                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                                @endif
+                                            </div>
+                                            <span class="font-weight-bolder text-dark-75 ml-4">{{ $percentage }}%</span>
+                                        </div>
+                                        <div class="d-flex align-items-center mt-1">
                                             <span class="text-dark-50 mr-1">
                                                 Created by:
                                             </span>
@@ -239,6 +258,102 @@
                                 </div>
                                 <!--end::Info-->
                             </div>
+                            <!--begin::Separator-->
+                            <div class="separator separator-solid my-7"></div>
+                            <!--end::Separator-->
+                            <!--begin::Bottom-->
+                            <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                <!--begin: Item-->
+                                <div class="d-flex align-items-center flex-lg-fill mr-5 my-1">
+                                    <span class="mr-4">
+                                        <i class="flaticon2-percentage icon-2x text-muted font-weight-bold"></i>
+                                    </span>
+                                    <div class="d-flex flex-column text-dark-75">
+                                        <span class="font-weight-bolder font-size-sm">Target Percentage</span>
+                                        <span class="font-weight-bolder font-size-h5">
+                                        <span class="text-dark-50 font-weight-bold">{{ floatval(number_format($employeeCommission->percentage, 2)) }}%</span>
+                                    </div>
+                                </div>
+                                <!--end: Item-->
+                                <!--begin: Item-->
+                                <div class="d-flex align-items-center flex-lg-fill mr-5 my-1">
+                                    <span class="mr-4">
+                                        <i class="flaticon-coins icon-2x text-muted font-weight-bold"></i>
+                                    </span>
+                                    <div class="d-flex flex-column text-dark-75">
+                                        <span class="font-weight-bolder font-size-sm">Target Amount</span>
+                                        <span class="font-weight-bolder font-size-h5">
+                                        <span class="text-dark-50 font-weight-bold">@money($employeeCommission->target_amount, 'PHP')</span>
+                                    </div>
+                                </div>
+                                <!--end: Item-->
+                                <!--begin: Item-->
+                                <div class="d-flex align-items-center flex-lg-fill mr-5 my-1">
+                                    <span class="mr-4">
+                                        <i class="flaticon-coins icon-2x text-muted font-weight-bold"></i>
+                                    </span>
+                                    <div class="d-flex flex-column text-dark-75">
+                                        <span class="font-weight-bolder font-size-sm">Actual Amount</span>
+                                        <span class="font-weight-bolder font-size-h5">
+                                        <span class="text-dark-50 font-weight-bold">@money($employeeCommission->actual_amount, 'PHP')</span>
+                                    </div>
+                                </div>
+                                <!--end: Item-->
+                                <!--begin: Item-->
+                                <div class="d-flex align-items-center flex-lg-fill mr-5 my-1">
+                                    <span class="mr-4">
+                                        <i class="flaticon-coins icon-2x text-muted font-weight-bold"></i>
+                                    </span>
+                                    <div class="d-flex flex-column text-dark-75">
+                                        <span class="font-weight-bolder font-size-sm">Commission Amount</span>
+                                        <span class="font-weight-bolder font-size-h5">
+                                        <span class="text-dark-50 font-weight-bold">@money($employeeCommission->commission_amount, 'PHP')</span>
+                                    </div>
+                                </div>
+                                <!--end: Item-->
+                                
+                                @if($employeeCommission->source_type == App\Models\Team::class)
+                                    @php
+                                        $team = App\Models\Team::find($employeeCommission->source_id);
+                                        $members = $team->users()->orderByDesc('id')->take(5)->get();
+                                    @endphp
+                                    <!--begin: Item-->
+                                    <div class="d-flex align-items-center flex-lg-fill my-1">
+                                        <span class="mr-4">
+                                            <i class="flaticon-network icon-2x text-muted font-weight-bold"></i>
+                                        </span>
+                                        @if($members->isNotEmpty())
+                                            <div class="d-flex flex-col align-items-center">
+                                                <div class="symbol-group symbol-hover">
+                                                    @foreach ($members as $member)
+                                                        @if ($member->file)
+                                                            <div class="symbol symbol-30 symbol-circle" data-toggle="tooltip" title="{{ $member->name }}">
+                                                                <img alt="Pic" src="{{ $member->file->url }}" style="min-width: 30px; max-width:30x; min-height: 30px; max-height:30x; object-fit: cover;">
+                                                            </div>
+                                                        @else
+                                                            <div class="symbol symbol-circle symbol-30 symbol-lg-30 symbol-light-primary" data-toggle="tooltip" title="{{ $member->name }}">
+                                                                <span class="text-sm symbol-label font-weight-boldest">{{ getNameInitials($member->name) }}</span>
+                                                            </div>
+                                                        @endif
+                                                    @endforeach
+                                                </div>
+                                                <a href="{{ route('teams.show', $team->id) }}" target="_blank" class="font-weight-bold mt-1 text-sm">
+                                                    View Members
+                                                </a>
+                                            </div>
+                                        @else
+                                            <div class="d-flex flex-col align-items-center">
+                                                <span class="text-muted">No team member yet.</span>
+                                                <a href="{{ route('teams.show', $team->id) }}" target="_blank" class="font-weight-bold mt-1 text-sm">
+                                                    Add Member
+                                                </a>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <!--end: Item-->
+                                @endif
+                            </div>
+                            <!--end::Bottom-->
                         </div>
                     </div>
                 </div>
