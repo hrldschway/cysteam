@@ -61,7 +61,7 @@
             @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
                 <div class="card-toolbar">
                     <x-jet-button wire:click="openCreateModal">
-                        <i class="icon-xl la la-plus text-white mr-2"></i>Expense
+                        <i class="icon-md la la-plus text-white mr-2"></i>Expense
                     </x-jet-button>
             
                     <x-jet-dialog-modal wire:model="isModal">
