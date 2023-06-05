@@ -114,29 +114,21 @@
                 </div>
                 <div wire:loading.remove>
                     @if($account_type)
-                        <div class="max-h-200px overflow-y-auto">
-                            <div class="timeline timeline-2">
-                                @foreach ($parents as $parent)
-                                    <div class="timeline-bar"></div>
-                                    <div class="timeline-item">
-                                        <div class="timeline-badge timeline-badge-primary"></div>
-                                        <div class="timeline-content d-flex align-items-center justify-content-between">
-                                            <span class="mr-3">
-                                                <span class="text-dark-75">{{ $parent->code }}&nbsp;{{ $parent->name }}</span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                @endforeach
-                                <div class="timeline-bar"></div>
-                                <div class="timeline-item">
-                                    <div class="timeline-badge timeline-badge-primary"></div>
-                                    <div class="timeline-content d-flex align-items-center justify-content-between">
-                                        <span class="mr-3">
-                                            <span class="text-muted">Your new COA</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="d-flex flex-col overflow-x-auto">
+                            @foreach ($parents as $parent)
+                                <a href="/chart-of-accounts/overview?accountTypeTab={{ $accountTypeTab }}&parentId={{ $parent->id }}" 
+                                    class="d-flex align-items-center whitespace-no-wrap cursor-pointer" 
+                                        style="margin-left: {{ $parent->number * 20 }}px;">
+                                    <span class="text-dark-75 mr-2">{{ $parent->code }}</span>
+                                    <span class="text-dark-75 font-weight-bold">{{ $parent->name }}</span>
+                                </a>
+                                @if($this->account_type == $parent->id)
+                                    <span class="text-dark-50 whitespace-no-wrap" 
+                                        style="margin-left: {{ $parent->number * 20 + 20 }}px;">
+                                        Your new COA
+                                    </span>
+                                @endif
+                            @endforeach
                         </div>
                     @endif
                 </div>
