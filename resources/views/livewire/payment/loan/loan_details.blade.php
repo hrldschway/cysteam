@@ -31,9 +31,9 @@
 				<div class="font-weight-bolder font-size-h5 pt-1">@money($interestBalance, 'PHP')</div>
 				<div class="d-flex align-items-center pt-2">
 					<div class="progress progress-xs mt-2 mb-2 w-100">
-						<div class="progress-bar bg-warning" role="progressbar" style="width: {{ ($totalInterestPayment / $loan->total_interest) * 100 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+						<div class="progress-bar bg-warning" role="progressbar" style="width: {{ floatval($loan->total_interest) > 0 ? 30 : 0 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
 					</div>
-					<span class="ml-3 font-weight-bolder">{{ number_format(($totalInterestPayment / $loan->total_interest) * 100, 2) }}%</span>
+					<span class="ml-3 font-weight-bolder">{{ floatval($loan->total_interest) > 0 ? number_format(($totalInterestPayment / $loan->total_interest) * 100, 2) : 0 }}%</span>
 				</div>
 			</div>
 			<div class="mr-12 mb-4">
@@ -41,9 +41,9 @@
 				<div class="font-weight-bolder font-size-h5 pt-1">@money($vatBalance, 'PHP')</div>
 				<div class="d-flex align-items-center pt-2">
 					<div class="progress progress-xs mt-2 mb-2 w-100">
-						<div class="progress-bar bg-warning" role="progressbar" style="width: {{ ($totalVatPayment / $loan->total_vat) * 100 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+						<div class="progress-bar bg-warning" role="progressbar" style="width: {{ floatval($loan->total_vat) > 0 ? ($totalVatPayment / $loan->total_vat) * 100 : 0 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
 					</div>
-					<span class="ml-3 font-weight-bolder">{{ number_format(($totalVatPayment / $loan->total_vat) * 100, 2) }}%</span>
+					<span class="ml-3 font-weight-bolder">{{ floatval($loan->total_vat) > 0 ? number_format(($totalVatPayment / $loan->total_vat) * 100, 2) : 0 }}%</span>
 				</div>
 			</div>
 		</div>
