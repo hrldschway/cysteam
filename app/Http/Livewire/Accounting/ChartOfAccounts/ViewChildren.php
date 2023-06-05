@@ -25,7 +25,8 @@ class ViewChildren extends ModalComponent
 
     public function treeView()
     {
-        $chartOfAccounts = $this->chartOfAccount->children;
+        $chartOfAccounts = $this->chartOfAccount->children()
+            ->where('is_archived', 0)->get();
         $tree ='<ul id="browser" class="filetree">';
 
         foreach ($chartOfAccounts as $chartOfAccount) {
