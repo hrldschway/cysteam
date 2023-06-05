@@ -139,6 +139,36 @@ class Index extends Component
 
     public function viewCoa($parentId)
     {
+        $this->page = 1;
+        $selectedCoa = ChartOfAccount::find($parentId);
+
+        switch ($selectedCoa->account_type) {
+            case AccountType::ASSETS:
+                    $this->accountTypeTab = AccountType::ASSETS;
+                break;
+            case AccountType::LIABILITIES:
+                    $this->accountTypeTab = AccountType::LIABILITIES;
+                break;
+            case AccountType::EQUITY:
+                    $parents = $this->fetchParentsData($parentId); 
+                    $equityAccountType = $parents->contains('parent_id', 8);
+                    $incomeAccountType = $parents->contains('parent_id', 9);
+                    $expenseAccountType = $parents->contains('parent_id', 10);
+
+                    if ($equityAccountType || $selectedCoa->id == 8) {
+                        $this->accountTypeTab = AccountType::EQUITY;
+                    }
+
+                    if ($incomeAccountType || $selectedCoa->id == 9) {
+                        $this->accountTypeTab = AccountType::INCOME;
+                    }
+
+                    if ($expenseAccountType || $selectedCoa->id == 10) {
+                        $this->accountTypeTab = AccountType::EXPENSES;
+                    }
+                break;
+        }
+
         $this->parentId = $parentId;
     }
 
@@ -154,13 +184,13 @@ class Index extends Component
         return collect($parentIds)->reverse();
     }
 
-    public function fetchParentsData()
+    public function fetchParentsData($parentId)
     {
-        $parentIds = $this->getParentIds($this->parentId);
+        $parentIds = $this->getParentIds($parentId);
         $parents = ChartOfAccount::whereIn('id', $parentIds)
             ->whereNotNull('parent_id')->get();
 
-        $selectedCoa = ChartOfAccount::find($this->parentId);
+        $selectedCoa = ChartOfAccount::find($parentId);
 
         if ($selectedCoa && !is_null($selectedCoa->parent_id)) {
             return $parents->push($selectedCoa);
@@ -173,7 +203,7 @@ class Index extends Component
     public function render()
     {
         $chartOfAccounts = $this->fetchData();
-        $parents = $this->fetchParentsData();
+        $parents = $this->fetchParentsData($this->parentId);
 
         return view('livewire.accounting.chart-of-accounts.index', 
             compact('chartOfAccounts', 'parents'));

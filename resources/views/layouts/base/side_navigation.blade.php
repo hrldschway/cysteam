@@ -650,17 +650,6 @@
                     {{-- Purchases --}}
                     @endif
 
-                    @can('expenses_access')
-                        <li class="menu-item menu-item-submenu @route(['expenses.*', 'expenseDistributions.*'])
-                            menu-item-active
-                            @endroute"
-                            aria-haspopup="true" data-menu-toggle="hover">
-                            <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
-                                <span class="menu-text">Expenses</span>
-                            </a>
-                        </li>
-                    @endcan
-
                     {{-- Collection --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Cashier']))
                         <li class="menu-item menu-item-submenu @route(['collections.*'])
@@ -696,7 +685,7 @@
 
                     {{-- Payable --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
-                        <li class="menu-item menu-item-submenu @route(['payables.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*'])
+                        <li class="menu-item menu-item-submenu @route(['payables.*', 'expenses.*', 'expenseDistributions.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -718,6 +707,20 @@
                                                     <span></span>
                                                 </i>
                                                 <span class="menu-text">Overview</span>
+                                            </a>
+                                        </li>
+                                    @endcan
+
+                                    @can('expenses_access')
+                                        <li class="menu-item menu-item-submenu @route(['expenses.*', 'expenseDistributions.*'])
+                                            menu-item-active
+                                            @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('expenses.index') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Expenses</span>
                                             </a>
                                         </li>
                                     @endcan

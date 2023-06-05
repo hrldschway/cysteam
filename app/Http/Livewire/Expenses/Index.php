@@ -50,12 +50,10 @@ class Index extends Component
     protected function rules()
     {
         return [
-            'employee_id' => ['nullable', 'exists:employees,id'],
             'supplier_id' => ['bail', Request::capture()->method_exists == 'POST' ? ['required', 'exists:suppliers,id'] : 'nullable'],
             'reference' => ['required'],
             'particulars' => ['required'],
-            'expense_at' => ['bail', 'date', 'required'],
-            'is_paid' => ['bail', 'nullable', 'boolean']
+            'expense_at' => ['bail', 'date', 'required']
         ];
     }
     
@@ -73,11 +71,6 @@ class Index extends Component
     {
         $this->resetPage();
     }
-    
-    public function getEmployees()
-    {
-        $this->dispatchBrowserEvent('load-employees');
-    }
 
     public function getSuppliers()
     {
@@ -87,12 +80,10 @@ class Index extends Component
     private function resetForm()
     {
         $this->reset([
-            'employee_id',
             'supplier_id',
             'reference',
             'particulars',
             'expense_at',
-            'is_paid',
             'expenseId',
             'isButtonEnabled',
             'selectedEmployee',
@@ -105,8 +96,6 @@ class Index extends Component
     public function openCreateModal()
     {
         $this->resetForm();
-
-        $this->getEmployees();
         $this->getSuppliers();
         $this->isModal = true;
     }
@@ -142,13 +131,11 @@ class Index extends Component
 
         $expense = Expense::find($expenseId);
         $this->expenseId = $expenseId;
-
-        $this->employee_id = $expense->employee_id;
+        
         $this->supplier_id = $expense->supplier_id;
         $this->reference = $expense->reference;
         $this->particulars = $expense->particulars;
         $this->expense_at = $expense->expense_at;
-        $this->is_paid = $expense->is_paid;
 
         $employee = Employee::find($expense->employee->id);
         $this->selectedEmployee = $employee->full_name;
@@ -168,12 +155,10 @@ class Index extends Component
         }
 
         $expense = Expense::updateOrCreate(['id' => $this->expenseId], [
-            'employee_id' => $this->employee_id,
             'supplier_id' => $this->supplier_id,
             'reference'   => $this->reference,
             'particulars' => $this->particulars,
             'expense_at'  => $this->expense_at,
-            'is_paid'     => $this->is_paid,
             'user_id'     => auth()->user()->id
         ]);
 
