@@ -77,6 +77,12 @@ class Customer extends Model
         return $this->company . $appendedName;
     }
 
+    public function salespersons()
+    {
+        return $this->belongsToMany(Salesperson::class, 'customer_salesperson')
+            ->withTimestamps();
+    }
+
     // Todo: move to trait or use date range
     /**
      * Get the sum of discount of customer.
@@ -398,11 +404,6 @@ class Customer extends Model
     public function salesman()
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function salespersons()
-    {
-        return $this->belongsToMany(Salesperson::class)->withTimestamps();
     }
 
     public function salesperson()

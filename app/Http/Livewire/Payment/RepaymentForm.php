@@ -166,6 +166,20 @@ class RepaymentForm extends Component
         }
     }
 
+    public function updatedInterestAmount()
+    {
+        $this->calculateVat();
+    }
+
+    public function calculateVat()
+    {
+        if ($this->interest_amount > 0) {
+            $this->vat_amount = $this->interest_amount * env('TAX');
+        } else {
+            $this->vat_amount = 0;
+        }
+    }
+
     public function mount($collectionId, $collectionTransactionId)
     {
 		$this->collectionId = $collectionId;

@@ -81,11 +81,6 @@ class Form extends ModalComponent
         $this->borrower->borrower_prefix = $this->borrower->borrower_prefix;
         $this->borrower->save();
         
-        if (!$this->borrower->borrower_no) {
-            $this->borrower->borrower_no = $this->borrower->borrower_prefix;
-            $this->borrower->save();
-        }
-
         $customer = Customer::find($this->borrower->customer_id);
 
         if ($customer->company) {

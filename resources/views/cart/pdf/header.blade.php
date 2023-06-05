@@ -143,6 +143,7 @@
         .item-value {
             font-size: 11px;
             line-height: 22px;
+			padding-right:15px;
         }
 
         .arial {

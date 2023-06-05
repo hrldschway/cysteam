@@ -7,6 +7,7 @@ use App\Enums\ModeOfPayment;
 use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Salesperson;
+use Illuminate\Http\Request;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -21,8 +22,8 @@ class Index extends Component
         'selectedAccountType' => ['except' => 'All'],
         'selectedReceiptNumber' => ['except' => 'All'],
         'selectedModeOfPayment' => ['except' => 'All'],
-        'startDateRange' => ['except' => null],
-        'endDateRange' => ['except' => null],
+        'start' => ['except' => null],
+        'end' => ['except' => null],
     ];
 
     public $search;
@@ -31,26 +32,24 @@ class Index extends Component
     public $selectedAccountType = 'All';
     public $selectedReceiptNumber = 'All';
     public $selectedModeOfPayment = 'All';
-    public $startDateRange;
-    public $endDateRange;
+    public $start;
+    public $end;
 
-    public function mount($salespersonId)
+    public function mount(Request $request, $salespersonId)
     {
         $this->salesperson = Salesperson::find($salespersonId);
         
-        if ($this->startDateRange != null && $this->endDateRange != null) {
-            $this->startDateRange = $this->startDateRange;
-            $this->endDateRange = $this->endDateRange;
-        }
+        $this->start = $request->start;
+        $this->end = $request->end;
     }
 
     public function carts()
     {
         $carts = Cart::where('salesperson_id', $this->salesperson->id)
             ->searchCarts($this->search)->where('state', CartState::COMPLETED)
-            ->when($this->startDateRange && $this->endDateRange, function ($query) {
-                $query->whereDate('created_at', '>=', $this->startDateRange)
-                    ->whereDate('created_at', '<=', $this->endDateRange);
+            ->when($this->start && $this->end, function ($query) {
+                $query->whereDate('created_at', '>=', $this->start)
+                    ->whereDate('created_at', '<=', $this->end);
             })->when($this->selectedReceiptNumber != 'All', function ($query) {
                 $query->whereNotNull($this->selectedReceiptNumber);
             })->when($this->selectedModeOfPayment != 'All', function ($query) {
@@ -70,8 +69,8 @@ class Index extends Component
 
     public function close()
     {
-        $this->startDateRange = null;
-        $this->endDateRange = null;
+        $this->start = null;
+        $this->end = null;
     }
 
     public function render()

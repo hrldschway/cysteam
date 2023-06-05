@@ -89,17 +89,20 @@
                             </label>
                             <div class="col-md-6">
                                 <input type="text" wire:model.lazy="principal_amount" id="principal_amount"
-                                    class="form-control" placeholder="Enter principal amount" autocomplete="off"
+                                    class="form-control text-right" placeholder="Enter principal amount" autocomplete="off"
                                     autofocus>
-                                <span class="text-muted text-xs">
-                                    Amortization Principal Balance: @money($amortizationSchedule->principal_amount ?? 0, 'PHP')
-                                </span>
 
-                                @error('principal_amount')
-                                    <span class="text-red-500 d-block">
-                                        <strong>{{ $message }}</strong>
+                                <div class="d-flex flex-col align-items-end">
+                                    <span class="text-muted text-xs mt-2">
+                                        Amortization Principal Balance: @money($amortizationSchedule->principal_amount ?? 0, 'PHP')
                                     </span>
-                                @enderror
+    
+                                    @error('principal_amount')
+                                        <span class="text-red-500 d-block">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
                             </div>
                         </div>
                         {{-- Principal Amount --}}
@@ -109,18 +112,21 @@
                             <label for="interest_amount" class="col-md-4 col-form-label text-md-right">Interest
                                 Amount:</label>
                             <div class="col-md-6">
-                                <input type="text" wire:model.lazy="interest_amount" id="interest_amount"
-                                    class="form-control" placeholder="Enter interest amount" autocomplete="off"
+                                <input type="text" wire:model="interest_amount" id="interest_amount"
+                                    class="form-control text-right" placeholder="Enter interest amount" autocomplete="off"
                                     autofocus>
-								<span class="text-muted text-xs">
-                                    Amortization Interest Balance: @money($amortizationSchedule->interest ?? 0, 'PHP')
-                                </span>
 
-                                @error('interest_amount')
-                                    <span class="text-red-500">
-                                        <strong>{{ $message }}</strong>
+                                <div class="d-flex flex-col align-items-end">
+                                    <span class="text-muted text-xs mt-2">
+                                        Amortization Interest Balance: @money($amortizationSchedule->interest ?? 0, 'PHP')
                                     </span>
-                                @enderror
+    
+                                    @error('interest_amount')
+                                        <span class="text-red-500">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
                             </div>
                         </div>
                         {{-- Interest Amount --}}
@@ -129,16 +135,19 @@
                         <div class="form-group row">
                             <label for="vat_amount" class="col-md-4 col-form-label text-md-right">Vat Amount:</label>
                             <div class="col-md-6">
-                                <input type="text" wire:model.lazy="vat_amount" id="vat_amount" class="form-control"
+                                <input type="text" value="{{ $vat_amount }}" readonly id="vat_amount" class="form-control text-right"
                                     placeholder="Enter VAT amount" autocomplete="off" autofocus>
-								<span class="text-muted text-xs">
-                                    Amortization Vat Balance: @money($amortizationSchedule->vat ?? 0, 'PHP')
-                                </span>
-                                @error('vat_amount')
-                                    <span class="text-red-500">
-                                        <strong>{{ $message }}</strong>
+
+                                <div class="d-flex flex-col align-items-end">
+                                    <span class="text-muted text-xs mt-2">
+                                        Amortization Vat Balance: @money($amortizationSchedule->vat ?? 0, 'PHP')
                                     </span>
-                                @enderror
+                                    @error('vat_amount')
+                                        <span class="text-red-500">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
                             </div>
                         </div>
                         {{-- Vat Amount --}}
@@ -228,8 +237,12 @@
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                <button wire:click.prevent="savePayment" type="button" class="btn btn-primary mr-3">
-                                    Create Payment
+                                <button wire:click.prevent="savePayment" class="btn btn-primary py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="savePayment">
+                                    <div class="d-flex align-items-center">
+                                        <span wire:loading wire:target="savePayment" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                        <span wire:loading wire:target="savePayment">Creating...</span>
+                                    </div>
+                                    <span wire:loading.remove wire:target="savePayment">Create Payment</span>
                                 </button>
                             </div>
                         </div>

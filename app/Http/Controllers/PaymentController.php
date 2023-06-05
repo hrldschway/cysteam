@@ -92,4 +92,9 @@ class PaymentController extends Controller
 
         return view('payment.repayment', compact('collection', 'collectionTransaction', 'paymentTypes'));
     }
+
+    public function penaltyPayment(Collection $collection, CollectionTransaction $collectionTransaction)
+    {
+        return view('payment.penalty_form', compact('collection', 'collectionTransaction'));
+    }
 }

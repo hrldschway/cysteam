@@ -23,14 +23,15 @@ class Salesperson extends Model
                 });
     }
 
+    public function customers()
+    {
+        return $this->belongsToMany(Customer::class, 'customer_salesperson')
+            ->withTimestamps();
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function customers()
-    {
-        return $this->belongsToMany(Customer::class)->withTimestamps();
     }
 
     public function carts()
@@ -51,5 +52,10 @@ class Salesperson extends Model
     public function salespersonItems()
     {
         return $this->hasMany(SalespersonItem::class);
+    }
+
+    public function salespersonTargetSales()
+    {
+        return $this->hasMany(SalespersonTargetSale::class);
     }
 }

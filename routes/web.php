@@ -194,6 +194,7 @@ use App\Http\Controllers\ComparativeSalesController;
 use App\Http\Controllers\CustomerDivisionController;
 use App\Http\Controllers\DocumentHistoryController;
 use App\Http\Controllers\EmployeeAllowanceController;
+use App\Http\Controllers\EmployeeCommissionController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\InventoryWithdrawalGroupController;
@@ -207,6 +208,7 @@ use App\Http\Controllers\PurchaseDashboardController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseQuotationItemController;
 use App\Http\Controllers\SalespersonController;
+use App\Http\Controllers\SalespersonTargetSaleController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\SalesReturnItemController;
 use App\Http\Controllers\ServiceChargeController;
@@ -968,6 +970,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('payments.')->group(function () {
         Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/create', [PaymentController::class, 'create'])->middleware('can:create,' . Payment::class)->name('create');
         Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/repayment', [PaymentController::class, 'repayment'])->name('repayment');
+        Route::get('payments/collections/{collection}/collection-transactions/{collectionTransaction}/penalty-payment', [PaymentController::class, 'penaltyPayment'])->name('penaltyPayment');
         Route::get('collections/customers/{customer}/payments/{payment}/receipt', [PaymentController::class, 'receipt'])->middleware('can:view,payment')->name('receipt');
         Route::get('payments/customers/{customer}/transaction', [PaymentController::class, 'transactions'])->middleware('can:view,payment')->name('transaction');
         Route::post('collections/{collection}/collection-transactions/{collectionTransaction}/payment', [PaymentController::class, 'store'])->middleware('can:create,' . Payment::class)->name('store');
@@ -1043,6 +1046,12 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('areas/{area}', [AreaController::class, 'show'])->name('show');
     });
 
+    Route::name('salespersonTargetSales.')->group(function () {
+        Route::get('salesperson-target-sales', [SalespersonTargetSaleController::class, 'index'])->name('index');
+        Route::get('salesperson-target-sales/salespersons', [SalespersonTargetSaleController::class, 'salespersons'])->name('salespersons');
+        Route::get('salesperson-target-sales/{salespersonTargetSale}', [SalespersonTargetSaleController::class, 'show'])->name('show');
+    });
+
     Route::name('salespersons.')->group(function () {
         Route::get('salespersons', [SalespersonController::class, 'index'])->name('index');
         Route::get('salespersons-customer-categories', [SalespersonController::class, 'salespersonCustomerCategories'])->name('salespersonCustomerCategories');
@@ -1051,6 +1060,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/filter-by-customer-categories', [SalespersonController::class, 'filterByCustomerCategories'])->name('filterByCustomerCategories');
         Route::get('salespersons/suppliers', [SalespersonController::class, 'suppliers'])->name('suppliers');
         Route::get('salespersons/{salesperson}', [SalespersonController::class, 'show'])->name('show');
+        Route::get('salespersons/{salesperson}/other-salespersons', [SalespersonController::class, 'otherSalespersons'])->name('otherSalespersons');
         Route::get('salespersons/{salesperson}/dashboard', [SalespersonController::class, 'dashboard'])->name('dashboard');
         Route::get('salespersons/{salesperson}/all-items', [SalespersonController::class, 'viewAllItems'])->name('viewAllItems');
         Route::get('salespersons/{salesperson}/customers', [SalespersonController::class, 'customers'])->name('customers');
@@ -1389,6 +1399,21 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('employeeBenefitTypes.')->group(function () {
         Route::get('employee-benefit-types', [EmployeeBenefitTypeController::class, 'index'])->middleware('can:viewAny,' . EmployeeBenefitType::class)->name('index');
         Route::get('employee-benefit-types/{employeeBenefitType}', [EmployeeBenefitTypeController::class, 'show'])->middleware('can:view,employeeBenefitType')->name('show');
+    });
+
+    /**
+     * Routes for employee commission
+     *
+     * @return route
+     */
+    Route::name('employeeCommissions.')->group(function () {
+        Route::get('employee-commissions', [EmployeeCommissionController::class, 'index'])->name('index');
+        Route::get('employee-commissions/users', [EmployeeCommissionController::class, 'users'])->name('users');
+        Route::get('employee-commissions/teams', [EmployeeCommissionController::class, 'teams'])->name('teams');
+        Route::get('employee-commissions/employees', [EmployeeCommissionController::class, 'employees'])->name('employees');
+        Route::get('employee-commissions/salespersons', [EmployeeCommissionController::class, 'salespersons'])->name('salespersons');
+        Route::get('employee-commissions/commission-types', [EmployeeCommissionController::class, 'commissionTypes'])->name('commissionTypes');
+        Route::get('employee-commissions/{employeeCommission}', [EmployeeCommissionController::class, 'show'])->name('show');
     });
 
     /** Routes for employee Rates

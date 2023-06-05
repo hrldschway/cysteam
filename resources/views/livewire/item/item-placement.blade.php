@@ -37,6 +37,7 @@
                                         <tr>
                                             <th>Name</th>
                                             <th class="text-center">Total Customers Placement</th>
+                                            <th>Progress</th>
                                             <th></th>
                                         </tr>
                                     </thead>
@@ -52,6 +53,15 @@
     
                                             <td class="text-center">
                                                 {{ number_format($item->total_customers_placement ?? 0)  }}
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex flex-col">
+                                                    <span class="text-sm">{{ floatval(number_format($item->total_customers_placement / $totalCustomers * 100, 2)) }}%</span>
+                                                    <div class="progress progress-xs mt-1 bg-success-o-60">
+                                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ $item->total_customers_placement / $totalCustomers * 100 }}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                </div>
                                             </td>
             
                                             <td class="text-right">

@@ -240,6 +240,10 @@
             width: 450px;
         }
 
+        .w-620 {
+            width: 620px;
+        }
+
         .w-500 {
             width: 500px;
         }
@@ -248,10 +252,18 @@
             width: 600px;
         }
 
+        .text-uppercase {
+            text-transform: uppercase;
+        }
+
     </style>
 </head>
 
 <body>
+    @php
+        $firstDueDate = $loan->amortizationSchedules()->min('due_date');
+        $maturityDate = $loan->amortizationSchedules()->max('due_date');
+    @endphp
     <div class="w-100 text-center" style="line-height: 12px">
         <h1 class="text-xl font-bold">NON-NEGOTIABLE PROMISSORY NOTE</h1>
         <h1 class="text-xl font-bold">WITH DEED OF ASSIGNMENT</h1>
@@ -283,13 +295,13 @@
         </div>
         <div class="mt-20">
             <span class="text-md font-normal float-left">pay {{ companyDetails('Name') }}. the sum of</span>
-            <span class="text-md font-bold float-right text-center text-underline w-450">
+            <span class="text-md font-bold float-right text-center text-underline w-620 whitespace-nowrap">
                 {{ convertNumberToWords($loan->amount) }} (P{{ number_format($loan->amount, 2) }})
             </span>
         </div>
         <div class="mt-20">
             <span class="text-md float-left">starting on</span>
-            <span class="text-md float-left font-bold float-right text-center text-underline w-450 ml-25">DECEMBER 5, 2022 - SEPTEMBER 20, 2023</span>
+            <span class="text-md float-left font-bold float-right text-center text-underline w-450 ml-25 text-uppercase">{{ date('F j, Y', strtotime($firstDueDate)) }} - {{ date('F j, Y', strtotime($maturityDate)) }}</span>
             <span class="text-md float-right">with interest rate thereon of</span>
         </div>
         <div class="mt-20">

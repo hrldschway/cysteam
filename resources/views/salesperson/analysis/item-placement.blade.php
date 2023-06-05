@@ -18,6 +18,7 @@
         <span class="text-muted">Item Placement</span>
     </li>
 @endsection
+@section('showDateFilterOnly', true)
 
 @section('content')
     @livewire('salespersons.analysis.item-placement', ['salespersonId' => $salesperson->id])

@@ -7,6 +7,7 @@ use App\Traits\CustomWithPagination;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
+use App\Models\SyncFirestore;
 
 class Index extends Component
 {
@@ -54,6 +55,16 @@ class Index extends Component
     public function deleteSalespersonItem($data)
     {
         if ($salespersonItem = SalespersonItem::find(Arr::get($data, 'data.salespersonItem'))) {
+
+			if ($salespersonItem) {
+				$syncFirestore = new SyncFirestore();
+				$syncFirestore->source_id = $salespersonItem->id;
+				$syncFirestore->source_type = get_class($salespersonItem);
+				$syncFirestore->event = 'delete';
+				$syncFirestore->is_sync = 0;
+				$syncFirestore->save();
+			}
+
             $salespersonItem->delete();
             $this->alert('success', '', [
                 'position' => 'center',

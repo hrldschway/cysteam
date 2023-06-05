@@ -12,6 +12,7 @@ use App\Traits\ItemSalesTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Traits\SalespersonAnalysisTrait;
+use Illuminate\Support\Facades\DB;
 
 class SalespersonController extends Controller
 {
@@ -69,6 +70,18 @@ class SalespersonController extends Controller
         $last2MonthsSales = $sales[0]->last_2_months_sales ?? 0;
         $last3MonthsSales = $sales[0]->last_3_months_sales ?? 0;
 
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.dashboard', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.dashboard', 
             compact(
                 'salesperson', 'popularItems', 
@@ -85,18 +98,54 @@ class SalespersonController extends Controller
         return view('salesperson.details.customers', compact('salesperson'));
     }
 
-    public function sales(Salesperson $salesperson)
-    {
+    public function sales(Request $request, Salesperson $salesperson)
+    { 
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.sales', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.sales', compact('salesperson'));
     }
 
-    public function receivables(Salesperson $salesperson)
+    public function receivables(Request $request, Salesperson $salesperson)
     {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.receivables', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.receivables', compact('salesperson'));
     }
 
-    public function collections(Salesperson $salesperson)
+    public function collections(Request $request, Salesperson $salesperson)
     {
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.collections', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.details.collections', compact('salesperson'));
     }
 
@@ -153,8 +202,20 @@ class SalespersonController extends Controller
         return view('salesperson.popular-unpopular-items', compact('salesperson'));
     }
 
-    public function itemPlacement(Salesperson $salesperson)
-    {
+    public function itemPlacement(Request $request, Salesperson $salesperson)
+    { 
+        if (!$request->has('start') && !$request->has('filter')) {
+            $now = Carbon::now();
+            $startOfMonth = $now->startOfMonth()->format('Y-m-d');
+            $endOfMonth = $now->endOfMonth()->format('Y-m-d');
+            return redirect()->route('salespersons.itemPlacement', [
+                'salesperson' => $salesperson->id,
+                'filter' => 'range',
+                'start' => $startOfMonth,
+                'end' => $endOfMonth,
+            ]);
+        }
+
         return view('salesperson.analysis.item-placement', compact('salesperson'));
     }
 
@@ -222,4 +283,25 @@ class SalespersonController extends Controller
             'hasMorePages' => $query->hasMorePages(),
         ]);
 	}
+
+    public function otherSalespersons(Request $request, Salesperson $salesperson)
+    {
+        $salespersons = DB::table('salespersons')
+                  ->join('users', 'salespersons.user_id', '=', 'users.id')
+                  ->selectRaw("salespersons.*, CONCAT(users.name, ' (', salespersons.description, ')') as text")
+                  ->where('salespersons.id', '!=', $salesperson->id);
+
+        if ($request->search) {
+            $salespersons->whereHas('user', function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            });
+        }
+        
+        $salespersons = $salespersons->paginate(5);
+
+        return response()->json([
+            'results' => $salespersons->items(),
+            'hasMorePages' => $salespersons->hasMorePages()
+        ]);
+    }
 }

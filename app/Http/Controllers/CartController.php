@@ -667,11 +667,13 @@ class CartController extends Controller
     {
         $endingPageCount = (int) ((object_get($request, 'page', 1) * object_get($request, 'perPage', 19)));
         $startingPageCount = (int) (($endingPageCount - object_get($request, 'perPage', 19)) + 1);
+		$printTotal = (int) $request->printTotal;
 
         $latestReceipt = Receipt::selectRaw('receipts.*')
             ->selectRaw('customers.name as customer')
             ->selectRaw('customers.tin')
-            ->selectRaw('customers.payment_terms')
+            ->selectRaw('customers.street')
+			->selectRaw('customers.payment_terms')
             ->selectRaw("CONCAT_WS(', ', barangays.name, municipalities.name) AS address")
             ->join('customers', 'customers.id', 'receipts.customer_id')
             ->leftJoin('municipalities', 'municipalities.id', 'customers.municipality_id')
@@ -714,10 +716,14 @@ class CartController extends Controller
             ->whereBetween('cumulative_count', [$startingPageCount, $endingPageCount])
             ->get();
 
-        $totalSales = (float) $receiptItems->sum('total_amount');
+			
+        $totalSales = $cart->total_sales + ($cart->total_item_discount + $cart->discount);
+		$salesAfterDiscount = $cart->total_sales - ($cart->total_item_discount + $cart->discount);
+		
+		$vat = $salesAfterDiscount * env('TAX');
         $vatableSales = (float) bcsub($totalSales, getVatAmount($totalSales), 2);
         $remainingItemSpace = (int) (19 - object_get($receiptItems->last(), 'cumulative_count', 0));
-
+		
         $options = new Options([
             'isPHPEnabled' => true,
             'margin-top' => '5mm',
@@ -734,7 +740,10 @@ class CartController extends Controller
             'receiptItems',
             'remainingItemSpace',
             'vatableSales',
-            'totalSales'
+            'totalSales',
+			'vat',
+			'cart',
+			'printTotal'
         ));
         $pdf->setOptions([
             'isPHPEnabled' => true,
