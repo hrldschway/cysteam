@@ -30,6 +30,11 @@ class Form extends ModalComponent
         $this->parentId = $parentId;
     }
 
+    public static function modalMaxWidth(): string
+    {
+        return '5xl';
+    }
+
     public function save()
     {
         $this->validate();
@@ -77,14 +82,20 @@ class Form extends ModalComponent
     {
         $parentIds = $this->getParentIds($this->account_type);
         $parents = ChartOfAccount::whereIn('id', $parentIds)->get();
-        
-        $parents->transform(function ($account) use ($parentIds) {
-            $account->id = $parentIds->shift();
-            return $account;
-        });
 
         $selectedCoa = ChartOfAccount::find($this->account_type);
-        return $parents->push($selectedCoa);
+        if (!$selectedCoa) {
+            $selectedCoa = new ChartOfAccount();
+        }
+
+        $parents->push($selectedCoa);
+
+        $parents = $parents->map(function ($parent, $index) {
+            $parent->number = $index + 1;
+            return $parent;
+        });
+
+        return $parents;
     }
 
     public function render()

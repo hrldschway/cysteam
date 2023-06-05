@@ -61,20 +61,6 @@
             </div>
         </div>
         <div class="card-body pt-0">
-            @if($parents->isNotEmpty() && $parentId != null)
-                <div class="row d-flex align-items-center pb-5">
-                    @foreach ($parents as $parent)
-                        <div class="d-flex align-items-center">
-                            <button wire:click="viewCoa({{ $parent->id }})" class="btn btn-sm btn-clean font-weight-bold">{{ $parent->name }}</button>
-                            @if($parent->id !== $parentId)
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mx-3 text-dark-25">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
-                                </svg>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            @endif
             <div wire:loading class="col-md-12 my-3">
                 <div class="w-100 d-flex justify-content-center align-items-center">
                     <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
@@ -82,6 +68,20 @@
                 </div>
             </div>
             <div wire:loading.remove>
+                @if($parents->isNotEmpty() && $parentId != null)
+                    <div class="row d-flex align-items-center pb-5">
+                        @foreach ($parents as $parent)
+                            <div class="d-flex align-items-center">
+                                <button wire:click="viewCoa({{ $parent->id }})" class="btn btn-sm btn-clean font-weight-bold">{{ $parent->name }}</button>
+                                @if($parent->id !== $parentId)
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mx-3 text-dark-25">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+                                    </svg>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
                 @if ($chartOfAccounts->isNotEmpty())
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                         <div class="row">
