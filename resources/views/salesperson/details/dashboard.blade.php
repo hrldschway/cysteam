@@ -49,7 +49,7 @@
         <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
                 <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($lastMonthsSales ?? 0, 'PHP') 
+                    @money($lastMonthSales ?? 0, 'PHP') 
                 </span>
                 <span class="font-weight-bold text-muted  font-size-sm">
                     {{ date('F', strtotime($lastMonth)) }}
