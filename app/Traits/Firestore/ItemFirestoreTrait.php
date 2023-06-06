@@ -40,6 +40,17 @@ trait ItemFirestoreTrait
 			return;
 		}
 
+		$relationships = [];
+		if ($item->sizes) {
+			$relationships[] = 'Sizes';
+		}
+		if ($item->itemVariants) {
+			$relationships[] = 'Variants';
+		}
+		if ($item->modifierItems) {
+			$relationships[] = 'Modifiers';
+		}
+
         $finalItem = [
             "id" => $item->id,
             "query_name" => Str::lower(trim($item->name)),
@@ -60,6 +71,7 @@ trait ItemFirestoreTrait
             "category_id" => $item->category->id ?? 0,
             "category_name" => $item->category->name ?? '',
 			"is_display_pos" => $item->is_display_pos ?? 0,
+			"relationships" => $relationships,
 			"updated_at" => (string) $item->updated_at
         ];
 
@@ -91,6 +103,17 @@ trait ItemFirestoreTrait
 		// Todo: to remove after few weeks of production use
 		if (!$path) {
 			return;
+		}
+
+		$relationships = [];
+		if ($item->sizes) {
+			$relationships[] = 'Sizes';
+		}
+		if ($item->itemVariants) {
+			$relationships[] = 'Variants';
+		}
+		if ($item->modifierItems) {
+			$relationships[] = 'Modifiers';
 		}
 
 		$data = [
@@ -153,6 +176,9 @@ trait ItemFirestoreTrait
 			],
 			'updated_at' => [
 				'stringValue' => (string) $item->updated_at
+			],
+			'relationships' => [
+				'arrayValue' => $relationships
 			]
 		];
 	
