@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentTerms;
 use App\Enums\VatType;
@@ -10,6 +11,7 @@ use App\Exports\SuppliersExport;
 use App\Http\Requests\SupplierRequest;
 use App\Http\Resources\ItemResourceCollection;
 use App\Imports\SuppliersImport;
+use App\Models\ChartOfAccount;
 use App\Models\Item;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
@@ -358,6 +360,26 @@ class SupplierController extends Controller
 
         return response()->json([
             "data" => $results
+        ]);
+    }
+
+    public function chartOfAccounts(Request $request)
+    {
+        $chartOfAccounts = ChartOfAccount::where('is_archived', 0)
+            ->whereNotNull('parent_id')->where('account_type', AccountType::LIABILITIES);
+    
+        $chartOfAccounts->select('id')
+            ->selectRaw('name as text');
+    
+        if ($request->search) {
+            $chartOfAccounts->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+    
+        $chartOfAccounts = $chartOfAccounts->paginate(5);
+    
+        return response()->json([
+            'results' => $chartOfAccounts->items(),
+            'hasMorePages' => $chartOfAccounts->hasMorePages()
         ]);
     }
 }
