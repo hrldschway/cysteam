@@ -3,9 +3,17 @@
 @section('title', 'Employee Comission Details')
 
 @section('breadcrumb-items')
-    <li class="breadcrumb-item">
-        <a href="{{ route('employeeCommissions.index') }}" class="text-muted">Overview</a>
-    </li>
+    @if(!auth()->user()->hasExactRoles('Agent'))
+        <li class="breadcrumb-item">
+            <a href="{{ route('employeeCommissions.index') }}" class="text-muted">Overview</a>
+        </li>
+    @else
+        <li class="breadcrumb-item">
+            <a href="{{ route('salespersons.commissions', $employeeCommission->source_id) }}" class="text-muted">
+                Overview
+            </a>
+        </li>
+    @endif
     <li class="breadcrumb-item">
         <span class="text-muted">Employee Comission Details</span>
     </li>

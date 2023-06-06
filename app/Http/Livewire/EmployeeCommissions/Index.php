@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\EmployeeCommissions;
 
+use App\Models\Comment;
 use App\Models\Employee;
 use App\Models\EmployeeCommission;
 use App\Models\Payable;
@@ -192,6 +193,14 @@ class Index extends Component
     {
         if ($employeeCommission = EmployeeCommission::find(Arr::get($data, 'data.employeeCommission'))) {
             $employeeCommission->delete();
+
+            $employeeCommissionComments = Comment::where('commentable_id', $employeeCommission->id)
+                ->where('commentable_type', EmployeeCommission::class)->get();
+
+            foreach ($employeeCommissionComments as $comment) {
+                $comment->delete();
+            }
+
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,
