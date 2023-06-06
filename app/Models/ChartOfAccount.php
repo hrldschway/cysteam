@@ -51,4 +51,9 @@ class ChartOfAccount extends Model
     {
         return $this->hasMany(Item::class);
     }
+
+    public function suppliers()
+    {
+        return $this->hasMany(Supplier::class);
+    }
 }

@@ -4,12 +4,14 @@ namespace App\Http\Livewire\Supplier;
 
 use App\Enums\Principal;
 use App\Models\Supplier;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, WithPagination;
 
     public $selectedStatus = Principal::PRINCIPAL;
     
@@ -22,23 +24,49 @@ class Index extends Component
 
     public $search;
 
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'deleteSupplier'
+        ];
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();
     }
 
-    public function confirm($supplierId)
+    public function delete(Supplier $supplier)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['supplierId' => $supplierId]);
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Supplier',
+            'text' => 'Please be sure that there are no important transaction/s remaining!',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteSupplier',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['supplier' => $supplier->id]
+        ]);
     }
 
-    public function deleteSupplier(Supplier $supplier)
+    public function deleteSupplier($data)
     {
-        $supplier->delete();
+        if ($supplier = Supplier::find(Arr::get($data, 'data.supplier'))) {
 
-        session()->flash('status', 'The supplier was deleted.');
-
-        return redirect()->route('suppliers.index');
+            $supplier->delete();
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The supplier has been deleted.',
+            ]);
+        }
     }
 
     public function render()

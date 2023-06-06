@@ -514,6 +514,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('suppliers.')->group(function () {
         Route::get('suppliers', [SupplierController::class, 'index'])->middleware('can:viewAny,' . Supplier::class)->name('index');
         Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('can:create,' . Supplier::class)->name('create');
+        Route::get('suppliers/chart-of-accounts', [SupplierController::class, 'chartOfAccounts'])->name('chartOfAccounts');
         Route::get('suppliers/export', [SupplierController::class, 'export'])->middleware('can:viewAny,' . Supplier::class)->name('export');
         Route::get('suppliers/importForm', [SupplierController::class, 'importForm'])->middleware('can:create,' . Supplier::class)->name('importForm');
         Route::get('suppliers/items', [SupplierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
