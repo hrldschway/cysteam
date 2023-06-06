@@ -304,4 +304,9 @@ class SalespersonController extends Controller
             'hasMorePages' => $salespersons->hasMorePages()
         ]);
     }
+
+    public function commissions(Salesperson $salesperson)
+    {
+        return view('salesperson.details.commissions', compact('salesperson'));
+    }
 }
