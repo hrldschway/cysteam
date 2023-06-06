@@ -9,7 +9,6 @@ use App\Enums\CartModule;
 use App\Enums\CartPaymentType;
 use App\Enums\PosState;
 use App\Enums\CartState;
-use App\Enums\CollectionTransactionType;
 use App\Enums\ModeOfPayment;
 use App\Enums\PaymentType;
 use App\Models\Cart;
@@ -20,7 +19,7 @@ use App\Models\ModifierItem;
 use App\Models\Payment;
 use App\Models\Size;
 use Illuminate\Support\Arr;
-use NumberFormatter;
+use App\Models\User;
 
 trait CheckoutTrait
 {
@@ -43,6 +42,10 @@ trait CheckoutTrait
 
 		$newCart = new Cart();
 		$newCart->user_id = $cart['user_id'];
+
+		$user = User::find($cart['user_id']);
+		$newCart->salesperson_id = $user->salesperson->id;
+		// Todo: pag na update na yung app, doon na kukunin salesperson
 		$newCart->salesman_id = $cart['user_id'];
 
 		// Todo: temporary lang ito dahil sa mga users na gamit pa rin yung old app version
