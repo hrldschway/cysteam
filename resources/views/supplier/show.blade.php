@@ -4,14 +4,14 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('suppliers.index') }}" class="text-primary">
+        <a href="{{ route('suppliers.index') }}" class="text-muted">
             Overview
         </a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">
+        <span class="text-muted">
             Supplier Details
-        </a>
+        </span>
     </li>
 @endsection
 
@@ -58,6 +58,19 @@
                                                 {{ $supplier->name }}
                                             </td>
                                         </tr>
+
+                                        @if($supplier->chartOfAccount)
+                                            <tr>
+                                                <td style="width: 25%;">
+                                                    <span class="text-muted"> Chart Of Account</span>
+                                                </td>
+                                                <td>
+                                                    <a href="/chart-of-accounts/overview?accountTypeTab={{ urldecode('Liabilities') }}&parentId={{ $supplier->chartOfAccount->id }}" target="_blank">
+                                                        {{ $supplier->chartOfAccount->name }}
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @endif
 
                                         <tr>
                                             <td style="width: 25%;">
