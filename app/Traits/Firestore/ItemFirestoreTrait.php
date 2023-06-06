@@ -51,6 +51,11 @@ trait ItemFirestoreTrait
 			$relationships[] = 'Modifiers';
 		}
 
+		$values = [];
+		foreach ($relationships as $relationship) {
+			$values[] = ['stringValue' => $relationship];
+		}
+
         $finalItem = [
             "id" => $item->id,
             "query_name" => Str::lower(trim($item->name)),
@@ -71,7 +76,11 @@ trait ItemFirestoreTrait
             "category_id" => $item->category->id ?? 0,
             "category_name" => $item->category->name ?? '',
 			"is_display_pos" => $item->is_display_pos ?? 0,
-			"relationships" => $relationships,
+			"relationships" => [
+				'arrayValue' => [
+					'values' => $values
+				]
+			],
 			"updated_at" => (string) $item->updated_at
         ];
 
@@ -114,6 +123,11 @@ trait ItemFirestoreTrait
 		}
 		if ($item->modifierItems) {
 			$relationships[] = 'Modifiers';
+		}
+
+		$values = [];
+		foreach ($relationships as $relationship) {
+			$values[] = ['stringValue' => $relationship];
 		}
 
 		$data = [
@@ -174,11 +188,13 @@ trait ItemFirestoreTrait
 			'is_display_pos' => [
 				'integerValue' => $item->is_display_pos ?? 0
 			],
+			"relationships" => [
+				'arrayValue' => [
+					'values' => $values
+				]
+			],
 			'updated_at' => [
 				'stringValue' => (string) $item->updated_at
-			],
-			'relationships' => [
-				'arrayValue' => $relationships
 			]
 		];
 	
