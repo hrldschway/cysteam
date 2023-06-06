@@ -196,3 +196,11 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $('#status').on('change', function (e) {
+            @this.set('selectedStatus', e.target.value);
+        });
+    </script>
+@endpush
