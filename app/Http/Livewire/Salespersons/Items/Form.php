@@ -30,7 +30,8 @@ class Form extends ModalComponent
                 'required',
                 Rule::unique('salesperson_items')->where(function ($query) {
                     $query->where('item_id', $this->item_id)
-                        ->where('salesperson_customer_category_id', $this->salesperson_customer_category_id);
+                        ->where('salesperson_customer_category_id', $this->salesperson_customer_category_id)
+						->where('deleted_at', '!=', null);
                 })->ignore($this->salespersonItem->id, 'id'),
             ],
             'salesperson_customer_category_id' => ['bail', 'nullable'],

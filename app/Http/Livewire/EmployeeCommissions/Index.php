@@ -2,19 +2,22 @@
 
 namespace App\Http\Livewire\EmployeeCommissions;
 
+use App\Models\Comment;
 use App\Models\Employee;
 use App\Models\EmployeeCommission;
+use App\Models\Payable;
 use App\Models\Salesperson;
 use App\Models\Team;
 use App\Models\User;
 use App\Traits\CustomWithPagination;
+use App\Traits\PayableTransactionTrait;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class Index extends Component
 {
-    use LivewireAlert, CustomWithPagination;
+    use LivewireAlert, CustomWithPagination, PayableTransactionTrait;
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
@@ -32,7 +35,8 @@ class Index extends Component
             'refresh' => '$refresh',
             'deleteEmployeeCommission',
             'markAsReleased',
-            'markAsClosed'
+            'markAsClosed',
+            'markAsLocked'
         ];
     }
 
@@ -60,6 +64,72 @@ class Index extends Component
         $employeeCommission->is_released = 1;
         $employeeCommission->save();
 
+        $percentage = floatval(number_format($employeeCommission->actual_amount / $employeeCommission->target_amount * 100, 2));
+
+        if ($percentage >= $employeeCommission->percentage) {
+            $employeeAlreadyExists = Payable::where('partner_id', $employeeCommission->id)
+                ->where('partner_type', EmployeeCommission::class)->exists();
+
+            if (!$employeeAlreadyExists) {
+                $payable = new Payable();
+                $payable->partner_id = $employeeCommission->id;
+                $payable->partner_type = EmployeeCommission::class;
+                $payable->balance = 0;
+                $payable->last_payment = 0;
+                $payable->save();
+            } else {
+                $payable = Payable::where('partner_id', $employeeCommission->id)
+                    ->where('partner_type', EmployeeCommission::class)->first();
+            }
+
+            $this->createPayableTransaction($employeeCommission, $payable->id, $employeeCommission->commission_amount, 'add');
+
+            $employeeCommission->is_closed = 1;
+            $employeeCommission->save();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The Employee commission marked as released.',
+            ]);
+        } else {
+            $this->alert('warning', '', [
+                'title' => 'Cannot Proceed',
+                'position' => 'center',
+                'timer' => null,
+                'toast' => false,
+                'showConfirmButton' => true,
+                'confirmButtonText' => 'Ok',
+                'text' => 'Make sure that the actual amount reached the given percentage of target amount.',
+            ]);
+        }
+    }
+
+    public function lock(EmployeeCommission $employeeCommission)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Mark as Locked',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'markAsLocked',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Lock',
+            'reverseButtons' => true,
+            'data' => ['employeeCommission' => $employeeCommission->id]
+        ]);
+    }
+
+    public function markAsLocked($data)
+    {
+        $employeeCommission = EmployeeCommission::find(Arr::get($data, 'data.employeeCommission'));
+        $employeeCommission->is_locked = 1;
+        $employeeCommission->save();
+
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
@@ -67,6 +137,7 @@ class Index extends Component
             'text' => 'The Employee commission marked as released.',
         ]);
     }
+
 
     public function close(EmployeeCommission $employeeCommission)
     {
@@ -122,6 +193,14 @@ class Index extends Component
     {
         if ($employeeCommission = EmployeeCommission::find(Arr::get($data, 'data.employeeCommission'))) {
             $employeeCommission->delete();
+
+            $employeeCommissionComments = Comment::where('commentable_id', $employeeCommission->id)
+                ->where('commentable_type', EmployeeCommission::class)->get();
+
+            foreach ($employeeCommissionComments as $comment) {
+                $comment->delete();
+            }
+
             $this->alert('success', '', [
                 'position' => 'center',
                 'timer' => 3000,

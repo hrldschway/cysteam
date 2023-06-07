@@ -39,7 +39,7 @@ class ChartOfAccountController extends Controller
                                     <a href='/chart-of-accounts/$chartOfAccount->id' class='tree-name'>
 										$chartOfAccount->code - $chartOfAccount->name
 									</a>";
-            if (count($chartOfAccount->childrens)) {
+            if (count($chartOfAccount->children)) {
                 $tree .=$this->childView($chartOfAccount);
             }
         }
@@ -52,8 +52,8 @@ class ChartOfAccountController extends Controller
     public function childView($chartOfAccount)
     {
         $html ='<ul>';
-        foreach ($chartOfAccount->childrens as $arr) {
-            if (count($arr->childrens)) {
+        foreach ($chartOfAccount->children as $arr) {
+            if (count($arr->children)) {
                 $html .= "<li class='tree-view'>
 								<a href='/chart-of-accounts/$arr->id' class='tree-name'> 
 									$arr->code - $arr->name
@@ -184,8 +184,8 @@ class ChartOfAccountController extends Controller
         $accountTitle->parent_id = $chartOfAccount->id;
         $accountTitle->code = $chartOfAccount->code . '-' . str_pad(1, 2, '0', STR_PAD_LEFT);
 
-        if ($chartOfAccount->childrens->isNotEmpty()) {
-            $previousAccountTitle = $chartOfAccount->childrens()->latest()->first();
+        if ($chartOfAccount->children->isNotEmpty()) {
+            $previousAccountTitle = $chartOfAccount->children()->latest()->first();
             $code = explode('-', $previousAccountTitle->code);
             
             $accountTitle->code = $chartOfAccount->code . '-' . str_pad(intval(last($code)) + 1, 2, '0', STR_PAD_LEFT);

@@ -5,22 +5,6 @@
 
                 <div class="mb-3">
                     <label class="block text-gray-700 text-sm font-bold mb-1">
-                        Employee
-                    </label>
-                    <div wire:ignore class="flex items-center">
-                        <select wire:model.lazy="employee_id" id="employee"
-                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                            style="width: 90%">
-                        </select>
-                        <a href="{{ route('employees.create') }}" target="_blank" class="btn-sm btn-light ml-2">
-                            <i class="icon-xl la la-plus"></i>
-                        </a>
-                    </div>
-                    @error('employee_id') <span class="text-red-500">{{ $message }}</span> @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="block text-gray-700 text-sm font-bold mb-1">
                         Supplier
                     </label>
                     <div wire:ignore class="flex items-center">
@@ -62,18 +46,6 @@
                     @error('expense_at') <span class="text-red-500">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="mb-3 flex items-center">
-                    <label for="is_paid"
-                        class="block text-gray-700 text-sm font-bold mb-1 mr-5">Mark as paid</label>
-
-                    <label class="checkbox">
-                        <input wire:model="is_paid" type="hidden" id="is_paid" name="is_paid" value="0">
-                        <input wire:model="is_paid" type="checkbox" id="is_paid" name="is_paid" value="1">
-                        <span class="mr-2"></span>
-                    </label>
-                    @error('is_paid') <span class="text-red-500">{{ $message }}</span>@enderror
-                </div>
-
                 <div wire:ignore class="bg-white-50 flex justify-end">
                     <span class="flex w-full rounded-md mt-0 w-auto">
                         <button wire:click="closeCreateModal()" type="button" id="close_modal"
@@ -99,44 +71,6 @@
 
 @push('scripts')
     <script>     
-        $(document).on('change','#employee',function (e){
-            @this.set('employee_id', e.target.value);
-        });
-        $(document).ready(function() {
-            window.addEventListener('load-employees', event => {
-                console.log('open');
-                renderEmployeeSelect();
-
-                function renderEmployeeSelect()
-                {
-                    $('#employee').select2({
-                        placeholder: 'Select Employee.',
-                        width: "100%",
-                        allowClear: true,
-                        ajax: {
-                            url: "{{ route('employeeBenefits.employees') }}",
-                            data: function (params) {
-                                var query = {
-                                    search: params.term,
-                                    page: params.page || 1
-                                }
-
-                                return query;
-                            },
-                            processResults: function (data) {
-                                return {
-                                    results: data.results,
-                                    pagination: {
-                                        more: data.hasMorePages,
-                                    },
-                                };
-                            }
-                        },
-                    });
-                }
-            })
-        });
-
         $(document).on('change','#supplier',function (e){
             @this.set('supplier_id', e.target.value);
         });

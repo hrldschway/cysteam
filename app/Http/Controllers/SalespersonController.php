@@ -82,6 +82,14 @@ class SalespersonController extends Controller
             ]);
         }
 
+        $paymentTypes = DB::table('carts')
+            ->select(DB::raw('SUM(total_sales) as total_sales, payment_type'))
+            ->where('state', '=', 'Completed')
+            ->where('carts.salesperson_id', $salesperson->id)
+            ->whereBetween('carts.receipt_date', [$request->start, $request->end])
+            ->groupBy('payment_type')
+            ->get();
+
         return view('salesperson.details.dashboard', 
             compact(
                 'salesperson', 'popularItems', 
@@ -89,7 +97,7 @@ class SalespersonController extends Controller
                 'lastMonth', 'last2Month',
                 'last3Month', 'currentMonthSales',
                 'lastMonthSales', 'last2MonthsSales',
-                'last3MonthsSales'
+                'last3MonthsSales', 'paymentTypes'
             ));
     }
 
@@ -303,5 +311,10 @@ class SalespersonController extends Controller
             'results' => $salespersons->items(),
             'hasMorePages' => $salespersons->hasMorePages()
         ]);
+    }
+
+    public function commissions(Salesperson $salesperson)
+    {
+        return view('salesperson.details.commissions', compact('salesperson'));
     }
 }

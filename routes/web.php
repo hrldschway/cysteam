@@ -429,6 +429,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers/getAttributes', [CustomerController::class, 'getAttributes'])->middleware('can:viewAny,' . Customer::class)->name('getAttributes');
         Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('can:update,customer')->name('edit');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
+        Route::get('customers/{customer}/comments', [CustomerController::class, 'comments'])->name('comments');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
         Route::get('customers/{customer}/pricings/attach', [CustomerController::class, 'attachPricingForm'])->middleware('can:update,customer')->name('attachPricingForm');
         Route::get('customers/{customer}/wallet', [CustomerController::class, 'wallet'])->middleware('can:view,customer')->name('wallet');
@@ -514,6 +515,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('suppliers.')->group(function () {
         Route::get('suppliers', [SupplierController::class, 'index'])->middleware('can:viewAny,' . Supplier::class)->name('index');
         Route::get('suppliers/create', [SupplierController::class, 'create'])->middleware('can:create,' . Supplier::class)->name('create');
+        Route::get('suppliers/chart-of-accounts', [SupplierController::class, 'chartOfAccounts'])->name('chartOfAccounts');
         Route::get('suppliers/export', [SupplierController::class, 'export'])->middleware('can:viewAny,' . Supplier::class)->name('export');
         Route::get('suppliers/importForm', [SupplierController::class, 'importForm'])->middleware('can:create,' . Supplier::class)->name('importForm');
         Route::get('suppliers/items', [SupplierController::class, 'items'])->middleware('can:create,' . Supplier::class)->name('items');
@@ -1072,6 +1074,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/{salesperson}/items-sales-comparison', [SalespersonController::class, 'itemsSalesComparison'])->name('itemsSalesComparison');
         Route::get('salespersons/{salesperson}/customers-sales-comparison', [SalespersonController::class, 'customersSalesComparison'])->name('customersSalesComparison');
         Route::get('salespersons/{salesperson}/item-placement', [SalespersonController::class, 'itemPlacement'])->name('itemPlacement');
+        Route::get('salespersons/{salesperson}/commissions', [SalespersonController::class, 'commissions'])->name('commissions');
         Route::get('salespersons/{salesperson}/receivables/salespersonReceivablesExport', [SalespersonController::class, 'salespersonReceivablesExport'])->name('salespersonReceivablesExport');
         Route::get('salespersons/{salesperson}/items/{item}/total-customers-placement', [SalespersonController::class, 'totalCustomersPlacement'])->name('totalCustomersPlacement');
     });
@@ -1412,6 +1415,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('employee-commissions/teams', [EmployeeCommissionController::class, 'teams'])->name('teams');
         Route::get('employee-commissions/employees', [EmployeeCommissionController::class, 'employees'])->name('employees');
         Route::get('employee-commissions/salespersons', [EmployeeCommissionController::class, 'salespersons'])->name('salespersons');
+        Route::get('employee-commissions/commission-types', [EmployeeCommissionController::class, 'commissionTypes'])->name('commissionTypes');
         Route::get('employee-commissions/{employeeCommission}', [EmployeeCommissionController::class, 'show'])->name('show');
     });
 

@@ -175,4 +175,9 @@ class Supplier extends Model
     {
         return $this->hasMany(PurchaseRequest::class);
     }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
+    }
 }

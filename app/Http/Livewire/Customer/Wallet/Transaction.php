@@ -14,15 +14,8 @@ class Transaction extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $walletId;
-    public $selectedSource = 'All';
-    public $selectedType = 'All';
 
     public function updatedSelectedSource()
-    {
-        $this->resetPage();
-    }
-
-    public function updatedSelectedType()
     {
         $this->resetPage();
     }
@@ -32,14 +25,6 @@ class Transaction extends Component
         $wallet = Wallet::find($this->walletId);
 
         $walletTransactions = $wallet->walletTransactions();
-
-        if ($this->selectedSource != 'All') {
-            $walletTransactions->where('source_type', $this->selectedSource);
-        }
-
-        if ($this->selectedType != 'All') {
-            $walletTransactions->where('type', $this->selectedType);
-        }
 
         return $walletTransactions->orderByDesc('id')->paginate();
     }
@@ -52,15 +37,7 @@ class Transaction extends Component
     public function render()
     {
         $walletTransactions = $this->getWalletTransactions();
-        
-        $sources = [];
 
-        foreach ($walletTransactions->groupBy('source_type') as $key => $walletTransaction) {
-            $sources[] = $key;
-        }
-        
-        $types = WalletTransactionType::getValues();
-
-        return view('livewire.customer.wallet.transaction', compact('walletTransactions', 'sources', 'types'));
+        return view('livewire.customer.wallet.transaction', compact('walletTransactions'));
     }
 }

@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use App\Enums\PaymentTerms;
 use App\Enums\ModeOfPayment;
 use App\Http\Resources\CollectionTransactionCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * @group Customer
@@ -43,24 +45,40 @@ class CustomerController extends Controller
      */
     public function store(Request $request)
     {
-        $customer = new Customer();
-        $customer->company = $request->data['name'];
-        $customer->personnel_name = $request->data['name'];
-        $customer->credit_limit = 0;
-        $customer->payment_terms = PaymentTerms::COD;
-        $customer->mode_of_payment = ModeOfPayment::CASH;
-        $customer->save();
+        $validator = Validator::make($request->all(), [
+            'name' => ['bail', 'required', function ($attr, $value, $fail) {
+                if ($hasExistingCustomer = Customer::where('name', $value)->exists()) {
+                    $fail('The customer already exists. Use another.');
+                }
+            }],
+            'contact_number' => ['bail', 'required'],
+            'email' => ['bail', 'nullable'],
+            'address' => ['bail', 'nullable'],
+            'vatable' => ['bail', 'nullable']
+        ]);
 
-        if ($customer) {
-            return response()->json([
-                "status" => "success",
-                "id" => $customer->id
-            ]);
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            DB::beginTransaction();
+            $customer = new Customer($request->all());
+            $customer->credit_limit = 0;
+            $customer->payment_terms = PaymentTerms::COD;
+            $customer->mode_of_payment = ModeOfPayment::CASH;
+            $customer->save();
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+        } catch (\Exception $e) {
+            DB::rollBack();
         }
 
         return response()->json([
-            "status" => "error"
-        ]);
+            'data' => $customer,
+            'status' => 'The customer has been created.'
+        ], 201);
     }
 
     /**

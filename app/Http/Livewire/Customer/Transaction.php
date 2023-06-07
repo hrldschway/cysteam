@@ -14,26 +14,31 @@ class Transaction extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $search;
+    public $customer;
 
-    public $customerId;
-
-    public function updatedSearch()
+    protected function getListeners()
     {
-        $this->resetPage();
+        return  [
+            'searchUpdated' => 'updateSearch'
+        ];
     }
 
-    public function mount($customerId)
+    public function updateSearch($search)
     {
-        $this->customerId = $customerId;
+        $this->search = $search;
+    }
+
+    public function mount($customerId, $search)
+    {
+        $this->customer = Customer::find($customerId);
+        $this->search = $search;
     }
 
     public function render()
     {
-        $customer = Customer::find($this->customerId);
-
-        $carts = Cart::where('customer_id', $customer->id)
+        $transactions = Cart::where('customer_id', $this->customer->id)
             ->searchCarts($this->search)->latest()->paginate();
 
-        return view('livewire.customer.transaction', compact('customer', 'carts'));
+        return view('livewire.customer.transaction', compact('transactions'));
     }
 }

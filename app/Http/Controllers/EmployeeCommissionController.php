@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CommissionType;
 use App\Models\Employee;
 use App\Models\EmployeeCommission;
+use App\Models\Salesperson;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -108,6 +110,38 @@ class EmployeeCommissionController extends Controller
         return response()->json([
             'results' => $employee->items(),
             'hasMorePages' => $employee->hasMorePages()
+        ]);
+    }
+
+    public function commissionTypes(Request $request)
+    {
+        $sourceType = urldecode($request->source_type);
+        $enumValues = CommissionType::getValues();
+        $commissionTypes = collect();
+
+        switch ($sourceType) {
+            case User::class:
+            case Team::class:
+            case Employee::class:
+                $commissionTypes = collect($enumValues)->reverse()->take(6)->reverse()->values();
+                break;
+            case Salesperson::class:
+                $commissionTypes = collect($enumValues)->take(18)->values();
+                break;
+        }
+
+        $commissionTypes = $commissionTypes->map(function($commissionType) {
+            return ['id' => $commissionType, 'text' => $commissionType];
+        });
+
+        $search = strtolower($request->search);
+        $commissionTypes = $commissionTypes->filter(function ($commissionType) use ($search) {
+            return str_contains(strtolower($commissionType['text']), $search);
+        });
+
+        return response()->json([
+            'results' => $commissionTypes->values(),
+            'hasMorePages' => false
         ]);
     }
 }

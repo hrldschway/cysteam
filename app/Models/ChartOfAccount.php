@@ -26,7 +26,7 @@ class ChartOfAccount extends Model
         return $this->belongsTo(ChartOfAccount::class, 'parent_id');
     }
 
-    public function childrens()
+    public function children()
     {
         return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
     }
@@ -50,5 +50,10 @@ class ChartOfAccount extends Model
     public function items()
     {
         return $this->hasMany(Item::class);
+    }
+
+    public function suppliers()
+    {
+        return $this->hasMany(Supplier::class);
     }
 }

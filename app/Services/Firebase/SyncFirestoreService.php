@@ -62,12 +62,12 @@ class SyncFirestoreService
 					}
 				break;
 				case 'App\Models\SalespersonItem':
-					$item = Item::find($pendingItem->source_id);
+					$salespersonItem = SalespersonItem::find($pendingItem->source_id);
+
+					$item = Item::find($salespersonItem->item->id);
 					if(!$item) {
 						break;
 					}
-
-					$salespersonItem = SalespersonItem::find($pendingItem->source_id);
 
 					if ($salespersonItem) {
 						$path = "salespersons/$salespersonItem->salesperson_id/items";

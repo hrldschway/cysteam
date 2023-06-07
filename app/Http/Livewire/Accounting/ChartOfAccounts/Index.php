@@ -139,14 +139,73 @@ class Index extends Component
 
     public function viewCoa($parentId)
     {
+        $this->page = 1;
+        $selectedCoa = ChartOfAccount::find($parentId);
+
+        switch ($selectedCoa->account_type) {
+            case AccountType::ASSETS:
+                    $this->accountTypeTab = AccountType::ASSETS;
+                break;
+            case AccountType::LIABILITIES:
+                    $this->accountTypeTab = AccountType::LIABILITIES;
+                break;
+            case AccountType::EQUITY:
+                    $parents = $this->fetchParentsData($parentId); 
+                    $equityAccountType = $parents->contains('parent_id', 8);
+                    $incomeAccountType = $parents->contains('parent_id', 9);
+                    $expenseAccountType = $parents->contains('parent_id', 10);
+
+                    if ($equityAccountType || $selectedCoa->id == 8) {
+                        $this->accountTypeTab = AccountType::EQUITY;
+                    }
+
+                    if ($incomeAccountType || $selectedCoa->id == 9) {
+                        $this->accountTypeTab = AccountType::INCOME;
+                    }
+
+                    if ($expenseAccountType || $selectedCoa->id == 10) {
+                        $this->accountTypeTab = AccountType::EXPENSES;
+                    }
+                break;
+        }
+
         $this->parentId = $parentId;
+    }
+
+    public function getParentIds($accountId, $parentIds = [])
+    {
+        $account = ChartOfAccount::find($accountId);
+        if ($account) {
+            $parentIds[] = $account->parent_id;
+            if ($account->parent_id !== null) {
+                return $this->getParentIds($account->parent_id, $parentIds);
+            }
+        }
+        return collect($parentIds)->reverse();
+    }
+
+    public function fetchParentsData($parentId)
+    {
+        $parentIds = $this->getParentIds($parentId);
+        $parents = ChartOfAccount::whereIn('id', $parentIds)
+            ->whereNotNull('parent_id')->get();
+
+        $selectedCoa = ChartOfAccount::find($parentId);
+
+        if ($selectedCoa && !is_null($selectedCoa->parent_id)) {
+            return $parents->push($selectedCoa);
+        }
+
+        return $parents;
+
     }
 
     public function render()
     {
         $chartOfAccounts = $this->fetchData();
+        $parents = $this->fetchParentsData($this->parentId);
 
         return view('livewire.accounting.chart-of-accounts.index', 
-            compact('chartOfAccounts'));
+            compact('chartOfAccounts', 'parents'));
     }
 }
