@@ -36,44 +36,65 @@
         </div>
     </div>
     <div class="col-xl-4 d-flex flex-col flex-row-fluid pr-0">
-        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom bgi-no-repeat mb-6" 
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($currentMonthSales ?? 0, 'PHP') 
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    {{ date('F', strtotime($currentMonth)) }}
-                </span>
+                <div class="d-flex flex-col mb-3">
+                    <span class="text-dark-75 text-xl font-weight-bolder">
+                        @money($currentMonthSales ?? 0, 'PHP') 
+                    </span>
+                    <span class="text-muted font-weight-bold font-size-sm">
+                        {{ date('F', strtotime($currentMonth)) }}
+                    </span>
+                </div>
+                <div class="d-flex flex-col mb-3">
+                    <span class="text-dark-75 text-xl font-weight-bolder">
+                        @money($lastMonthSales ?? 0, 'PHP')
+                    </span>
+                    <span class="text-muted font-weight-bold font-size-sm">
+                        {{ date('F', strtotime($lastMonth)) }}
+                    </span>
+                </div>
+                <div class="d-flex flex-col mb-3">
+                    <span class="text-dark-75 text-xl font-weight-bolder">
+                        @money($last2MonthsSales ?? 0, 'PHP')
+                    </span>
+                    <span class="text-muted font-weight-bold font-size-sm">
+                        {{ date('F', strtotime($last2Month)) }}
+                    </span>
+                </div>
+                <div class="d-flex flex-col mb-3">
+                    <span class="text-dark-75 text-xl font-weight-bolder">
+                        @money($last3MonthsSales ?? 0, 'PHP')
+                    </span>
+                    <span class="text-muted font-weight-bold font-size-sm">
+                        {{ date('F', strtotime($last3Month)) }}
+                    </span>
+                </div>
             </div>
         </div>
-        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+        <div class="card card-custom bgi-no-repeat mb-6" 
+            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
             <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($lastMonthSales ?? 0, 'PHP') 
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    {{ date('F', strtotime($lastMonth)) }}
-                </span>
-            </div>
-        </div>
-        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($last2MonthsSales ?? 0, 'PHP') 
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    {{ date('F', strtotime($last2Month)) }}
-                </span>
-            </div>
-        </div>
-        <div class="card card-custom bgi-no-repeat mb-6" style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
-            <div class="card-body">
-                <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                    @money($last3MonthsSales ?? 0, 'PHP') 
-                </span>
-                <span class="font-weight-bold text-muted  font-size-sm">
-                    {{ date('F', strtotime($last3Month)) }}
-                </span>
+                <h4 class="text-dark-75 font-weight-bolder">Mode of Payment Sales</h4>
+                @if($paymentTypes->isNotEmpty())
+                    @foreach ($paymentTypes as $paymentType)
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="text-dark-50 text-lg font-weight-bold">
+                                {{ $paymentType->payment_type }}
+                            </span>
+                            <span class="text-dark-75 text-lg font-weight-bolder">
+                                @money($paymentType->total_sales ?? 0, 'PHP')
+                            </span>
+                        </div>
+                    @endforeach
+                @else
+                    <div class="w-100 d-flex justify-content-between mt-5">
+                        <span class="w-100 text-muted text-center">
+                            No results found.
+                        </span>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
