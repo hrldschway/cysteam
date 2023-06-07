@@ -278,6 +278,13 @@ class Show extends Component
             + $trucking->carts()->selectRaw('SUM(total_item_discount) as total_item_discount')->sum('total_item_discount');
         $vatAmount = $trucking->carts()->selectRaw('SUM(vat_amount) as vat_amount')->sum('vat_amount');
 
+        $paymentTypes = DB::table('carts')
+            ->select(DB::raw('SUM(total_sales) as total_sales, payment_type'))
+            ->where('state', '=', 'Completed')
+            ->where('carts.trucking_id', $trucking->id)
+            ->groupBy('payment_type')
+            ->get();
+
         return view('livewire.trucking.show', compact(
             'trucking',
             'grossAmount',
@@ -286,7 +293,8 @@ class Show extends Component
             'grossProfit',
             'vatableSales',
             'discount',
-            'vatAmount'
+            'vatAmount',
+            'paymentTypes'
         ));
     }
 }
