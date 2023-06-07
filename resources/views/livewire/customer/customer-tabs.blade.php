@@ -31,7 +31,7 @@
                 </li>
             </ul>
             <div class="d-flex align-items-center">
-                @if($customerTab != 'wallet-transactions' && $customerTab != 'discounts')
+                @if($customerTab != 'wallet-transactions' && $customerTab != 'discounts' && $customerTab != 'upload-image')
                     <div class="form-group mb-0 mr-2">
                         <div class="input-group">
                             <input wire:model="search" type="search" class="form-control" name="search"
