@@ -53,23 +53,25 @@ class AccountingTransactionService
     }
 
 	private function processDebitCredit($transaction){
-		$journalEntryService = new JournalEntryService;
+		// Todo: create Journal Entry
+		// $journalEntryService = new JournalEntryService;
 
 
-		switch($transaction->source_type) {
-			case "App\Models\Cart":
-				if ($transaction->source->payment_type === 'Cash') {
-					$chartOfAccountCash = ChartOfAccount::where('name', AccountTitleTypeEnum::CASH)->first();
-					if ($chartOfAccountCash) {
-						$journalEntryService->create($chartOfAccountCash->id, $transaction->id, $transaction->source->total_sales, 0);
-					}
-				}elseif ($transaction->source->payment_type === 'Credit') {
-					$chartOfAccountReceivables = ChartOfAccount::where('name', AccountTitleTypeEnum::ACCOUNTS_RECEIVABLE)->first();
-					if ($chartOfAccountReceivables) {
-						$journalEntryService->create($chartOfAccountReceivables->id, $transaction->id, $transaction->source->total_sales, 0);
-					}
-				}
-				break;
-		}
+		// switch($transaction->source_type) {
+		// 	case "App\Models\Cart":
+		// 		if ($transaction->source->payment_type === 'Cash') {
+		// 			$chartOfAccountCash = ChartOfAccount::where('name', AccountTitleTypeEnum::CASH)->first();
+		// 			if ($chartOfAccountCash) {
+		// 				// $chartOfAccountId, $transaction_date, $user_id, $source, $partner, $description, $debit = 0.00, $credit = 0.00
+		// 				$journalEntryService->create($chartOfAccountCash->id, $transaction->id, $transaction->source->total_sales, 0);
+		// 			}
+		// 		}elseif ($transaction->source->payment_type === 'Credit') {
+		// 			$chartOfAccountReceivables = ChartOfAccount::where('name', AccountTitleTypeEnum::ACCOUNTS_RECEIVABLE)->first();
+		// 			if ($chartOfAccountReceivables) {
+		// 				$journalEntryService->create($chartOfAccountReceivables->id, $transaction->id, $transaction->source->total_sales, 0);
+		// 			}
+		// 		}
+		// 		break;
+		// }
 	}
 }
