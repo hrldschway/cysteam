@@ -41,19 +41,14 @@ trait ItemFirestoreTrait
 		}
 
 		$relationships = [];
-		if ($item->sizes) {
+		if (!empty($item->sizes)) {
 			$relationships[] = 'Sizes';
 		}
-		if ($item->itemVariants) {
+		if (!empty($item->itemVariants)) {
 			$relationships[] = 'Variants';
 		}
-		if ($item->modifierItems) {
+		if (!empty($item->modifierItems)) {
 			$relationships[] = 'Modifiers';
-		}
-
-		$values = [];
-		foreach ($relationships as $relationship) {
-			$values[] = ['stringValue' => $relationship];
 		}
 
         $finalItem = [
@@ -76,11 +71,7 @@ trait ItemFirestoreTrait
             "category_id" => $item->category->id ?? 0,
             "category_name" => $item->category->name ?? '',
 			"is_display_pos" => $item->is_display_pos ?? 0,
-			"relationships" => [
-				'arrayValue' => [
-					'values' => $values
-				]
-			],
+			"relationships" => $relationships,
 			"updated_at" => (string) $item->updated_at
         ];
 
@@ -115,19 +106,14 @@ trait ItemFirestoreTrait
 		}
 
 		$relationships = [];
-		if ($item->sizes) {
+		if (!empty($item->sizes)) {
 			$relationships[] = 'Sizes';
 		}
-		if ($item->itemVariants) {
+		if (!empty($item->itemVariants)) {
 			$relationships[] = 'Variants';
 		}
-		if ($item->modifierItems) {
+		if (!empty($item->modifierItems)) {
 			$relationships[] = 'Modifiers';
-		}
-
-		$values = [];
-		foreach ($relationships as $relationship) {
-			$values[] = ['stringValue' => $relationship];
 		}
 
 		$data = [
@@ -189,8 +175,10 @@ trait ItemFirestoreTrait
 				'integerValue' => $item->is_display_pos ?? 0
 			],
 			"relationships" => [
-				'arrayValue' => [
-					'values' => $values
+				"arrayValue" => [
+					"values" => array_map(function ($relationship) {
+						return ["stringValue" => $relationship];
+					}, $relationships)
 				]
 			],
 			'updated_at' => [

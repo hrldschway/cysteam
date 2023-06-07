@@ -101,6 +101,13 @@ class FirebaseService
 						'category_name' => [
 							'stringValue' => $item['category_name']
 						],
+						"relationships" => [
+							"arrayValue" => [
+								"values" => array_map(function ($relationship) {
+									return ["stringValue" => $relationship];
+								}, $item['relationships'])
+							]
+						],
 						'variants' => [
 							'arrayValue' => [
 								'values' => []
