@@ -320,4 +320,9 @@ class CustomerController extends Controller
     {
         return new CustomerTransactionExport($request);
     }
+
+    public function comments(Customer $customer)
+    {
+        return view('customer.comments', compact('customer'));
+    }
 }
