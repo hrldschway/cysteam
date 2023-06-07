@@ -246,6 +246,32 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-xl-4">
+                        <div class="card card-custom bgi-no-repeat mb-6" 
+                            style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                            <div class="card-body">
+                                <h6 class="text-dark-75 font-weight-bolder whitespace-no-wrap">Mode of Payment Sales</h6>
+                                @if($paymentTypes->isNotEmpty())
+                                    @foreach ($paymentTypes as $paymentType)
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <span class="text-dark-50 text-md font-weight-bold">
+                                                {{ $paymentType->payment_type }}
+                                            </span>
+                                            <span class="text-dark-75 text-md font-weight-bolder">
+                                                @money($paymentType->total_sales ?? 0, 'PHP')
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <div class="w-100 d-flex justify-content-between mt-5">
+                                        <span class="w-100 text-muted text-center">
+                                            No results found.
+                                        </span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
