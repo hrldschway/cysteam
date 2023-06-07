@@ -10,10 +10,16 @@ class JournalEntry extends Model
     use HasFactory;
 
 	protected $fillable = [
-        'chart_of_account_id',
-        'accounting_transaction_id',
+		'chart_of_account_id',
+        'transaction_date',
+        'user_id',
+        'source_id',
+        'source_type',
+		'partner_id',
+        'partner_type',
+        'description',
         'debit',
-        'credit',
+		'credit',
     ];
 
 	public function chartOfAccount()
@@ -24,5 +30,15 @@ class JournalEntry extends Model
     public function accountingTransaction()
     {
         return $this->belongsTo(AccountingTransaction::class);
+    }
+
+    public function source()
+    {
+        return $this->morphTo();
+    }
+
+    public function partner()
+    {
+        return $this->morphTo();
     }
 }
