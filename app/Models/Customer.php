@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Presenters\CustomerPresenter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,6 +13,7 @@ use Haruncpi\LaravelUserActivity\Traits\Loggable;
 class Customer extends Model
 {
     use HasFactory, HasMedia, SoftDeletes, Loggable;
+    use CustomerPresenter;
 
     /**
      * Set the fillable columns.
