@@ -56,7 +56,6 @@ class AccountingTransactionService
 		// Todo: create Journal Entry
 		// $journalEntryService = new JournalEntryService;
 
-
 		// switch($transaction->source_type) {
 		// 	case "App\Models\Cart":
 		// 		if ($transaction->source->payment_type === 'Cash') {
