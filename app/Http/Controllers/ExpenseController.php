@@ -12,6 +12,7 @@ use App\Models\ExpenseDistribution;
 use App\Models\Supplier;
 use App\Models\Payable;
 use App\Models\PayableTransaction;
+use App\Services\Accounting\AccountingTransactionService;
 use App\Traits\PayableTransactionTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -144,6 +145,9 @@ class ExpenseController extends Controller
             $expenseDistribution->expense_at = $expense->expense_at;
             $expenseDistribution->save();
         }
+        
+        $accountingTransactionService = new AccountingTransactionService;
+        $accountingTransactionService->create($expense, $expense->expense_at);
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
     }
