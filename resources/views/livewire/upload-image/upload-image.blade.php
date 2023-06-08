@@ -42,3 +42,19 @@
         </div>
     @endif
 </div>
+
+<script>
+    $(document).ready(function() {
+        window.addEventListener('upload-care-init', function() {
+            uploadcare.initialize().forEach(widget => {
+                widget.inputElement.nextSibling.querySelector(".uploadcare--widget__button_type_open").innerHTML =
+                    widget.inputElement.getAttribute("data-btn-text");
+
+                widget.onUploadComplete(fileInfo => {
+                    @this.uploadFileInfo(fileInfo);
+                    widget.value(null);
+                });
+            });
+        });
+    });
+</script>
