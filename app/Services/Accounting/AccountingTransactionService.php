@@ -9,11 +9,11 @@ use App\Models\ChartOfAccount;
 
 class AccountingTransactionService
 {
-    public function create($source_id, $source_type, $date = null): AccountingTransaction
+    public function create($source, $date = null): AccountingTransaction
     {
         $transaction = new AccountingTransaction([
-            'source_id' => $source_id,
-            'source_type' => $source_type,
+            'source_id' => $source->id,
+            'source_type' => get_class($source),
 			'date' => $date ?? date('Y-m-d H:i:s'),
 			'is_processed' => false,
             'reviewed_by' => null,
