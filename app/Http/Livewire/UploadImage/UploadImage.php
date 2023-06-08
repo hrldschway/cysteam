@@ -36,6 +36,8 @@ class UploadImage extends Component
     {
         $this->imageId = $imageId;
         $this->model = $model;
+
+        $this->dispatchBrowserEvent('upload-care-init');
     }
 
     public function confirmDeleteFile(File $file)
