@@ -20,6 +20,7 @@ use App\Models\Payment;
 use App\Models\Size;
 use Illuminate\Support\Arr;
 use App\Models\User;
+use App\Services\Accounting\AccountingTransactionService;
 
 trait CheckoutTrait
 {
@@ -183,6 +184,9 @@ trait CheckoutTrait
 
 		// Complete cart transaction & generate receipts
 		$this->completeCart($newCart);
+
+		$accountingTransactionService = new AccountingTransactionService;
+		$accountingTransactionService->create($newCart, $newCart->receipt_date);
 
 		return [
 			"cartId" => $newCart->id,

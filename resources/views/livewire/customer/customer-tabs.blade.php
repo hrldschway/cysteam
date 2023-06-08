@@ -25,9 +25,9 @@
                     </li>
                 @endif
                 <li class="nav-item">
-                    <button wire:click.prevent="changeTabDisplay('upload-image')" 
+                    <a href="/customers/{{ $customer->id }}?customerTab={{ urldecode('upload-image') }}" 
                         class="nav-link @if ($customerTab == 'upload-image') active @endif  
-                            cursor-pointer">Upload Image</button>
+                            cursor-pointer">Upload Image</a>
                 </li>
             </ul>
             <div class="d-flex align-items-center">

@@ -31,7 +31,6 @@ class CustomerTabs extends Component
     public function changeTabDisplay($value)
     {
         $this->customerTab = $value;
-        $this->dispatchBrowserEvent('wallet-transaction-selects');
     }
 
     public function render()
