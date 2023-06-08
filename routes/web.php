@@ -201,6 +201,7 @@ use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\LendingDashboardController;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\ManualJournalController;
 use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
@@ -1689,6 +1690,19 @@ Route::group(['middleware' => ['auth']], function () {
         Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->middleware('can:update,announcement')->name('update');
 
         Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->middleware('can:delete,announcement')->name('destroy');
+    });
+
+    /**
+     * Routes for Manual Journal
+     *
+     * @return route
+     */
+    Route::name('manualJournals.')->group(function () {
+        Route::get('manual-journals', [ManualJournalController::class, 'index'])->name('index');
+        Route::get('manual-journals/chart-of-accounts', [ManualJournalController::class, 'chartOfAccounts'])->name('chartOfAccounts');
+        Route::get('manual-journals/customers', [ManualJournalController::class, 'customers'])->name('customers');
+        Route::get('manual-journals/suppliers', [ManualJournalController::class, 'suppliers'])->name('suppliers');
+        Route::get('manual-journals/employees', [ManualJournalController::class, 'employees'])->name('employees');
     });
 
     /**
