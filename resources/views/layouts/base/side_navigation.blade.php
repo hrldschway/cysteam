@@ -1214,7 +1214,7 @@
                     {{-- Accounting --}}
                     @if (env('ACCOUNTING') &&
                         auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager', 'Accountant']))
-                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*'])
+                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*', 'manualJournals.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -1239,6 +1239,25 @@
                                     </li>
                                 </ul>
                             </div>
+
+                            @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                <div class="menu-submenu ">
+                                    <ul class="menu-subnav">
+                                        <i class="menu-arrow"></i>
+                                        <li class="menu-item menu-item-submenu @route('manualJournals.index')
+                                            menu-item-active
+                                            @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('manualJournals.index') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Manual Journals</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            @endif
 
                             @can('account_titles_access')
                                 <div class="menu-submenu ">
