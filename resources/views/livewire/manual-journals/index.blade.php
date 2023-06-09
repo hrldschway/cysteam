@@ -57,58 +57,6 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="item-row">
-                        <td class="align-middle">1</td>
-                        <td>
-                            <div wire:ignore>
-                                <select wire:model="account.0" class="form-control coa-select coa-select-{{ $index }}">
-                                </select>
-                                @error('account.0') <span class="text-red-500">{{ $message }}</span>@enderror
-                            </div>
-                        </td>
-                        <td>
-                            <div class="d-flex flex-col">
-                                <input wire:model="debit.0" type="number"  class="form-control">
-                                @error('debit.0') <span class="text-red-500">{{ $message }}</span>@enderror
-                            </div>
-                        </td>
-                        <td>
-                            <div class="d-flex flex-col">
-                                <input wire:model="credit.0" type="number"  class="form-control">
-                                @error('credit.0') <span class="text-red-500">{{ $message }}</span>@enderror
-                            </div>
-                        </td>
-                        <td>
-                            <div class="d-flex flex-col">
-                                <input wire:model="description.0" type="text"  class="form-control">
-                                @error('description.0') <span class="text-red-500">{{ $message }}</span>@enderror
-                            </div>
-                        </td>
-                        <td>
-                            <div wire:ignore>
-                                <select wire:model="partnerType.0" class="form-control searchable-select partner-type-select partner-type-select-{{ $index }}">
-                                    <option value=""></option>
-                                    <option value="customers">Customer</option>
-									<option value="suppliers">Supplier</option>
-									<option value="employees">Employee</option>
-                                </select>
-                                @error('partnerType.0') <span class="text-red-500">{{ $message }}</span>@enderror
-                            </div>
-                        </td>
-                        {{-- @if($partnerType) --}}
-                            <td>
-                                <div wire:ignore>
-                                    <select wire:model="partnerId.0" class="form-control partner-select partner-select-{{ $index }}"  wire:key="partner-select-{{ $index }}" style="display: none;">
-                                    </select>
-                                    @error('partnerId.0') <span class="text-red-500">{{ $message }}</span>@enderror
-                                </div>
-                            </td>
-                        {{-- @endif --}}
-                        <td class="align-middle text-right">
-                        </td>
-                    </tr>
-
-
                     @foreach($inputs as $key => $value)
                         <tr class="item-row">
                             <td class="align-middle">{{ $value }}</td>
@@ -190,31 +138,18 @@
 </div>
 
 <script>
-	 
-	
     $(document).ready(function() {
-        renderJournalDatePicker();
-        renderChartOfAccountsSelect({{ $index }});
-		$('.partner-type-select-'+{{ $index }}).select2({
-			placeholder: 'Select a partner.'
-		}).on('select2:select', function (e) {
-            console.log('hays', e);
-			var selectedValue = $(e.currentTarget).val();
-            @this.set('partnerType.' + {{ $index }}, selectedValue);
-			renderPartnersSelect({{ $index }}, selectedValue);
-		});
-
-		window.livewire.on('newFieldAdded', (index) => {
-			// Use the index to find the new field
-			renderChartOfAccountsSelect(index);
-			$('.partner-type-select-'+index).select2({
-				placeholder: 'Select a partner.'
-			}).on('select2:select', function (e) {
-				var selectedValue = $(e.currentTarget).val();
-				renderPartnersSelect(index, selectedValue);
-			});
-		});
+        initializeSelect2(1);
+        window.livewire.on('newFieldAdded', (index) => {
+            initializeSelect2(index);
+        });
     });
+
+    function initializeSelect2(index) {
+        renderJournalDatePicker();
+        renderChartOfAccountsSelect(index);
+        initializePartnerTypeSelect(index);
+    }
 
     function renderJournalDatePicker() {
         var arrows;
@@ -235,8 +170,7 @@
         });
     }
 
-    function renderChartOfAccountsSelect(index)
-    {
+    function renderChartOfAccountsSelect(index) {
         $('.coa-select-'+index).select2({
             placeholder: 'Select an account.',
             width: "100%",
@@ -249,7 +183,6 @@
                         search: params.term,
                         page: params.page || 1,
                     }
-
                     return query;
                 },
                 processResults: function (data) {
@@ -263,13 +196,22 @@
             },
         });
 
-        $('.coa-select').on('change', function(e) {
+        $('.coa-select-'+index).on('change', function(e) {
             @this.set('account.' + index, e.target.value);
         });
     }
 
-    function renderPartnersSelect(index, partnerType)
-    {
+    function initializePartnerTypeSelect(index) {
+        $('.partner-type-select-'+index).select2({
+            placeholder: 'Select a partner.'
+        }).on('select2:select', function (e) {
+            var selectedValue = $(e.currentTarget).val();
+            @this.set('partnerType.' + index, selectedValue);
+            renderPartnersSelect(index, selectedValue);
+        });
+    }
+
+    function renderPartnersSelect(index, partnerType) {
         $('.partner-select-'+index).show();
         $('.partner-select-'+index).select2({
             placeholder: 'Select a partner.',
@@ -283,7 +225,6 @@
                         search: params.term,
                         page: params.page || 1,
                     }
-
                     return query;
                 },
                 processResults: function (data) {
@@ -297,7 +238,7 @@
             },
         });
 
-		$('.partner-select-'+index).on('change', function(e) {
+        $('.partner-select-'+index).on('change', function(e) {
             @this.set('partnerId.' + index, e.target.value);
         });
     }
