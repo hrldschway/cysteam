@@ -22,11 +22,19 @@ class Index extends Component
     public $account, $debit, $credit, $description,
         $partnerType, $partnerId;
 
+	protected $listeners = ['newFieldAdded' => 'initializeSelect2'];
+
+    public function initializeSelect2()
+    {
+        $this->dispatchBrowserEvent('initialize-select2');
+    }
+
     public function add($index)
     {
         $index = $index + 1;
         $this->index = $index;
         array_push($this->inputs, $index);
+		$this->emit('newFieldAdded', $index);
     }
 
     public function remove($index)

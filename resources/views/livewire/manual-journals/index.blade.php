@@ -73,7 +73,7 @@
                         <td class="align-middle">1</td>
                         <td>
                             <div wire:ignore>
-                                <select wire:model="account.0" class="form-control" id="coa-select">
+                                <select wire:model="account.0" class="form-control coa-select coa-select-{{ $index }}">
                                 </select>
                                 @error('account.0') <span class="text-red-500">{{ $message }}</span>@enderror
                             </div>
@@ -98,7 +98,7 @@
                         </td>
                         <td>
                             <div wire:ignore>
-                                <select wire:model="partnerType.0" class="form-control searchable-select" id="partner-type-select">
+                                <select wire:model="partnerType.0" class="form-control searchable-select partner-type-select partner-type-select-{{ $index }}">
                                     <option value=""></option>
                                     <option value="{{ App\Models\Customer::class }}">Customer</option>
                                     <option value="{{ App\Models\Supplier::class }}">Supplier</option>
@@ -110,7 +110,7 @@
                         @if($partnerType)
                             <td>
                                 <div wire:ignore>
-                                    <select wire:model="partnerId.0" class="form-control" id="partner-select">
+                                    <select wire:model="partnerId.0" class="form-control partner-select partner-select-{{ $index }}"  wire:key="partner-select-{{ $index }}">
                                     </select>
                                     @error('partnerId.0') <span class="text-red-500">{{ $message }}</span>@enderror
                                 </div>
@@ -119,6 +119,8 @@
                         <td class="align-middle text-right">
                         </td>
                     </tr>
+
+
                     @foreach($inputs as $key => $value)
                         <tr class="item-row">
                             <td class="align-middle">
@@ -126,7 +128,7 @@
                             <td class="align-middle">{{ $value }}</td>
                             <td>
                                 <div wire:ignore>
-                                    <select wire:model="account.{{ $value }}" class="form-control" id="coa-select">
+                                    <select wire:model="account.{{ $value }}" class="form-control coa-select coa-select-{{ $value }}" wire:key="coa-select-{{ $value }}" >
                                     </select>
                                 </div>
                             </td>
@@ -135,7 +137,7 @@
                             <td><input wire:model="description.{{ $value }}" type="text" class="form-control"></td>
                             <td>
                                 <div wire:ignore>
-                                    <select wire:model="partnerType.{{ $value }}" class="form-control searchable-select" id="partner-type-select">
+                                    <select wire:model="partnerType.{{ $value }}" class="form-control searchable-select partner-type-select-{{ $value }}" wire:key="partner-type-select-{{ $value }}">
                                         <option value=""></option>
                                         <option value="{{ App\Models\Customer::class }}">Customer</option>
                                         <option value="{{ App\Models\Supplier::class }}">Supplier</option>
@@ -146,7 +148,7 @@
                             @if($partnerType.$value)
                                 <td>
                                     <div wire:ignore>
-                                        <select wire:model="partnerId.{{ $value }}" class="form-control" id="partner-select">
+                                        <select wire:model="partnerId.{{ $value }}" class="form-control partner-select partner-select-{{ $value }}" wire:key="partner-select-{{ $value }}">
                                         </select>
                                     </div>
                                 </td>
@@ -166,6 +168,7 @@
                             </td>
                         </tr>
                     @endforeach
+
                 </tbody>
             </table>
             <div class="col-md-12 d-flex justify-content-end p-0">
@@ -193,14 +196,29 @@
 </div>
 
 <script>
+	 
+	
     $(document).ready(function() {
         renderJournalDatePicker();
-        renderChartOfAccountsSelect();
-        renderPartnerTypeSelect();
+        renderChartOfAccountsSelect({{ $index }});
+		$('.partner-type-select-'+{{ $index }}).select2({
+			placeholder: 'Select a partner.'
+		});
 
-        window.addEventListener('render-partner-select', event => {
-            renderPartnersSelect();
+		$('.partner-type-select-'+{{ $index }}).on('change', function(e) {
+            // @this.set('partnerType', e.target.value);
+			console.log("partner type selected", e.target.value)
+			@this.set('partnerType', e.target.value);
+			renderPartnersSelect(e.target.value, {{ $index }});
         });
+
+		window.livewire.on('newFieldAdded', (index) => {
+			// Use the index to find the new field
+			renderChartOfAccountsSelect(index);
+			$('.partner-type-select-'+index).select2({
+				placeholder: 'Select a partner.'
+			});
+		});
     });
 
     function renderJournalDatePicker() {
@@ -222,9 +240,9 @@
         });
     }
 
-    function renderChartOfAccountsSelect()
+    function renderChartOfAccountsSelect(index)
     {
-        $('#coa-select').select2({
+        $('.coa-select-'+index).select2({
             placeholder: 'Select an account.',
             width: "100%",
             allowClear: true,
@@ -250,14 +268,15 @@
             },
         });
 
-        $('#coa-select').on('change', function(e) {
+        $('.coa-select').on('change', function(e) {
             @this.set('account', e.target.value);
         });
     }
 
-    function renderPartnersSelect()
+    function renderPartnersSelect(partnerType, index)
     {
-        $('#partner-select').select2({
+		console.log('im here', index)
+        $('.partner-select-'+index).select2({
             placeholder: 'Select a partner.',
             width: "100%",
             allowClear: true,
@@ -283,21 +302,10 @@
             },
         });
 
-        $('#partner-select').on('change', function(e) {
+		$('.partner-select-'+index).on('change', function(e) {
             @this.set('partnerId', e.target.value);
         });
-    }
 
-    function renderPartnerTypeSelect()
-    {
-        $('#partner-type-select').select2({
-            placeholder: 'Select partner type.',
-            width: "100%",
-            allowClear: true
-        });
-
-        $('#partner-type-select').on('change', function(e) {
-            @this.set('partnerType', e.target.value);
-        });
+		
     }
 </script>
