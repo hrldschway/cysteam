@@ -145,14 +145,14 @@
                                     </select>
                                 </div>
                             </td>
-                            @if($partnerType.$value)
+                            {{-- @if($partnerType.$value) --}}
                                 <td>
                                     <div wire:ignore>
-                                        <select wire:model="partnerId.{{ $value }}" class="form-control partner-select partner-select-{{ $value }}" wire:key="partner-select-{{ $value }}">
+                                        <select wire:model="partnerId.{{ $value }}" class="form-control partner-select partner-select-{{ $value }}" wire:key="partner-select-{{ $value }}" style="display: none;">
                                         </select>
                                     </div>
                                 </td>
-                            @endif
+                            {{-- @endif --}}
                             <td class="align-middle text-right">
                                 {{-- <button type="button" class="btn btn-danger remove-row btn-sm">Remove</button> --}}
                                 <button wire:click="remove({{ $value }})"
@@ -209,7 +209,7 @@
             // @this.set('partnerType', e.target.value);
 			console.log("partner type selected", e.target.value)
 			@this.set('partnerType', e.target.value);
-			renderPartnersSelect(e.target.value, {{ $index }});
+            renderPartnersSelect({{ $index }});
         });
 
 		window.livewire.on('newFieldAdded', (index) => {
@@ -219,6 +219,10 @@
 				placeholder: 'Select a partner.'
 			});
 		});
+
+        window.addEventListener('render-partner-select', function () {
+            renderPartnersSelect({{ $index }});
+        });
     });
 
     function renderJournalDatePicker() {
@@ -273,8 +277,9 @@
         });
     }
 
-    function renderPartnersSelect(partnerType, index)
+    function renderPartnersSelect(index)
     {
+        $('.partner-select-'+index).show();
 		console.log('im here', index)
         $('.partner-select-'+index).select2({
             placeholder: 'Select a partner.',
