@@ -46,7 +46,6 @@
             <table id="itemTable" class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                 <thead>
                     <tr>
-                        <th></th>
                         <th>No.</th>
                         <th>Account</th>
                         <th>Debits</th>
@@ -59,17 +58,6 @@
                 </thead>
                 <tbody>
                     <tr class="item-row">
-                        <td class="align-middle">
-                            <button wire:click="add({{ $index }})"
-                                class="btn btn-icon btn-light btn-hover-primary remove-row btn-sm mx-1" title="Remove row">
-                                <span class="svg-icon svg-icon-primary svg-icon-lg"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                        <rect x="0" y="0" width="24" height="24"/>
-                                        <path d="M11,11 L11,7 C11,6.44771525 11.4477153,6 12,6 C12.5522847,6 13,6.44771525 13,7 L13,11 L17,11 C17.5522847,11 18,11.4477153 18,12 C18,12.5522847 17.5522847,13 17,13 L13,13 L13,17 C13,17.5522847 12.5522847,18 12,18 C11.4477153,18 11,17.5522847 11,17 L11,13 L7,13 C6.44771525,13 6,12.5522847 6,12 C6,11.4477153 6.44771525,11 7,11 L11,11 Z" fill="#000000"/>
-                                    </g>
-                                </svg><!--end::Svg Icon--></span>
-                            </button>
-                        </td>
                         <td class="align-middle">1</td>
                         <td>
                             <div wire:ignore>
@@ -123,8 +111,6 @@
 
                     @foreach($inputs as $key => $value)
                         <tr class="item-row">
-                            <td class="align-middle">
-                            </td>
                             <td class="align-middle">{{ $value }}</td>
                             <td>
                                 <div wire:ignore>
@@ -171,23 +157,31 @@
 
                 </tbody>
             </table>
-            <div class="col-md-12 d-flex justify-content-end p-0">
-                <div class="col-md-12 d-flex flex-col align-items-end p-0">
-                    <div class="mb-4 col-md-6 p-0">
-                        <label for="exampleFormControlInput1"
-                            class="block text-gray-700 text-sm font-bold mb-2">Memo</label>
-                        <textarea wire:model="memo" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                            id="exampleFormControlInput1" placeholder="Enter memo"></textarea>
-                        @error('memo') <span class="text-red-500">{{ $message }}</span>@enderror
-                    </div>
-                    <div class="text-right">
-                        <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
-                            <div class="d-flex align-items-center">
-                                <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                                <span wire:loading wire:target="create">Creating...</span>
-                            </div>
-                            <span wire:loading.remove wire:target="create">Create</span>
-                        </button>
+            <div class="col-md-12 d-flex justify-content-between p-0">
+                <div class="col-md-6 p-0">
+                    <button wire:click="add({{ $index }})" class="btn btn-sm btn-primary">
+                        <i class="la la-plus icon-nm"></i>
+                        Add Row
+                    </button>
+                </div>
+                <div class="col-md-6 p-0">
+                    <div class="col-md-12 d-flex flex-col align-items-end p-0">
+                        <div class="mb-4 col-md-12 p-0">
+                            <label for="exampleFormControlInput1"
+                                class="block text-gray-700 text-sm font-bold mb-2">Memo</label>
+                            <textarea wire:model="memo" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                                id="exampleFormControlInput1" placeholder="Enter memo"></textarea>
+                            @error('memo') <span class="text-red-500">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="text-right">
+                            <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
+                                <div class="d-flex align-items-center">
+                                    <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                    <span wire:loading wire:target="create">Creating...</span>
+                                </div>
+                                <span wire:loading.remove wire:target="create">Create</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -205,6 +199,7 @@
 			placeholder: 'Select a partner.'
 		}).on('select2:select', function (e) {
 			var selectedValue = $(e.currentTarget).val();
+            @this.set('partnerType', selectedValue);
 			renderPartnersSelect({{ $index }}, selectedValue);
 		});
 
