@@ -26,7 +26,7 @@ class CreateManualJournalEntriesTable extends Migration
             $table->softDeletes();
 
             $table->foreign('manual_journal_id')->references('id')->on('manual_journals')->onDelete('cascade');
-            $table->foreign('chart_of_account_id')->references('id')->on('manual_journal_entries')->onDelete('cascade');
+            $table->foreign('chart_of_account_id')->references('id')->on('chart_of_accounts')->onDelete('cascade');
             $table->index(['partner_id', 'partner_type']);
         });
     }
