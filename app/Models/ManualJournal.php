@@ -16,6 +16,12 @@ class ManualJournal extends Model
         'memo'
     ];
 
+
+    public function scopeSearchManualJournals($query, $search = '')
+    {
+        return $query->where('memo', 'LIKE', '%' . $search . '%');
+    }
+
     public function manualJournalEntries()
     {
         return $this->hasMany(ManualJournalEntry::class);
