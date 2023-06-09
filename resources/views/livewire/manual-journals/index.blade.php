@@ -100,22 +100,22 @@
                             <div wire:ignore>
                                 <select wire:model="partnerType.0" class="form-control searchable-select partner-type-select partner-type-select-{{ $index }}">
                                     <option value=""></option>
-                                    <option value="{{ App\Models\Customer::class }}">Customer</option>
-                                    <option value="{{ App\Models\Supplier::class }}">Supplier</option>
-                                    <option value="{{ App\Models\Employee::class }}">Employee</option>
+                                    <option value="customers">Customer</option>
+									<option value="suppliers">Supplier</option>
+									<option value="employees">Employee</option>
                                 </select>
                                 @error('partnerType.0') <span class="text-red-500">{{ $message }}</span>@enderror
                             </div>
                         </td>
-                        @if($partnerType)
+                        {{-- @if($partnerType) --}}
                             <td>
                                 <div wire:ignore>
-                                    <select wire:model="partnerId.0" class="form-control partner-select partner-select-{{ $index }}"  wire:key="partner-select-{{ $index }}">
+                                    <select wire:model="partnerId.0" class="form-control partner-select partner-select-{{ $index }}"  wire:key="partner-select-{{ $index }}" style="display: none;">
                                     </select>
                                     @error('partnerId.0') <span class="text-red-500">{{ $message }}</span>@enderror
                                 </div>
                             </td>
-                        @endif
+                        {{-- @endif --}}
                         <td class="align-middle text-right">
                         </td>
                     </tr>
@@ -137,11 +137,11 @@
                             <td><input wire:model="description.{{ $value }}" type="text" class="form-control"></td>
                             <td>
                                 <div wire:ignore>
-                                    <select wire:model="partnerType.{{ $value }}" class="form-control searchable-select partner-type-select-{{ $value }}" wire:key="partner-type-select-{{ $value }}">
+                                    <select wire:model="partnerType.{{ $value }}" class="form-control searchable-select partner-type-select partner-type-select-{{ $value }}" data-index="{{ $value }}" wire:key="partner-type-select-{{ $value }}">
                                         <option value=""></option>
-                                        <option value="{{ App\Models\Customer::class }}">Customer</option>
-                                        <option value="{{ App\Models\Supplier::class }}">Supplier</option>
-                                        <option value="{{ App\Models\Employee::class }}">Employee</option>
+                                        <option value="customers">Customer</option>
+                                        <option value="suppliers">Supplier</option>
+                                        <option value="employees">Employee</option>
                                     </select>
                                 </div>
                             </td>
@@ -203,26 +203,21 @@
         renderChartOfAccountsSelect({{ $index }});
 		$('.partner-type-select-'+{{ $index }}).select2({
 			placeholder: 'Select a partner.'
+		}).on('select2:select', function (e) {
+			var selectedValue = $(e.currentTarget).val();
+			renderPartnersSelect({{ $index }}, selectedValue);
 		});
-
-		$('.partner-type-select-'+{{ $index }}).on('change', function(e) {
-            // @this.set('partnerType', e.target.value);
-			console.log("partner type selected", e.target.value)
-			@this.set('partnerType', e.target.value);
-            renderPartnersSelect({{ $index }});
-        });
 
 		window.livewire.on('newFieldAdded', (index) => {
 			// Use the index to find the new field
 			renderChartOfAccountsSelect(index);
 			$('.partner-type-select-'+index).select2({
 				placeholder: 'Select a partner.'
+			}).on('select2:select', function (e) {
+				var selectedValue = $(e.currentTarget).val();
+				renderPartnersSelect(index, selectedValue);
 			});
 		});
-
-        window.addEventListener('render-partner-select', function () {
-            renderPartnersSelect({{ $index }});
-        });
     });
 
     function renderJournalDatePicker() {
@@ -277,16 +272,15 @@
         });
     }
 
-    function renderPartnersSelect(index)
+    function renderPartnersSelect(index, partnerType)
     {
         $('.partner-select-'+index).show();
-		console.log('im here', index)
         $('.partner-select-'+index).select2({
             placeholder: 'Select a partner.',
             width: "100%",
             allowClear: true,
             ajax: {
-                url: @this.url,
+                url: '/manual-journals/'+partnerType,
                 data: function (params) {
                     var query = {
                         source_type: @this.employeeCommission.source_type,
@@ -310,7 +304,5 @@
 		$('.partner-select-'+index).on('change', function(e) {
             @this.set('partnerId', e.target.value);
         });
-
-		
     }
 </script>
