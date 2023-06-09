@@ -44,6 +44,31 @@ class Index extends Component
 
     public function create()
     {
+        $messages = [
+            'account.0.required' => 'The account field is required.',
+            'account.0.exists' => 'The selected account is invalid.',
+            'debit.0.required' => 'The debit field is required.',
+            'debit.0.numeric' => 'The debit field must be a number.',
+            'credit.0.required' => 'The credit field is required.',
+            'credit.0.numeric' => 'The credit field must be a number.',
+            'description.0.required' => 'The description field is required.',
+            'partnerType.0.required' => 'The partner type field is required.',
+            'partnerId.0.required' => 'The partner ID field is required.',
+            'account.*.required' => 'The account field is required.',
+            'account.*.exists' => 'One or more selected accounts are invalid.',
+            'debit.*.required' => 'The debit field is required.',
+            'debit.*.numeric' => 'The debit field must be a number.',
+            'credit.*.required' => 'The credit field is required.',
+            'credit.*.numeric' => 'The credit field must be a number.',
+            'description.*.required' => 'The description field is required.',
+            'partnerType.*.required' => 'The partner type field is required.',
+            'partnerId.*.required' => 'The partner ID field is required.',
+            'journalDate.required' => 'The journal date field is required.',
+            'journalDate.date' => 'The journal date must be a valid date.',
+            'isAdjustingJournalEntry.boolean' => 'The adjusting journal entry field must be a boolean value.',
+            'memo.required' => 'The memo field is required.',
+        ];
+
         $validator = Validator::make($this->all(), [
             'account.0' => ['bail', 'required', 'exists:chart_of_accounts,id'],
             'debit.0' => ['bail', 'required', 'numeric'],
@@ -60,29 +85,59 @@ class Index extends Component
             'journalDate' => ['bail', 'required', 'date'],
             'isAdjustingJournalEntry' => ['bail', 'boolean'],
             'memo' => ['bail', 'required'],
-        ]);
+        ], $messages);
     
         if ($validator->fails()) {
+            $errorMessages = '';
+
+            foreach ($validator->errors()->all() as $message) {
+                $errorMessages .= $message . '<br>';
+            }
+        
             $this->alert('error', '', [
                 'position' => 'center',
                 'timer' => 3000,
                 'toast' => false,
-                'text' => 'Validation failed. Please check the form again.',
+                'text' => 'Validation failed. Please check the form again.<br>' . $errorMessages,
             ]);
-    
-            return;
+        
+            // return;
         }
     
-        DB::beginTransaction();
+        // DB::beginTransaction();
     
-        try {
+        // try {
             $manualJournal = new ManualJournal();
             $manualJournal->journal_date = Carbon::parse($this->journalDate)->format('Y-m-d');
             $manualJournal->is_adjusting_journal_entry = $this->isAdjustingJournalEntry;
             $manualJournal->memo = $this->memo;
             $manualJournal->save();
+            
+            switch ($this->partnerType) {
+                case 'customers':
+                    $this->partnerType = 'App\Models\Customer';
+                    break;
+                case 'suppliers':
+                    $this->partnerType = 'App\Models\Supplier';
+                    break;
+                case 'employees':
+                    $this->partnerType = 'App\Models\Employee';
+                    break;
+            }
+
+            $manualJournalEntry = new ManualJournalEntry();
+            $manualJournalEntry->manual_journal_id = $manualJournal->id;
+            $manualJournalEntry->chart_of_account_id = $this->account;
+            $manualJournalEntry->partner_id = $this->partnerId;
+            $manualJournalEntry->partner_type = $this->partnerType;
+            $manualJournalEntry->debit = $this->debit;
+            $manualJournalEntry->credit = $this->credit;
+            $manualJournalEntry->description = $this->description;
+            dd($manualJournalEntry);
+            $manualJournalEntry->save();
     
             foreach ($this->inputs as $key => $value) {
+                dd($key);
                 ManualJournalEntry::create([
                     'manual_journal_id' => $manualJournal->id,
                     'partner_id' => $this->partnerId[$key],
@@ -94,31 +149,24 @@ class Index extends Component
                 ]);
             }
     
-            DB::commit();
+        //     DB::commit();
     
-            $this->alert('success', '', [
-                'position' => 'center',
-                'timer' => 3000,
-                'toast' => false,
-                'text' => 'The manual journal entry has been created.',
-            ]);
-        } catch (\Exception $e) {
-            DB::rollBack();
+        //     $this->alert('success', '', [
+        //         'position' => 'center',
+        //         'timer' => 3000,
+        //         'toast' => false,
+        //         'text' => 'The manual journal entry has been created.',
+        //     ]);
+        // } catch (\Exception $e) {
+        //     DB::rollBack();
     
-            $this->alert('error', '', [
-                'position' => 'center',
-                'timer' => 3000,
-                'toast' => false,
-                'text' => 'An error occurred while'
-            ]);
-        }
-    }
-
-    public function updatedPartnerType($value)
-    {
-        $this->url = "/manual-journals/" . Str::snake(class_basename($value)) . 's';
-
-        $this->dispatchBrowserEvent('render-partner-select');
+        //     $this->alert('error', '', [
+        //         'position' => 'center',
+        //         'timer' => 3000,
+        //         'toast' => false,
+        //         'text' => 'An error occurred while'
+        //     ]);
+        // }
     }
 
     public function render()
