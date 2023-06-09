@@ -198,8 +198,9 @@
 		$('.partner-type-select-'+{{ $index }}).select2({
 			placeholder: 'Select a partner.'
 		}).on('select2:select', function (e) {
+            console.log('hays', e);
 			var selectedValue = $(e.currentTarget).val();
-            @this.set('partnerType', selectedValue);
+            @this.set('partnerType.' + {{ $index }}, selectedValue);
 			renderPartnersSelect({{ $index }}, selectedValue);
 		});
 
@@ -263,7 +264,7 @@
         });
 
         $('.coa-select').on('change', function(e) {
-            @this.set('account', e.target.value);
+            @this.set('account.' + index, e.target.value);
         });
     }
 
@@ -297,7 +298,7 @@
         });
 
 		$('.partner-select-'+index).on('change', function(e) {
-            @this.set('partnerId', e.target.value);
+            @this.set('partnerId.' + index, e.target.value);
         });
     }
 </script>
