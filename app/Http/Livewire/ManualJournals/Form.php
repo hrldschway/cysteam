@@ -93,22 +93,6 @@ class Form extends Component
         ];
     }
 
-    protected function resetForm()
-    {
-        $this->account = '';
-        $this->credit = '';
-        $this->debit = '';
-        $this->description = '';
-        $this->partnerId = '';
-        $this->partnerType = '';
-        $this->partnerId = '';
-        $this->journalDate = null;
-        $this->isAdjustingJournalEntry = 0;
-        $this->memo = '';
-        $this->inputs[] = null;
-        $this->inputs[] = 1;
-    }
-
     public function create()
     {
         $this->validate();
@@ -154,24 +138,10 @@ class Form extends Component
                 $manualJournalEntry->credit = $row['credit'];
                 $manualJournalEntry->description = $row['description'];
 
-                switch ($row['partnerType']) {
-                    case 'customers':
-                            $partnerType = Customer::class;
-                        break;
-                    case 'suppliers':
-                            $partnerType = Supplier::class;
-                        break;
-                    case 'employees':
-                            $partnerType = Employee::class;
-                        break;
-                }
-
-                $manualJournalEntry->partner_type = $partnerType;
+                $manualJournalEntry->partner_type = 'App\Models\\' . $row['partnerType'];
                 $manualJournalEntry->partner_id = intval($row['partnerId']);
                 $manualJournalEntry->save();
             } 
-
-            $this->resetForm();
             
             $this->emitTo('manual-journals.index', 'refresh');
             $this->alert('success', '', [
