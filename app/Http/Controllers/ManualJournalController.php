@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\ManualJournal;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ManualJournalController extends Controller
 {
@@ -119,5 +120,91 @@ class ManualJournalController extends Controller
             'results' => $employee->items(),
             'hasMorePages' => $employee->hasMorePages()
         ]);
+    }
+
+    public function partners(Request $request)
+    {
+        $search = $request->input('search');
+        $page = $request->input('page', 1);
+        $perPage = 15;
+
+        $suppliers = Supplier::query()
+            ->where('name', 'LIKE', '%' . $search . '%')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $customers = Customer::query()
+            ->where('name', 'LIKE', '%' . $search . '%')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $employees = Employee::query()
+            ->where(function ($q) use ($search) {
+                $q->where(function ($innerQ) use ($search) {
+                    $innerQ->where('first_name', 'LIKE', "%$search%")
+                        ->orWhere('last_name', 'LIKE', "%$search%");
+                })
+                ->orWhere(function ($innerQ) use ($search) {
+                    $innerQ->where('middle_name', 'LIKE', "%$search%")
+                        ->whereNotNull('middle_name');
+                })
+                ->orWhereRaw("CONCAT(first_name, ' ', middle_name, ' ', last_name) LIKE '%$search%'")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE '%$search%'");
+            })
+            ->select('id', 'first_name', 'middle_name', 'last_name')
+            ->orderBy('first_name')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $partners = [];
+
+        foreach ($suppliers as $supplier) {
+            $partners[] = [
+                'id' => $supplier->id,
+                'text' => $supplier->name,
+                'type' => 'Supplier',
+            ];
+        }
+
+        foreach ($customers as $customer) {
+            $partners[] = [
+                'id' => $customer->id,
+                'text' => $customer->name,
+                'type' => 'Customer',
+            ];
+        }
+
+        foreach ($employees as $employee) {
+            $partners[] = [
+                'id' => $employee->id,
+                'text' => $employee->full_name,
+                'type' => 'Employee',
+            ];
+        }
+
+        $groupedPartners = collect($partners)->groupBy('type');
+
+        $options = [];
+
+        foreach ($groupedPartners as $type => $group) {
+            $optgroup = [
+                'text' => ucfirst($type),
+                'children' => [],
+            ];
+
+            foreach ($group as $partner) {
+                $optgroup['children'][] = [
+                    'id' => $partner['id'] . ' ' . ucfirst($type),
+                    'text' => $partner['text']
+                ];
+            }
+
+            $options[] = $optgroup;
+        }
+
+        $hasMorePages = $suppliers->hasMorePages() || $customers->hasMorePages() || $employees->hasMorePages();
+
+        return response()->json(['results' => $options, 'hasMorePages' => $hasMorePages]);
     }
 }
