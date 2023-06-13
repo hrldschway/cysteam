@@ -32,6 +32,11 @@
                 </div>
                 {{-- Date --}}
 
+                {{-- <div wire:ignore>
+                    <select class="form-control partner-select" id="select-partner">
+                    </select>
+                </div> --}}
+
                 <div class="d-flex flex-col align-items-end">
                     <label for="journal-date" class="font-weight-bold">
                         Is Adjusting Journal Entry?
@@ -56,7 +61,6 @@
                                     <th class="whitespace-no-wrap">Debits</th>
                                     <th class="whitespace-no-wrap">Credits</th>
                                     <th class="whitespace-no-wrap">Description</th>
-                                    <th class="whitespace-no-wrap">Partner Type</th>
                                     <th class="whitespace-no-wrap">Partner</th>
                                     <th></th>
                                 </tr>
@@ -86,19 +90,9 @@
                                             @error('credit.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
                                         </td>
                                         <td>
+                                            <input wire:model="partnerType.{{ $value }}" hidden>
                                             <div wire:ignore>
-                                                <select wire:model="partnerType.{{ $value }}" class="form-control searchable-select partner-type-select partner-type-select-{{ $value }}" data-index="{{ $value }}" wire:key="partner-type-select-{{ $value }}">
-                                                    <option value=""></option>
-                                                    <option value="customers">Customer</option>
-                                                    <option value="suppliers">Supplier</option>
-                                                    <option value="employees">Employee</option>
-                                                </select>
-                                            </div>
-                                            @error('partnerType.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
-                                        </td>
-                                        <td>
-                                            <div wire:ignore>
-                                                <select wire:model="partnerId.{{ $value }}" class="form-control partner-select partner-select-{{ $value }}" wire:key="partner-select-{{ $value }}" style="display: none;">
+                                                <select wire:model="partnerId.{{ $value }}" class="form-control partner-select partner-select-{{ $value }}" wire:key="partner-select-{{ $value }}">
                                                 </select>
                                             </div>
                                             @error('partnerId.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
@@ -157,6 +151,7 @@
 
 <script>
     $(document).ready(function() {
+        renderPartnersSelect();
         initializeSelect2(1);
         window.livewire.on('newFieldAdded', (index) => {
             initializeSelect2(index);
@@ -166,7 +161,7 @@
     function initializeSelect2(index) {
         renderJournalDatePicker();
         renderChartOfAccountsSelect(index);
-        initializePartnerTypeSelect(index);
+        renderPartnersSelect(index);
     }
 
     function renderJournalDatePicker() {
@@ -219,24 +214,13 @@
         });
     }
 
-    function initializePartnerTypeSelect(index) {
-        $('.partner-type-select-'+index).select2({
-            placeholder: 'Select a partner.'
-        }).on('select2:select', function (e) {
-            var selectedValue = $(e.currentTarget).val();
-            @this.set('partnerType.' + index, selectedValue);
-            renderPartnersSelect(index, selectedValue);
-        });
-    }
-
-    function renderPartnersSelect(index, partnerType) {
-        $('.partner-select-'+index).show();
+    function renderPartnersSelect(index) {
         $('.partner-select-'+index).select2({
             placeholder: 'Select a partner.',
             width: "100%",
             allowClear: true,
             ajax: {
-                url: '/manual-journals/'+partnerType,
+                url: "{{ route('manualJournals.partners') }}",
                 data: function (params) {
                     var query = {
                         source_type: @this.employeeCommission.source_type,
@@ -257,7 +241,11 @@
         });
 
         $('.partner-select-'+index).on('change', function(e) {
-            @this.set('partnerId.' + index, e.target.value);
+            var data = e.target.value;
+            var partnerId = data.split(' ')[0];
+            var partnerType = data.split(' ')[1];
+            @this.set('partnerType.' + index, partnerType);
+            @this.set('partnerId.' + index, partnerId);
         });
     }
 </script>
