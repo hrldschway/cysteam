@@ -1699,10 +1699,12 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('manualJournals.')->group(function () {
         Route::get('manual-journals', [ManualJournalController::class, 'index'])->name('index');
+        Route::get('manual-journals/create', [ManualJournalController::class, 'create'])->name('create');
         Route::get('manual-journals/chart-of-accounts', [ManualJournalController::class, 'chartOfAccounts'])->name('chartOfAccounts');
         Route::get('manual-journals/customers', [ManualJournalController::class, 'customers'])->name('customers');
         Route::get('manual-journals/suppliers', [ManualJournalController::class, 'suppliers'])->name('suppliers');
         Route::get('manual-journals/employees', [ManualJournalController::class, 'employees'])->name('employees');
+        Route::get('manual-journals/{manualJournal}/show', [ManualJournalController::class, 'show'])->name('show');
     });
 
     /**
