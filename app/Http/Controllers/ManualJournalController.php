@@ -22,6 +22,17 @@ class ManualJournalController extends Controller
     }
 
     /**
+     * Show the form for creating a new item.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        return view('manual_journal.form');
+    }
+
+    /**
      * Display the specified resource.
      *
      * @param  \App\Models\ManualJournal  $manualJournal
@@ -29,7 +40,7 @@ class ManualJournalController extends Controller
      */
     public function show(ManualJournal $manualJournal)
     {
-        //
+        return view('manual_journal.show', compact('manualJournal'));
     }
 
     public function chartOfAccounts(Request $request)
