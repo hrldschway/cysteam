@@ -33,8 +33,7 @@
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                                 <thead>
                                     <th>Chart Of Account</th>
-                                    <th>Partner Name</th>
-                                    <th>Partner Type</th>
+                                    <th>Partner</th>
                                     <th>Debit</th>
                                     <th>Credit</th>
                                     <th>Description</th>
@@ -43,13 +42,25 @@
                                     @foreach ($manualJournalEntries as $manualJournalEntry)
                                         <tr>
                                             <td>
-                                                {{ $manualJournalEntry->chartOfAccount->name }}
+                                                <div wire:click="viewCoa({{ $manualJournalEntry->chartOfAccount->id }})" class="d-flex flex-col cursor-pointer">
+                                                    <div>
+                                                        <span class="label font-weight-bolder label-light-dark label-inline">
+                                                            {{ $manualJournalEntry->chartOfAccount->code }}
+                                                        </span>
+                                                    </div>
+                                                    <span class="font-weight-bold text-primary">
+                                                        {{ $manualJournalEntry->chartOfAccount->name }}
+                                                    </span>
+                                                </div>
                                             </td>
                                             <td>
-                                                {{ $manualJournalEntry->partner_name }}
-                                            </td>
-                                            <td>
-                                                {{ class_basename($manualJournalEntry->partner_type) }}
+                                                <a href="{{ route(strtolower(class_basename($manualJournalEntry->partner_type)) . 's.show', $manualJournalEntry->partner_id) }}"
+                                                    class="d-flex flex-col line-height-md" target="_blank">
+                                                    {{ $manualJournalEntry->partner_name }}
+                                                    <span class="text-muted">
+                                                        {{ class_basename($manualJournalEntry->partner_type) }}
+                                                    </span>
+                                                </a>
                                             </td>
                                             <td>
                                                 @money($manualJournalEntry->debit, 'PHP')
