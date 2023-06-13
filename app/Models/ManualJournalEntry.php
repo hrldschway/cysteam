@@ -34,12 +34,24 @@ class ManualJournalEntry extends Model
                             $relationQuery->where('name', 'LIKE', '%' . $search . '%');
                         break;
                     case Employee::class:
-                            $relationQuery->where('first_name', 'LIKE', '%' . $search . '%')
-                                ->orWhere('middle_name', 'LIKE', '%' . $search . '%')
-                                    ->orWhere('last_name', 'LIKE', '%' . $search . '%');
+                            $relationQuery->where(function ($q) use ($search) {
+                                $q->where(function ($innerQ) use ($search) {
+                                    $innerQ->where('first_name', 'LIKE', "%$search%")
+                                        ->orWhere('last_name', 'LIKE', "%$search%");
+                                })
+                                ->orWhere(function ($innerQ) use ($search) {
+                                    $innerQ->where('middle_name', 'LIKE', "%$search%")
+                                        ->whereNotNull('middle_name');
+                                })
+                                ->orWhereRaw("CONCAT(first_name, ' ', middle_name, ' ', last_name) LIKE '%$search%'")
+                                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE '%$search%'");
+                            });
                         break;
                 }
             });
+        })->orWhereHas('chartOfAccount', function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%')
+                ->orWhere('code', 'LIKE', '%' . $search . '%');
         });
     }
 
