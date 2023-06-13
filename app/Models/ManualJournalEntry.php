@@ -18,7 +18,30 @@ class ManualJournalEntry extends Model
         'debit',
         'credit',
         'description'
+    ]; 
+    
+    protected $appends = [
+        'partner_name',
     ];
+
+    public function scopeSearchManualJournalEntries($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            return $query->whereHasMorph('partner', [Customer::class, Supplier::class, Employee::class], function ($relationQuery, $morphType) use ($search) {
+                switch ($morphType) {
+                    case Customer::class:
+                    case Supplier::class:
+                            $relationQuery->where('name', 'LIKE', '%' . $search . '%');
+                        break;
+                    case Employee::class:
+                            $relationQuery->where('first_name', 'LIKE', '%' . $search . '%')
+                                ->orWhere('middle_name', 'LIKE', '%' . $search . '%')
+                                    ->orWhere('last_name', 'LIKE', '%' . $search . '%');
+                        break;
+                }
+            });
+        });
+    }
 
     public function manualJournal()
     {
@@ -28,5 +51,28 @@ class ManualJournalEntry extends Model
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);
+    }
+
+    public function partner()
+    {
+        return $this->morphTo('partner');
+    }
+
+    public function getPartnerNameAttribute()
+    {
+        switch ($this->partner_type) {
+            case Customer::class:
+                    $customer = Customer::find($this->partner_id);
+                    return $customer->name;
+                break;
+            case Supplier::class:
+                    $supplier = Supplier::find($this->partner_id);
+                    return $supplier->name;
+                break;
+            case Employee::class:
+                    $employee = Employee::find($this->partner_id);
+                    return $employee->full_name;
+                break;
+        }
     }
 }
