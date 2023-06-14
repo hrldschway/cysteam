@@ -317,4 +317,9 @@ class SalespersonController extends Controller
     {
         return view('salesperson.details.commissions', compact('salesperson'));
     }
+
+    public function settings(Salesperson $salesperson)
+    {
+        return view('salesperson.details.settings', compact('salesperson'));
+    }
 }
