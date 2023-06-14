@@ -2,11 +2,8 @@
 
 namespace App\Http\Livewire\ManualJournals;
 
-use App\Models\Customer;
-use App\Models\Employee;
 use App\Models\ManualJournal;
 use App\Models\ManualJournalEntry;
-use App\Models\Supplier;
 use App\Services\Accounting\AccountingTransactionService;
 use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
@@ -39,6 +36,7 @@ class Form extends Component
 	public function mount()
 	{
 		$this->inputs[] = 1;
+        $this->initializeRowValues(1);
 	}
 
     public function add($index)
@@ -46,7 +44,14 @@ class Form extends Component
         $index = $index + 1;
         $this->index = $index;
         array_push($this->inputs, $index);
+        $this->initializeRowValues($index);
 		$this->emit('newFieldAdded', $index);
+    }
+
+    protected function initializeRowValues($index)
+    {
+        $this->debit[$index] = 0;
+        $this->credit[$index] = 0;
     }
 
     public function remove($index)
@@ -80,7 +85,7 @@ class Form extends Component
         return [
             'journalDate.required' => 'The journal date field is required.',
             'journalDate.date' => 'The journal date must be a valid date.',
-            'memo.required' => 'The fucking memo field is required.',
+            'memo.required' => 'The memo field is required.',
             'account.*.required' => 'The account field is required for all rows.',
             'account.*.exists' => 'One or more selected accounts in the rows are invalid.',
             'debit.*.required' => 'The debit field is required for all rows.',
