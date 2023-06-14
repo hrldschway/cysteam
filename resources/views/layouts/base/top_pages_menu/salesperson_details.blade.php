@@ -79,6 +79,13 @@
         </li>
         
         <li class="menu-item">
+            <a href="{{ route('salespersons.settings', $salesperson->id) }}" class="menu-link">
+                <span class="menu-text">Settings</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+        
+        <li class="menu-item">
             <a href="{{ route('salespersons.performance', $salesperson->id) }}" class="menu-link">
                 <span class="menu-text">Performance</span>
                 <i class="menu-arrow"></i>

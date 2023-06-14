@@ -82,8 +82,8 @@ class AuthenticationController extends Controller
 				"name" => $request->user()->name,
 				"user_id" => $request->user()->id
 			] : [],
-			'customers' => $request->user()->salesperson ? 'salespersons/'.$request->user()->salesperson->id.'/customers' : 'customers',
-			'items' => $request->user()->salesperson ? 'salespersons/'.$request->user()->salesperson->id.'/items' : 'items'
+			'customers' => $request->user()->salesperson && $request->user()->salesperson->is_salesperson_customers == 1 ? 'salespersons/'.$request->user()->salesperson->id.'/customers' : 'customers',
+			'items' => $request->user()->salesperson && $request->user()->salesperson->is_salesperson_items == 1 ? 'salespersons/'.$request->user()->salesperson->id.'/items' : 'items'
         ], 200);
     }
 
