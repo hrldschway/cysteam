@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\ManualJournals;
 
+use App\Enums\RecurringTypeEnum;
 use App\Models\ManualJournal;
 use App\Models\ManualJournalEntry;
 use App\Services\Accounting\AccountingTransactionService;
@@ -25,6 +26,9 @@ class Form extends Component
     public $inputs = [];
     public $journalDate, $isAdjustingJournalEntry = 0, $memo;
     public $account, $debit, $credit, $description, $partnerType, $partnerId;
+    public $template_name, $type, $days_in_advance;
+    public $interval, $recurring_type, $recurring_day, $recurring_month, $start_date, $end_date;
+    public $displayRecurringForm = false;
 
 	protected $listeners = ['newFieldAdded' => 'initializeSelect2'];
 
@@ -38,6 +42,22 @@ class Form extends Component
 		$this->inputs[] = 1;
         $this->initializeRowValues(1);
 	}
+
+    public function toggleRecurringForm()
+    {
+        $this->displayRecurringForm = !$this->displayRecurringForm;
+        if ($this->displayRecurringForm == true) {
+            $this->dispatchBrowserEvent('render-type-select');
+            $this->dispatchBrowserEvent('render-recurring-type-select');
+        }
+    }
+
+    public function updatedType($value)
+    {
+        if ($value == 'Scheduled') {
+            $this->dispatchBrowserEvent('render-recurring-type-select');
+        }
+    }
 
     public function add($index)
     {
@@ -68,16 +88,33 @@ class Form extends Component
 
     protected function rules()
     {
-        return [
-            'journalDate' => 'required|date',
-            'memo' => 'required',
-            'account.*' => 'required|exists:chart_of_accounts,id',
-            'debit.*' => 'required|numeric',
-            'credit.*' => 'required|numeric',
-            'description.*' => 'required',
-            'partnerType.*' => 'required',
-            'partnerId.*' => 'required',
+        $rules = [
+            'journalDate' => ['bail', 'required', 'date'],
+            'memo' => ['bail', 'required'],
+            'account.*' => ['bail', 'required', 'exists:chart_of_accounts,id'],
+            'debit.*' => ['bail', 'required', 'numeric'],
+            'credit.*' => ['bail', 'required', 'numeric'],
+            'description.*' => ['bail', 'required'],
+            'partnerType.*' => ['bail', 'required'],
+            'partnerId.*' => ['bail', 'required'],
         ];
+    
+        if ($this->displayRecurringForm) {
+            $rules['template_name'] = ['bail', 'required'];
+            $rules['type'] = ['bail', 'required'];
+            $rules['days_in_advance'] = ['bail', 'nullable'];
+
+            if ($this->type == RecurringTypeEnum::SCHEDULED) {
+                $rules['interval'] = ['bail', 'required'];
+                $rules['recurring_type'] = ['bail', 'required'];
+                $rules['recurring_day'] = ['bail', 'required'];
+                $rules['recurring_month'] = ['bail', 'required', 'numeric'];
+                $rules['start_date'] = ['bail', 'required', 'date'];
+                $rules['end_date'] = ['bail', 'nullable', 'date', 'after:start_date'];
+            }
+        }
+    
+        return $rules;
     }
 
     public function messages()
@@ -86,6 +123,18 @@ class Form extends Component
             'journalDate.required' => 'The journal date field is required.',
             'journalDate.date' => 'The journal date must be a valid date.',
             'memo.required' => 'The memo field is required.',
+            'template_name.required' => 'The template name field is required.',
+            'type.required' => 'The type field is required.',
+            'days_in_advance' => 'The days in advance field must be a number.',
+            'interval.required' => 'The interval field is required.',
+            'recurring_type.required' => 'The recurring type field is required.',
+            'recurring_day.required' => 'The recurring day field is required.',
+            'recurring_month.required' => 'The recurring month field is required.',
+            'recurring_month.numeric' => 'The recurring month field must be a number.',
+            'start_date.required' => 'The start date field is required.',
+            'start_date.date' => 'The start date must be a valid date.',
+            'end_date.date' => 'The end date must be a valid date.',
+            'end_date.after' => 'The end date must be greater than the start date.',
             'account.*.required' => 'The account field is required for all rows.',
             'account.*.exists' => 'One or more selected accounts in the rows are invalid.',
             'debit.*.required' => 'The debit field is required for all rows.',
@@ -94,7 +143,7 @@ class Form extends Component
             'credit.*.numeric' => 'The credit field must be a number for all rows.',
             'description.*.required' => 'The description field is required for all rows.',
             'partnerType.*.required' => 'The partner type field is required for all rows.',
-            'partnerId.*.required' => 'The partner ID field is required for all rows.',
+            'partnerId.*.required' => 'The partner ID field is required for all rows.'
         ];
     }
 
@@ -107,6 +156,15 @@ class Form extends Component
         $data['journalDate'] = $this->journalDate;
         $data['isAdjustingJournalEntry'] = $this->isAdjustingJournalEntry;
         $data['memo'] = $this->memo;
+        $data['template_name'] = $this->template_name;
+        $data['type'] = $this->type;
+        $data['days_in_advance'] = $this->days_in_advance;
+        $data['interval'] = $this->interval;
+        $data['recurring_type'] = $this->recurring_type;
+        $data['recurring_day'] = $this->recurring_day;
+        $data['recurring_month'] = $this->recurring_month;
+        $data['start_date'] = $this->start_date;
+        $data['end_date'] = $this->end_date;
 
         $rows = [];
         foreach ($this->inputs as $key => $value) {
@@ -130,6 +188,15 @@ class Form extends Component
             $manualJournal->journal_date = Carbon::parse($data['journalDate'])->format('Y-m-d');
             $manualJournal->is_adjusting_journal_entry = $data['isAdjustingJournalEntry'];
             $manualJournal->memo = $data['memo'];
+            $manualJournal->template_name = $data['template_name'];
+            $manualJournal->type = $data['type'];
+            $manualJournal->days_in_advance = $data['days_in_advance'];
+            $manualJournal->interval = $data['interval'];
+            $manualJournal->recurring_type = $data['recurring_type'];
+            $manualJournal->recurring_day = $data['recurring_day'];
+            $manualJournal->recurring_month = $data['recurring_month'];
+            $manualJournal->start_date = isset($data['start_date']) ? Carbon::parse($data['start_date'])->format('Y-m-d') : null;
+            $manualJournal->end_date = isset($data['end_date']) ? Carbon::parse($data['end_date'])->format('Y-m-d') : null;
             $manualJournal->save();
 
             $accountingTransactionService = new AccountingTransactionService;
@@ -171,6 +238,10 @@ class Form extends Component
 
     public function render()
     {
-        return view('livewire.manual-journals.form');
+        $recurringTypes = RecurringTypeEnum::getValues();
+        $recurringDays = collect(range(1, 31));
+
+        return view('livewire.manual-journals.form', 
+            compact('recurringTypes', 'recurringDays'));
     }
 }
