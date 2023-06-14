@@ -13,7 +13,16 @@ class ManualJournal extends Model
     protected $fillable = [
         'journal_date',
         'is_adjusting_journal_entry',
-        'memo'
+        'memo',
+        'template_name',
+        'type',
+        'days_in_advance',
+        'interval',
+        'recurring_type',
+        'recurring_day',
+        'recurring_month',
+        'start_date',
+        'end_date',
     ];
 
 
