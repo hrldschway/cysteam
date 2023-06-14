@@ -32,11 +32,6 @@
                 </div>
                 {{-- Date --}}
 
-                {{-- <div wire:ignore>
-                    <select class="form-control partner-select" id="select-partner">
-                    </select>
-                </div> --}}
-
                 <div class="d-flex flex-col align-items-end">
                     <label for="journal-date" class="font-weight-bold">
                         Is Adjusting Journal Entry?
@@ -115,31 +110,162 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="col-md-12 d-flex justify-content-between p-0 mt-5">
-                        <div class="col-md-6 p-0 text-left">
-                            <button wire:click="add({{ $index }})" class="btn btn-sm btn-light">
-                                <i class="la la-plus icon-nm"></i>
-                                Add Row
-                            </button>
+                    <div class="w-100 d-flex pl-4">
+                        <button wire:click="add({{ $index }})" class="btn btn-sm btn-light">
+                            <i class="la la-plus icon-nm"></i>
+                            Add Row
+                        </button>
+                    </div>
+                    <div class="w-100 mt-5 col-md-12 d-flex flex-col">
+                        <div wire:click="toggleRecurringForm" class="d-flex align-items-center cursor-pointer" wire:target="toggleRecurringForm">
+                            <h6 class="text-dark mr-3 mb-1">Recurring Settings</h6>
+                            <span wire:loading wire:target="toggleRecurringForm" class="spinner spinner-track spinner-sm mr-8" role="status" aria-hidden="true"></span>
+                            <div wire:loading.remove wire:target="toggleRecurringForm">
+                                @if($displayRecurringForm)
+                                    <i class="ki ki-arrow-down text-dark-75 icon-nm"></i>
+                                @else
+                                    <i class="ki ki-arrow-next text-dark-75 icon-nm"></i>
+                                @endif
+                            </div>
                         </div>
-                        <div class="col-md-6 p-0">
-                            <div class="col-md-12 d-flex flex-col align-items-end p-0">
-                                <div class="mb-4 col-md-12 p-0">
-                                    <label for="exampleFormControlInput1"
-                                        class="block text-left text-gray-700 text-sm font-bold mb-2">Memo</label>
-                                    <textarea wire:model="memo" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
-                                        id="exampleFormControlInput1" placeholder="Enter memo"></textarea>
-                                    @error('memo') <span class="text-red-500">{{ $message }}</span>@enderror
-                                </div>
-                                <div class="text-right">
-                                    <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
-                                        <div class="d-flex align-items-center">
-                                            <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                                            <span wire:loading wire:target="create">Creating...</span>
-                                        </div>
-                                        <span wire:loading.remove wire:target="create">Create</span>
-                                    </button>
-                                </div>
+                        @if($displayRecurringForm)
+                            <div class="d-flex flex-col  border border-1 border-dark-50 rounded-md p-5 my-5">
+                                <table
+                                    class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" style="margin-top: 0 !important; margin-bottom: 0 !important;">
+                                    <thead>
+                                        <tr>
+                                            <th class="whitespace-no-wrap">Template Name</th>
+                                            <th class="whitespace-no-wrap">Type</th>
+                                            <th class="whitespace-no-wrap">Days in advance</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <tr class="item-row">
+                                            <td class="align-top">
+                                                <input wire:model="template_name" type="text" class="form-control">
+                                                @error('template_name') <span class="text-red-500">{{ $message }}</span>@enderror
+                                            </td>
+                                            <td class="align-top">
+                                                <div wire:ignore>
+                                                    <select wire:model="type" id="type-select" class="form-control searchable-select">
+                                                        <option value=""></option>
+                                                        @foreach ($recurringTypes as $recurringType)
+                                                            <option value="{{ $recurringType }}">{{ $recurringType }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                @error('type') <span class="text-red-500">{{ $message }}</span>@enderror
+                                            </td>
+                                            <td class="align-top">
+                                                <input wire:model="days_in_advance" type="number" class="form-control">
+                                                @error('days_in_advance') <span class="text-red-500">{{ $message }}</span>@enderror
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                @if($type == App\Enums\RecurringTypeEnum::SCHEDULED)
+                                    <div class="p-0 col-md-12 overflow-x-auto">
+                                        <table
+                                            class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" style="margin-top: 0 !important; margin-bottom: 0 !important;">
+                                            <thead>
+                                                <tr>
+                                                    <th class="whitespace-no-wrap">Interval</th>
+                                                    <th class="whitespace-no-wrap">Recurring Type</th>
+                                                    <th class="whitespace-no-wrap">Recurring Day</th>
+                                                    <th class="whitespace-no-wrap">Recurring Month</th>
+                                                    <th class="whitespace-no-wrap">Start Date</th>
+                                                    <th class="whitespace-no-wrap">End Date</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <tr class="item-row">
+                                                    <td class="align-top">
+                                                        <div wire:ignore>
+                                                            <select wire:model="interval" id="interval-select" class="form-control searchable-select">
+                                                                <option value=""></option>
+                                                                <option value="Monthly">Monthly</option>
+                                                                <option value="Yearly">Yearly</option>
+                                                            </select>
+                                                        </div>
+                                                        @error('interval') <span class="text-red-500">{{ $message }}</span>@enderror
+                                                    </td>
+                                                    <td class="align-top">
+                                                        <div wire:ignore>
+                                                            <select wire:model="recurring_type" id="recurring-type-select" class="form-control searchable-select">
+                                                                <option value=""></option>
+                                                                <option value="Day">Day</option>
+                                                                <option value="Week">Week</option>
+                                                            </select>
+                                                        </div>
+                                                        @error('recurring_type') <span class="text-red-500">{{ $message }}</span>@enderror
+                                                    </td>
+                                                    <td class="align-top">
+                                                        <div wire:ignore>
+                                                            <select wire:model="recurring_day" id="recurring-day-select" class="form-control searchable-select">
+                                                                <option value=""></option>
+                                                                @foreach ($recurringDays as $recurringDay)
+                                                                    <option value="{{ $recurringDay }}">{{ $recurringDay }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+                                                        @error('recurring_day') <span class="text-red-500">{{ $message }}</span>@enderror
+                                                    </td>
+                                                    <td class="align-top">
+                                                        <input wire:model="recurring_month" type="number" class="form-control">
+                                                        @error('recurring_month') <span class="text-red-500">{{ $message }}</span>@enderror
+                                                    </td>
+                                                    <td class="align-top">
+                                                        <div wire:ignore class="input-group date">
+                                                            <input id="start-date" type="text" class="form-control datepicker field"
+                                                                name="date" readonly placeholder="Select date" />
+                                                            <div class="input-group-append">
+                                                                <span class="input-group-text">
+                                                                    <i class="la la-calendar-check-o"></i>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        @error('start_date') <span class="text-red-500">{{ $message }}</span>@enderror
+                                                    </td>
+                                                    <td class="align-top">
+                                                        <div wire:ignore class="input-group date">
+                                                            <input id="end-date" type="text" class="form-control datepicker field"
+                                                                name="date" readonly placeholder="Select date" />
+                                                            <div class="input-group-append">
+                                                                <span class="input-group-text">
+                                                                    <i class="la la-calendar-check-o"></i>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        @error('end_date') <span class="text-red-500">{{ $message }}</span>@enderror
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                    <div class="w-100 d-flex justify-content-end">
+                        <div class="col-md-12 d-flex flex-col align-items-end">
+                            <div class="col-md-6 mb-4 p-0">
+                                <label for="exampleFormControlInput1"
+                                    class="block text-left text-gray-700 text-sm font-bold mb-2">Memo</label>
+                                <textarea wire:model="memo" class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md"
+                                    id="exampleFormControlInput1" placeholder="Enter memo"></textarea>
+                                @error('memo') <span class="text-red-500">{{ $message }}</span>@enderror
+                            </div>
+                            <div class="text-right">
+                                <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
+                                    <div class="d-flex align-items-center">
+                                        <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                        <span wire:loading wire:target="create">Creating...</span>
+                                    </div>
+                                    <span wire:loading.remove wire:target="create">Create</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -155,6 +281,16 @@
         initializeSelect2(1);
         window.livewire.on('newFieldAdded', (index) => {
             initializeSelect2(index);
+        });
+        window.addEventListener('render-type-select', function() {
+            renderTypeSelect();
+        });
+        window.addEventListener('render-recurring-type-select', function() {
+            renderIntervalSelect();
+            renderRecurringTypeSelect();
+            renderRecurringDaySelect();
+            renderStartDatePicker();
+            renderEndDatePicker();
         });
     });
 
@@ -180,6 +316,46 @@
 
         $('#journal-date').on('change', function(e) {
             @this.set('journalDate', e.target.value);
+        });
+    }
+
+    function renderStartDatePicker() {
+        var arrows;
+        arrows = {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+        $(function() {
+            $('.datepicker').datepicker({
+                todayHighlight: true,
+                orientation: "top left",
+                templates: arrows,
+                width: "150px"
+            });
+        });
+
+        $('#start-date').on('change', function(e) {
+            @this.set('start_date', e.target.value);
+        });
+    }
+
+    function renderEndDatePicker() {
+        var arrows;
+        arrows = {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+        $(function() {
+            $('.datepicker').datepicker({
+                todayHighlight: true,
+                orientation: "top left",
+                templates: arrows,
+                width: "150px"
+            });
+        });
+
+        $('#end-date').on('change', function(e) {
+            @this.set('end_date', e.target.value);
         });
     }
 
@@ -246,6 +422,54 @@
             var partnerType = data.split(' ')[1];
             @this.set('partnerType.' + index, partnerType);
             @this.set('partnerId.' + index, partnerId);
+        });
+    }
+
+    function renderTypeSelect() {
+        $('#type-select').select2({
+            placeholder: 'Select type.',
+            width: "100%",
+            allowClear: true,
+        });
+
+        $('#type-select').on('change', function(e) {
+            @this.set('type', e.target.value);
+        });
+    }
+
+    function renderIntervalSelect() {
+        $('#interval-select').select2({
+            placeholder: 'Select value.',
+            width: "130px",
+            allowClear: true,
+        });
+
+        $('#interval-select').on('change', function(e) {
+            @this.set('interval', e.target.value);
+        });
+    }
+
+    function renderRecurringTypeSelect() {
+        $('#recurring-type-select').select2({
+            placeholder: 'Select value.',
+            width: "130px",
+            allowClear: true,
+        });
+
+        $('#recurring-type-select').on('change', function(e) {
+            @this.set('recurring_type', e.target.value);
+        });
+    }
+
+    function renderRecurringDaySelect() {
+        $('#recurring-day-select').select2({
+            placeholder: 'Select value.',
+            width: "130px",
+            allowClear: true,
+        });
+
+        $('#recurring-day-select').on('change', function(e) {
+            @this.set('recurring_day', e.target.value);
         });
     }
 </script>
