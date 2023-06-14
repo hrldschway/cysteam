@@ -48,6 +48,91 @@
                                                 {{ date('F j, Y', strtotime($manualJournal->journal_date)) }}
                                             </td>
                                         </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Template Name</span>
+                                            </td>
+                                            <td>
+                                                {{ $manualJournal->template_name ?? '' }}
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $manualJournal->type ?? '' }}
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Days in advance</span>
+                                            </td>
+                                            <td>
+                                                {{ $manualJournal->days_in_advance ?? '' }}
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Interval</span>
+                                            </td>
+                                            <td>
+                                                {{ $manualJournal->interval ?? '' }}
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Recurring Type</span>
+                                            </td>
+                                            <td>
+                                                {{ $manualJournal->recurring_type ?? '' }}
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Recurring Day</span>
+                                            </td>
+                                            <td>
+                                                {{ $manualJournal->recurring_day ?? '' }}
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Recurring Month</span>
+                                            </td>
+                                            <td>
+                                                {{ $manualJournal->recurring_month ?? '' }}
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">Start Date</span>
+                                            </td>
+                                            <td>
+                                                @if($manualJournal->start_date)
+                                                    {{ date('F j, Y', strtotime($manualJournal->start_date)) }}
+                                                @endif
+                                            </td>
+                                        </tr>
+        
+                                        <tr>
+                                            <td style="width: 25%;">
+                                                <span class="text-muted">End Date</span>
+                                            </td>
+                                            <td>
+                                                @if($manualJournal->end_date)
+                                                    {{ date('F j, Y', strtotime($manualJournal->end_date)) ?? '' }}
+                                                @endif
+                                            </td>
+                                        </tr>
                                     </tbody>
 
                                 </table>
