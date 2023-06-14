@@ -1076,6 +1076,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/{salesperson}/customers-sales-comparison', [SalespersonController::class, 'customersSalesComparison'])->name('customersSalesComparison');
         Route::get('salespersons/{salesperson}/item-placement', [SalespersonController::class, 'itemPlacement'])->name('itemPlacement');
         Route::get('salespersons/{salesperson}/commissions', [SalespersonController::class, 'commissions'])->name('commissions');
+        Route::get('salespersons/{salesperson}/settings', [SalespersonController::class, 'settings'])->name('settings');
         Route::get('salespersons/{salesperson}/receivables/salespersonReceivablesExport', [SalespersonController::class, 'salespersonReceivablesExport'])->name('salespersonReceivablesExport');
         Route::get('salespersons/{salesperson}/items/{item}/total-customers-placement', [SalespersonController::class, 'totalCustomersPlacement'])->name('totalCustomersPlacement');
     });
