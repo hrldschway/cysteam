@@ -13,7 +13,9 @@ class Salesperson extends Model
 
     protected $fillable = [
         'user_id',
-        'description'
+        'description',
+        'is_salesperson_customers',
+        'is_salesperson_items'
     ];
 
     public function scopeSearchSalespersons($query, $search = '')
