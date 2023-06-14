@@ -187,7 +187,6 @@
                                                             <select wire:model="interval" id="interval-select" class="form-control searchable-select">
                                                                 <option value=""></option>
                                                                 <option value="Monthly">Monthly</option>
-                                                                <option value="Yearly">Yearly</option>
                                                             </select>
                                                         </div>
                                                         @error('interval') <span class="text-red-500">{{ $message }}</span>@enderror
