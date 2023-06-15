@@ -685,7 +685,7 @@
 
                     {{-- Payable --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
-                        <li class="menu-item menu-item-submenu @route(['payables.*', 'expenses.*', 'expenseDistributions.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*'])
+                        <li class="menu-item menu-item-submenu @route(['payables.*', 'expenses.*', 'expenseDistributions.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*', 'payableVouchers.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -724,6 +724,18 @@
                                             </a>
                                         </li>
                                     @endcan
+                                    
+                                    <li class="menu-item menu-item-submenu @route(['payableVouchers.*'])
+                                        menu-item-active
+                                        @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('payableVouchers.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Payable Vouchers</span>
+                                        </a>
+                                    </li>
 
                                     <li class="menu-item menu-item-submenu @route('disbursements.index')
                                         menu-item-active
