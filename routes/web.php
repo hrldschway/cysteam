@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AccountTitleController;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
@@ -112,7 +111,6 @@ use App\Http\Controllers\ReasonController;
 use App\Http\Controllers\BankTransactionController;
 
 
-use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
@@ -199,8 +197,6 @@ use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
-use App\Http\Controllers\LendingDashboardController;
-use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ManualJournalController;
 use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\OvertimeController;
@@ -216,7 +212,6 @@ use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\TaskController;
 use App\Models\PurchaseQuotation;
 use App\Models\PurchaseQuotationItem;
-use App\Models\BankTransaction;
 
 /*
 |--------------------------------------------------------------------------
@@ -1979,3 +1974,4 @@ include 'web/items/items.route.php';
 include 'web/accounting/accounting.route.php';
 include 'web/lending/dashboard.route.php';
 include 'web/lending/loans.route.php';
+include 'web/payables/payable_vouchers.route.php';
