@@ -176,9 +176,15 @@
                         </table>
                     </div>
                     <div class="w-100 d-flex pl-4">
-                        <button wire:click="add({{ $index }})" class="btn btn-sm btn-light">
-                            <i class="la la-plus icon-nm"></i>
-                            Add Row
+                        <button wire:click="add({{ $index }})" class="btn btn-sm btn-light" wire:loading.attr="disabled" wire:loading.target="add">
+                            <div class="d-flex align-items-center">
+                                <i class="la la-plus icon-nm"></i>
+                                <div class="d-flex align-items-center">
+                                    <span wire:loading wire:target="add" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                    <span wire:loading wire:target="add">Adding...</span>
+                                </div>
+                                <span wire:loading.remove wire:target="add">Add Row</span>
+                            </div>
                         </button>
                     </div>
                     <div class="w-100 d-flex justify-content-end">

@@ -9,6 +9,12 @@
                             Payable Voucher Details
                         </h3>
                     </div>
+                    <div class="card-toolbar">
+                        <a href="{{ route('payableVouchers.printPayableVoucher', $payableVoucher->id) }}" class="btn btn-sm btn-primary" target="_blank">
+                            <i class="la la-print"></i>
+                            Print
+                        </a>
+                    </div>
                 </div>
                 <div class="card-body pt-0">
                     <div class="dataTables_wrapper dt-bootstrap4 no-footer">

@@ -14,5 +14,6 @@ Route::group(['middleware' => ['auth']], function ()
         Route::get('payable-vouchers', [PayableVoucherController::class, 'index'])->name('index');
         Route::get('payable-vouchers/create', [PayableVoucherController::class, 'create'])->name('create');
         Route::get('payable-vouchers/{payableVoucher}/show', [PayableVoucherController::class, 'show'])->name('show');
+        Route::get('payable-vouchers/{payableVoucher}/print', [PayableVoucherController::class, 'printPayableVoucher'])->name('printPayableVoucher');
     });
 });
