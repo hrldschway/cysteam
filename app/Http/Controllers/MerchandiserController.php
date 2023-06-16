@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Merchandiser;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class MerchandiserController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return view('merchandiser.index');
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Merchandiser  $merchandiser
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Merchandiser $merchandiser)
+    {
+        return view('merchandiser.show', compact('merchandiser'));
+    }
+
+    public function users(Request $request)
+	{
+        $query = User::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+}

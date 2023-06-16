@@ -199,6 +199,7 @@ use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\ManualJournalController;
 use App\Http\Controllers\MaterialReceivingReportController;
+use App\Http\Controllers\MerchandiserController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
@@ -282,6 +283,15 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('can:forceDelete,manufacturer')->name('destroy');
         Route::delete('manufacturers/{manufacturer}/item/{item}/detach', [ManufacturerController::class, 'detachItem'])->middleware('can:update,manufacturer')->name('detachItem');
+    });
+
+    /**
+     * Routes of merchandisers.
+     */
+    Route::name('merchandisers.')->group(function () {
+        Route::get('merchandisers', [MerchandiserController::class, 'index'])->name('index');
+        Route::get('merchandisers/users', [MerchandiserController::class, 'users'])->name('users');
+        Route::get('merchandisers/{merchandiser}', [MerchandiserController::class, 'show'])->name('show');
     });
 
     /**
