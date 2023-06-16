@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Merchandiser;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -29,6 +30,11 @@ class MerchandiserController extends Controller
         return view('merchandiser.show', compact('merchandiser'));
     }
 
+    public function customers(Merchandiser $merchandiser)
+    {
+        return view('merchandiser.details.customers', compact('merchandiser'));
+    }
+
     public function users(Request $request)
 	{
         $query = User::query();
@@ -37,6 +43,25 @@ class MerchandiserController extends Controller
 
 		if ($request->search) {
 			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function selectCustomers(Request $request)
+	{
+        $query = Customer::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('company', 'LIKE', '%' . $request->search . '%');
 		}
 
 		$query = $query->paginate(5);
