@@ -291,7 +291,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('merchandisers.')->group(function () {
         Route::get('merchandisers', [MerchandiserController::class, 'index'])->name('index');
         Route::get('merchandisers/users', [MerchandiserController::class, 'users'])->name('users');
+        Route::get('merchandisers/select-customers', [MerchandiserController::class, 'selectCustomers'])->name('selectCustomers');
         Route::get('merchandisers/{merchandiser}', [MerchandiserController::class, 'show'])->name('show');
+        Route::get('merchandisers/{merchandiser}/customers', [MerchandiserController::class, 'customers'])->name('customers');
     });
 
     /**
