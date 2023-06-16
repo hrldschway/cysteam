@@ -61,4 +61,9 @@ class ChartOfAccount extends Model
     {
         return $this->hasMany(ManualJournalEntry::class);
     }
+
+    public function payableVoucherTransactions()
+    {
+        return $this->hasMany(PayableVoucherTransaction::class);
+    }
 }
