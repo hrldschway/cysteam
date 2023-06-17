@@ -412,4 +412,9 @@ class Customer extends Model
     {
         return $this->belongsTo(Salesperson::class);
     }
+
+    public function merchandiserCustomers()
+    {
+        return $this->hasMany(MerchandiserCustomer::class);
+    }
 }

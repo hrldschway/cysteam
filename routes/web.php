@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AccountTitleController;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
@@ -112,7 +111,6 @@ use App\Http\Controllers\ReasonController;
 use App\Http\Controllers\BankTransactionController;
 
 
-use App\Models\AccountTitle;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
 use App\Models\AdjustmentRequestItem;
@@ -199,9 +197,9 @@ use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeLoanController;
 use App\Http\Controllers\InventoryWithdrawalGroupController;
 use App\Http\Controllers\InventoryWithdrawalItemController;
-use App\Http\Controllers\LendingDashboardController;
-use App\Http\Controllers\LoanController;
+use App\Http\Controllers\ManualJournalController;
 use App\Http\Controllers\MaterialReceivingReportController;
+use App\Http\Controllers\MerchandiserController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
@@ -215,7 +213,6 @@ use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\TaskController;
 use App\Models\PurchaseQuotation;
 use App\Models\PurchaseQuotationItem;
-use App\Models\BankTransaction;
 
 /*
 |--------------------------------------------------------------------------
@@ -286,6 +283,17 @@ Route::group(['middleware' => ['auth']], function () {
 
         Route::delete('manufacturers/{manufacturer}', [ManufacturerController::class, 'destroy'])->middleware('can:forceDelete,manufacturer')->name('destroy');
         Route::delete('manufacturers/{manufacturer}/item/{item}/detach', [ManufacturerController::class, 'detachItem'])->middleware('can:update,manufacturer')->name('detachItem');
+    });
+
+    /**
+     * Routes of merchandisers.
+     */
+    Route::name('merchandisers.')->group(function () {
+        Route::get('merchandisers', [MerchandiserController::class, 'index'])->name('index');
+        Route::get('merchandisers/users', [MerchandiserController::class, 'users'])->name('users');
+        Route::get('merchandisers/select-customers', [MerchandiserController::class, 'selectCustomers'])->name('selectCustomers');
+        Route::get('merchandisers/{merchandiser}', [MerchandiserController::class, 'show'])->name('show');
+        Route::get('merchandisers/{merchandiser}/customers', [MerchandiserController::class, 'customers'])->name('customers');
     });
 
     /**
@@ -1075,6 +1083,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('salespersons/{salesperson}/customers-sales-comparison', [SalespersonController::class, 'customersSalesComparison'])->name('customersSalesComparison');
         Route::get('salespersons/{salesperson}/item-placement', [SalespersonController::class, 'itemPlacement'])->name('itemPlacement');
         Route::get('salespersons/{salesperson}/commissions', [SalespersonController::class, 'commissions'])->name('commissions');
+        Route::get('salespersons/{salesperson}/settings', [SalespersonController::class, 'settings'])->name('settings');
         Route::get('salespersons/{salesperson}/receivables/salespersonReceivablesExport', [SalespersonController::class, 'salespersonReceivablesExport'])->name('salespersonReceivablesExport');
         Route::get('salespersons/{salesperson}/items/{item}/total-customers-placement', [SalespersonController::class, 'totalCustomersPlacement'])->name('totalCustomersPlacement');
     });
@@ -1692,6 +1701,22 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     /**
+     * Routes for Manual Journal
+     *
+     * @return route
+     */
+    Route::name('manualJournals.')->group(function () {
+        Route::get('manual-journals', [ManualJournalController::class, 'index'])->name('index');
+        Route::get('manual-journals/create', [ManualJournalController::class, 'create'])->name('create');
+        Route::get('manual-journals/chart-of-accounts', [ManualJournalController::class, 'chartOfAccounts'])->name('chartOfAccounts');
+        Route::get('manual-journals/customers', [ManualJournalController::class, 'customers'])->name('customers');
+        Route::get('manual-journals/suppliers', [ManualJournalController::class, 'suppliers'])->name('suppliers');
+        Route::get('manual-journals/employees', [ManualJournalController::class, 'employees'])->name('employees');
+        Route::get('manual-journals/partners', [ManualJournalController::class, 'partners'])->name('partners');
+        Route::get('manual-journals/{manualJournal}/show', [ManualJournalController::class, 'show'])->name('show');
+    });
+
+    /**
      * Routes for Employee Shift
      *
      * @return route
@@ -1961,3 +1986,4 @@ include 'web/items/items.route.php';
 include 'web/accounting/accounting.route.php';
 include 'web/lending/dashboard.route.php';
 include 'web/lending/loans.route.php';
+include 'web/payables/payable_vouchers.route.php';

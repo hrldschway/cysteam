@@ -35,14 +35,14 @@ class Form extends ModalComponent
     }
 
     public function initializeChildlessAccount()
-    {
-        $this->parent = ChartOfAccount::find($this->parentId);
-        
-        if ($this->parent->children->count() == 0) {
-            $this->isChildLess = true;
-            $this->account_type = $this->parent->id;
-        }
-    }
+	{
+		$this->parent = ChartOfAccount::find($this->parentId);
+		if ($this->parent && $this->parent->children->count() == 0) {
+			$this->isChildLess = true;
+			$this->account_type = $this->parent->id;
+		}
+	}
+
 
     public static function modalMaxWidth(): string
     {

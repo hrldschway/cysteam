@@ -685,7 +685,7 @@
 
                     {{-- Payable --}}
                     @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin']))
-                        <li class="menu-item menu-item-submenu @route(['payables.*', 'expenses.*', 'expenseDistributions.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*'])
+                        <li class="menu-item menu-item-submenu @route(['payables.*', 'expenses.*', 'expenseDistributions.*', 'disbursements.*', 'pettyCashes.*', 'pettyCashDisbursements.*', 'payableVouchers.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -724,6 +724,18 @@
                                             </a>
                                         </li>
                                     @endcan
+                                    
+                                    <li class="menu-item menu-item-submenu @route(['payableVouchers.*'])
+                                        menu-item-active
+                                        @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('payableVouchers.index') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Payable Vouchers</span>
+                                        </a>
+                                    </li>
 
                                     <li class="menu-item menu-item-submenu @route('disbursements.index')
                                         menu-item-active
@@ -1137,7 +1149,7 @@
                     @if (ENV('SALES_MODULE'))
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
                             <li class="menu-item menu-item-submenu @route([
-                                'comparativeSales.*', 'salespersons.*'
+                                'comparativeSales.*', 'salespersons.*', 'merchandisers.*'
                             ])
                             menu-item-active menu-item-open
                             @endroute"
@@ -1186,6 +1198,24 @@
                                             </li>
                                         @endif
                                         {{-- Salesperson --}}
+
+                                        {{-- Merchandiser --}}
+                                            @if(env('MERCHANDISERS_MODULE'))
+                                            <li class="menu-item menu-item-submenu @route([
+                                                'merchandisers.*',
+                                                ])
+                                                menu-item-active
+                                                @endroute"
+                                                aria-haspopup="true" data-menu-toggle="hover">
+                                                <a href="{{ route('merchandisers.index') }}" class="menu-link menu-toggle">
+                                                    <i class="menu-bullet menu-bullet-line">
+                                                        <span></span>
+                                                    </i>
+                                                    <span class="menu-text">Merchandiser</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        {{-- Merchandiser --}}
                                     </ul>
                                 </div>
                             </li>
@@ -1214,7 +1244,7 @@
                     {{-- Accounting --}}
                     @if (env('ACCOUNTING') &&
                         auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager', 'Accountant']))
-                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*'])
+                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*', 'manualJournals.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -1239,6 +1269,25 @@
                                     </li>
                                 </ul>
                             </div>
+
+                            @if(auth()->user()->hasAnyRole(['Super Admin']))
+                                <div class="menu-submenu ">
+                                    <ul class="menu-subnav">
+                                        <i class="menu-arrow"></i>
+                                        <li class="menu-item menu-item-submenu @route('manualJournals.index')
+                                            menu-item-active
+                                            @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('manualJournals.index') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Manual Journals</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            @endif
 
                             @can('account_titles_access')
                                 <div class="menu-submenu ">
