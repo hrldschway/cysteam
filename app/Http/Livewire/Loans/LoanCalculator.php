@@ -62,6 +62,7 @@ class LoanCalculator extends Component
         $amortizationScheduleService = new AmortizationScheduleService();
         $amortizationSchedules = $amortizationScheduleService->generateAmortizationSchedule(
             $this->principalAmount,
+			'Flat Rate',
             $this->interest,
             $this->firstDueDate,
             $this->noOfTerms,

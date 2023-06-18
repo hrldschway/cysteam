@@ -94,10 +94,11 @@ class BorrowerController extends Controller
 		$principalAmount = $request->principalAmount;
 		$interestRate = $request->interest;
 		$firstDueDate = $request->firstDueDate;
+		$interestMethod = $request->interestMethod;
 		$term = $request->terms;
 		$repaymentFrequency = $request->repaymentFrequency; //RepaymentFrequencyEnum::WEEKLY; // ENUM: Daily | Weekly | Bimonthly | Monthly
 
-		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestRate, $firstDueDate, $term, $repaymentFrequency);
+		$amortizations = $amortizationScheduleService->generateAmortizationSchedule($principalAmount, $interestMethod, $interestRate, $firstDueDate, $term, $repaymentFrequency);
 
 		$loan->amortizationSchedules()->delete();
 

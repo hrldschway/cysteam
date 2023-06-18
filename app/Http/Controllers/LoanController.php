@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CollectionTransactionType;
 use App\Enums\LoanState;
 use App\Enums\PaymentAmountType;
 use App\Models\Collateral;
@@ -14,7 +13,6 @@ use App\Models\AmortizationSchedule;
 use App\Models\Borrower;
 use App\Models\CollectionTransaction;
 use App\Models\Loan;
-use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use PDF;
