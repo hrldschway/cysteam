@@ -716,7 +716,6 @@ class CartController extends Controller
             ->whereBetween('cumulative_count', [$startingPageCount, $endingPageCount])
             ->get();
 
-			
         $totalSales = $cart->total_sales + ($cart->total_item_discount + $cart->discount);
 		$salesAfterDiscount = $cart->total_sales - ($cart->total_item_discount + $cart->discount);
 		

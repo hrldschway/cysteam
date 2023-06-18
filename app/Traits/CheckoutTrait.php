@@ -106,6 +106,8 @@ trait CheckoutTrait
 			$newCart->split_payments = json_encode($cart['payment']['split_payments']);
 		}
 
+		$newCart->data = json_encode($cart);
+		
 		$newCart->save();
 
 		$totalCostOfSales = 0;
