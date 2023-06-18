@@ -150,7 +150,7 @@
                             {{ Str::substr($receiptItem->name, $i * 60, 60) }}
                         </td>
                         <td class="text-right item-value no-border" style="width: 12.5%">
-                            {{ number_format($receiptItem->price ?? 0, 2) }}
+							{{ number_format(applyTax($receiptItem->price) * $receiptItem->size_quantity ?? 0,2) }}
                         </td>
                         <td class="text-right item-value no-border" style="width: 12.5%; font-size: 10px">
 							@if ($receiptItem->item_discount > 0 && $receiptItem->is_item_discount_percentage)
