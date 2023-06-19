@@ -15,69 +15,9 @@
                         <label for="exampleFormControlInput1"
                             class="block text-gray-700 text-sm font-bold mb-2">Account Type:</label>
                         <div wire:ignore>
-                            @if($isChildLess)
-                                <input value="{{ $parent->name }}" readonly
-                                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                            @else
-                                <select wire:model.lazy="account_type" id="account-type" 
-                                    @if ($childrenAccountTypes->isEmpty() && $accountTypeTab != 'All Accounts') disabled @endif 
-                                    class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
-                                    <option value="{{ null }}">Select account type</option>
-                                    @switch($accountTypeTab)
-                                        @case(App\Enums\AccountType::ASSETS)
-                                            <optgroup label="Assets">
-                                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                        @break
-                                        @case(App\Enums\AccountType::LIABILITIES)
-                                            <optgroup label="Liabilities">
-                                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                        @break
-                                        @case(App\Enums\AccountType::EQUITY)
-                                            <optgroup label="Equity">
-                                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                        @break
-                                        @case(App\Enums\AccountType::INCOME)
-                                            <optgroup label="Equity">
-                                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                        @break
-                                        @case(App\Enums\AccountType::EXPENSES)
-                                            <optgroup label="Equity">
-                                                @foreach ($childrenAccountTypes as $childrenAccountType)
-                                                    <option value="{{ $childrenAccountType->id }}">{{ $childrenAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                        @break
-                                        @default
-                                            <optgroup label="Assets">
-                                                @foreach ($assetParentAccountTypes as $assetParentAccountType)
-                                                    <option value="{{ $assetParentAccountType->id }}">{{ $assetParentAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                            <optgroup label="Liabilities">
-                                                @foreach ($liabilityParentAccountTypes as $liabilityParentAccountType)
-                                                    <option value="{{ $liabilityParentAccountType->id }}">{{ $liabilityParentAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                            <optgroup label="Equity">
-                                                @foreach ($equityParentAccountTypes as $equityParentAccountType)
-                                                    <option value="{{ $equityParentAccountType->id }}">{{ $equityParentAccountType->name }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                    @endswitch
-                                </select>
-                            @endif
+                            <select id="account-type" 
+                                class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+                            </select>
                         </div>
                         @error('account_type')
                             <span class="text-red-500">{{ $message }}</span>
@@ -177,12 +117,38 @@
         $('#account-type').select2({
             placeholder: 'Select an account type.',
             width: "100%",
-            // disabled: @this.loanPenalty.id ? true : false,
+            allowClear: true,
+            ajax: {
+                url: "{{ route('chartOfAccounts.parentChartOfAccounts') }}",
+                data: function (params) {
+                    var query = {
+                        source_type: @this.employeeCommission.source_type,
+                        search: params.term,
+                        page: params.page || 1,
+                    }
+
+                    return query;
+                },
+                processResults: function (data) {
+                    return {
+                        results: data.results,
+                        pagination: {
+                            more: data.hasMorePages,
+                        },
+                    };
+                }
+            },
         });
-        
 
         $('#account-type').on('change', function(e) {
             @this.set('account_type', e.target.value);
         });
+
+        if(@this.account_type) {
+            var $newOption = $("<option selected='selected'></option>")
+                .val(@this.account_type)
+                .text("{{ Str::upper($accountTypeName) }}");
+            $("#account-type").append($newOption).trigger('change');
+        }
     }
 </script>
