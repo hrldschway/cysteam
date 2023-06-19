@@ -68,7 +68,7 @@
                                             </td>
                                             <td class="text-right">
                                                 <div class="d-flex align-items-center justify-content-end">
-                                                    <a wire:click="editPayableVoucherFileName({{ $file->id }})"
+                                                    <a wire:click="edifFile({{ $file->id }})"
                                                         class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
                                                         <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
