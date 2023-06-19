@@ -235,4 +235,24 @@ class ChartOfAccountController extends Controller
             }
         }
     }
+
+    public function parentChartOfAccounts(Request $request)
+    {
+        $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id');
+    
+        $chartOfAccounts->select('id')
+            ->selectRaw("CONCAT(code, ' ', name) AS text");
+    
+        if ($request->search) {
+            $chartOfAccounts->where('code', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('name', 'LIKE', '%' . $request->search . '%');
+        }
+    
+        $chartOfAccounts = $chartOfAccounts->paginate(5);
+    
+        return response()->json([
+            'results' => $chartOfAccounts->items(),
+            'hasMorePages' => $chartOfAccounts->hasMorePages()
+        ]);
+    }
 }

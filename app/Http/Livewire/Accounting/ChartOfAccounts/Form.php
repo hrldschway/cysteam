@@ -13,35 +13,44 @@ class Form extends ModalComponent
     
     public $account_type;
     public $name;
+    public $description;
     public $accountTypeTab;
     public $parentId;
     public $parent;
-    public $isChildLess = false;
+    public $accountTypeName;
 
     protected function rules()
     {
         return [
             'account_type' => ['bail', 'required'],
             'name' => ['bail', 'required'],
+            'description' => ['bail', 'nullable'],
         ];
     }
 
     public function mount($accountTypeTab, $parentId = null)
     {
         $this->accountTypeTab = $accountTypeTab;
-        $this->parentId = $parentId;
+        $this->account_type = $parentId;
 
         $this->initializeChildlessAccount();
     }
 
     public function initializeChildlessAccount()
 	{
-		$this->parent = ChartOfAccount::find($this->parentId);
-		if ($this->parent && $this->parent->children->count() == 0) {
-			$this->isChildLess = true;
-			$this->account_type = $this->parent->id;
+		$this->parent = ChartOfAccount::find($this->account_type);
+		if ($this->parent) {
+            $this->accountTypeName = $this->parent->code . ' ' . $this->parent->name;
 		}
 	}
+
+    public function updatedAccountType($value)
+    {
+        $this->parent = ChartOfAccount::find($value);
+        if ($this->parent) {
+            $this->accountTypeName = $this->parent->code . ' ' . $this->parent->name;
+        }
+    }
 
 
     public static function modalMaxWidth(): string
@@ -59,6 +68,7 @@ class Form extends ModalComponent
         $chartOfAccount->parent_id = $parentCoa->id;
         $chartOfAccount->account_type = $parentCoa->account_type;
         $chartOfAccount->name = $this->name;
+        $chartOfAccount->description = $this->description;
         $chartOfAccount->code = $parentCoa->code . '-' . str_pad(1, 2, '0', STR_PAD_LEFT);
         
         if ($parentCoa->children->isNotEmpty()) {
@@ -78,6 +88,56 @@ class Form extends ModalComponent
             'toast' => false,
             'text' => 'Chart of account created successfully.',
         ]);
+
+        $this->initializeAccountTypeTab();
+
+        return redirect('/chart-of-accounts/overview?accountTypeTab=' . $this->accountTypeTab . '&parentId=' . $this->parent->id);
+    }
+
+    public function initializeAccountTypeTab()
+    {
+        switch ($this->parent->account_type) {
+            case AccountType::ASSETS:
+                    $this->accountTypeTab = AccountType::ASSETS;
+                break;
+            case AccountType::LIABILITIES:
+                    $this->accountTypeTab = AccountType::LIABILITIES;
+                break;
+            case AccountType::EQUITY:
+                    $parents = $this->fetchParentsData($this->parent->id); 
+                    $equityAccountType = $parents->contains('parent_id', 8);
+                    $incomeAccountType = $parents->contains('parent_id', 9);
+                    $expenseAccountType = $parents->contains('parent_id', 10);
+
+                    if ($equityAccountType || $this->parent->id == 8) {
+                        $this->accountTypeTab = AccountType::EQUITY;
+                    }
+
+                    if ($incomeAccountType || $this->parent->id == 9) {
+                        $this->accountTypeTab = AccountType::INCOME;
+                    }
+
+                    if ($expenseAccountType || $this->parent->id == 10) {
+                        $this->accountTypeTab = AccountType::EXPENSES;
+                    }
+                break;
+        }
+    }
+
+    public function fetchParentsData($parentId)
+    {
+        $parentIds = $this->getParentIds($parentId);
+        $parents = ChartOfAccount::whereIn('id', $parentIds)
+            ->whereNotNull('parent_id')->get();
+
+        $selectedCoa = ChartOfAccount::find($parentId);
+
+        if ($selectedCoa && !is_null($selectedCoa->parent_id)) {
+            return $parents->push($selectedCoa);
+        }
+
+        return $parents;
+
     }
 
     public function getParentIds($accountId, $parentIds = [])
