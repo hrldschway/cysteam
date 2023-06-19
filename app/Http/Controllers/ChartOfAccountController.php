@@ -238,7 +238,8 @@ class ChartOfAccountController extends Controller
 
     public function parentChartOfAccounts(Request $request)
     {
-        $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id');
+        $chartOfAccounts = ChartOfAccount::whereNotNull('parent_id')
+            ->orWhere('is_archived', 0);
     
         $chartOfAccounts->select('id')
             ->selectRaw("CONCAT(code, ' ', name) AS text");
@@ -246,6 +247,26 @@ class ChartOfAccountController extends Controller
         if ($request->search) {
             $chartOfAccounts->where('code', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('name', 'LIKE', '%' . $request->search . '%');
+        }
+    
+        $chartOfAccounts = $chartOfAccounts->paginate(5);
+    
+        return response()->json([
+            'results' => $chartOfAccounts->items(),
+            'hasMorePages' => $chartOfAccounts->hasMorePages()
+        ]);
+    }
+
+    public function childlessChartOfAccounts(Request $request)
+    {
+        $chartOfAccounts = ChartOfAccount::where('is_archived', 0)
+            ->whereDoesntHave('children');
+    
+        $chartOfAccounts->select('id')
+            ->selectRaw('name as text');
+    
+        if ($request->search) {
+            $chartOfAccounts->where('name', 'LIKE', '%' . $request->search . '%');
         }
     
         $chartOfAccounts = $chartOfAccounts->paginate(5);
