@@ -98,6 +98,21 @@
                             </span>
                         @enderror
                     </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            Description:
+                        </label>
+            
+                        <input wire:model.lazy="description" type="text" placeholder="Enter description (OPTIONAL)"
+                            class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
+            
+                        @error('description')
+                            <span class="text-red-500">
+                                {{ $message }}
+                            </span>
+                        @enderror
+                    </div>
                 </div>
             </div>
             <div class="col-md-6 p-0 pl-5" style="border-left: 1px solid #eee">

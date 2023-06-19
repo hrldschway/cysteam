@@ -13,6 +13,7 @@ class Form extends ModalComponent
     
     public $account_type;
     public $name;
+    public $description;
     public $accountTypeTab;
     public $parentId;
     public $parent;
@@ -23,6 +24,7 @@ class Form extends ModalComponent
         return [
             'account_type' => ['bail', 'required'],
             'name' => ['bail', 'required'],
+            'description' => ['bail', 'nullable'],
         ];
     }
 
@@ -59,6 +61,7 @@ class Form extends ModalComponent
         $chartOfAccount->parent_id = $parentCoa->id;
         $chartOfAccount->account_type = $parentCoa->account_type;
         $chartOfAccount->name = $this->name;
+        $chartOfAccount->description = $this->description;
         $chartOfAccount->code = $parentCoa->code . '-' . str_pad(1, 2, '0', STR_PAD_LEFT);
         
         if ($parentCoa->children->isNotEmpty()) {
