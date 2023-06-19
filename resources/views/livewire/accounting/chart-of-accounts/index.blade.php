@@ -96,6 +96,9 @@
                                         Name
                                     </th>
                                     <th>
+                                        Description
+                                    </th>
+                                    <th>
                                         Account Type
                                     </th>
                                     <th>
@@ -129,6 +132,11 @@
                                             <td>
                                                 <span class="text-dark-75 line-height-md d-block">
                                                     {{ $chartOfAccount->name }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="text-dark-75 line-height-md d-block">
+                                                    {{ $chartOfAccount->description ?? '' }}
                                                 </span>
                                             </td>
                                             <td>
