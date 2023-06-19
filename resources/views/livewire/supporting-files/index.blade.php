@@ -11,18 +11,28 @@
                 @livewire(
                     'uploads.upload-care',
                     [
-                        'fileId' => $payableVoucher->id,
-                        'fileType' => get_class($payableVoucher),
-                        'parentLivewireComponent' => 'payable-vouchers.supporting-files',
+                        'fileId' => $file->id,
+                        'fileType' => get_class($file),
+                        'parentLivewireComponent' => 'supporting-files.index',
                         'parentListener' => 'refresh',
                         'buttonLabel' => 'Add File',
                     ],
-                    key('payable-voucher-upload-file-' . $payableVoucher->id),
+                    key('payable-voucher-upload-file-' . $file->id),
                 )
             </div>
         </div>
     
-        <div class="card-body pt-0">
+        <div class="card-body pt-5">
+            <div class="w-100">
+                <div class="form-group mb-0">
+                    <div class="input-group">
+                        <input wire:model="search" type="search" class="form-control" name="search" placeholder="Search for..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="submit">Search</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             @if ($files->isNotEmpty())
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
@@ -58,7 +68,7 @@
                                             </td>
                                             <td class="text-right">
                                                 <div class="d-flex align-items-center justify-content-end">
-                                                    <a wire:click="editPayableVoucherFileName({{ $file->id }})"
+                                                    <a wire:click="edifFile({{ $file->id }})"
                                                         class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
                                                         <span class="svg-icon svg-icon-primary svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                                             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -103,7 +113,11 @@
                                 <path d="M10.5857864,14 L9.17157288,12.5857864 C8.78104858,12.1952621 8.78104858,11.5620972 9.17157288,11.1715729 C9.56209717,10.7810486 10.1952621,10.7810486 10.5857864,11.1715729 L12,12.5857864 L13.4142136,11.1715729 C13.8047379,10.7810486 14.4379028,10.7810486 14.8284271,11.1715729 C15.2189514,11.5620972 15.2189514,12.1952621 14.8284271,12.5857864 L13.4142136,14 L14.8284271,15.4142136 C15.2189514,15.8047379 15.2189514,16.4379028 14.8284271,16.8284271 C14.4379028,17.2189514 13.8047379,17.2189514 13.4142136,16.8284271 L12,15.4142136 L10.5857864,16.8284271 C10.1952621,17.2189514 9.56209717,17.2189514 9.17157288,16.8284271 C8.78104858,16.4379028 8.78104858,15.8047379 9.17157288,15.4142136 L10.5857864,14 Z" fill="#000000"/>
                             </g>
                         </svg><!--end::Svg Icon--></span>
-                        <span class="text-lg text-dark mt-5">There are currently no files.</span>
+                        @if($search)
+                            <span class="text-lg text-dark mt-5">No results found for <strong>"{{ $search }}"</strong></span>
+                        @else
+                            <span class="text-lg text-dark mt-5">There are currently no files.</span>
+                        @endif
                     </div>
                 </div>
             @endif
