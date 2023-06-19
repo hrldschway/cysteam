@@ -995,6 +995,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('index');
         Route::get('chart-of-accounts/overview', [ChartOfAccountController::class, 'overview'])->name('overview');
         Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('treeView');
+        Route::get('chart-of-accounts/childless', [ChartOfAccountController::class, 'childlessChartOfAccounts'])->name('childlessChartOfAccounts');
         Route::get('chart-of-accounts/parent-chart-of-accounts', [ChartOfAccountController::class, 'parentChartOfAccounts'])->name('parentChartOfAccounts');
         Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->middleware('can:create,' . ChartOfAccount::class)->name('create');
         Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->middleware('can:update,chartOfAccount')->name('edit');
@@ -1709,7 +1710,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('manualJournals.')->group(function () {
         Route::get('manual-journals', [ManualJournalController::class, 'index'])->name('index');
         Route::get('manual-journals/create', [ManualJournalController::class, 'create'])->name('create');
-        Route::get('manual-journals/chart-of-accounts', [ManualJournalController::class, 'chartOfAccounts'])->name('chartOfAccounts');
         Route::get('manual-journals/customers', [ManualJournalController::class, 'customers'])->name('customers');
         Route::get('manual-journals/suppliers', [ManualJournalController::class, 'suppliers'])->name('suppliers');
         Route::get('manual-journals/employees', [ManualJournalController::class, 'employees'])->name('employees');
