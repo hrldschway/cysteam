@@ -13,11 +13,10 @@ class Index extends Component
 {
     use LivewireAlert, CustomWithPagination;
 
+    protected $paginationTheme = 'bootstrap';
     protected $queryString = [
         'search' => ['except' => '']
     ];
-
-    protected $paginationTheme = 'bootstrap';
 
     public $search;
     public $fileId;
@@ -86,7 +85,7 @@ class Index extends Component
         ]);
     }
 
-    public function editPayableVoucherFileName($fileId)
+    public function edifFile($fileId)
     {
         $this->alert('warning', 'Enter payable voucher file name', [
             'showConfirmButton' => true,
