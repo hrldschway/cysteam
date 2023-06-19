@@ -364,7 +364,7 @@
             width: "100%",
             allowClear: true,
             ajax: {
-                url: "{{ route('manualJournals.chartOfAccounts') }}",
+                url: "{{ route('chartOfAccounts.childlessChartOfAccounts') }}",
                 data: function (params) {
                     var query = {
                         source_type: @this.employeeCommission.source_type,
