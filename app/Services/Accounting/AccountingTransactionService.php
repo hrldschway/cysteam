@@ -9,19 +9,32 @@ use App\Models\ChartOfAccount;
 
 class AccountingTransactionService
 {
-    public function create($source, $date = null): AccountingTransaction
+    public function create($source, $event = 'create', $date = null): AccountingTransaction
     {
-        $transaction = new AccountingTransaction([
-            'source_id' => $source->id,
-            'source_type' => get_class($source),
-			'date' => $date ?? date('Y-m-d H:i:s'),
-			'is_processed' => false,
-            'reviewed_by' => null,
-            'reviewed_at' => null,
-        ]);
-        $transaction->save();
+        if ($event == 'create') {
+            $transaction = new AccountingTransaction([
+                'source_id' => $source->id,
+                'source_type' => get_class($source),
+                'date' => $date ?? date('Y-m-d H:i:s'),
+                'is_processed' => false,
+                'reviewed_by' => null,
+                'reviewed_at' => null,
+            ]);
+            $transaction->save();
+    
+            return $transaction;
+        } elseif ($event == 'update') {
+            // Todo: Temporary code just for possible error.
+            $transaction = AccountingTransaction::updateOrCreate(['source_id' => $source->id,
+                'source_type' => get_class($source),
+                'date' => $date ?? date('Y-m-d H:i:s'),
+                'is_processed' => false,
+                'reviewed_by' => null,
+                'reviewed_at' => null,
+            ]);
 
-        return $transaction;
+            return $transaction;
+        }
     }
 
 	public function review(AccountingTransaction $transaction, int $userId): AccountingTransaction
