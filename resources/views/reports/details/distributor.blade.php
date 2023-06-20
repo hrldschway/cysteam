@@ -63,7 +63,7 @@
                         @if ($cart->ship_to)
                             {{ $cart->ship_to }}
                         @else
-                            {{ object_get($cart->customer, 'name', null) }}
+                            {{ object_get($cart->customer, 'company', null) }}
                         @endIf
                     </span>
                 </div>
@@ -87,40 +87,9 @@
                 <div class="d-flex">
                     <span class="col-3 text-dark text-lg">Sold to:</span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
-                            @switch(1)
-                                @case(env('LENDING'))
-                                    <span class="text-md font-weight-bolder">
-                                        {{ $cart->customer->name }}
-                                    </span>
-                                    @if($cart->customer->company)
-                                        <span class="text-sm text-muted">
-                                            {{ $cart->customer->company }}
-                                        </span>
-                                    @endif
-                                    @break
-                                @case(env('RETAIL'))
-                                    <span class="text-md font-weight-bolder">
-                                        {{ $cart->customer->name }}
-                                    </span>
-                                    @if($cart->customer->company)
-                                        <span class="text-sm text-muted">
-                                            {{ $cart->customer->company }}
-                                        </span>
-                                    @endif
-                                    @break
-                                @default
-                                    @if (env('DISTRIBUTOR_POS'))
-                                        <span class="text-md font-weight-bolder">
-                                            {{ $cart->customer->company }}
-                                        </span>
-                                    @else
-                                        <span class="text-md font-weight-bolder">
-                                            @if ($cart->customer)
-                                                {{ $cart->customer->personnel_name }}
-                                            @endIf
-                                        </span>
-                                    @endif
-                            @endswitch
+                        <span class="text-md font-weight-bolder">
+                            {{ $cart->customer->company }}
+                        </span>
                     </span>
                 </div>
                 <div class="d-flex">
