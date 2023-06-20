@@ -15,10 +15,10 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'search' => ['except' => '']
+        'searchFiles' => ['except' => '']
     ];
 
-    public $search;
+    public $searchFiles;
     public $fileId;
     public $file;
     public $payableVoucherId;
@@ -42,7 +42,7 @@ class Index extends Component
 
     protected function getFiles(): Paginator
     {
-        $files = File::searchFiles($this->search)->where('file_id', $this->fileId)
+        $files = File::searchFiles($this->searchFiles)->where('file_id', $this->fileId)
             ->where('file_type', get_class($this->file))
                 ->whereNull('source_type');
                 

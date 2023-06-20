@@ -34,6 +34,17 @@ class ManualJournalController extends Controller
     }
 
     /**
+     * Show the form for creating a new item.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(ManualJournal $manualJournal)
+    {
+        return view('manual_journal.update', compact('manualJournal'));
+    }
+
+    /**
      * Display the specified resource.
      *
      * @param  \App\Models\ManualJournal  $manualJournal

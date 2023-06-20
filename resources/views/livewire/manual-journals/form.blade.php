@@ -3,20 +3,19 @@
         <div class="card-header flex-wrap d-flex justify-content-between align-items-center">
             <div class="card-title">
                 <h3 class="card-label">
-                    Journal Entry
+                    Journal Entry 
                 </h3>
             </div>
         </div>
 
         <div class="card-body">
             <div class="w-100 d-flex justify-content-between align-items-center">
-                {{-- Date --}}
                 <div class="d-flex flex-col">
                     <label for="journal-date" class="font-weight-bold">
                         Journal Date:
                     </label>
                     <div wire:ignore class="input-group date">
-                        <input id="journal-date" type="text" class="form-control datepicker field"
+                        <input wire:model="journalDate" id="journal-date" type="text" class="form-control datepicker field"
                             name="date" readonly placeholder="Select date" />
                         <div class="input-group-append">
                             <span class="input-group-text">
@@ -30,7 +29,6 @@
                         </span>
                     @enderror
                 </div>
-                {{-- Date --}}
 
                 <div class="d-flex flex-col align-items-end">
                     <label for="journal-date" class="font-weight-bold">
@@ -66,11 +64,16 @@
                                     <tr class="item-row">
                                         <td class="align-middle">{{ $value }}</td>
                                         <td>
-                                            <div wire:ignore>
-                                                <select wire:model="account.{{ $value }}" class="form-control coa-select coa-select-{{ $value }}" wire:key="coa-select-{{ $value }}" >
-                                                </select>
-                                            </div>
-                                            @error('account.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
+                                            @if($manualJournal->id)
+                                                <input readonly value="{{ $accountName[$value] }}" class="form-control"
+                                                    data-title="{{ $accountName[$value] }}" data-toggle="tooltip">
+                                            @else
+                                                <div wire:ignore>
+                                                    <select wire:model="account.{{ $value }}" class="form-control coa-select coa-select-{{ $value }}" wire:key="coa-select-{{ $value }}" >
+                                                    </select>
+                                                </div>
+                                                @error('account.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
+                                            @endif
                                         </td>
                                         <td>
                                             <input wire:model="debit.{{ $value }}" type="number" class="form-control">
@@ -82,40 +85,48 @@
                                         </td>
                                         <td>
                                             <input wire:model="description.{{ $value }}" type="text" class="form-control">
-                                            @error('credit.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
+                                            @error('description.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
                                         </td>
                                         <td>
-                                            <input wire:model="partnerType.{{ $value }}" hidden>
-                                            <div wire:ignore>
-                                                <select wire:model="partnerId.{{ $value }}" class="form-control partner-select partner-select-{{ $value }}" wire:key="partner-select-{{ $value }}">
-                                                </select>
-                                            </div>
-                                            @error('partnerId.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
+                                            @if ($manualJournal->id)
+                                                <input readonly value="{{ $partnerName[$value] }}" class="form-control" 
+                                                    data-title="{{ $partnerName[$value] }}" data-toggle="tooltip">
+                                            @else
+                                                <input wire:model="partnerType.{{ $value }}" hidden>
+                                                <div wire:ignore>
+                                                    <select wire:model="partnerId.{{ $value }}" class="form-control partner-select partner-select-{{ $value }}" wire:key="partner-select-{{ $value }}">
+                                                    </select>
+                                                </div>
+                                                @error('partnerId.' . $value) <span class="text-red-500">{{ $message }}</span>@enderror
+                                            @endif
                                         </td>
                                         <td class="align-middle text-right">
-                                            {{-- <button type="button" class="btn btn-danger remove-row btn-sm">Remove</button> --}}
-                                            <button wire:click="remove({{ $value }})"
-                                                class="btn btn-icon btn-light btn-hover-danger remove-row btn-sm mx-1" title="Remove row">
-                                                <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
-                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                                                        <rect x="0" y="0" width="24" height="24"/>
-                                                        <path d="M6,8 L6,20.5 C6,21.3284271 6.67157288,22 7.5,22 L16.5,22 C17.3284271,22 18,21.3284271 18,20.5 L18,8 L6,8 Z" fill="#000000" fill-rule="nonzero"/>
-                                                        <path d="M14,4.5 L14,4 C14,3.44771525 13.5522847,3 13,3 L11,3 C10.4477153,3 10,3.44771525 10,4 L10,4.5 L5.5,4.5 C5.22385763,4.5 5,4.72385763 5,5 L5,5.5 C5,5.77614237 5.22385763,6 5.5,6 L18.5,6 C18.7761424,6 19,5.77614237 19,5.5 L19,5 C19,4.72385763 18.7761424,4.5 18.5,4.5 L14,4.5 Z" fill="#000000" opacity="0.3"/>
-                                                    </g>
-                                                </svg><!--end::Svg Icon--></span>
-                                            </button>
+                                            @if(!$manualJournal->id)
+                                                <button wire:click="remove({{ $value }})"
+                                                    class="btn btn-icon btn-light btn-hover-danger remove-row btn-sm mx-1" title="Remove row">
+                                                    <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                            <rect x="0" y="0" width="24" height="24"/>
+                                                            <path d="M6,8 L6,20.5 C6,21.3284271 6.67157288,22 7.5,22 L16.5,22 C17.3284271,22 18,21.3284271 18,20.5 L18,8 L6,8 Z" fill="#000000" fill-rule="nonzero"/>
+                                                            <path d="M14,4.5 L14,4 C14,3.44771525 13.5522847,3 13,3 L11,3 C10.4477153,3 10,3.44771525 10,4 L10,4.5 L5.5,4.5 C5.22385763,4.5 5,4.72385763 5,5 L5,5.5 C5,5.77614237 5.22385763,6 5.5,6 L18.5,6 C18.7761424,6 19,5.77614237 19,5.5 L19,5 C19,4.72385763 18.7761424,4.5 18.5,4.5 L14,4.5 Z" fill="#000000" opacity="0.3"/>
+                                                        </g>
+                                                    </svg><!--end::Svg Icon--></span>
+                                                </button>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
-                    <div class="w-100 d-flex pl-4">
-                        <button wire:click="add({{ $index }})" class="btn btn-sm btn-light">
-                            <i class="la la-plus icon-nm"></i>
-                            Add Row
-                        </button>
-                    </div>
+                    @if(!$manualJournal->id)
+                        <div class="w-100 d-flex pl-4">
+                            <button wire:click="add({{ $index }})" class="btn btn-sm btn-light">
+                                <i class="la la-plus icon-nm"></i>
+                                Add Row
+                            </button>
+                        </div>
+                    @endif
                     <div class="w-100 mt-5 col-md-12 d-flex flex-col">
                         <div wire:click="toggleRecurringForm" class="d-flex align-items-center cursor-pointer" wire:target="toggleRecurringForm">
                             <h6 class="text-dark mr-3 mb-1">Recurring Settings</h6>
@@ -218,7 +229,7 @@
                                                     </td>
                                                     <td class="align-top">
                                                         <div wire:ignore class="input-group date">
-                                                            <input id="start-date" type="text" class="form-control datepicker field"
+                                                            <input wire:model="start_date" id="start-date" type="text" class="form-control datepicker field"
                                                                 name="date" readonly placeholder="Select date" />
                                                             <div class="input-group-append">
                                                                 <span class="input-group-text">
@@ -230,7 +241,7 @@
                                                     </td>
                                                     <td class="align-top">
                                                         <div wire:ignore class="input-group date">
-                                                            <input id="end-date" type="text" class="form-control datepicker field"
+                                                            <input wire:model="end_date" id="end-date" type="text" class="form-control datepicker field"
                                                                 name="date" readonly placeholder="Select date" />
                                                             <div class="input-group-append">
                                                                 <span class="input-group-text">
@@ -257,15 +268,17 @@
                                     id="exampleFormControlInput1" placeholder="Enter memo"></textarea>
                                 @error('memo') <span class="text-red-500">{{ $message }}</span>@enderror
                             </div>
-                            <div class="text-right">
-                                <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
-                                    <div class="d-flex align-items-center">
-                                        <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                                        <span wire:loading wire:target="create">Creating...</span>
-                                    </div>
-                                    <span wire:loading.remove wire:target="create">Create</span>
-                                </button>
-                            </div>
+                            @if(!$manualJournal->is_locked)
+                                <div class="text-right">
+                                    <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+                                        <div class="d-flex align-items-center">
+                                            <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                            <span wire:loading wire:target="save">Saving...</span>
+                                        </div>
+                                        <span wire:loading.remove wire:target="save">Save</span>
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -276,6 +289,7 @@
 
 <script>
     $(document).ready(function() {
+        var index = @this.index;
         renderPartnersSelect();
         initializeSelect2(1);
         window.livewire.on('newFieldAdded', (index) => {

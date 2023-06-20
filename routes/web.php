@@ -1715,6 +1715,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('manual-journals/employees', [ManualJournalController::class, 'employees'])->name('employees');
         Route::get('manual-journals/partners', [ManualJournalController::class, 'partners'])->name('partners');
         Route::get('manual-journals/{manualJournal}/show', [ManualJournalController::class, 'show'])->name('show');
+        Route::get('manual-journals/{manualJournal}/edit', [ManualJournalController::class, 'edit'])->name('edit');
     });
 
     /**
