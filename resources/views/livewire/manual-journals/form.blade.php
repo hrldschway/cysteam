@@ -268,15 +268,17 @@
                                     id="exampleFormControlInput1" placeholder="Enter memo"></textarea>
                                 @error('memo') <span class="text-red-500">{{ $message }}</span>@enderror
                             </div>
-                            <div class="text-right">
-                                <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
-                                    <div class="d-flex align-items-center">
-                                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                                        <span wire:loading wire:target="save">Saving...</span>
-                                    </div>
-                                    <span wire:loading.remove wire:target="save">Save</span>
-                                </button>
-                            </div>
+                            @if(!$manualJournal->is_locked)
+                                <div class="text-right">
+                                    <button wire:click.prevent="save" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="save">
+                                        <div class="d-flex align-items-center">
+                                            <span wire:loading wire:target="save" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                                            <span wire:loading wire:target="save">Saving...</span>
+                                        </div>
+                                        <span wire:loading.remove wire:target="save">Save</span>
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
