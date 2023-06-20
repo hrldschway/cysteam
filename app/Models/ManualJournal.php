@@ -28,7 +28,12 @@ class ManualJournal extends Model
 
     public function scopeSearchManualJournals($query, $search = '')
     {
-        return $query->where('memo', 'LIKE', '%' . $search . '%');
+        if ($search) {
+            $query->whereNotNull('memo')
+                ->where('memo', 'LIKE', '%' . $search . '%');
+        }
+    
+        return $query;
     }
 
     public function manualJournalEntries()
