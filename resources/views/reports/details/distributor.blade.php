@@ -88,7 +88,11 @@
                     <span class="col-3 text-dark text-lg">Sold to:</span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         <span class="text-md font-weight-bolder">
-                            {{ $cart->customer->company }}
+                            @if($cart->customer->company)
+                                {{ $cart->customer->company }}
+                            @else
+                                {{ $cart->customer->name }}
+                            @endif
                         </span>
                     </span>
                 </div>
