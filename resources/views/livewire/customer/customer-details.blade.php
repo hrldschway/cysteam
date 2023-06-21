@@ -59,7 +59,8 @@
                                                 View Borrower Details
                                             </a>
                                         @endif
-                                        <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-sm btn-light-primary font-weight-bolder text-uppercase mr-2">
+                                        <a wire:click="$emit('openModal', 'customer.form', {{ json_encode(['customerId' => $customer->id]) }})" 
+                                            class="btn btn-sm btn-light-primary font-weight-bolder text-uppercase mr-2 cursor-pointer">
                                             <i class="la la-edit"></i>
                                             Edit
                                         </a>
