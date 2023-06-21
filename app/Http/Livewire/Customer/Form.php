@@ -118,7 +118,6 @@ class Form extends ModalComponent
         $statusMessage = $this->customer->id ?
         'The customer was successfully updated.' :
         'The customer was successfully created.';
-
         
         $this->customer->first_name = $this->customer->first_name ?? null;
         $this->customer->middle_name = $this->customer->middle_name ?? null;
