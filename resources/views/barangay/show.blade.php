@@ -34,7 +34,7 @@
                                 </td>
                                 <td>
                                     @if($barangay->municipality)
-                                        <a href="{{ route('municipalities.show') }}">
+                                        <a href="{{ route('municipalities.show', $barangay->municipality->id) }}">
                                             {{ $barangay->municipality->name }}
                                         </a>
                                     @endif
@@ -42,7 +42,7 @@
                             </tr>
                             <tr>
                                 <td style="width: 25%;">
-                                    <span class="text-muted">Barangay</span>
+                                    <span class="text-muted">Name</span>
                                 </td>
                                 <td>
                                     {{ $barangay->name }}
