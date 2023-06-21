@@ -27,10 +27,6 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                {{-- <a href="{{ route('customers.create') }}" class="btn btn-primary">
-                    <i class="icon-xl la la-plus" text-success mr-5></i>
-                    Create Customer
-                </a> --}}
                 <button class="btn btn-sm btn-primary ml-5 whitespace-no-wrap"
                     wire:click="$emit('openModal', 'customer.form')">
                     <i class="la la-plus"></i> Create Customer
