@@ -4,10 +4,10 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('barangays.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('barangays.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Barangay Details</a>
+        <span class="text-muted">Barangay Details</span>
     </li>
 @endsection
 
@@ -19,18 +19,6 @@
             <h3 class="card-label">
                 Barangay Details
             </h3>
-        </div>
-        <div class="card-toolbar">
-            <!--begin::Button-->
-            <form class="d-inline" action="{{ route('barangays.destroy', $barangay->id)}}" method="post">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger font-weight-bolder m-2"
-                    type="submit">
-                    <i class="icon-xl la la-trash"></i>
-                </button>
-            </form>
-            <!--end::Button-->
         </div>
     </div>
     <div class="card-body">
@@ -45,7 +33,11 @@
                                     <span class="text-muted">Municipality</span>
                                 </td>
                                 <td>
-                                    {{ $barangay->municipality->name }}
+                                    @if($barangay->municipality)
+                                        <a href="{{ route('municipalities.show') }}">
+                                            {{ $barangay->municipality->name }}
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                             <tr>
