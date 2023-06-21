@@ -91,7 +91,7 @@ class Form extends ModalComponent
             $this->oldBirthday = !is_null($this->customer->date_of_birth) ? Carbon::parse($this->customer->date_of_birth)->format('F j, Y') : null;
             $this->isKeyAccount = $this->customer->is_key_account;
 
-            if ($this->customer->barangay_id) {
+            if ($this->customer->municipality_id) {
                 $municipality = $this->customer->municipality;
                 $this->barangays = $municipality->barangays()->orderBy('name')->get();
             }
