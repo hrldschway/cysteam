@@ -3,75 +3,28 @@
 namespace App\Http\Livewire\Municipality;
 
 use App\Models\Municipality;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, CustomWithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'search' => ['except' => '']
+    ];
 
     public $search;
 
-    public $isModal = false;
-
-    public $municipalityId ;
-
-    public $name;
-
-    protected function rules()
+    public function getListeners()
     {
         return [
-            'name' => ['bail', 'required'],
+            'refresh' => '$refresh',
+            'deleteMunicipality'
         ];
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
-    }
-
-    private function resetForm()
-    {
-        $this->name = '';
-        $this->municipalityId = '';
-    }
-
-    public function store()
-    {
-        $validated = $this->validate();
-
-        Municipality::updateOrCreate(['id' => $this->municipalityId], [
-            'name' => $this->name,
-        ]);
-
-        session()->flash('message', $this->municipalityId ? 'Municipality was updated.' : 'Municipality was created.');
-
-        $this->resetForm();
-        
-        $this->closeCreateModal();
-
-    }
-
-    public function openCreateModal()
-    {
-        $this->isModal = true;
-    }
-
-    public function closeCreateModal()
-    {
-        $this->resetForm();
-
-        $this->isModal = false;    
-    }
-
-    public function openEditModal($municipalityId)
-    {
-        $municipality = Municipality::find($municipalityId);
-        $this->municipalityId = $municipalityId;
-
-        $this->name = $municipality->name;
-
-        $this->isModal = true;
     }
 
     public function updatedSearch()
@@ -79,32 +32,48 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function confirmDelete($municipalityId)
+    public function delete(Municipality $municipality)
     {
-        session()->flash('message', 'Municipality was deleted!');
-
-        Municipality::find($municipalityId)->delete();
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Municipality',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteMunicipality',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['municipality' => $municipality->id]
+        ]);
     }
 
-    public function confirm($municipalityId)
+    public function deleteMunicipality($data)
     {
-        $this->dispatchBrowserEvent('swal:confirm', ['municipalityId' => $municipalityId]);
-    }
-    public function updateSearch()
-    {
-        $this->resetPage();
-    }
+        if ($municipality = Municipality::find(Arr::get($data, 'data.municipality'))) {
+            $municipality->delete();
 
-    public function hydrate()
-    {
-        $this->resetErrorBag();
-        $this->resetValidation();
+            foreach ($municipality->barangays as $barangay) {
+                $barangay->delete();
+            }
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The municipality has been deleted.',
+            ]);
+        }
     }
 
     public function render()
     {
-        $municipalities = Municipality::searchMunicipalities($this->search)->latest()->paginate(15);
+        $municipalities = Municipality::searchMunicipalities($this->search)
+            ->orderByDesc('id')->paginate(15);
 
-        return view('livewire.municipality.index', compact('municipalities'));
+        return view('livewire.municipality.index', 
+            compact('municipalities'));
     }
 }
