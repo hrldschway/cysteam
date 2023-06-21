@@ -325,4 +325,40 @@ class CustomerController extends Controller
     {
         return view('customer.comments', compact('customer'));
     }
+
+    public function municipalities(Request $request)
+    {
+        $municipalities = Municipality::query();
+
+		$municipalities->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$municipalities->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$municipalities = $municipalities->paginate(5);
+
+        return response()->json([
+            'results' => $municipalities->items(),
+            'hasMorePages' => $municipalities->hasMorePages(),
+        ]);
+    }
+
+    public function customerCategories(Request $request)
+    {
+        $customerCategories = CustomerCategory::query();
+
+		$customerCategories->select('id')->selectRaw('category as text');
+
+		if ($request->search) {
+			$customerCategories->where('category', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$customerCategories = $customerCategories->paginate(5);
+
+        return response()->json([
+            'results' => $customerCategories->items(),
+            'hasMorePages' => $customerCategories->hasMorePages(),
+        ]);
+    }
 }
