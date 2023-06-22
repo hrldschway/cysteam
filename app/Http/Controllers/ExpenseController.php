@@ -147,7 +147,7 @@ class ExpenseController extends Controller
         }
         
         $accountingTransactionService = new AccountingTransactionService;
-        $accountingTransactionService->create($expense, $expense->expense_at);
+        $accountingTransactionService->create($expense, 'create', $expense->expense_at);
 
         return redirect()->route('expenses.show', $expense->id)->withStatus('Success!');
     }
