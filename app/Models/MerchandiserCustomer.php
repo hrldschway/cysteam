@@ -38,4 +38,9 @@ class MerchandiserCustomer extends Model
     {
         return $this->belongsTo(Customer::class);
     }
+
+    public function merchandiserCustomerItems()
+    {
+        return $this->hasMany(MerchandiserCustomerItem::class);
+    }
 }
