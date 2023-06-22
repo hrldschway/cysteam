@@ -238,7 +238,9 @@
                                     </td>
                                     <td>
                                         @if($cart->customer)
-                                        <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
+                                            <a href="{{ route('customers.show', $cart->customer->id) }}">
+                                                {{ $cart->customer->name }}
+                                            </a>
                                         @endif
                                     </td>
                                     <td>
@@ -255,7 +257,7 @@
                                         </div>
                                     </td>
                                     <td>{{ $cart->payment_type }}</td>
-                                    <td nowrap="">
+                                    <td>
                                         @can('carts_show')
                                             <a href="{{ route('reports.receiptDetail', $cart->id) }}" class="btn btn-sm btn-clean btn-icon" title="View details">
                                                 <i class="la la-eye"></i>
