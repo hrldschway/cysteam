@@ -188,7 +188,7 @@ trait CheckoutTrait
 		$this->completeCart($newCart);
 
 		$accountingTransactionService = new AccountingTransactionService;
-		$accountingTransactionService->create($newCart, $newCart->receipt_date);
+		$accountingTransactionService->create($newCart, 'create', $newCart->receipt_date);
 
 		return [
 			"cartId" => $newCart->id,
