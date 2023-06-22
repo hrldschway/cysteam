@@ -84,19 +84,8 @@
                                                 <div class="d-flex flex-column">
                                                     <a class="text-primary text-md font-weight-bolder"
                                                         href="{{ route('customers.show', $collectionTransaction->collection->customer->id) }}">
-                                                        @if (!$collectionTransaction->collection->customer->company)
-                                                            {{ $collectionTransaction->collection->customer->personnel_name }}
-                                                        @else
-                                                            {{ $collectionTransaction->collection->customer->company }}
-                                                        @endif
+                                                        {{ $collectionTransaction->collection->customer->name }}
                                                     </a>
-                                                    @if (env('DISTRIBUTOR_POS'))
-                                                        <span
-                                                            class="text-muted text-sm">{{ $collectionTransaction->collection->customer->extension_name }}</span>
-                                                    @else
-                                                        <span
-                                                            class="text-muted text-sm">{{ $collectionTransaction->collection->customer->personnel_name }}</span>
-                                                    @endif
                                                 </div>
                                             </td>
                                             <td>
