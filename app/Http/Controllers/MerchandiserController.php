@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ItemType;
 use App\Models\Customer;
+use App\Models\Item;
 use App\Models\Merchandiser;
+use App\Models\MerchandiserCustomer;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -32,7 +35,13 @@ class MerchandiserController extends Controller
 
     public function customers(Merchandiser $merchandiser)
     {
-        return view('merchandiser.details.customers', compact('merchandiser'));
+        return view('merchandiser.details.customers.index', compact('merchandiser'));
+    }
+
+    public function customerDetails(Merchandiser $merchandiser, MerchandiserCustomer $merchandiserCustomer)
+    {
+        return view('merchandiser.details.customers.details', 
+            compact('merchandiser', 'merchandiserCustomer'));
     }
 
     public function users(Request $request)
@@ -60,8 +69,7 @@ class MerchandiserController extends Controller
 		$query->select('id')->selectRaw('name as text');
 
 		if ($request->search) {
-			$query->where('name', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('company', 'LIKE', '%' . $request->search . '%');
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
 		}
 
 		$query = $query->paginate(5);
