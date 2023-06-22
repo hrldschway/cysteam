@@ -150,7 +150,7 @@
                                     @if ($search)
                                         <span class="text-lg text-dark mt-5">There are no results for <strong>"{{ $search }}"</strong>.</span>
                                     @else
-                                        <span class="text-lg text-dark mt-5">There are currently no merchandiser items.</span>
+                                        <span class="text-lg text-dark mt-5">There are currently no merchandiser customer items.</span>
                                     @endif
                                 </div>
                             </div>
