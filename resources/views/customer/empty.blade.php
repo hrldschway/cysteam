@@ -33,7 +33,7 @@
                         <i class="icon-xl la la-upload"></i> Import
                     </a>
 
-                    <a class="btn btn-primary" href="{{ route('customers.create') }}">
+                    <a class="btn btn-primary" href="{{ route('customers.index') }}">
                         <i class="icon-xl la la-plus"></i> Create Customer
                     </a>
                 </div>

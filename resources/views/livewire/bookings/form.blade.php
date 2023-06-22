@@ -37,10 +37,7 @@
                             @enderror
                         </div>
 
-                        <a href="{{ route('customers.create', [
-                            'from' => url()->current(),
-                            'customerId' => isset($booking) && $booking->customer_id ? $booking->customer_id : request()->customerId,
-                        ]) }}"
+                        <a href="{{ route('customers.index') }}" target="_blank"
                             class="btn-sm btn-light">
                             <i class="icon-xl la la-plus"></i>
                         </a>
