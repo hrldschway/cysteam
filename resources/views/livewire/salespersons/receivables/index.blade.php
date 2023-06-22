@@ -99,11 +99,7 @@
                                                     $customer = App\Models\Customer::find($collectionTransaction->customer_id);
                                                 @endphp
                                                 <a href="{{ route('customers.show', $customer->id) }}">
-                                                    @if(env('RETAIL'))
-                                                        {{ $customer->name }}
-                                                    @else
-                                                        {{ $customer->personnel_name }}
-                                                    @endif
+                                                    {{ $customer->name }}
                                                 </a><br/>
                                                 @if ($collectionTransaction->si_number && !$collectionTransaction->dr_number)
                                                     <span class="text-dark-75 font-weight-bold whitespace-no-wrap">SI #{{ $collectionTransaction->si_number }}</span><br/>
