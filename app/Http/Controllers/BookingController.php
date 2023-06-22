@@ -153,30 +153,19 @@ class BookingController extends Controller
 
     public function customers(Request $request)
     {
-        $customers = Customer::select('id')
-            ->when(env('DISTRIBUTOR_POS'), function ($query) use ($request) {
-                $query->selectRaw("CONCAT(
-                        IFNULL(company, ''),
-                        IF(extension_name IS NULL, '',
-                        CONCAT(' (', extension_name , ')')))
-                        as text")
-                    ->where('extension_name', 'LIKE', '%' . $request->search . '%');
-            })
-            ->when(!env('DISTRIBUTOR_POS'), function ($query) use ($request) {
-                $query->selectRaw("CONCAT(
-                        IFNULL(company, ''),
-                        IF(personnel_name IS NULL, '',
-                        CONCAT(' (', personnel_name , ')')))
-                        as text")
-                    ->where('personnel_name', 'LIKE', '%' . $request->search . '%');
-            })
-            ->orWhere('company', 'LIKE', '%' . $request->search . '%')
-            ->orderBy('company')
-            ->simplePaginate(5);
+        $customers = Customer::query();
+
+		$customers->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$customers->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$customers = $customers->paginate(5);
 
         return response()->json([
-            'results' => CustomerResource::collection($customers),
-            'hasMorePages' => $customers->hasMorePages()
+            'results' => $customers->items(),
+            'hasMorePages' => $customers->hasMorePages(),
         ]);
     }
 

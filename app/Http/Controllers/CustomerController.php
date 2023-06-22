@@ -47,66 +47,6 @@ class CustomerController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Request $request)
-    {
-        $request->session()->keep(['from']);
-
-        $modes = ModeOfPayment::getValues();
-
-        $paymentTerms = PaymentTerms::getValues();
-
-        $customerCategories = CustomerCategory::all('id', 'category');
-
-        $municipalities = Municipality::all('id', 'name');
-
-        $barangays = Barangay::all('id', 'name');
-
-        $customer = null;
-
-        return view('customer.create', compact('modes', 'customerCategories', 'municipalities', 'barangays', 'paymentTerms', 'customer'))->withFrom($request->session()->get('from'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\CustomerRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(CustomerRequest $request)
-    {
-        $customer = new Customer($request->validated());
-
-        if (env('LENDING')) {
-            $middleName = $request->middle_name ? $request->middle_name . ' ' : '';
-            $fullName = $request->first_name . ' ' . $middleName . $request->last_name;
-            $customer->name = $fullName;
-        } else {
-            if (!env('RETAIL')) {
-                $extensionName = $request->extension_name ? ' ' . '(' . $request->extension_name . ')' : '';
-                $customer->name = $request->company . $extensionName;
-            }
-        }
-
-        $customer->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
-
-        $customer->credit_limit
-            ? $customer->credit_limit = $request->credit_limit
-            : $customer->credit_limit = $request->credit_limit = 0;
-
-        $customer->save();
-
-        if ($request->from) {
-            return redirect($request->from . '?customerId=' . $customer->id)->with(['status' => 'Customer was created.']);
-        }
-        return redirect()->route('customers.index')->withStatus('Customer was added!');
-    }
-
-
-    /**
      * Display the specified resource.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -120,56 +60,6 @@ class CustomerController extends Controller
         $carts->appends(['searchCart' => $request->get('searchCart')]);
 
         return view('customer.show', compact('customer', 'carts'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Customer $customer)
-    {
-        $customerCategories = CustomerCategory::all();
-
-        $municipalities = Municipality::all();
-
-        $barangays = Barangay::all();
-
-        $modes = ModeOfPayment::getValues();
-
-        $paymentTerms = PaymentTerms::getValues();
-
-        return view('customer.edit', compact('customer', 'modes', 'paymentTerms', 'customerCategories', 'municipalities', 'barangays'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
-    public function update(CustomerRequest $request, Customer $customer)
-    {
-        $customer->fill($request->validated());
-
-        if (env('LENDING')) {
-            $middleName = $request->middle_name ? $request->middle_name . ' ' : '';
-            $fullName = $request->first_name . ' ' . $middleName . $request->last_name;
-            $customer->name = $fullName;
-        } else {
-            if (!env('RETAIL')) {
-                $extensionName = $request->extension_name ? ' ' . '(' . $request->extension_name . ')' : '';
-                $customer->name = $request->company . $extensionName;
-            }
-        }
-
-        $customer->date_of_birth = Carbon::createFromFormat('m/d/Y', $request->date_of_birth);
-
-        $customer->save();
-
-        return redirect()->route('customers.show', compact('customer'))->withStatus('Customer was updated!');
     }
 
     /**

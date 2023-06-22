@@ -99,7 +99,7 @@
                         Company
                     </label>
         
-                    <input wire:model.lazy="customer.company" type="text" placeholder="Enter target amount"
+                    <input wire:model.lazy="customer.company" type="text" placeholder="Enter company"
                         class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
                     
                     @error('customer.company')
@@ -379,6 +379,7 @@
         renderBirthdayPicker();
         renderModeOfPaymentSelect();
         renderPaymentTermsSelect();
+        renderBarangaySelect();
 
         window.addEventListener('render-barangay-select', function() {
                 renderBarangaySelect();
