@@ -34,6 +34,17 @@ class ManualJournalController extends Controller
     }
 
     /**
+     * Show the form for creating a new item.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(ManualJournal $manualJournal)
+    {
+        return view('manual_journal.update', compact('manualJournal'));
+    }
+
+    /**
      * Display the specified resource.
      *
      * @param  \App\Models\ManualJournal  $manualJournal
@@ -42,25 +53,6 @@ class ManualJournalController extends Controller
     public function show(ManualJournal $manualJournal)
     {
         return view('manual_journal.show', compact('manualJournal'));
-    }
-
-    public function chartOfAccounts(Request $request)
-    {
-        $chartOfAccounts = ChartOfAccount::where('is_archived', 0);
-    
-        $chartOfAccounts->select('id')
-            ->selectRaw('name as text');
-    
-        if ($request->search) {
-            $chartOfAccounts->where('name', 'LIKE', '%' . $request->search . '%');
-        }
-    
-        $chartOfAccounts = $chartOfAccounts->paginate(5);
-    
-        return response()->json([
-            'results' => $chartOfAccounts->items(),
-            'hasMorePages' => $chartOfAccounts->hasMorePages()
-        ]);
     }
 
     public function customers(Request $request)

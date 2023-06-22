@@ -1,23 +1,26 @@
 <?php
 
-namespace App\Http\Livewire\PayableVouchers;
+namespace App\Http\Livewire\SupportingFiles;
 
 use App\Models\File;
-use App\Models\PayableVoucher;
 use App\Traits\CustomWithPagination;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
-class SupportingFiles extends Component
+class Index extends Component
 {
     use LivewireAlert, CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
+    protected $queryString = [
+        'searchFiles' => ['except' => '']
+    ];
 
-    public $search;
-    public $isModal = false;
+    public $searchFiles;
+    public $fileId;
+    public $file;
     public $payableVoucherId;
 
     protected function getListeners()
@@ -27,25 +30,23 @@ class SupportingFiles extends Component
             'deleteFile',
             'saveFile'
         ];
-    }
-
-    protected function getPayableVoucher(): PayableVoucher
+    } 
+    
+    public function mount($fileId, $file)
     {
-        return PayableVoucher::find($this->payableVoucherId);
+        $this->fileId = $fileId;
+        $this->file = $file;
+
+        $this->dispatchBrowserEvent('upload-care-init');
     }
 
     protected function getFiles(): Paginator
     {
-        $files = File::searchFiles($this->search)->where('file_id', $this->payableVoucherId)
-            ->where('file_type', PayableVoucher::class)
+        $files = File::searchFiles($this->searchFiles)->where('file_id', $this->fileId)
+            ->where('file_type', get_class($this->file))
                 ->whereNull('source_type');
                 
         return $files->paginate(10);
-    }
-
-    public function updated($propertyName)
-    {
-        $this->validateOnly($propertyName);
     }
 
     public function updatedSearch()
@@ -84,7 +85,7 @@ class SupportingFiles extends Component
         ]);
     }
 
-    public function editPayableVoucherFileName($fileId)
+    public function edifFile($fileId)
     {
         $this->alert('warning', 'Enter payable voucher file name', [
             'showConfirmButton' => true,
@@ -127,17 +128,10 @@ class SupportingFiles extends Component
         ]);
     }
 
-    public function mount($payableVoucherId)
-    {
-        $this->payableVoucherId = $payableVoucherId;
-    }
-
     public function render()
     {
-        $payableVoucher = $this->getPayableVoucher();
         $files = $this->getFiles();
 
-        return view('livewire.payable-vouchers.supporting-files', 
-            compact('payableVoucher', 'files'));
+        return view('livewire.supporting-files.index', compact('files'));
     }
 }

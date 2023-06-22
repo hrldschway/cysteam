@@ -26,30 +26,36 @@ class ManualJournalEntry extends Model
 
     public function scopeSearchManualJournalEntries($query, $search = '')
     {
-        return $query->where(function ($query) use ($search) {
-            return $query->whereHasMorph('partner', [Customer::class, Supplier::class, Employee::class], function ($relationQuery, $morphType) use ($search) {
+        if ($search) {
+            $query->whereHasMorph('partner', [Customer::class, Supplier::class, Employee::class], function ($relationQuery, $morphType) use ($search) {
                 switch ($morphType) {
                     case Customer::class:
                     case Supplier::class:
-                            $relationQuery->where('name', 'LIKE', '%' . $search . '%');
+                        $relationQuery->where('name', 'LIKE', '%' . $search . '%');
                         break;
                     case Employee::class:
-                            $relationQuery->where(function ($q) use ($search) {
-                                $q->where(function ($innerQ) use ($search) {
-                                    $innerQ->where('first_name', 'LIKE', "%$search%")
-                                        ->orWhere('last_name', 'LIKE', "%$search%");
-                                })
-                                ->orWhere(function ($innerQ) use ($search) {
-                                    $innerQ->where('middle_name', 'LIKE', "%$search%")
-                                        ->whereNotNull('middle_name');
-                                })
-                                ->orWhereRaw("CONCAT(first_name, ' ', middle_name, ' ', last_name) LIKE '%$search%'")
-                                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE '%$search%'");
-                            });
+                        $relationQuery->where(function ($q) use ($search) {
+                            $q->where(function ($innerQ) use ($search) {
+                                $innerQ->where('first_name', 'LIKE', "%$search%")
+                                    ->orWhere('last_name', 'LIKE', "%$search%");
+                            })
+                            ->orWhere(function ($innerQ) use ($search) {
+                                $innerQ->where('middle_name', 'LIKE', "%$search%")
+                                    ->whereNotNull('middle_name');
+                            })
+                            ->orWhereRaw("CONCAT(first_name, ' ', middle_name, ' ', last_name) LIKE '%$search%'")
+                            ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE '%$search%'");
+                        });
                         break;
                 }
             });
-        })->orWhereHas('chartOfAccount', function ($query) use ($search) {
+        } else {
+            $query->whereHas('partner')
+                ->orWhereNull('partner_id')
+                ->orWhereNull('partner_type');
+        }
+
+        return $query->orWhereHas('chartOfAccount', function ($query) use ($search) {
             $query->where('name', 'LIKE', '%' . $search . '%')
                 ->orWhere('code', 'LIKE', '%' . $search . '%');
         });

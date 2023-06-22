@@ -430,24 +430,21 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('customers.')->group(function () {
         Route::get('customers', [CustomerController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
-        Route::get('customers/create', [CustomerController::class, 'create'])->middleware('can:create,' . Customer::class)->name('create');
+        Route::get('customers/municipalities', [CustomerController::class, 'municipalities'])->name('municipalities');
+        Route::get('customers/customer-categories', [CustomerController::class, 'customerCategories'])->name('customerCategories');
         Route::get('customers/export', [CustomerController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
         Route::get('customers/customerTransactionExport', [CustomerController::class, 'customerTransactionExport'])->middleware('can:viewAny,' . Customer::class)->name('customerTransactionExport');
         Route::get('customers/importForm', [CustomerController::class, 'importForm'])->middleware('can:create,' . Customer::class)->name('importForm');
         Route::get('customers/getAttributes', [CustomerController::class, 'getAttributes'])->middleware('can:viewAny,' . Customer::class)->name('getAttributes');
-        Route::get('customers/edit/{customer}', [CustomerController::class, 'edit'])->middleware('can:update,customer')->name('edit');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:view,customer')->name('show');
         Route::get('customers/{customer}/comments', [CustomerController::class, 'comments'])->name('comments');
         Route::get('customers/{customer}/purchase-order/attach', [CustomerController::class, 'attachPurchaseOrderForm'])->middleware('can:update,customer')->name('attachPurchaseOrderForm');
         Route::get('customers/{customer}/pricings/attach', [CustomerController::class, 'attachPricingForm'])->middleware('can:update,customer')->name('attachPricingForm');
         Route::get('customers/{customer}/wallet', [CustomerController::class, 'wallet'])->middleware('can:view,customer')->name('wallet');
-
-        Route::post('customers', [CustomerController::class, 'store'])->middleware('can:create,' . Customer::class)->name('store');
+        
         Route::post('customers/{customer}/purchase-order', [CustomerController::class, 'attachPurchaseOrderStore'])->middleware('can:update,customer')->name('attachPurchaseOrderStore');
         Route::post('customers/{customer}/pricings', [CustomerController::class, 'attachPricingStore'])->middleware('can:update,customer')->name('attachPricingStore');
         Route::post('customers/import', [CustomerController::class, 'import'])->middleware('can:create,' . Customer::class)->name('import');
-
-        Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('can:update,customer')->name('update');
 
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:forceDelete,customer')->name('destroy');
         Route::delete('customers/{customer}/pricings/{pricing}/detach-pricing', [CustomerController::class, 'detachPricing'])->middleware('can:update,customer')->name('detachPricing');
@@ -995,6 +992,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('chart-of-accounts', [ChartOfAccountController::class, 'index'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('index');
         Route::get('chart-of-accounts/overview', [ChartOfAccountController::class, 'overview'])->name('overview');
         Route::get('chart-of-accounts/tree-view', [ChartOfAccountController::class, 'treeView'])->middleware('can:viewAny,' . ChartOfAccount::class)->name('treeView');
+        Route::get('chart-of-accounts/childless', [ChartOfAccountController::class, 'childlessChartOfAccounts'])->name('childlessChartOfAccounts');
         Route::get('chart-of-accounts/parent-chart-of-accounts', [ChartOfAccountController::class, 'parentChartOfAccounts'])->name('parentChartOfAccounts');
         Route::get('chart-of-accounts/create', [ChartOfAccountController::class, 'create'])->middleware('can:create,' . ChartOfAccount::class)->name('create');
         Route::get('chart-of-accounts/edit/{chartOfAccount}', [ChartOfAccountController::class, 'edit'])->middleware('can:update,chartOfAccount')->name('edit');
@@ -1709,12 +1707,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('manualJournals.')->group(function () {
         Route::get('manual-journals', [ManualJournalController::class, 'index'])->name('index');
         Route::get('manual-journals/create', [ManualJournalController::class, 'create'])->name('create');
-        Route::get('manual-journals/chart-of-accounts', [ManualJournalController::class, 'chartOfAccounts'])->name('chartOfAccounts');
         Route::get('manual-journals/customers', [ManualJournalController::class, 'customers'])->name('customers');
         Route::get('manual-journals/suppliers', [ManualJournalController::class, 'suppliers'])->name('suppliers');
         Route::get('manual-journals/employees', [ManualJournalController::class, 'employees'])->name('employees');
         Route::get('manual-journals/partners', [ManualJournalController::class, 'partners'])->name('partners');
         Route::get('manual-journals/{manualJournal}/show', [ManualJournalController::class, 'show'])->name('show');
+        Route::get('manual-journals/{manualJournal}/edit', [ManualJournalController::class, 'edit'])->name('edit');
     });
 
     /**
