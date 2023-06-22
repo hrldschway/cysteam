@@ -140,7 +140,9 @@
                                     </td>
                                     <td>
                                         @if($cart->customer)
-                                        <a href="{{ route('customers.show', $cart->customer->id) }}">{{ $cart->customer ? $cart->customer->company : "" }}</a>
+                                            <a href="{{ route('customers.show', $cart->customer->id) }}">
+                                                {{ $cart->customer->name }}
+                                            </a>
                                         @endif
                                     </td>
                                     <td>
