@@ -148,7 +148,7 @@ trait Receiptable
 				$cart->save();
 
 				$accountingTransactionService = new AccountingTransactionService;
-				$accountingTransactionService->create($cart, $cart->receipt_date);
+				$accountingTransactionService->create($cart, 'create', $cart->receipt_date);
 
             DB::commit();
             if(!$recentlyCreated && !app()->runningInConsole()) {
