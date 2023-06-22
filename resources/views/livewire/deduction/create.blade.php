@@ -107,7 +107,7 @@
                         width: "100%",
                         allowClear: true,
                         ajax: {
-                            url: "{{ route('deductions.customers') }}",
+                            url: "{{ route('bookings.customers') }}",
                             data: function (params) {
                                 var query = {
                                     search: params.term,

@@ -70,25 +70,15 @@
                                                             object-fit: cover;">
                                                     </a> 
                                                 @else
-                                                    <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                        <div class="symbol-label text-md">
-                                                            @switch(1)
-                                                                @case(env('LENDING'))
-                                                                    {{ getNameInitials($customer->name) }}
-                                                                    @break
-                                                                @case(env('RETAIL'))
-                                                                    {{ getNameInitials($customer->name) }}
-                                                                    @break
-                                                                @default
-                                                                    {{ getNameInitials($customer->personnel_name) }}
-                                                            @endswitch
+                                                    <div class="symbol symbol-40 symbol-light-success mr-3">
+                                                        <div class="symbol-label text-sm">
+                                                            {{ getNameInitials($customer->name) }}
                                                         </div>
                                                     </div>
                                                 @endif
                                                 
                                                 <a href="{{ route('customers.show', $customer->id) }}" target="_blank" class="d-flex flex-col line-height-md d-block font-weight-bold">
-                                                    <span class="text-primary text-sm">{{ $customer->company }}</span>
-                                                    <span class="text-muted text-md">{{ $customer->personnel_name }}</span>
+                                                    <span class="text-primary text-md font-weight-bold">{{ $customer->name }}</span>
                                                 </a>
                                             </div>
                                         </td>
