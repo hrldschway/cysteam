@@ -21,8 +21,7 @@
         @enderror
     </div>
 
-    <a href="{{ route('customers.create', ['from' => url()->current(), 
-        'userId' => (isset($delivery) && $delivery->delivered_by) ? $delivery->delivered_by : request()->userId]) }}" class="btn-sm btn-light font-weight-bolder">
+    <a href="{{ route('customers.index') }}" class="btn-sm btn-light font-weight-bolder">
         <i class="icon-xl la la-plus"></i>
     </a>
 </div>
