@@ -53,25 +53,11 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    @if ($merchandiserCustomerItem->merchandiserCustomer->customer->file)
-                                                        <a href="{{ $merchandiserCustomerItem->merchandiserCustomer->customer->file->url }}" target="_blank"
-                                                            class="img-thumbnail mr-3">
-                                                            <img src="{{ $merchandiserCustomerItem->merchandiserCustomer->customer->file->url }}" class="rounded-sm"
-                                                                alt="image"
-                                                                style="
-                                                                min-width: 40px;
-                                                                max-width:40px;
-                                                                min-height: 40px;
-                                                                max-height:40px;
-                                                                object-fit: cover;">
-                                                        </a>
-                                                    @else
-                                                        <div class="symbol symbol-40 symbol-light-success mr-3">
-                                                            <div class="symbol-label text-sm">
-                                                                {{ getNameInitials($merchandiserCustomerItem->item->name) }}
-                                                            </div>
+                                                    <div class="symbol symbol-40 symbol-light-success mr-3">
+                                                        <div class="symbol-label text-sm">
+                                                            {{ getNameInitials($merchandiserCustomerItem->item->name) }}
                                                         </div>
-                                                    @endif
+                                                    </div>
                                                     <a href="{{ route('customers.show', $merchandiserCustomerItem->merchandiserCustomer->customer->id) }}">
                                                         {{ $merchandiserCustomerItem->item->name }}
                                                     </a>
