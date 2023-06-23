@@ -7,6 +7,12 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        <li class="menu-item">
+            <a href="{{ route('merchandisers.purchaseOrders', $merchandiser->id) }}" class="menu-link active">
+                <span class="menu-text">Purchase Orders</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->
