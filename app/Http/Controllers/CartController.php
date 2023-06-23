@@ -670,7 +670,7 @@ class CartController extends Controller
 		$printTotal = (int) $request->printTotal;
 
         $latestReceipt = Receipt::selectRaw('receipts.*')
-            ->selectRaw('customers.name as customer')
+            ->selectRaw('customers.company as customer')
             ->selectRaw('customers.tin')
             ->selectRaw('customers.street')
 			->selectRaw('customers.payment_terms')
