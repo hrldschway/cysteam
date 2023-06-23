@@ -295,6 +295,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('merchandisers/{merchandiser}', [MerchandiserController::class, 'show'])->name('show');
         Route::get('merchandisers/{merchandiser}/customers', [MerchandiserController::class, 'customers'])->name('customers');
         Route::get('merchandisers/{merchandiser}/customers/{merchandiserCustomer}/items', [MerchandiserController::class, 'customerDetails'])->name('customerDetails');
+        Route::get('merchandisers/{merchandiser}/customers/{merchandiserCustomer}/items/{merchandiserCustomerItem}/inventories', [MerchandiserController::class, 'inventories'])->name('inventories');
     });
 
     /**

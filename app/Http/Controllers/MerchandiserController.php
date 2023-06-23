@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Item;
 use App\Models\Merchandiser;
 use App\Models\MerchandiserCustomer;
+use App\Models\MerchandiserCustomerItem;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -42,6 +43,12 @@ class MerchandiserController extends Controller
     {
         return view('merchandiser.details.customers.details', 
             compact('merchandiser', 'merchandiserCustomer'));
+    }
+
+    public function inventories(Merchandiser $merchandiser, MerchandiserCustomer $merchandiserCustomer, MerchandiserCustomerItem $merchandiserCustomerItem)
+    {
+        return view('merchandiser.details.customers.items.details', 
+            compact('merchandiser', 'merchandiserCustomer', 'merchandiserCustomerItem'));
     }
 
     public function users(Request $request)
