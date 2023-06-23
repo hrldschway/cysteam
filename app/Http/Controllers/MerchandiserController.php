@@ -8,6 +8,7 @@ use App\Models\Item;
 use App\Models\Merchandiser;
 use App\Models\MerchandiserCustomer;
 use App\Models\MerchandiserCustomerItem;
+use App\Models\MerchandiserPurchaseOrder;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -37,6 +38,17 @@ class MerchandiserController extends Controller
     public function customers(Merchandiser $merchandiser)
     {
         return view('merchandiser.details.customers.index', compact('merchandiser'));
+    }
+
+    public function purchaseOrders(Merchandiser $merchandiser)
+    {
+        return view('merchandiser.details.purchase-orders.index', compact('merchandiser'));
+    }
+
+    public function purchaseOrderItems(Merchandiser $merchandiser, MerchandiserPurchaseOrder $merchandiserPurchaseOrder)
+    {
+        return view('merchandiser.details.purchase-orders.details', 
+            compact('merchandiser', 'merchandiserPurchaseOrder'));
     }
 
     public function customerDetails(Merchandiser $merchandiser, MerchandiserCustomer $merchandiserCustomer)
@@ -72,6 +84,24 @@ class MerchandiserController extends Controller
     public function selectCustomers(Request $request)
 	{
         $query = Customer::query();
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function selectItems(Request $request)
+	{
+        $query = Item::where('item_type', ItemType::GOODS);
 
 		$query->select('id')->selectRaw('name as text');
 

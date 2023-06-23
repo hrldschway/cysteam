@@ -292,8 +292,11 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('merchandisers', [MerchandiserController::class, 'index'])->name('index');
         Route::get('merchandisers/users', [MerchandiserController::class, 'users'])->name('users');
         Route::get('merchandisers/select-customers', [MerchandiserController::class, 'selectCustomers'])->name('selectCustomers');
+        Route::get('merchandisers/select-items', [MerchandiserController::class, 'selectItems'])->name('selectItems');
         Route::get('merchandisers/{merchandiser}', [MerchandiserController::class, 'show'])->name('show');
         Route::get('merchandisers/{merchandiser}/customers', [MerchandiserController::class, 'customers'])->name('customers');
+        Route::get('merchandisers/{merchandiser}/purchase-orders', [MerchandiserController::class, 'purchaseOrders'])->name('purchaseOrders');
+        Route::get('merchandisers/{merchandiser}/purchase-orders/{merchandiserPurchaseOrder}/purchase-order-items', [MerchandiserController::class, 'purchaseOrderItems'])->name('purchaseOrderItems');
         Route::get('merchandisers/{merchandiser}/customers/{merchandiserCustomer}/items', [MerchandiserController::class, 'customerDetails'])->name('customerDetails');
         Route::get('merchandisers/{merchandiser}/customers/{merchandiserCustomer}/items/{merchandiserCustomerItem}/inventories', [MerchandiserController::class, 'inventories'])->name('inventories');
     });

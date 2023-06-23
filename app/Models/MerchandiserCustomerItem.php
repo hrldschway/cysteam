@@ -42,4 +42,9 @@ class MerchandiserCustomerItem extends Model
     {
         return $this->hasMany(MerchandiserCustomerInventory::class);
     }
+
+    public function merchandiserPurchaseOrderItem()
+    {
+        return $this->hasOne(MerchandiserPurchaseOrderItem::class);
+    }
 }

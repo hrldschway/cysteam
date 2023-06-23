@@ -477,8 +477,8 @@ class Item extends Model
         return $this->hasMany(ItemInventoryMovement::class);
     }
 
-    public function merchandiserCustomerItems()
+    public function merchandiserCustomerItem()
     {
-        return $this->hasMany(MerchandiserCustomerItem::class);
+        return $this->hasOne(MerchandiserCustomerItem::class);
     }
 }

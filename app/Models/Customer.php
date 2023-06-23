@@ -417,4 +417,9 @@ class Customer extends Model
     {
         return $this->hasMany(MerchandiserCustomer::class);
     }
+
+    public function merchandiserPurchaseOrders()
+    {
+        return $this->hasMany(MerchandiserPurchaseOrder::class);
+    }
 }
