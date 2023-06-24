@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ItemType;
 use App\Models\Customer;
+use App\Models\Item;
 use App\Models\Merchandiser;
+use App\Models\MerchandiserCustomer;
+use App\Models\MerchandiserCustomerItem;
+use App\Models\MerchandiserPurchaseOrder;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -32,7 +37,30 @@ class MerchandiserController extends Controller
 
     public function customers(Merchandiser $merchandiser)
     {
-        return view('merchandiser.details.customers', compact('merchandiser'));
+        return view('merchandiser.details.customers.index', compact('merchandiser'));
+    }
+
+    public function purchaseOrders(Merchandiser $merchandiser)
+    {
+        return view('merchandiser.details.purchase-orders.index', compact('merchandiser'));
+    }
+
+    public function purchaseOrderItems(Merchandiser $merchandiser, MerchandiserPurchaseOrder $merchandiserPurchaseOrder)
+    {
+        return view('merchandiser.details.purchase-orders.details', 
+            compact('merchandiser', 'merchandiserPurchaseOrder'));
+    }
+
+    public function customerDetails(Merchandiser $merchandiser, MerchandiserCustomer $merchandiserCustomer)
+    {
+        return view('merchandiser.details.customers.details', 
+            compact('merchandiser', 'merchandiserCustomer'));
+    }
+
+    public function inventories(Merchandiser $merchandiser, MerchandiserCustomer $merchandiserCustomer, MerchandiserCustomerItem $merchandiserCustomerItem)
+    {
+        return view('merchandiser.details.customers.items.details', 
+            compact('merchandiser', 'merchandiserCustomer', 'merchandiserCustomerItem'));
     }
 
     public function users(Request $request)
@@ -60,8 +88,25 @@ class MerchandiserController extends Controller
 		$query->select('id')->selectRaw('name as text');
 
 		if ($request->search) {
-			$query->where('name', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('company', 'LIKE', '%' . $request->search . '%');
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function selectItems(Request $request)
+	{
+        $query = Item::where('item_type', ItemType::GOODS);
+
+		$query->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$query->where('name', 'LIKE', '%' . $request->search . '%');
 		}
 
 		$query = $query->paginate(5);
