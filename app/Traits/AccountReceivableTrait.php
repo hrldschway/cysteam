@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 trait AccountReceivableTrait
 {
-	public function accountReceivablesOverview($search = null, $perPage = null)
+	public function accountReceivablesOverview($search = null, $perPage = null, $page = null)
 	{
 		$results = DB::table(function ($query) use ($search) {
 			$query->select(
@@ -48,13 +48,12 @@ trait AccountReceivableTrait
 			->where('total', '>', 0)
 			->orderBy('ar_1_15_days', 'DESC');
 
-		if ($perPage != null) {
-			return $results->paginate($perPage);
+		if ((int) $perPage) {
+			return $results->paginate((int) $perPage, ['*'], 'page', (int) $page);
 		}
-
 		return $results->get();
 	}
-	public function accountReceivables($salespersonId, $selectedCollectionGroup, $startDateRange, $endDateRange, $search, $paginate = true)
+	public function accountReceivables($salespersonId, $selectedCollectionGroup, $startDateRange, $endDateRange, $search, $perPage = null, $page = null)
 	{
 		$collectionTransactions = DB::table('collection_transactions')
 			->select(
@@ -109,10 +108,9 @@ trait AccountReceivableTrait
 			})
 			->orderBy('collection_transactions.due_date_at', 'ASC');
 
-		if ($paginate) {
-			return $collectionTransactions->paginate();
+		if ((int) $perPage) {
+			return $collectionTransactions->paginate((int) $perPage, ['*'], 'page', (int) $page);
 		}
-
 		return $collectionTransactions->get();
 	}
 
@@ -333,7 +331,7 @@ trait AccountReceivableTrait
 					$query->whereBetween('collection_transactions.' . $dateFilter, [$startDateRange, $endDateRange]);
 				}
 			);
-		
+
 		if (!$isIncludedFullyPaid) {
 			$query->where('collection_transactions.balance', '>', 0);
 		} else {
@@ -390,7 +388,7 @@ trait AccountReceivableTrait
 				$query->where('collection_transactions.source_type', '!=', Payment::class)
 					->orderBy('due_date_at');
 				break;
-				
+
 			case 'due-date-at-desc':
 				$query->where('collection_transactions.source_type', '!=', Payment::class)
 					->orderByDesc('due_date_at');
