@@ -163,8 +163,18 @@ class Index extends Component
     public function render()
     {
         $merchandiserCustomerItems = $this->fetchData();
+        $totalItems = $this->merchandiserCustomer->merchandiserCustomerItems()->count();
+        $totalItemsWith0Stocks = $this->merchandiserCustomer->merchandiserCustomerItems()
+            ->where('stocks', 0)->count();
+        $totalItemsBelowInventoryLevel = $this->merchandiserCustomer->merchandiserCustomerItems()
+            ->whereColumn('stocks', '<', 'inventory_level')->count();
 
         return view('livewire.merchandisers.customers.items.index', 
-            compact('merchandiserCustomerItems'));
+            compact(
+                'merchandiserCustomerItems', 
+                'totalItems',
+                'totalItemsWith0Stocks',
+                'totalItemsBelowInventoryLevel'
+            ));
     }
 }
