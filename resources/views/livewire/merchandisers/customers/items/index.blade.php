@@ -1,5 +1,53 @@
 <div>
-    <div class="card card-custom mb-10">
+    <div class="row">
+        <div class="col-xl-4">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">{{ number_format($totalItems ?? 0) }}</div>
+                            <div class="text-black-50 font-size-lg font-weight-bold">
+                                Total Items
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+        <div class="col-xl-4">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">{{ number_format($totalItemsWith0Stocks ?? 0) }}</div>
+                            <div class="text-black-50 font-size-lg font-weight-bold">
+                                Total number of 0 stocks items
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg')  }})">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">{{ number_format($totalItemsBelowInventoryLevel ?? 0) }}</div>
+                            <div class="text-black-50 font-size-md font-weight-bold">
+                                Items that below inventory level
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title d-flex justify-content-between">
                 <h3 class="card-label">
