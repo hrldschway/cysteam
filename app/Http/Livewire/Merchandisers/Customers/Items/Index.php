@@ -17,11 +17,15 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'search' => ['except' => '']
+        'search' => ['except' => ''],
+        'sortBy' => ['except' => 'default'],
+        'selectBelowInventoryLevel' => ['except' => 'All'],
     ];
 
     public $search;
     public $merchandiserCustomer;
+    public $sortBy = 'default';
+    public $selectBelowInventoryLevel = 'All';
 
     public function mount($merchandiserCustomerId)
     {
@@ -126,13 +130,51 @@ class Index extends Component
         }
     }
 
+    public function fetchData()
+    {
+        $results = $this->merchandiserCustomer->merchandiserCustomerItems()
+            ->searchMerchandiserItems($this->search);
+
+        if ($this->selectBelowInventoryLevel != 'All') {
+            $results->whereColumn('stocks', '<', 'inventory_level');
+        }
+            
+        switch ($this->sortBy) {
+            case 'stocks-asc':
+                $results->orderBy('stocks');
+                break;
+            case 'stocks-desc':
+                $results->orderByDesc('stocks');
+                break;
+            case 'received-date-asc':
+                $results->orderBy('received_stocks_at');
+                break;
+            case 'received-date-desc':
+                $results->orderByDesc('received_stocks_at');
+                break;
+            default:
+                $results->orderByDesc('id');
+                break;
+        }
+
+        return $results->paginate();
+    }
+
     public function render()
     {
-        $merchandiserCustomerItems = $this->merchandiserCustomer->merchandiserCustomerItems()
-            ->searchMerchandiserItems($this->search)
-                ->orderByDesc('id')->paginate();
+        $merchandiserCustomerItems = $this->fetchData();
+        $totalItems = $this->merchandiserCustomer->merchandiserCustomerItems()->count();
+        $totalItemsWith0Stocks = $this->merchandiserCustomer->merchandiserCustomerItems()
+            ->where('stocks', 0)->count();
+        $totalItemsBelowInventoryLevel = $this->merchandiserCustomer->merchandiserCustomerItems()
+            ->whereColumn('stocks', '<', 'inventory_level')->count();
 
         return view('livewire.merchandisers.customers.items.index', 
-            compact('merchandiserCustomerItems'));
+            compact(
+                'merchandiserCustomerItems', 
+                'totalItems',
+                'totalItemsWith0Stocks',
+                'totalItemsBelowInventoryLevel'
+            ));
     }
 }

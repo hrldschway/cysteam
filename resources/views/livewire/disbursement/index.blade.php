@@ -102,8 +102,14 @@
                                                     {{ $disbursement->payableTransaction->transaction_type }}
                                                 </a>
                                             @elseif ($disbursement->payableTransaction->source_type == 'App\Models\PurchaseOrder')
-                                                <a href="{{ route('purchaseOrders.show', $disbursement->payableTransaction->source_id) }}">
-                                                    {{ $disbursement->payableTransaction->transaction_type }}
+                                                @php
+                                                    $purchaseOrder = App\Models\PurchaseOrder::find($disbursement->payableTransaction->source_id);
+                                                @endphp
+                                                <a href="{{ route('purchaseOrders.show', $disbursement->payableTransaction->source_id) }}" class="d-flex flex-col">
+                                                    <span class="text-primary">
+                                                        {{ $disbursement->payableTransaction->transaction_type }}
+                                                    </span>
+                                                    <span class="text-dark-50">{{ $purchaseOrder->purchase_order_no }}</span>
                                                 </a>
                                             @elseif ($disbursement->payableTransaction->source_type == 'App\Models\Payslip')
                                                 <a href="{{ route('payslips.show', $disbursement->payableTransaction->source_id) }}">
@@ -120,9 +126,16 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="text-left">
-                                            {{ $disbursement->mode_of_payment }}
-                                        </span>
+                                        @if($disbursement->mode_of_payment == App\Enums\PaymentType::CHECK)
+                                            <div class="d-flex align-items-center flex-nowrap">
+                                                <span class="text-muted">Check #: </span>
+                                                <span class="text-dark-75 ml-2">{{ $disbursement->check_number ?? 'Check' }}</span>
+                                            </div>
+                                        @else  
+                                            <span class="text-left">
+                                                {{ $disbursement->mode_of_payment }}
+                                            </span> 
+                                        @endif
                                     </td>
                                     <td>
                                         <span class="text-right">

@@ -9,7 +9,7 @@
             <div class="card-toolbar">
                 <button wire:click="$emit('openModal', 'merchandisers.customers.form', {{ json_encode(['merchandiserId' => $merchandiser->id]) }})" class="btn btn-sm btn-primary">
                     <i class="la la-plus icon-md"></i>
-                    Create Merchandiser Customer
+                    Add Customer
                 </button>
             </div>
         </div>

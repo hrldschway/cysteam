@@ -48,10 +48,12 @@ class Form extends ModalComponent
         if ($this->merchandiserCustomerInventory->is_new_stocks) {
             $merchandiserCustomerItem = $this->merchandiserCustomerInventory->merchandiserCustomerItem;
             $merchandiserCustomerItem->stocks += $this->merchandiserCustomerInventory->stocks;
+            $merchandiserCustomerItem->received_stocks_at = Carbon::parse($this->merchandiserCustomerInventory->inventory_at)->format('Y-m-d');
             $merchandiserCustomerItem->save();
         } else {
             $merchandiserCustomerItem = $this->merchandiserCustomerInventory->merchandiserCustomerItem;
             $merchandiserCustomerItem->stocks = $this->merchandiserCustomerInventory->stocks;
+            $merchandiserCustomerItem->received_stocks_at = Carbon::parse($this->merchandiserCustomerInventory->inventory_at)->format('Y-m-d');
             $merchandiserCustomerItem->save();
         }
 
