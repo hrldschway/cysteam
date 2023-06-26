@@ -21,13 +21,15 @@ class CollectionTransactionResource extends JsonResource
             'source' => [
                 'id' => $this->source_id,
                 'type' => class_basename($this->source),
-                'reference_number' => object_get($this->source, 'reference_number', null),
+                'reference_number' => !empty($this->source->dr_number)
+                    ? 'DR #' . $this->source->dr_number : (!empty($this->source_si_number)
+                        ? 'SI #' . $this->source_si_number : $this->source->reference_number),
                 'payment_for' => object_get($this->source, 'payment_for', null)
             ],
             'due_date' => $this->due_date_at ? Carbon::parse($this->due_date_at)->format('F j, Y') : null,
             'type' => Str::ucfirst($this->type),
             'amount' => (float) $this->amount,
-            'balance' => $this->balance,
+            'balance' => (float) $this->balance
         ];
     }
 }
