@@ -7,7 +7,40 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <button wire:click="sync" class="btn btn-sm btn-primary" wire:loading.attr="disabled" wire:target="sync">
+                <div wire:ignore>
+                    <div class="input-group d-flex flex-nowrap">
+                        <select wire:model.lazy="sortBy" id="sort-by-select"
+                            class="form-control searchable-select bg-transparent">
+                            <option value="default">Default</option>
+                            <option value="stocks-asc">Stocks Ascending</option>
+                            <option value="stocks-desc">Stocks Descending</option>
+                            <option value="received-date-asc">Received Date Ascending</option>
+                            <option value="received-date-desc">Received Date Descending</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">
+                                <i class="la la-filter"></i>
+                                Sort
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div wire:ignore>
+                    <div class="input-group d-flex flex-nowrap ml-2">
+                        <select wire:model.lazy="selectBelowInventoryLevel" id="inventory-level-select"
+                            class="form-control searchable-select bg-transparent">
+                            <option value="All">All</option>
+                            <option value="below-inventory-level">Below Inventory Level</option>
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text" type="submit">
+                                <i class="la la-filter"></i>
+                                Inventory Level
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <button wire:click="sync" class="btn btn-sm btn-primary ml-2" wire:loading.attr="disabled" wire:target="sync">
                     <div class="d-flex align-items-center">
                         <span wire:loading wire:target="sync" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
                         <span wire:loading wire:target="sync">Syncing...</span>
@@ -45,7 +78,7 @@
                                     <th>Customer Price</th>
                                     <th>Stocks</th>
                                     <th>Inventory Level</th>
-                                    <th>Received Stocks At</th>
+                                    <th>Received At</th>
                                     <th></th>
                                 </thead>
                                 <tbody>
@@ -168,3 +201,38 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            renderSortSelect();
+            renderInventoryLevelSelect();
+
+            function renderSortSelect()
+            {
+                $('#sort-by-select').select2({
+                    placeholder: 'Select sort.',
+                    width: '200px',
+                    allowClear: false,
+                });
+
+                $('#sort-by-select').on('change', function(e) {
+                    @this.set('sortBy', e.target.value);
+                });
+            }
+
+            function renderInventoryLevelSelect()
+            {
+                $('#inventory-level-select').select2({
+                    placeholder: 'Select a value.',
+                    width: '200px',
+                    allowClear: false,
+                });
+
+                $('#inventory-level-select').on('change', function(e) {
+                    @this.set('selectBelowInventoryLevel', e.target.value);
+                });
+            }
+        });
+    </script>
+@endpush
