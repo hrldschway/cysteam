@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CollectionCollection;
 use App\Models\Collection;
+use App\Models\Salesperson;
+use App\Traits\AccountReceivableTrait;
 use Illuminate\Http\Request;
 
 /**
@@ -14,6 +16,8 @@ use Illuminate\Http\Request;
  */
 class CollectionController extends Controller
 {
+    use AccountReceivableTrait;
+
     /**
      * Collection List
      * 
@@ -29,38 +33,24 @@ class CollectionController extends Controller
      * "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/collections","first_page_url":"http:\/\/127.0.0.1:8000\/api\/collections?page=1",
      * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/collections?page=1","next_page_url":null,"prev_page_url":null}}
      */
-    public function index(Request $request)
+    public function index(string $salesPerson, Request $request)
     {
         try {
-            $collections = Collection::query();
-            if ($request->search) {
-                $collections = $collections->whereHas('customer', function ($query) use ($request) {
-                    $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
-                        ->orWhere('company', 'LIKE', '%' . $request->search . '%');
-                });
+            if (Salesperson::where('id', $salesPerson)->exists()) {
+                $accountReceivables = $this->accountReceivables(
+                    $salesPerson,
+                    null,
+                    null,
+                    null,
+                    $request->search,
+                    $request->perPage,
+                    $request->page
+                );
+                return response()->json($accountReceivables->items());
+            } else {
+                $accountReceivables = $this->accountReceivablesOverview($request->search, 15);
+                return response()->json($accountReceivables->items());
             }
-            switch ($request->filter) {
-                case 'unpaid':
-                    $collections = $collections->where('balance', '>', 0);
-                    break;
-                case 'paid':
-                    $collections = $collections->where('balance', 0);
-                    break;
-            }
-            switch ($request->sortBy) {
-                case 'highest':
-                    $collections = $collections->orderByDesc('balance');
-                    break;
-                case 'lowest':
-                    $collections = $collections->orderBy('balance');
-                    break;
-                default:
-                    $collections = $collections->orderByDesc('balance');
-                    break;
-            }
-            $collections = $collections->paginate();
-
-            return response()->json(['results' => new CollectionCollection($collections)]);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Something went wrong. Try again.'], 500);
         }
