@@ -2,11 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                @if ($isShortcut)
-                    Update Item Inventory
-                @else
-                    Create Merchandiser Customer Inventory
-                @endif
+                Add Inventory
             </h3>
         </div>
     </div>
@@ -93,23 +89,13 @@
             </span>
 
             <span class="flex w-full rounded-md ml-3 w-auto">
-                @if ($isShortcut)
-                    <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
-                        <div class="d-flex align-items-center">
-                            <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                            <span wire:loading wire:target="create">Updating...</span>
-                        </div>
-                        <span wire:loading.remove wire:target="create">Update</span>
-                    </button>
-                @else 
-                    <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
-                        <div class="d-flex align-items-center">
-                            <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                            <span wire:loading wire:target="create">Creating...</span>
-                        </div>
-                        <span wire:loading.remove wire:target="create">Create</span>
-                    </button>
-                @endif
+                <button wire:click.prevent="create" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="create">
+                    <div class="d-flex align-items-center">
+                        <span wire:loading wire:target="create" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="create">Creating...</span>
+                    </div>
+                    <span wire:loading.remove wire:target="create">Create</span>
+                </button>
             </span>
         </div>
     </div>
