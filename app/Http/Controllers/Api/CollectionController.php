@@ -33,12 +33,12 @@ class CollectionController extends Controller
      * "last_page":1,"path":"http:\/\/127.0.0.1:8000\/api\/collections","first_page_url":"http:\/\/127.0.0.1:8000\/api\/collections?page=1",
      * "last_page_url":"http:\/\/127.0.0.1:8000\/api\/collections?page=1","next_page_url":null,"prev_page_url":null}}
      */
-    public function index(string $salesPerson, Request $request)
+    public function index(Request $request)
     {
         try {
-            if (Salesperson::where('id', $salesPerson)->exists()) {
+            if (Salesperson::where('id', $request->salesPerson)->exists()) {
                 $accountReceivables = $this->accountReceivables(
-                    $salesPerson,
+                    $request->salesPerson,
                     null,
                     null,
                     null,
