@@ -48,7 +48,7 @@
 
         function renderCustomersSelect() {
             $('#customer-select').select2({
-                placeholder: 'Select a user.',
+                placeholder: 'Select a customer.',
                 width: "100%",
                 allowClear: true,
                 ajax: {
