@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use App\Enums\PaymentTerms;
 use App\Enums\ModeOfPayment;
 use App\Http\Resources\CollectionTransactionCollection;
+use App\Models\CollectionTransaction;
+use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -145,5 +147,16 @@ class CustomerController extends Controller
                 'error' => $th,
             ]);
         }
+    }
+
+    public function collectionTransactionReferences(CollectionTransaction $collectionTransaction, Request $request)
+    {
+        if ($collectionTransaction->source_type === Payment::class) {
+            $references = CollectionTransaction::where('id', $collectionTransaction->reference_id);
+        } else {
+            $references = CollectionTransaction::where('reference_id', $collectionTransaction->id);
+        }
+        $references = $references->paginate();
+        return response()->json(new CollectionTransactionCollection($references));
     }
 }

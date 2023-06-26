@@ -254,7 +254,7 @@ Route::name('api.')->middleware('auth:api')->group(function () {
     });
 
     Route::name('collections.')->group(function () {
-        Route::get('collections', [CollectionController::class, 'index'])->name('index');
+        Route::get('collections/{salesPerson?}', [CollectionController::class, 'index'])->name('index');
     });
 
     Route::name('modeOfPayments.')->group(function () {
@@ -328,6 +328,7 @@ Route::name('api.')->group(function () {
 
     Route::name('customers.')->group(function () {
         Route::get('customers/{customer}/collection-transactions', [CustomerController::class, 'collectionTransactions'])->name('collectionTransactions');
+        Route::get('collection-transactions/{collectionTransaction}/references', [CustomerController::class, 'collectionTransactionReferences'])->name('collectionTransactionReferences');
 
         Route::post('customers', [CustomerController::class, 'store']);
     });
