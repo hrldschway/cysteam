@@ -12,6 +12,7 @@ class Form extends ModalComponent
 {
     use LivewireAlert;
 
+    public $isShortcut;
     public $merchandiserCustomerItem;
     public $merchandiserCustomerInventory;
 
@@ -25,11 +26,12 @@ class Form extends ModalComponent
         ];
     }
 
-    public function mount($merchandiserCustomerItemId, $merchandiserCustomerInventoryId = null)
+    public function mount($merchandiserCustomerItemId, $merchandiserCustomerInventoryId = null, $isShortcut = false)
     {
         $this->merchandiserCustomerItem = MerchandiserCustomerItem::find($merchandiserCustomerItemId);
         $this->merchandiserCustomerInventory = MerchandiserCustomerInventory::findOrNew($merchandiserCustomerInventoryId);
         $this->merchandiserCustomerInventory->is_new_stocks = false;
+        $this->isShortcut = $isShortcut;
     }
 
     public function create()
@@ -54,7 +56,12 @@ class Form extends ModalComponent
         }
 
         $this->closeModal();
-        $this->emitTo('merchandisers.customers.items.inventories.index', 'refresh');
+
+        $component = $this->isShortcut ? 
+        'merchandisers.customers.items.index' : 
+        'merchandisers.customers.items.inventories.index';
+
+        $this->emitTo($component, 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
