@@ -102,8 +102,14 @@
                                                     {{ $disbursement->payableTransaction->transaction_type }}
                                                 </a>
                                             @elseif ($disbursement->payableTransaction->source_type == 'App\Models\PurchaseOrder')
-                                                <a href="{{ route('purchaseOrders.show', $disbursement->payableTransaction->source_id) }}">
-                                                    {{ $disbursement->payableTransaction->transaction_type }}
+                                                @php
+                                                    $purchaseOrder = App\Models\PurchaseOrder::find($disbursement->payableTransaction->source_id);
+                                                @endphp
+                                                <a href="{{ route('purchaseOrders.show', $disbursement->payableTransaction->source_id) }}" class="d-flex flex-col">
+                                                    <span class="text-primary">
+                                                        {{ $disbursement->payableTransaction->transaction_type }}
+                                                    </span>
+                                                    <span class="text-dark-50">{{ $purchaseOrder->purchase_order_no }}</span>
                                                 </a>
                                             @elseif ($disbursement->payableTransaction->source_type == 'App\Models\Payslip')
                                                 <a href="{{ route('payslips.show', $disbursement->payableTransaction->source_id) }}">
