@@ -10,7 +10,7 @@
                 <button wire:click="$emit('openModal', 'merchandisers.customers.items.inventories.form', {{ json_encode(['merchandiserCustomerItemId' => $merchandiserCustomerItem->id]) }})" 
                     class="btn btn-sm btn-primary">
                     <i class="la la-plus icon-md"></i>
-                    Create Merchandiser Customer Inventory
+                    Add Inventory
                 </button>
             </div>
         </div>

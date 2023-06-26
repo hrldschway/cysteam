@@ -120,9 +120,16 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="text-left">
-                                            {{ $disbursement->mode_of_payment }}
-                                        </span>
+                                        @if($disbursement->mode_of_payment == App\Enums\PaymentType::CHECK)
+                                            <div class="d-flex align-items-center flex-nowrap">
+                                                <span class="text-muted">Check #: </span>
+                                                <span class="text-dark-75 ml-2">{{ $disbursement->check_number ?? 'Check' }}</span>
+                                            </div>
+                                        @else  
+                                            <span class="text-left">
+                                                {{ $disbursement->mode_of_payment }}
+                                            </span> 
+                                        @endif
                                     </td>
                                     <td>
                                         <span class="text-right">
