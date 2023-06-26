@@ -76,7 +76,13 @@
                                                         $merchandiserCustomerItemStocks = number_format($value, 2);
                                                     }
                                                 @endphp
-                                                {{ $merchandiserCustomerItemStocks }}
+                                                <div class="d-flex align-items-center">
+                                                    <span class="text-md mr-2">
+                                                        {{ $merchandiserCustomerItemStocks }}
+                                                    </span>
+                                                    <i wire:click="$emit('openModal', 'merchandisers.customers.items.inventories.form', {{ json_encode(['merchandiserCustomerItemId' => $merchandiserCustomerItem->id, 'isShortcut' => true]) }})" 
+                                                        class="la la-edit text-primary cursor-pointer"></i>
+                                                </div>
                                             </td>
                                             <td>
                                                 @php
