@@ -4,11 +4,14 @@ namespace App\Exports;
 
 use App\Enums\ModeOfPayment;
 use App\Models\Customer;
+use App\Models\CustomerCategory;
+use App\Models\Municipality;
 use Carbon\Carbon;
 use Illuminate\Contracts\Support\Responsable;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -17,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class CustomersExport implements FromQuery, Responsable, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize
+class CustomersExport implements FromQuery, Responsable, WithCalculatedFormulas, WithColumnFormatting, WithHeadings, WithMapping, WithStyles, ShouldAutoSize
 {
     use Exportable;
 
@@ -66,7 +69,7 @@ class CustomersExport implements FromQuery, Responsable, WithColumnFormatting, W
     public function columnFormats(): array
     {
         return [
-            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED2,
         ];
     }
 
@@ -74,8 +77,8 @@ class CustomersExport implements FromQuery, Responsable, WithColumnFormatting, W
     {
         return [
             'A1:L1' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]],
-            'H' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]],
-            'K' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]]
+            'G:J' => ['alignment' => ['horizontal' => Alignment::VERTICAL_CENTER]],
+            'K' => ['alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT]]
         ];
     }
 
@@ -87,22 +90,17 @@ class CustomersExport implements FromQuery, Responsable, WithColumnFormatting, W
     public function query()
     {
         return Customer::searchCustomers($this->search)
-            ->when($this->category != 'All', function ($query) {
+            ->when(CustomerCategory::where('id', $this->category)->exists(), function ($query) {
                 $query->where('customer_category_id', $this->category);
-            })
-            ->when($this->municipality != 'All', function ($query) {
+            })->when(Municipality::where('id', $this->municipality)->exists(), function ($query) {
                 $query->where('municipality_id', $this->municipality);
-            })
-            ->when($this->accountType == 'isKeyAccount', function ($query) {
+            })->when($this->accountType == 'isKeyAccount', function ($query) {
                 $query->where('is_key_account', 1);
-            })
-            ->when($this->accountType == 'isLocalAccount', function ($query) {
+            })->when($this->accountType == 'isLocalAccount', function ($query) {
                 $query->where('is_key_account', 0);
-            })
-            ->when(in_array($this->modeOfPayment, ModeOfPayment::getValues()), function ($query) {
+            })->when(in_array($this->modeOfPayment, ModeOfPayment::getValues()), function ($query) {
                 $query->where('mode_of_payment', $this->modeOfPayment);
-            })
-            ->orderBy('company');
+            })->orderBy('company');
     }
 
     /**
@@ -114,9 +112,8 @@ class CustomersExport implements FromQuery, Responsable, WithColumnFormatting, W
     {
         return [
             'ID',
+            'Name',
             'Company',
-            'Personnel Name',
-            'Extension Name',
             'Customer Category',
             'Details',
             'Address',
@@ -144,9 +141,8 @@ class CustomersExport implements FromQuery, Responsable, WithColumnFormatting, W
 
         return [
             $customer->id,
+            $customer->name,
             $customer->company,
-            $customer->personnel_name,
-            $customer->extension_name,
             $customer->customerCategory ? $customer->customerCategory->category : '',
             $customer->details,
             $address,
