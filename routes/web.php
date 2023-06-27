@@ -293,6 +293,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('merchandisers/users', [MerchandiserController::class, 'users'])->name('users');
         Route::get('merchandisers/select-customers', [MerchandiserController::class, 'selectCustomers'])->name('selectCustomers');
         Route::get('merchandisers/select-items', [MerchandiserController::class, 'selectItems'])->name('selectItems');
+        Route::get('merchandisers/customers/{customer}/carts', [MerchandiserController::class, 'selectCarts'])->name('selectCarts');
         Route::get('merchandisers/{merchandiser}', [MerchandiserController::class, 'show'])->name('show');
         Route::get('merchandisers/{merchandiser}/customers', [MerchandiserController::class, 'customers'])->name('customers');
         Route::get('merchandisers/{merchandiser}/purchase-orders', [MerchandiserController::class, 'purchaseOrders'])->name('purchaseOrders');
