@@ -88,13 +88,34 @@
                         </div>
                     </div>
                 </div>
-                <button wire:click="sync" class="btn btn-sm btn-primary ml-2" wire:loading.attr="disabled" wire:target="sync">
-                    <div class="d-flex align-items-center">
-                        <span wire:loading wire:target="sync" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                        <span wire:loading wire:target="sync">Syncing...</span>
+                <div class="dropdown dropdown-inline ml-5">
+                    <a href="#" class="btn btn-clean btn-hover-light-primary btn-sm btn-icon" data-toggle="dropdown"
+                        aria-haspopup="true" aria-expanded="true">
+                        <i class="ki ki-bold-more-ver"></i>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right" style="">
+                        <ul class="navi navi-hover">
+                            <li class="navi-item">
+                                <a wire:click="sync" class="navi-link cursor-pointer">
+                                    <span class="navi-icon">
+                                        <i class="la la-sync"></i>
+                                    </span>
+                                    <span class="navi-text">Sync Items</span>
+                                </a>
+                            </li>
+                            <li class="navi-item">
+                                <a wire:click="$emit('openModal', 'merchandisers.customers.items.import-cart-form', {{ json_encode(['merchandiserCustomerId' => $merchandiserCustomer->id]) }})" 
+                                    class="navi-link cursor-pointer">
+                                    <span class="navi-icon">
+                                        <i class="la la-download"></i>
+                                    </span>
+                                    <span class="navi-text">Import Cart/Receipt</span>
+                                </a>
+                            </li>
+                        </ul>
                     </div>
-                    <span wire:loading.remove wire:target="sync">Sync Items</span>
-                </button>
+                </div>
             </div>
         </div>
 
