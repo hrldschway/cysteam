@@ -264,4 +264,9 @@ class Cart extends Model
     {
         return $this->belongsTo(Salesperson::class);
     }
+
+    public function merchandiserCustomerInventories()
+    {
+        return $this->hasMany(MerchandiserCustomerInventory::class);
+    }
 }
