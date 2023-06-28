@@ -23,14 +23,7 @@ trait Paymentable
 
     public function makeRepayment(CollectionTransaction $collectionTransaction, string $paymentAmountType, string $transactionCode, array $paymentAttrs)
     {
-        if ($customer = Customer::where(
-            'id',
-            $collectionTransaction->collection()
-                ->select('customer_id')
-                ->pluck('customer_id')->first()
-        )
-            ->first()
-        ) {
+        if ($customer = Customer::where('id', $collectionTransaction->collection()->select('customer_id')->pluck('customer_id')->first())->first()) {
             $payment = new Payment([
                 'collection_transaction_id' => $collectionTransaction->id,
                 'customer_id' => $customer->id,

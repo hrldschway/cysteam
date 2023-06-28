@@ -124,6 +124,8 @@ class BorrowerController extends Controller
 		$loan->total_amount =(float) $amortizations['totalPayments'];
 		$loan->terms_type = $request->termsType;
 		$loan->terms = $term;
+		$loan->interest_rate = $interestRate;
+		$loan->interest_method = $interestMethod;
 		$loan->repayment_frequency = $repaymentFrequency;
 		$loan->number_of_repayments = count($amortizations['amortizationSchedules']);
 		$loan->save();

@@ -41,6 +41,8 @@ class RepaymentForm extends Component
 	public $totalInterestPayment = 0;
 	public $totalVatPayment = 0;
 
+	public $collectionTransaction;
+
 
     protected function rules()
     {
@@ -51,12 +53,13 @@ class RepaymentForm extends Component
             'payment.bank'  => ['nullable'],
             'payment.check_number' => ['nullable'],
             'payment.payment_amount_type' => ['nullable'],
-            'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0', function ($attr, $val, $fail) {
-                if ($val > $this->loanPrincipalBalance) {
-                    $fail('The paid amount exceeds the loan balance.');
+            'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
+            'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0',
+			function ($attr, $val, $fail) {
+                if ($val > $this->collectionTransaction->interest_balance || $val < $this->amortizationSchedule->interest_balance) {
+                    $fail('The amount of interest needs to match the figure stated in the amortization schedule for interest.');
                 }
             }],
-            'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
             'vat_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
         ];
     }
@@ -69,17 +72,22 @@ class RepaymentForm extends Component
     public function savePayment()
     {
         $this->validate();
+		if ($this->principal_amount > $this->loanPrincipalBalance) {
+			return  session()->flash('message', "You can't make this repayment because you're paying back a sum that exceeds the principal balance.");
+		}
+
+		if ($this->interest_amount > $this->collectionTransaction->principal_balance) {
+			return  session()->flash('message', "You can't make this repayment because you're paying back a sum that exceeds the amortization interest balance.");
+		}
 
         if (!$this->principal_amount && !$this->interest_amount && !$this->vat_amount) {
 
             return  session()->flash('message', 'The amount field is required.');
         }
 
-        $collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
+        $this->payment($this->collectionTransaction);
 
-        $this->payment($collectionTransaction);
-
-        return redirect()->route('collections.transactions', $collectionTransaction->collection->customer->id);
+        return redirect()->route('collections.transactions', $this->collectionTransaction->collection->customer->id);
     }
 
     private function payment($collectionTransaction)
@@ -107,9 +115,7 @@ class RepaymentForm extends Component
 			$vatBalanceAfterPayment = $this->vatBalance - $this->vat_amount;
 			
             if ($this->principal_amount > 0) {
-                $this->makeRepayment(
-                    $collectionTransaction,
-                    PaymentAmountType::LENDING_LOAN_PRINCIPAL,
+                $this->makeRepayment($collectionTransaction, PaymentAmountType::LENDING_LOAN_PRINCIPAL,
                     $transactionCode,
                     [
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
@@ -124,9 +130,7 @@ class RepaymentForm extends Component
             }
 
             if ($this->interest_amount > 0) {
-                $this->makeRepayment(
-                    $collectionTransaction,
-                    PaymentAmountType::LENDING_LOAN_INTEREST,
+                $this->makeRepayment($collectionTransaction, PaymentAmountType::LENDING_LOAN_INTEREST,
                     $transactionCode,
                     [
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
@@ -140,11 +144,8 @@ class RepaymentForm extends Component
                 );
             }
 
-
             if ($this->vat_amount > 0) {
-                $this->makeRepayment(
-                    $collectionTransaction,
-                    PaymentAmountType::LENDING_LOAN_VAT,
+                $this->makeRepayment($collectionTransaction, PaymentAmountType::LENDING_LOAN_VAT,
                     $transactionCode,
                     [
                         'date' => Carbon::parse($this->payment->date)->format('Y-m-d'),
@@ -157,6 +158,21 @@ class RepaymentForm extends Component
                     ]
                 );
             }
+
+			if ($this->principal_amount > 0 && $this->interest_amount > 0) {
+				$parentCollectionTransaction = $collectionTransaction;
+				$loan = $collectionTransaction->loan;
+				
+				$parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
+				$parentCollectionTransaction->save();
+
+				$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
+				$parentCollectionTransaction->principal_balance = $parentCollectionTransaction->principal_balance - $this->principal_amount;
+				$parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
+				$parentCollectionTransaction->save();
+
+				$this->checkLoanState($loan, $collectionTransaction, $parentCollectionTransaction, $amount);
+			}
 
             DB::commit();
         } catch (\Throwable $th) {
@@ -185,10 +201,13 @@ class RepaymentForm extends Component
 		$this->collectionId = $collectionId;
         $this->collectionTransactionId = $collectionTransactionId;
 
+		$this->collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
+		$this->loan = Loan::find($this->collectionTransaction->loan_id);
+
 		
-		$collectionTransaction = CollectionTransaction::find($this->collectionTransactionId);
-		$this->loan = Loan::find($collectionTransaction->loan_id);
-		$this->amortizationSchedule = AmortizationSchedule::find($collectionTransaction->source_id);
+
+		$this->amortizationSchedule = AmortizationSchedule::find($this->collectionTransaction->source_id);
+
 		$this->totalPrincipalPayment = (Float)CollectionTransaction::where('loan_id', $this->loan->id)
 			->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)
 			->sum('amount');
@@ -210,6 +229,43 @@ class RepaymentForm extends Component
 
         $this->payment = new Payment();
         $this->loanPrincipalBalance = $this->principalBalance;
+
+
+		// $upcomingAmortizationSchedules = CollectionTransaction::where('loan_id', $this->loan->id)
+		// 	->where('balance', '>', 0)
+		// 	->where('type', 'add')
+		// 	->where('source_id', '<>', $this->collectionTransaction->source_id)			
+		// 	->orderBy('id', 'asc')->get();
+		
+		// 	// dd($this->collectionTransaction->source_id);
+		// 	// dd($upcomingAmortizationSchedules->pluck('source_id'));
+		// $i = 1;
+		// $principalPayment = 654200.00; //333333.33;
+
+		// $newPrincipalBalance = $this->loan->amount - $principalPayment;
+		// $newMonthlyPrincipal = $newPrincipalBalance/count($upcomingAmortizationSchedules);
+		// $newResult=[];
+		// $runningPrincipalBalance = $newPrincipalBalance;
+		// foreach($upcomingAmortizationSchedules as $upcomingAmortizationSchedule) {
+		// 	$i++;
+		// 	$newInterest = $runningPrincipalBalance * ($this->loan->interest_rate/100);
+		// 	$newVat = $newInterest * ENV('TAX');
+
+		// 	$runningPrincipalBalance = $runningPrincipalBalance - $newMonthlyPrincipal;
+
+		// 	$newResult1 = [
+		// 		'collectionTransactionId' => $upcomingAmortizationSchedule->id,
+		// 		'amortizationScheduleId' => $upcomingAmortizationSchedule->amortizationSchedule->id,
+		// 		'newMonthlyPrincipal' => $newMonthlyPrincipal,
+		// 		'newInterest' => $newInterest,
+		// 		'newVat' => $newVat,
+		// 		'runningPrincipalBalance' => $runningPrincipalBalance,
+		// 	];
+
+		// 	array_push($newResult, $newResult1);
+		// }
+
+		// dd($newResult);
     }
 
     public function render()

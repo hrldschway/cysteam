@@ -160,20 +160,19 @@ class AmortizationScheduleService
 		}else if ($interestMethod === 'Diminishing Balance') {
 			$interestRateDecimal = $interestRate / 100;
 	
-			foreach ($amortizationDates as $due_date) {
-				$amortizationSchedulePrincipalAmount = AttributeAccessorHelper::divnum($runningBalance, $term);
-				$amortizationScheduleInterest = ($runningBalance * $interestRateDecimal) * $term;
-		
-				if ($repaymentFrequency === RepaymentFrequencyEnum::MONTHLY) {
-					$amortizationScheduleInterest = ($runningBalance * $interestRateDecimal);
-				}
-				if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
-					$amortizationSchedulePrincipalAmount = $runningBalance / count($amortizationDates);
-					$amortizationScheduleInterest = $amortizationScheduleInterest / count($amortizationDates);
-				}
-				
-				$tempVat = $amortizationScheduleInterest * $vat;
+			$amortizationSchedulePrincipalAmount = AttributeAccessorHelper::divnum($principalAmount, $term);
+			$amortizationScheduleInterest = ($principalAmount * $interestRateDecimal) * $term;
 	
+			if ($repaymentFrequency === RepaymentFrequencyEnum::MONTHLY) {
+				$amortizationScheduleInterest = ($principalAmount * $interestRateDecimal);
+			}
+			if ($repaymentFrequency !== RepaymentFrequencyEnum::MONTHLY) {
+				$amortizationSchedulePrincipalAmount = $principalAmount / count($amortizationDates);
+			}
+	
+			foreach ($amortizationDates as $due_date) {
+				$amortizationScheduleInterest = $runningBalance * $interestRateDecimal;
+				$tempVat = $amortizationScheduleInterest * $vat;
 				$totalPaymentAmount = $amortizationSchedulePrincipalAmount + $amortizationScheduleInterest + $tempVat;
 				$runningBalance -= $amortizationSchedulePrincipalAmount;
 	

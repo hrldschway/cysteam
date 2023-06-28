@@ -94,11 +94,11 @@
 
                                 <div class="d-flex flex-col align-items-end">
                                     <span class="text-muted text-xs mt-2">
-                                        Amortization Principal Balance: @money($amortizationSchedule->principal_amount ?? 0, 'PHP')
+                                        Amortization Principal Balance: @money($this->collectionTransaction->principal_balance ?? 0, 'PHP')
                                     </span>
     
                                     @error('principal_amount')
-                                        <span class="text-red-500 d-block">
+                                        <span class="text-warning d-block">
                                             <strong>{{ $message }}</strong>
                                         </span>
                                     @enderror
@@ -118,7 +118,7 @@
 
                                 <div class="d-flex flex-col align-items-end">
                                     <span class="text-muted text-xs mt-2">
-                                        Amortization Interest Balance: @money($amortizationSchedule->interest ?? 0, 'PHP')
+                                        Amortization Interest Balance: @money($this->collectionTransaction->interest_balance ?? 0, 'PHP')
                                     </span>
     
                                     @error('interest_amount')
@@ -140,7 +140,7 @@
 
                                 <div class="d-flex flex-col align-items-end">
                                     <span class="text-muted text-xs mt-2">
-                                        Amortization Vat Balance: @money($amortizationSchedule->vat ?? 0, 'PHP')
+                                        Amortization Vat Balance: @money($this->collectionTransaction->vat_balance ?? 0, 'PHP')
                                     </span>
                                     @error('vat_amount')
                                         <span class="text-red-500">
@@ -237,13 +237,24 @@
 
                         <div class="form-group row mb-0">
                             <div class="col-md-6 offset-md-4 d-flex justify-content-end">
-                                <button wire:click.prevent="savePayment" class="btn btn-primary py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="savePayment">
-                                    <div class="d-flex align-items-center">
-                                        <span wire:loading wire:target="savePayment" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                                        <span wire:loading wire:target="savePayment">Creating...</span>
-                                    </div>
-                                    <span wire:loading.remove wire:target="savePayment">Create Payment</span>
-                                </button>
+								@if ($principal_amount > $loanPrincipalBalance)
+									<p class="text-danger font-size-lg font-weight-normal pt-5 mb-2 text-primary">
+										You can't make this repayment because you're paying back a sum that exceeds the principal balance.
+									</p>
+								@elseif ($interest_amount > $collectionTransaction->interest_balance)
+									<p class="text-danger font-size-lg font-weight-normal pt-5 mb-2 text-primary">
+										You can't make this repayment because you're paying back a sum that exceeds the amortization interest balance.
+									</p>
+								@elseif ($principal_amount <= $loanPrincipalBalance && $interest_amount <= $collectionTransaction->interest_balance)
+									<button wire:click.prevent="savePayment" class="btn btn-primary py-2 px-4 rounded" wire:loading.attr="disabled" wire:target="savePayment">
+										<div class="d-flex align-items-center">
+											<span wire:loading wire:target="savePayment" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+											<span wire:loading wire:target="savePayment">Creating...</span>
+										</div>
+										<span wire:loading.remove wire:target="savePayment">Create Payment</span>
+									</button>
+								@endif
+                                
                             </div>
                         </div>
                     </form>
@@ -251,18 +262,16 @@
             </div>
         </div>
 		<div class="col-md-4">
+			@include('livewire.payment.loan.principal_balance_warning')
 			@include('livewire.payment.loan.loan_details')
 		</div>
     </div>
 </div>
 
 <script>
+	var amortizationPrincipalAmount = {{ $amortizationSchedule->principal_amount}};
     $(document).ready(function() {
         renderDatePicker();
-
-        // window.addEventListener('render-datepicker', event => {
-        //     renderDatePicker();
-        // });
     });
 
     function renderDatePicker() {
