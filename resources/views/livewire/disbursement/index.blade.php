@@ -7,6 +7,11 @@
             </div>
         </div>
     @endif
+    <div class="w-100 d-flex justify-content-end mb-3">
+        <a href="{{ route('disbursements.export', ['start' => $startDateRange, 'end' => $endDateRange]) }}" class="btn btn-sm btn-primary">
+            <i class="la la-upload"></i>Export
+        </a>
+    </div>
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap px-0">
             <div class="card-title my-5 col-md-12">
@@ -67,7 +72,7 @@
                                     <th>Mode of Payment</th>
                                     <th>Amount</th>
                                     <th>Disburse At</th>
-                                    <th class="text-right">Date Created</th>
+                                    <th>Date Created</th>
                                 </tr>
                             </thead>
     
@@ -128,7 +133,7 @@
                                     <td>
                                         @if($disbursement->mode_of_payment == App\Enums\PaymentType::CHECK)
                                             <div class="d-flex align-items-center flex-nowrap">
-                                                <span class="text-muted">Check #: </span>
+                                                <span class="text-muted whitespace-no-wrap">Check #: </span>
                                                 <span class="text-dark-75 ml-2">{{ $disbursement->check_number ?? 'Check' }}</span>
                                             </div>
                                         @else  
@@ -138,7 +143,7 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="text-right">
+                                        <span>
                                             @money($disbursement->amount ?? 0, 'PHP')
                                         </span>
                                     </td>
@@ -147,7 +152,7 @@
                                             {{ date('F j, Y', strtotime($disbursement->disburse_at)) }}
                                         </span>
                                     </td>
-                                    <td class="text-right whitespace-no-wrap">
+                                    <td class="whitespace-no-wrap">
                                         <span class="text-right">
                                             {{ date('F j, Y', strtotime($disbursement->created_at)) }}
                                         </span>

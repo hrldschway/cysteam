@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ItemType;
+use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Item;
 use App\Models\Merchandiser;
@@ -110,6 +111,31 @@ class MerchandiserController extends Controller
 		}
 
 		$query = $query->paginate(5);
+
+        return response()->json([
+            'results' => $query->items(),
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function selectCarts(Request $request, Customer $customer)
+    {
+        $query = Cart::where('customer_id', $customer->id)
+            ->select('id')
+            ->selectRaw("CONCAT(
+                IF(si_number IS NULL, '', CONCAT('SI: #', si_number, ' - ₱', FORMAT(total_sales, 2))),
+                IF(dr_number IS NULL, '', CONCAT('DR: #', dr_number, ' - ₱', FORMAT(total_sales, 2)))
+            ) as text")
+            ->whereDoesntHave('merchandiserCustomerInventories');
+
+        if ($request->search) {
+            $query->where(function ($q) use ($request) {
+                $q->where('si_number', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('dr_number', 'LIKE', '%' . $request->search . '%');
+            });
+        }
+
+        $query = $query->paginate(5);
 
         return response()->json([
             'results' => $query->items(),

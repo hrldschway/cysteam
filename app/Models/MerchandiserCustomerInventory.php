@@ -12,6 +12,7 @@ class MerchandiserCustomerInventory extends Model
 
     protected $fillable = [
         'merchandiser_customer_item_id',
+        'cart_id',
         'stocks',
         'inventory_at',
         'state',
@@ -22,5 +23,10 @@ class MerchandiserCustomerInventory extends Model
     public function merchandiserCustomerItem()
     {
         return $this->belongsTo(MerchandiserCustomerItem::class);
+    }
+
+    public function cart()
+    {
+        return $this->belongsTo(Cart::class);
     }
 }

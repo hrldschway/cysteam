@@ -98,6 +98,7 @@ trait CheckoutTrait
 			$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
 		}
 
+		$newCart->shipping_method = Arr::get($cart, 'shipping_method');
 		$newCart->state = CartState::DRAFT;
 		$newCart->pos_state = PosState::VALIDATION;
 		$newCart->module = CartModule::POS_APP;
@@ -107,7 +108,7 @@ trait CheckoutTrait
 		}
 
 		$newCart->data = json_encode($cart);
-		
+
 		$newCart->save();
 
 		$totalCostOfSales = 0;
@@ -216,14 +217,16 @@ trait CheckoutTrait
 
 	protected function getCustomer($cartObject)
 	{
-		$customer = Customer::where('document_id', $cartObject['customer']['document_id'])
-			->orWhere('id', $cartObject['customer']['id'])->first();
-		$hasCustomerInfo = $cartObject['customer']['name'] && $cartObject['customer']['document_id'];
+		$customerIds = array_filter([Arr::get($cartObject['customer'], 'id'), Arr::get($cartObject['customer'], 'document_id')]);
+		$customerId = reset($customerIds);
+		$customer = Customer::where('id', $customerId)
+			->orWhere('id', $customerId)->first();
+		$hasCustomerInfo = $cartObject['customer']['name'] && $customerId;
 		if (!$customer && $hasCustomerInfo) {
 			$customer = new Customer([
-				'document_id' => $cartObject['customer']['document_id'],
+				'document_id' => $customerId,
 				'company' => $cartObject['customer']['name'],
-				'personnel_name' => $cartObject['customer']['name'],
+				'name' => $cartObject['customer']['name'],
 				'contact_number' => $cartObject['customer']['contact_no'] ?? null,
 				'email' => $cartObject['customer']['email'],
 				'mode_of_payment' => ModeOfPayment::CASH,
