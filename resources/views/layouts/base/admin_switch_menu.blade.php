@@ -44,12 +44,6 @@
                 @include('layouts.base.top_pages_menu.lending-title')
             @endif
         @break
-    
-    @case('banks')
-            @if(Request()->segment(1))
-                @include('layouts.base.top_pages_menu.lending-title')
-            @endif
-        @break
 
     @default
         @includeIf('layouts.base.top_pages_menu.' . $top_page_menu)
