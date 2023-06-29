@@ -98,6 +98,7 @@ trait CheckoutTrait
 			$newCart->vatable_sales = $cart['sales']['total_sales'] - $cart['sales']['vat_amount'];
 		}
 
+		$newCart->shipping_method = Arr::get($cart, 'shipping_method');
 		$newCart->state = CartState::DRAFT;
 		$newCart->pos_state = PosState::VALIDATION;
 		$newCart->module = CartModule::POS_APP;
@@ -107,7 +108,7 @@ trait CheckoutTrait
 		}
 
 		$newCart->data = json_encode($cart);
-		
+
 		$newCart->save();
 
 		$totalCostOfSales = 0;
