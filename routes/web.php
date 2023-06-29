@@ -1961,6 +1961,8 @@ Route::group(['middleware' => ['auth']], function () {
      */
     Route::name('bankTransactions.')->group(function () {
         Route::get('/bank-transaction', [BankTransactionController::class, 'index'])->name('index');
+        Route::get('bank-transactions', [BankTransactionController::class, 'transactions'])->name('transactions');
+        Route::get('bank-transactions/system-transactions', [BankTransactionController::class, 'selectTransactions'])->name('selectTransactions');
     });
 
     Route::name('inventoryWithdrawalGroups.')->group(function () {
