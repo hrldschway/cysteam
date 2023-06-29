@@ -303,6 +303,15 @@
                                                                     <span class="navi-text">Show</span>
                                                                 </a>
                                                             </li>
+
+                                                            <li class="navi-item">
+                                                                <a wire:click="$emit('openModal', 'item.sizes.form', {{ json_encode(['itemId' => $item->id]) }})"
+                                                                    class="navi-link cursor-pointer">
+                                                                    <span class="navi-icon"><i
+                                                                            class="la la-plus"></i></span>
+                                                                    <span class="navi-text">Sizes</span>
+                                                                </a>
+                                                            </li>
     
                                                             <li class="navi-item">
                                                                 <a href="{{ route('items.edit', $item->id) }}"

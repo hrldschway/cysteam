@@ -22,6 +22,13 @@ class Sizes extends Component
 
     public $search;
 
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh'
+        ];
+    }
+
     public function mount($itemId)
     {
         $this->itemId = $itemId;

@@ -8,6 +8,10 @@ class BankTransaction extends Model
 {
     protected $fillable = [
         'bank_id', 
+        'source_id', 
+        'source_type', 
+        'source_amount', 
+        'linked_by', 
         'user_id', 
         'type', 
         'description', 
@@ -19,11 +23,13 @@ class BankTransaction extends Model
     public function scopeSearchBankTransactions($query, $search = '')
     {
         return $query->where(function($query) use($search) {
-            $query->where('description', 'LIKE', '%' . $search . '%');
-            $query->orWhere('amount', 'LIKE', '%' . $search . '%');
-            $query->orWhere('bank_date', 'LIKE', '%' . $search . '%');
-            $query->orWhere('type', 'LIKE', '%' . $search . '%');
-            $query->orWhere('remarks', 'LIKE', '%' . $search . '%');
+            $query->where('description', 'LIKE', '%' . $search . '%')
+                ->orWhere('amount', 'LIKE', '%' . $search . '%')
+                    ->orWhere('bank_date', 'LIKE', '%' . $search . '%')
+                        ->orWhere('type', 'LIKE', '%' . $search . '%')
+                            ->orWhere('remarks', 'LIKE', '%' . $search . '%');
+        })->orWhereHas('bank', function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
         });
     }
 
@@ -55,5 +61,10 @@ class BankTransaction extends Model
     public function isCredit()
     {
         return $this->type === 'credit';
+    }
+
+    public function source()
+    {
+        return $this->morphTo('source');
     }
 }
