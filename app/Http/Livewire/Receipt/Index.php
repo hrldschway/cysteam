@@ -15,42 +15,51 @@ class Index extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-
-    public $dateFilter = 'Today';
-
-    public $selectedReceiptNumber = 'All';
-    
-    public $selectedModeOfPayment = 'All';
-
-    public $selectedAccountType;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'selectedReceiptNumber' => ['except' => 'All'],
+        'selectedModeOfPayment' => ['except' => 'All'],
+        'selectedAccountType' => ['except' => 'All'],
+        'startDateRange' => ['except' => null],
+        'endDateRange' => ['except' => null],
+    ];
 
     public $search;
-
+    public $dateFilter = 'Today';
+    public $selectedAccountType = 'All';
+    public $selectedReceiptNumber = 'All';
+    public $selectedModeOfPayment = 'All';
     public $startDateRange;
-
     public $endDateRange;
 
     public function carts()
     { 
-        $carts = Cart::searchCarts($this->search)->where('state', CartState::COMPLETED)
-                ->when($this->startDateRange && $this->endDateRange, function($query) {
-                    $query->whereDate('created_at', '>=', $this->startDateRange)
-                        ->whereDate('created_at', '<=', $this->endDateRange);
-                })->when($this->selectedReceiptNumber != 'All', function ($query) {
-                    $query->whereNotNull($this->selectedReceiptNumber);
-                })->when($this->selectedModeOfPayment != 'All', function ($query) {
-                    $query->where('payment_type', $this->selectedModeOfPayment);
-                })->when($this->selectedAccountType == 'keyAccount', function ($query) {
-                    $query->whereHas('customer', function ($query) {
-                        $query->where('is_key_account', 1);
-                    });
-                })->when($this->selectedAccountType == 'localAccount', function ($query) {
-                    $query->whereHas('customer', function ($query) {
-                        $query->where('is_key_account', 0);
-                    });
-                });
+        $query = Cart::searchCarts($this->search)
+            ->where('state', CartState::COMPLETED)
+            ->when($this->startDateRange && $this->endDateRange, function($query) {
+                $query->whereDate('created_at', '>=', $this->startDateRange)
+                    ->whereDate('created_at', '<=', $this->endDateRange);
+            });
 
-        return $carts;
+        if ($this->selectedReceiptNumber !== 'All') {
+            $query->whereNotNull($this->selectedReceiptNumber);
+        }
+
+        if ($this->selectedModeOfPayment !== 'All') {
+            $query->where('payment_type', $this->selectedModeOfPayment);
+        }
+
+        if ($this->selectedAccountType === 'keyAccount') {
+            $query->whereHas('customer', function ($query) {
+                $query->where('is_key_account', 1);
+            });
+        } elseif ($this->selectedAccountType === 'localAccount') {
+            $query->whereHas('customer', function ($query) {
+                $query->where('is_key_account', 0);
+            });
+        }
+
+        return $query;
     }
 
     public function render()
