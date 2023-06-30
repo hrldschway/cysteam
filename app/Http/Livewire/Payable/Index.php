@@ -20,7 +20,6 @@ class Index extends Component
     use WithPagination;
 
     protected $paginationTheme  = 'bootstrap';
-
     protected $queryString = [
         'page' => ['except' => 1],
         'search' => ['except' => ''],
@@ -28,16 +27,12 @@ class Index extends Component
         'selectedPartner' => ['except' => 'All']
     ];
 
-    public $partnerTypes = [];
-
     public $search;
-
     public $selectedPayable = 'All';
-
     public $selectedPartner = 'All';
-
     public $selectedPartnerId, $selectedPartnerType;
-
+    public $partnerTypes = [];
+    
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -58,22 +53,29 @@ class Index extends Component
         if ($value != 'All') {
             $selectedPartnerValue = str_replace('-', ' ', $value);
             $this->selectedPartnerId = Str::before($selectedPartnerValue, ' ');
-            $this->selectedPartnerType = Str::afterLast($selectedPartnerValue, ' ');
+            $model = Str::afterLast($selectedPartnerValue, ' ');
+            $this->selectedPartnerType = 'App\Models\\' . $model;
         }
+    }
+
+    public function fetchData()
+    {
+        return Payable::searchPayables($this->search)
+        ->when($this->selectedPartner != 'All', function ($query) {
+            $query->where('partner_id', $this->selectedPartnerId)
+                ->where('partner_type', $this->selectedPartnerType);
+        })
+        ->whereHas('payableTransactions')
+        ->when($this->selectedPayable != 'All', function ($query) {
+            $query->where('partner_type', $this->selectedPayable);
+        })->orderByDesc('balance')->paginate();
     }
 
     public function render()
     {
-        $payables = Payable::searchPayables($this->search)
-            ->when($this->selectedPartner != 'All', function ($query) {
-                $query->where('partner_id', $this->selectedPartnerId)
-                    ->where('partner_type', $this->selectedPartnerType);
-            })
-            ->whereHas('payableTransactions')
-            ->when($this->selectedPayable != 'All', function ($query) {
-                $query->where('partner_type', $this->selectedPayable);
-            })->orderByDesc('balance')->paginate();
+        $payables = $this->fetchData();
+        $totalPayables = Payable::select('balance')->sum('balance');
             
-        return view('livewire.payable.index', compact('payables'));
+        return view('livewire.payable.index', compact('payables', 'totalPayables'));
     }
 }
