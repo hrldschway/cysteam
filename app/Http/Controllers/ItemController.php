@@ -638,4 +638,25 @@ class ItemController extends Controller
 			'hasMorePages' => $expenseAccounts->hasMorePages()
 		]);
 	}
+
+    public function itemSizes(Request $request, Item $item)
+	{
+        $attachedSizes = $item->sizes->pluck('id');
+
+		$sizes = Size::whereNotIn('id', $attachedSizes);
+
+		$sizes->select('id')->selectRaw("CONCAT(name, ' - ', unit_of_measurement) AS text");
+
+		if ($request->search) {
+			$sizes->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('unit_of_measurement', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$sizes = $sizes->paginate(5);
+
+		return response()->json([
+			'results' => $sizes->items(),
+			'hasMorePages' => $sizes->hasMorePages()
+		]);
+	}
 }

@@ -38,6 +38,10 @@ class PurchaseOrder extends Model
         'purchase_request_id',
         'supplier_id',
         'payable_amount',
+        'terms',
+        'transaction_number_type',
+        'transaction_number',
+        'transaction_number_date',
         'volume',
         'weight'
     ];
@@ -45,6 +49,7 @@ class PurchaseOrder extends Model
     protected $dates = [
         'due_date_at',
         'expected_delivery_at',
+        'transaction_number_date'
     ];
 
     protected $appends = [

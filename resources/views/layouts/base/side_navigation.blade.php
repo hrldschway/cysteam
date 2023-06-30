@@ -73,7 +73,7 @@
 
                     {{-- Lending --}}
                 @if (ENV('LENDING'))
-                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'borrowerGroups.*', 'banks.*']) menu-item-active menu-item-open @endroute"
+                <li class="menu-item menu-item-submenu @route(['borrowers.*', 'loans.*', 'customerDivisions.*', 'collaterals.*', 'collateralTypes.*', 'borrowerGroups.*']) menu-item-active menu-item-open @endroute"
                     aria-haspopup="true" data-menu-toggle="hover">
                     <a href="javascript:;" class="menu-link menu-toggle">
                         <span class="menu-text">Lending</span>
@@ -134,21 +134,6 @@
                                         <span></span>
                                     </i>
                                     <span class="menu-text">Loan Calculator</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="menu-submenu ">
-                        <i class="menu-arrow"></i>
-                        <ul class="menu-subnav">
-                            <li class="menu-item menu-item-submenu @route('banks.*') menu-item-active @endroute"
-                                aria-haspopup="true" data-menu-toggle="hover">
-                                <a href="{{ route('banks.index') }}" class="menu-link menu-toggle">
-                                    <i class="menu-bullet menu-bullet-line">
-                                        <span></span>
-                                    </i>
-                                    <span class="menu-text">Bank Accounts</span>
                                 </a>
                             </li>
                         </ul>
@@ -1244,7 +1229,7 @@
                     {{-- Accounting --}}
                     @if (env('ACCOUNTING') &&
                         auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager', 'Accountant']))
-                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*', 'manualJournals.*'])
+                        <li class="menu-item menu-item-submenu @route(['chartOfAccounts.*', 'claimTypes.*', 'claims.*', 'accountTitles.*', 'wallets.*', 'manualJournals.*', 'banks.*'])
                             menu-item-active menu-item-open
                             @endroute"
                             aria-haspopup="true" data-menu-toggle="hover">
@@ -1283,6 +1268,21 @@
                                                     <span></span>
                                                 </i>
                                                 <span class="menu-text">Manual Journals</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="menu-submenu ">
+                                    <i class="menu-arrow"></i>
+                                    <ul class="menu-subnav">
+                                        <li class="menu-item menu-item-submenu @route('banks.*') menu-item-active @endroute"
+                                            aria-haspopup="true" data-menu-toggle="hover">
+                                            <a href="{{ route('bankTransactions.transactions') }}" class="menu-link menu-toggle">
+                                                <i class="menu-bullet menu-bullet-line">
+                                                    <span></span>
+                                                </i>
+                                                <span class="menu-text">Bank Accounts</span>
                                             </a>
                                         </li>
                                     </ul>

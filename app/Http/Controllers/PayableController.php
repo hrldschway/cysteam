@@ -10,6 +10,7 @@ use App\Models\PayableTransaction;
 use Illuminate\Http\Request;
 use App\Http\Resources\PayableTransactionCollection;
 use App\Models\CompanyDetail;
+use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\EmployeeBenefitType;
 use App\Models\PayslipDeductionType;
@@ -23,13 +24,9 @@ class PayableController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-        $payables = Payable::all();
-
-        $totalPayables = $payables->sum('balance');
-
-        return $payables->isEmpty() ? view('payable.empty') : view('payable.index', compact('totalPayables'));
+        return view('payable.index');
     }
 
     public function transactions(Payable $payable)
@@ -207,90 +204,91 @@ class PayableController extends Controller
 
     public function selectPartners(Request $request)
 	{
-        $suppliers = Supplier::select('id', 'name')
-        ->where('name', 'LIKE', '%' . $request->search . '%')
-        ->orderBy('name')->get();
+        $search = $request->input('search');
+        $page = $request->input('page', 1);
+        $perPage = 15;
 
-        $partners = collect();
+        $suppliers = Supplier::query()
+            ->where('name', 'LIKE', '%' . $search . '%')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $customers = Customer::query()
+            ->where('name', 'LIKE', '%' . $search . '%')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $employees = Employee::query()
+            ->where(function ($q) use ($search) {
+                $q->where(function ($innerQ) use ($search) {
+                    $innerQ->where('first_name', 'LIKE', "%$search%")
+                        ->orWhere('last_name', 'LIKE', "%$search%");
+                })
+                ->orWhere(function ($innerQ) use ($search) {
+                    $innerQ->where('middle_name', 'LIKE', "%$search%")
+                        ->whereNotNull('middle_name');
+                })
+                ->orWhereRaw("CONCAT(first_name, ' ', middle_name, ' ', last_name) LIKE '%$search%'")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE '%$search%'");
+            })
+            ->select('id', 'first_name', 'middle_name', 'last_name')
+            ->orderBy('first_name')
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        $partners = [];
+        $partners[] = [
+            'id' => 'All',
+            'text' => 'All',
+        ];
 
         foreach ($suppliers as $supplier) {
-            
-            $partners->push([
-                'id' => $supplier->id . '-' . get_class($supplier),
-                'text' => $supplier->name . ' (' . class_basename($supplier) . ')'
-            ]);
+            $partners[] = [
+                'id' => $supplier->id,
+                'text' => $supplier->name,
+                'type' => 'Supplier',
+            ];
         }
 
-        $employees = Employee::select('id', 'first_name', 'middle_name', 'last_name')
-            ->where(function ($query) use ($request) {
-                $query->where('first_name', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('middle_name', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('last_name', 'LIKE', '%' . $request->search . '%');
-            })->orderBy('first_name')->get();
+        foreach ($customers as $customer) {
+            $partners[] = [
+                'id' => $customer->id,
+                'text' => $customer->name,
+                'type' => 'Customer',
+            ];
+        }
 
         foreach ($employees as $employee) {
-
-            $partners->push([
-                'id' => $employee->id . '-' . get_class($employee),
-                'text' => $employee->full_name . ' (' . class_basename($employee) . ')'
-            ]);
+            $partners[] = [
+                'id' => $employee->id,
+                'text' => $employee->full_name,
+                'type' => 'Employee',
+            ];
         }
 
-        $employeeBenefitTypes = EmployeeBenefitType::select('id', 'name', 'description')
-            ->where(function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->search . '%')
-                    ->orWhere('description', 'LIKE', '%' . $request->search . '%');
-            })->orderBy('name')->get();
+        $groupedPartners = collect($partners)->groupBy('type');
 
-        foreach ($employeeBenefitTypes as $employeeBenefitType) {
+        $options = [];
 
-            $partners->push([
-                'id' => $employeeBenefitType->id . '-' . get_class($employeeBenefitType),
-                'text' => $employeeBenefitType->name . ' (' . preg_replace('/(?|([A-Z])([A-Z][a-z])|([a-z])([A-Z]))/','$1 $2', class_basename($employeeBenefitType)) . ')'
-            ]);
-        }
+        foreach ($groupedPartners as $type => $group) {
+            $optgroup = [
+                'text' => ucfirst($type),
+                'children' => [],
+            ];
 
-        $companyDetail = CompanyDetail::select('id', 'content')
-            ->where('type', CompanyDetailType::NAME)
-            ->where('content', 'LIKE', '%' . $request->search . '%')->first();
-
-        if ($companyDetail) {
-
-            $partners->push([
-                'id' => $companyDetail->id . '-' . get_class($companyDetail),
-                'text' => $companyDetail->content . ' (Company)',
-            ]);
-        }
-
-        $payslipDeductionTypes = PayslipDeductionType::select('id', 'name')
-            ->where('name', 'LIKE', '%' . $request->search . '%')
-            ->orderBy('name')->get();
-
-        foreach ($payslipDeductionTypes as $payslipDeductionType) {
-            if (!$payslipDeductionType->payable) {
-                continue;
+            foreach ($group as $partner) {
+                $optgroup['children'][] = [
+                    'id' => $partner['id'] == 'All' ? 'All' : $partner['id'] . ' ' . $type,
+                    'text' => $partner['text']
+                ];
             }
 
-            if ($payslipDeductionType->payable->payableTransactions->isEmpty()) {
-                continue;
-            }
-
-            $partners->push([
-                'id' => $payslipDeductionType->id . '-' . get_class($payslipDeductionType),
-                'text' => $payslipDeductionType->name . ' (Deduction Type)',
-            ]);
-        }
-        
-        $partners = $partners->paginate(15);
-
-        $items = $partners->items();
-        if ($request->page == 1) {
-            $items = collect($partners->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+            $options[] = $optgroup;
         }
 
-        return response()->json([
-            'results' => $items,
-            'hasMorePages' => $partners->hasMorePages(),
-        ]);
+        $hasMorePages = $suppliers->hasMorePages() || $customers->hasMorePages() || $employees->hasMorePages();
+
+        return response()->json(['results' => $options, 'hasMorePages' => $hasMorePages]);
 	}
 }
