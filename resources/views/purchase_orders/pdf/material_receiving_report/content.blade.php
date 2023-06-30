@@ -109,14 +109,16 @@
 
             </span>
         </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                DR Number:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-
-        </td>
+        @if ($purchaseOrder->transaction_number_type)
+            <td class="no-border" style="width: 18%">
+                <span class="purchase-order-info-label">
+                    {{ $purchaseOrder->transaction_number_type }} Number:
+                </span>
+            </td>
+            <td class="no-border" style="width: 22%">
+                {{ $purchaseOrder->transaction_number }}
+            </td>
+        @endif
     </tr>
 
     <tr>
@@ -130,14 +132,16 @@
                 {{ $purchaseOrder->due_date_at ? Carbon\Carbon::parse($purchaseOrder->due_date_at)->format('F j, Y') : null }}
             </span>
         </td>
-        <td class="no-border" style="width: 18%">
-            <span class="purchase-order-info-label">
-                DR Date:
-            </span>
-        </td>
-        <td class="no-border" style="width: 22%">
-
-        </td>
+        @if ($purchaseOrder->transaction_number_type)
+            <td class="no-border" style="width: 18%">
+                <span class="purchase-order-info-label">
+                    {{ $purchaseOrder->transaction_number_type }} Date:
+                </span>
+            </td>
+            <td class="no-border" style="width: 22%">
+                {{ $purchaseOrder->transaction_number_date->format('F j, Y') }}
+            </td>
+        @endif
     </tr>
 </table>
 
