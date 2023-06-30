@@ -205,6 +205,29 @@
 
                                         <tr>
                                             <td style="width: 25%;">
+                                                <span class="text-muted">
+                                                    Transaction Number:
+                                                </span>
+                                            </td>
+                                            <td colspan="2">
+                                                @if ($purchaseOrder->transaction_number_type)
+                                                    {{ $purchaseOrder->transaction_number }}
+                                                    <button class="btn btn-xs btn-icon btn-primary"
+                                                        onclick="Livewire.emit('openModal', 'purchase-orders.edit-transaction-number', {{ json_encode(['purchaseOrderId' => $purchaseOrder->id]) }})">
+                                                        <i class="la la-pencil"></i>
+                                                    </button>
+                                                @else
+                                                    {{ $purchaseOrder->transaction_number }}
+                                                    <button class="btn btn-xs btn-icon btn-primary"
+                                                        onclick="Livewire.emit('openModal', 'purchase-orders.edit-transaction-number', {{ json_encode(['purchaseOrderId' => $purchaseOrder->id]) }})">
+                                                        <i class="la la-pencil"></i>
+                                                    </button>
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="width: 25%;">
                                                 <span class="text-muted"> Mode Of Payment</span>
                                             </td>
                                             <td>
@@ -346,23 +369,25 @@
                                             </td>
                                         </tr>
 
-                                        @if($purchaseOrder->supplier_receipt_number)
+                                        @if ($purchaseOrder->supplier_receipt_number)
                                             <tr>
                                                 <td style="width: 25%;">
                                                     <span class="text-muted"> Supplier Receipt</span>
                                                 </td>
                                                 <td>
-                                                    @if($purchaseOrder->supplier_receipt_type)
+                                                    @if ($purchaseOrder->supplier_receipt_type)
                                                         @switch($purchaseOrder->supplier_receipt_type)
                                                             @case('Delivery Receipt')
-                                                                    DR -
-                                                                @break
+                                                                DR -
+                                                            @break
+
                                                             @case('Sales Invoice')
-                                                                    SI -
-                                                                @break
+                                                                SI -
+                                                            @break
+
                                                             @case('Original Receipt')
-                                                                    OR -
-                                                                @break
+                                                                OR -
+                                                            @break
                                                         @endswitch
                                                     @endif
                                                     {{ $purchaseOrder->supplier_receipt_number }}
