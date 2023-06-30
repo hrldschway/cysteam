@@ -88,6 +88,14 @@
                                 </span>
                                 <span class="text-md text-default"></span>
                             </div>
+                            <div class="d-flex mb-2" style="line-height: 18px">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 20%">
+                                    Due Date:
+                                </span>
+                                <span class="text-md text-default">
+                                    {{ $purchaseOrder->due_date_at ? Carbon\Carbon::parse($purchaseOrder->due_date_at)->format('F j, Y') : null }}
+                                </span>
+                            </div>
                         </div>
                         <div class="d-flex flex-col" style="width: 35%">
                             <div class="d-flex mb-2">
