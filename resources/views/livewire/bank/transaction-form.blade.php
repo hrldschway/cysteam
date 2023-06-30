@@ -40,11 +40,31 @@
                     @foreach ($systemBankTransactions as $systemBankTransaction)
                         <tr>
                             <td class="align-middle">
-                                @if($systemBankTransaction->source_type != App\Models\CollectionTransaction::class)
-                                    {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
-                                @else
-                                    {{ class_basename(App\Models\Payment::class) }}
-                                @endif
+                                @php
+                                    $collectionTransaction = App\Models\CollectionTransaction::find($systemBankTransaction->source_id);
+                                    $disbursement = App\Models\Disbursement::find($systemBankTransaction->source_id);
+                                    $cart = App\Models\Cart::find($systemBankTransaction->source_id);
+                                @endphp
+                                @switch($systemBankTransaction->source_type)
+                                    @case(App\Models\CollectionTransaction::class)
+                                        <a href="{{ route('collections.paymentDetails',[$collectionTransaction->collection->id, $collectionTransaction->id]) }}"
+                                            target="_blank">
+                                            {{ class_basename(App\Models\Payment::class) }}
+                                        </a>
+                                        @break
+                                    @case(App\Models\Disbursement::class)
+                                        <a href="{{ route('disbursements.show', $disbursement->id) }}"
+                                            target="_blank">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
+                                        </a>
+                                        @break
+                                    @case(App\Models\Cart::class)
+                                        <a href="{{ route('reports.receiptDetail', $cart->id) }}"
+                                            target="_blank">
+                                            {{ preg_replace('/(?<!\ )[A-Z]/', ' $0', class_basename($systemBankTransaction->source_type)) }}
+                                        </a>
+                                        @break
+                                @endswitch
                             </td>
                             <td class="align-middle">
                                 @money($systemBankTransaction->total, 'PHP')
