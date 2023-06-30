@@ -65,5 +65,10 @@ class CollectionTransactionController extends Controller
         return redirect()->route('collections.transactions', $customer->id)->withStatus('Transaction was not canceled!');
       }
     }
+
+    public function paymentDetails(Collection $collection, CollectionTransaction $collectionTransaction)
+    {
+      return view('collection.payment_details', compact('collection', 'collectionTransaction'));
+    }
 }
 

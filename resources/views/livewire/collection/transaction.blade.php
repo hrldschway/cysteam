@@ -1018,6 +1018,14 @@
                                                         <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right"
                                                             style="width: 250px">
                                                             <ul class="navi navi-hover">
+                                                                <li class="navi-item">
+                                                                    <a href="{{ route('collections.paymentDetails', [$collection->id, $collectionTransaction->id]) }}"
+                                                                        class="navi-link">
+                                                                        <span class="navi-icon"><i
+                                                                                class="la la-eye"></i></span>
+                                                                        <span class="navi-text">View Details</span>
+                                                                    </a>
+                                                                </li>
                                                                 @if ($collectionTransaction->loan_id)
                                                                     <li class="navi-item">
                                                                         <a href="{{ route('loans.printCashReceipt', [$collectionTransaction->id, $collectionTransaction->loan_id]) }}"
