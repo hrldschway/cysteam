@@ -128,18 +128,24 @@
                                     {{ object_get($payableTransaction, 'invoice_number') }}
                                 </span>
                             </div>
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
-                                    DR Number:
-                                </span>
-                                <span class="text-md text-default"></span>
-                            </div>
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
-                                    DR Date:
-                                </span>
-                                <span class="text-md text-default"></span>
-                            </div>
+                            @if ($purchaseOrder->transaction_number_type)
+                                <div class="d-flex mb-2">
+                                    <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
+                                        {{ $purchaseOrder->transaction_number_type }} Number:
+                                    </span>
+                                    <span class="text-md text-default">
+                                        {{ $purchaseOrder->transaction_number }}
+                                    </span>
+                                </div>
+                                <div class="d-flex mb-2">
+                                    <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
+                                        {{ $purchaseOrder->transaction_number_type }} Date:
+                                    </span>
+                                    <span class="text-md text-default">
+                                        {{ $purchaseOrder->transaction_number_date->format('F j, Y') }}
+                                    </span>
+                                </div>
+                            @endif
                         </div>
                     </div>
                     <div class="border-2 border-dark mt-5 w-100" style="min-height: 500px">
