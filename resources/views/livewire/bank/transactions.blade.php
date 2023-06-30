@@ -1,15 +1,28 @@
 <div class="w-100">
-    <div class="w-100 d-flex justify-content-between align-items-center mb-8">
-        <h2 class="text-dark-75 mb-0">Bank Transactions</h2>
-        <div class="d-flex align-items-center">
-            <div class="input-group">
-                <input wire:model="search" type="search" class="form-control bg-transparent" placeholder="Search for..." />
+    <div class="col-md-12 d-flex justify-content-end align-items-center mb-5 px-0">
+        <div class="col-md-4 input-group mr-3 px-0">
+            <input wire:model="search" type="search" class="form-control bg-transparent" placeholder="Search for..." />
+            <div class="input-group-append">
+                <button class="btn btn-secondary" type="submit">Search</button>
+            </div>
+        </div>
+        <div wire:ignore class="col-md-4 px-0">
+            <div class="input-group d-flex flex-nowrap">
+                <select wire:model="selectedBank" name="filter" id="bank-select"
+                    class="form-control bg-transparent">
+                </select>
+
                 <div class="input-group-append">
-                    <button class="btn btn-secondary" type="submit">Search</button>
+                    <span class="input-group-text" type="submit">Filter
+                        <i class="la la-filter"></i>
+                    </span>
                 </div>
             </div>
         </div>
-        <h2 class="text-dark-75 mb-0">System Transactions</h2>
+    </div>
+    <div class="w-100 d-flex justify-content-between align-items-center mb-8">
+        <h2 class="text-dark-75 mb-0">Bank Transactions</h2>
+        <h2 class="text-dark-75 mb-0">System Bank Transactions</h2>
     </div>
     @foreach ($bankTransactions as $bankTransaction)
         <div class="col-md-12 d-flex aling-items-center px-0 gutter-b">
@@ -59,44 +72,9 @@
                     <div class="w-100 card card-custom">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
-                                @if($bankTransaction->source_id)
-                                    @switch($bankTransaction->source_type)
-                                        @case(App\Models\CollectionTransaction::class)
-                                                @php
-                                                    $collectionTransaction = App\Models\CollectionTransaction::find($bankTransaction->source_id)
-                                                @endphp
-                                                @switch($collectionTransaction->source_type)
-                                                    @case(App\Models\Cart::class)
-                                                        <a href="{{ route('reports.receiptDetail', $collectionTransaction->source_id) }}" 
-                                                            class="text-dark-50 text-lg text-hover-primary font-weight-bold text-left" target="_blank">
-                                                            @money($bankTransaction->source_amount, 'PHP')
-                                                        </a>
-                                                        @break
-                                                    @default
-                                                        <span class="text-dark-50 text-lg font-weight-bold text-left">
-                                                            @money($bankTransaction->source_amount, 'PHP')
-                                                        </span>
-                                                @endswitch
-                                            @break
-                                            @case(App\Models\PayableTransaction::class)
-                                                    @php
-                                                        $payableTransaction = App\Models\PayableTransaction::find($bankTransaction->source_id)
-                                                    @endphp
-                                                    @switch($payableTransaction->source_type)
-                                                        @case(App\Models\PurchaseOrder::class)
-                                                            <a href="{{ route('purchaseOrders.show', $payableTransaction->source_id) }}" 
-                                                                class="text-dark-50 text-lg text-hover-primary font-weight-bold text-left" target="_blank">
-                                                                @money($bankTransaction->source_amount, 'PHP')
-                                                            </a>
-                                                            @break
-                                                        @default
-                                                            <span class="text-dark-50 text-lg font-weight-bold text-left">
-                                                                @money($bankTransaction->source_amount, 'PHP')
-                                                            </span>
-                                                    @endswitch
-                                                @break
-                                    @endswitch
-                                @endif
+                                <span class="text-dark-50 text-lg font-weight-bold text-left">
+                                    @money($bankTransaction->source_amount, 'PHP')
+                                </span>
                                 <i wire:click="$emit('openModal', 'bank.transaction-form', {{ json_encode(['bankTransactionId' => $bankTransaction->id]) }})" class="la la-link cursor-pointer icon-xl text-primary"></i>
                             </div>
                         </div>
@@ -106,5 +84,47 @@
         </div>
         <div class="w-100 gutter-b" style="border-bottom: 1px solid #ebebeb"></div>
     @endforeach
+    @if (method_exists($bankTransactions, 'links'))
+        <div class="w-100 d-flex justify-content-center">
+            {{ $bankTransactions->links() }}
+        </div>
+    @endif
 </div>
+
+<script>
+    $(document).ready(function() {
+        renderBanksSelect();
+        
+        function renderBanksSelect() {
+            $('#bank-select').select2({
+                placeholder: 'Select bank.',
+                width: "100%",
+                allowClear: true,
+                ajax: {
+                    url: "{{ route('bankTransactions.selectBanks') }}",
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: params.page || 1,
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.hasMorePages,
+                            },
+                        };
+                    }
+                },
+            });
+
+            $('#bank-select').on('change', function(e) {
+                @this.set('selectedBank', e.target.value);
+            });
+        }
+    });
+</script>
 

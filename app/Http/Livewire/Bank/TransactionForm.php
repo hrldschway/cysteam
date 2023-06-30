@@ -5,8 +5,11 @@ namespace App\Http\Livewire\Bank;
 use App\Models\BankTransaction;
 use App\Models\Cart;
 use App\Models\CollectionTransaction;
+use App\Models\Disbursement;
 use App\Models\PayableTransaction;
 use App\Models\PurchaseOrder;
+use App\Models\SystemBankTransaction;
+use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use LivewireUI\Modal\ModalComponent;
 
@@ -15,12 +18,7 @@ class TransactionForm extends ModalComponent
     use LivewireAlert;
 
     public $bankTransaction;
-    public $transactionName;
     public $systemTransaction;
-    public $cart;
-    public $purchaseOrder;
-    public $linkDisplay = '';
-    public $sourceType;
 
     protected function rules()
     {
@@ -36,35 +34,22 @@ class TransactionForm extends ModalComponent
         ];
     }
 
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'deleteSystemBankTransaction'
+        ];
+    }
+
+    public static function modalMaxWidth(): string
+    {
+        return '4xl';
+    }
+
     public function mount($bankTransactionId)
     {
-        $this->bankTransaction = BankTransaction::find($bankTransactionId); 
-        
-        if ($this->bankTransaction->source_id) {
-            switch ($this->bankTransaction->source_type) {
-                case CollectionTransaction::class:
-                    $collectionTransaction = CollectionTransaction::find($this->bankTransaction->source_id);
-                    switch ($collectionTransaction->source_type) {
-                        case Cart::class:
-                            $this->transactionName = '₱' . number_format($collectionTransaction->amount) . ' - ' . 'Cart';
-                            break;
-                        default:
-                            $this->transactionName = '₱' . number_format($this->bankTransaction->source_amount) . ' - ' . 'Unknown';
-                            break;
-                    }
-                    break;
-                case PayableTransaction::class:
-                    $payableTransaction = PayableTransaction::find($this->bankTransaction->source_id);
-                    switch ($payableTransaction->source_type) {
-                        case PurchaseOrder::class:
-                            $this->transactionName = '₱' . number_format($payableTransaction->amount) . ' - ' . 'Purchase Order';
-                            break;
-                        default:
-                            $this->transactionName = '₱' . number_format($this->bankTransaction->source_amount) . ' - ' . 'Unknown';
-                            break;
-                    }
-            }
-        }
+        $this->bankTransaction = BankTransaction::find($bankTransactionId);
     }
 
     public function updatedSystemTransaction($value)
@@ -72,89 +57,93 @@ class TransactionForm extends ModalComponent
         $words = explode(" ", $value);
 
         $sourceId = $words[0];
-        $type = $words[1];
+        $sourceType = $words[1];
+        $totalAmount = 0;
 
-        if ($type == 'Account') {
-            $collectionTransaction = CollectionTransaction::find($sourceId);
-            switch ($collectionTransaction->source_type) {
-                case Cart::class:
-                        $this->linkDisplay = '';
-                        $this->cart = Cart::find($collectionTransaction->source_id);
-                        $this->sourceType = get_class($this->cart);
-                    break;
-                
-                default:
-                        $this->linkDisplay = 'N/A' . ' - ' . '₱' . number_format($collectionTransaction->amount);
-                    break;
-            }
-        } elseif ($type == 'Payable') {
-            $payableTransaction = PayableTransaction::find($sourceId);
-                switch ($payableTransaction->source_type) {
-                    case PurchaseOrder::class:
-                            $this->linkDisplay = '';
-                            $this->purchaseOrder = PurchaseOrder::find($payableTransaction->source_id);
-                            $this->sourceType = get_class($this->purchaseOrder);
-                        break;
-                    default:
-                            $this->linkDisplay = 'N/A' . ' - ' . '₱' . number_format($payableTransaction->amount);
-                        break;
-                }
-        }
-    }
-
-    public function save()
-    {
-        $this->validate();
-
-        $words = explode(" ", $this->systemTransaction);
-
-        $sourceId = $words[0];
-        $type = $words[1];
-        $sourceAmount = 0;
-        $sourceType = null;
-
-        if ($type == 'Account') {
-            $collectionTransaction = CollectionTransaction::find($sourceId);
-            $sourceType = get_class($collectionTransaction);
-            $sourceAmount = $collectionTransaction->amount;
-        } elseif ($type == 'Payable') {
-            $payableTransaction = PayableTransaction::find($sourceId);
-            $sourceType = get_class($payableTransaction);
-            $sourceAmount = $payableTransaction->amount;
+        switch ($sourceType) {
+            case Disbursement::class:
+                    $disbursement = Disbursement::find($sourceId);
+                    $totalAmount = $disbursement->amount;
+                break;
+            case CollectionTransaction::class:
+                    $collectionTransaction = CollectionTransaction::find($sourceId);
+                    $totalAmount = $collectionTransaction->amount;
+                break;
+            case Cart::class:
+                    $cart = Cart::find($sourceId);
+                    $totalAmount = $cart->total_sales;
+                break;
         }
 
-        if (!$sourceType) {
-            $this->alert('error', 'Invalid Source Type', [
-                'position' => 'center',
-                'timer' => null,
-                'toast' => false,
-                'text' => 'Invalid source type selected.',
-                'confirmButtonText' => 'OK',
-                'showConfirmButton' => true,
-                'showCancelButton' => false,
-                'showCloseButton' => false,
-            ]);
-            return;
-        }
-        
-        $this->bankTransaction->source_id = $sourceId;
-        $this->bankTransaction->source_type = $sourceType;
-        $this->bankTransaction->source_amount = $sourceAmount;
-        $this->bankTransaction->linked_by = auth()->user()->id;
+        $systemBankTransaction = new SystemBankTransaction();
+        $systemBankTransaction->bank_transaction_id = $this->bankTransaction->id;
+        $systemBankTransaction->source_id = $sourceId;
+        $systemBankTransaction->source_type = $sourceType;
+        $systemBankTransaction->total = $totalAmount;
+        $systemBankTransaction->user_id = auth()->user()->id;
+        $systemBankTransaction->save();
+
+        $this->bankTransaction->source_amount += $systemBankTransaction->total;
         $this->bankTransaction->save();
 
-        $this->closeModal();
+        $value = null;
+        
+        $this->emitTo('bank.transaction-form', 'refresh');
         $this->emitTo('bank.transactions', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => 'Bank transaction was successfully linked to system transaction.',
+            'text' => 'The system bank transaction was successfully linked to bank transaction.',
         ]);
+    }
+
+    public function delete(SystemBankTransaction $systemBankTransaction)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'title' => 'Remove Transaction',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteSystemBankTransaction',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Remove',
+            'reverseButtons' => true,
+            'data' => ['systemBankTransaction' => $systemBankTransaction->id]
+        ]);
+    }
+
+    public function deleteSystemBankTransaction($data)
+    {
+        if ($systemBankTransaction = SystemBankTransaction::find(Arr::get($data, 'data.systemBankTransaction'))) {
+            $systemBankTransaction->delete();
+            
+            $this->bankTransaction->source_amount -= $systemBankTransaction->total;
+            $this->bankTransaction->save();
+            
+            $this->emitTo('bank.transactions', 'refresh');
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The system bank transaction has been removed.',
+            ]);
+        }
+    }
+
+    public function done()
+    {
+        $this->closeModal();
     }
 
     public function render()
     {
-        return view('livewire.bank.transaction-form');
+        $systemBankTransactions = $this->bankTransaction->systemBankTransactions()
+            ->orderByDesc('id')->paginate(5);
+
+        return view('livewire.bank.transaction-form', compact('systemBankTransactions'));
     }
 }
