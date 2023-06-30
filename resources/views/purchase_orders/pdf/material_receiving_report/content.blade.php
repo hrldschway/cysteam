@@ -121,11 +121,13 @@
 
     <tr>
         <td class="no-border" style="width: 20%">
-            &nbsp;
+            <span class="purchase-order-info-label">
+                Due Date:
+            </span>
         </td>
         <td class="no-border" style="width: 40%">
             <span>
-                PH
+                {{ $purchaseOrder->due_date_at ? Carbon\Carbon::parse($purchaseOrder->due_date_at)->format('F j, Y') : null }}
             </span>
         </td>
         <td class="no-border" style="width: 18%">
