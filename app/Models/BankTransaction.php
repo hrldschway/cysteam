@@ -8,10 +8,7 @@ class BankTransaction extends Model
 {
     protected $fillable = [
         'bank_id', 
-        'source_id', 
-        'source_type', 
-        'source_amount', 
-        'linked_by', 
+        'source_amount',
         'user_id', 
         'type', 
         'description', 
@@ -63,8 +60,8 @@ class BankTransaction extends Model
         return $this->type === 'credit';
     }
 
-    public function source()
+    public function systemBankTransactions()
     {
-        return $this->morphTo('source');
+        return $this->hasMany(SystemBankTransaction::class);
     }
 }
