@@ -22,9 +22,9 @@
                 Print Quotation
             @else
                 View Booking Report
-            @endif 
+            @endif
         </a>
-        @if($booking->cart()->exists())
+        @if ($booking->cart()->exists())
             <a href="{{ route('bookings.bookingCartComparison', $booking->id) }}" class="btn btn-primary m-2">
                 <i class="icon-xl la la-eye"></i> View Booking to Cart Comparison
             </a>
@@ -38,16 +38,17 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                @if($booking->cart)
-                    <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" 
-                        class="btn btn-primary font-weight-bolder" target="_blank" data-toggle="tooltip" title="View Receipt">
+                @if ($booking->cart)
+                    <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}"
+                        class="btn btn-primary font-weight-bolder" target="_blank" data-toggle="tooltip"
+                        title="View Receipt">
                         <i class="icon-xl fas fa-receipt ml-1"></i>
                     </a>
                     <a href="{{ route('bookings.edit', $booking->id) }}" class="btn btn-primary font-weight-bolder m-2">
                         <i class="icon-xl la la-pencil"></i>
                     </a>
                 @else
-                    <form class="d-inline" action="{{ route('bookings.destroy', $booking->id)}}" method="post">
+                    <form class="d-inline" action="{{ route('bookings.destroy', $booking->id) }}" method="post">
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-danger btn-delete-booking font-weight-bolder m-2" type="submit">
@@ -76,7 +77,7 @@
                                     </td>
                                 </tr>
 
-                                @if($booking->si_number)
+                                @if ($booking->si_number)
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">SI No.</span>
@@ -87,7 +88,7 @@
                                     </tr>
                                 @endif
 
-                                @if($booking->dr_number)
+                                @if ($booking->dr_number)
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">DR No.</span>
@@ -98,7 +99,7 @@
                                     </tr>
                                 @endif
 
-                                @if($booking->trucking)
+                                @if ($booking->trucking)
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">Trucking</span>
@@ -109,7 +110,8 @@
                                                     {{ object_get($booking->trucking, 'name', null) }}
                                                 </a>
                                             </span>
-                                            <form action="{{ route('bookings.removeTrucking', $booking->id) }}" method="POST">
+                                            <form action="{{ route('bookings.removeTrucking', $booking->id) }}"
+                                                method="POST">
                                                 @csrf
                                                 @method('PUT')
                                                 <button type="submit" id="remove-trucking" class="btn btn-sm btn-danger">
@@ -147,7 +149,7 @@
                                     </td>
                                 </tr>
 
-                                @if($booking->cart)
+                                @if ($booking->cart)
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">Total Payment</span>
@@ -167,7 +169,7 @@
                                     </td>
                                 </tr>
 
-                                @if($booking->delivery_date)
+                                @if ($booking->delivery_date)
                                     <tr>
                                         <td style="width: 25%;">
                                             <span class="text-muted">Delivery Date</span>
@@ -195,7 +197,7 @@
         </div>
     </div>
     <!--end::Card-->
-    @if ($booking->booking_module == 'Booking') 
+    @if ($booking->booking_module == 'Booking')
         <div class="d-flex justify-content-end">
             <a href="{{ route('bookings.booking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
                 Show Booking Comparison
@@ -204,22 +206,21 @@
     @endif
 
     @if ($booking->booking_module == 'Quotation')
-    <div class="d-flex justify-content-end">
-        <a href="{{ route('bookings.quotationToBooking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
-            Convert Quotation to Booking
-        </a>
-    </div>
+        <div class="d-flex justify-content-end">
+            <a href="{{ route('bookings.quotationToBooking', $booking->id) }}" class="btn btn-primary mx-2 mb-4">
+                Convert Quotation to Booking
+            </a>
+        </div>
     @endif
 
-    @include('booking.booking_item')
-
+    @livewire('bookings.booking-item-index', ['bookingId' => $booking->id], key('booking-items-' . $booking->id))
 @endsection
 
 @push('scripts')
     <script>
         $(document).ready(function(e) {
             $('.btn-delete-booking').on('click', function(e) {
-                var form =  $(this).closest("form");
+                var form = $(this).closest("form");
                 e.preventDefault();
                 Swal.fire({
                     title: "Are you sure?",
@@ -240,7 +241,7 @@
     <script>
         $(document).ready(function(e) {
             $('#remove-trucking').on('click', function(e) {
-                var form =  $(this).closest("form");
+                var form = $(this).closest("form");
                 e.preventDefault();
                 Swal.fire({
                     title: "Remove Trucking",
