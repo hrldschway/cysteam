@@ -12,6 +12,7 @@ class Bank extends Model
     protected $fillables = [
         'borrower_id',
 		'name',
+		'chart_of_account_id',
 		'address',
 		'card_number',
 		'account_number',
@@ -37,5 +38,10 @@ class Bank extends Model
     public function borrower()
     {
         return $this->belongsTo(Borrower::class);
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
     }
 }
