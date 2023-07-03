@@ -178,17 +178,13 @@
                                         <td class="text-center">
                                             @foreach ($bookingItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money((($bookingItem->taxed_price_with_markup * (100 - $bookingItem->discount)) / 100) * $size->total_quantity ?? 0, 'PHP')
+                                                    @money($bookingItem->final_price * $size->total_quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
-                                            @if ($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                            @if ($bookingItem->quantity_by_piece)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @if ($bookingItem->is_discount_percentage)
-                                                        @money((($bookingItem->taxed_price_with_markup * (100 - $bookingItem->discount)) / 100) * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                    @else
-                                                        @money(($bookingItem->taxed_price_with_markup - $bookingItem->discount) * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                    @endif
+                                                    @money($bookingItem->final_price * $bookingItem->quantity_by_piece ?? 0, 'PHP')
                                                 </span>
                                             @endif
                                         </td>
