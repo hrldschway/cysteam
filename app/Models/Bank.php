@@ -27,6 +27,12 @@ class Bank extends Model
             $query->orWhere('banks.address', 'LIKE', '%' . $search . '%');
             $query->orWhere('banks.card_number', 'LIKE', '%' . $search . '%');
             $query->orWhere('banks.account_number', 'LIKE', '%' . $search . '%');
+            $query->orWhereHas('chartOfAccount', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('code', 'LIKE', '%' . $search . '%');
+                    $query->orWhere('name', 'LIKE', '%' . $search . '%');
+                });
+            });
         });
     }
 
