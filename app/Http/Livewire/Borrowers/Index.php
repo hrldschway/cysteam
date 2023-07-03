@@ -127,18 +127,8 @@ class Index extends Component
 
     public function render()
     {
-        $borrowers = Borrower::select('borrowers.*')->searchBorrowers($this->search)
-            ->leftJoin('customers', 'customers.id', 'borrowers.customer_id')
-            ->orWhere(function ($query) {
-                if (!$this->search) {
-                    $query->whereNull('customers.company')
-                        ->orWhere('customers.personnel_name', '=', null);
-                } else {
-                    $query->where('customers.company', 'LIKE', '%' . $this->search . '%')
-                        ->orWhere('customers.personnel_name', 'LIKE', '%' . $this->search . '%')
-                        ->orWhere('customers.name', 'LIKE', '%' . $this->search . '%');
-                }
-            })->orderBy('id', 'DESC')->paginate();
+        $borrowers = Borrower::searchBorrowers($this->search)
+            ->orderBy('id', 'DESC')->paginate();
 
         return view('livewire.borrowers.index', compact('borrowers'));
     }

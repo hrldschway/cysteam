@@ -25,6 +25,9 @@
                                 @if($bank->borrower)
                                     <span class="font-weight-bold text-dark-50 font-size-sm whitespace-no-wrap text-truncate mb-1">{{ $bank->borrower->name }}</span>
                                 @endif
+                                @if($bank->chartOfAccount)
+                                    <span class="text-dark-50 font-size-sm">{{ $bank->chartOfAccount->code }}&nbsp;{{ $bank->chartOfAccount->name }}</span>
+                                @endif
                                 <span class="text-dark-50 font-size-sm">{{ $bank->address }}</span>
                                 <span class="text-dark-50 font-size-sm">{{ $bank->card_number }}</span>
                                 <span class="text-dark-50 font-size-sm">{{ $bank->account_number }}</span>
@@ -80,7 +83,7 @@
                     </span>
                     @if ($search)
                         <span class="text-lg text-dark mt-5">There are no results found for
-                            "{{ $search }}".</span>
+                            <strong>"{{ $search }}"</strong>.</span>
                     @else
                         <span class="text-lg text-dark mt-5">There are currently no banks.</span>
                     @endif

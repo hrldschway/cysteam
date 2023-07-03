@@ -24,6 +24,18 @@
                                         {{ $bank->name }}
                                     </td>
                                 </tr>
+                                @if($bank->chartOfAccount)
+                                    <tr>
+                                        <td class="text-muted">
+                                            Chart Of Account
+                                        </td>
+                                        <td colspan="2">
+                                            <span wire:click="viewCoa({{ $bank->chartOfAccount->id }})" class="text-primary cursor-pointer">
+                                                {{ $bank->chartOfAccount->code }}&nbsp;{{ $bank->chartOfAccount->name }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endif
                                 @if($bank->borrower)
                                     <tr>
                                         <td class="text-muted">

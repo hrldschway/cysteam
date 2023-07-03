@@ -336,6 +336,7 @@ class BookingController extends Controller
 
         $items->where(function ($query) use ($request) {
             $query->where('items.name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('items.item_code', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
         })->when($supplier && !$category, function ($query) use ($supplier) {
             $query->whereHas('supplierItems', function ($query) use ($supplier) {
