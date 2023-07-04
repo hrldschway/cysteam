@@ -135,13 +135,20 @@
                             <span class="text-muted font-weight-bold mr-2" style="width: 20%">Documents:</span>
                             <a href="{{ route('medias.show', ['customers', $customer->id]) }}" class="btn-link"> View Supporting Documents </a>
                         </div>
-                        @if($customer->pricing)
-                            <div class="d-flex align-items-center flex-nowrap">
-                                <span class="text-muted font-weight-bold mr-2" style="width: 20%">Pricing:</span>
-                                <div class="d-flex align-items-center">
+                        <div class="d-flex align-items-center flex-nowrap">
+                            <span class="text-muted font-weight-bold mr-2" style="width: 20%">Pricing:</span>
+                            <div class="d-flex align-items-center">
+                                @if($customer->pricing)
                                     <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="mr-10">
                                         {{ $customer->pricing->name }}
                                     </a>
+                                @else
+                                    <a href="{{ route('customers.attachPricingForm', $customer->id) }}" 
+                                        class="mr-2" data-title="Attach pricing" data-toggle="tooltip">
+                                        <i class="la la-plus icon-lg text-hover-primary"></i>
+                                    </a>
+                                @endif
+                                @if($customer->pricing)
                                     <a href="{{ route('customers.attachPricingForm', $customer->id) }}" 
                                         class="mr-2" data-title="Edit pricing" data-toggle="tooltip">
                                         <i class="la la-edit icon-lg text-hover-primary"></i>
@@ -156,9 +163,9 @@
                                             <i class="flaticon-delete icon-md text-hover-danger"></i>
                                         </button>
                                     </form>
-                                </div>
+                                @endif
                             </div>
-                        @endif
+                        </div>
                         @if($customer->latitude)
                             <div class="d-flex align-items-center">
                                 <span class="text-muted font-weight-bold mr-2" style="width: 20%">Latitude:</span>
