@@ -229,7 +229,7 @@
                                 @endif
                             </td>
                             <td class="text-right text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
-                                @money($receiptItem->final_price * $receiptItem->total_quantity ?? 0, 'PHP')
+                                @money($receiptItem->total_amount ?? 0, 'PHP')
                             </td>
                         </tr>
                     @endforeach
