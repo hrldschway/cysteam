@@ -14,7 +14,7 @@ class AddFinalPriceColumnToBookingItemsTable extends Migration
     public function up()
     {
         Schema::table('booking_items', function (Blueprint $table) {
-            $table->decimal('final_price', 16, 3)->nullable()->after('price');
+            $table->decimal('final_price', 16, 2)->nullable()->after('price');
         });
     }
 
