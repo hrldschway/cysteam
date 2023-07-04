@@ -553,7 +553,7 @@
                     Interest
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($amortizationSchedules->interest, 2) }}
+                    {{ number_format($loan->total_interest, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
                     {{ number_format($amortizationSchedule->interest, 2) }}
@@ -570,7 +570,7 @@
                     VAT
                 </td>
                 <td class="text-md text-center no-border">
-                    {{ number_format($amortizationSchedules->vat, 2) }}
+                    {{ number_format($loan->total_vat, 2) }}
                 </td>
                 <td class="text-md text-center no-border">
                     {{ number_format($amortizationSchedule->vat, 2) }}

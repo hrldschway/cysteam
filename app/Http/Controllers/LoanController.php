@@ -90,22 +90,27 @@ class LoanController extends Controller
     {
         $amortizationSchedule = AmortizationSchedule::find($collectionTransaction->amortization_schedule_id);
 
-		$collectionTransactions = CollectionTransaction::where('transaction_code', $collectionTransaction->transaction_code)->orderBy('id', 'DESC')->get();
-		
-		$loanPrincipalPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->first();
-		$loanInterestPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->first();
-		$loanVatPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->first();
+        $collectionTransactions = CollectionTransaction::where('transaction_code', $collectionTransaction->transaction_code)->orderBy('id', 'DESC')->get();
 
-		$principalLoanBalanceAmount = $loanPrincipalPayment ? (float) $loanPrincipalPayment->principal_balance : 0;
-		$interestLoanBalanceAmount = $loanInterestPayment ? (float) $loanInterestPayment->interest_balance : 0;
-		$vatLoanBalanceAmount = $loanVatPayment ? (float) $loanVatPayment->vat_balance : 0;
+        $loanPrincipalPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_PRINCIPAL)->first();
+        $loanInterestPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_INTEREST)->first();
+        $loanVatPayment = $collectionTransactions->where('payment_type', PaymentAmountType::LENDING_LOAN_VAT)->first();
 
-		$paidPrincipalAmortizationAmount = $loanPrincipalPayment ? (float) $loanPrincipalPayment->amount : 0;
-		$paidInterestAmortizationAmount = $loanInterestPayment ? (float) $loanInterestPayment->amount : 0;
-		$paidVatAmortizationAmount = $loanVatPayment ? (float) $loanVatPayment->amount : 0;
+        $principalLoanBalanceAmount = object_get($loanPrincipalPayment, 'principal_balance', 0);
+        $principalLoanBalanceAmount = ($principalLoanBalanceAmount >= 0) ? $principalLoanBalanceAmount : 0;
 
-        $amortizationSchedules = AmortizationSchedule::where('loan_id', $loan->id)->orderBy('id','DESC')->first();
-		$totalAmortizationPayment = (float) $collectionTransactions->sum('amount');
+        $interestLoanBalanceAmount = object_get($loanInterestPayment, 'interest_balance', 0);
+        $interestLoanBalanceAmount = ($interestLoanBalanceAmount >= 0) ? $interestLoanBalanceAmount : 0;
+
+        $vatLoanBalanceAmount = object_get($loanVatPayment, 'vat_balance', 0);
+        $vatLoanBalanceAmount = ($vatLoanBalanceAmount >= 0) ? $vatLoanBalanceAmount : 0;
+
+        $paidPrincipalAmortizationAmount = $loanPrincipalPayment ? (float) $loanPrincipalPayment->amount : 0;
+        $paidInterestAmortizationAmount = $loanInterestPayment ? (float) $loanInterestPayment->amount : 0;
+        $paidVatAmortizationAmount = $loanVatPayment ? (float) $loanVatPayment->amount : 0;
+
+        $amortizationSchedules = AmortizationSchedule::where('loan_id', $loan->id)->orderBy('id', 'DESC')->first();
+        $totalAmortizationPayment = (float) $collectionTransactions->sum('amount');
 
         $pdf = PDF::loadView('pdf.cash-receipt', compact(
             'collectionTransaction',

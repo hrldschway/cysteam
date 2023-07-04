@@ -92,7 +92,7 @@
                                     <select wire:model="selectedItem" id="item"></select>
                                 </div>
                                 <small class="form-text text-muted d-block font-italic">
-                                    You can search for item name or brand name.
+                                    You can search for an item name and item code or a brand name
                                 </small>
 
                                 @error('selectedItem')
@@ -124,8 +124,8 @@
                     @endif
                 @endif
 
+                {{-- Price --}}
                 <div class="form-group row">
-                    {{-- Price --}}
                     <label for="price" class="col-md-4 col-form-label text-md-right">
                         Price:
                     </label>
@@ -134,73 +134,101 @@
                             @money($price ?? 0, 'PHP')
                         </span>
                     </div>
-                    {{-- Price --}}
+                </div>
+                {{-- Price --}}
 
-                    @if(!$hasPricingItem)
-                        <label for="price" class="col-md-4 col-form-label text-md-right mx-2">
+                {{-- Price with Tax --}}
+                <div class="form-group row">
+                    <label for="price" class="col-md-4 col-form-label text-md-right">
+                        Price with Tax:
+                    </label>
+                    <div class="col-md-6">
+                        <span class="form-control border-0 text-right">
+                            @money($priceWithTax ?? 0, 'PHP')
+                        </span>
+                    </div>
+                </div>
+                {{-- Price with Tax --}}
+
+                @if (!$hasPricingItem)
+                    <div class="form-group row">
+                        <label for="price" class="col-md-4 col-form-label text-md-right">
                             Discount:
                         </label>
-                        <div class="col-md-6 mx-2">
+                        <div class="col-md-6">
                             <div class="input-group">
                                 <input wire:model="discount" type="text" class="form-control text-right"
                                     placeholder="Enter discount" aria-label="discount.">
                             </div>
                         </div>
-
-                        <div class="col-md-12 d-flex align-items-center">
-                            <label class="col-md-4 col-form-label text-md-right mx-2">Is discount percentage?</label>
-                            <div class="col-md-6 mx-2">
-                                <span class="switch switch-success switch-sm">
-                                    <label>
-                                        <input wire:model="isPercentage" type="checkbox" checked="checked" name="select"/>
-                                        <span></span>
-                                    </label>
-                                </span>
-                            </div>
-                        </div>
-                    @endif
-
-                    {{-- Markup Percentage --}}
-                    <label for="price" class="col-md-4 col-form-label text-md-right mx-2">
-                        Markup:
-                    </label>
-                    <div class="col-md-6 mx-2">
-                        <div class="input-group">
-                            <input wire:model="priceMarkupPercentage" type="text" class="form-control text-right"
-                                placeholder="Enter markup" aria-label="Markup Percentage.">
-                        </div>
                     </div>
-                    {{-- Markup Percentage --}}
 
-                    <div class="col-md-12 d-flex align-items-center">
-                        <label class="col-md-4 col-form-label text-md-right mx-2">Is markup percentage?</label>
-                        <div class="col-md-6 mx-2">
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label text-md-right">
+                            Is discount percentage?
+                        </label>
+                        <div class="col-md-6">
                             <span class="switch switch-success switch-sm">
                                 <label>
-                                    <input wire:model="isMarkupPercentage" type="checkbox" checked="checked" name="select"/>
+                                    <input wire:model="isPercentage" type="checkbox" checked="checked"
+                                        name="select" />
                                     <span></span>
                                 </label>
                             </span>
                         </div>
                     </div>
+                @endif
 
-                    {{-- Final Price --}}
-                    <label for="priceWithTax" class="col-md-4 col-form-label text-md-right">
-                        Final Price:
+                {{-- Markup Percentage --}}
+                <div class="form-group row">
+                    <label for="price" class="col-md-4 col-form-label text-md-right">
+                        Markup:
                     </label>
                     <div class="col-md-6">
-                        <span class="form-control border-0 text-right">
-                            @money($priceWithTax ?? 0, 'PHP')
-                            @if ($priceMarkupPercentage)
-                                + @money($priceMarkupAmount, 'PHP')
-                                ({{ number_format(floatval($priceMarkupPercentage), 2) }}{{ $this->isMarkupPercentage ? '%' : null }})
-                                = @money($taxedPriceWithMarkup, 'PHP')
-                            @endif
+                        <div class="input-group">
+                            <input wire:model="priceMarkupPercentage" type="text" class="form-control text-right"
+                                placeholder="Enter markup" aria-label="Markup Percentage.">
+                        </div>
+                    </div>
+                </div>
+                {{-- Markup Percentage --}}
+
+                <div class="form-group row">
+                    <label class="col-md-4 col-form-label text-md-right">
+                        Is markup percentage?
+                    </label>
+                    <div class="col-md-6">
+                        <span class="switch switch-success switch-sm">
+                            <label>
+                                <input wire:model="isMarkupPercentage" type="checkbox" name="select" />
+                                <span></span>
+                            </label>
                         </span>
                     </div>
-                    {{-- Final Price --}}
+                </div>
 
-                    {{-- Discount --}}
+                {{-- Markup Price --}}
+                @if ($priceMarkupAmount)
+                    <div class="form-group row">
+                        <label for="priceWithTax" class="col-md-4 col-form-label text-md-right">
+                            Markup Price:
+                        </label>
+                        <div class="col-md-6">
+                            <span class="form-control border-0 text-right">
+                                @money($priceWithTax ?? 0, 'PHP')
+                                @if ($priceMarkupPercentage)
+                                    + @money($priceMarkupAmount, 'PHP')
+                                    ({{ number_format(floatval($priceMarkupPercentage), 2) }}{{ $this->isMarkupPercentage ? '%' : null }})
+                                    = @money($taxedPriceWithMarkup, 'PHP')
+                                @endif
+                            </span>
+                        </div>
+                    </div>
+                @endif
+                {{-- Markup Price --}}
+
+                {{-- Discount --}}
+                <div class="form-group row">
                     <label for="discount" class="col-md-4 col-form-label text-md-right">
                         Discount @if ($isPercentage) Rate
                         @endif:
@@ -214,19 +242,21 @@
                             @endif
                         </span>
                     </div>
-                    {{-- Discount --}}
+                </div>
+                {{-- Discount --}}
 
-                    {{-- Discounted Price --}}
-                    <label for="discountedPrice" class="col-md-4 col-form-label text-md-right">
-                        Discounted Price:
+                {{-- Final Price --}}
+                <div class="form-group row">
+                    <label for="finalPrice" class="col-md-4 col-form-label text-md-right">
+                        Final Price:
                     </label>
                     <div class="col-md-6">
                         <span class="form-control border-0 text-right">
-                            @money($discountedPrice ?? 0, 'PHP')
+                            @money($finalPrice ?? 0, 'PHP')
                         </span>
                     </div>
-                    {{-- Discounted Price --}}
                 </div>
+                {{-- Final Price --}}
 
                 {{-- Selected Sizes --}}
                 @if ($selectedItem)
@@ -380,9 +410,10 @@
                 <div class="form-group row mb-0">
                     <div class="col-md-6 offset-md-4 d-flex justify-content-end">
                         <button wire:loading.attr="disabled" type="submit" class="btn btn-primary"
-                        @if (($booking->is_booking && $this->totalQuantity <= 0) ||
-                        $this->errorMessage ||
-                        ($this->hasItemVariants && !$this->selectedVariant)) disabled @endif>
+                            @if (
+                                ($booking->is_booking && $this->totalQuantity <= 0) ||
+                                    $this->errorMessage ||
+                                    ($this->hasItemVariants && !$this->selectedVariant)) disabled @endif>
                             @if ($bookingItemId) Update
                             @else
                                 Create @endif

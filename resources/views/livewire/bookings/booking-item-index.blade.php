@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Item
+                Booking Items
             </h3>
         </div>
         <div class="card-toolbar">
@@ -27,16 +27,31 @@
                             class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
-                                    <th>Item</th>
-                                    <th>Quantity</th>
-                                    <th>UOM</th>
-                                    <th class="text-center">Price</th>
-                                    <th class="text-center">Total Price</th>
-                                    <th class="text-center">Discount</th>
-                                    <th class="text-center">Disc Total Price</th>
-                                    <th></th>
+                                    <th style="width: 30%">
+                                        Item
+                                    </th>
+                                    <th style="width: 12.5%">
+                                        Quantity
+                                    </th>
+                                    <th style="width: 7.5%">
+                                        UOM
+                                    </th>
+                                    <th style="width: 17.5%" class="text-center">
+                                        Price
+                                    </th>
+                                    <th style="width: 12.5%" class="text-center">
+                                        Total Price
+                                    </th>
+                                    <th style="width: 12.5%" class="text-center">
+                                        Discount
+                                    </th>
+                                    <th style="width: 12.5%" class="text-center">
+                                        Disc Total Price
+                                    </th>
+                                    <th style="width: 7.5%"></th>
                                 </tr>
                             </thead>
+
                             <tbody>
                                 @foreach ($bookingItems as $bookingItem)
                                     <tr>
@@ -48,16 +63,17 @@
                                                 @else
                                                     <div class="symbol symbol-50 symbol-light-success">
                                                         <div class="symbol-label font-size-h5">
-                                                            {{ strToUpper(substr($bookingItem->item->name, 0, 3)) }}
+                                                            {{ strToUpper(substr(preg_replace('/[^a-zA-Z0-9\s]/', '', $bookingItem->item), 0, 3)) }}
                                                         </div>
                                                     </div>
                                                 @endif
                                                 <div class="ml-3">
-                                                    <a href="{{ route('items.show', $bookingItem->item->id) }}"
+                                                    <a href="{{ route('items.show', $bookingItem->item_id) }}"
                                                         class="line-height-sm d-block pb-2">
-                                                        {{ $bookingItem->item->name }}
+                                                        {{ $bookingItem->item }}
                                                     </a>
-                                                    <span class="text-muted font-weight-bold"> #{{ $bookingItem->id }}
+                                                    <span class="text-muted font-weight-bold">
+                                                        #{{ $bookingItem->id }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -71,7 +87,8 @@
                                             @endforeach
 
                                             @if ($bookingItem->quantity_by_piece)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                <span
+                                                    class="text-dark-75 line-height-sm d-block pt-3 pb-3 align-self-center">
                                                     {{ round($bookingItem->quantity_by_piece, 3) }}
                                                 </span>
                                             @endif
@@ -94,16 +111,13 @@
 
                                         <td class="text-center">
                                             @foreach ($bookingItem->sizes as $size)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
+                                                <span
+                                                    class="text-dark-75 line-height-sm d-block pt-3 pb-3 flex-column text-center">
                                                     @if ($bookingItem->price_markup_amount)
-                                                        <div>
-                                                            @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
-                                                            + @money($bookingItem->price_markup_amount * $size->quantity ?? 0, 'PHP')
-                                                            ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
-                                                        </div>
-                                                        <div class="mt-2">
-                                                            = @money($bookingItem->taxed_price_with_markup * $size->quantity ?? 0, 'PHP')
-                                                        </div>
+                                                        @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
+                                                        + @money($bookingItem->price_markup_amount * $size->quantity ?? 0, 'PHP')
+                                                        ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
+                                                        = @money($bookingItem->taxed_price_with_markup * $size->quantity ?? 0, 'PHP')
                                                     @else
                                                         @money($bookingItem->price_with_tax * $size->quantity ?? 0, 'PHP')
                                                     @endif
@@ -111,18 +125,15 @@
                                             @endforeach
 
                                             @if ($bookingItem->quantity_by_piece)
-                                                <span class="text-dark-75 line-height-sm d-block pt-3 pb-3 flex-column">
+                                                <span
+                                                    class="text-dark-75 line-height-sm d-block pt-3 pb-3 flex-column text-center">
                                                     @if ($bookingItem->price_markup_amount)
-                                                        <div>
-                                                            @money($bookingItem->price_with_tax ?? 0, 'PHP')
-                                                            + @money($bookingItem->price_markup_amount ?? 0, 'PHP')
-                                                                ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
-                                                        </div>
-                                                        <div class="mt-2">
-                                                            = @money($bookingItem->taxed_price_with_markup * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                        </div>
+                                                        @money($bookingItem->price_with_tax ?? 0, 'PHP')
+                                                        + @money($bookingItem->price_markup_amount ?? 0, 'PHP')
+                                                        ({{ $bookingItem->price_markup_percentage }}{{ $bookingItem->is_markup_percentage ? '%' : null }})
+                                                        = @money($bookingItem->taxed_price_with_markup ?? 0, 'PHP')
                                                     @else
-                                                        @money($bookingItem->price_with_tax * $bookingItem->quantity_by_piece ?? 0, 'PHP')
+                                                        @money($bookingItem->price_with_tax ?? 0, 'PHP')
                                                     @endif
                                                 </span>
                                             @endif
@@ -167,17 +178,13 @@
                                         <td class="text-center">
                                             @foreach ($bookingItem->sizes as $size)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @money((($bookingItem->taxed_price_with_markup * (100 - $bookingItem->discount)) / 100) * $size->total_quantity ?? 0, 'PHP')
+                                                    @money($bookingItem->final_price * $size->total_quantity ?? 0, 'PHP')
                                                 </span>
                                             @endforeach
 
-                                            @if ($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                            @if ($bookingItem->quantity_by_piece)
                                                 <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
-                                                    @if ($bookingItem->is_discount_percentage)
-                                                        @money((($bookingItem->taxed_price_with_markup * (100 - $bookingItem->discount)) / 100) * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                    @else
-                                                        @money(($bookingItem->taxed_price_with_markup - $bookingItem->discount) * $bookingItem->quantity_by_piece ?? 0, 'PHP')
-                                                    @endif
+                                                    @money($bookingItem->final_price * $bookingItem->quantity_by_piece ?? 0, 'PHP')
                                                 </span>
                                             @endif
                                         </td>
