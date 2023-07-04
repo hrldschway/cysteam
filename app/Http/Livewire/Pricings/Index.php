@@ -3,136 +3,72 @@
 namespace App\Http\Livewire\Pricings;
 
 use App\Models\Pricing;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Illuminate\Support\Str;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, CustomWithPagination;
 
     protected $paginationTheme = 'bootstrap';
-
     protected $queryString = [
-        'page' => ['except' => 1]
+        'page' => ['except' => 1],
+        'search' => ['except' => '']
     ];
 
-    public $searchQuery = '';
+    public $search;
 
-    public $isModal = false;
-
-    public $pricingId;
-
-    public $name, $description, $sales_discount, $fixed_discount, $discount_rate;
-    public $is_percentage = 1;
-    public $isButtonEnabled = true;
-
-    protected function rules()
+    public function getListeners()
     {
         return [
-            'name' => ['required'],
-            'description' => ['nullable'],
-            'sales_discount' => ['nullable', 'integer', 'between:0,100'],
-            'fixed_discount' => ['nullable', 'numeric', 'min:0', function($attribute, $value, $onFailure) {
-                return Str::contains($value, '-') ? $onFailure('Enter a valid fixed discount.') : null;
-            }],
-            'is_percentage' => ['nullable'],
-            'discount_rate' => ['nullable', 'integer', 'between:0,100']
+            'refresh' => '$refresh',
+            'deletePricing'
         ];
     }
 
-    public function updated($propertyName)
+    public function delete(Pricing $pricing)
     {
-        $this->validateOnly($propertyName);
-    }
-
-    public function updatedSearchQuery()
-    {
-        $this->resetPage();
-    }
-
-    private function resetForm()
-    {
-        $this->reset([
-            'name',
-            'description',
-            'sales_discount',
-            'fixed_discount',
-            'is_percentage',
-            'discount_rate',
-            'isButtonEnabled',
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Pricing',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deletePricing',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['pricing' => $pricing->id]
         ]);
     }
 
-    public function openCreateModal()
+    public function deletePricing($data)
     {
-        $this->resetForm();
-        $this->isModal = true;
-    }
+        if ($pricing = Pricing::find(Arr::get($data, 'data.pricing'))) {
+            $pricing->delete();
 
-    public function closeCreateModal()
-    {
-        $this->isModal = false;    
-    }
+            foreach ($pricing->pricingItems as $pricingItem) {
+                $pricingItem->delete();
+            }
 
-    public function openEditModal($pricingId)
-    {
-        $this->reset('isButtonEnabled');
-        
-        $pricing = Pricing::find($pricingId);
-        $this->pricingId = $pricingId;
-
-        $this->name = $pricing->name;
-        $this->description = $pricing->description;
-        $this->sales_discount = $pricing->sales_discount;
-        $this->fixed_discount = $pricing->fixed_discount;
-        $this->is_percentage = $pricing->is_percentage;
-        $this->discount_rate = $pricing->discount_rate;
-
-        $this->isModal = true;
-    }
-
-    public function confirm($pricingId)
-    {
-        $this->dispatchBrowserEvent('swal:confirm', ['pricingId' => $pricingId]);
-    }
-    
-    public function confirmDelete($pricingId)
-    {
-        session()->flash('status', 'Pricing was deleted!');
-
-        Pricing::find($pricingId)->delete();
-    }
-    
-    public function store()
-    {
-        $validated = $this->validate();
-
-        if (!$this->isButtonEnabled) {
-            return;
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The pricing has been deleted.',
+            ]);
         }
-
-        Pricing::updateOrCreate(['id' => $this->pricingId], [
-            'name' => $validated['name'],
-            'description' => $validated['description'],
-            'sales_discount' => $validated['sales_discount'],
-            'fixed_discount' => $validated['fixed_discount'],
-            'is_percentage' => $validated['is_percentage'],
-            'discount_rate' => $validated['discount_rate']
-        ]);
-
-        session()->flash('message', $this->pricingId ? 'Pricing was updated.' : 'Pricing was created.');
-        
-        $this->isButtonEnabled = false;
-        
-        $this->closeCreateModal();
     }
 
     public function render()
     {
-        $pricings = Pricing::when($this->searchQuery, function($query) {
-                $query->whereName($this->searchQuery);
-            })->paginate();
+        $pricings = Pricing::searchPricings($this->search)
+            ->orderByDesc('id')->paginate();
 
         return view('livewire.pricings.index', compact('pricings'));
     }

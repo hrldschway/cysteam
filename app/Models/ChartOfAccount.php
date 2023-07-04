@@ -68,4 +68,9 @@ class ChartOfAccount extends Model
     {
         return $this->hasMany(PayableVoucherTransaction::class);
     }
+
+    public function banks()
+    {
+        return $this->hasMany(Bank::class);
+    }
 }

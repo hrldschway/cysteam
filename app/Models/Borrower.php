@@ -24,8 +24,16 @@ class Borrower extends Model
     public function scopeSearchBorrowers($query, $search = '')
     {
         return $query->where(function($query) use($search) {
-                    $query->where('borrower_no', 'LIKE', '%' . $search . '%');
+            $query->whereHas('customer', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('company', 'LIKE', '%' . $search . '%');
                 });
+            })->orWhere(function ($query) use ($search) {
+                $query->whereNotNull('borrower_no')
+                    ->where('borrower_no', 'LIKE', '%' . $search . '%');
+            });
+        });
     }
 
     public function customer()
