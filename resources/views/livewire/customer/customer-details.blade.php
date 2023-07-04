@@ -144,20 +144,20 @@
                                     </a>
                                 @else
                                     <span wire:click="$emit('openModal', 'customer.pricing.form', {{ json_encode(['customerId' => $customer->id]) }})" 
-                                        class="label label-primary label-inline font-weight-lighter cursor-pointer mr-2">
-                                        <i class="la la-plus icon-sm text-white mr-1"></i>
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="la la-plus icon-nm text-primary mr-1"></i>
                                         Attach Pricing
                                     </span>
                                 @endif
                                 @if($customer->pricing_id)
                                     <span wire:click="$emit('openModal', 'customer.pricing.form', {{ json_encode(['customerId' => $customer->id]) }})" 
-                                        class="label label-primary label-inline font-weight-lighter cursor-pointer mr-2">
-                                        <i class="la la-edit icon-sm text-white mr-1"></i>
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="la la-edit icon-nm text-success mr-1"></i>
                                         Update Pricing
                                     </span>
                                     <span wire:click="detach({{ $customer->id }})" 
-                                        class="label label-danger label-inline font-weight-lighter cursor-pointer mr-2">
-                                        <i class="flaticon-delete icon-sm text-white mr-1"></i>
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="flaticon-delete icon-sm text-danger mr-1"></i>
                                         Detach Pricing
                                     </span>
                                 @endif
