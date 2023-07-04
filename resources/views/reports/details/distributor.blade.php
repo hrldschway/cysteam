@@ -3,16 +3,16 @@
     <div class="card-body">
         <!-- begin: Invoice-->
         <div class="d-flex align-items-center justify-content-between">
-            @if(env('RECEIPT_MID_LOGO'))
-            <div class="col-xl-4">
-                <h1 class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">
-                    {{ companyDetails('NAME') }}</h1>
-            </div>
-            <div class="col-xl-4 d-flex justify-content-center">
-                @if ($receiptLogo)
-                    <img src="{{ $receiptLogo }}" style="height: 100px; width: auto">
-                @endif
-            </div>
+            @if (env('RECEIPT_MID_LOGO'))
+                <div class="col-xl-4">
+                    <h1 class="text-left {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}" style="letter-spacing: 2px">
+                        {{ companyDetails('NAME') }}</h1>
+                </div>
+                <div class="col-xl-4 d-flex justify-content-center">
+                    @if ($receiptLogo)
+                        <img src="{{ $receiptLogo }}" style="height: 100px; width: auto">
+                    @endif
+                </div>
             @else
                 <div class="col-xl-4">
                     @if ($receiptLogo)
@@ -88,7 +88,7 @@
                     <span class="col-3 text-dark text-lg">Sold to:</span>
                     <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                         <span class="text-md font-weight-bolder">
-                            @if($cart->customer->company)
+                            @if ($cart->customer->company)
                                 {{ $cart->customer->company }}
                             @else
                                 {{ $cart->customer->name }}
@@ -141,7 +141,7 @@
                 </div>
                 <div class="d-flex">
                     <span class="col-3 text-nowrap text-lg">Salesman:</span>
-                    @if($cart->salesperson)
+                    @if ($cart->salesperson)
                         <span class="col-9 text-left ml-10 text-lg {{ ENV('RECEIPT_FONT_WEIGHT_BOLD') }}">
                             {{ $cart->salesperson->user->name }}
                         </span>
@@ -154,13 +154,27 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th class="text-left text-nowrap">Item Code</th>
-                        <th class="text-left text-nowrap">Product Description</th>
-                        <th class="text-left text-nowrap">UOM</th>
-                        <th class="text-center text-nowrap">Qty</th>
-                        <th class="text-left text-nowrap">Unit Price</th>
-                        <th class="text-left text-nowrap">Discount</th>
-                        <th class="text-right text-nowrap">Amount</th>
+                        <th class="text-left text-nowrap">
+                            Item Code
+                        </th>
+                        <th class="text-left text-nowrap">
+                            Product Description
+                        </th>
+                        <th class="text-left text-nowrap">
+                            UOM
+                        </th>
+                        <th class="text-center text-nowrap">
+                            Qty
+                        </th>
+                        <th class="text-left text-nowrap">
+                            Unit Price
+                        </th>
+                        <th class="text-left text-nowrap">
+                            Discount
+                        </th>
+                        <th class="text-right text-nowrap">
+                            Amount
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -215,7 +229,7 @@
                                 @endif
                             </td>
                             <td class="text-right text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
-                                @money($receiptItem->total_quantity * $receiptItem->unit_price_with_discount ?? 0, 'PHP')
+                                @money($receiptItem->final_price * $receiptItem->total_quantity ?? 0, 'PHP')
                             </td>
                         </tr>
                     @endforeach
@@ -225,11 +239,12 @@
 
         <div class="d-flex justify-content-start">
             <div class="mt-4 d-flex flex-col mr-4">
-
                 <div class="d-flex flex-col border border-dark rounded-md p-3" style="width: 20rem; height: 23rem">
-                    <span class="text-center text-lg font-weight-bold">AUTHORIZED SIGNATURES</span>
+                    <span class="text-center text-lg font-weight-bold">
+                        AUTHORIZED SIGNATURES
+                    </span>
                     <div class="d-flex flex-col">
-                        @if(env('RECEIPT_AUTHORIZED_SIGNATURES'))
+                        @if (env('RECEIPT_AUTHORIZED_SIGNATURES'))
                             <div class="d-flex flex-col mt-19">
                                 <span class="text-center text-md border-top border-dark">
                                     PREPARED BY
@@ -246,9 +261,15 @@
                                 </span>
                             </div>
                         @else
-                            <span class="border-top border-dark text-center text-md mt-19">ENTRANCE</span>
-                            <span class="border-top border-dark text-center text-md mt-19">WAREHOUSE</span>
-                            <span class="border-top border-dark text-center text-md mt-19">DISTRIBUTION</span>
+                            <span class="border-top border-dark text-center text-md mt-19">
+                                ENTRANCE
+                            </span>
+                            <span class="border-top border-dark text-center text-md mt-19">
+                                WAREHOUSE
+                            </span>
+                            <span class="border-top border-dark text-center text-md mt-19">
+                                DISTRIBUTION
+                            </span>
                         @endif
                     </div>
                 </div>
@@ -271,7 +292,8 @@
                     </div>
                 </div> --}}
             </div>
-            <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4" style="height: 28.5rem; width: 24rem">
+            <div class="border border-dark rounded-md mt-4 p-2 text-center mr-4"
+                style="height: 28.5rem; width: 24rem">
                 <span class="text-center w-100 text-lg font-weight-bold">TERMS & CONDITIONS</span>
                 <div class="border-bottom border-dark w-100 mt-2"></div>
                 <p class="mt-2 text-justify" style="font-size: 12px; text-align: left">
@@ -391,13 +413,13 @@
         <div class="text-center my-20">
             <span class="text-lg text-dark">
                 @if (companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') &&
-                    companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
+                        companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_WORDS'))
                     "THIS SALES INVOICE SHALL BE VALID FOR
                     {{ strtoupper(companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_WORDS')) }}
                     ({{ companyReceiptDetails('SALES_INVOICE_VALIDITY_IN_NUMBER') }})
                     YEARS FROM THE DATE OF ATP"
                 @else
-                    @if(env('RECEIPT_FOOTER_MESSAGE'))
+                    @if (env('RECEIPT_FOOTER_MESSAGE'))
                         "{{ env('RECEIPT_FOOTER_MESSAGE') }}"
                     @else
                         "THIS SALES INVOICE SHALL BE VALID FOR FIVE (5) YEARS FROM THE DATE OF ATP"
