@@ -14,7 +14,7 @@ class AddFinalPriceColumnToCartItemsTable extends Migration
     public function up()
     {
         Schema::table('cart_items', function (Blueprint $table) {
-            $table->decimal('final_price', 16, 3)->nullable()->after('price');
+            $table->decimal('final_price', 16, 2)->nullable()->after('price');
         });
     }
 
