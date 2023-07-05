@@ -11,10 +11,6 @@ class NetworkFlowOperationWarehouse extends Model
 
 	protected $fillable = ['network_flow_operation_id', 'date', 'employee_id', 'remarks'];
 
-    protected $casts = [
-        'date' => 'date',
-    ];
-
     public function networkFlowOperation()
     {
         return $this->belongsTo(NetworkFlowOperation::class);
