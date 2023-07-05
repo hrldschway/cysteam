@@ -1,5 +1,5 @@
 <div class="timeline-item">
-    @if ($networkFlowOperation->state == 'In-progress')
+    @if ($networkFlowOperation->state == 'In-Progress')
         <div wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.warehouse-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
             class="timeline-media cursor-pointer">
             <i class="flaticon2-hourglass-1 text-warning"></i>
