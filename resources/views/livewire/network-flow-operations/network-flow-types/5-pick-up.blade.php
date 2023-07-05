@@ -20,10 +20,8 @@
                             <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($networkFlowOperation->networkFlowOperationDelivery->date)) }}</span>
                         @endif
                     </div>
-                    @if($networkFlowOperation->networkFlowOperationDelivery)
-                        <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationDeliveryId' => $networkFlowOperation->networkFlowOperationDelivery->id]) }})"
-                            class="la la-edit text-muted cursor-pointer" data-title="Update pick up" data-toggle="tooltip"></i>
-                    @endif
+					<i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationDeliveryId' => $networkFlowOperation->networkFlowOperationDelivery->id]) }})"
+						class="la la-edit text-muted cursor-pointer" data-title="Update pick up" data-toggle="tooltip"></i>
                 </div>
                 <div class="d-flex flex-col mt-4">
                     <div class="d-flex align-items-center">
