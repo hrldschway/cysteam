@@ -18,6 +18,6 @@ trait CustomerPresenter
             return $customerStreet . $customerBarangay . $customerMunicipality;
         }
 
-        return 'asd';
+        return '';
     }
 }
