@@ -13,31 +13,35 @@
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div class="w-100 d-flex flex-col">
                 <div class="w-100 d-flex align-items-center justify-content-between">
-					@if($networkFlowOperation->networkFlowOperationWarehouse)
                     <div class="d-flex align-items-center">
                         <span class="text-dark-75 font-weight-bolder">Warehouse</span>
+                        @if($networkFlowOperation->networkFlowOperationWarehouse)
                             <span class="text-muted mx-2">&#x25CF;</span>
                             <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($networkFlowOperation->networkFlowOperationWarehouse->date)) }}</span>
+                        @endif
                     </div>
+                    @if($networkFlowOperation->networkFlowOperationWarehouse)
                         <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.warehouse-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationWarehouseId' => $networkFlowOperation->networkFlowOperationWarehouse->id]) }})"
                             class="la la-edit text-muted cursor-pointer" data-title="Update warehouse" data-toggle="tooltip"></i>
                     @endif
                 </div>
                 <div class="d-flex flex-col mt-4">
-					@if($networkFlowOperation->networkFlowOperationWarehouse)
-						@if($networkFlowOperation->networkFlowOperationWarehouse->employee)
-							<div class="d-flex align-items-center">
-								<span class="text-dark-50 font-weight-bold mr-2">Employee:</span>
-								<span class="text-dark-75 font-weight-bold">{{ $networkFlowOperation->networkFlowOperationWarehouse->employee->full_name }}</span>
-							</div>
-						@endif
-						@if($networkFlowOperation->networkFlowOperationWarehouse->employee)
-							<div class="d-flex align-items-center">
-								<span class="text-dark-50 font-weight-bold mr-2">Remarks:</span>
-								<span class="text-dark-75 font-weight-bold">{{ $networkFlowOperation->networkFlowOperationWarehouse->remarks }}</span>
-							</div>
-						@endif
-					@endif
+					<div class="d-flex align-items-center">
+						<span class="text-dark-50 font-weight-bold mr-2">Employee:</span>
+						<span class="text-dark-75 font-weight-bold">
+							@if($networkFlowOperation->networkFlowOperationWarehouse)
+								{{ $networkFlowOperation->networkFlowOperationWarehouse->employee->full_name }}
+							@endif
+						</span>
+					</div>
+					<div class="d-flex align-items-center">
+						<span class="text-dark-50 font-weight-bold mr-2">Remarks:</span>
+						<span class="text-dark-75 font-weight-bold">
+							@if($networkFlowOperation->networkFlowOperationWarehouse)
+								{{ $networkFlowOperation->networkFlowOperationWarehouse->remarks }}
+							@endif
+						</span>
+					</div>
                     @if($networkFlowOperation->user)
                         <div class="d-flex align-items-center">
                             <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
