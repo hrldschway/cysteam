@@ -21,8 +21,8 @@ class CreateNetworkFlowOperationBankDepositsTable extends Migration
             $table->text('bank_address')->nullable();
             $table->timestamps();
 
-			$table->foreign('network_flow_operation_id')->references('id')->on('network_flow_operations');
-			$table->foreign('depositted_by')->references('id')->on('employees');
+            $table->foreign('network_flow_operation_id', 'nfo_bank_deposits_nfo_id_foreign')->references('id')->on('network_flow_operations');
+            $table->foreign('depositted_by')->references('id')->on('employees');
         });
     }
 
