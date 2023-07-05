@@ -17,14 +17,14 @@ class CreateNetworkFlowOperationDeliveriesTable extends Migration
             $table->id();
             $table->unsignedBigInteger('network_flow_operation_id');
             $table->date('date');
-			$table->string('received_by')->nullable();
-			$table->string('plate_number')->nullable();
-			$table->string('driver')->nullable();
+            $table->string('received_by')->nullable();
+            $table->string('plate_number')->nullable();
+            $table->string('driver')->nullable();
             $table->unsignedBigInteger('employee_id');
             $table->timestamps();
 
-			$table->foreign('network_flow_operation_id')->references('id')->on('network_flow_operations');
-			$table->foreign('employee_id')->references('id')->on('employees');
+            $table->foreign('network_flow_operation_id', 'nfo_bank_deliveries_nfo_id_foreign')->references('id')->on('network_flow_operations');
+            $table->foreign('employee_id')->references('id')->on('employees');
         });
     }
 
