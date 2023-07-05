@@ -27,9 +27,9 @@ class CreateNetworkFlowOperationRemittancesTable extends Migration
             $table->text('reference_number');
             $table->timestamps();
 
-			$table->foreign('network_flow_operation_id')->references('id')->on('network_flow_operations');
-			$table->foreign('remitted_to')->references('id')->on('employees');
-			$table->foreign('remitted_by')->references('id')->on('employees');
+            $table->foreign('network_flow_operation_id', 'nfo_remittances_nfo_id_foreign')->references('id')->on('network_flow_operations');
+            $table->foreign('remitted_to')->references('id')->on('employees');
+            $table->foreign('remitted_by')->references('id')->on('employees');
         });
     }
 

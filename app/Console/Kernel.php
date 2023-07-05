@@ -19,7 +19,7 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         GeneratePurchaseRequest::class,
         ItemExpiration::class,
-        LowStocksMonitoring::class,
+        LowStocksMonitoring::class
     ];
 
     /**
@@ -30,21 +30,21 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-		//Todo: review these commands
+        //Todo: review these commands
         $schedule->command('stocks:low-stocks-monitoring')->twiceDaily(8, 16);
         $schedule->command('loan-penalty:automate')->cron('0 0 * * *');
         $schedule->command('inventory:expiration')->daily();
         $schedule->command('item-ending-inventories:generate')->cron('00 19-22 * * *');
         $schedule->command(GeneratePurchaseRequest::class)->everyTwoMinutes();
-
-		$schedule->command('accounting:process-accounting-transactions')->everyThirtyMinutes();
+        $schedule->command('accounting:process-accounting-transactions')->everyThirtyMinutes();
+        $schedule->command('network-flow-operation:generate')->everyMinute();
 
         if (env('APP_ENABLED') == 1) {
             // $schedule->command('prepare:items')->everyMinute();
             // $schedule->command('sync:items-to-firestore')->everyMinute();
             // $schedule->command('advance:item-inventory-movement')->dailyAt('02:00');
             $schedule->command(FirestoreGetNotServedItems::class)->everyFifteenMinutes();
-			$schedule->command('sync:firestore')->everyMinute();
+            $schedule->command('sync:firestore')->everyMinute();
         }
     }
 

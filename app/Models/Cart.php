@@ -38,7 +38,8 @@ class Cart extends Model
         'document_id',
         'split_payments',
         'shipping_method',
-        'ship_to'
+        'ship_to',
+        'has_network_flow_operation'
     ];
 
     protected $appends = [
@@ -243,6 +244,11 @@ class Cart extends Model
     public function adjustment()
     {
         return $this->morphOne(Adjustment::class, 'transaction');
+    }
+
+    public function networkFlowOperation()
+    {
+        return $this->morphOne(NetworkFlowOperation::class, 'source');
     }
 
     public function receipts()

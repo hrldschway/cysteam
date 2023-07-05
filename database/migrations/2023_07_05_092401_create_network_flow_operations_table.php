@@ -18,8 +18,8 @@ class CreateNetworkFlowOperationsTable extends Migration
             $table->unsignedBigInteger('source_id');
             $table->string('source_type');
             $table->string('type');
-            $table->unsignedBigInteger('user_id');
-			$table->string('state'); // In-Progress | Completed
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->string('state');
             $table->timestamps();
         });
     }

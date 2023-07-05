@@ -20,12 +20,12 @@ class CreateNetworkFlowOperationCollectionsTable extends Migration
             $table->unsignedBigInteger('employee_id');
             $table->string('collected_from')->nullable();
             $table->string('payment_method');
-			$table->string('reference_number')->nullable();
-			$table->string('state'); // Collected with Cash | Collected with Credit | Collection Fail
+            $table->string('reference_number')->nullable();
+            $table->string('state'); // Collected with Cash | Collected with Credit | Collection Fail
             $table->timestamps();
 
-			$table->foreign('network_flow_operation_id')->references('id')->on('network_flow_operations');
-			$table->foreign('employee_id')->references('id')->on('employees');
+            $table->foreign('network_flow_operation_id', 'nfo_collections_nfo_id_foreign')->references('id')->on('network_flow_operations');
+            $table->foreign('employee_id')->references('id')->on('employees');
         });
     }
 

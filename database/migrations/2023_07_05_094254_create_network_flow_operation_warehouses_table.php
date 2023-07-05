@@ -18,11 +18,11 @@ class CreateNetworkFlowOperationWarehousesTable extends Migration
             $table->unsignedBigInteger('network_flow_operation_id');
             $table->date('date');
             $table->unsignedBigInteger('employee_id')->nullable();
-			$table->string('remarks')->nullable();
+            $table->string('remarks')->nullable();
             $table->timestamps();
 
-			$table->foreign('network_flow_operation_id')->references('id')->on('network_flow_operations');
-			$table->foreign('employee_id')->references('id')->on('employees');
+            $table->foreign('network_flow_operation_id', 'nfo_bank_warehouses_nfo_id_foreign')->references('id')->on('network_flow_operations');
+            $table->foreign('employee_id')->references('id')->on('employees');
         });
     }
 
