@@ -15,4 +15,19 @@ class NetworkFlowOperation extends Model
     {
         return $this->morphTo();
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function networkFlowOperationWarehouse()
+    {
+        return $this->hasOne(NetworkFlowOperationWarehouse::class);
+    }
+
+    public function networkFlowOperationDelivery()
+    {
+        return $this->hasOne(NetworkFlowOperationDelivery::class);
+    }
 }
