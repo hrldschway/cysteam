@@ -54,12 +54,7 @@ class RepaymentForm extends Component
             'payment.check_number' => ['nullable'],
             'payment.payment_amount_type' => ['nullable'],
             'principal_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
-            'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0',
-			function ($attr, $val, $fail) {
-                if ($val > $this->collectionTransaction->interest_balance || $val < $this->amortizationSchedule->interest_balance) {
-                    $fail('The amount of interest needs to match the figure stated in the amortization schedule for interest.');
-                }
-            }],
+            'interest_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
             'vat_amount' => ['nullable', 'numeric', 'between:0,9999999999.99', 'min:0'],
         ];
     }
@@ -74,10 +69,6 @@ class RepaymentForm extends Component
         $this->validate();
 		if ($this->principal_amount > $this->loanPrincipalBalance) {
 			return  session()->flash('message', "You can't make this repayment because you're paying back a sum that exceeds the principal balance.");
-		}
-
-		if ($this->interest_amount > $this->collectionTransaction->principal_balance) {
-			return  session()->flash('message', "You can't make this repayment because you're paying back a sum that exceeds the amortization interest balance.");
 		}
 
         if (!$this->principal_amount && !$this->interest_amount && !$this->vat_amount) {
@@ -163,9 +154,6 @@ class RepaymentForm extends Component
 				$parentCollectionTransaction = $collectionTransaction;
 				$loan = $collectionTransaction->loan;
 				
-				$parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
-				$parentCollectionTransaction->save();
-
 				$parentCollectionTransaction->balance = max($parentCollectionTransaction->balance - $amount, 0);
 				$parentCollectionTransaction->principal_balance = $parentCollectionTransaction->principal_balance - $this->principal_amount;
 				$parentCollectionTransaction->collection_group_id = $collectionTransaction->collection_group_id;
