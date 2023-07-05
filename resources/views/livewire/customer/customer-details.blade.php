@@ -138,31 +138,28 @@
                         <div class="d-flex align-items-center flex-nowrap">
                             <span class="text-muted font-weight-bold mr-2" style="width: 20%">Pricing:</span>
                             <div class="d-flex align-items-center">
-                                @if($customer->pricing)
-                                    <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="mr-10">
+                                @if($customer->pricing_id)
+                                    <a href="{{ route('pricings.show', $customer->pricing->id) }}" class="mr-5">
                                         {{ $customer->pricing->name }}
                                     </a>
                                 @else
-                                    <a href="{{ route('customers.attachPricingForm', $customer->id) }}" 
-                                        class="mr-2" data-title="Attach pricing" data-toggle="tooltip">
-                                        <i class="la la-plus icon-lg text-hover-primary"></i>
-                                    </a>
+                                    <span wire:click="$emit('openModal', 'customer.pricing.form', {{ json_encode(['customerId' => $customer->id]) }})" 
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="la la-plus icon-nm text-primary mr-1"></i>
+                                        Attach Pricing
+                                    </span>
                                 @endif
-                                @if($customer->pricing)
-                                    <a href="{{ route('customers.attachPricingForm', $customer->id) }}" 
-                                        class="mr-2" data-title="Edit pricing" data-toggle="tooltip">
-                                        <i class="la la-edit icon-lg text-hover-primary"></i>
-                                    </a>
-                                    <form action="{{ route('customers.detachPricing', 
-                                        [$customer->id, $customer->pricing_id]) }}" method="post">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button class="btn-link" data-toggle="tooltip"
-                                            data-title="Remove Pricing" type="submit">
-                                            <i class="flaticon-delete icon-md text-hover-danger"></i>
-                                        </button>
-                                    </form>
+                                @if($customer->pricing_id)
+                                    <span wire:click="$emit('openModal', 'customer.pricing.form', {{ json_encode(['customerId' => $customer->id]) }})" 
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="la la-edit icon-nm text-success mr-1"></i>
+                                        Update Pricing
+                                    </span>
+                                    <span wire:click="detach({{ $customer->id }})" 
+                                        class="label label-secondary label-inline font-weight-lighter cursor-pointer mr-2">
+                                        <i class="flaticon-delete icon-sm text-danger mr-1"></i>
+                                        Detach Pricing
+                                    </span>
                                 @endif
                             </div>
                         </div>
