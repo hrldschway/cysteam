@@ -200,6 +200,7 @@ use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\ManualJournalController;
 use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\MerchandiserController;
+use App\Http\Controllers\NetworkFlowOperationController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
@@ -466,6 +467,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'show'])->middleware('can:view,customerCategory')->name('show');
 
         Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->middleware('can:forceDelete,customerCategory')->name('destroy');
+    });
+
+    /**
+     * Routes for Customer Category model.
+     */
+    Route::name('networkFlowOperations.')->group(function () {
+        Route::get('network-flow-operations', [NetworkFlowOperationController::class, 'index'])->name('index');
+        Route::get('network-flow-operations/carts', [NetworkFlowOperationController::class, 'selectCarts'])->name('selectCarts');
     });
 
     /**

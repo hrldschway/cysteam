@@ -1,0 +1,30 @@
+<div class="timeline-item">
+    @if ($networkFlowOperation->state == 'In-progress')
+        <div class="timeline-media cursor-pointer">
+            <i class="flaticon2-hourglass-1 text-warning"></i>
+        </div>
+    @elseif ($networkFlowOperation->state == 'Completed')
+        <div class="timeline-media cursor-pointer">
+            <i class="flaticon2-shield text-success"></i>
+        </div>
+    @endif
+    <div class="timeline-content">
+        <div class="d-flex flex-col mb-3">
+            <div class="d-flex flex-col">
+                <div class="d-flex align-items-center">
+                    <span class="text-dark-75 font-weight-bolder">Booking</span>
+                    <span class="text-muted mx-2">&#x25CF;</span>
+                    <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($cart->created_at)) }}</span>
+                </div>
+            </div>
+            <div class="d-flex flex-col mt-4">
+                <div class="d-flex align-items-center">
+                    <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
+                    <span class="text-dark-75 font-weight-bold">
+                        <i class="la la-robot icon-lg"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
