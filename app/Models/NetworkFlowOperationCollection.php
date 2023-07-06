@@ -9,10 +9,17 @@ class NetworkFlowOperationCollection extends Model
 {
     use HasFactory;
 
-	protected $fillable = ['network_flow_operation_id', 'date', 'employee_id', 'collected_from', 'payment_method', 'reference_number', 'state'];
-
-    protected $casts = [
-        'date' => 'date',
+	protected $fillable = [
+        'network_flow_operation_id', 
+        'date', 
+        'employee_id', 
+        'collected_from', 
+        'payment_method', 
+        'amount',
+        'bank_name',
+        'check_number',
+        'reference_number', 
+        'state'
     ];
 
     public function networkFlowOperation()

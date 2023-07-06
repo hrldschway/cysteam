@@ -11,10 +11,6 @@ class NetworkFlowOperationCounter extends Model
 
 	protected $fillable = ['network_flow_operation_id', 'date', 'office', 'employee_id'];
 
-    protected $casts = [
-        'date' => 'date',
-    ];
-
     public function networkFlowOperation()
     {
         return $this->belongsTo(NetworkFlowOperation::class);

@@ -3,10 +3,12 @@
 namespace App\Console\Commands\NetworkFlowOperation;
 
 use App\Enums\CartPaymentType;
+use App\Enums\CartState;
 use App\Enums\NetworkFlowOperationState;
 use App\Enums\NetworkFlowOperationType;
 use App\Enums\PaymentType;
 use App\Models\Cart;
+use App\Models\CollectionTransaction;
 use App\Models\NetworkFlowOperation;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
@@ -48,21 +50,25 @@ class GenerateRecord extends Command
         try {
             $this->info('Searching for carts...');
             DB::beginTransaction();
-            $instances = Cart::where('has_network_flow_operation', false)->limit(50)->get();
+            $instances = Cart::where('has_network_flow_operation', false)
+                ->where('state', CartState::COMPLETED)->limit(50)
+                    ->orderByDesc('id')->get();
             if ($instances->count()) {
                 $bookingsProgressBar = $this->output->createProgressBar($instances->count());
                 foreach ($instances as $instance) {
                     $this->generateBookingNFO($instance);
                     $this->generateCartNFO($instance);
+                    if ((object_get($instance, 'payment_type') == CartPaymentType::CREDIT)) {
+                        $this->generateDueDateNFO($instance);
+                    }
                     $this->generateDeliveryScheduleNFO($instance);
                     $this->generateWarehouseNFO($instance);
                     $this->generatePickupNFO($instance);
                     $this->generateDeliveredNFO($instance);
                     $this->generateBadOrderNFO($instance);
                     $this->generateSalesReturnNFO($instance);
-                    if (object_get($instance, 'payment_type') === CartPaymentType::CREDIT) {
+                    if (object_get($instance, 'payment_type') == CartPaymentType::CREDIT) {
                         $this->generateCounteringNFO($instance);
-                        $this->generateDueDateNFO($instance);
                         $this->generateCollectionNFO($instance);
                     }
                     $this->generateRemittanceNFO($instance);
@@ -241,16 +247,19 @@ class GenerateRecord extends Command
 
     private function generateDueDateNFO(Model $model)
     {
-        if ($hasDueDateNFO = NetworkFlowOperation::where('source_id', $model->id)
+        if (NetworkFlowOperation::where('source_id', $model->id)
             ->where('source_type', get_class($model))
             ->where('type', NetworkFlowOperationType::DUE_DATE)
             ->doesntExist()
         ) {
+            $hasDueDate = CollectionTransaction::where('source_id', $model->id)
+                ->where('source_type', get_class($model))
+                    ->whereNotNull('due_date_at')->exists();
             $networkFlowOperation = new NetworkFlowOperation([
                 'source_id' => $model->id,
                 'source_type' => get_class($model),
                 'type' => NetworkFlowOperationType::DUE_DATE,
-                'state' => NetworkFlowOperationState::IN_PROGRESS
+                'state' => $hasDueDate ? NetworkFlowOperationState::COMPLETED : NetworkFlowOperationState::IN_PROGRESS
             ]);
             $networkFlowOperation->save();
         }
