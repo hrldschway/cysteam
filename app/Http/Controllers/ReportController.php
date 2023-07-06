@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\CartItemState;
 use App\Enums\CartState;
 use App\Enums\CartPaymentType;
-use App\Enums\CompanyDetailType;
 use App\Enums\ReceiptDetailType;
 use App\Exports\BadOrderItemsExport;
 use App\Exports\CustomerReportDetailsExport;
@@ -58,6 +57,10 @@ class ReportController extends Controller
     public function receiptDetail(Request $request, Cart $cart)
     {
         $receipt = $cart->receipts()->orderByDesc('id')->latest()->first();
+
+        if (!$receipt) {
+            return redirect()->back()->withError('No receipt generated for this cart. Please generate the receipt first.');
+        }
 
         $receiptLogo = File::select('url')
             ->where('file_type', CompanyDetail::class)

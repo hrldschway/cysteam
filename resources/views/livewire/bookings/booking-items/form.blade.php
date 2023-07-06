@@ -150,34 +150,6 @@
                 </div>
                 {{-- Price with Tax --}}
 
-                @if (!$hasPricingItem)
-                    <div class="form-group row">
-                        <label for="price" class="col-md-4 col-form-label text-md-right">
-                            Discount:
-                        </label>
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <input wire:model="discount" type="text" class="form-control text-right"
-                                    placeholder="Enter discount" aria-label="discount.">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group row">
-                        <label class="col-md-4 col-form-label text-md-right">
-                            Is discount percentage?
-                        </label>
-                        <div class="col-md-6">
-                            <span class="switch switch-success switch-sm">
-                                <label>
-                                    <input wire:model="isPercentage" type="checkbox" checked="checked"
-                                        name="select" />
-                                    <span></span>
-                                </label>
-                            </span>
-                        </div>
-                    </div>
-                @endif
 
                 {{-- Markup Percentage --}}
                 <div class="form-group row">
@@ -226,6 +198,35 @@
                     </div>
                 @endif
                 {{-- Markup Price --}}
+
+                @if (!$hasPricingItem)
+                    <div class="form-group row">
+                        <label for="price" class="col-md-4 col-form-label text-md-right">
+                            Discount:
+                        </label>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input wire:model="discount" type="text" class="form-control text-right"
+                                    placeholder="Enter discount" aria-label="discount.">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label text-md-right">
+                            Is discount percentage?
+                        </label>
+                        <div class="col-md-6">
+                            <span class="switch switch-success switch-sm">
+                                <label>
+                                    <input wire:model="isPercentage" type="checkbox" checked="checked"
+                                        name="select" />
+                                    <span></span>
+                                </label>
+                            </span>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Discount --}}
                 <div class="form-group row">

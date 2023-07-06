@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Collection;
 use App\Traits\Cartable;
 use App\Traits\Receiptable;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Checkout extends Component
@@ -33,23 +34,21 @@ class Checkout extends Component
 
     public $remainingAmount;
 
-    public $isButtonEnabled = true;
-    
     public $walletAmount = 0;
     public $selectedWalletTransactions = [];
     public $isUseWallet = false;
-    
+
     protected $listeners = ['getWalletAmount', 'toggleWalletOff'];
 
     protected function rules()
     {
-        if($this->transactionType == CartPaymentType::CHEQUE) {
+        if ($this->transactionType == CartPaymentType::CHEQUE) {
             return [
                 'cash' => ['nullable', 'numeric', 'min:0', 'gte:' . $this->totalPriceWithSalesDiscount],
                 'bank' => ['required'],
                 'cheque' => ['required', 'numeric'],
             ];
-        } elseif($this->transactionType == CartPaymentType::CASH) {
+        } elseif ($this->transactionType == CartPaymentType::CASH) {
             return [
                 'cash' => ['nullable', 'numeric', 'min:0', 'gte:' . $this->remainingAmount],
             ];
@@ -80,7 +79,7 @@ class Checkout extends Component
     {
         $this->walletAmount = $amount;
         $this->selectedWalletTransactions = $walletTransactionIds;
-        
+
         $booking = Booking::find($this->bookingId);
 
         if ($booking->sales_discount_price > $this->walletAmount) {
@@ -104,10 +103,10 @@ class Checkout extends Component
     public function updatedCash($value)
     {
         if (!$value) $value = 0;
-        
+
         $this->change = $value - $this->remainingAmount;
 
-        if($this->transactionType == CartPaymentType::CHEQUE) {
+        if ($this->transactionType == CartPaymentType::CHEQUE) {
             $this->change = $value - $this->totalPriceWithSalesDiscount;
         }
     }
@@ -116,8 +115,7 @@ class Checkout extends Component
     {
         $this->isCreditLimitReached = false;
 
-        if($value == CartPaymentType::CREDIT)
-        {
+        if ($value == CartPaymentType::CREDIT) {
             $booking = Booking::find($this->bookingId);
 
             $customerCreditLimit = $booking->customer->credit_limit;
@@ -135,9 +133,7 @@ class Checkout extends Component
 
     public function checkout()
     {
-        ($this->transactionType == CartPaymentType::CASH()
-            || $this->transactionType == CartPaymentType::CHEQUE())
-            && $this->validate();
+        $this->validate();
 
         $booking = Booking::find($this->bookingId);
 
@@ -146,43 +142,53 @@ class Checkout extends Component
                 $this->addError('cash', "The cash field is required.");
                 return;
             }
-    
+
             if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
                 $this->addError('cash', "The cash field is required for the remaining amount.");
                 return;
             }
         }
 
-        if ($this->isButtonEnabled && $this->isCreditLimitReached === false) {
-            $inputAmount = $this->validate()['cash'] ? $this->validate()['cash'] : 0;
-            $cash = $inputAmount + $this->walletAmount;
-            
-            if ($this->walletAmount > $booking->sales_discount_price) {
-                $cash = $booking->sales_discount_price + $inputAmount;
-            }
+        if ($this->isCreditLimitReached === false) {
+            try {
+                DB::beginTransaction();
+                $inputAmount = (float) $this->cash;
+                $cash = $inputAmount + $this->walletAmount;
 
-            $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $inputAmount, $this->selectedWalletTransactions);
-            $this->assignCartItemsInventories($cart);
+                if ($this->walletAmount > $booking->sales_discount_price) {
+                    $cash = $booking->sales_discount_price + $inputAmount;
+                }
 
-            $this->generateReceipt($cart, true);
+                $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $inputAmount, $this->selectedWalletTransactions);
+                $this->assignCartItemsInventories($cart);
 
-            $this->isButtonEnabled = false;
+                $this->generateReceipt($cart, true);
+                DB::commit();
+                session()->flash('message', 'The booking was successfully booked.');
 
-            session()->flash('message', 'The booking was successfully booked.');
-        
-            if ($cart->payment_type == CartPaymentType::CREDIT()) {
-                return redirect()->route('collections.transactions', $cart->customer->id);
-            } else {
-                return redirect()->route('reports.receiptDetail', $cart->id);
+                if ($cart->payment_type == CartPaymentType::CREDIT) {
+                    return redirect()->route('collections.transactions', $cart->customer->id);
+                } else {
+                    return redirect()->route('reports.receiptDetail', $cart->id);
+                }
+            } catch (\Throwable $th) {
+                DB::rollBack();
             }
         }
+
+        return $this->alert('warning', 'Credit Limit Reached', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => 'The customer has exhausted all of their credit limit.',
+        ]);
     }
 
     public function mount($booking)
     {
         $this->bookingId = $booking;
         $booking = Booking::find($this->bookingId);
-        if($booking) {
+        if ($booking) {
             $this->totalPriceWithSalesDiscount = $booking->sales_discount_price;
             $this->remainingAmount = $this->totalPriceWithSalesDiscount;
         }
