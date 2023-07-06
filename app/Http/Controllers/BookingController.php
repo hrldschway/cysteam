@@ -74,11 +74,7 @@ class BookingController extends Controller
      */
     public function show(Booking $booking)
     {
-        $bookingItems = $booking->bookingItems()->paginate(15);
-
-        $totalBookingItems = $booking->bookingItems()->count();
-
-        return view('booking.show', compact('booking', 'bookingItems', 'totalBookingItems'));
+        return view('booking.show', compact('booking'));
     }
 
     /**
@@ -155,13 +151,13 @@ class BookingController extends Controller
     {
         $customers = Customer::query();
 
-		$customers->select('id')->selectRaw('name as text');
+        $customers->select('id')->selectRaw('name as text');
 
-		if ($request->search) {
-			$customers->where('name', 'LIKE', '%' . $request->search . '%');
-		}
+        if ($request->search) {
+            $customers->where('name', 'LIKE', '%' . $request->search . '%');
+        }
 
-		$customers = $customers->paginate(5);
+        $customers = $customers->paginate(5);
 
         return response()->json([
             'results' => $customers->items(),
@@ -174,12 +170,12 @@ class BookingController extends Controller
         $salesmen = User::query();
 
         $salesmen->select('id')
-        ->selectRaw('name as text');
+            ->selectRaw('name as text');
 
         if ($request->search) {
             $salesmen->where('name', 'LIKE', '%' . $request->search . '%');
         }
-        
+
         $salesmen = $salesmen->paginate(5);
 
         return response()->json([
@@ -191,16 +187,16 @@ class BookingController extends Controller
     public function salespersons(Request $request)
     {
         $salespersons = DB::table('salespersons')
-                  ->join('users', 'salespersons.user_id', '=', 'users.id')
-                  ->selectRaw('salespersons.*, CONCAT(users.name) as text')
-                  ->get();
+            ->join('users', 'salespersons.user_id', '=', 'users.id')
+            ->selectRaw('salespersons.*, CONCAT(users.name) as text')
+            ->get();
 
         if ($request->search) {
             $salespersons->whereHas('user', function ($query) use ($request) {
                 $query->where('name', 'LIKE', '%' . $request->search . '%');
             });
         }
-        
+
         $salespersons = $salespersons->paginate(5);
 
         return response()->json([
@@ -302,28 +298,28 @@ class BookingController extends Controller
         $category = Category::find($request->selectedCategory);
 
         $availablePromoItems = Item::when($supplier && !$category, function ($query) use ($supplier) {
-                $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                    $query->where('supplier_id', $supplier->id);
-                });
-            })->when($category && !$supplier, function ($query) use ($category) {
-                $query->where('category_id', $category->id);
-            })->when($category && $supplier, function ($query) use ($category, $supplier) {
-                $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                    $query->where('supplier_id', $supplier->id);
-                })->where('category_id', $category->id);
-            })->pluck('id')->toArray();
+            $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                $query->where('supplier_id', $supplier->id);
+            });
+        })->when($category && !$supplier, function ($query) use ($category) {
+            $query->where('category_id', $category->id);
+        })->when($category && $supplier, function ($query) use ($category, $supplier) {
+            $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                $query->where('supplier_id', $supplier->id);
+            })->where('category_id', $category->id);
+        })->pluck('id')->toArray();
 
         $notPromoItems = Item::when($supplier && !$category, function ($query) use ($supplier) {
-                $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                    $query->where('supplier_id', $supplier->id);
-                });
-            })->when($category && !$supplier, function ($query) use ($category) {
-                $query->where('category_id', $category->id);
-            })->when($category && $supplier, function ($query) use ($category, $supplier) {
-                $query->whereHas('supplierItems', function ($query) use ($supplier) {
-                    $query->where('supplier_id', $supplier->id);
-                })->where('category_id', $category->id);
-            })->pluck('id')->toArray();
+            $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                $query->where('supplier_id', $supplier->id);
+            });
+        })->when($category && !$supplier, function ($query) use ($category) {
+            $query->where('category_id', $category->id);
+        })->when($category && $supplier, function ($query) use ($category, $supplier) {
+            $query->whereHas('supplierItems', function ($query) use ($supplier) {
+                $query->where('supplier_id', $supplier->id);
+            })->where('category_id', $category->id);
+        })->pluck('id')->toArray();
 
         $items = Item::select('items.id as id')
             ->selectRaw("CONCAT(
@@ -359,7 +355,7 @@ class BookingController extends Controller
         }
 
         $items = $items->orderBy('items.name')->simplePaginate(5);
-        
+
         return response()->json([
             'results' => ItemResourceCollection::collection($items),
             'hasMorePages' => $items->hasMorePages(),
