@@ -7,12 +7,15 @@ use App\Enums\ModeOfPayment;
 use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\User;
+use App\Traits\Receiptable;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use LivewireAlert, Receiptable, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
@@ -31,12 +34,35 @@ class Index extends Component
     public $selectedModeOfPayment = 'All';
     public $startDateRange;
     public $endDateRange;
+    public $isFiltering = false;
+
+    protected function getListeners()
+    {
+        return [
+            'generateCartReceipt'
+        ];
+    }
+
+    public function updating(string $propertyName)
+    {
+        if (in_array($propertyName, [
+            'search',
+            'dateFilter',
+            'selectedAccountType',
+            'selectedReceiptNumber',
+            'selectedModeOfPayment',
+            'startDateRange',
+            'endDateRange'
+        ])) {
+            $this->isFiltering = true;
+        }
+    }
 
     public function carts()
-    { 
+    {
         $query = Cart::searchCarts($this->search)
             ->where('state', CartState::COMPLETED)
-            ->when($this->startDateRange && $this->endDateRange, function($query) {
+            ->when($this->startDateRange && $this->endDateRange, function ($query) {
                 $query->whereDate('created_at', '>=', $this->startDateRange)
                     ->whereDate('created_at', '<=', $this->endDateRange);
             });
@@ -58,48 +84,84 @@ class Index extends Component
                 $query->where('is_key_account', 0);
             });
         }
-
+        $this->isFiltering = false;
         return $query;
     }
 
+    public function checkIfHasCartReceipt(Cart $cart)
+    {
+        if ($hasCartReceipt = $cart->receipts()->exists()) {
+            return redirect()->route('reports.receiptDetail', $cart->id);
+        }
+        $this->alert('warning', 'No Receipt Found', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'text' => 'Generate receipt for the current version of cart?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'generateCartReceipt',
+            'confirmButtonText' => 'Yes',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'data' => ['cartId' => $cart->id]
+        ]);
+    }
+
+    public function generateCartReceipt(array $data)
+    {
+        if ($cart = Cart::where('id', Arr::get($data, 'data.cartId'))->first()) {
+            $this->generateReceipt($cart, true);
+            return redirect()->route('reports.receiptDetail', $cart->id);
+        }
+    }
+
     public function render()
-    {  
+    {
         $receiptPaymentTypes = Cart::selectRaw("sum(carts.total_sales) as carts_total_sales,
         (carts.payment_type) as payment_types")->where('state', CartState::COMPLETED)
-        ->when($this->startDateRange && $this->endDateRange, function($query) {
-            $query->whereDate('created_at', '>=', $this->startDateRange)
-                ->whereDate('created_at', '<=', $this->endDateRange);
-        })->when($this->selectedAccountType == 'keyAccount', function ($query) {
-            $query->whereHas('customer', function ($query) {
-                $query->where('is_key_account', 1);
+            ->when($this->startDateRange && $this->endDateRange, function ($query) {
+                $query->whereDate('created_at', '>=', $this->startDateRange)
+                    ->whereDate('created_at', '<=', $this->endDateRange);
+            })->when($this->selectedAccountType == 'keyAccount', function ($query) {
+                $query->whereHas('customer', function ($query) {
+                    $query->where('is_key_account', 1);
+                });
+            })->when($this->selectedAccountType == 'localAccount', function ($query) {
+                $query->whereHas('customer', function ($query) {
+                    $query->where('is_key_account', 0);
+                });
             });
-        })->when($this->selectedAccountType == 'localAccount', function ($query) {
-            $query->whereHas('customer', function ($query) {
-                $query->where('is_key_account', 0);
-            });
-        });
 
         $paymentTypes = $receiptPaymentTypes->groupBy('payment_type')
-        ->orderByDesc('carts_total_sales')->get();
+            ->orderByDesc('carts_total_sales')->get();
 
         $totalCarts = $this->carts()->get();
         $carts = $this->carts()->orderByDesc('id')->paginate();
 
         $totalCustomersCount = Customer::whereHas('carts')
-        ->when($this->selectedAccountType == 'keyAccount', function ($query) {
+            ->when($this->selectedAccountType == 'keyAccount', function ($query) {
                 $query->where('is_key_account', 1);
-        })->when($this->selectedAccountType == 'localAccount', function ($query) {
+            })->when($this->selectedAccountType == 'localAccount', function ($query) {
                 $query->where('is_key_account', 0);
-        })->count();
-        
+            })->count();
+
         $totalCartsCount = $totalCarts->count();
         $totalEmployeesCount = User::whereHas('carts')->count();
         $totalSales = $totalCarts->sum('total_sales');
-        
+
         $modeOfPayments = ModeOfPayment::getValues();
 
-        return view('livewire.receipt.index', 
-            compact('carts', 'totalCartsCount', 'totalCustomersCount', 
-            'totalEmployeesCount', 'totalSales', 'modeOfPayments', 'paymentTypes'));
+        return view(
+            'livewire.receipt.index',
+            compact(
+                'carts',
+                'totalCartsCount',
+                'totalCustomersCount',
+                'totalEmployeesCount',
+                'totalSales',
+                'modeOfPayments',
+                'paymentTypes'
+            )
+        );
     }
 }
