@@ -30,4 +30,19 @@ class NetworkFlowOperation extends Model
     {
         return $this->hasOne(NetworkFlowOperationDelivery::class);
     }
+
+    public function networkFlowOperationCounter()
+    {
+        return $this->hasOne(NetworkFlowOperationCounter::class);
+    }
+
+    public function networkFlowOperationCollection()
+    {
+        return $this->hasOne(NetworkFlowOperationCollection::class);
+    }
+
+    public function networkFlowOperationRemittance()
+    {
+        return $this->hasOne(NetworkFlowOperationRemittance::class);
+    }
 }
