@@ -22,11 +22,6 @@ class NetworkFlowOperationRemittance extends Model
         'reference_number'
     ];
 
-    protected $casts = [
-        'date' => 'date',
-        'check_date' => 'date'
-    ];
-
     public function networkFlowOperation()
     {
         return $this->belongsTo(NetworkFlowOperation::class);
