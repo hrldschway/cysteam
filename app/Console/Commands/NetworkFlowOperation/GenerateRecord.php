@@ -320,13 +320,13 @@ class GenerateRecord extends Command
     {
         if ($hasSystemVerificationNFO = NetworkFlowOperation::where('source_id', $model->id)
             ->where('source_type', get_class($model))
-            ->where('type', NetworkFlowOperationType::SYSTEM_VERIFICATION)
+            ->where('type', NetworkFlowOperationType::MATCH_POINT_VERIFICATION)
             ->doesntExist()
         ) {
             $networkFlowOperation = new NetworkFlowOperation([
                 'source_id' => $model->id,
                 'source_type' => get_class($model),
-                'type' => NetworkFlowOperationType::SYSTEM_VERIFICATION,
+                'type' => NetworkFlowOperationType::MATCH_POINT_VERIFICATION,
                 'state' => NetworkFlowOperationState::IN_PROGRESS
             ]);
             $networkFlowOperation->save();
