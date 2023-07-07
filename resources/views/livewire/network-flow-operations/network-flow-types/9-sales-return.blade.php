@@ -4,8 +4,7 @@
             ->where('type', App\Enums\NetworkFlowOperationType::BAD_ORDER)->first();
     @endphp
     @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS && $aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
-        <div wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.bad-order-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
-            class="timeline-media cursor-pointer">
+        <div class="timeline-media cursor-pointer">
             <i class="flaticon2-hourglass-1 text-warning"></i>
         </div>
     @elseif ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
@@ -31,14 +30,19 @@
                     @if($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
                         <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.bad-order-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
                             class="la la-edit text-muted cursor-pointer" data-title="Update sales return" data-toggle="tooltip"></i>
+                    @else
+                        <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.bad-order-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
+                            class="flaticon-browser text-muted cursor-pointer" data-title="Update sales return" data-toggle="tooltip"></i>
                     @endif
                 </div>
                 @if($networkFlowOperation->user)
-                    <div class="d-flex align-items-center mt-4">
-                        <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
-                        <span class="text-dark-75 font-weight-bold">
-                            {{ $networkFlowOperation->user->name }}
-                        </span>
+                    <div class="w-100 d-flex justify-content-end mt-5">
+                        <div class="d-flex align-items-center">
+                            <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
+                            <span class="text-dark-75 text-xs font-weight-bold">
+                                {{ $networkFlowOperation->user->name }}
+                            </span>
+                        </div>
                     </div>
                 @endif
             </div>
