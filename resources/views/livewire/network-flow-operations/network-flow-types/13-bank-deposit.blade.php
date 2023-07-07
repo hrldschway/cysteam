@@ -1,7 +1,7 @@
 <div class="timeline-item">
     @php
         $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
-            ->where('type', App\Enums\NetworkFlowOperationType::COLLECTION)->first();
+            ->where('type', App\Enums\NetworkFlowOperationType::REMITTANCE)->first();
     @endphp
     @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS && $aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
         <div class="timeline-media cursor-pointer">
