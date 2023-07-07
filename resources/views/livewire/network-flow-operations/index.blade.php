@@ -24,70 +24,73 @@
                 <div class="col-md-6 pl-0">
                     <div class="card card-custom card-stretched gutter-b">
                         <div class="card-body">
-                            <div class="d-flex mb-5">
-                                <span class="text-lg-text-dark-75 font-weight-bolder">
+                            <div class="d-flex flex-col mb-5">
+                                <span class="text-lg text-dark-75 font-weight-bolder">
                                     Network Flow Operations
                                 </span>
-                            </div>
-                            <div class="example example-basic">
-                                <div class="example-preview">
-                                    <!--begin::Timeline-->
-                                    <div class="timeline timeline-3">
-                                        <div class="timeline-items">
-                                            @foreach($networkFlowOperations as $networkFlowOperation)
-                                                @switch($networkFlowOperation->type)
-                                                    @case(App\Enums\NetworkFlowOperationType::BOOKING)
-                                                        @include('livewire.network-flow-operations.network-flow-types.1-booking')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::CART)
-                                                        @include('livewire.network-flow-operations.network-flow-types.2-cart')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::DUE_DATE)
-                                                        @if($cart->payment_type == App\Enums\CartPaymentType::CREDIT)
-                                                            @include('livewire.network-flow-operations.network-flow-types.3-due-date')
-                                                        @endif
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::DELIVERY_SCHEDULE)
-                                                        @include('livewire.network-flow-operations.network-flow-types.4-delivery-schedule')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::WAREHOUSE)
-                                                        @include('livewire.network-flow-operations.network-flow-types.5-warehouse')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::PICKUP)
-                                                        @include('livewire.network-flow-operations.network-flow-types.6-pick-up')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::DELIVERED)
-                                                        @include('livewire.network-flow-operations.network-flow-types.7-delivered')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::BAD_ORDER)
-                                                        @include('livewire.network-flow-operations.network-flow-types.8-bad-order')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::SALES_RETURN)
-                                                        @include('livewire.network-flow-operations.network-flow-types.9-sales-return')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::COUNTERING)
-                                                        @if($cart->payment_type == App\Enums\CartPaymentType::CREDIT)
-                                                            @include('livewire.network-flow-operations.network-flow-types.10-countering')
-                                                        @endif
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::COLLECTION)
-                                                        @if($cart->payment_type == App\Enums\CartPaymentType::CREDIT)
-                                                            @include('livewire.network-flow-operations.network-flow-types.11-collection')
-                                                        @endif
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::REMITTANCE)
-                                                        @include('livewire.network-flow-operations.network-flow-types.12-remittance')
-                                                        @break
-                                                    @case(App\Enums\NetworkFlowOperationType::BANK_DEPOSIT)
-                                                        @include('livewire.network-flow-operations.network-flow-types.13-bank-deposit')
-                                                        @break
-                                                @endswitch
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                    <!--end::Timeline-->
+                                <div class="d-flex align-items-center">
+                                    <span class="text-muted font-weight-bold mr-2">Customer:</span>
+                                    <span class="text-dark-75 font-weight-bold">{{ $cart->customer->name }}</span>
                                 </div>
                             </div>
+                            <!--begin::Timeline-->
+                            <div class="timeline timeline-3">
+                                <div class="timeline-items">
+                                    @foreach($networkFlowOperations as $networkFlowOperation)
+                                        @switch($networkFlowOperation->type)
+                                            @case(App\Enums\NetworkFlowOperationType::BOOKING)
+                                                @include('livewire.network-flow-operations.network-flow-types.1-booking')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::CART)
+                                                @include('livewire.network-flow-operations.network-flow-types.2-cart')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::DUE_DATE)
+                                                @if($cart->payment_type == App\Enums\CartPaymentType::CREDIT)
+                                                    @include('livewire.network-flow-operations.network-flow-types.3-due-date')
+                                                @endif
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::DELIVERY_SCHEDULE)
+                                                @include('livewire.network-flow-operations.network-flow-types.4-delivery-schedule')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::WAREHOUSE)
+                                                @include('livewire.network-flow-operations.network-flow-types.5-warehouse')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::PICKUP)
+                                                @include('livewire.network-flow-operations.network-flow-types.6-pick-up')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::DELIVERED)
+                                                @include('livewire.network-flow-operations.network-flow-types.7-delivered')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::BAD_ORDER)
+                                                @include('livewire.network-flow-operations.network-flow-types.8-bad-order')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::SALES_RETURN)
+                                                @include('livewire.network-flow-operations.network-flow-types.9-sales-return')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::COUNTERING)
+                                                @if($cart->payment_type == App\Enums\CartPaymentType::CREDIT)
+                                                    @include('livewire.network-flow-operations.network-flow-types.10-countering')
+                                                @endif
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::COLLECTION)
+                                                @if($cart->payment_type == App\Enums\CartPaymentType::CREDIT)
+                                                    @include('livewire.network-flow-operations.network-flow-types.11-collection')
+                                                @endif
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::REMITTANCE)
+                                                @include('livewire.network-flow-operations.network-flow-types.12-remittance')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::BANK_DEPOSIT)
+                                                @include('livewire.network-flow-operations.network-flow-types.13-bank-deposit')
+                                                @break
+                                            @case(App\Enums\NetworkFlowOperationType::MATCH_POINT_VERIFICATION)
+                                                @include('livewire.network-flow-operations.network-flow-types.14-verification')
+                                                @break
+                                        @endswitch
+                                    @endforeach
+                                </div>
+                            </div>
+                            <!--end::Timeline-->
                         </div>
                     </div>
                 </div>
