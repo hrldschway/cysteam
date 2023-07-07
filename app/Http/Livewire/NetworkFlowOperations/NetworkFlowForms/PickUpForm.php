@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
+use App\Enums\NetworkFlowOperationState;
 use App\Models\NetworkFlowOperation;
 use App\Models\NetworkFlowOperationDelivery;
 use Carbon\Carbon;
@@ -46,7 +47,7 @@ class PickUpForm extends ModalComponent
         $this->networkFlowOperationDelivery->date = Carbon::parse($this->networkFlowOperationDelivery->date)->format('Y-m-d');
         $this->networkFlowOperationDelivery->save();
 
-        $this->networkFlowOperation->state = 'Completed';
+        $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
         
@@ -56,7 +57,7 @@ class PickUpForm extends ModalComponent
             'position' => 'center',
             'timer' => 3000,
             'toast' => false,
-            'text' => 'Pick up was successfully updated.',
+            'text' => $this->networkFlowOperation->type . ' was successfully updated.',
         ]);
     }
 

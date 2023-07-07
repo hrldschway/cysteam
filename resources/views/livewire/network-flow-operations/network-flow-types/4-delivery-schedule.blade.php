@@ -1,12 +1,20 @@
 <div class="timeline-item">
-    @if ($networkFlowOperation->state == 'In-Progress')
+    @php
+        $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
+            ->where('type', App\Enums\NetworkFlowOperationType::DUE_DATE)->first();
+    @endphp
+    @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
         <div wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.delivery-schedule-form', {{ json_encode(['cartId' => $cart->id, 'networkFlowOperationId' => $networkFlowOperation->id]) }})" 
             class="timeline-media cursor-pointer">
             <i class="flaticon2-hourglass-1 text-warning"></i>
         </div>
-    @elseif ($networkFlowOperation->state == 'Completed')
+    @elseif ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
         <div class="timeline-media cursor-pointer">
             <i class="flaticon2-shield text-success"></i>
+        </div>
+    @elseif ($aboveNFO->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
+        <div class="timeline-media cursor-pointer">
+            <i class="flaticon2-lock text-success"></i>
         </div>
     @endif
     <div class="timeline-content">
@@ -24,7 +32,7 @@
                         class="la la-edit text-muted cursor-pointer" data-title="Update delivery date" data-toggle="tooltip"></i>
                 </div>
                 @if($networkFlowOperation->user)
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center mt-4">
                         <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
                         <span class="text-dark-75 font-weight-bold">
                             {{ $networkFlowOperation->user->name }}

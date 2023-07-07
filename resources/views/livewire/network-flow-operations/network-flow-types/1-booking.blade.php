@@ -1,9 +1,9 @@
 <div class="timeline-item">
-    @if ($networkFlowOperation->state == 'In-Progress')
+    @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
         <div class="timeline-media cursor-pointer">
             <i class="flaticon2-hourglass-1 text-warning"></i>
         </div>
-    @elseif ($networkFlowOperation->state == 'Completed')
+    @elseif ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
         <div class="timeline-media cursor-pointer">
             <i class="flaticon2-shield text-success"></i>
         </div>
