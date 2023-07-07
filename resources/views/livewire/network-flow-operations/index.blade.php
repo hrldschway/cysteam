@@ -78,6 +78,9 @@
                                                     @case(App\Enums\NetworkFlowOperationType::REMITTANCE)
                                                         @include('livewire.network-flow-operations.network-flow-types.12-remittance')
                                                         @break
+                                                    @case(App\Enums\NetworkFlowOperationType::BANK_DEPOSIT)
+                                                        @include('livewire.network-flow-operations.network-flow-types.13-bank-deposit')
+                                                        @break
                                                 @endswitch
                                             @endforeach
                                         </div>
