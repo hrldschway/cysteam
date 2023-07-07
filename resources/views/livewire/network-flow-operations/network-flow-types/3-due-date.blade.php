@@ -24,22 +24,32 @@
                             <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}</span>
                         @endif
                     </div>
-                    <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
-                        class="la la-edit text-muted cursor-pointer" data-title="Update delivery date" data-toggle="tooltip"></i>
+                    @if ($collectionTransaction->due_date_at)
+                        <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
+                            class="la la-edit text-muted cursor-pointer" data-title="Update delivery date" data-toggle="tooltip"></i>
+                    @else
+                        <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
+                            class="flaticon-browser text-muted cursor-pointer" data-title="Update delivery date" data-toggle="tooltip"></i>
+                    @endif
                 </div>
+                
                 @if($networkFlowOperation->user)
-                    <div class="d-flex align-items-center mt-4">
-                        <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
-                        <span class="text-dark-75 font-weight-bold">
-                            {{ $networkFlowOperation->user->name }}
-                        </span>
+                    <div class="w-100 d-flex justify-content-end mt-5">
+                        <div class="d-flex align-items-center">
+                            <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
+                            <span class="text-dark-75 text-xs font-weight-bold">
+                                {{ $networkFlowOperation->user->name }}
+                            </span>
+                        </div>
                     </div>
                 @else
-                    <div class="d-flex align-items-center mt-4">
-                        <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
-                        <span class="text-dark-75 font-weight-bold">
-                            <i class="la la-robot icon-lg"></i>
-                        </span>
+                    <div class="w-100 d-flex justify-content-end mt-5">
+                        <div class="d-flex align-items-center">
+                            <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
+                            <span class="text-dark-75 text-xs font-weight-bold">
+                                <i class="la la-robot icon-lg"></i>
+                            </span>
+                        </div>
                     </div>
                 @endif
             </div>
