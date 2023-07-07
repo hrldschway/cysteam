@@ -84,23 +84,25 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithCalc
 
     private function getInventory(Item $item, $warehouse, array $row)
     {
-        $attributes = [
-            'item_id' => $item->id,
-            'purchase_price' => $row['cost'] ?? 0,
-            'quantity' => $row['quantity'] ?? 0,
-            'state' => InventoryState::PUBLISHED,
-            'lot_number' => $row['lot_number'] ?? null,
-            'expiration_at' => $row['expiration_at'] ?? null,
-        ];
+        if (Arr::get($row, 'quantity')) {
+            $attributes = [
+                'item_id' => $item->id,
+                'purchase_price' => $row['cost'] ?? 0,
+                'quantity' => $row['quantity'] ?? 0,
+                'state' => InventoryState::PUBLISHED,
+                'lot_number' => $row['lot_number'] ?? null,
+                'expiration_at' => $row['expiration_at'] ?? null,
+            ];
 
-        $inventory = Inventory::firstOrNew($attributes);
-        $inventory->user_id = auth()->user()->id;
-        $inventory->warehouse_id = object_get($warehouse, 'id', null);
-        $inventory->state = InventoryState::PUBLISHED;
-        $inventory->save();
-        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT);
-
-        return $inventory;
+            $inventory = Inventory::firstOrNew($attributes);
+            $inventory->user_id = auth()->user()->id;
+            $inventory->warehouse_id = object_get($warehouse, 'id', null);
+            $inventory->state = InventoryState::PUBLISHED;
+            $inventory->save();
+            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT);
+            return $inventory;
+        }
+        return null;
     }
 
     public function model(array $row)
