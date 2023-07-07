@@ -2,7 +2,7 @@
     <div class="card-header flex-wrap">
         <div class="card-title">
             <h3 class="card-label">
-                Remittance
+                Bank Deposit
             </h3>
         </div>
     </div>
@@ -45,7 +45,7 @@
                 Bank Address
             </label>
 
-            <input wire:model.lazy="networkFlowOperationBankDeposit.bank_address" type="text" placeholder="Enter bank name"
+            <input wire:model.lazy="networkFlowOperationBankDeposit.bank_address" type="text" placeholder="Enter bank address"
                 class="appearance-none border rounded w-full p-3 text-gray-700 leading-tight focus:outline-none text-md">
             
             @error('networkFlowOperationBankDeposit.bank_address')
