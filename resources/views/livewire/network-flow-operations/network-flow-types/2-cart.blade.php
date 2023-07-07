@@ -38,11 +38,13 @@
                         <span class="text-dark-75 font-weight-bold">#{{ $cart->reference_number }}</span>
                     </div>
                 @endif
-                <div class="d-flex align-items-center">
-                    <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
-                    <span class="text-dark-75 font-weight-bold">
-                        <i class="la la-robot icon-lg"></i>
-                    </span>
+                <div class="w-100 d-flex justify-content-end mt-5">
+                    <div class="d-flex align-items-center">
+                        <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
+                        <span class="text-dark-75 text-xs font-weight-bold">
+                            <i class="la la-robot icon-lg"></i>
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
