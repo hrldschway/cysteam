@@ -153,15 +153,9 @@ class SupplierReportController extends Controller
         return view('supplier_report.supplier_inventory', compact('inventories'));
     }
 
-    public function viewAllItems(Request $request)
+    public function viewAllItems()
     {
-        $allItems = $this->popularItems($request, Auth::user()->id)->orderBy('quantity', $request->orderBy)->get();
-        $allItems->map(function ($allItem, $index) {
-            $allItem->number = $index + 1;
-            return $allItem;
-        });
-
-        return view('supplier_report.all_items', compact('allItems'));
+        return view('supplier_report.all_items');
     }
 
     public function comparativeSalesPerItem()

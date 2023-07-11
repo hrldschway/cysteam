@@ -12,13 +12,15 @@ class Index extends Component
     use LivewireAlert;
 
     protected $queryString = [
-        'selectedCart' => ['except' => null]
+        'selectedCart' => ['except' => null],
+        'networkFlowOperationDisplay' => ['except' => null],
     ];
 
     public $cart;
-    public $bookingDate;
     public $networkFlowOperations;
     public $selectedCart;
+    public $networkFlowOperationDisplay;
+    public $nfoTitle;
 
     public function mount()
     {
@@ -32,7 +34,8 @@ class Index extends Component
     public function getListeners()
     {
         return [
-            'refresh' => '$refresh'
+            'refresh' => '$refresh',
+            'updatedSelectedCart' => '$refresh'
         ];
     }
 
@@ -41,6 +44,15 @@ class Index extends Component
         $this->cart = Cart::find($value);
         $this->networkFlowOperations = NetworkFlowOperation::where('source_id', $value)
             ->where('source_type', Cart::class)->get();
+
+        $this->networkFlowOperationDisplay = null;
+    }
+
+    public function changeNetworkFlowOperationDisplay($networkFlowOperationId)
+    {
+        $networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
+        $this->networkFlowOperationDisplay = $networkFlowOperationId;
+        $this->nfoTitle = $networkFlowOperation->type;
     }
 
     public function render()

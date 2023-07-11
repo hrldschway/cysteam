@@ -45,8 +45,8 @@
                         <span class="font-weight-bolder text-dark">Popular Items</span>
                     </h5>
                     <a href="{{ route('supplierReports.viewAllItems', ['filter' => request()->filter, 'start' => request()->start,
-                        'end' => request()->end, 'orderBy' => 'desc']) }}" class="text-success">
-                        View All Items
+                        'end' => request()->end, 'orderBy' => 'desc']) }}" class="text-success font-weight-bold">
+                        VIEW ALL
                     </a>
                 </div>
                 <div class="px-2">
@@ -63,11 +63,11 @@
                                     {{ $popularItem->number }}
                                 </td>
                                 <td class="mr-2 border-top-0">
-                                        <span class="text-md text-dark-75">{{ $popularItem->item->name }}</span>
+                                    <span class="text-md text-dark-75">{{ $popularItem->item->name }}</span>
                                 </td>
             
                                 <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
-                                    <span> {{ $popularItem->quantity }}</span>
+                                    <span>{{ number_format($popularItem->quantity) }}</span>
                                 </td>
                             </tr>
                             @endforeach
@@ -84,8 +84,8 @@
                         <span class="font-weight-bolder text-dark">Unpopular Items</span>
                     </h5>
                     <a href="{{ route('supplierReports.viewAllItems', ['filter' => request()->filter, 'start' => request()->start,
-                        'end' => request()->end, 'orderBy' => 'asc']) }}" class="text-success">
-                        View All Items
+                        'end' => request()->end, 'orderBy' => 'asc']) }}" class="text-success font-weight-bold">
+                        VIEW ALL
                     </a>
                 </div>
                 <div class="px-2">
@@ -102,11 +102,11 @@
                                     {{ $unpopularItem->number }}
                                 </td>
                                 <td class="mr-2 border-top-0">
-                                        <span class="text-md text-dark-75">{{ $unpopularItem->item->name }}</span>
+                                    <span class="text-md text-dark-75">{{ $unpopularItem->item->name }}</span>
                                 </td>
             
                                 <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
-                                    <span> {{ $unpopularItem->quantity }}</span>
+                                    <span>{{ number_format($unpopularItem->quantity) }}</span>
                                 </td>
                             </tr>
                             @endforeach
@@ -242,7 +242,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $cartItem->quantity }}
+                                                            {{ number_format($cartItem->quantity) }}
                                                         </span>
                                                     </div>
                                                 </div>

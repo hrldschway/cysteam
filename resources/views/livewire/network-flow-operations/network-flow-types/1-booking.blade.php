@@ -11,10 +11,17 @@
     <div class="timeline-content">
         <div class="d-flex flex-col mb-3">
             <div class="d-flex flex-col">
-                <div class="d-flex align-items-center">
-                    <span class="text-dark-75 font-weight-bolder">Booking</span>
-                    <span class="text-muted mx-2">&#x25CF;</span>
-                    <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($cart->created_at)) }}</span>
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <span class="text-dark-75 font-weight-bolder">Booking</span>
+                        <span class="text-muted mx-2">&#x25CF;</span>
+                        <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($cart->created_at)) }}</span>
+                    </div>
+                    <div wire:ignore>
+                        <button wire:click="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})">
+                            <i class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="d-flex flex-col">
