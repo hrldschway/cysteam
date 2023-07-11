@@ -20,7 +20,7 @@ class Index extends Component
 
     public $searchFiles;
     public $fileId;
-    public $file;
+    public $fileType;
     public $payableVoucherId;
 
     protected function getListeners()
@@ -32,10 +32,10 @@ class Index extends Component
         ];
     } 
     
-    public function mount($fileId, $file)
+    public function mount($fileId, $fileType)
     {
         $this->fileId = $fileId;
-        $this->file = $file;
+        $this->fileType = $fileType;
 
         $this->dispatchBrowserEvent('upload-care-init');
     }
@@ -43,7 +43,7 @@ class Index extends Component
     protected function getFiles(): Paginator
     {
         $files = File::searchFiles($this->searchFiles)->where('file_id', $this->fileId)
-            ->where('file_type', get_class($this->file))
+            ->where('file_type', $this->fileType)
                 ->whereNull('source_type');
                 
         return $files->paginate(10);
