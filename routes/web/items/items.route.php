@@ -1,10 +1,11 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
 use App\Models\Item;
 use App\Http\Controllers\ItemController;
 
 Route::group(['middleware' => ['auth']], function () {
- /**
+    /**
      * Routes for Item model.
      */
     Route::name('items.')->group(function () {
@@ -17,6 +18,9 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('items/inventory-chart-of-accounts', [ItemController::class, 'inventoryChartOfAccounts'])->name('inventoryChartOfAccounts');
         Route::get('items/expense-chart-of-accounts', [ItemController::class, 'expenseChartOfAccounts'])->name('expenseChartOfAccounts');
         Route::get('items/export', [ItemController::class, 'export'])->middleware('can:viewAny,' . Item::class)->name('export');
+        Route::get('items/export-beginning-inventory-items', [ItemController::class, 'exportBeginningInventoryItems'])
+            ->middleware('can:viewAny,' . Item::class)->name('exportBeginningInventoryItems');
+
         Route::get('items/suppliers', [ItemController::class, 'getSuppliers'])->middleware('can:create,' . Item::class)->name('getSuppliers');
         Route::get('items/item-variants/{item}', [ItemController::class, 'getItemVariants'])->middleware('can:create,' . Item::class)->name('getItemVariants');
         Route::get('items/related/{relatedModel?}/{parentId?}', [ItemController::class, 'getRelated'])->middleware('can:create,' . Item::class)->name('related');

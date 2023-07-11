@@ -20,6 +20,13 @@ class Pricing extends Model
         'is_percentage',
     ];
 
+    public function scopeSearchPricings($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%');
+        });
+    }
+
     public function customers()
     {
         return $this->hasMany(Customer::class);

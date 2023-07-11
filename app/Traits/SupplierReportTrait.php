@@ -84,7 +84,7 @@ trait SupplierReportTrait
             ->groupBy('item_id');
     }
 
-    public function customers(Request $request, $supplierId)
+    public function topCustomers(Request $request, $supplierId)
     {
         $start = now();
         $end = now();
@@ -99,8 +99,8 @@ trait SupplierReportTrait
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end);
         }
 
-        $customers = Customer::selectRaw('customers.id, customers.company, 
-                customers.personnel_name, customers.extension_name, 
+        $customers = Customer::selectRaw('customers.id, customers.name, 
+                customers.contact_number, municipalities.name as municipality, 
                 sum(receipt_items.total_amount) as total_sales')
             ->join('receipts', function ($query) {
                 $query->on('receipts.customer_id', '=', 'customers.id')
@@ -109,6 +109,7 @@ trait SupplierReportTrait
             ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
             ->join('suppliers', 'suppliers.id' , '=', 'supplier_items.supplier_id')
             ->join('users', 'users.id', '=', 'suppliers.user_id')
+            ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
             ->where('users.id', $supplierId)
             ->whereDate('receipts.created_at', '>=', $startDate)
             ->whereDate('receipts.created_at', '<=', $endDate)
@@ -117,10 +118,8 @@ trait SupplierReportTrait
                 $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('company', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('extension_name', 'LIKE', '%' . $request->search . '%');
-            })->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name')
-            ->orderBy('customers.company')
-            ->paginate(15, ['*'], 'customer_page');
-
+            })->groupBy('customers.id', 'customers.name', 'customers.contact_number', 'municipality');
+            
         return $customers;
     }
 
@@ -167,5 +166,32 @@ trait SupplierReportTrait
         }
 
         return $query->get();
+    }
+
+    public function getSalesByCategory($fromDate = null, $toDate = null, $supplierId = null, $search = '')
+    {
+        $fromDate = $fromDate ?: Carbon::now()->startOfMonth()->toDateString();
+        $toDate = $toDate ?: Carbon::now()->endOfMonth()->toDateString();
+
+        $query = DB::table('supplier_items')
+            ->select('categories.name', DB::raw('sum(total_amount) as total_sales'))
+            ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->join('categories', 'categories.id', '=', 'items.category_id')
+            ->where('carts.state', '=', 'Completed')
+            ->whereBetween('cart_items.created_at', [$fromDate, $toDate])
+            ->groupBy('categories.id', 'categories.name')
+            ->orderByDesc('total_sales');
+
+        if ($supplierId) {
+            $query->where('supplier_items.supplier_id', '=', $supplierId);
+        }
+
+        if ($search != '') {
+            $query->where('categories.name', 'LIKE', '%' . $search . '%');
+        }
+
+        return $query;
     }
 }

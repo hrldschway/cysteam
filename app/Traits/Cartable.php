@@ -6,12 +6,9 @@ use App\Enums\CartPaymentType;
 use App\Enums\CartState;
 use App\Enums\WalletTransactionType;
 use App\Models\Booking;
-use App\Models\BookingItem;
 use App\Models\Cart;
 use App\Models\CartItem;
-use App\Models\Customer;
 use App\Models\PaymentAmountDetail;
-use App\Models\PricingItem;
 use App\Models\Trucking;
 use App\Models\WalletTransaction;
 use App\Traits\GeneralInventorable;
@@ -28,7 +25,7 @@ trait Cartable
     protected function generateReferenceNumber(Booking $booking)
     {
         $cartId = object_get($booking->cart, 'id', false);
-        if(!$cartId) {
+        if (!$cartId) {
             $cart = Cart::latest()->first();
             $cartId = $cart ? ($cart->id + 1) : 1;
         }
@@ -131,7 +128,7 @@ trait Cartable
                 $paymentAmountDetail->source_type = get_class($cart);
                 $paymentAmountDetail->input_amount = $usedInputAmount;
                 $paymentAmountDetail->wallet_amount = $remainingBalance;
-                
+
                 if ($walletTransaction->remaining_amount < $remainingBalance) {
                     $paymentAmountDetail->wallet_amount = $walletTransaction->remaining_amount;
 
@@ -142,14 +139,13 @@ trait Cartable
 
                 $walletTransaction->remaining_amount = $walletTransaction->remaining_amount - $paymentAmountDetail->wallet_amount;
                 $walletTransaction->save();
-                
+
                 $remainingBalance -= $paymentAmountDetail->wallet_amount;
                 $usedInputAmount = 0;
-                
+
                 $this->transaction($cart, $cart->customer, WalletTransactionType::LESS(), $paymentAmountDetail->wallet_amount);
             }
-        }
-         else {
+        } else {
             $paymentAmountDetail = new PaymentAmountDetail();
             $paymentAmountDetail->source_id = $cart->id;
             $paymentAmountDetail->source_type = get_class($cart);
@@ -160,55 +156,26 @@ trait Cartable
         return $cart;
     }
 
-    private function getPricingItem(Booking $booking, BookingItem $bookingItem)
-    {
-        $pricing = $booking->customer->pricing;
-
-        if($booking->customer->pricing) {
-            $pricingItem = $pricing->pricingItems()
-                ->where('item_id', $bookingItem->item_id)->first();
-            if(!$pricingItem) {
-                $pricingItem = new PricingItem([
-                    'discount' => $pricing->discount_rate ?? 0,
-                    'is_percentage' => true,
-                ]);
-            }
-        } else {
-            $pricingItem = new PricingItem();
-        }
-
-        return $pricingItem;
-    }
-
     private function convertBookingItemToCartItem(Booking $booking, Cart $cart)
     {
-        foreach($booking->bookingItems as $bookingItem)
-        {
-            $pricingItem = $this->getPricingItem($booking, $bookingItem);
-            $hasPricingItem =  PricingItem::where('item_id', $bookingItem->item_id)
-            ->where(
-                'pricing_id',
-                Customer::select('pricing_id')
-                    ->where('id', $booking->customer_id)
-                    ->pluck('pricing_id')->first()
-            )
-            ->exists();
-
-            $cartItem = $bookingItem->cartItem;
-            !$cartItem && $cartItem = new CartItem();
+        foreach ($booking->bookingItems as $bookingItem) {
+            $cartItem = CartItem::firstOrNew([
+                'booking_item_id' => $bookingItem->id
+            ]);
             $cartItem->cart_id = $cart->id;
             $cartItem->item_id = $bookingItem->item_id;
             $cartItem->booking_item_id = $bookingItem->id;
             $cartItem->quantity = $bookingItem->served_quantity;
             $cartItem->price = $bookingItem->price;
             $cartItem->discount = $bookingItem->total_discount;
-            $cartItem->item_discount = $hasPricingItem ? object_get($pricingItem, 'discount', 0) : $bookingItem->discount;
-            $cartItem->is_item_discount_percentage = $hasPricingItem ? object_get($pricingItem, 'is_percentage', 0) : $bookingItem->is_discount_percentage;
+            $cartItem->final_price = $bookingItem->final_price;
+            $cartItem->item_discount = $bookingItem->discount;
+            $cartItem->is_item_discount_percentage = $bookingItem->is_discount_percentage;
             $cartItem->receipt_date = $cart->receipt_date;
-            $cartItem->total_amount = $cartItem->quantity * $cartItem->unit_price_with_discount;
+            $cartItem->total_amount = $bookingItem->final_price * $cartItem->quantity;
             $cartItem->save();
 
-            foreach($bookingItem->served_quantity_sizes as $size) {
+            foreach ($bookingItem->served_quantity_sizes as $size) {
                 $cartItem->sizes()->attach($size, ['total' => $size->pivot_total]);
             }
         }
@@ -216,7 +183,7 @@ trait Cartable
 
     public function assignCartItemsInventories($cart)
     {
-        if(get_class($cart) === Cart::class) {
+        if (get_class($cart) === Cart::class) {
             DB::transaction(function () use ($cart) {
                 $totalCartGrossProfit = 0;
                 $totalCartCostOfSales = 0;

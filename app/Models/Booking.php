@@ -107,8 +107,6 @@ class Booking extends Model
             }
             return $salesDiscountAmount;
         }
-        
-        
     }
 
     public function getSalesDiscountPriceAttribute()
@@ -155,5 +153,10 @@ class Booking extends Model
     public function salesperson()
     {
         return $this->belongsTo(Salesperson::class);
+    }
+
+    public function networkFlowOperation()
+    {
+        return $this->morphOne(NetworkFlowOperation::class, 'source');
     }
 }

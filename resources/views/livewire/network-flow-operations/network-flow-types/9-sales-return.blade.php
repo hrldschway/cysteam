@@ -1,0 +1,59 @@
+<div class="timeline-item">
+    @php
+        $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
+            ->where('type', App\Enums\NetworkFlowOperationType::BAD_ORDER)->first();
+    @endphp
+    @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS && $aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+        <div class="timeline-media cursor-pointer">
+            <i class="flaticon2-hourglass-1 text-warning"></i>
+        </div>
+    @elseif ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+        <div class="timeline-media cursor-pointer">
+            <i class="flaticon2-shield text-success"></i>
+        </div>
+    @elseif ($aboveNFO->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
+        <div class="timeline-media cursor-pointer" style="cursor: not-allowed">
+            <i class="flaticon2-lock text-muted"></i>
+        </div>
+    @endif
+    <div class="timeline-content">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="w-100 d-flex flex-col">
+                <div class="w-100 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center flex-nowrap">
+                        <span class="text-dark-75 font-weight-bolder">Sales Return</span>
+                        @if($networkFlowOperation->updated_at)
+                            <span class="text-muted mx-2">&#x25CF;</span>
+                            <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($networkFlowOperation->updated_at)) }}</span>
+                        @endif
+                    </div>
+                    <div class="d-flex align-items-center">
+                        @if($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.bad-order-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
+                                class="flaticon-edit text-warning cursor-pointer" data-title="Update sales return" data-toggle="tooltip"></i>
+                        @else
+                            @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                                <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.bad-order-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                    data-title="Update sales return" data-toggle="tooltip">
+                                    <i class="flaticon-browser text-warning"></i>
+                                </button>
+                            @endif
+                        @endif
+                        <i wire:click.prevent="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})"
+                            class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
+                    </div>
+                </div>
+                @if($networkFlowOperation->user)
+                    <div class="w-100 d-flex justify-content-end mt-5">
+                        <div class="d-flex align-items-center">
+                            <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
+                            <span class="text-dark-75 text-xs font-weight-bold">
+                                {{ $networkFlowOperation->user->name }}
+                            </span>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>

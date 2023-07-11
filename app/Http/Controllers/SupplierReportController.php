@@ -34,6 +34,8 @@ class SupplierReportController extends Controller
 
     public function index(Request $request)
     {
+        $supplierId = $this->getSuppplierId();
+
         abort_if(Gate::denies('supplier_reports_access'), 403);
 
         $totalCartItems = $this->totalCartItems($request, Auth::user()->id);
@@ -57,14 +59,14 @@ class SupplierReportController extends Controller
             'end' => $request->end, 'searchItem' => $request->searchItem
         ]);
 
-        $customers = $this->customers($request, Auth::user()->id);
+        $customers = $this->topCustomers($request, Auth::user()->id, )
+            ->orderByDesc('total_sales')
+            ->take(10)->get();
 
-        $customers->appends([
-            'filter' => $request->filter, 'start' => $request->start,
-            'end' => $request->end
-        ]);
+        $categories = $this->getSalesByCategory($request->start, $request->end, $supplierId)
+            ->take(10)->get();
 
-        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems'));
+        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems', 'categories'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
@@ -153,15 +155,9 @@ class SupplierReportController extends Controller
         return view('supplier_report.supplier_inventory', compact('inventories'));
     }
 
-    public function viewAllItems(Request $request)
+    public function viewAllItems()
     {
-        $allItems = $this->popularItems($request, Auth::user()->id)->orderBy('quantity', $request->orderBy)->get();
-        $allItems->map(function ($allItem, $index) {
-            $allItem->number = $index + 1;
-            return $allItem;
-        });
-
-        return view('supplier_report.all_items', compact('allItems'));
+        return view('supplier_report.all_items');
     }
 
     public function comparativeSalesPerItem()
@@ -262,5 +258,17 @@ class SupplierReportController extends Controller
         });
 
         return view('supplier_report.nka_all_items', compact('allItems'));
+    }
+
+    public function allCustomers()
+    {
+        return view('supplier_report.all_customers');
+    }
+
+    public function allCategories()
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.all_categories', compact('supplierId'));
     }
 }

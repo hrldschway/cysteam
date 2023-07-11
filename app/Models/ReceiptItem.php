@@ -22,6 +22,7 @@ class ReceiptItem extends Model
         "unit_of_measurement",
         "cost",
         "price",
+        "final_price",
         "gross_profit",
         "cost_of_sales",
         "item_discount",

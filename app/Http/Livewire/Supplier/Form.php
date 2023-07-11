@@ -18,6 +18,7 @@ class Form extends ModalComponent
 
     public $supplier;
     public $chartOfAccountName;
+    public $isChildless = false;
 
     public function rules()
     {
@@ -43,8 +44,12 @@ class Form extends ModalComponent
     {
         $this->supplier = Supplier::findOrNew($supplierId);
 
-        if ($this->supplier->id) {
-            $this->chartOfAccountName = $this->supplier->chartOfAccount->name;
+        if ($this->supplier->id && $this->supplier->chartOfAccount) {
+            if ($this->supplier->chartOfAccount->children->count() == 0) {
+                $this->isChildless = true;
+                $this->chartOfAccountName = $this->supplier->chartOfAccount->name;
+            }
+
         }
     }
 

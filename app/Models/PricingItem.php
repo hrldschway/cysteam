@@ -22,6 +22,15 @@ class PricingItem extends Model
         'is_percentage' => true,
     ];
 
+    public function scopeSearchPricingItems($query, $search = '')
+    {
+        return $query->where(function ($query) use ($search) {
+            $query->whereHas('item', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%');
+            });
+        });
+    }
+
     public function item()
     {
         return $this->belongsTo(Item::class);

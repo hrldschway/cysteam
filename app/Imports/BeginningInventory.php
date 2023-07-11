@@ -13,6 +13,7 @@ use App\Models\Section;
 use App\Models\Warehouse;
 use App\Traits\GeneralInventorable;
 use BenSampo\Enum\Rules\EnumValue;
+use Illuminate\Support\Arr;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
@@ -36,21 +37,21 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithCalc
         if (in_array($cell->getColumn(), $this->date_columns)) {
             $cell->setValueExplicit(Date::excelToDateTimeObject($value)
                 ->format($this->date_format), DataType::TYPE_STRING);
-
             return true;
         }
-
         return parent::bindValue($cell, $value);
     }
 
     private function getCategory(array $row)
     {
-        return $row['category'] ? Category::firstOrCreate(['name' => $row['category']]) : null;
+        return Arr::get($row, 'category')
+            ? Category::firstOrCreate(['name' => $row['category']]) : null;
     }
 
     private function getSection(array $row)
     {
-        return $row['section'] ? Section::firstOrCreate(['name' => $row['section']]) : null;
+        return Arr::get($row, 'section')
+            ? Section::firstOrCreate(['name' => $row['section']]) : null;
     }
 
     private function getItem($category, $section, array $row)
@@ -77,31 +78,31 @@ class BeginningInventory extends DefaultValueBinder implements ToModel, WithCalc
 
     private function getWarehouse(array $row)
     {
-        return $row['warehouse'] ? Warehouse::firstOrCreate(['name' => $row['warehouse']]) : null;
+        return Arr::get($row, 'warehouse')
+            ? Warehouse::firstOrCreate(['name' => $row['warehouse']]) : null;
     }
 
     private function getInventory(Item $item, $warehouse, array $row)
     {
-        $attributes = [
-            'item_id' => $item->id,
-            'purchase_price' => $row['cost'] ?? 0,
-            'quantity' => $row['quantity'] ?? 0,
-            'state' => InventoryState::PUBLISHED,
-            'lot_number' => $row['lot_number'] ?? null,
-            'expiration_at' => $row['expiration_at'] ?? null,
-        ];
+        if (Arr::get($row, 'quantity')) {
+            $attributes = [
+                'item_id' => $item->id,
+                'purchase_price' => $row['cost'] ?? 0,
+                'quantity' => $row['quantity'] ?? 0,
+                'state' => InventoryState::PUBLISHED,
+                'lot_number' => $row['lot_number'] ?? null,
+                'expiration_at' => $row['expiration_at'] ?? null,
+            ];
 
-        $inventory = Inventory::firstOrNew($attributes);
-        $inventory->user_id = auth()->user()->id;
-        $inventory->warehouse_id = object_get($warehouse, 'id', null);
-        $inventory->state = InventoryState::PUBLISHED;
-        $inventory->save();
-
-        $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT);
-
-        $this->currentIteration = $inventory->id;
-
-        return $inventory;
+            $inventory = Inventory::firstOrNew($attributes);
+            $inventory->user_id = auth()->user()->id;
+            $inventory->warehouse_id = object_get($warehouse, 'id', null);
+            $inventory->state = InventoryState::PUBLISHED;
+            $inventory->save();
+            $this->generateGeneralInventory($inventory, GeneralInventoryType::DEBIT);
+            return $inventory;
+        }
+        return null;
     }
 
     public function model(array $row)

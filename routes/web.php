@@ -200,6 +200,7 @@ use App\Http\Controllers\InventoryWithdrawalItemController;
 use App\Http\Controllers\ManualJournalController;
 use App\Http\Controllers\MaterialReceivingReportController;
 use App\Http\Controllers\MerchandiserController;
+use App\Http\Controllers\NetworkFlowOperationController;
 use App\Http\Controllers\OvertimeController;
 use App\Http\Controllers\PayslipDeductionTypeController;
 use App\Http\Controllers\PurchaseDashboardController;
@@ -406,6 +407,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/histories', [CollectionController::class, 'histories'])->middleware('can:viewAny,' . Customer::class)->name('histories');
         Route::get('collections/export', [CollectionController::class, 'exportCollection'])->middleware('can:viewAny,' . Collection::class)->name('exportCollection');
         Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payments', [CollectionTransactionController::class, 'payments'])->middleware('can:viewAny,' . Customer::class)->name('payments');
+        Route::get('collections/{collection}/collection-transactions/{collectionTransaction}/payment-details', [CollectionTransactionController::class, 'paymentDetails'])->name('paymentDetails');
         Route::get('collections/{collection}/type/{type}/collection-groups/{collectionGroup}/export', [CollectionTransactionController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
         Route::get('collections/sales-person/{salesPerson}/export-statement-of-account', [CollectionController::class, 'exportStatementOfAccount'])->middleware('can:viewAny,' . Customer::class)->name('exportStatementOfAccount');
         Route::get('collections/customers/{customer}/transactions/cancel/{collectionTransaction}', [CollectionTransactionController::class, 'cancel'])->middleware('can:view,customer')->name('cancel');
@@ -438,6 +440,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customers', [CustomerController::class, 'index'])->middleware('can:viewAny,' . Customer::class)->name('index');
         Route::get('customers/municipalities', [CustomerController::class, 'municipalities'])->name('municipalities');
         Route::get('customers/customer-categories', [CustomerController::class, 'customerCategories'])->name('customerCategories');
+        Route::get('customers/pricings', [CustomerController::class, 'pricings'])->name('pricings');
         Route::get('customers/export', [CustomerController::class, 'export'])->middleware('can:viewAny,' . Customer::class)->name('export');
         Route::get('customers/customerTransactionExport', [CustomerController::class, 'customerTransactionExport'])->middleware('can:viewAny,' . Customer::class)->name('customerTransactionExport');
         Route::get('customers/importForm', [CustomerController::class, 'importForm'])->middleware('can:create,' . Customer::class)->name('importForm');
@@ -464,6 +467,15 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'show'])->middleware('can:view,customerCategory')->name('show');
 
         Route::delete('customer-categories/{customerCategory}', [CustomerCategoryController::class, 'destroy'])->middleware('can:forceDelete,customerCategory')->name('destroy');
+    });
+
+    /**
+     * Routes for Customer Category model.
+     */
+    Route::name('networkFlowOperations.')->group(function () {
+        Route::get('network-flow-operations', [NetworkFlowOperationController::class, 'index'])->name('index');
+        Route::get('network-flow-operations/carts', [NetworkFlowOperationController::class, 'selectCarts'])->name('selectCarts');
+        Route::get('network-flow-operations/bank-transactions', [NetworkFlowOperationController::class, 'bankTransactions'])->name('bankTransactions');
     });
 
     /**
@@ -1262,6 +1274,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('disbursements', [DisbursementController::class, 'index'])->name('index');
         Route::get('disbursements/create', [DisbursementController::class, 'create'])->middleware('can:create,' . Disbursement::class)->name('create');
         Route::get('disbursements/export', [DisbursementController::class, 'export'])->name('export');
+        Route::get('disbursements/{disbursement}', [DisbursementController::class, 'show'])->name('show');
         Route::post('disbursements/', [DisbursementController::class, 'store'])->middleware('can:create,' . Disbursement::class)->name('store');
     });
 
@@ -1619,6 +1632,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::name('supplierReports.')->group(function () {
         Route::get('supplier-reports', [SupplierReportController::class, 'index'])->name('index');
         Route::get('supplier-reports/all-items', [SupplierReportController::class, 'viewAllItems'])->name('viewAllItems');
+        Route::get('supplier-reports/all-customers', [SupplierReportController::class, 'allCustomers'])->name('allCustomers');
+        Route::get('supplier-reports/all-categories', [SupplierReportController::class, 'allCategories'])->name('allCategories');
         Route::get('supplier-reports/item-placement', [SupplierReportController::class, 'itemPlacement'])->name('itemPlacement');
         Route::get('supplier-reports/inventory-withdrawals', [SupplierReportController::class, 'supplierInventoryWithdrawals'])->name('supplierInventoryWithdrawals');
         Route::get('supplier-reports/national-key-accounts', [SupplierReportController::class, 'nationalKeyAccounts'])->name('nationalKeyAccounts');
@@ -1963,6 +1978,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('/bank-transaction', [BankTransactionController::class, 'index'])->name('index');
         Route::get('bank-transactions', [BankTransactionController::class, 'transactions'])->name('transactions');
         Route::get('bank-transactions/system-transactions', [BankTransactionController::class, 'selectTransactions'])->name('selectTransactions');
+        Route::get('bank-transactions/banks', [BankTransactionController::class, 'selectBanks'])->name('selectBanks');
     });
 
     Route::name('inventoryWithdrawalGroups.')->group(function () {

@@ -251,4 +251,22 @@ class CustomerController extends Controller
             'hasMorePages' => $customerCategories->hasMorePages(),
         ]);
     }
+
+    public function pricings(Request $request)
+    {
+        $pricings = Pricing::query();
+
+		$pricings->select('id')->selectRaw('name as text');
+
+		if ($request->search) {
+			$pricings->where('name', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$pricings = $pricings->paginate(5);
+
+        return response()->json([
+            'results' => $pricings->items(),
+            'hasMorePages' => $pricings->hasMorePages(),
+        ]);
+    }
 }

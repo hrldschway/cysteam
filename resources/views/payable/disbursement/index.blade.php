@@ -4,13 +4,11 @@
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a class="text-muted">Overview</a>
+        <span class="text-muted">Overview</span>
     </li>
 @endsection
 
 @section('content')
-
-@livewire('disbursement.index')
-
+    @livewire('disbursement.index')
 @endsection
 
