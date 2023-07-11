@@ -4,8 +4,7 @@
             ->where('source_type', get_class($cart))->first();
     @endphp
     @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
-        <div wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
-            class="timeline-media cursor-pointer">
+        <div class="timeline-media cursor-pointer">
             <i class="flaticon2-hourglass-1 text-warning"></i>
         </div>
     @elseif ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
@@ -24,13 +23,21 @@
                             <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}</span>
                         @endif
                     </div>
-                    @if ($collectionTransaction->due_date_at)
-                        <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
-                            class="la la-edit text-muted cursor-pointer" data-title="Update delivery date" data-toggle="tooltip"></i>
-                    @else
-                        <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
-                            class="flaticon-browser text-muted cursor-pointer" data-title="Update delivery date" data-toggle="tooltip"></i>
-                    @endif
+                    <div class="d-flex align-items-center">
+                        @if ($collectionTransaction->due_date_at)
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
+                                class="flaticon-edit text-warning cursor-pointer" data-title="Update delivery date" data-toggle="tooltip"></i>
+                        @else
+                            @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                                <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                    data-title="Update due date" data-toggle="tooltip">
+                                    <i class="flaticon-browser text-warning"></i>
+                                </button>
+                            @endif
+                        @endif
+                        <i wire:click.prevent="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})"
+                            class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
+                    </div>
                 </div>
                 
                 @if($networkFlowOperation->user)
