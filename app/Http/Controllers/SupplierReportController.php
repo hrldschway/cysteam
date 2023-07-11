@@ -57,12 +57,9 @@ class SupplierReportController extends Controller
             'end' => $request->end, 'searchItem' => $request->searchItem
         ]);
 
-        $customers = $this->customers($request, Auth::user()->id);
-
-        $customers->appends([
-            'filter' => $request->filter, 'start' => $request->start,
-            'end' => $request->end
-        ]);
+        $customers = $this->topCustomers($request, Auth::user()->id, )
+            ->orderByDesc('total_sales')
+            ->take(10)->get();
 
         return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems'));
     }
@@ -256,5 +253,10 @@ class SupplierReportController extends Controller
         });
 
         return view('supplier_report.nka_all_items', compact('allItems'));
+    }
+
+    public function allCustomers()
+    {
+        return view('supplier_report.all_customers');
     }
 }

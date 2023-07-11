@@ -37,7 +37,7 @@
         </div>
         {{-- Discount --}}
     </div>
-    <div class="row mb-5">
+    <div class="row gutter-b">
         <div class="col-xl-6">
             <div class="card">
                 <div class="pt-3 px-5 border-0 d-flex justify-content-between align-items-center">
@@ -157,7 +157,7 @@
         </div>
     </div>
     
-    <div class="card card-custom mb-10">
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
