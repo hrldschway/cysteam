@@ -25,7 +25,6 @@ class Index extends Component
 
     public function mount(Request $request)
     {
-        // dd($request->all());
         $this->filter = $request->filter;
         $this->start = $request->start;
         $this->end = $request->end;
@@ -36,7 +35,7 @@ class Index extends Component
         $request['start'] = $this->start;
         $request['end'] = $this->end;
 
-        $customers = $this->topCustomers($request, Auth::user()->id, )
+        $customers = $this->topCustomers($request, Auth::user()->id)
             ->orderByDesc('total_sales')
             ->paginate(15);
 

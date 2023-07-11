@@ -1633,6 +1633,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('supplier-reports', [SupplierReportController::class, 'index'])->name('index');
         Route::get('supplier-reports/all-items', [SupplierReportController::class, 'viewAllItems'])->name('viewAllItems');
         Route::get('supplier-reports/all-customers', [SupplierReportController::class, 'allCustomers'])->name('allCustomers');
+        Route::get('supplier-reports/all-categories', [SupplierReportController::class, 'allCategories'])->name('allCategories');
         Route::get('supplier-reports/item-placement', [SupplierReportController::class, 'itemPlacement'])->name('itemPlacement');
         Route::get('supplier-reports/inventory-withdrawals', [SupplierReportController::class, 'supplierInventoryWithdrawals'])->name('supplierInventoryWithdrawals');
         Route::get('supplier-reports/national-key-accounts', [SupplierReportController::class, 'nationalKeyAccounts'])->name('nationalKeyAccounts');
