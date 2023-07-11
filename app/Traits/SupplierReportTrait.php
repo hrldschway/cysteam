@@ -167,4 +167,31 @@ trait SupplierReportTrait
 
         return $query->get();
     }
+
+    public function getSalesByCategory($fromDate = null, $toDate = null, $supplierId = null, $search = '')
+    {
+        $fromDate = $fromDate ?: Carbon::now()->startOfMonth()->toDateString();
+        $toDate = $toDate ?: Carbon::now()->endOfMonth()->toDateString();
+
+        $query = DB::table('supplier_items')
+            ->select('categories.name', DB::raw('sum(total_amount) as total_sales'))
+            ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->join('categories', 'categories.id', '=', 'items.category_id')
+            ->where('carts.state', '=', 'Completed')
+            ->whereBetween('cart_items.created_at', [$fromDate, $toDate])
+            ->groupBy('categories.id', 'categories.name')
+            ->orderByDesc('total_sales');
+
+        if ($supplierId) {
+            $query->where('supplier_items.supplier_id', '=', $supplierId);
+        }
+
+        if ($search != '') {
+            $query->where('categories.name', 'LIKE', '%' . $search . '%');
+        }
+
+        return $query;
+    }
 }
