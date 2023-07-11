@@ -2,10 +2,12 @@
 
 namespace App\Http\Livewire\PayableVouchers;
 
+use App\Models\ChartOfAccount;
 use App\Models\PayableVoucher;
 use App\Models\PayableVoucherTransaction;
-use App\Services\Accounting\AccountingTransactionService;
 use Carbon\Carbon;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -13,43 +15,62 @@ class Form extends Component
 {
     use LivewireAlert;
 
-    public $index = 1;
-    public $inputs = [];
-    public $check_number, $partner_id, $partner_type, $bank_name,
-        $date, $reference, $particulars, $remarks;
+    public $totalInput;
+    public $check_number, $partner_id, $partner_type, $bank_name;
+    public $date, $reference, $particulars, $remarks;
     public $account, $account_id, $account_name, $debit, $credit;
 
-	protected $listeners = ['newFieldAdded' => 'initializeSelect2'];
+    protected $listeners = ['newFieldAdded' => 'initializeSelect2'];
 
     public function initializeSelect2()
     {
         $this->dispatchBrowserEvent('initialize-select2');
     }
 
-	public function mount()
-	{
-		$this->inputs[] = 1;
-        $this->initializeRowValues(1);
-	}
-
-    public function add($index)
+    public function addInput(int $totalInput)
     {
-        $index = $index + 1;
-        $this->index = $index;
-        array_push($this->inputs, $index);
-        $this->initializeRowValues($index);
-		$this->emit('newFieldAdded', $index);
+        $this->initializeRowValues($totalInput);
+        $this->emit('newFieldAdded', $totalInput);
+        $totalInput += 1;
+        $this->totalInput = $totalInput;
     }
 
     protected function initializeRowValues($index)
     {
+        $this->account[$index] = null;
+        $this->account_id[$index] = null;
+        $this->account_name[$index] = null;
         $this->debit[$index] = 0;
         $this->credit[$index] = 0;
     }
 
-    public function remove($index)
+    public function removeInput(int $inputNo)
     {
-        unset($this->inputs[$index]);
+        if ($this->totalInput > 1) {
+            unset(
+                $this->account[$inputNo],
+                $this->account_id[$inputNo],
+                $this->account_name[$inputNo],
+                $this->debit[$inputNo],
+                $this->credit[$inputNo]
+            );
+            $this->account = array_values($this->account);
+            $this->debit = array_values($this->debit);
+            $this->credit = array_values($this->credit);
+            foreach ($chartOfAccounts = ChartOfAccount::select('id', 'name')
+                ->whereIn('id', $this->account)
+                ->get() as $inputKey => $chartOfAccount) {
+                $this->dispatchBrowserEvent('reset-select', [
+                    'inputIndex' => $inputKey,
+                    'selectedAccountId' => $chartOfAccount->id,
+                    'selectedAccountText' => $chartOfAccount->name
+                ]);
+            }
+            $this->totalInput -= 1;
+        } else {
+            $this->initializeRowValues(0);
+            $this->emit('newFieldAdded', 0);
+        }
     }
 
     protected function rules()
@@ -65,7 +86,7 @@ class Form extends Component
             'debit.*' => ['bail', 'required', 'numeric'],
             'credit.*' => ['bail', 'required', 'numeric'],
         ];
-    
+
         if (env('ACCOUNTING')) {
             $rules['account.*'] = ['bail', 'required', 'exists:chart_of_accounts,id'];
             $rules['account_id.*'] = ['bail', 'nullable'];
@@ -75,7 +96,7 @@ class Form extends Component
             $rules['account_id.*'] = ['bail', 'required'];
             $rules['account_name.*'] = ['bail', 'required'];
         }
-    
+
         return $rules;
     }
 
@@ -94,7 +115,7 @@ class Form extends Component
             'credit.*.required' => 'The credit amount is required.',
             'credit.*.numeric' => 'The credit amount must be a numeric value.',
         ];
-        
+
         if (env('ACCOUNTING')) {
             $messages['account.*.required'] = 'The account is required.';
             $messages['account.*.exists'] = 'The selected account is invalid.';
@@ -114,81 +135,69 @@ class Form extends Component
     {
         $this->validate();
 
-        $data = [];
+        try {
+            $creditSum = array_sum($this->credit);
+            $debitSum = array_sum($this->debit);
 
-        $data['check_number'] = $this->check_number;
-        $data['partner_id'] = $this->partner_id;
-        $data['partner_type'] = $this->partner_type;
-        $data['bank_name'] = $this->bank_name;
-        $data['date'] = $this->date;
-        $data['reference'] = $this->reference;
-        $data['particulars'] = $this->particulars;
-        $data['remarks'] = $this->remarks;
+            if ($creditSum === $debitSum) {
+                DB::beginTransaction();
+                $payableVoucher = new PayableVoucher([
+                    'check_number' => $this->check_number,
+                    'partner_id' => $this->partner_id,
+                    'partner_type' => 'App\\Models\\' . $this->partner_type,
+                    'bank_name' => $this->bank_name,
+                    'date' => Carbon::parse($this->date)->format('Y-m-d'),
+                    'reference' => $this->reference,
+                    'particulars' => $this->particulars,
+                    'remarks' => $this->remarks,
+                    'total_debit' => $debitSum,
+                    'total_credit' => $creditSum,
+                    'user_id' => auth()->user()->id
+                ]);
+                $payableVoucher->save();
 
-        $rows = [];
-        foreach ($this->inputs as $key => $value) {
-            $row = [];
-            if (env('ACCOUNTING')) {
-                $row['account'] = intval($this->account[$key + 1]);
+                for ($inputNo = 0; $inputNo < $this->totalInput; $inputNo++) {
+                    $payableVoucherTransaction = new PayableVoucherTransaction([
+                        'payable_voucher_id' => $payableVoucher->id,
+                        'chart_of_account_id' => Arr::get($this->account, $inputNo),
+                        'account_id' => Arr::get($this->account_id, $inputNo),
+                        'account_name' => Arr::get($this->account_name, $inputNo),
+                        'credit' => Arr::get($this->credit, $inputNo),
+                        'debit' => Arr::get($this->debit, $inputNo),
+                        'user_id' => auth()->user()->id
+                    ]);
+                    $payableVoucherTransaction->save();
+                }
+                DB::commit();
+
+                $this->alert('success', '', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'Payable voucher was successfully created.',
+                ]);
+
+                return redirect()->route('payableVouchers.index');
             } else {
-                $row['account_id'] = $this->account_id[$key + 1];
-                $row['account_name'] = $this->account_name[$key + 1];
+                $this->alert('error', '', [
+                    'position' => 'center',
+                    'timer' => null,
+                    'toast' => false,
+                    'confirmButtonText' => 'Ok',
+                    'showConfirmButton' => true,
+                    'text' => 'The sum of the \'debit\' values and the sum of the \'credit\' values must be equal to ensure balance.',
+                ]);
             }
-            $row['debit'] = $this->debit[$key + 1];
-            $row['credit'] = $this->credit[$key + 1];
-
-            $rows[] = $row;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
         }
-        $data['rows'] = $rows;
+    }
 
-        $debitSum = array_sum(array_column($rows, 'debit'));
-        $creditSum = array_sum(array_column($rows, 'credit'));
-
-        if ($debitSum == $creditSum) {
-            $payableVoucher = new PayableVoucher();
-            $payableVoucher->check_number = $data['check_number'];
-            $payableVoucher->partner_id = $data['partner_id'];
-            $payableVoucher->partner_type = 'App\Models\\' . $data['partner_type'];
-            $payableVoucher->bank_name = $data['bank_name'];
-            $payableVoucher->date = Carbon::parse($data['date'])->format('Y-m-d');
-            $payableVoucher->reference = $data['reference'];
-            $payableVoucher->particulars = $data['particulars'];
-            $payableVoucher->remarks = $data['remarks'];
-            $payableVoucher->total_debit = $debitSum;
-            $payableVoucher->total_credit = $creditSum;
-            $payableVoucher->user_id = auth()->user()->id;
-            $payableVoucher->save();
-
-            foreach ($data['rows'] as $row) {
-                $payableVoucherTransaction = new PayableVoucherTransaction();
-                $payableVoucherTransaction->payable_voucher_id = $payableVoucher->id;
-                $payableVoucherTransaction->chart_of_account_id = isset($row['account']) ? $row['account'] : null;
-                $payableVoucherTransaction->account_id = isset($row['account_id']) ? $row['account_id'] : null;
-                $payableVoucherTransaction->account_name = isset($row['account_name']) ? $row['account_name'] : null;
-                $payableVoucherTransaction->debit = $row['debit'];
-                $payableVoucherTransaction->credit = $row['credit'];
-                $payableVoucherTransaction->user_id = auth()->user()->id;
-                $payableVoucherTransaction->save();
-            }
-            
-            $this->alert('success', '', [
-                'position' => 'center',
-                'timer' => 3000,
-                'toast' => false,
-                'text' => 'Payable voucher was successfully created.',
-            ]);
-
-            return redirect()->route('payableVouchers.index');
-        } else {
-            $this->alert('error', '', [
-                'position' => 'center',
-                'timer' => null,
-                'toast' => false,
-                'confirmButtonText' => 'Ok',
-                'showConfirmButton' => true,
-                'text' => 'The sum of the \'debit\' values and the sum of the \'credit\' values must be equal to ensure balance.',
-            ]);
-        }
+    public function mount()
+    {
+        $this->totalInput = 1;
+        $this->initializeRowValues(0);
     }
 
     public function render()
