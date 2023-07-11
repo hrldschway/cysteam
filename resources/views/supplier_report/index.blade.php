@@ -315,6 +315,7 @@
 </div>
 
 @include('supplier_report.customer')
+@include('supplier_report.categories')
 @endsection
 
 @push('scripts')
