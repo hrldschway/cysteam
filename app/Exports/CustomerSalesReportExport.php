@@ -13,13 +13,15 @@ use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithDrawings;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing as WorksheetDrawing;
 
-class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings, WithMapping, ShouldAutoSize, WithDrawings, WithCustomStartCell
+class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings, WithMapping, WithColumnFormatting, ShouldAutoSize, WithDrawings, WithCustomStartCell
 {
     use Exportable;
 
@@ -57,8 +59,8 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             $endDate = Carbon::createFromFormat('Y-m-d', $this->request->end);
         }
 
-        return Customer::selectRaw('customers.id, customers.company, 
-                customers.personnel_name, customers.extension_name, municipalities.name as municipality, customer_categories.category as category,
+        return Customer::selectRaw('customers.id, customers.name, 
+                customers.contact_number, municipalities.name as municipality, customer_categories.category as category,
                 sum(receipt_items.total_amount) as total_gross_sales')
             ->join('receipts', function ($query) {
                 $query->on('receipts.customer_id', '=', 'customers.id')
@@ -73,8 +75,15 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
             ->whereDate('receipts.created_at', '>=', $startDate)
             ->whereDate('receipts.created_at', '<=', $endDate)
             ->where('receipts.state', CartState::COMPLETED)
-            ->groupBy('customers.id', 'customers.company', 'customers.personnel_name', 'customers.extension_name', 'municipalities.name', 'customer_categories.category')
-            ->orderBy('customers.company');
+            ->groupBy('customers.id', 'customers.name', 'customers.contact_number', 'municipalities.name', 'customer_categories.category')
+            ->orderByDesc('total_gross_sales');
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1
+        ];
     }
 
     public function drawings()
@@ -106,9 +115,8 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
     public function headings(): array
     {
         return [
-            'Company',
-            'Personnel Name',
-            'Extension Name',
+            'Name',
+            'Contact Number',
             'Municipality',
             'Customer Category',
             'Total Sales',
@@ -124,9 +132,8 @@ class CustomerSalesReportExport implements FromQuery, Responsable, WithHeadings,
     {
 
         return [
-            $customer->company,
-            $customer->personnel_name,
-            $customer->extension_name,
+            $customer->name,
+            $customer->contact_number,
             $customer->municipality,
             $customer->category,
             round($customer->total_gross_sales, 2)
