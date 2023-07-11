@@ -34,6 +34,8 @@ class SupplierReportController extends Controller
 
     public function index(Request $request)
     {
+        $supplierId = $this->getSuppplierId();
+
         abort_if(Gate::denies('supplier_reports_access'), 403);
 
         $totalCartItems = $this->totalCartItems($request, Auth::user()->id);
@@ -61,7 +63,10 @@ class SupplierReportController extends Controller
             ->orderByDesc('total_sales')
             ->take(10)->get();
 
-        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems'));
+        $categories = $this->getSalesByCategory($request->start, $request->end, $supplierId)
+            ->take(10)->get();
+
+        return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems', 'categories'));
     }
 
     public function salesByItemDetails(Request $request, Item $item)
@@ -258,5 +263,12 @@ class SupplierReportController extends Controller
     public function allCustomers()
     {
         return view('supplier_report.all_customers');
+    }
+
+    public function allCategories()
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.all_categories', compact('supplierId'));
     }
 }
