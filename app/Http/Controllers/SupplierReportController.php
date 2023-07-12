@@ -271,4 +271,11 @@ class SupplierReportController extends Controller
 
         return view('supplier_report.all_categories', compact('supplierId'));
     }
+
+    public function salesByMonth()
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.year_to_date', compact('supplierId'));
+    }
 }
