@@ -3,7 +3,12 @@
         <div class="card-header flex-wrap d-flex justify-content-between align-items-center">
             <div class="card-title">
                 <h3 class="card-label">
-                    Payable Voucher Form
+                    @if ($payableVoucherId)
+                        Update
+                    @else
+                        Create
+                    @endif
+                    Payable Voucher
                 </h3>
             </div>
         </div>
@@ -258,11 +263,19 @@
                                             class="spinner-border spinner-border-sm mr-2" role="status"
                                             aria-hidden="true"></span>
                                         <span wire:loading wire:target="create">
-                                            Creating...
+                                            @if ($payableVoucherId)
+                                                Updating...
+                                            @else
+                                                Creating...
+                                            @endif
                                         </span>
                                     </div>
                                     <span wire:loading.remove wire:target="create">
-                                        Create
+                                        @if ($payableVoucherId)
+                                            Update
+                                        @else
+                                            Create
+                                        @endif
                                     </span>
                                 </button>
                             </div>
@@ -277,7 +290,8 @@
 <script>
     $(document).ready(function() {
         renderPartnersSelect();
-        initializeSelect2(0);
+        renderVoucherDatePicker();
+        @this.initializeChartOfAccountSelect();
 
         window.livewire.on('newFieldAdded', (index) => {
             initializeSelect2(index);
@@ -292,24 +306,27 @@
     });
 
     function initializeSelect2(index) {
-        renderVoucherDatePicker();
         renderChartOfAccountsSelect(index);
-        renderPartnersSelect(index);
     }
 
     function renderVoucherDatePicker() {
-        var arrows;
-        arrows = {
+        const arrows = {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
         }
         $(function() {
-            $('.datepicker').datepicker({
+            $('#voucher-date').datepicker({
                 todayHighlight: true,
                 orientation: "top left",
                 templates: arrows
             });
         });
+
+        if (@this.date) {
+            $('#voucher-date').datepicker(
+                'setUTCDate', new Date(@this.date)
+            );
+        }
 
         $('#voucher-date').on('change', function(e) {
             @this.set('date', e.target.value);
@@ -421,11 +438,18 @@
         });
 
         $('#partner-select').on('change', function(e) {
-            var data = e.target.value;
-            var partnerId = data.split(' ')[0];
-            var partnerType = data.split(' ')[1];
+            const data = e.target.value;
+            const partnerId = data.split(' ')[0];
+            const partnerType = data.split(' ')[1];
             @this.set('partner_type', partnerType);
             @this.set('partner_id', partnerId);
         });
+
+        if (@this.partner_id) {
+            const selectedOption = $("<option selected='selected'></option>")
+                .val(@this.partner_id + ' ' + "{{ class_basename($partner_type) }}")
+                .text(@this.partner_name);
+            $('#partner-select').append(selectedOption).trigger('change');
+        }
     }
 </script>

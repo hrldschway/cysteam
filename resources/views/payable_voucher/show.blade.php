@@ -14,5 +14,5 @@
 @section('content')
     @livewire('payable-vouchers.details', ['payableVoucherId' => $payableVoucher->id])
     @livewire('payable-vouchers.payable-voucher-transactions.index', ['payableVoucherId' => $payableVoucher->id])
-    @livewire('supporting-files.index', ['fileId' => $payableVoucher->id, 'file' => $payableVoucher])
+    @livewire('supporting-files.index', ['fileId' => $payableVoucher->id, 'file' => $payableVoucher, 'fileType' => get_class($payableVoucher)])
 @endsection
