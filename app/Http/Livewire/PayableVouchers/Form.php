@@ -104,7 +104,7 @@ class Form extends Component
     {
         $messages = [
             'check_number.required' => 'The check number is required.',
-            'partner_id.required' => 'The partner ID is required.',
+            'partner_id.required' => 'The partner is required.',
             'partner_type.required' => 'The partner type is required.',
             'bank_name.required' => 'The bank name is required.',
             'date.required' => 'The date is required.',
