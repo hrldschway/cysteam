@@ -18,7 +18,7 @@ use BenSampo\Enum\Enum;
  * @method static static COLLECTION()
  * @method static static REMITTANCE()
  * @method static static BANK_DEPOSIT()
- * @method static static SYSTEM_VERIFICATION()
+ * @method static static MATCH_POINT_VERIFICATION()
  */
 final class NetworkFlowOperationType extends Enum
 {
@@ -35,5 +35,5 @@ final class NetworkFlowOperationType extends Enum
     const COLLECTION = 'Collection';
     const REMITTANCE = 'Remittance';
     const BANK_DEPOSIT = 'Bank Deposit';
-    const SYSTEM_VERIFICATION = 'System Verification';
+    const MATCH_POINT_VERIFICATION = 'Match Point Verification';
 }

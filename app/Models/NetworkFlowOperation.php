@@ -45,4 +45,14 @@ class NetworkFlowOperation extends Model
     {
         return $this->hasOne(NetworkFlowOperationRemittance::class);
     }
+
+    public function networkFlowOperationBankDeposit()
+    {
+        return $this->hasOne(NetworkFlowOperationBankDeposit::class);
+    }
+
+    public function networkFlowOperationVerification()
+    {
+        return $this->hasOne(NetworkFlowOperationVerification::class);
+    }
 }

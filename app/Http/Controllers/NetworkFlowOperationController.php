@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BankTransaction;
 use App\Models\Cart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class NetworkFlowOperationController extends Controller
 {
@@ -42,6 +44,25 @@ class NetworkFlowOperationController extends Controller
         return response()->json([
             'results' => $query->items(),
             'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function bankTransactions(Request $request)
+    {
+        $bankTransactions = DB::table('bank_transactions')
+            ->join('banks', 'bank_transactions.bank_id', '=', 'banks.id')
+            ->selectRaw("bank_transactions.*, CONCAT(banks.name, ' (₱', FORMAT(bank_transactions.amount, 2), ')') as text");
+
+        if ($request->search) {
+            $bankTransactions->where('banks.name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('bank_transactions.amount', 'LIKE', '%' . $request->search . '%');
+        }
+        
+        $bankTransactions = $bankTransactions->paginate(5);
+
+        return response()->json([
+            'results' => $bankTransactions->items(),
+            'hasMorePages' => $bankTransactions->hasMorePages()
         ]);
     }
 }

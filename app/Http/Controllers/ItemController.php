@@ -8,12 +8,11 @@ use App\Enums\ItemHistoryType;
 use App\Enums\ItemType;
 use App\Enums\UnitOfMeasurement;
 use App\Events\Items\ItemHistoryWasGenerated;
-use App\Exports\ItemCustomerPurchase;
 use App\Exports\ItemCustomerPurchaseExport;
+use App\Exports\Items\ExportBeginningInventoryItems;
 use App\Exports\ItemsExport;
 use App\Http\Requests\ItemCounterpartRequest;
 use App\Http\Requests\ItemRequest;
-use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ItemCategoryResource;
 use App\Http\Resources\ItemItemVariantResource;
 use App\Http\Resources\ItemResourceCollection;
@@ -408,6 +407,15 @@ class ItemController extends Controller
         return view('item.import-beginning-inventory');
     }
 
+    public function exportBeginningInventoryItems(Request $request)
+    {
+        return (new ExportBeginningInventoryItems)
+            ->forBrand($request->brand)
+            ->forCategory($request->category)
+            ->forSection($request->section)
+            ->forItemType($request->itemType);
+    }
+
     public function importBeginningInventory(Request $request)
     {
         Validator::make(
@@ -567,11 +575,11 @@ class ItemController extends Controller
 
     public function itemPlacement(Request $request)
     {
-		if (!$request->start && !$request->filter=='range') {
-			$now = Carbon::now();
-			// Todo: get url from route
-			return redirect("items/item-placement?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
-		}
+        if (!$request->start && !$request->filter == 'range') {
+            $now = Carbon::now();
+            // Todo: get url from route
+            return redirect("items/item-placement?filter=range&start=" . $now->startOfMonth()->format('Y-m-d') . "&end=" . $now->endOfMonth()->format('Y-m-d'));
+        }
 
         return view('item.item-placement');
     }
@@ -582,81 +590,81 @@ class ItemController extends Controller
     }
 
     public function incomeChartOfAccounts(Request $request)
-	{
-		$incomeAccounts = ChartOfAccount::where('parent_id', 9);
+    {
+        $incomeAccounts = ChartOfAccount::where('parent_id', 9);
 
-		$incomeAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
+        $incomeAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
 
-		if ($request->search) {
-			$incomeAccounts->where('name', 'LIKE', '%' . $request->search . '%')
-				->orWhere('code', 'LIKE', '%' . $request->search . '%');
-		}
+        if ($request->search) {
+            $incomeAccounts->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('code', 'LIKE', '%' . $request->search . '%');
+        }
 
-		$incomeAccounts = $incomeAccounts->paginate(5);
+        $incomeAccounts = $incomeAccounts->paginate(5);
 
-		return response()->json([
-			'results' => $incomeAccounts->items(),
-			'hasMorePages' => $incomeAccounts->hasMorePages()
-		]);
-	}
+        return response()->json([
+            'results' => $incomeAccounts->items(),
+            'hasMorePages' => $incomeAccounts->hasMorePages()
+        ]);
+    }
 
     public function inventoryChartOfAccounts(Request $request)
-	{
-		$inventoryAccounts = ChartOfAccount::where('account_type', AccountType::ASSETS)
+    {
+        $inventoryAccounts = ChartOfAccount::where('account_type', AccountType::ASSETS)
             ->whereNotNull('parent_id');
 
-		$inventoryAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
+        $inventoryAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
 
-		if ($request->search) {
-			$inventoryAccounts->where('name', 'LIKE', '%' . $request->search . '%')
-				->orWhere('code', 'LIKE', '%' . $request->search . '%');
-		}
+        if ($request->search) {
+            $inventoryAccounts->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('code', 'LIKE', '%' . $request->search . '%');
+        }
 
-		$inventoryAccounts = $inventoryAccounts->paginate(5);
+        $inventoryAccounts = $inventoryAccounts->paginate(5);
 
-		return response()->json([
-			'results' => $inventoryAccounts->items(),
-			'hasMorePages' => $inventoryAccounts->hasMorePages()
-		]);
-	}
+        return response()->json([
+            'results' => $inventoryAccounts->items(),
+            'hasMorePages' => $inventoryAccounts->hasMorePages()
+        ]);
+    }
 
     public function expenseChartOfAccounts(Request $request)
-	{
-		$expenseAccounts = ChartOfAccount::where('parent_id', 10);
+    {
+        $expenseAccounts = ChartOfAccount::where('parent_id', 10);
 
-		$expenseAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
+        $expenseAccounts->select('id')->selectRaw("CONCAT(code, ' ', name) AS text");
 
-		if ($request->search) {
-			$expenseAccounts->where('name', 'LIKE', '%' . $request->search . '%')
-				->orWhere('code', 'LIKE', '%' . $request->search . '%');
-		}
+        if ($request->search) {
+            $expenseAccounts->where('name', 'LIKE', '%' . $request->search . '%')
+                ->orWhere('code', 'LIKE', '%' . $request->search . '%');
+        }
 
-		$expenseAccounts = $expenseAccounts->paginate(5);
+        $expenseAccounts = $expenseAccounts->paginate(5);
 
-		return response()->json([
-			'results' => $expenseAccounts->items(),
-			'hasMorePages' => $expenseAccounts->hasMorePages()
-		]);
-	}
+        return response()->json([
+            'results' => $expenseAccounts->items(),
+            'hasMorePages' => $expenseAccounts->hasMorePages()
+        ]);
+    }
 
     public function itemSizes(Request $request, Item $item)
-	{
+    {
         $attachedSizes = $item->sizes->pluck('id');
 
-		$sizes = Size::whereNotIn('id', $attachedSizes);
+        $sizes = Size::whereNotIn('id', $attachedSizes);
 
-		$sizes->select('id')->selectRaw("CONCAT(name, ' - ', unit_of_measurement) AS text");
+        $sizes->select('id')->selectRaw("CONCAT(name, ' - ', unit_of_measurement) AS text");
 
-		if ($request->search) {
-			$sizes->where('name', 'LIKE', '%' . $request->search . '%')
+        if ($request->search) {
+            $sizes->where('name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('unit_of_measurement', 'LIKE', '%' . $request->search . '%');
-		}
+        }
 
-		$sizes = $sizes->paginate(5);
+        $sizes = $sizes->paginate(5);
 
-		return response()->json([
-			'results' => $sizes->items(),
-			'hasMorePages' => $sizes->hasMorePages()
-		]);
-	}
+        return response()->json([
+            'results' => $sizes->items(),
+            'hasMorePages' => $sizes->hasMorePages()
+        ]);
+    }
 }

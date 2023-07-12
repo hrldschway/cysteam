@@ -11,10 +11,17 @@
     <div class="timeline-content">
         <div class="d-flex flex-col mb-3">
             <div class="d-flex flex-col">
-                <div class="d-flex align-items-center">
-                    <span class="text-dark-75 font-weight-bolder">Cart</span>
-                    <span class="text-muted mx-2">&#x25CF;</span>
-                    <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($cart->created_at)) }}</span>
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <span class="text-dark-75 font-weight-bolder">Cart</span>
+                        <span class="text-muted mx-2">&#x25CF;</span>
+                        <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($cart->created_at)) }}</span>
+                    </div>
+                    <div wire:ignore>
+                        <button wire:click="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})">
+                            <i class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="d-flex flex-col mt-4">
@@ -38,11 +45,13 @@
                         <span class="text-dark-75 font-weight-bold">#{{ $cart->reference_number }}</span>
                     </div>
                 @endif
-                <div class="d-flex align-items-center">
-                    <span class="text-dark-50 font-weight-bold mr-2">Updated by:</span>
-                    <span class="text-dark-75 font-weight-bold">
-                        <i class="la la-robot icon-lg"></i>
-                    </span>
+                <div class="w-100 d-flex justify-content-end mt-5">
+                    <div class="d-flex align-items-center">
+                        <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
+                        <span class="text-dark-75 text-xs font-weight-bold">
+                            <i class="la la-robot icon-lg"></i>
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>

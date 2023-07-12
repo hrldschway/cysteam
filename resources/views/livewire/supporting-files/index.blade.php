@@ -11,13 +11,13 @@
                 @livewire(
                     'uploads.upload-care',
                     [
-                        'fileId' => $file->id,
-                        'fileType' => get_class($file),
+                        'fileId' => $fileId,
+                        'fileType' => $fileType,
                         'parentLivewireComponent' => 'supporting-files.index',
                         'parentListener' => 'refresh',
                         'buttonLabel' => 'Add File',
                     ],
-                    key('payable-voucher-upload-file-' . $file->id),
+                    key('payable-voucher-upload-file-' . $fileId),
                 )
             </div>
         </div>
@@ -36,7 +36,7 @@
             @if ($files->isNotEmpty())
                 <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                     <div class="row">
-                        <div class="col-md-12">
+                        <div class="col-md-12 overflow-x-auto">
                             <table
                                 class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline table-head-bg">
                                 <thead>
