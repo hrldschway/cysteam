@@ -49,6 +49,10 @@ class Form extends ModalComponent
 
     protected function savePayableVoucherTransactions(PayableVoucher $payableVoucher)
     {
+        $removeDeletedPayableVoucherTransactions = PayableVoucherTransaction::whereNotIn('id', $this->payableVoucherTransactionIds)
+            ->where('payable_voucher_id', $payableVoucher->id)
+            ->delete();
+
         for ($inputNo = 0; $inputNo < $this->totalInput; $inputNo++) {
             $payableVoucherTransaction = PayableVoucherTransaction::firstOrNew([
                 'id' => $this->payableVoucherTransactionIds[$inputNo]
@@ -71,6 +75,22 @@ class Form extends ModalComponent
         return '7xl';
     }
 
+    public function initializeChartOfAccountSelect()
+    {
+        $this->emit('newFieldAdded', 0);
+        if ($this->payableVoucherId) {
+            foreach ($chartOfAccounts = ChartOfAccount::select('id', 'name')
+                ->whereIn('id', $this->account)
+                ->get() as $inputKey => $chartOfAccount) {
+                $this->dispatchBrowserEvent('reset-select', [
+                    'inputIndex' => $inputKey,
+                    'selectedAccountId' => $chartOfAccount->id,
+                    'selectedAccountText' => $chartOfAccount->name
+                ]);
+            }
+        }
+    }
+
     public function initializeSelect2()
     {
         $this->dispatchBrowserEvent('initialize-select2');
@@ -86,6 +106,7 @@ class Form extends ModalComponent
 
     protected function initializeRowValues($index)
     {
+        $this->payableVoucherTransactionIds[$index] = null;
         $this->account[$index] = null;
         $this->account_id[$index] = null;
         $this->account_name[$index] = null;
@@ -97,12 +118,14 @@ class Form extends ModalComponent
     {
         if ($this->totalInput > 1) {
             unset(
+                $this->payableVoucherTransactionIds[$inputNo],
                 $this->account[$inputNo],
                 $this->account_id[$inputNo],
                 $this->account_name[$inputNo],
                 $this->debit[$inputNo],
                 $this->credit[$inputNo]
             );
+            $this->payableVoucherTransactionIds = array_values($this->payableVoucherTransactionIds);
             $this->account = array_values($this->account);
             $this->debit = array_values($this->debit);
             $this->credit = array_values($this->credit);
@@ -214,12 +237,13 @@ class Form extends ModalComponent
 
                 $this->alert('success', '', [
                     'position' => 'center',
-                    'timer' => 3000,
+                    'timer' => 1500,
                     'toast' => false,
-                    'text' => 'Payable voucher was successfully created.',
+                    'text' => 'Payable voucher was successfully '
+                        . ($this->payableVoucherId ? 'updated' : 'created') . '.',
                 ]);
-
-                return redirect()->route('payableVouchers.index');
+                $this->closeModal();
+                $this->emitTo('payable-vouchers.index', 'refresh');
             } else {
                 $this->alert('error', '', [
                     'position' => 'center',
@@ -241,7 +265,9 @@ class Form extends ModalComponent
         $this->payableVoucherId = $payableVoucherId;
         $this->totalInput = 1;
         $this->initializeRowValues(0);
-        $this->initializePayableVoucherDetails();
+        if ($this->payableVoucherId) {
+            $this->initializePayableVoucherDetails();
+        }
     }
 
     public function render()
