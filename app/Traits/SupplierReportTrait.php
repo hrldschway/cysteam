@@ -111,8 +111,8 @@ trait SupplierReportTrait
             ->join('users', 'users.id', '=', 'suppliers.user_id')
             ->leftJoin('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
             ->where('users.id', $supplierId)
-            ->whereDate('receipts.created_at', '>=', $startDate)
-            ->whereDate('receipts.created_at', '<=', $endDate)
+            ->whereDate('receipts.receipt_date', '>=', $startDate)
+            ->whereDate('receipts.receipt_date', '<=', $endDate)
             ->where('receipt_items.state', CartItemState::COMPLETED)
             ->where(function ($query) use ($request) {
                 $query->where('personnel_name', 'LIKE', '%' . $request->search . '%')
@@ -180,7 +180,7 @@ trait SupplierReportTrait
             ->join('items', 'items.id', '=', 'cart_items.item_id')
             ->join('categories', 'categories.id', '=', 'items.category_id')
             ->where('carts.state', '=', 'Completed')
-            ->whereBetween('cart_items.created_at', [$fromDate, $toDate])
+            ->whereBetween('cart_items.receipt_date', [$fromDate, $toDate])
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('total_sales');
 
@@ -193,5 +193,57 @@ trait SupplierReportTrait
         }
 
         return $query;
+    }
+
+    public function getMonthlySalesByCurrentYear($supplierId = null)
+    {
+        $currentYear = Carbon::now()->year;
+
+        $query = DB::table('supplier_items')
+            ->select(DB::raw('MONTH(cart_items.receipt_date) as month'), DB::raw('sum(total_amount) as total_sales'))
+            ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->whereYear('cart_items.receipt_date', $currentYear)
+            ->where('carts.state', '=', 'Completed')
+            ->groupBy(DB::raw('MONTH(cart_items.receipt_date)'));
+
+        if ($supplierId) {
+            $query->where('supplier_items.supplier_id', '=', $supplierId);
+        }
+
+        $salesData = $query->get()->keyBy('month');
+
+        $salesByMonth = collect(range(1, 12))->mapWithKeys(function ($month) use ($salesData) {
+            return [$month => $salesData->get($month)->total_sales ?? 0];
+        });
+
+        return $salesByMonth;
+    }
+
+    public function getMonthlySalesByPreviousYear($supplierId = null)
+    {
+        $previousYear = Carbon::now()->subYear()->year;
+
+        $query = DB::table('supplier_items')
+            ->select(DB::raw('MONTH(cart_items.receipt_date) as month'), DB::raw('sum(total_amount) as total_sales'))
+            ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->whereYear('cart_items.receipt_date', $previousYear)
+            ->where('carts.state', '=', 'Completed')
+            ->groupBy(DB::raw('MONTH(cart_items.receipt_date)'));
+
+        if ($supplierId) {
+            $query->where('supplier_items.supplier_id', '=', $supplierId);
+        }
+
+        $salesData = $query->get()->keyBy('month');
+
+        $salesByMonth = collect(range(1, 12))->mapWithKeys(function ($month) use ($salesData) {
+            return [$month => $salesData->get($month)->total_sales ?? 0];
+        });
+
+        return $salesByMonth;
     }
 }

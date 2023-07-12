@@ -48,6 +48,12 @@
                 </ul>
             </div>
         </li>
+        <li class="menu-item">
+            <a href="{{ route('supplierReports.salesByMonth') }}" class="menu-link active">
+                <span class="menu-text">Year to Date</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->
