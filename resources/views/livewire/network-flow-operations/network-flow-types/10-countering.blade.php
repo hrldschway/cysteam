@@ -29,7 +29,7 @@
                     </div>
                     <div class="d-flex align-items-center">
                         @if($networkFlowOperation->networkFlowOperationGeneric && $networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
-                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.countering-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationGenericId' => $networkFlowOperation->networkFlowOperationGeneric->id]) }})"
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.countering-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationCounteringId' => $networkFlowOperation->networkFlowOperationCountering->id]) }})"
                                 class="flaticon-edit text-warning cursor-pointer" data-title="Update countering" data-toggle="tooltip"></i>
                         @endif
                         @if(!$networkFlowOperation->networkFlowOperationGeneric && $networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
