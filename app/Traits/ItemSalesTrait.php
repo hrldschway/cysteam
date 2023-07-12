@@ -12,7 +12,7 @@ trait ItemSalesTrait
 {
     public function popularAndUnpopularItems(Request $request, $salespersonId = null, $supplierId = 'All')
     {
-        $query = ReceiptItem::select('receipt_items.item_id', 'items.name', DB::raw('SUM(receipt_items.size_quantity * receipt_items.quantity) as quantity'))
+        $query = ReceiptItem::select('receipt_items.item_id', 'items.name', DB::raw('SUM(receipt_items.size_quantity * receipt_items.quantity) as quantity'), 'items.price')
             ->join('cart_items', 'cart_items.booking_item_id', '=', 'receipt_items.booking_item_id')
             ->join('items', 'items.id', 'receipt_items.item_id')
             ->join('carts', 'carts.id', 'cart_items.cart_id')
