@@ -40,6 +40,22 @@ class CounteringForm extends ModalComponent
         }
     }
 
+    public function notApplicable()
+    {
+        $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
+        $this->networkFlowOperation->user_id = auth()->user()->id;
+        $this->networkFlowOperation->save();
+
+        $this->closeModal();
+        $this->emitTo('network-flow-operations.index', 'refresh');
+        $this->alert('success', '', [
+            'position' => 'center',
+            'timer' => 3000,
+            'toast' => false,
+            'text' => $this->networkFlowOperation->type . ' was successfully updated.',
+        ]);
+    }
+
     public function save()
     {
         $this->validate();
