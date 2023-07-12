@@ -1,119 +1,4 @@
 <div>
-    <div class="row">
-        <div class="col-xl-4 pr-0">
-            <div class="card card-custom gutter-b">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="font-size-h3 font-weight-bolder">Mode of Payments</span>
-                        <i class="fa fa-wallet text-warning icon-2x"></i>
-                    </div>
-                    <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline"
-                        id="kt_datatable">
-                        <tbody>
-                            @foreach ($paymentTypes as $paymentType)
-                                <tr class="py-2">
-                                    <th class="py-2 text-left font-weight-bold text-muted">
-                                        {{ $paymentType->payment_types }}</th>
-                                    <th class="py-2 text-right font-weight-bold text-dark">@money($paymentType->carts_total_sales ?? 0, 'PHP')</th>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap col-xl-8">
-            <div class="col-xl-6">
-                <div class="card card-custom  gutter-b">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <div class="font-size-h3 font-weight-bolder">
-                                    {{ $totalCustomersCount }}
-                                </div>
-                                <div class="text-black-50 font-size-lg font-weight-bold">
-                                    @if ($totalCustomersCount > 1)
-                                        Customers
-                                    @else
-                                        Customer
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <i class="fa fa-users text-primary icon-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-6">
-                <div class="card card-custom  gutter-b">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <div class="font-size-h3 font-weight-bolder">
-                                    {{ $totalCartsCount }}
-                                </div>
-                                <div class="text-black-50 font-size-lg font-weight-bold">
-                                    @if ($totalCartsCount > 1)
-                                        Transactions
-                                    @else
-                                        Transaction
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <i class="fa fa-receipt text-info icon-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-6">
-                <div class="card card-custom  gutter-b">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <div class="font-size-h3 font-weight-bolder">
-                                    {{ $totalEmployeesCount }}
-                                </div>
-                                <div class="text-black-50 font-size-lg font-weight-bold">
-                                    @if ($totalEmployeesCount > 1)
-                                        Employees
-                                    @else
-                                        Employee
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <i class="fa fa-user-tie text-danger icon-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-6">
-                <div class="card card-custom  gutter-b">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <div class="font-size-h3 font-weight-bolder">
-                                    @money($totalSales ?? 0, 'PHP')
-                                </div>
-                                <div class="text-black-50 font-size-lg font-weight-bold">
-                                    Total Sales
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <i class="fa fa-money-bill-alt text-success icon-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!--begin::Card-->
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
@@ -250,11 +135,10 @@
                                             <tr>
                                                 <th>Receipt no.</th>
                                                 <th>SR/DR No.</th>
-                                                <th>Date</th>
-                                                <th>Employee</th>
                                                 <th>Customer</th>
                                                 <th>Total Sales</th>
                                                 <th>Payment Type</th>
+                                                <th>NFO State</th>
                                                 <th></th>
                                             </tr>
                                         </thead>
@@ -272,18 +156,6 @@
                                                             DR #{{ $cart->dr_number }}
                                                         @else
                                                             No DR/SR No. attached
-                                                        @endif
-                                                    </td>
-                                                    <td>{{ $cart->receipt_date }}</td>
-                                                    <td>
-                                                        @if ($cart->salesman)
-                                                            <a href="{{ route('users.show', $cart->salesman->id) }}">
-                                                                {{ $cart->salesman->name }}
-                                                            </a>
-                                                        @else
-                                                            <a href="{{ route('users.show', $cart->user->id) }}">
-                                                                {{ $cart->user->name }}
-                                                            </a>
                                                         @endif
                                                     </td>
                                                     <td>
@@ -310,6 +182,11 @@
                                                         </div>
                                                     </td>
                                                     <td>{{ $cart->payment_type }}</td>
+                                                    <td>
+                                                        <a href="{{ route('networkFlowOperations.index', ['selectedCart' => $cart->id]) }}">
+                                                            {{ $cart->nfo_state ?? '' }}
+                                                        </a>
+                                                    </td>
                                                     <td class="text-right">
                                                         <div class="d-flex justify-content-end align-items-center">
                                                             @can('carts_show')
