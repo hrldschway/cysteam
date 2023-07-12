@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
 use App\Models\BadOrder;
 use App\Models\Cart;
 use App\Models\NetworkFlowOperation;
@@ -48,6 +49,14 @@ class BadOrderForm extends ModalComponent
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
 
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+        ->where('type', NetworkFlowOperationType::SALES_RETURN)->first();
+
+        if ($nextNFO->state == NetworkFlowOperationState::IN_PROGRESS) {
+            $this->cart->nfo_state = NetworkFlowOperationType::BAD_ORDER;
+            $this->cart->save();
+        }
+
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');
         $this->alert('success', '', [
@@ -72,6 +81,14 @@ class BadOrderForm extends ModalComponent
         $this->networkFlowOperationGeneric->type = 'Bad Order';
         $this->networkFlowOperationGeneric->date = isset($this->networkFlowOperationGeneric->date) ? Carbon::parse($this->networkFlowOperationGeneric->date)->format('Y-m-d') : null;
         $this->networkFlowOperationGeneric->save();
+        
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+        ->where('type', NetworkFlowOperationType::SALES_RETURN)->first();
+
+        if ($nextNFO->state == NetworkFlowOperationState::IN_PROGRESS) {
+            $this->cart->nfo_state = NetworkFlowOperationType::BAD_ORDER;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');
