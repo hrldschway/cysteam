@@ -110,8 +110,8 @@ class Form extends ModalComponent
         $this->account[$index] = null;
         $this->account_id[$index] = null;
         $this->account_name[$index] = null;
-        $this->debit[$index] = 0;
-        $this->credit[$index] = 0;
+        $this->debit[$index] = null;
+        $this->credit[$index] = null;
     }
 
     public function removeInput(int $inputNo)
