@@ -18,6 +18,7 @@ class Cart extends Model
 
     protected $fillable = [
         'user_id',
+        'customer_id',
         'state',
         'payment_type',
         'cash',
