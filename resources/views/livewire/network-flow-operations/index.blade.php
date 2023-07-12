@@ -1,15 +1,20 @@
 <div>
-    <div wire:ignore class="col-md-6 pl-0">
-        <div class="input-group d-flex flex-nowrap gutter-b">
-            <select wire:model="selectedCart" name="filter" id="cart-select"
-                class="form-control bg-transparent">
-            </select>
-
-            <div class="input-group-append">
-                <span class="input-group-text" type="submit">Search
-                    <i class="la la-filter"></i>
-                </span>
+    <div class="col-md-12 px-0 d-flex align-items-center">
+        <div wire:ignore class="col-md-6 pl-0">
+            <div class="input-group d-flex flex-nowrap gutter-b">
+                <select wire:model="selectedCart" name="filter" id="cart-select"
+                    class="form-control bg-transparent">
+                </select>
+    
+                <div class="input-group-append">
+                    <span class="input-group-text" type="submit">Search
+                        <i class="la la-filter"></i>
+                    </span>
+                </div>
             </div>
+        </div>
+        <div class="col-md-6 text-center pr-0">
+            <span class="text-lg font-weight-bolder text-dark-75">{{ $nfoTitle ?? '' }}</span>
         </div>
     </div>
     <div wire:loading class="col-md-12 mt-8">
@@ -19,8 +24,8 @@
         </div>
     </div>
     <div wire:loading.remove>
-        @if($cart)
-            <div class="col-md-12 d-flex px-0">
+        <div class="col-md-12 d-flex px-0">
+            @if($cart)
                 <div class="col-md-6 pl-0">
                     <div class="card card-custom card-stretched gutter-b">
                         <div class="card-body">
@@ -94,11 +99,56 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6 pr-0">
-                    @livewire('comments.index', ['modelId' => 1, 'modelType' => App\Models\NetworkFLowOperation::class])
-                </div>
+            @endif
+            <div class="col-md-6 d-flex flex-col">
+                @if($networkFlowOperationDisplay)
+                    @switch($nfoTitle)
+                        @case(App\Enums\NetworkFlowOperationType::BOOKING)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::CART)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::DUE_DATE)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::DELIVERY_SCHEDULE)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::WAREHOUSE)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::PICKUP)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::DELIVERED)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::BAD_ORDER)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::SALES_RETURN)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::COUNTERING)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::COLLECTION)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::REMITTANCE)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::BANK_DEPOSIT)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                        @case(App\Enums\NetworkFlowOperationType::MATCH_POINT_VERIFICATION)
+                            @livewire('comments.index', ['modelId' => $networkFlowOperationDisplay, 'modelType' => App\Models\NetworkFLowOperation::class])
+                            @break
+                    @endswitch
+                @endif
             </div>
-        @endif
+        </div>
     </div>
 </div>
 

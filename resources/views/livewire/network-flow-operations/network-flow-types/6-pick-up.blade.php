@@ -27,13 +27,21 @@
                             <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($networkFlowOperation->networkFlowOperationDelivery->date)) }}</span>
                         @endif
                     </div>
-					@if($networkFlowOperation->networkFlowOperationDelivery)
-						<i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationDeliveryId' => $networkFlowOperation->networkFlowOperationDelivery->id]) }})"
-							class="la la-edit text-muted cursor-pointer" data-title="Update pick up" data-toggle="tooltip"></i>
-                    @else
-                        <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
-                            class="flaticon-browser text-muted cursor-pointer" data-title="Update pick up" data-toggle="tooltip"></i>
-					@endif
+                    <div class="d-flex align-items-center">
+                        @if($networkFlowOperation->networkFlowOperationDelivery)
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationDeliveryId' => $networkFlowOperation->networkFlowOperationDelivery->id]) }})"
+                                class="flaticon-edit text-warning cursor-pointer" data-title="Update pick-up" data-toggle="tooltip"></i>
+                        @else
+                            @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                                <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                    data-title="Update pick-up" data-toggle="tooltip">
+                                    <i class="flaticon-browser text-warning"></i>
+                                </button>
+                            @endif
+                        @endif
+                        <i wire:click.prevent="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})"
+                            class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
+                    </div>
                 </div>
                 @if($networkFlowOperation->networkFlowOperationDelivery)
                     <div class="d-flex flex-col mt-4">

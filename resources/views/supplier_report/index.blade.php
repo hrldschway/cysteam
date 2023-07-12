@@ -37,7 +37,7 @@
         </div>
         {{-- Discount --}}
     </div>
-    <div class="row mb-5">
+    <div class="row gutter-b">
         <div class="col-xl-6">
             <div class="card">
                 <div class="pt-3 px-5 border-0 d-flex justify-content-between align-items-center">
@@ -45,8 +45,8 @@
                         <span class="font-weight-bolder text-dark">Popular Items</span>
                     </h5>
                     <a href="{{ route('supplierReports.viewAllItems', ['filter' => request()->filter, 'start' => request()->start,
-                        'end' => request()->end, 'orderBy' => 'desc']) }}" class="text-success">
-                        View All Items
+                        'end' => request()->end, 'orderBy' => 'desc']) }}" class="text-success font-weight-bold">
+                        VIEW ALL
                     </a>
                 </div>
                 <div class="px-2">
@@ -55,6 +55,7 @@
                             <thead>
                                 <th>Rank</th>
                                 <th>Item</th>
+								<th>Sales</th>
                                 <th class="text-center">Quantity</th>
                             </thead>
                             @foreach ($popularItems as $popularItem)
@@ -63,11 +64,15 @@
                                     {{ $popularItem->number }}
                                 </td>
                                 <td class="mr-2 border-top-0">
-                                        <span class="text-md text-dark-75">{{ $popularItem->item->name }}</span>
+                                    <span class="text-md text-dark-75">{{ $popularItem->item->name }}</span>
                                 </td>
             
                                 <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
-                                    <span> {{ $popularItem->quantity }}</span>
+                                    <span>{{ number_format($popularItem->quantity) }}</span>
+                                </td>
+
+								<td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
+                                    <span> {{ $popularItem->quantity * ($popularItem->price + ($popularItem->price * 0.12))}}</span>
                                 </td>
                             </tr>
                             @endforeach
@@ -84,8 +89,8 @@
                         <span class="font-weight-bolder text-dark">Unpopular Items</span>
                     </h5>
                     <a href="{{ route('supplierReports.viewAllItems', ['filter' => request()->filter, 'start' => request()->start,
-                        'end' => request()->end, 'orderBy' => 'asc']) }}" class="text-success">
-                        View All Items
+                        'end' => request()->end, 'orderBy' => 'asc']) }}" class="text-success font-weight-bold">
+                        VIEW ALL
                     </a>
                 </div>
                 <div class="px-2">
@@ -102,11 +107,11 @@
                                     {{ $unpopularItem->number }}
                                 </td>
                                 <td class="mr-2 border-top-0">
-                                        <span class="text-md text-dark-75">{{ $unpopularItem->item->name }}</span>
+                                    <span class="text-md text-dark-75">{{ $unpopularItem->item->name }}</span>
                                 </td>
             
                                 <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
-                                    <span> {{ $unpopularItem->quantity }}</span>
+                                    <span>{{ number_format($unpopularItem->quantity) }}</span>
                                 </td>
                             </tr>
                             @endforeach
@@ -157,7 +162,7 @@
         </div>
     </div>
     
-    <div class="card card-custom mb-10">
+    <div class="card card-custom gutter-b">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
@@ -242,7 +247,7 @@
                                                 <div class="d-flex align-items-center">
                                                     <div class="ml-3">
                                                         <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ $cartItem->quantity }}
+                                                            {{ number_format($cartItem->quantity) }}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -315,6 +320,7 @@
 </div>
 
 @include('supplier_report.customer')
+@include('supplier_report.categories')
 @endsection
 
 @push('scripts')
