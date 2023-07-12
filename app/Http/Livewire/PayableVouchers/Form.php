@@ -127,6 +127,8 @@ class Form extends ModalComponent
             );
             $this->payableVoucherTransactionIds = array_values($this->payableVoucherTransactionIds);
             $this->account = array_values($this->account);
+            $this->account_id = array_values($this->account_id);
+            $this->account_name = array_values($this->account_name);
             $this->debit = array_values($this->debit);
             $this->credit = array_values($this->credit);
             foreach ($chartOfAccounts = ChartOfAccount::select('id', 'name')
