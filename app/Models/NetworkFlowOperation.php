@@ -55,4 +55,9 @@ class NetworkFlowOperation extends Model
     {
         return $this->hasOne(NetworkFlowOperationVerification::class);
     }
+
+    public function networkFlowOperationGeneric()
+    {
+        return $this->hasOne(NetworkFlowOperationGeneric::class);
+    }
 }
