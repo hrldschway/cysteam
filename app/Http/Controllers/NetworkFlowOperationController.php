@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\BankTransaction;
+use App\Models\BadOrder;
 use App\Models\Cart;
+use App\Models\Customer;
+use App\Models\SalesReturn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -63,6 +65,66 @@ class NetworkFlowOperationController extends Controller
         return response()->json([
             'results' => $bankTransactions->items(),
             'hasMorePages' => $bankTransactions->hasMorePages()
+        ]);
+    }
+
+    public function badOrders(Request $request, Customer $customer)
+    {
+        $query = BadOrder::where('customer_id', $customer->id);
+    
+        $query->select('id', 'reference_number as text', 'amount');
+    
+        if ($request->has('search')) {
+            $query->where('reference_number', 'LIKE', '%' . $request->input('search') . '%')
+            ->orWhere('amount', 'LIKE', '%' . $request->input('search') . '%');
+        }
+    
+        $query = $query->paginate(5);
+    
+        $results = $query->items();
+    
+        $formattedResults = [];
+    
+        foreach ($results as $result) {
+            $formattedResults[] = [
+                'id' => $result->id,
+                'text' => $result->text . ' - ₱' . $result->amount,
+            ];
+        }
+    
+        return response()->json([
+            'results' => $formattedResults,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+    }
+
+    public function salesReturns(Request $request, Customer $customer)
+    {
+        $query = SalesReturn::where('customer_id', $customer->id);
+    
+        $query->select('id', 'reference_number as text', 'amount');
+    
+        if ($request->has('search')) {
+            $query->where('reference_number', 'LIKE', '%' . $request->input('search') . '%')
+            ->orWhere('amount', 'LIKE', '%' . $request->input('search') . '%');
+        }
+    
+        $query = $query->paginate(5);
+    
+        $results = $query->items();
+    
+        $formattedResults = [];
+    
+        foreach ($results as $result) {
+            $formattedResults[] = [
+                'id' => $result->id,
+                'text' => $result->text . ' - ₱' . $result->amount,
+            ];
+        }
+    
+        return response()->json([
+            'results' => $formattedResults,
+            'hasMorePages' => $query->hasMorePages(),
         ]);
     }
 }
