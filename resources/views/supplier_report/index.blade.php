@@ -55,6 +55,7 @@
                             <thead>
                                 <th>Rank</th>
                                 <th>Item</th>
+								<th>Sales</th>
                                 <th class="text-center">Quantity</th>
                             </thead>
                             @foreach ($popularItems as $popularItem)
@@ -68,6 +69,10 @@
             
                                 <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
                                     <span>{{ number_format($popularItem->quantity) }}</span>
+                                </td>
+
+								<td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
+                                    <span> {{ $popularItem->quantity * ($popularItem->price + ($popularItem->price * 0.12))}}</span>
                                 </td>
                             </tr>
                             @endforeach
