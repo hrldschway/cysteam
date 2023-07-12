@@ -476,6 +476,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('network-flow-operations', [NetworkFlowOperationController::class, 'index'])->name('index');
         Route::get('network-flow-operations/carts', [NetworkFlowOperationController::class, 'selectCarts'])->name('selectCarts');
         Route::get('network-flow-operations/bank-transactions', [NetworkFlowOperationController::class, 'bankTransactions'])->name('bankTransactions');
+        Route::get('network-flow-operations/{customer}/bad-orders', [NetworkFlowOperationController::class, 'badOrders'])->name('badOrders');
+        Route::get('network-flow-operations/{customer}/sales-returns', [NetworkFlowOperationController::class, 'salesReturns'])->name('salesReturns');
     });
 
     /**
