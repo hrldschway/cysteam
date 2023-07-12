@@ -35,8 +35,8 @@
                             </select>
                         </div>
 
-                        @error('check_number')
-                            <span class="text-red-500">
+                        @error('partner_id')
+                            <span class="text-danger">
                                 {{ $message }}
                             </span>
                         @enderror
@@ -422,7 +422,6 @@
 
         $('#partner-select').on('change', function(e) {
             var data = e.target.value;
-            console.log('data: ', data);
             var partnerId = data.split(' ')[0];
             var partnerType = data.split(' ')[1];
             @this.set('partner_type', partnerType);
