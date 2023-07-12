@@ -9,18 +9,67 @@ use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
-use Livewire\Component;
+use LivewireUI\Modal\ModalComponent;
 
-class Form extends Component
+class Form extends ModalComponent
 {
     use LivewireAlert;
 
     public $totalInput;
-    public $check_number, $partner_id, $partner_type, $bank_name;
+    public $payableVoucherId, $payableVoucherTransactionIds;
+    public $check_number, $partner_id, $partner_name, $partner_type, $bank_name;
     public $date, $reference, $particulars, $remarks;
     public $account, $account_id, $account_name, $debit, $credit;
 
     protected $listeners = ['newFieldAdded' => 'initializeSelect2'];
+
+    protected function initializePayableVoucherDetails()
+    {
+        if ($payableVoucher = PayableVoucher::find($this->payableVoucherId)) {
+            $this->check_number = $payableVoucher->check_number;
+            $this->partner_id = $payableVoucher->partner_id;
+            $this->partner_name = $payableVoucher->partner_name;
+            $this->partner_type = $payableVoucher->partner_type;
+            $this->bank_name = $payableVoucher->bank_name;
+            $this->date = $payableVoucher->date;
+            $this->reference = $payableVoucher->reference;
+            $this->particulars = $payableVoucher->particulars;
+            $this->remarks = $payableVoucher->remarks;
+
+            $payableVoucherTransactions = PayableVoucherTransaction::where('payable_voucher_id', $payableVoucher->id)->get();
+            $this->totalInput = $payableVoucherTransactions->count();
+            $this->payableVoucherTransactionIds = $payableVoucherTransactions->pluck('id')->toArray();
+            $this->account = $payableVoucherTransactions->pluck('chart_of_account_id')->toArray();
+            $this->account_id = $payableVoucherTransactions->pluck('account_id')->toArray();
+            $this->account_name = $payableVoucherTransactions->pluck('account_name')->toArray();
+            $this->credit = $payableVoucherTransactions->pluck('credit')->toArray();
+            $this->debit = $payableVoucherTransactions->pluck('debit')->toArray();
+        }
+    }
+
+    protected function savePayableVoucherTransactions(PayableVoucher $payableVoucher)
+    {
+        for ($inputNo = 0; $inputNo < $this->totalInput; $inputNo++) {
+            $payableVoucherTransaction = PayableVoucherTransaction::firstOrNew([
+                'id' => $this->payableVoucherTransactionIds[$inputNo]
+            ]);
+            $payableVoucherTransaction->fill([
+                'payable_voucher_id' => $payableVoucher->id,
+                'chart_of_account_id' => Arr::get($this->account, $inputNo),
+                'account_id' => Arr::get($this->account_id, $inputNo),
+                'account_name' => Arr::get($this->account_name, $inputNo),
+                'credit' => Arr::get($this->credit, $inputNo),
+                'debit' => Arr::get($this->debit, $inputNo),
+                'user_id' => auth()->user()->id
+            ]);
+            $payableVoucherTransaction->save();
+        }
+    }
+
+    public static function modalMaxWidth(): string
+    {
+        return '7xl';
+    }
 
     public function initializeSelect2()
     {
@@ -141,7 +190,10 @@ class Form extends Component
 
             if ($creditSum === $debitSum) {
                 DB::beginTransaction();
-                $payableVoucher = new PayableVoucher([
+                $payableVoucher = PayableVoucher::firstOrNew([
+                    'id' => $this->payableVoucherId
+                ]);
+                $payableVoucher->fill([
                     'check_number' => $this->check_number,
                     'partner_id' => $this->partner_id,
                     'partner_type' => 'App\\Models\\' . $this->partner_type,
@@ -156,18 +208,8 @@ class Form extends Component
                 ]);
                 $payableVoucher->save();
 
-                for ($inputNo = 0; $inputNo < $this->totalInput; $inputNo++) {
-                    $payableVoucherTransaction = new PayableVoucherTransaction([
-                        'payable_voucher_id' => $payableVoucher->id,
-                        'chart_of_account_id' => Arr::get($this->account, $inputNo),
-                        'account_id' => Arr::get($this->account_id, $inputNo),
-                        'account_name' => Arr::get($this->account_name, $inputNo),
-                        'credit' => Arr::get($this->credit, $inputNo),
-                        'debit' => Arr::get($this->debit, $inputNo),
-                        'user_id' => auth()->user()->id
-                    ]);
-                    $payableVoucherTransaction->save();
-                }
+                $this->savePayableVoucherTransactions($payableVoucher);
+
                 DB::commit();
 
                 $this->alert('success', '', [
@@ -194,10 +236,12 @@ class Form extends Component
         }
     }
 
-    public function mount()
+    public function mount($payableVoucherId = null)
     {
+        $this->payableVoucherId = $payableVoucherId;
         $this->totalInput = 1;
         $this->initializeRowValues(0);
+        $this->initializePayableVoucherDetails();
     }
 
     public function render()
