@@ -3,8 +3,10 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
 use App\Enums\NFOCollectionState;
 use App\Enums\PaymentType;
+use App\Models\Cart;
 use App\Models\NetworkFlowOperation;
 use App\Models\NetworkFlowOperationCollection;
 use BenSampo\Enum\Rules\EnumValue;
@@ -16,6 +18,7 @@ class CollectionForm extends ModalComponent
 {
     use LivewireAlert;
 
+    public $cart;
     public $networkFlowOperation;
     public $networkFlowOperationCollection;
     public $selectedEmployeeName;
@@ -77,6 +80,7 @@ class CollectionForm extends ModalComponent
     {
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
         $this->networkFlowOperationCollection = NetworkFlowOperationCollection::findOrNew($networkFlowOperationCollectionId);
+        $this->cart = Cart::find($this->networkFlowOperation->source_id);
 
         if ($this->networkFlowOperationCollection->id) {
             $this->selectedEmployeeName = $this->networkFlowOperationCollection->employee->full_name;
@@ -87,13 +91,21 @@ class CollectionForm extends ModalComponent
     {
         $this->validate();
 
-        $this->networkFlowOperationCollection->network_flow_operation_id = $this->networkFlowOperation->id;
-        $this->networkFlowOperationCollection->date = Carbon::parse($this->networkFlowOperationCollection->date)->format('Y-m-d');
-        $this->networkFlowOperationCollection->save();
-
         $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
+
+        $this->networkFlowOperationCollection->network_flow_operation_id = $this->networkFlowOperation->id;
+        $this->networkFlowOperationCollection->date = Carbon::parse($this->networkFlowOperationCollection->date)->format('Y-m-d');
+        $this->networkFlowOperationCollection->save();
+        
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+        ->where('type', NetworkFlowOperationType::REMITTANCE)->first();
+
+        if ($nextNFO->state != NetworkFlowOperationState::COMPLETED) {
+            $this->cart->nfo_state = NetworkFlowOperationType::COLLECTION;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');

@@ -29,11 +29,11 @@
                     </div>
                     <div class="d-flex align-items-center">
                         @if($networkFlowOperation->networkFlowOperationDelivery)
-                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationDeliveryId' => $networkFlowOperation->networkFlowOperationDelivery->id]) }})"
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.delivered-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationDeliveryId' => $networkFlowOperation->networkFlowOperationDelivery->id]) }})"
                                 class="flaticon-edit text-warning cursor-pointer" data-title="Update delivery" data-toggle="tooltip"></i>
                         @else
                             @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
-                                <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.pick-up-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.delivered-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
                                     data-title="Update delivery" data-toggle="tooltip">
                                     <i class="flaticon-browser text-warning"></i>
                                 </button>

@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
 use App\Models\Cart;
 use App\Models\NetworkFlowOperation;
 use App\Models\NetworkFlowOperationGeneric;
@@ -48,6 +49,14 @@ class SalesReturnForm extends ModalComponent
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
 
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+        ->where('type', NetworkFlowOperationType::COUNTERING)->first();
+
+        if ($nextNFO->state != NetworkFlowOperationState::COMPLETED) {
+            $this->cart->nfo_state = NetworkFlowOperationType::SALES_RETURN;
+            $this->cart->save();
+        }
+
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');
         $this->alert('success', '', [
@@ -72,6 +81,14 @@ class SalesReturnForm extends ModalComponent
         $this->networkFlowOperationGeneric->type = 'Sales Return';
         $this->networkFlowOperationGeneric->date = isset($this->networkFlowOperationGeneric->date) ? Carbon::parse($this->networkFlowOperationGeneric->date)->format('Y-m-d') : null;
         $this->networkFlowOperationGeneric->save();
+        
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+        ->where('type', NetworkFlowOperationType::COUNTERING)->first();
+
+        if ($nextNFO->state != NetworkFlowOperationState::COMPLETED) {
+            $this->cart->nfo_state = NetworkFlowOperationType::SALES_RETURN;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');

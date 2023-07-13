@@ -3,7 +3,9 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
 use App\Enums\PaymentType;
+use App\Models\Cart;
 use App\Models\Employee;
 use App\Models\NetworkFlowOperation;
 use App\Models\NetworkFlowOperationRemittance;
@@ -15,6 +17,7 @@ class RemittanceForm extends ModalComponent
 {
     use LivewireAlert;
 
+    public $cart;
     public $networkFlowOperation;
     public $networkFlowOperationRemittance;
     public $remittedToName;
@@ -48,6 +51,7 @@ class RemittanceForm extends ModalComponent
     {
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
         $this->networkFlowOperationRemittance = NetworkFlowOperationRemittance::findOrNew($networkFlowOperationRemittanceId);
+        $this->cart = Cart::find($this->networkFlowOperation->source_id);
 
         if ($this->networkFlowOperationRemittance->id) {
             $employeeRimittedTo = Employee::find($this->networkFlowOperationRemittance->remitted_to);
@@ -61,14 +65,22 @@ class RemittanceForm extends ModalComponent
     {
         $this->validate();
 
+        $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
+        $this->networkFlowOperation->user_id = auth()->user()->id;
+        $this->networkFlowOperation->save();
+
         $this->networkFlowOperationRemittance->network_flow_operation_id = $this->networkFlowOperation->id;
         $this->networkFlowOperationRemittance->date = Carbon::parse($this->networkFlowOperationRemittance->date)->format('Y-m-d');
         $this->networkFlowOperationRemittance->check_date = Carbon::parse($this->networkFlowOperationRemittance->check_date)->format('Y-m-d');
         $this->networkFlowOperationRemittance->save();
+        
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+        ->where('type', NetworkFlowOperationType::BANK_DEPOSIT)->first();
 
-        $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
-        $this->networkFlowOperation->user_id = auth()->user()->id;
-        $this->networkFlowOperation->save();
+        if ($nextNFO->state != NetworkFlowOperationState::COMPLETED) {
+            $this->cart->nfo_state = NetworkFlowOperationType::REMITTANCE;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');
