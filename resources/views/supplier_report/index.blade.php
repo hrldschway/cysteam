@@ -145,9 +145,9 @@
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
                     <div class="d-flex justify-content-end">
-                        <a class="btn btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierArea', 
+                        <a class="btn btn-sm btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierArea', 
                         ['start'=> request()->input('start') , 'end'=> request()->input('end') ]) }}">
-                            <i class="icon-xl la la-download"></i> Export
+                            <i class="icon-md la la-upload"></i> Export
                         </a>
                     </div>
                 </div>
@@ -164,9 +164,9 @@
                         <span class="text-muted mt-3 font-weight-bold font-size-sm"></span>
                     </h3>
                     <div class="d-flex justify-content-end">
-                        <a class="btn btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierChannel', 
+                        <a class="btn btn-sm btn-primary m-auto float-right" href="{{ route('supplierReports.exportSupplierChannel', 
                         ['start'=> request()->input('start') , 'end'=> request()->input('end') ]) }}">
-                            <i class="icon-xl la la-download"></i> Export
+                            <i class="icon-md la la-upload"></i> Export
                         </a>
                     </div>
                 </div>
@@ -176,164 +176,7 @@
             </div>
         </div>
     </div>
-    
-    <div class="card card-custom gutter-b">
-        <div class="card-header flex-wrap">
-            <div class="card-title">
-                <h3 class="card-label">
-                    Sales By Item
-                </h3>
-            </div>
-
-            <div class="d-flex justify-content-end">
-                <a class="btn btn-primary m-auto float-right" href="
-                {{ route('supplierReports.export', 
-                    ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}
-                    ">
-                    <i class="icon-xl la la-download"></i> Export
-                </a>
-            </div>
-        </div>
-
-        <div class="card-body">
-            <div class="row justify-content-end">
-                <div class="w-100">
-                    <form action="" method="GET">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input type="text" class="form-control" name="searchItem" value="{{ request()->searchItem }}" placeholder="Search for..."/>
-
-                                <input type="hidden" name="filter" value="{{ request()->filter }}">
-                                <input type="hidden" name="start" value="{{ request()->start }}">
-                                <input type="hidden" name="end" value="{{ request()->end }}">
-
-                                <div class="input-group-append">
-                                    <button class="btn btn-secondary" type="submit">Search</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-md-12 table-responsive">
-                        @if($cartItems->isNotEmpty())
-                            <!--begin: Datatable-->
-                            <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" id="kt_datatable">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 25%;">Item</th>
-                                        <th>Quantity</th>
-                                        <th>Item Price</th>
-                                        <th>Gross Amount</th>
-                                        <th>Discount</th>
-                                        <th>Total Sales</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    @foreach($cartItems as $cartItem)
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    @if ($cartItem->item->thumbnails()->isNotEmpty())
-                                                        <img src="{{ $cartItem->item->thumbnails()->first()->thumbnail_url }}" class="img-thumbnail text-center" 
-                                                            style="height: 60px" alt="{{ $cartItem->item->name }} image.">
-                                                    @else
-                                                        <div class="symbol symbol-60 symbol-light-success">
-                                                            <div class="symbol-label font-size-h5">
-                                                                {{ strToUpper(substr($cartItem->item->name, 0, 3)) }}
-                                                            </div>
-                                                        </div>
-                                                    @endif
-
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-md d-block pb-2">
-                                                            {{ $cartItem->item->name }}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            {{ number_format($cartItem->quantity) }}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money($cartItem->item->vatable_price ?? 0, 'PHP') 
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money(applyTax($cartItem->price, true) 
-                                                                * $cartItem->quantity ?? 0, 'PHP') 
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money($cartItem->item_discount ?? 0, 'PHP')
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="ml-3">
-                                                        <span class="text-dark-75 line-height-sm d-block pb-2">
-                                                            @money($cartItem->total_amount ?? 0, 'PHP')
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            <td class="text-center">
-                                                <div class="d-inline-flex">
-                                                    <a href="{{ route('supplierReports.salesByItemDetails', ['item' => $cartItem->item->id, 'filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="btn btn-sm btn-clean btn-icon">
-                                                        <i class="la la-eye"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        @endif
-
-                        @if(method_exists($cartItems, 'links'))
-                            <div class="d-flex justify-content-center">
-                                {{ $cartItems->links() }}
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
-
 @include('supplier_report.customer')
 @include('supplier_report.categories')
 @endsection
