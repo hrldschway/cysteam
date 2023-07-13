@@ -62,9 +62,17 @@ class SupplierReportController extends Controller
         $customers = $this->topCustomers($request, Auth::user()->id, )
             ->orderByDesc('total_sales')
             ->take(10)->get();
+        $customers->map(function ($customer, $index) {
+            $customer->number = $index + 1;
+            return $customer;
+        });
 
         $categories = $this->getSalesByCategory($request->start, $request->end, $supplierId)
             ->take(10)->get();
+        $categories->map(function ($category, $index) {
+            $category->number = $index + 1;
+            return $category;
+        });
 
         return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems', 'categories'));
     }
