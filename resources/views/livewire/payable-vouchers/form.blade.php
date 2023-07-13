@@ -134,22 +134,21 @@
                             </thead>
 
                             <tbody>
-                                @for ($inputNo = 0; $inputNo < $totalInput; $inputNo++)
+                                @foreach ($payableVoucherTransactions as $payableVoucherTransaction)
                                     <tr class="item-row">
                                         <td class="align-middle">
                                             <span class="font-bold">
-                                                {{ $inputNo + 1 }}
+                                                {{ $loop->iteration }}
                                             </span>
                                         </td>
+
                                         @if (env('ACCOUNTING'))
                                             <td>
                                                 <div wire:ignore>
-                                                    <select wire:model="account.{{ $inputNo }}"
-                                                        class="form-control coa-select coa-select-{{ $inputNo }}"
-                                                        wire:key="coa-select-{{ $inputNo }}">
+                                                    <select id="coa-select-{{ $loop->index }}" class="form-control">
                                                     </select>
                                                 </div>
-                                                @error('account.' . $inputNo)
+                                                @error('payableVoucherTransactions.' . $loop->index . '.account')
                                                     <span class="text-danger text-right">
                                                         {{ $message }}
                                                     </span>
@@ -157,18 +156,21 @@
                                             </td>
                                         @else
                                             <td class="text-right">
-                                                <input wire:model="account_id.{{ $inputNo }}" type="text"
-                                                    class="form-control">
-                                                @error('account_id.' . $inputNo)
+                                                <input
+                                                    wire:model="payableVoucherTransactions.{{ $loop->index }}.account_id"
+                                                    type="text" class="form-control">
+                                                @error('payableVoucherTransactions. ' . $loop->index . '.account_id')
                                                     <span class="text-danger">
                                                         {{ $message }}
                                                     </span>
                                                 @enderror
                                             </td>
+
                                             <td class="text-right">
-                                                <input wire:model="account_name.{{ $inputNo }}" type="text"
-                                                    class="form-control">
-                                                @error('account_name.' . $inputNo)
+                                                <input
+                                                    wire:model="payableVoucherTransactions.{{ $loop->index }}.account_name"
+                                                    type="text" class="form-control">
+                                                @error('payableVoucherTransactions' . $loop->index . '.account_name')
                                                     <span class="text-danger">
                                                         {{ $message }}
                                                     </span>
@@ -177,9 +179,9 @@
                                         @endif
 
                                         <td class="text-right">
-                                            <input wire:model="debit.{{ $inputNo }}" type="text"
-                                                class="form-control text-right">
-                                            @error('debit.' . $inputNo)
+                                            <input wire:model="payableVoucherTransactions.{{ $loop->index }}.debit"
+                                                type="text" class="form-control text-right">
+                                            @error('payableVoucherTransactions.' . $loop->index . '.debit')
                                                 <span class="text-danger">
                                                     {{ $message }}
                                                 </span>
@@ -187,9 +189,9 @@
                                         </td>
 
                                         <td class="text-right">
-                                            <input wire:model="credit.{{ $inputNo }}" type="text"
-                                                class="form-control text-right">
-                                            @error('credit.' . $inputNo)
+                                            <input wire:model="payableVoucherTransactions.{{ $loop->index }}.credit"
+                                                type="text" class="form-control text-right">
+                                            @error('payableVoucherTransactions.' . $loop->index . '.credit')
                                                 <span class="text-danger">
                                                     {{ $message }}
                                                 </span>
@@ -197,46 +199,30 @@
                                         </td>
 
                                         <td class="align-middle text-right">
-                                            <button wire:click="removeInput({{ $inputNo }})"
+                                            <button wire:click="removeInput({{ $loop->index }})"
                                                 class="btn btn-icon btn-light btn-hover-danger remove-row btn-sm mx-1"
                                                 title="Remove row">
-                                                <span class="svg-icon svg-icon-danger svg-icon-sm">
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                        xmlns:xlink="http://www.w3.org/1999/xlink" width="24px"
-                                                        height="24px" viewBox="0 0 24 24" version="1.1">
-                                                        <g stroke="none" stroke-width="1" fill="none"
-                                                            fill-rule="evenodd">
-                                                            <rect x="0" y="0" width="24"
-                                                                height="24" />
-                                                            <path
-                                                                d="M6,8 L6,20.5 C6,21.3284271 6.67157288,22 7.5,22 L16.5,22 C17.3284271,22 18,21.3284271 18,20.5 L18,8 L6,8 Z"
-                                                                fill="#000000" fill-rule="nonzero" />
-                                                            <path
-                                                                d="M14,4.5 L14,4 C14,3.44771525 13.5522847,3 13,3 L11,3 C10.4477153,3 10,3.44771525 10,4 L10,4.5 L5.5,4.5 C5.22385763,4.5 5,4.72385763 5,5 L5,5.5 C5,5.77614237 5.22385763,6 5.5,6 L18.5,6 C18.7761424,6 19,5.77614237 19,5.5 L19,5 C19,4.72385763 18.7761424,4.5 18.5,4.5 L14,4.5 Z"
-                                                                fill="#000000" opacity="0.3" />
-                                                        </g>
-                                                    </svg>
-                                                </span>
+                                                <i class="la la-trash"></i>
                                             </button>
                                         </td>
                                     </tr>
-                                @endfor
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
                     <div class="w-100 d-flex pl-4">
-                        <button wire:click="addInput({{ $totalInput }})" class="btn btn-sm btn-light"
-                            wire:loading.attr="disabled" wire:loading.target="addInput({{ $totalInput }})">
+                        <button wire:click.prevent="addInput()" class="btn btn-sm btn-light"
+                            wire:loading.attr="disabled" wire:loading.target="addInput()">
                             <div class="d-flex align-items-center">
                                 <i class="la la-plus icon-nm"></i>
                                 <div class="d-flex align-items-center">
                                     <span wire:loading wire:target="add" class="spinner-border spinner-border-sm mr-2"
                                         role="status" aria-hidden="true"></span>
-                                    <span wire:loading wire:target="addInput({{ $totalInput }})">
+                                    <span wire:loading wire:target="addInput()">
                                         Adding...
                                     </span>
                                 </div>
-                                <span wire:loading.remove wire:target="addInput({{ $totalInput }})">
+                                <span wire:loading.remove wire:target="addInput()">
                                     Add Row
                                 </span>
                             </div>
@@ -293,21 +279,13 @@
         renderVoucherDatePicker();
         @this.initializeChartOfAccountSelect();
 
-        window.livewire.on('newFieldAdded', (index) => {
-            initializeSelect2(index);
-        });
-
-        window.addEventListener('reset-select', event => {
+        window.addEventListener('render-account-select', event => {
             const index = event.detail.inputIndex;
             const selectedAccountId = event.detail.selectedAccountId;
             const selectedAccountText = event.detail.selectedAccountText;
             renderChartOfAccountsSelect(index, selectedAccountId, selectedAccountText)
         })
     });
-
-    function initializeSelect2(index) {
-        renderChartOfAccountsSelect(index);
-    }
 
     function renderVoucherDatePicker() {
         const arrows = {
@@ -374,7 +352,7 @@
     }
 
     function renderChartOfAccountsSelect(index, selectedAccountId = null, selectedAccountText = null) {
-        $('.coa-select-' + index).html('').select2({
+        $('#coa-select-' + index).html('').select2({
             placeholder: 'Select an account.',
             width: "100%",
             allowClear: true,
@@ -399,15 +377,15 @@
             },
         });
 
-        $('.coa-select-' + index).on('change', function(e) {
-            @this.set('account.' + index, e.target.value);
+        $('#coa-select-' + index).on('change', function(e) {
+            @this.set('payableVoucherTransactions.' + index + '.account', e.target.value);
         });
 
         if (selectedAccountId) {
             const selectedOption = $("<option selected='selected'></option>")
                 .val(selectedAccountId)
                 .text(selectedAccountText);
-            $('.coa-select-' + index).append(selectedOption).trigger('change');
+            $('#coa-select-' + index).append(selectedOption).trigger('change');
         }
     }
 

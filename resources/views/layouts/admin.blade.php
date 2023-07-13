@@ -46,7 +46,6 @@
                 display: block;
             }
         }
-
     </style>
 
     <link rel="shortcut icon" href="{{ env('COMPANY_ICON') }}" />
@@ -60,7 +59,6 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     @livewireStyles
-    <x-livewire-alert::scripts />
 </head>
 <!--end::Head-->
 
@@ -270,6 +268,8 @@
     @yield('script1')
     @livewire('livewire-ui-modal')
     @livewireScripts
+    <x-livewire-alert::scripts />
+    <x-livewire-alert::flash />
     @stack('scripts')
 </body>
 <!--end::Body-->

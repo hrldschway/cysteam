@@ -23,9 +23,17 @@ class SupplierReportController extends Controller
 
     public function getSuppplierId()
     {
-        return 
-            DB::table('supplier_user')->where('user_id', auth()
-                ->user()->id)->first()->supplier_id;
+        $supplierId = DB::table('supplier_user')
+            ->select('supplier_id')
+            ->where('user_id', auth()->user()->id)
+            ->pluck('supplier_id')
+            ->first();
+
+        if (!$supplierId) {
+            return redirect()->route('logout');
+        }
+
+        return $supplierId;
     }
 
     public function index(Request $request)
@@ -43,7 +51,7 @@ class SupplierReportController extends Controller
             'end' => $request->end, 'searchItem' => $request->searchItem
         ]);
 
-        $customers = $this->topCustomers($request, Auth::user()->id, )
+        $customers = $this->topCustomers($request, Auth::user()->id,)
             ->orderByDesc('total_sales')
             ->take(10)->get();
         $customers->map(function ($customer, $index) {
@@ -156,11 +164,11 @@ class SupplierReportController extends Controller
     {
         $supplierId = $this->getSuppplierId();
 
-        if (!$request->start && !$request->filter=='range') {
-			$now = Carbon::now();
-			// Todo: get url from route
-			return redirect("supplier-reports/item-placement?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
-		}
+        if (!$request->start && !$request->filter == 'range') {
+            $now = Carbon::now();
+            // Todo: get url from route
+            return redirect("supplier-reports/item-placement?filter=range&start=" . $now->startOfMonth()->format('Y-m-d') . "&end=" . $now->endOfMonth()->format('Y-m-d'));
+        }
 
         return view('supplier.item_placement', compact('supplierId'));
     }
@@ -176,11 +184,11 @@ class SupplierReportController extends Controller
     {
         $supplierId = $this->getSuppplierId();
 
-        if (!$request->start && !$request->filter=='range') {
-			$now = Carbon::now();
-			// Todo: get url from route
-			return redirect("supplier-reports/inventory-withdrawals?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
-		}
+        if (!$request->start && !$request->filter == 'range') {
+            $now = Carbon::now();
+            // Todo: get url from route
+            return redirect("supplier-reports/inventory-withdrawals?filter=range&start=" . $now->startOfMonth()->format('Y-m-d') . "&end=" . $now->endOfMonth()->format('Y-m-d'));
+        }
 
         return view('supplier_report.supplier_inventory_withdrawals', compact('supplierId'));
     }
@@ -196,7 +204,7 @@ class SupplierReportController extends Controller
             'quantity',
             'desc',
             null
-        )->take(10);  
+        )->take(10);
         $popularItems->map(function ($popularItem, $index) {
             $popularItem->number = $index + 1;
             return $popularItem;
@@ -209,20 +217,21 @@ class SupplierReportController extends Controller
             'quantity',
             'asc',
             null
-        )->take(10);  
+        )->take(10);
         $unpopularItems->map(function ($unpopularItem, $index) {
             $unpopularItem->number = $index + 1;
             return $unpopularItem;
         });
 
-        if (!$request->start && !$request->filter=='range') {
-			$now = Carbon::now();
-			// Todo: get url from route
-			return redirect("supplier-reports/national-key-accounts?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
-		}
+        if (!$request->start && !$request->filter == 'range') {
+            $now = Carbon::now();
+            // Todo: get url from route
+            return redirect("supplier-reports/national-key-accounts?filter=range&start=" . $now->startOfMonth()->format('Y-m-d') . "&end=" . $now->endOfMonth()->format('Y-m-d'));
+        }
 
-        return view('supplier_report.national_key_accounts', 
-            compact('popularItems', 'unpopularItems'));
+        return view('supplier_report.national_key_accounts',
+            compact('popularItems', 'unpopularItems')
+        );
     }
 
     public function nkaViewAllItems(Request $request)
