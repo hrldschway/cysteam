@@ -27,7 +27,12 @@ class PayableVoucherController extends Controller
      */
     public function create()
     {
-        return view('payable_voucher.form');
+        return view('payable_voucher.create');
+    }
+
+    public function edit(PayableVoucher $payableVoucher)
+    {
+        return view('payable_voucher.edit', compact('payableVoucher'));
     }
 
     /**
@@ -44,9 +49,9 @@ class PayableVoucherController extends Controller
     public function printPayableVoucher(PayableVoucher $payableVoucher)
     {
         $receiptLogo = File::select('url')
-        ->where('file_type', CompanyDetail::class)
-        ->pluck('url')
-        ->first();
+            ->where('file_type', CompanyDetail::class)
+            ->pluck('url')
+            ->first();
 
         $pdf = PDF::loadView('pdf.payable-voucher', compact(
             'payableVoucher',
