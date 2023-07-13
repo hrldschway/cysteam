@@ -1,6 +1,6 @@
 @extends('layouts.admin_noside')
 
-@section('title', 'Year To Date')
+@section('title', 'Sales Year To Date')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
@@ -8,7 +8,7 @@
     </li>
     <li class="breadcrumb-item">
         <span class="text-muted">
-            Year To Date
+            Sales Year To Date
         </span>
     </li>
 @endsection
