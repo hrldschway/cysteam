@@ -7,7 +7,7 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a wire:click="$emit('openModal', 'payable-vouchers.form')" class="btn btn-sm btn-primary">
+                <a href="{{ route('payableVouchers.create') }}" class="btn btn-sm btn-primary">
                     <i class="la la-plus icon-md"></i>
                     Create Payable Voucher
                 </a>
@@ -124,7 +124,7 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex justify-content-end align-items-center">
-                                                    <a wire:click="$emit('openModal', 'payable-vouchers.form', {{ json_encode(['payableVoucherId' => $payableVoucher->id]) }})"
+                                                    <a href="{{ route('payableVouchers.edit', $payableVoucher->id) }}"
                                                         class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1"
                                                         data-title="Edit payable voucher details" data-toggle="tooltip">
                                                         <i class="la la-pen text-primary"></i>
@@ -155,6 +155,7 @@
                                                             <!--end::Svg Icon-->
                                                         </span>
                                                     </a>
+
                                                     <a wire:click="delete({{ $payableVoucher->id }})"
                                                         class="btn btn-icon btn-light btn-hover-primary btn-sm mx-1">
                                                         <span class="svg-icon svg-icon-danger svg-icon-sm">

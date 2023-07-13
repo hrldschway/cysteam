@@ -8,20 +8,57 @@ use App\Models\PayableVoucherTransaction;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
-use LivewireUI\Modal\ModalComponent;
+use Livewire\Component;
 
-class Form extends ModalComponent
+class Form extends Component
 {
     use LivewireAlert;
 
-    public $totalInput;
     public $payableVoucherId, $payableVoucherTransactionIds;
     public $check_number, $partner_id, $partner_name, $partner_type, $bank_name;
     public $date, $reference, $particulars, $remarks;
-    public $account, $account_id, $account_name, $debit, $credit;
+    public $payableVoucherTransactions = [];
 
-    protected $listeners = ['newFieldAdded' => 'initializeSelect2'];
+    protected function rules()
+    {
+        return [
+            'check_number' => ['bail', 'nullable'],
+            'partner_id' => ['bail', 'required'],
+            'partner_type' => ['bail', 'required'],
+            'bank_name' => ['bail', 'required'],
+            'date' => ['bail', 'required'],
+            'reference' => ['bail', 'required'],
+            'particulars' => ['bail', 'required'],
+            'payableVoucherTransactions.*.account' => ['bail', Rule::requiredIf(env('ACCOUNTING') ? true : false), 'exists:chart_of_accounts,id'],
+            'payableVoucherTransactions.*.account_id' => ['bail', Rule::requiredIf(!env('ACCOUNTING') ? true : false)],
+            'payableVoucherTransactions.*.account_name' => ['bail', Rule::requiredIf(!env('ACCOUNTING') ? true : false)],
+            'payableVoucherTransactions.*.debit' => ['bail', 'required', 'numeric'],
+            'payableVoucherTransactions.*.credit' => ['bail', 'required', 'numeric']
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'check_number.required' => 'The check number is required.',
+            'partner_id.required' => 'The partner is required.',
+            'partner_type.required' => 'The partner type is required.',
+            'bank_name.required' => 'The bank name is required.',
+            'date.required' => 'The date is required.',
+            'reference.required' => 'The reference is required.',
+            'particulars.required' => 'The particulars are required.',
+            'payableVoucherTransactions.*.account.required' => 'Select an account.',
+            'payableVoucherTransactions.*.account.exists' => 'Select a valid account.',
+            'payableVoucherTransactions.*.account_id.required' => 'Provide the account ID.',
+            'payableVoucherTransactions.*.account_name.required' => 'Provide the account name.',
+            'payableVoucherTransactions.*.debit.required' => 'Provide the debit amount.',
+            'payableVoucherTransactions.*.debit.numeric' => 'Provide a valid debit amount.',
+            'payableVoucherTransactions.*.credit.required' => 'Provide the credit amount.',
+            'payableVoucherTransactions.*.credit.numeric' => 'Provide a valid credit amount.'
+        ];
+    }
 
     protected function initializePayableVoucherDetails()
     {
@@ -35,38 +72,61 @@ class Form extends ModalComponent
             $this->reference = $payableVoucher->reference;
             $this->particulars = $payableVoucher->particulars;
             $this->remarks = $payableVoucher->remarks;
+        }
+    }
 
-            $payableVoucherTransactions = PayableVoucherTransaction::where('payable_voucher_id', $payableVoucher->id)->get();
-            $this->totalInput = $payableVoucherTransactions->count();
-            $this->payableVoucherTransactionIds = $payableVoucherTransactions->pluck('id')->toArray();
-            $this->account = $payableVoucherTransactions->pluck('chart_of_account_id')->toArray();
-            $this->account_id = $payableVoucherTransactions->pluck('account_id')->toArray();
-            $this->account_name = $payableVoucherTransactions->pluck('account_name')->toArray();
-            $this->credit = $payableVoucherTransactions->pluck('credit')->toArray();
-            $this->debit = $payableVoucherTransactions->pluck('debit')->toArray();
+    protected function initializePayableVoucherTransactions()
+    {
+        $payableVoucherTransactions = PayableVoucherTransaction::where(
+            'payable_voucher_id',
+            $this->payableVoucherId
+        )->get();
+        if ($payableVoucherTransactions->isNotEmpty()) {
+            foreach ($payableVoucherTransactions as $payableVoucherTransaction) {
+                $this->payableVoucherTransactions[] = [
+                    'id' => $payableVoucherTransaction->id,
+                    'account' => $payableVoucherTransaction->chart_of_account_id,
+                    'account_id' => $payableVoucherTransaction->account_id,
+                    'account_name' => $payableVoucherTransaction->account_name,
+                    'debit' => $payableVoucherTransaction->debit,
+                    'credit' => $payableVoucherTransaction->credit
+                ];
+            }
+        } else {
+            $this->payableVoucherTransactions = [];
+            $this->payableVoucherTransactions[] = [
+                'id' => null,
+                'account' => null,
+                'account_id' => null,
+                'account_name' => null,
+                'debit' => null,
+                'credit' => null
+            ];
         }
     }
 
     protected function savePayableVoucherTransactions(PayableVoucher $payableVoucher)
     {
-        $removeDeletedPayableVoucherTransactions = PayableVoucherTransaction::whereNotIn('id', $this->payableVoucherTransactionIds)
-            ->where('payable_voucher_id', $payableVoucher->id)
+        $removeDeletedPayableVoucherTransactions = PayableVoucherTransaction::whereNotIn(
+            'id',
+            collect($this->payableVoucherTransactions)->pluck('id')->filter()->all()
+        )->where('payable_voucher_id', $payableVoucher->id)
             ->delete();
 
-        for ($inputNo = 0; $inputNo < $this->totalInput; $inputNo++) {
-            $payableVoucherTransaction = PayableVoucherTransaction::firstOrNew([
-                'id' => $this->payableVoucherTransactionIds[$inputNo]
+        foreach ($this->payableVoucherTransactions as $payableVoucherTransaction) {
+            $payableVoucherTransactionModel = PayableVoucherTransaction::firstOrNew([
+                'id' => Arr::get($payableVoucherTransaction, 'id')
             ]);
-            $payableVoucherTransaction->fill([
+            $payableVoucherTransactionModel->fill([
                 'payable_voucher_id' => $payableVoucher->id,
-                'chart_of_account_id' => Arr::get($this->account, $inputNo),
-                'account_id' => Arr::get($this->account_id, $inputNo),
-                'account_name' => Arr::get($this->account_name, $inputNo),
-                'credit' => Arr::get($this->credit, $inputNo),
-                'debit' => Arr::get($this->debit, $inputNo),
+                'chart_of_account_id' => Arr::get($payableVoucherTransaction, 'account'),
+                'account_id' => Arr::get($payableVoucherTransaction, 'account_id'),
+                'account_name' => Arr::get($payableVoucherTransaction, 'account_name'),
+                'credit' => Arr::get($payableVoucherTransaction, 'credit'),
+                'debit' => Arr::get($payableVoucherTransaction, 'debit'),
                 'user_id' => auth()->user()->id
             ]);
-            $payableVoucherTransaction->save();
+            $payableVoucherTransactionModel->save();
         }
     }
 
@@ -75,19 +135,25 @@ class Form extends ModalComponent
         return '7xl';
     }
 
+    public static function destroyOnClose(): bool
+    {
+        return true;
+    }
+
     public function initializeChartOfAccountSelect()
     {
-        $this->emit('newFieldAdded', 0);
-        if ($this->payableVoucherId) {
-            foreach ($chartOfAccounts = ChartOfAccount::select('id', 'name')
-                ->whereIn('id', $this->account)
-                ->get() as $inputKey => $chartOfAccount) {
-                $this->dispatchBrowserEvent('reset-select', [
-                    'inputIndex' => $inputKey,
-                    'selectedAccountId' => $chartOfAccount->id,
-                    'selectedAccountText' => $chartOfAccount->name
+        foreach (collect($this->payableVoucherTransactions)->pluck('account') as $index => $chartOfAccountId) {
+            $chartOfAccount = ChartOfAccount::select('id', 'name')
+                ->where('id', $chartOfAccountId)->first()
+                ?? new ChartOfAccount([
+                    'id' => null,
+                    'name' => null
                 ]);
-            }
+            $this->dispatchBrowserEvent('render-account-select', [
+                'inputIndex' => $index,
+                'selectedAccountId' => $chartOfAccount->id,
+                'selectedAccountText' => $chartOfAccount->name
+            ]);
         }
     }
 
@@ -96,111 +162,31 @@ class Form extends ModalComponent
         $this->dispatchBrowserEvent('initialize-select2');
     }
 
-    public function addInput(int $totalInput)
+    public function addInput()
     {
-        $this->initializeRowValues($totalInput);
-        $this->emit('newFieldAdded', $totalInput);
-        $totalInput += 1;
-        $this->totalInput = $totalInput;
-    }
-
-    protected function initializeRowValues($index)
-    {
-        $this->payableVoucherTransactionIds[$index] = null;
-        $this->account[$index] = null;
-        $this->account_id[$index] = null;
-        $this->account_name[$index] = null;
-        $this->debit[$index] = 0;
-        $this->credit[$index] = 0;
-    }
-
-    public function removeInput(int $inputNo)
-    {
-        if ($this->totalInput > 1) {
-            unset(
-                $this->payableVoucherTransactionIds[$inputNo],
-                $this->account[$inputNo],
-                $this->account_id[$inputNo],
-                $this->account_name[$inputNo],
-                $this->debit[$inputNo],
-                $this->credit[$inputNo]
-            );
-            $this->payableVoucherTransactionIds = array_values($this->payableVoucherTransactionIds);
-            $this->account = array_values($this->account);
-            $this->debit = array_values($this->debit);
-            $this->credit = array_values($this->credit);
-            foreach ($chartOfAccounts = ChartOfAccount::select('id', 'name')
-                ->whereIn('id', $this->account)
-                ->get() as $inputKey => $chartOfAccount) {
-                $this->dispatchBrowserEvent('reset-select', [
-                    'inputIndex' => $inputKey,
-                    'selectedAccountId' => $chartOfAccount->id,
-                    'selectedAccountText' => $chartOfAccount->name
-                ]);
-            }
-            $this->totalInput -= 1;
-        } else {
-            $this->initializeRowValues(0);
-            $this->emit('newFieldAdded', 0);
-        }
-    }
-
-    protected function rules()
-    {
-        $rules = [
-            'check_number' => ['bail', 'nullable'],
-            'partner_id' => ['bail', 'required'],
-            'partner_type' => ['bail', 'required'],
-            'bank_name' => ['bail', 'required'],
-            'date' => ['bail', 'required'],
-            'reference' => ['bail', 'required'],
-            'particulars' => ['bail', 'required'],
-            'debit.*' => ['bail', 'required', 'numeric'],
-            'credit.*' => ['bail', 'required', 'numeric'],
+        $this->payableVoucherTransactions[] = [
+            'id' => null,
+            'account' => null,
+            'account_id' => null,
+            'account_name' => null,
+            'debit' => null,
+            'credit' => null
         ];
-
-        if (env('ACCOUNTING')) {
-            $rules['account.*'] = ['bail', 'required', 'exists:chart_of_accounts,id'];
-            $rules['account_id.*'] = ['bail', 'nullable'];
-            $rules['account_name.*'] = ['bail', 'nullable'];
-        } else {
-            $rules['account.*'] = ['bail', 'nullable', 'exists:chart_of_accounts,id'];
-            $rules['account_id.*'] = ['bail', 'required'];
-            $rules['account_name.*'] = ['bail', 'required'];
-        }
-
-        return $rules;
+        $this->dispatchBrowserEvent('render-account-select', [
+            'inputIndex' => array_key_last($this->payableVoucherTransactions)
+        ]);
     }
 
-    public function messages()
+    public function removeInput(int $index)
     {
-        $messages = [
-            'check_number.required' => 'The check number is required.',
-            'partner_id.required' => 'The partner is required.',
-            'partner_type.required' => 'The partner type is required.',
-            'bank_name.required' => 'The bank name is required.',
-            'date.required' => 'The date is required.',
-            'reference.required' => 'The reference is required.',
-            'particulars.required' => 'The particulars are required.',
-            'debit.*.required' => 'The debit amount is required.',
-            'debit.*.numeric' => 'The debit amount must be a numeric value.',
-            'credit.*.required' => 'The credit amount is required.',
-            'credit.*.numeric' => 'The credit amount must be a numeric value.',
-        ];
-
-        if (env('ACCOUNTING')) {
-            $messages['account.*.required'] = 'The account is required.';
-            $messages['account.*.exists'] = 'The selected account is invalid.';
-            $messages['account_id.*.nullable'] = 'The account ID must be nullable.';
-            $messages['account_name.*.nullable'] = 'The account name must be nullable.';
+        if (count($this->payableVoucherTransactions) > 1) {
+            unset($this->payableVoucherTransactions[$index]);
+            $this->payableVoucherTransactions = array_values($this->payableVoucherTransactions);
         } else {
-            $messages['account.*.nullable'] = 'The account must be nullable.';
-            $messages['account.*.exists'] = 'The selected account is invalid.';
-            $messages['account_id.*.required'] = 'The account ID is required.';
-            $messages['account_name.*.required'] = 'The account name is required.';
+            $this->payableVoucherTransactions = [];
+            $this->addInput();
         }
-
-        return $messages;
+        $this->initializeChartOfAccountSelect();
     }
 
     public function create()
@@ -208,8 +194,8 @@ class Form extends ModalComponent
         $this->validate();
 
         try {
-            $creditSum = array_sum($this->credit);
-            $debitSum = array_sum($this->debit);
+            $creditSum = collect($this->payableVoucherTransactions)->pluck('credit')->sum();
+            $debitSum = collect($this->payableVoucherTransactions)->pluck('debit')->sum();
 
             if ($creditSum === $debitSum) {
                 DB::beginTransaction();
@@ -235,15 +221,13 @@ class Form extends ModalComponent
 
                 DB::commit();
 
-                $this->alert('success', '', [
-                    'position' => 'center',
-                    'timer' => 1500,
-                    'toast' => false,
-                    'text' => 'Payable voucher was successfully '
+                $this->flash(
+                    'success',
+                    'Payable voucher was successfully '
                         . ($this->payableVoucherId ? 'updated' : 'created') . '.',
-                ]);
-                $this->closeModal();
-                $this->emitTo('payable-vouchers.index', 'refresh');
+                    [],
+                    route('payableVouchers.index')
+                );
             } else {
                 $this->alert('error', '', [
                     'position' => 'center',
@@ -255,6 +239,7 @@ class Form extends ModalComponent
                 ]);
             }
         } catch (\Throwable $th) {
+            dump($th);
             DB::rollBack();
             throw $th;
         }
@@ -263,11 +248,8 @@ class Form extends ModalComponent
     public function mount($payableVoucherId = null)
     {
         $this->payableVoucherId = $payableVoucherId;
-        $this->totalInput = 1;
-        $this->initializeRowValues(0);
-        if ($this->payableVoucherId) {
-            $this->initializePayableVoucherDetails();
-        }
+        $this->initializePayableVoucherDetails();
+        $this->initializePayableVoucherTransactions();
     }
 
     public function render()
