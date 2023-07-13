@@ -10,7 +10,6 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Item;
-use App\Models\ReceiptItem;
 use App\Traits\SupplierReportTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -39,18 +38,6 @@ class SupplierReportController extends Controller
 
         $cartItems = $this->cartItems($request, Auth::user()->id);
 
-        // $popularItems = $this->popularItems($request, Auth::user()->id)->orderByDesc('quantity')->take(10)->get();
-        // $popularItems->map(function ($popularItem, $index) {
-        //     $popularItem->number = $index + 1;
-        //     return $popularItem;
-        // });
-
-        // $unpopularItems = $this->popularItems($request, Auth::user()->id)->orderBy('quantity')->take(10)->get();
-        // $unpopularItems->map(function ($unpopularItem, $index) {
-        //     $unpopularItem->number = $index + 1;
-        //     return $unpopularItem;
-        // });
-
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
             'end' => $request->end, 'searchItem' => $request->searchItem
@@ -77,8 +64,6 @@ class SupplierReportController extends Controller
             return $popularItem;
         });
 
-        // dd($popularItems);
-
         $unpopularItems = $this->getSales($request->start, $request->end, $supplierId, 10, null, 'asc');
         $unpopularItems->map(function ($unpopularItem, $index) {
             $unpopularItem->number = $index + 1;
@@ -92,28 +77,7 @@ class SupplierReportController extends Controller
     {
         abort_if(Gate::denies('supplier_reports_show'), 403);
 
-        $receiptItems = ReceiptItem::with('item', 'receipt', 'receipt.customer')
-            ->select('receipt_items.*')
-            ->join('receipts', 'receipts.id', '=', 'receipt_items.receipt_id')
-            ->join('customers', 'customers.id', '=', 'receipts.customer_id')
-            ->where('receipt_items.item_id', $item->id)
-            ->when($request->searchQuery, function ($query) use ($request) {
-                $query->where('quantity', $request->searchQuery)
-                    ->orWhere('receipts.reference_number', 'LIKE', '%' . $request->searchQuery . '%')
-                    ->orWhere('customers.company', 'LIKE', '%' . $request->searchQuery . '%');
-            })->whereHas('receipt', function ($query) {
-                $query->where('is_first_receipt', true);
-            });
-
-        $receiptItems = filterByDate($receiptItems, 'receipt_items.created_at')
-            ->orderByDesc('receipt_items.quantity')->paginate();
-
-        $receiptItems->appends([
-            'filter' => $request->filter, 'start' => $request->start,
-            'end' => $request->end, 'searchQuery' => $request->searchQuery
-        ]);
-
-        return view('supplier_report.sales_by_item_details', compact('receiptItems', 'item'));
+        return view('supplier_report.sales_by_item_details', compact('item'));
     }
 
     public function export(Request $request)
@@ -298,5 +262,18 @@ class SupplierReportController extends Controller
         $supplierId = $this->getSuppplierId();
 
         return view('supplier_report.year_to_date', compact('supplierId'));
+    }
+    
+    public function salesByItem(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("supplier-reports/sales-by-item?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
+
+        return view('supplier_report.sales_by_item', compact('supplierId'));
     }
 }
