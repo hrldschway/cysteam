@@ -52,7 +52,7 @@
                 <ul class="navi navi-hover">
                     <li class="navi-item">
                         <a href="{{ route('supplierReports.supplierInventoryWithdrawals') }}" class="navi-link">
-                        <span class="navi-text">Inventory Withdrawal</span>
+                        <span class="navi-text">Inventory Withdrawal Items</span>
                         </a>
                     </li>
                     <li class="navi-item">
