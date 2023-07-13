@@ -302,4 +302,32 @@ trait SupplierReportTrait
 
         return $query->paginate($limit);
     }
+
+    public function getWithdrawalItems($fromDate = null, $toDate = null, $supplierId = null, $limit = 15, $itemName = null, $sortByQuantity = 'desc')
+    {
+        // Default to the first and last day of the current month if no dates are provided
+        $fromDate = $fromDate ?: Carbon::now()->startOfYear()->toDateString();
+        $toDate = $toDate ?: Carbon::now()->endOfYear()->toDateString();
+
+        $query = DB::table('inventory_withdrawal_items')
+            ->select('items.name', 'items.unit_of_measurement', DB::raw('sum(inventory_withdrawal_items.quantity)/items.uom_quantity as quantity'))
+            ->join('items', 'items.id', '=', 'inventory_withdrawal_items.item_id')
+            ->join('inventory_withdrawals', 'inventory_withdrawals.id', '=', 'inventory_withdrawal_items.inventory_withdrawal_id')
+            ->whereNull('inventory_withdrawals.deleted_at')
+            ->whereBetween(DB::raw('DATE(inventory_withdrawals.date)'), [$fromDate, $toDate])
+            ->groupBy('items.id', 'items.name', 'items.unit_of_measurement', 'items.uom_quantity');
+
+        if ($supplierId) {
+            $query->where('inventory_withdrawals.supplier_id', '=', $supplierId);
+        }
+
+        if ($itemName) {
+            $query->where('items.name', 'like', '%' . $itemName . '%');
+        }
+
+        // Sort by quantity
+        $query->orderBy('quantity', $sortByQuantity);
+
+        return $query->paginate($limit);
+    }
 }
