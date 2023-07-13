@@ -25,6 +25,7 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th>Rank</th>
                                     <th>Name</th>
                                     <th>Contact Number</th>
                                     <th>Municipality</th>
@@ -36,6 +37,9 @@
                             <tbody>
                                 @foreach($customers as $customer)
                                     <tr>
+                                        <td>
+                                            {{ $customer->number }}
+                                        </td>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 @if ($customer->file)
