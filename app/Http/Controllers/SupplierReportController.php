@@ -197,27 +197,27 @@ class SupplierReportController extends Controller
     {
         $supplierId = $this->getSuppplierId();
 
-        $popularItems = $this->getTopItems(
-            $supplierId,
+        $popularItems = $this->getWithdrawalItems(
             $request->start,
             $request->end,
-            'quantity',
-            'desc',
-            null
-        )->take(10);
+            $supplierId,
+            10,
+            null,
+            'desc'
+        ); 
         $popularItems->map(function ($popularItem, $index) {
             $popularItem->number = $index + 1;
             return $popularItem;
         });
 
-        $unpopularItems = $this->getTopItems(
-            $supplierId,
+        $unpopularItems = $this->getWithdrawalItems(
             $request->start,
             $request->end,
-            'quantity',
-            'asc',
-            null
-        )->take(10);
+            $supplierId,
+            10,
+            null,
+            'asc'
+        );  
         $unpopularItems->map(function ($unpopularItem, $index) {
             $unpopularItem->number = $index + 1;
             return $unpopularItem;
@@ -238,20 +238,7 @@ class SupplierReportController extends Controller
     {
         $supplierId = $this->getSuppplierId();
 
-        $allItems = $this->getTopItems(
-            $supplierId,
-            $request->start,
-            $request->end,
-            'quantity',
-            $request->orderBy,
-            null
-        );
-        $allItems->map(function ($allItem, $index) {
-            $allItem->number = $index + 1;
-            return $allItem;
-        });
-
-        return view('supplier_report.nka_all_items', compact('allItems'));
+        return view('supplier_report.nka_all_items', compact('supplierId'));
     }
 
     public function allCustomers()
