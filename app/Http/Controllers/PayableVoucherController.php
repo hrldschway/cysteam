@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\CompanyDetail;
 use App\Models\File;
-use App\Models\Payable;
 use App\Models\PayableVoucher;
 use PDF;
 
