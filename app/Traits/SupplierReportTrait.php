@@ -273,4 +273,33 @@ trait SupplierReportTrait
 
         return $query->paginate($limit);
     }
+
+    public function getItemSalesReport($fromDate = null, $toDate = null, $supplierId = null, $itemName = '', $limit = 10)
+    {
+        // Default to the first and last day of the current year if no dates are provided
+        $fromDate = $fromDate ?: Carbon::now()->startOfYear()->toDateString();
+        $toDate = $toDate ?: Carbon::now()->endOfYear()->toDateString();
+
+        $query = DB::table('cart_items')
+            ->select('items.id as item_id', 'items.name', DB::raw('SUM(cart_items.total_amount) as total_sales'), 
+                    DB::raw('COUNT(carts.customer_id) as total_customers'), DB::raw('COUNT(DISTINCT carts.customer_id) as total_unique_customers'), 
+                    DB::raw('COUNT(carts.customer_id) - COUNT(DISTINCT carts.customer_id) as total_recurring_customers'))
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->join('supplier_items', 'supplier_items.item_id', '=', 'cart_items.item_id')
+            ->join('items', 'items.id', '=', 'cart_items.item_id')
+            ->where('carts.state', '=', 'Completed')
+            ->whereBetween('carts.receipt_date', [$fromDate, $toDate])
+            ->groupBy('items.id', 'items.name')
+            ->orderBy('total_sales', 'DESC');
+            
+        if ($supplierId) {
+            $query->where('supplier_items.supplier_id', '=', $supplierId);
+        }
+        
+        if ($itemName != '') {
+            $query->where('items.name', 'like', '%' . $itemName . '%');
+        }
+
+        return $query->paginate($limit);
+    }
 }
