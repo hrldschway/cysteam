@@ -3,34 +3,26 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Year To Date
+                    Sales Year To Date
                 </h3>
             </div>
         </div>
-    
+
         <div class="card-body pt-0">
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
                 <div class="row">
                     <div class="col-md-12 table-responsive">
-                        <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
+                        <table
+                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
                                     <th></th>
-                                    <th>January</th>
-                                    <th>February</th>
-                                    <th>March</th>
-                                    <th>April</th>
-                                    <th>May</th>
-                                    <th>June</th>
-                                    <th>July</th>
-                                    <th>August</th>
-                                    <th>September</th>
-                                    <th>October</th>
-                                    <th>November</th>
-                                    <th>December</th>
+                                    @foreach ($months as $month)
+                                        <th>{{ $month }}</th>
+                                    @endforeach
                                 </tr>
                             </thead>
-    
+
                             <tbody>
                                 @php
                                     $previousYear = \Carbon\Carbon::now()->subYear()->year;
@@ -38,7 +30,9 @@
                                 @endphp
                                 <tr>
                                     <td>
-                                        <span class="text-dark-75 font-weight-bolder">{{ $previousYear }}</span>
+                                        <span class="text-dark-75 font-weight-bolder">
+                                            {{ $previousYear }}
+                                        </span>
                                     </td>
                                     @foreach ($previousYearMonths as $previousYearMonth)
                                         <td>
@@ -48,7 +42,9 @@
                                 </tr>
                                 <tr>
                                     <td>
-                                        <span class="text-dark-75 font-weight-bolder">{{ $currentYear }}</span>
+                                        <span class="text-dark-75 font-weight-bolder">
+                                            {{ $currentYear }}
+                                        </span>
                                     </td>
                                     @foreach ($currentYearMonths as $currentYearMonth)
                                         <td>
@@ -63,9 +59,72 @@
             </div>
         </div>
     </div>
+
+    <div class="card card-custom gutter-b">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h3 class="card-label">
+                    Sales Year To Date
+                </h3>
+            </div>
+        </div>
+
+        <div class="card-body pt-0">
+            <div class="row">
+                <div class="col-md-12 table-responsive">
+                    <div id="chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 @push('scripts')
+    <script>
+        $(document).ready(function() {
+            const options = {
+                series: [{
+                    name: 'Previous Year',
+                    data: @this.previousYearMonths
+                }, {
+                    name: 'Current Year',
+                    data: @this.currentYearMonths
+                }],
+                chart: {
+                    height: 500,
+                    type: 'area'
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                legend: {
+                    position: 'top'
+                },
+                stroke: {
+                    curve: 'smooth'
+                },
+                xaxis: {
+                    type: 'category',
+                    categories: @this.months
+                },
+                yaxis: {
+                    labels: {
+                        formatter: function(value) {
+                            return '₱' + value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                        }
+                    }
+                },
+                tooltip: {
+                    x: {
+                        format: 'dd/MM/yy HH:mm'
+                    },
+                },
+            };
+
+            var chart = new ApexCharts(document.querySelector("#chart"), options);
+            chart.render();
+        })
+    </script>
     <script>
         $(function() {
             var start = moment("{{ request()->start ?? now() }}");
