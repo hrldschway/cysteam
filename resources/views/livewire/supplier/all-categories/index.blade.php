@@ -48,6 +48,7 @@
                         <table class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
                             <thead>
                                 <tr>
+                                    <th>Rank</th>
                                     <th>Name</th>
                                     <th>Total Sales</th>
                                 </tr>
@@ -56,6 +57,9 @@
                             <tbody>
                                 @foreach($categories as $category)
                                     <tr>
+                                        <td>
+                                            {{ $category->number }}
+                                        </td>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-40 symbol-light-success mr-3">
