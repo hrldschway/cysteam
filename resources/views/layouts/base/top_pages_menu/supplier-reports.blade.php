@@ -2,7 +2,8 @@
 <div id="kt_header_menu" class="header-menu header-menu-mobile header-menu-layout-default">
     <ul class="menu-nav">
         <li class="menu-item">
-            <a href="{{ route('supplierReports.index', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}" class="menu-link active">
+            <a href="{{ route('supplierReports.index', ['filter' => request()->filter, 'start' => request()->start, 'end' => request()->end]) }}"
+                class="menu-link active">
                 <span class="menu-text">Dashboard</span>
                 <i class="menu-arrow"></i>
             </a>
@@ -26,9 +27,17 @@
             </a>
         </li>
 
+        <li class="menu-item">
+            <a href="{{ route('supplierReports.salesByMonth') }}" class="menu-link active">
+                <span class="menu-text">
+                    Sales Year to Date
+                </span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
+
         <li class="menu-item dropdown dropdown-inline">
-            <a href="#" class="menu-link" data-toggle="dropdown"
-                aria-haspopup="true" aria-expanded="true"> 
+            <a href="#" class="menu-link" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                 <span class="menu-text">National Key Accounts</span>
                 <i class="menu-arrow"></i>
             </a>
@@ -37,22 +46,16 @@
                 <ul class="navi navi-hover">
                     <li class="navi-item">
                         <a href="{{ route('supplierReports.supplierInventoryWithdrawals') }}" class="navi-link">
-                        <span class="navi-text">Inventory Withdrawal</span>
+                            <span class="navi-text">Inventory Withdrawal</span>
                         </a>
                     </li>
                     <li class="navi-item">
                         <a href="{{ route('supplierReports.nationalKeyAccounts') }}" class="navi-link">
-                        <span class="navi-text">Top Items</span>
+                            <span class="navi-text">Top Items</span>
                         </a>
                     </li>
                 </ul>
             </div>
-        </li>
-        <li class="menu-item">
-            <a href="{{ route('supplierReports.salesByMonth') }}" class="menu-link active">
-                <span class="menu-text">Year to Date</span>
-                <i class="menu-arrow"></i>
-            </a>
         </li>
     </ul>
 </div>
