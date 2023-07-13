@@ -54,6 +54,12 @@
                 <i class="menu-arrow"></i>
             </a>
         </li>
+        <li class="menu-item">
+            <a href="{{ route('supplierReports.salesByItem') }}" class="menu-link active">
+                <span class="menu-text">Sales by Item</span>
+                <i class="menu-arrow"></i>
+            </a>
+        </li>
     </ul>
 </div>
 <!--end::Header Menu-->
