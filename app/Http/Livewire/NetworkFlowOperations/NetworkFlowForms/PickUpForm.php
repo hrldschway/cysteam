@@ -3,6 +3,8 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
+use App\Models\Cart;
 use App\Models\NetworkFlowOperation;
 use App\Models\NetworkFlowOperationDelivery;
 use Carbon\Carbon;
@@ -13,6 +15,7 @@ class PickUpForm extends ModalComponent
 {
     use LivewireAlert;
 
+    public $cart;
     public $networkFlowOperation;
     public $networkFlowOperationDelivery;
     public $selectedEmployeeName;
@@ -32,6 +35,7 @@ class PickUpForm extends ModalComponent
     {
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
         $this->networkFlowOperationDelivery = NetworkFlowOperationDelivery::findOrNew($networkFlowOperationDeliveryId);
+        $this->cart = Cart::find($this->networkFlowOperation->source_id);
 
         if ($this->networkFlowOperationDelivery->id) {
             $this->networkFlowOperationDelivery->date = Carbon::parse($this->networkFlowOperationDelivery->date)->format('F j, Y');
@@ -43,13 +47,21 @@ class PickUpForm extends ModalComponent
     {
         $this->validate();
 
-        $this->networkFlowOperationDelivery->network_flow_operation_id = $this->networkFlowOperation->id;
-        $this->networkFlowOperationDelivery->date = Carbon::parse($this->networkFlowOperationDelivery->date)->format('Y-m-d');
-        $this->networkFlowOperationDelivery->save();
-
         $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
+
+        $this->networkFlowOperationDelivery->network_flow_operation_id = $this->networkFlowOperation->id;
+        $this->networkFlowOperationDelivery->date = Carbon::parse($this->networkFlowOperationDelivery->date)->format('Y-m-d');
+        $this->networkFlowOperationDelivery->save();
+        
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+            ->where('type', NetworkFlowOperationType::DELIVERED)->first();
+
+        if ($nextNFO->state == NetworkFlowOperationState::IN_PROGRESS) {
+            $this->cart->nfo_state = NetworkFlowOperationType::PICKUP;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');

@@ -18,6 +18,7 @@ class Cart extends Model
 
     protected $fillable = [
         'user_id',
+        'customer_id',
         'state',
         'payment_type',
         'cash',
@@ -39,7 +40,8 @@ class Cart extends Model
         'split_payments',
         'shipping_method',
         'ship_to',
-        'has_network_flow_operation'
+        'has_network_flow_operation',
+        'nfo_state'
     ];
 
     protected $appends = [

@@ -22,35 +22,57 @@
                 <div class="w-100 d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center flex-nowrap">
                         <span class="text-dark-75 font-weight-bolder">Sales Return</span>
-                        @if($networkFlowOperation->updated_at)
+                        @if($networkFlowOperation->networkFlowOperationGeneric && $networkFlowOperation->networkFlowOperationGeneric->date && $networkFlowOperation->networkFlowOperationGeneric->type == 'Sales Return')
                             <span class="text-muted mx-2">&#x25CF;</span>
-                            <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($networkFlowOperation->updated_at)) }}</span>
+                            <span class="text-dark-50 font-weight-bold">{{ date('F j, Y', strtotime($networkFlowOperation->networkFlowOperationGeneric->date)) }}</span>
                         @endif
                     </div>
                     <div class="d-flex align-items-center">
-                        @if($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
-                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.bad-order-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})" 
+                        @if($networkFlowOperation->networkFlowOperationGeneric && $networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.sales-return-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationGenericId' => $networkFlowOperation->networkFlowOperationGeneric->id]) }})"
                                 class="flaticon-edit text-warning cursor-pointer" data-title="Update sales return" data-toggle="tooltip"></i>
-                        @else
-                            @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
-                                <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.bad-order-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
-                                    data-title="Update sales return" data-toggle="tooltip">
-                                    <i class="flaticon-browser text-warning"></i>
-                                </button>
-                            @endif
+                        @endif
+                        @if(!$networkFlowOperation->networkFlowOperationGeneric && $networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.sales-return-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                class="flaticon-edit text-warning cursor-pointer" data-title="Update sales return" data-toggle="tooltip"></i>
+                        @endif
+                        @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED && $networkFlowOperation->state != App\Enums\NetworkFlowOperationState::COMPLETED)
+                            <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.sales-return-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                data-title="Update sales return" data-toggle="tooltip">
+                                <i class="flaticon-browser text-warning"></i>
+                            </button>
                         @endif
                         <i wire:click.prevent="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})"
                             class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
                     </div>
                 </div>
-                @if($networkFlowOperation->user)
-                    <div class="w-100 d-flex justify-content-end mt-5">
+                @if($networkFlowOperation->networkFlowOperationGeneric)
+                    @php
+                        $salesReturn = App\Models\SalesReturn::find($networkFlowOperation->networkFlowOperationGeneric->source_id);
+                    @endphp
+                    <div class="d-flex flex-col mt-4">
                         <div class="d-flex align-items-center">
-                            <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
-                            <span class="text-dark-75 text-xs font-weight-bold">
-                                {{ $networkFlowOperation->user->name }}
+                            <span class="text-dark-50 font-weight-bold mr-2">Reference Number:</span>
+                            <span class="text-dark-75 font-weight-bold">
+                                #{{ $salesReturn->reference_number }}
                             </span>
                         </div>
+                        <div class="d-flex align-items-center">
+                            <span class="text-dark-50 font-weight-bold mr-2">Amount:</span>
+                            <span class="text-dark-75 font-weight-bold">
+                                @money($salesReturn->amount ?? 0, 'PHP')
+                            </span>
+                        </div>
+                        @if($networkFlowOperation->user)
+                            <div class="w-100 d-flex justify-content-end mt-5">
+                                <div class="d-flex align-items-center">
+                                    <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
+                                    <span class="text-dark-75 text-xs font-weight-bold">
+                                        {{ $networkFlowOperation->user->name }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @endif
             </div>

@@ -30,14 +30,30 @@ class Index extends Component
         $this->end = $request->end;
     }
 
+    public function fetchData(Request $request)
+    {
+        $customers = $this->topCustomers($request, Auth::user()->id)
+        ->orderByDesc('total_sales')
+        ->paginate(15);
+
+        $currentPage = $customers->currentPage();
+        $perPage = $customers->perPage();
+        $startingNumber = ($currentPage - 1) * $perPage + 1;
+        
+        $customers->map(function ($customer, $index) use ($startingNumber) {
+            $customer->number = $startingNumber + $index;
+            return $customer;
+        });
+
+        return $customers;
+    }
+
     public function render(Request $request)
     {
         $request['start'] = $this->start;
         $request['end'] = $this->end;
 
-        $customers = $this->topCustomers($request, Auth::user()->id)
-            ->orderByDesc('total_sales')
-            ->paginate(15);
+        $customers = $this->fetchData($request);
 
         return view('livewire.supplier.all-customers.index', compact('customers'));
     }

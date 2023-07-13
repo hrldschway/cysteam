@@ -2,6 +2,9 @@
 
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
+use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
+use App\Models\Cart;
 use App\Models\NetworkFlowOperation;
 use App\Models\NetworkFlowOperationWarehouse;
 use Carbon\Carbon;
@@ -12,6 +15,7 @@ class WarehouseForm extends ModalComponent
 {
     use LivewireAlert;
 
+    public $cart;
     public $networkFlowOperation;
     public $networkFlowOperationWarehouse;
     public $selectedEmployeeName;
@@ -29,6 +33,8 @@ class WarehouseForm extends ModalComponent
     {
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
         $this->networkFlowOperationWarehouse = NetworkFlowOperationWarehouse::findOrNew($networkFlowOperationWarehouseId);
+        $this->cart = Cart::find($this->networkFlowOperation->source_id);
+        // dd($this->cart);
 
         if ($this->networkFlowOperationWarehouse->employee_id) {
             $this->selectedEmployeeName = $this->networkFlowOperationWarehouse->employee->full_name;
@@ -50,6 +56,14 @@ class WarehouseForm extends ModalComponent
         $this->networkFlowOperation->state = 'Completed';
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
+
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+            ->where('type', NetworkFlowOperationType::PICKUP)->first();
+
+        if ($nextNFO->state == NetworkFlowOperationState::IN_PROGRESS) {
+            $this->cart->nfo_state = NetworkFlowOperationType::WAREHOUSE;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');

@@ -22,6 +22,7 @@ class Index extends Component
     public function getListeners()
     {
         return [
+            'refresh' => '$refresh',
             'assignPreparedByToYourself',
             'assignReviewedByToYourself',
             'assignApprovedByToYourself',
@@ -151,7 +152,7 @@ class Index extends Component
             foreach ($payableVoucher->payableVoucherTransactions as $payableVoucherTransaction) {
                 $payableVoucherTransaction->delete();
             }
-            
+
             foreach ($payableVoucher->files as $files) {
                 $files->delete();
             }

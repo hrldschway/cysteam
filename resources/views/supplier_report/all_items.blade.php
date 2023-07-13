@@ -19,5 +19,5 @@
 @endsection
 
 @section('content')
-    @livewire('supplier.all-items.index')
+    @livewire('supplier.all-items.index', ['supplierId' => $supplierId])
 @endsection

@@ -28,16 +28,19 @@
                         @endif
                     </div>
                     <div class="d-flex align-items-center">
-                        @if($networkFlowOperation->networkFlowOperationCounter)
-                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.countering-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationCounterId' => $networkFlowOperation->networkFlowOperationCounter->id]) }})"
+                        @if($networkFlowOperation->networkFlowOperationGeneric && $networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.countering-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id, 'networkFlowOperationCounteringId' => $networkFlowOperation->networkFlowOperationCountering->id]) }})"
                                 class="flaticon-edit text-warning cursor-pointer" data-title="Update countering" data-toggle="tooltip"></i>
-                        @else
-                            @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
-                                <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.countering-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
-                                    data-title="Update countering" data-toggle="tooltip">
-                                    <i class="flaticon-browser text-warning"></i>
-                                </button>
-                            @endif
+                        @endif
+                        @if(!$networkFlowOperation->networkFlowOperationGeneric && $networkFlowOperation->state == App\Enums\NetworkFlowOperationState::COMPLETED)
+                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.countering-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                class="flaticon-edit text-warning cursor-pointer" data-title="Update countering" data-toggle="tooltip"></i>
+                        @endif
+                        @if ($aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED && $networkFlowOperation->state != App\Enums\NetworkFlowOperationState::COMPLETED)
+                            <button wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.countering-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                data-title="Update countering" data-toggle="tooltip">
+                                <i class="flaticon-browser text-warning"></i>
+                            </button>
                         @endif
                         <i wire:click.prevent="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})"
                             class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
