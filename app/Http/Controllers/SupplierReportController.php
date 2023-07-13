@@ -9,11 +9,8 @@ use App\Exports\SupplierReportExport;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
-use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\ReceiptItem;
-use App\Models\Supplier;
-use App\Models\User;
 use App\Traits\SupplierReportTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -42,17 +39,17 @@ class SupplierReportController extends Controller
 
         $cartItems = $this->cartItems($request, Auth::user()->id);
 
-        $popularItems = $this->popularItems($request, Auth::user()->id)->orderByDesc('quantity')->take(10)->get();
-        $popularItems->map(function ($popularItem, $index) {
-            $popularItem->number = $index + 1;
-            return $popularItem;
-        });
+        // $popularItems = $this->popularItems($request, Auth::user()->id)->orderByDesc('quantity')->take(10)->get();
+        // $popularItems->map(function ($popularItem, $index) {
+        //     $popularItem->number = $index + 1;
+        //     return $popularItem;
+        // });
 
-        $unpopularItems = $this->popularItems($request, Auth::user()->id)->orderBy('quantity')->take(10)->get();
-        $unpopularItems->map(function ($unpopularItem, $index) {
-            $unpopularItem->number = $index + 1;
-            return $unpopularItem;
-        });
+        // $unpopularItems = $this->popularItems($request, Auth::user()->id)->orderBy('quantity')->take(10)->get();
+        // $unpopularItems->map(function ($unpopularItem, $index) {
+        //     $unpopularItem->number = $index + 1;
+        //     return $unpopularItem;
+        // });
 
         $cartItems->appends([
             'filter' => $request->filter, 'start' => $request->start,
@@ -72,6 +69,20 @@ class SupplierReportController extends Controller
         $categories->map(function ($category, $index) {
             $category->number = $index + 1;
             return $category;
+        });
+
+        $popularItems = $this->getSales($request->start, $request->end, $supplierId, 10, null, 'desc');
+        $popularItems->map(function ($popularItem, $index) {
+            $popularItem->number = $index + 1;
+            return $popularItem;
+        });
+
+        // dd($popularItems);
+
+        $unpopularItems = $this->getSales($request->start, $request->end, $supplierId, 10, null, 'asc');
+        $unpopularItems->map(function ($unpopularItem, $index) {
+            $unpopularItem->number = $index + 1;
+            return $unpopularItem;
         });
 
         return view('supplier_report.index', compact('totalCartItems', 'cartItems', 'customers', 'popularItems', 'unpopularItems', 'categories'));
@@ -165,7 +176,9 @@ class SupplierReportController extends Controller
 
     public function viewAllItems()
     {
-        return view('supplier_report.all_items');
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.all_items', compact('supplierId'));
     }
 
     public function comparativeSalesPerItem()
