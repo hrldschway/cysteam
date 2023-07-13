@@ -34,17 +34,33 @@ class Index extends Component
         $this->end = $request->end;
     }
 
-    public function render(Request $request)
+    public function fetchData()
     {
-        $request['start'] = $this->start;
-        $request['end'] = $this->end;
-
         $categories = $this->getSalesByCategory(
             $this->start,
             $this->end,
             $this->supplierId,
             $this->search
-        )->paginate();
+        )->paginate(15);
+
+        $currentPage = $categories->currentPage();
+        $perPage = $categories->perPage();
+        $startingNumber = ($currentPage - 1) * $perPage + 1;
+        
+        $categories->map(function ($category, $index) use ($startingNumber) {
+            $category->number = $startingNumber + $index;
+            return $category;
+        });
+
+        return $categories;
+    }
+
+    public function render(Request $request)
+    {
+        $request['start'] = $this->start;
+        $request['end'] = $this->end;
+
+        $categories = $this->fetchData();
 
         return view('livewire.supplier.all-categories.index', compact('categories'));
     }
