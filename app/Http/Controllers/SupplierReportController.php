@@ -180,14 +180,14 @@ class SupplierReportController extends Controller
         return view('supplier.total_customers_placement', compact('supplierId', 'item'));
     }
 
-    public function supplierInventoryWithdrawals(Request $request)
+    public function supplierInventoryWithdrawalItems(Request $request)
     {
         $supplierId = $this->getSuppplierId();
 
         if (!$request->start && !$request->filter == 'range') {
             $now = Carbon::now();
             // Todo: get url from route
-            return redirect("supplier-reports/inventory-withdrawals?filter=range&start=" . $now->startOfMonth()->format('Y-m-d') . "&end=" . $now->endOfMonth()->format('Y-m-d'));
+            return redirect("supplier-reports/inventory-withdrawal-items?filter=range&start=" . $now->startOfMonth()->format('Y-m-d') . "&end=" . $now->endOfMonth()->format('Y-m-d'));
         }
 
         return view('supplier_report.supplier_inventory_withdrawals', compact('supplierId'));
@@ -197,27 +197,27 @@ class SupplierReportController extends Controller
     {
         $supplierId = $this->getSuppplierId();
 
-        $popularItems = $this->getTopItems(
-            $supplierId,
+        $popularItems = $this->getWithdrawalItems(
             $request->start,
             $request->end,
-            'quantity',
-            'desc',
-            null
-        )->take(10);
+            $supplierId,
+            10,
+            null,
+            'desc'
+        ); 
         $popularItems->map(function ($popularItem, $index) {
             $popularItem->number = $index + 1;
             return $popularItem;
         });
 
-        $unpopularItems = $this->getTopItems(
-            $supplierId,
+        $unpopularItems = $this->getWithdrawalItems(
             $request->start,
             $request->end,
-            'quantity',
-            'asc',
-            null
-        )->take(10);
+            $supplierId,
+            10,
+            null,
+            'asc'
+        );  
         $unpopularItems->map(function ($unpopularItem, $index) {
             $unpopularItem->number = $index + 1;
             return $unpopularItem;
@@ -238,20 +238,7 @@ class SupplierReportController extends Controller
     {
         $supplierId = $this->getSuppplierId();
 
-        $allItems = $this->getTopItems(
-            $supplierId,
-            $request->start,
-            $request->end,
-            'quantity',
-            $request->orderBy,
-            null
-        );
-        $allItems->map(function ($allItem, $index) {
-            $allItem->number = $index + 1;
-            return $allItem;
-        });
-
-        return view('supplier_report.nka_all_items', compact('allItems'));
+        return view('supplier_report.nka_all_items', compact('supplierId'));
     }
 
     public function allCustomers()
@@ -284,5 +271,18 @@ class SupplierReportController extends Controller
 		}
 
         return view('supplier_report.sales_by_item', compact('supplierId'));
+    }
+
+    public function inventoryWithdrawals(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        if (!$request->start && !$request->filter=='range') {
+			$now = Carbon::now();
+			// Todo: get url from route
+			return redirect("supplier-reports/inventory-withdrawals?filter=range&start=".$now->startOfMonth()->format('Y-m-d')."&end=".$now->endOfMonth()->format('Y-m-d'));
+		}
+
+        return view('supplier_report.inventory_withdrawals', compact('supplierId'));
     }
 }

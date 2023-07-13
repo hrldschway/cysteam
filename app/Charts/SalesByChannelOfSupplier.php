@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace App\Charts;
 
@@ -42,31 +42,32 @@ class SalesByChannelOfSupplier extends BaseChart
         }
 
         $channels = DB::table('customer_categories')
-                        ->selectRaw('customer_categories.id, customer_categories.category, SUM(receipt_items.total_amount) as total_sales')
-                        ->join('customers', 'customers.municipality_id', '=', 'customer_categories.id')
-                        ->join('receipts', function ($query) {
-                            $query->on('receipts.customer_id', '=', 'customers.id')
-                                ->where('is_first_receipt', true);
-                        })->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
-                        ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
-                        ->join('suppliers', 'suppliers.id', '=', 'supplier_items.supplier_id')
-                        ->join('users', 'users.id', '=', 'suppliers.user_id')
-                        ->where('receipts.is_first_receipt', true)
-                        ->where('users.id', $user->id)
-                        ->whereDate('receipts.created_at', '>=', $startDate)
-                        ->whereDate('receipts.created_at', '<=', $endDate)
-                        ->where('receipts.state', CartState::COMPLETED)
-                        ->groupBy('customer_categories.id', 'customer_categories.category')
-                        ->get();
+            ->selectRaw('customer_categories.id, customer_categories.category, SUM(receipt_items.total_amount) as total_sales')
+            ->join('customers', 'customers.customer_category_id', '=', 'customer_categories.id')
+            ->join('receipts', function ($query) {
+                $query->on('receipts.customer_id', '=', 'customers.id')
+                    ->where('is_first_receipt', true);
+            })->join('receipt_items', 'receipt_items.receipt_id', '=', 'receipts.id')
+            ->join('supplier_items', 'supplier_items.item_id', '=', 'receipt_items.item_id')
+            ->join('suppliers', 'suppliers.id', '=', 'supplier_items.supplier_id')
+            ->join('supplier_user', 'supplier_user.supplier_id', 'suppliers.id')
+            ->join('users', 'users.id', '=', 'supplier_user.user_id')
+            ->where('receipts.is_first_receipt', true)
+            ->where('users.id', $user->id)
+            ->whereDate('receipts.created_at', '>=', $startDate)
+            ->whereDate('receipts.created_at', '<=', $endDate)
+            ->where('receipts.state', CartState::COMPLETED)
+            ->groupBy('customer_categories.id', 'customer_categories.category')
+            ->get();
 
         $labels = [];
         $data = [];
 
-        foreach($channels as $channel) {
+        foreach ($channels as $channel) {
             $labels[] = $channel->category;
             $data[] = round($channel->total_sales, 2);
         }
-        
+
         return Chartisan::build()
             ->labels($labels)
             ->dataset('Area Total Sales ', $data);

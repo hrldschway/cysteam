@@ -1639,7 +1639,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('supplier-reports/year-to-date', [SupplierReportController::class, 'salesByMonth'])->name('salesByMonth');
         Route::get('supplier-reports/sales-by-item', [SupplierReportController::class, 'salesByItem'])->name('salesByItem');
         Route::get('supplier-reports/item-placement', [SupplierReportController::class, 'itemPlacement'])->name('itemPlacement');
-        Route::get('supplier-reports/inventory-withdrawals', [SupplierReportController::class, 'supplierInventoryWithdrawals'])->name('supplierInventoryWithdrawals');
+        Route::get('supplier-reports/inventory-withdrawals', [SupplierReportController::class, 'inventoryWithdrawals'])->name('inventoryWithdrawals');
+        Route::get('supplier-reports/inventory-withdrawal-items', [SupplierReportController::class, 'supplierInventoryWithdrawalItems'])->name('supplierInventoryWithdrawalItems');
         Route::get('supplier-reports/national-key-accounts', [SupplierReportController::class, 'nationalKeyAccounts'])->name('nationalKeyAccounts');
         Route::get('supplier-reports/national-key-accounts/top-items', [SupplierReportController::class, 'nkaViewAllItems'])->name('nkaViewAllItems');
         Route::get('supplier-reports/comparative-sales/items', [SupplierReportController::class, 'comparativeSalesPerItem'])->name('comparativeSalesPerItem');
