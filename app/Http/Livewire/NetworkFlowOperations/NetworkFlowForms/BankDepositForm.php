@@ -3,6 +3,8 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
+use App\Models\Cart;
 use App\Models\Employee;
 use App\Models\NetworkFlowOperation;
 use App\Models\NetworkFlowOperationBankDeposit;
@@ -14,6 +16,7 @@ class BankDepositForm extends ModalComponent
 {
     use LivewireAlert;
 
+    public $cart;
     public $networkFlowOperation;
     public $networkFlowOperationBankDeposit;
     public $deposittedByName;
@@ -31,6 +34,7 @@ class BankDepositForm extends ModalComponent
     {
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
         $this->networkFlowOperationBankDeposit = NetworkFlowOperationBankDeposit::findOrNew($networkFlowOperationBankDepositId);
+        $this->cart = Cart::find($this->networkFlowOperation->source_id);
 
         if ($this->networkFlowOperationBankDeposit->id) {
             $employeeDeposittedBy = Employee::find($this->networkFlowOperationBankDeposit->depositted_by);
@@ -43,13 +47,21 @@ class BankDepositForm extends ModalComponent
     {
         $this->validate();
 
-        $this->networkFlowOperationBankDeposit->network_flow_operation_id = $this->networkFlowOperation->id;
-        $this->networkFlowOperationBankDeposit->date = Carbon::parse($this->networkFlowOperationBankDeposit->date)->format('Y-m-d');
-        $this->networkFlowOperationBankDeposit->save();
-
         $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
+
+        $this->networkFlowOperationBankDeposit->network_flow_operation_id = $this->networkFlowOperation->id;
+        $this->networkFlowOperationBankDeposit->date = Carbon::parse($this->networkFlowOperationBankDeposit->date)->format('Y-m-d');
+        $this->networkFlowOperationBankDeposit->save();
+        
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+        ->where('type', NetworkFlowOperationType::MATCH_POINT_VERIFICATION)->first();
+
+        if ($nextNFO->state != NetworkFlowOperationState::COMPLETED) {
+            $this->cart->nfo_state = NetworkFlowOperationType::BANK_DEPOSIT;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');

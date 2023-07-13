@@ -817,18 +817,6 @@
                     @endif
 
                     @if (ENV('REPORT_MODULE'))
-                    {{-- Receipt --}}
-                    @can('receipts_access')
-                        <li class="menu-item menu-item-submenu @route('receipts.*')
-                            menu-item-active
-                            @endroute"
-                            aria-haspopup="true" data-menu-toggle="hover">
-                            <a href="{{ route('receipts.index') }}" class="menu-link menu-toggle">
-                                <span class="menu-text">Receipts</span>
-                            </a>
-                        </li>
-                    @endcan
-                    {{-- Receipt --}}
 
                     {{-- Reports --}}
                     @if (auth()->user()->hasAnyRole('Super Admin', 'Manager', 'Accountant', 'Cashier'))
@@ -1134,7 +1122,7 @@
                     @if (ENV('SALES_MODULE'))
                         @if (auth()->user()->hasAnyRole(['Super Admin', 'Manager', 'Admin', 'Purchaser', 'Cashier']))
                             <li class="menu-item menu-item-submenu @route([
-                                'comparativeSales.*', 'salespersons.*', 'merchandisers.*'
+                                'comparativeSales.*', 'salespersons.*', 'merchandisers.*', 'receipts.*'
                             ])
                             menu-item-active menu-item-open
                             @endroute"
@@ -1147,6 +1135,24 @@
                                 <div class="menu-submenu ">
                                     <ul class="menu-subnav">
                                         <i class="menu-arrow"></i>
+
+                                         {{-- Receipts --}}
+                                         @if(env('REPORT_MODULE'))
+                                            <li class="menu-item menu-item-submenu @route([
+                                                'receipts.*',
+                                                ])
+                                                menu-item-active
+                                                @endroute"
+                                                aria-haspopup="true" data-menu-toggle="hover">
+                                                <a href="{{ route('receipts.index') }}" class="menu-link menu-toggle">
+                                                    <i class="menu-bullet menu-bullet-line">
+                                                        <span></span>
+                                                    </i>
+                                                    <span class="menu-text">Receipts</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        {{-- Receipts --}}
 
                                         {{-- Comparative Sales --}}
                                         @if(env('COMPARATIVE_SALES_MODULE'))

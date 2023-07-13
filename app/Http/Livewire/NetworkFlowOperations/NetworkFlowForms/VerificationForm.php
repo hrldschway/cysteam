@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
 use App\Models\BankTransaction;
 use App\Models\Cart;
 use App\Models\NetworkFlowOperation;
@@ -44,6 +45,8 @@ class VerificationForm extends ModalComponent
         $this->networkFlowOperation->save();
 
         $cart = Cart::find($this->networkFlowOperation->source_id);
+        $cart->nfo_state = NetworkFlowOperationType::MATCH_POINT_VERIFICATION;
+        $cart->save();
 
         $bankTransction = BankTransaction::find($this->bankTransactionId);
         $bankTransction->source_amount = $cart->total_sales;

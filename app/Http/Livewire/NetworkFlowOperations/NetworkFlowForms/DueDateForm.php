@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\NetworkFlowOperations\NetworkFlowForms;
 
 use App\Enums\NetworkFlowOperationState;
+use App\Enums\NetworkFlowOperationType;
 use App\Models\Cart;
 use App\Models\CollectionTransaction;
 use App\Models\NetworkFlowOperation;
@@ -46,6 +47,14 @@ class DueDateForm extends ModalComponent
         $this->networkFlowOperation->state = NetworkFlowOperationState::COMPLETED;
         $this->networkFlowOperation->user_id = auth()->user()->id;
         $this->networkFlowOperation->save();
+        
+        $nextNFO = NetworkFlowOperation::where('source_id', $this->cart->id)
+            ->where('type', NetworkFlowOperationType::DELIVERY_SCHEDULE)->first();
+
+        if ($nextNFO->state == NetworkFlowOperationState::IN_PROGRESS) {
+            $this->cart->nfo_state = NetworkFlowOperationType::DUE_DATE;
+            $this->cart->save();
+        }
         
         $this->closeModal();
         $this->emitTo('network-flow-operations.index', 'refresh');

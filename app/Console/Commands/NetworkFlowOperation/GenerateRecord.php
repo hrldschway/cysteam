@@ -123,6 +123,36 @@ class GenerateRecord extends Command
                 'state' => NetworkFlowOperationState::COMPLETED
             ]);
             $networkFlowOperation->save();
+
+            $cart = Cart::find($model->id);
+            $cart->nfo_state = NetworkFlowOperationType::CART;
+            $cart->save();
+        }
+    }
+
+    private function generateDueDateNFO(Model $model)
+    {
+        if (NetworkFlowOperation::where('source_id', $model->id)
+            ->where('source_type', get_class($model))
+            ->where('type', NetworkFlowOperationType::DUE_DATE)
+            ->doesntExist()
+        ) {
+            $hasDueDate = CollectionTransaction::where('source_id', $model->id)
+                ->where('source_type', get_class($model))
+                    ->whereNotNull('due_date_at')->exists();
+            $networkFlowOperation = new NetworkFlowOperation([
+                'source_id' => $model->id,
+                'source_type' => get_class($model),
+                'type' => NetworkFlowOperationType::DUE_DATE,
+                'state' => $hasDueDate ? NetworkFlowOperationState::COMPLETED : NetworkFlowOperationState::IN_PROGRESS
+            ]);
+            $networkFlowOperation->save();
+
+            if ($networkFlowOperation->state == NetworkFlowOperationState::COMPLETED) {
+                $cart = Cart::find($model->id);
+                $cart->nfo_state = $networkFlowOperation->type;
+                $cart->save();
+            }
         }
     }
 
@@ -140,6 +170,12 @@ class GenerateRecord extends Command
                 'state' => $model->delivery_date ? NetworkFlowOperationState::COMPLETED : NetworkFlowOperationState::IN_PROGRESS
             ]);
             $networkFlowOperation->save();
+
+            if ($networkFlowOperation->state == NetworkFlowOperationState::COMPLETED) {
+                $cart = Cart::find($model->id);
+                $cart->nfo_state = $networkFlowOperation->type;
+                $cart->save();
+            }
         }
     }
 
@@ -240,26 +276,6 @@ class GenerateRecord extends Command
                 'source_type' => get_class($model),
                 'type' => NetworkFlowOperationType::COUNTERING,
                 'state' => NetworkFlowOperationState::IN_PROGRESS
-            ]);
-            $networkFlowOperation->save();
-        }
-    }
-
-    private function generateDueDateNFO(Model $model)
-    {
-        if (NetworkFlowOperation::where('source_id', $model->id)
-            ->where('source_type', get_class($model))
-            ->where('type', NetworkFlowOperationType::DUE_DATE)
-            ->doesntExist()
-        ) {
-            $hasDueDate = CollectionTransaction::where('source_id', $model->id)
-                ->where('source_type', get_class($model))
-                    ->whereNotNull('due_date_at')->exists();
-            $networkFlowOperation = new NetworkFlowOperation([
-                'source_id' => $model->id,
-                'source_type' => get_class($model),
-                'type' => NetworkFlowOperationType::DUE_DATE,
-                'state' => $hasDueDate ? NetworkFlowOperationState::COMPLETED : NetworkFlowOperationState::IN_PROGRESS
             ]);
             $networkFlowOperation->save();
         }
