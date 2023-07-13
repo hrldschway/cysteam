@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Year To Date
+                    Sales Year To Date
                 </h3>
             </div>
         </div>
@@ -64,7 +64,7 @@
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">
-                    Year To Date
+                    Sales Year To Date
                 </h3>
             </div>
         </div>
