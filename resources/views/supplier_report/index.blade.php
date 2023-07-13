@@ -55,24 +55,29 @@
                             <thead>
                                 <th>Rank</th>
                                 <th>Item</th>
-								<th>Sales</th>
+                                <th class="text-center">UOM</th>
                                 <th class="text-center">Quantity</th>
+                                <th class="text-right">Sales</th>
                             </thead>
                             @foreach ($popularItems as $popularItem)
                             <tr>
-                                <td class="mr-2 border-top-0">
+                                <td class="border-top-0">
                                     {{ $popularItem->number }}
                                 </td>
-                                <td class="mr-2 border-top-0">
-                                    <span class="text-md text-dark-75">{{ $popularItem->item->name }}</span>
+                                <td class="border-top-0">
+                                    <span class="text-md text-dark-75">{{ $popularItem->name }}</span>
                                 </td>
             
-                                <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
-                                    <span>{{ number_format($popularItem->quantity) }}</span>
+                                <td class="border-top-0">
+                                    <span>{{ $popularItem->unit_of_measurement }}</span>
                                 </td>
-
-								<td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
-                                    <span> {{ $popularItem->quantity * ($popularItem->price + ($popularItem->price * 0.12))}}</span>
+            
+                                <td class="border-top-0">
+                                    <span>{{ number_format($popularItem->quantity, 2) }}</span>
+                                </td>
+            
+                                <td class="border-top-0">
+                                    <span>@money($popularItem->total_sales, 'PHP')</span>
                                 </td>
                             </tr>
                             @endforeach
@@ -99,19 +104,29 @@
                             <thead>
                                 <th>Rank</th>
                                 <th>Item</th>
+                                <th class="text-center">UOM</th>
                                 <th class="text-center">Quantity</th>
+                                <th class="text-right">Sales</th>
                             </thead>
                             @foreach ($unpopularItems as $unpopularItem)
                             <tr>
-                                <td class="mr-2 border-top-0">
+                                <td class="border-top-0">
                                     {{ $unpopularItem->number }}
                                 </td>
-                                <td class="mr-2 border-top-0">
-                                    <span class="text-md text-dark-75">{{ $unpopularItem->item->name }}</span>
+                                <td class="border-top-0">
+                                    <span class="text-md text-dark-75">{{ $unpopularItem->name }}</span>
                                 </td>
             
-                                <td class="d-flex align-items-center justify-content-center label label-light label-inline font-weight-bold text-dark-50 font-size-h6 mt-2 border-top-0">
-                                    <span>{{ number_format($unpopularItem->quantity) }}</span>
+                                <td class="border-top-0">
+                                    <span>{{ $unpopularItem->unit_of_measurement }}</span>
+                                </td>
+            
+                                <td class="border-top-0">
+                                    <span>{{ number_format($unpopularItem->quantity, 2) }}</span>
+                                </td>
+            
+                                <td class="border-top-0">
+                                    <span>@money($unpopularItem->total_sales, 'PHP')</span>
                                 </td>
                             </tr>
                             @endforeach

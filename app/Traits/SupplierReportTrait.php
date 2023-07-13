@@ -246,4 +246,31 @@ trait SupplierReportTrait
 
         return $salesByMonth;
     }
+
+    public function getSales($fromDate = null, $toDate = null, $supplierId = null, $limit = 15, $itemName = '', $orderBy = 'desc')
+    {
+        // Default to the first and last day of the current month if no dates are provided
+        $fromDate = $fromDate ?: Carbon::now()->startOfMonth()->toDateString();
+        $toDate = $toDate ?: Carbon::now()->endOfMonth()->toDateString();
+
+        $query = DB::table('supplier_items')
+            ->select('items.name', DB::raw('sum(cart_items.total_amount) as total_sales'), 'items.unit_of_measurement', DB::raw('sum(cart_items.quantity)/items.uom_quantity as quantity'))
+            ->join('items', 'items.id', '=', 'supplier_items.item_id')
+            ->join('cart_items', 'cart_items.item_id', '=', 'supplier_items.item_id')
+            ->join('carts', 'carts.id', '=', 'cart_items.cart_id')
+            ->where('carts.state', '=', 'Completed')
+            ->whereBetween(DB::raw('DATE(carts.receipt_date)'), [$fromDate, $toDate])
+            ->groupBy('items.id', 'items.name', 'items.unit_of_measurement', 'items.uom_quantity')
+            ->orderBy('total_sales', $orderBy);
+
+        if ($supplierId) {
+            $query->where('supplier_items.supplier_id', '=', $supplierId);
+        }
+
+        if ($itemName != '') {
+            $query->where('items.name', 'like', '%' . $itemName . '%');
+        }
+
+        return $query->paginate($limit);
+    }
 }
