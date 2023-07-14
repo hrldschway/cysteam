@@ -224,6 +224,19 @@ class SupplierReportController extends Controller
             return $unpopularItem;
         });
 
+        $customers = $this->getCustomerSales(
+            $request->start,
+            $request->end,
+            $supplierId,
+            10,
+            '',
+            'desc'
+        );
+        $customers->map(function ($customer, $index) {
+            $customer->number = $index + 1;
+            return $customer;
+        });
+
         if (!$request->start && !$request->filter == 'range') {
             $now = Carbon::now();
             // Todo: get url from route
@@ -231,7 +244,7 @@ class SupplierReportController extends Controller
         }
 
         return view('supplier_report.national_key_accounts',
-            compact('popularItems', 'unpopularItems')
+            compact('popularItems', 'unpopularItems', 'customers')
         );
     }
 
@@ -305,4 +318,11 @@ class SupplierReportController extends Controller
             'hasMorePages' => $query->hasMorePages(),
         ]);
 	}
+
+    public function nkaViewAllCustomers(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.nka_all_customers', compact('supplierId'));
+    }
 }
