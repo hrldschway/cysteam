@@ -41,15 +41,6 @@ class Index extends Component
             'desc'
         );
 
-        $currentPage = $customers->currentPage();
-        $perPage = $customers->perPage();
-        $startingNumber = ($currentPage - 1) * $perPage + 1;
-        
-        $customers->map(function ($customer, $index) use ($startingNumber) {
-            $customer->number = $startingNumber + $index;
-            return $customer;
-        });
-
         return $customers;
     }
 
