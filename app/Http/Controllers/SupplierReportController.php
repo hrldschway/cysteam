@@ -9,6 +9,7 @@ use App\Exports\SupplierReportExport;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
+use App\Models\CustomerCategory;
 use App\Models\Item;
 use App\Traits\SupplierReportTrait;
 use Carbon\Carbon;
@@ -285,4 +286,23 @@ class SupplierReportController extends Controller
 
         return view('supplier_report.inventory_withdrawals', compact('supplierId'));
     }
+
+    public function customerCategories(Request $request)
+	{
+        $query = CustomerCategory::query();
+
+		$query->select('id')->selectRaw('category as text');
+
+		if ($request->search) {
+			$query->where('category', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+        $items = collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+	}
 }
