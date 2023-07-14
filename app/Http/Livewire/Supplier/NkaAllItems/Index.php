@@ -43,15 +43,6 @@ class Index extends Component
             $this->orderBy
         );
 
-        $currentPage = $allItems->currentPage();
-        $perPage = $allItems->perPage();
-        $startingNumber = ($currentPage - 1) * $perPage + 1;
-        
-        $allItems->map(function ($allItem, $index) use ($startingNumber) {
-            $allItem->number = $startingNumber + $index;
-            return $allItem;
-        });
-
         return $allItems;
     }
 
