@@ -234,6 +234,15 @@ class SupplierReportController extends Controller
             'desc'
         );
 
+        $municipalities = $this->getTotalAmountByMunicipality(
+            $request->start,
+            $request->end,
+            $supplierId,
+            10,
+            '',
+            'desc'
+        );
+
         if (!$request->start && !$request->filter == 'range') {
             $now = Carbon::now();
             // Todo: get url from route
@@ -241,7 +250,11 @@ class SupplierReportController extends Controller
         }
 
         return view('supplier_report.national_key_accounts',
-            compact('popularItems', 'unpopularItems', 'customers', 'categories')
+            compact(
+                'popularItems', 'unpopularItems', 
+                'customers', 'categories',
+                'municipalities'
+            )
         );
     }
 
@@ -328,5 +341,12 @@ class SupplierReportController extends Controller
         $supplierId = $this->getSuppplierId();
 
         return view('supplier_report.nka_all_categories', compact('supplierId'));
+    }
+
+    public function nkaViewAllAreas(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.nka_all_areas', compact('supplierId'));
     }
 }
