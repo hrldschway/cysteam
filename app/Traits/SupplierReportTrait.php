@@ -378,7 +378,7 @@ trait SupplierReportTrait
         return $query;
     }
 
-    public function getCategorySales($fromDate = null, $toDate = null, $supplierId = null, $limit = 15, $categoryName = null, $sortByTotalSales = 'desc')
+    public function getCategorySales($fromDate = null, $toDate = null, $supplierId = null, $limit = 15, $categoryName = '', $sortByTotalSales = 'desc')
     {
         // Default to the first and last day of the current month if no dates are provided
         $fromDate = $fromDate ?: Carbon::now()->startOfYear()->toDateString();
@@ -397,11 +397,10 @@ trait SupplierReportTrait
             $query->where('inventory_withdrawals.supplier_id', '=', $supplierId);
         }
 
-        if ($categoryName) {
+        if ($categoryName != '') {
             $query->where('categories.name', 'like', '%' . $categoryName . '%');
         }
-
-        // Sort by total_sales
+        
         $query->orderBy('total_sales', $sortByTotalSales);
 
         $query = $query->paginate($limit);
@@ -413,6 +412,42 @@ trait SupplierReportTrait
         $query->map(function ($category, $index) use ($startingNumber) {
             $category->number = $startingNumber + $index;
             return $category;
+        });
+
+        return $query;
+    }
+
+    public function getTotalAmountByMunicipality($fromDate = null, $toDate = null, $supplierId = null, $limit = 15, $municipalityName = '', $sortByTotalAmount = 'desc')
+    {
+        // Default to the first and last day of the current month if no dates are provided
+        $fromDate = $fromDate ?: Carbon::now()->startOfYear()->toDateString();
+        $toDate = $toDate ?: Carbon::now()->endOfYear()->toDateString();
+
+        $query = DB::table('inventory_withdrawals')
+            ->select('municipalities.name', DB::raw('SUM(inventory_withdrawals.total_amount) as total_amount'))
+            ->join('customers', 'customers.id', '=', 'inventory_withdrawals.customer_id')
+            ->join('municipalities', 'municipalities.id', '=', 'customers.municipality_id')
+            ->whereBetween(DB::raw('DATE(inventory_withdrawals.date)'), [$fromDate, $toDate])
+            ->groupBy('municipalities.id', 'municipalities.name');
+
+        if ($supplierId) {
+            $query->where('inventory_withdrawals.supplier_id', '=', $supplierId);
+        }
+
+        if ($municipalityName != '') {
+            $query->where('municipalities.name', 'like', '%' . $municipalityName . '%');
+        }
+
+        $query->orderBy('total_amount', $sortByTotalAmount);
+
+        $query = $query->paginate($limit);
+        $currentPage = $query->currentPage();
+        $perPage = $query->perPage();
+        $startingNumber = ($currentPage - 1) * $perPage + 1;
+        
+        $query->map(function ($municipality, $index) use ($startingNumber) {
+            $municipality->number = $startingNumber + $index;
+            return $municipality;
         });
 
         return $query;
