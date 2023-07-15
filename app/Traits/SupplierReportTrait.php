@@ -330,4 +330,29 @@ trait SupplierReportTrait
 
         return $query->paginate($limit);
     }
+
+    public function getCustomerSales($fromDate = null, $toDate = null, $supplierId = null, $limit = 15, $customerName = '', $sortByTotalAmount = 'desc')
+    {
+        // Default to the first and last day of the current month if no dates are provided
+        $fromDate = $fromDate ?: Carbon::now()->startOfYear()->toDateString();
+        $toDate = $toDate ?: Carbon::now()->endOfYear()->toDateString();
+
+        $query = DB::table('inventory_withdrawals')
+            ->select('customers.name', DB::raw('sum(inventory_withdrawals.total_amount) as total_amount'))
+            ->join('customers', 'customers.id', '=', 'inventory_withdrawals.customer_id')
+            ->whereBetween(DB::raw('DATE(inventory_withdrawals.date)'), [$fromDate, $toDate])
+            ->groupBy('customers.id', 'customers.name');
+
+        if ($supplierId) {
+            $query->where('inventory_withdrawals.supplier_id', '=', $supplierId);
+        }
+
+        if ($customerName != '') {
+            $query->where('customers.name', 'like', '%' . $customerName . '%');
+        }
+
+        $query->orderBy('total_amount', $sortByTotalAmount);
+
+        return $query->paginate($limit);
+    }
 }

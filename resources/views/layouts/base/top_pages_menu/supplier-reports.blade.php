@@ -61,6 +61,11 @@
             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-left" style="width: 230px">
                 <ul class="navi navi-hover">
                     <li class="navi-item">
+                        <a href="{{ route('supplierReports.nationalKeyAccounts') }}" class="navi-link">
+                            <span class="navi-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="navi-item">
                         <a href="{{ route('supplierReports.inventoryWithdrawals') }}" class="navi-link">
                             <span class="navi-text">Inventory Withdrawals</span>
                         </a>
@@ -68,11 +73,6 @@
                     <li class="navi-item">
                         <a href="{{ route('supplierReports.supplierInventoryWithdrawalItems') }}" class="navi-link">
                             <span class="navi-text">Inventory Withdrawal Items</span>
-                        </a>
-                    </li>
-                    <li class="navi-item">
-                        <a href="{{ route('supplierReports.nationalKeyAccounts') }}" class="navi-link">
-                            <span class="navi-text">Top Items</span>
                         </a>
                     </li>
                 </ul>

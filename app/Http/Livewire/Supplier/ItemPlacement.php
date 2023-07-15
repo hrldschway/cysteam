@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Supplier;
 
 use App\Models\Customer;
+use App\Models\CustomerCategory;
 use App\Traits\CustomWithPagination;
 use App\Traits\ItemSalesTrait;
 use Illuminate\Http\Request;
@@ -15,7 +16,8 @@ class ItemPlacement extends Component
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
         'search' => ['except' => ''],
-        'page' => ['except' => 1]
+        'page' => ['except' => 1],
+        'selectedCustomerCategory' => ['except' => 'All']
     ];
 
     public $search;
@@ -23,12 +25,26 @@ class ItemPlacement extends Component
     public $isLoading = false;
     public $supplierId;
     public $startDateRange, $endDateRange;
+    public $selectedCustomerCategory = 'All';
+    public $totalCustomers;
 
     public function mount(Request $request, $supplierId)
     {
         $this->supplierId = $supplierId;
         $this->startDateRange = $request->start;
         $this->endDateRange = $request->end;
+        $this->totalCustomers = Customer::count();
+    }
+
+    public function updatedSelectedCustomerCategory($value)
+    {
+        $customerCategory = CustomerCategory::find($value);
+        if ($customerCategory) {
+            $this->totalCustomers = $customerCategory->customers->count();
+        }
+        if ($value == 'All') {
+            $this->totalCustomers = Customer::count();
+        }
     }
 
     public function fetchData()
@@ -40,7 +56,8 @@ class ItemPlacement extends Component
             null,
             $this->supplierId,
             $this->search,
-            50
+            50,
+            $this->selectedCustomerCategory
         );
         $this->isLoading = false;
         
@@ -50,8 +67,7 @@ class ItemPlacement extends Component
     public function render()
     {
         $items = $this->fetchData();
-        $totalCustomers = Customer::count();
 
-        return view('livewire.supplier.item-placement', compact('items', 'totalCustomers'));
+        return view('livewire.supplier.item-placement', compact('items'));
     }
 }
