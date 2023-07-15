@@ -205,11 +205,7 @@ class SupplierReportController extends Controller
             10,
             null,
             'desc'
-        ); 
-        $popularItems->map(function ($popularItem, $index) {
-            $popularItem->number = $index + 1;
-            return $popularItem;
-        });
+        );
 
         $unpopularItems = $this->getWithdrawalItems(
             $request->start,
@@ -218,11 +214,7 @@ class SupplierReportController extends Controller
             10,
             null,
             'asc'
-        );  
-        $unpopularItems->map(function ($unpopularItem, $index) {
-            $unpopularItem->number = $index + 1;
-            return $unpopularItem;
-        });
+        );
 
         $customers = $this->getCustomerSales(
             $request->start,
@@ -232,10 +224,15 @@ class SupplierReportController extends Controller
             '',
             'desc'
         );
-        $customers->map(function ($customer, $index) {
-            $customer->number = $index + 1;
-            return $customer;
-        });
+
+        $categories = $this->getCategorySales(
+            $request->start,
+            $request->end,
+            $supplierId,
+            10,
+            '',
+            'desc'
+        );
 
         if (!$request->start && !$request->filter == 'range') {
             $now = Carbon::now();
@@ -244,7 +241,7 @@ class SupplierReportController extends Controller
         }
 
         return view('supplier_report.national_key_accounts',
-            compact('popularItems', 'unpopularItems', 'customers')
+            compact('popularItems', 'unpopularItems', 'customers', 'categories')
         );
     }
 
@@ -324,5 +321,12 @@ class SupplierReportController extends Controller
         $supplierId = $this->getSuppplierId();
 
         return view('supplier_report.nka_all_customers', compact('supplierId'));
+    }
+
+    public function nkaViewAllCategories(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.nka_all_categories', compact('supplierId'));
     }
 }
