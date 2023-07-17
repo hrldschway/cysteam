@@ -3,7 +3,7 @@
         <div class="card-header flex-wrap d-flex justify-content-between align-items-center">
             <div class="card-title">
                 <h3 class="card-label">
-                    Journal Entry 
+                    Journal Entries 
                 </h3>
             </div>
         </div>
@@ -259,6 +259,57 @@
                             </div>
                         @endif
                     </div>
+                    <div class="col-md-12 gutter-b">
+                        <div class="w-100 mt-3 p-5 border border-1 border-dark-50 rounded">
+                            <div class="w-100 d-flex justify-content-between align-items-center">
+                                <span class="text-lg text-dark-75 font-weight-bolder">Files</span>
+                                <div class="d-flex flex-col">
+                                    @if (env('UPLOAD_CARE_PUBLIC_KEY'))
+                                        <div wire:ignore>
+                                            <input type="hidden" role="uploadcare-uploader" data-public-key="{{ env('UPLOAD_CARE_PUBLIC_KEY') }}"
+                                                data-tabs="file camera url facebook gdrive gphotos" data-btn-text="Upload File" />
+                                        </div>
+                                    @else
+                                        <span class="label label-primary label-inline font-weight-lighter my-2">
+                                            Uploading is disabled. Please configure upload care.
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                            @if($files != [])
+                                <table
+                                    class="table table-responsive-md table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" style="margin-top: 0 !important; margin-bottom: 0 !important;">
+                                    <thead>
+                                        <th>Name</th>
+                                        <th></th>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($files as $key => $file)
+                                            <tr>
+                                                <td>
+                                                    <a href="{{ $file['url'] }}" target="_blank">
+                                                        {{ $file['name'] }}
+                                                    </a>
+                                                </td>
+                                                <td class="text-right">
+                                                    <button wire:click="removeFile({{ $key }})"
+                                                        class="btn btn-icon btn-light btn-hover-danger btn-sm mx-1" title="Remove file">
+                                                        <span class="svg-icon svg-icon-danger svg-icon-sm"><!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Communication\Write.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                                <rect x="0" y="0" width="24" height="24"/>
+                                                                <path d="M6,8 L6,20.5 C6,21.3284271 6.67157288,22 7.5,22 L16.5,22 C17.3284271,22 18,21.3284271 18,20.5 L18,8 L6,8 Z" fill="#000000" fill-rule="nonzero"/>
+                                                                <path d="M14,4.5 L14,4 C14,3.44771525 13.5522847,3 13,3 L11,3 C10.4477153,3 10,3.44771525 10,4 L10,4.5 L5.5,4.5 C5.22385763,4.5 5,4.72385763 5,5 L5,5.5 C5,5.77614237 5.22385763,6 5.5,6 L18.5,6 C18.7761424,6 19,5.77614237 19,5.5 L19,5 C19,4.72385763 18.7761424,4.5 18.5,4.5 L14,4.5 Z" fill="#000000" opacity="0.3"/>
+                                                            </g>
+                                                        </svg><!--end::Svg Icon--></span>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table> 
+                            @endif
+                        </div>
+                    </div>
                     <div class="w-100 d-flex justify-content-end">
                         <div class="col-md-12 d-flex flex-col align-items-end">
                             <div class="col-md-6 mb-4 p-0">
@@ -485,4 +536,17 @@
             @this.set('recurring_day', e.target.value);
         });
     }
+</script>
+
+<script src="https://ucarecdn.com/libs/widget/3.x/uploadcare.lang.en.min.js"></script>
+<script>
+    uploadcare.initialize().forEach(widget => {
+        widget.inputElement.nextSibling.querySelector(".uploadcare--widget__button_type_open").innerHTML =
+            widget.inputElement.getAttribute("data-btn-text");
+
+        widget.onUploadComplete(fileInfo => {
+            @this.uploadFileInfo(fileInfo);
+            widget.value(null);
+        });
+    });
 </script>
