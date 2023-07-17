@@ -242,13 +242,20 @@ if (!function_exists('convertNumberToWords')) {
 if (!function_exists('getNameInitials')) {
     function getNameInitials($name)
     {
-        $array = explode(' ', $name);
-        $firstAndLastWord = $array[0] . ', ' . $array[count($array)-1];
-        $words = explode(' ', $firstAndLastWord);
+        $nameWithoutParentheses = preg_replace('/\([^)]*\)/', '', $name);
+    
+        $array = explode(' ', $nameWithoutParentheses);
+        
+        if (count($array) === 1) {
+            return $array[0][0] ?? '';
+        }
+        
         $initials = '';
         
-        foreach ($words as $w) {
-            $initials .= $w[0] ?? '';
+        if (count($array) > 0) {
+            $initials .= $array[0][0] ?? ''; // First initial
+            $lastWordIndex = count($array) - 1;
+            $initials .= $array[$lastWordIndex][0] ?? ''; // Last initial
         }
         
         return $initials;
