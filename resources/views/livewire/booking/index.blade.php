@@ -135,24 +135,26 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="symbol symbol-50 symbol-light-success">
                                                     <div class="symbol-label font-size-h5">
-                                                        @if ($booking->customer->file)
-                                                            <a href="{{ $booking->customer->file->url }}" target="_blank"
-                                                                class="img-thumbnail mr-3">
-                                                                <img src="{{ $booking->customer->file->url }}" class="rounded-sm"
-                                                                    alt="image"
-                                                                    style="
-                                                                    min-width: 40px;
-                                                                    max-width:40px;
-                                                                    min-height: 40px;
-                                                                    max-height:40px;
-                                                                    object-fit: cover;">
-                                                            </a>
-                                                        @else
-                                                            <div class="symbol symbol-50 symbol-light-success mr-3">
-                                                                <div class="symbol-label text-md">
-                                                                    {{ getNameInitials($booking->customer->name) }}
+                                                        @if($booking->customer)
+                                                            @if ($booking->customer->file)
+                                                                <a href="{{ $booking->customer->file->url }}" target="_blank"
+                                                                    class="img-thumbnail mr-3">
+                                                                    <img src="{{ $booking->customer->file->url }}" class="rounded-sm"
+                                                                        alt="image"
+                                                                        style="
+                                                                        min-width: 40px;
+                                                                        max-width:40px;
+                                                                        min-height: 40px;
+                                                                        max-height:40px;
+                                                                        object-fit: cover;">
+                                                                </a>
+                                                            @else
+                                                                <div class="symbol symbol-50 symbol-light-success mr-3">
+                                                                    <div class="symbol-label text-md">
+                                                                        {{ getNameInitials($booking->customer->name) }}
+                                                                    </div>
                                                                 </div>
-                                                            </div>
+                                                            @endif
                                                         @endif
                                                     </div>
                                                 </div>
