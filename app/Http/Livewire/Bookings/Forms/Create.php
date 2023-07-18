@@ -111,12 +111,15 @@ class Create extends ModalComponent
     public function updatedCustomerId($value)
     {
         $customer = Customer::find($value);
+        $firstSalesperson = $customer->salespersons->first();
 
-        if (isset($customer->salesperson) && $customer->salesperson) {
-            $this->salespersonId = object_get(Customer::select('salesperson_id')->find($value), 'salesperson_id');
+        if ($firstSalesperson) {
+            $this->salespersonId = $customer->salespersons->first()->pivot->salesperson_id;
             $this->dispatchBrowserEvent('render-salesperson-select', ['salespersonId' => $this->salespersonId]);
             $salesperson = Salesperson::find($this->salespersonId);
             $this->salespersonName = object_get($salesperson, 'user.name');
+        } else {
+            $this->salespersonId = null;
         }
     }
 
