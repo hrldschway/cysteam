@@ -3,7 +3,7 @@
         $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
             ->where('type', App\Enums\NetworkFlowOperationType::DUE_DATE)->first();
     @endphp
-    @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
+    @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS && $aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
         <div class="timeline-media cursor-pointer">
             <i class="flaticon2-hourglass-1 text-warning"></i>
         </div>
@@ -12,8 +12,8 @@
             <i class="flaticon2-shield text-success"></i>
         </div>
     @elseif ($aboveNFO->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
-        <div class="timeline-media cursor-pointer">
-            <i class="flaticon2-lock text-success"></i>
+        <div class="timeline-media cursor-not-allowed">
+            <i class="flaticon2-lock text-muted"></i>
         </div>
     @endif
     <div class="timeline-content">
