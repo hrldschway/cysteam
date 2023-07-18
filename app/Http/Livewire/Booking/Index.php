@@ -75,7 +75,7 @@ class Index extends Component
             'timer' => 3000,
             'timer' => null,
             'toast' => false,
-            'title' => 'Duplicate Booking?',
+            'title' => 'Duplicate ' . $booking->booking_module,
             'text' => 'Are you sure you want to do this?',
             'showConfirmButton' => true,
             'onConfirmed' => 'duplicateBooking',
@@ -132,7 +132,7 @@ class Index extends Component
                 'position' => 'center',
                 'timer' => 3000,
                 'toast' => false,
-                'text' => 'Booking was successfully duplicated.',
+                'text' => $booking->booking_module . ' was successfully duplicated.',
             ]);
         }
     }
