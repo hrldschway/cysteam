@@ -5,7 +5,7 @@
                 style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
                 <div class="card-body">
                     <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                        {{ $totalCompleted }}
+                        {{ number_format($totalCompleted) }}
                     </span>
                     <span class="font-weight-bold text-muted  font-size-sm">
                         Total Completed
@@ -19,7 +19,7 @@
                 style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
                 <div class="card-body">
                     <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                        {{ $totalInprogress }}
+                        {{ number_format($totalInprogress) }}
                     </span>
                     <span class="font-weight-bold text-muted  font-size-sm">
                         Total In Progress
@@ -36,15 +36,15 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <a href="{{ route('bookings.create', ['bookingModule' => 'quotation']) }}" class="btn btn-sm btn-primary mr-5">
-                    <i class="icon-md la la-plus" text-success mr-5></i>
+                <button wire:click="$emit('openModal', 'bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::QUOTATION]) }})" class="btn btn-sm btn-primary cursor-pointer ml-5">
+                    <i class="icon-md la la-plus"></i>
                     Create Quotation
-                </a>
+                </button>
 
-                <a href="{{ route('bookings.create', ['bookingModule' => 'booking']) }}" class="btn btn-sm btn-primary">
-                    <i class="icon-md la la-plus" text-success mr-5></i>
+                <button wire:click="$emit('openModal', 'bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::BOOKING]) }})" class="btn btn-sm btn-primary cursor-pointer ml-5">
+                    <i class="icon-md la la-plus"></i>
                     Create Booking
-                </a>
+                </button>
             </div>
         </div>
         <div class="card-body">
@@ -87,7 +87,7 @@
                 <div class="col-md-4">
                     <div wire:ignore>
                         <div class="input-group w-100 d-flex flex-nowrap">
-                            <select wire:model="selectedSalesperson" name="selectedSalesperson" id="salesperson"
+                            <select wire:model="selectedSalesperson" name="selectedSalesperson" id="salesperson-filter"
                                 class="form-control searchable-select">
                                 <option value="All">All</option>
                                 @foreach ($salespersons as $salesperson)
@@ -273,8 +273,8 @@
 
                                                         @if (!$booking->cart)
                                                             <li class="navi-item">
-                                                                <a href="{{ route('bookings.edit', $booking->id) }}"
-                                                                    class="navi-link">
+                                                                <a wire:click="$emit('openModal', 'bookings.forms.create', {{ json_encode(['bookingModule' => $booking->booking_module, 'bookingId' => $booking->id]) }})"
+                                                                    class="navi-link cursor-pointer">
                                                                     <span class="navi-icon">
                                                                         <i class="la la-pencil"></i>
                                                                     </span>
@@ -321,7 +321,7 @@
                                 @if($search)
                                     <span class="text-lg text-dark mt-5">No results found for <strong>"{{ $search }}"</strong>.</span>
                                 @else
-                                    <span class="text-lg text-dark mt-5">No results found.</span>
+                                    <span class="text-lg text-dark mt-5">There are currently no bookings.</span>
                                 @endif
                             </div>
                         </div>
@@ -334,17 +334,15 @@
 
 @push('scripts')
     <script>
-        $('#status').on('change', function(e) {
-            @this.set('selectedStatus', e.target.value);
-        });
-    </script>
-    <script>
-        $('#salesperson').on('change', function(e) {
-            @this.set('selectedSalesperson', e.target.value);
-        });
-    </script>
-    <script>
         $(document).ready(function(e) {
+            $('#status').on('change', function(e) {
+                @this.set('selectedStatus', e.target.value);
+            });
+
+            $('#salesperson-filter').on('change', function(e) {
+                @this.set('selectedSalesperson', e.target.value);
+            });
+
             $('.btn-delete-booking').on('click', function(e) {
                 var form = $(this).closest("form");
                 e.preventDefault();
