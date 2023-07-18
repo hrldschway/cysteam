@@ -82,6 +82,7 @@ class Customer extends Model
     public function salespersons()
     {
         return $this->belongsToMany(Salesperson::class, 'customer_salesperson')
+            ->withPivot('salesperson_id')
             ->withTimestamps();
     }
 
