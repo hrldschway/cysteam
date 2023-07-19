@@ -14,26 +14,34 @@
                 </a>
                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                     <ul class="navi navi-hover">
-                        <li class="navi-header pb-1">
-                            <span class="text-primary text-uppercase font-weight-bold font-size-sm">
-                                Completed Adjustment Requests:
-                            </span>
-                        </li>
-
-                        @foreach ($adjustmentRequests as $adjustmentRequest)
-                            <li class="navi-item">
-                                <a wire:click="selectAdjustmentRequest({{ $adjustmentRequest->id }})"
-                                    class="navi-link cursor-pointer d-flex justify-content-between 
-                                    @if ($selectedAdjustmentRequestId == $adjustmentRequest->id) active @endif">
-                                    <span class="navi-text">
-                                        {{ $adjustmentRequest->label }}
-                                    </span>
-                                    <span class="navi-text text-right">
-                                        @money($adjustmentRequest->amount ?? 0, 'PHP')
-                                    </span>
-                                </a>
+                        @if ($adjustmentRequests->isNotEmpty())
+                            <li class="navi-header pb-1">
+                                <span class="text-primary text-uppercase font-weight-bold font-size-sm">
+                                    Completed Adjustment Requests:
+                                </span>
                             </li>
-                        @endforeach
+
+                            @foreach ($adjustmentRequests as $adjustmentRequest)
+                                <li class="navi-item">
+                                    <a wire:click="selectAdjustmentRequest({{ $adjustmentRequest->id }})"
+                                        class="navi-link cursor-pointer d-flex justify-content-between 
+                                    @if ($selectedAdjustmentRequestId == $adjustmentRequest->id) active @endif">
+                                        <span class="navi-text">
+                                            {{ $adjustmentRequest->label }}
+                                        </span>
+                                        <span class="navi-text text-right">
+                                            @money($adjustmentRequest->amount ?? 0, 'PHP')
+                                        </span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        @else
+                            <li class="navi-item disabled">
+                                <span class="navi-link disabled">
+                                    No adjustments made.
+                                </span>
+                            </li>
+                        @endif
                     </ul>
                 </div>
             </div>
