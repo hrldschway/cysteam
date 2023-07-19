@@ -49,20 +49,22 @@ class Index extends Component
     {
         $bookings = Booking::select('bookings.*')
             ->selectRaw('COALESCE(customers.credit_limit, 0) AS credit_limit')
-            ->leftJoin('customers', 'customers.id', 'bookings.customer_id')
+            ->join('customers', 'customers.id', 'bookings.customer_id')
             ->where(function ($query) {
                 $query->where('bookings.id', 'LIKE', '%' . $this->search . '%')
+                    ->orWhere('customers.name', 'LIKE', '%' . $this->search . '%')
                     ->orWhere('customers.company', 'LIKE', '%' . $this->search . '%')
                     ->orWhere('customers.personnel_name', 'LIKE', '%' . $this->search . '%')
                     ->orWhere('customers.extension_name', 'LIKE', '%' . $this->search . '%');
             })
             ->when($this->selectedSalesperson != 'All', function ($query) {
-                $query->where('salesperson_id', $this->selectedSalesperson);
+                $query->where('bookings.salesperson_id', $this->selectedSalesperson);
             })->when($this->selectedStatus == 'isCompleted', function ($query) {
-                $query->where('is_done', 1);
+                $query->where('bookings.is_done', 1);
             })->when($this->selectedStatus == 'isInprogress', function ($query) {
-                $query->where('is_done', 0);
+                $query->where('bookings.is_done', 0);
             });
+            
         return $bookings;
     }
 
@@ -73,7 +75,7 @@ class Index extends Component
             'timer' => 3000,
             'timer' => null,
             'toast' => false,
-            'title' => 'Duplicate Booking?',
+            'title' => 'Duplicate ' . $booking->booking_module,
             'text' => 'Are you sure you want to do this?',
             'showConfirmButton' => true,
             'onConfirmed' => 'duplicateBooking',
@@ -130,7 +132,7 @@ class Index extends Component
                 'position' => 'center',
                 'timer' => 3000,
                 'toast' => false,
-                'text' => 'Booking was successfully duplicated.',
+                'text' => $booking->booking_module . ' was successfully duplicated.',
             ]);
         }
     }

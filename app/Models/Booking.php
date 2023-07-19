@@ -18,7 +18,8 @@ class Booking extends Model
         'salesman_id',
         'salesperson_id',
         'delivery_date',
-        'shipping_method'
+        'shipping_method',
+        'trucking_id'
     ];
 
     protected $appends = [

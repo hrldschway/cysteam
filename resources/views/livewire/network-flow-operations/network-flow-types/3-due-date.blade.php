@@ -1,9 +1,11 @@
 <div class="timeline-item">
     @php
+        $aboveNFO = App\Models\NetworkFlowOperation::where('source_id', $cart->id)
+                ->where('type', App\Enums\NetworkFlowOperationType::CART)->first();
         $collectionTransaction = App\Models\CollectionTransaction::where('source_id', $cart->id)
             ->where('source_type', get_class($cart))->first();
     @endphp
-    @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS)
+    @if ($networkFlowOperation->state == App\Enums\NetworkFlowOperationState::IN_PROGRESS && $aboveNFO->state == App\Enums\NetworkFlowOperationState::COMPLETED)
         <div class="timeline-media cursor-pointer">
             <i class="flaticon2-hourglass-1 text-warning"></i>
         </div>

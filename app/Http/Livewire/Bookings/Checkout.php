@@ -8,11 +8,12 @@ use App\Models\Collection;
 use App\Traits\Cartable;
 use App\Traits\Receiptable;
 use Illuminate\Support\Facades\DB;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class Checkout extends Component
 {
-    use Cartable, Receiptable;
+    use Cartable, Receiptable, LivewireAlert;
 
     public $bookingId;
 
