@@ -25,6 +25,16 @@ class BookingItemIndex extends Component
         ];
     }
 
+    public function openBookingItemModal()
+    {
+        return;
+    }
+
+    public function openEditBookingItemModal($bookingItemId)
+    {
+        return $bookingItemId;
+    }
+
     protected function getBooking(): Booking
     {
         return Booking::find($this->bookingId);
