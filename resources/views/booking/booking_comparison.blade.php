@@ -1,16 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', 'Boking')
+@section('title', 'Booking & Cart Comparison')
 
 @section('breadcrumb-items')
     <li class="breadcrumb-item">
-        <a href="{{ route('bookings.index') }}" class="text-primary">Overview</a>
+        <a href="{{ route('bookings.index') }}" class="text-muted">Overview</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ route('bookings.show', $booking->id) }}" class="text-primary">Booking Details</a>
+        <a href="{{ route('bookings.show', $booking->id) }}" class="text-muted">Booking Details</a>
     </li>
     <li class="breadcrumb-item">
-        <a class="text-muted">Booking Comparison</a>
+        <span class="text-muted">Booking Comparison</span>
     </li>
 @endsection
 
