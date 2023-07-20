@@ -4,11 +4,26 @@ namespace App\Http\Livewire\Bookings;
 
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Traits\CustomWithPagination;
+use Illuminate\Support\Arr;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class BookingItemIndex extends Component
 {
+    use LivewireAlert, CustomWithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
     public $bookingId, $search;
+
+    public function getListeners()
+    {
+        return [
+            'refresh' => '$refresh',
+            'deleteBookingItem'
+        ];
+    }
 
     protected function getBooking(): Booking
     {
@@ -30,10 +45,45 @@ class BookingItemIndex extends Component
         $this->bookingId = $bookingId;
     }
 
+    public function delete(BookingItem $bookingItem)
+    {
+        $this->alert('warning', '', [
+            'position' => 'center',
+            'timer' => null,
+            'toast' => false,
+            'title' => 'Delete Booking Item',
+            'text' => 'Are you sure you want to do this?',
+            'showConfirmButton' => true,
+            'onConfirmed' => 'deleteBookingItem',
+            'showCancelButton' => true,
+            'onDismissed' => '',
+            'confirmButtonText' => 'Delete',
+            'reverseButtons' => true,
+            'data' => ['bookingItem' => $bookingItem->id]
+        ]);
+    }
+
+    public function deleteBookingItem($data)
+    {
+        if ($bookingItem = BookingItem::find(Arr::get($data, 'data.bookingItem'))) {
+            $bookingItem->truckingItems()->detach();
+            $bookingItem->sizes()->detach();
+            $bookingItem->delete();
+
+            $this->alert('success', '', [
+                'position' => 'center',
+                'timer' => 3000,
+                'toast' => false,
+                'text' => 'The booking item has been deleted.',
+            ]);
+        }
+    }
+
     public function render()
     {
         $booking = $this->getBooking();
         $bookingItems = $this->getBookingItems();
-        return view('livewire.bookings.booking-item-index', compact('booking', 'bookingItems'));
+        return view('livewire.bookings.booking-item-index', 
+            compact('booking', 'bookingItems'));
     }
 }

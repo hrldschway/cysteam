@@ -1636,10 +1636,14 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('supplier-reports/all-items', [SupplierReportController::class, 'viewAllItems'])->name('viewAllItems');
         Route::get('supplier-reports/all-customers', [SupplierReportController::class, 'allCustomers'])->name('allCustomers');
         Route::get('supplier-reports/all-categories', [SupplierReportController::class, 'allCategories'])->name('allCategories');
+        Route::get('supplier-reports/nka-all-customers', [SupplierReportController::class, 'nkaViewAllCustomers'])->name('nkaViewAllCustomers');
+        Route::get('supplier-reports/nka-all-categories', [SupplierReportController::class, 'nkaViewAllCategories'])->name('nkaViewAllCategories');
+        Route::get('supplier-reports/nka-all-areas', [SupplierReportController::class, 'nkaViewAllAreas'])->name('nkaViewAllAreas');
         Route::get('supplier-reports/year-to-date', [SupplierReportController::class, 'salesByMonth'])->name('salesByMonth');
         Route::get('supplier-reports/sales-by-item', [SupplierReportController::class, 'salesByItem'])->name('salesByItem');
         Route::get('supplier-reports/item-placement', [SupplierReportController::class, 'itemPlacement'])->name('itemPlacement');
         Route::get('supplier-reports/inventory-withdrawals', [SupplierReportController::class, 'inventoryWithdrawals'])->name('inventoryWithdrawals');
+        Route::get('supplier-reports/customer-categories', [SupplierReportController::class, 'customerCategories'])->name('customerCategories');
         Route::get('supplier-reports/inventory-withdrawal-items', [SupplierReportController::class, 'supplierInventoryWithdrawalItems'])->name('supplierInventoryWithdrawalItems');
         Route::get('supplier-reports/national-key-accounts', [SupplierReportController::class, 'nationalKeyAccounts'])->name('nationalKeyAccounts');
         Route::get('supplier-reports/national-key-accounts/top-items', [SupplierReportController::class, 'nkaViewAllItems'])->name('nkaViewAllItems');

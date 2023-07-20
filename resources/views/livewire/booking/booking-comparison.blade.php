@@ -1,7 +1,7 @@
-<div class="col-md-12 d-flex justify-content-between align-items-start">
+<div class="col-md-12 d-flex justify-content-between align-items-start px-0">
     {{-- Booking Items --}}
-    <div class="col-md-5">
-        <div class="col-12 w-100 card card-custom mb-10">
+    <div class="col-md-5 px-0">
+        <div class="w-100 card card-custom mb-10">
             <div class="card-header flex-wrap d-flex justify-content-between">
                 <div class="card-title">
                     <h3 class="card-label">
@@ -9,80 +9,81 @@
                     </h3>
                 </div>
             </div>
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-md-12 table-responsive">
-                        <table
-                            class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th class="text-left">Item</th>
-                                    <th class="text-right">Qty</th>
-                                    <th class="text-center">UOM</th>
-                                    <th class="text-center">Total Qty</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($bookingItems as $bookingItem)
-                                <tr>
-                                    <td class="text-left">
-                                        <div class="d-flex align-items-center">
-                                            @if((method_exists($bookingItem->item, 'thumbnails') &&
+            <div class="card-body p-4">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <table
+                        class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline" style="margin-top: 0 !important; margin-bottom: 0 !important">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Item</th>
+                                <th class="text-right whitespace-no-wrap">Qty</th>
+                                <th class="text-center">UOM</th>
+                                <th class="text-center whitespace-no-wrap">Total Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($bookingItems as $bookingItem)
+                            <tr>
+                                <td class="text-left">
+                                    <div class="d-flex align-items-center">
+                                        @if((method_exists($bookingItem->item, 'thumbnails') &&
                                             $bookingItem->item->thumbnails()->isNotEmpty()))
                                             <img src="{{ $bookingItem->item->thumbnails()->first()->thumbnail_url }}"
                                                 class="img-thumbnail text-center" style="height: 50px">
-                                            @else
-                                            <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($bookingItem->item->name, 0, 3)) }}
+                                        @else
+                                            <div class="symbol symbol-40 symbol-light-success">
+                                                <div class="symbol-label text-md">
+                                                    {{ getNameInitials($bookingItem->item->name) }}
                                                 </div>
                                             </div>
-                                            @endif
-                                            <div class="ml-3">
-                                                <a href="{{ route('items.show', $bookingItem->item_id) }}"
-                                                    class="line-height-sm d-block pb-2">
+                                        @endif
+                                        <div class="ml-3">
+                                            <a href="{{ route('items.show', $bookingItem->item_id) }}"
+                                                class="line-height-sm d-block pb-2 text-sm" data-toggle="tooltip" 
+                                                data-title="{{ $bookingItem->item->name }}">
+                                                <span class="item-name">
                                                     {{ $bookingItem->item->name }}
-                                                    </span>
-                                            </div>
+                                                </span>
+                                            </a>
                                         </div>
-                                    </td>
-
-                                    <td class="text-right">
-                                        @foreach($bookingItem->sizes as $size)
+                                    </div>
+                                </td>
+    
+                                <td class="text-right">
+                                    @foreach($bookingItem->sizes as $size)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                             {{ round($size->pivot->total, 3) }}
                                         </span>
-                                        @endforeach
-
-                                        @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                    @endforeach
+    
+                                    @if($bookingItem->quantity > $bookingItem->total_size_quantity)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                             {{ $bookingItem->quantity_by_piece }}
                                         </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="text-center">
-                                        @foreach($bookingItem->sizes as $size)
+                                    @endif
+                                </td>
+    
+                                <td class="text-center">
+                                    @foreach($bookingItem->sizes as $size)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                             {{ $size->unit_of_measurement }}
                                         </span>
-                                        @endforeach
-
-                                        @if($bookingItem->quantity > $bookingItem->total_size_quantity)
+                                    @endforeach
+    
+                                    @if($bookingItem->quantity > $bookingItem->total_size_quantity)
                                         <span class="text-dark-75 line-height-sm d-block pt-3 pb-3">
                                             {{ App\Enums\UnitOfMeasurement::PIECE() }}
                                         </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="text-center">
-                                        {{ $bookingItem->quantity }}
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                                    @endif
+                                </td>
+    
+                                <td class="text-center">
+                                    {{ $bookingItem->quantity }}
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -99,8 +100,8 @@
     {{-- Arrow Icon --}}
 
     {{-- Cart --}}
-    <div class="col-md-5">
-        <div class="col-md-12 card card-custom mb-10">
+    <div class="col-md-5 px-0">
+        <div class="card card-custom mb-10">
             <div class="card-header flex-wrap d-flex justify-content-between">
                 <div class="card-title">
                     <h3 class="card-label">
@@ -114,91 +115,100 @@
                 <div class="card-toolbar">
                     @if($booking->cart)
                         <a href="{{ route('reports.receiptDetail', $booking->cart->id) }}" target="_blank"
-                            data-toggle="tooltip" title="View Receipt" class="btn btn-primary font-weight-bolder">
-                            <i class="icon-xl fas fa-receipt ml-1"></i>
+                            data-toggle="tooltip" title="View Receipt" class="btn btn-sm btn-primary d-flex align-items-center">
+                            <i class="icon-md fas fa-receipt ml-1"></i>
                         </a>
                     @elseif($booking->bookingItems()->exists())
                         <a href="{{ route('bookings.checkout', $booking->id) }}"
-                            class="btn btn-primary m-2">
-                            <i class="icon-xl la la-shopping-cart"></i> Checkout
+                            class="btn btn-sm btn-primary d-flex align-items-center">
+                            <i class="icon-md la la-shopping-cart"></i> Checkout
                         </a>
                     @endif
                 </div>
             </div>
-            <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div class="row">
-                    <div class="col-md-12 table-responsive">
-                        <table class="table table-separate table-head-custom 
-                            table-checkable dataTable no-footer dtr-inline">
-                            <thead>
-                                <tr>
-                                    <th class="text-left">Item</th>
-
-                                    @if ($booking->cart)
-                                        <th class="text-center">Quantity</th>
-                                    @else
-                                        <th class="text-center">Available</th>
-                                    @endif
-
-                                    <th class="text-center">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($bookingItems as $bookingItem)
+            <div class="card-body p-4">
+                <div class="dataTables_wrapper dt-bootstrap4 no-footer">
+                    <table class="table table-separate table-head-custom 
+                        table-checkable dataTable no-footer dtr-inline" style="margin-top: 0 !important; margin-bottom: 0 !important">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Item</th>
+    
+                                @if ($booking->cart)
+                                    <th class="text-center">Quantity</th>
+                                @else
+                                    <th class="text-center">Available</th>
+                                @endif
+    
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($bookingItems as $bookingItem)
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             @if((method_exists($bookingItem->item, 'thumbnails') &&
-                                            $bookingItem->item->thumbnails()->isNotEmpty()))
-                                            <img src="{{ $bookingItem->item->thumbnails()->first()->thumbnail_url }}"
-                                                class="img-thumbnail text-center" style="height: 50px">
+                                                $bookingItem->item->thumbnails()->isNotEmpty()))
+                                                <img src="{{ $bookingItem->item->thumbnails()->first()->thumbnail_url }}"
+                                                    class="img-thumbnail text-center" style="height: 50px">
                                             @else
-                                            <div class="symbol symbol-50 symbol-light-success">
-                                                <div class="symbol-label font-size-h5">
-                                                    {{ strToUpper(substr($bookingItem->item->name, 0, 3)) }}
+                                                <div class="symbol symbol-40 symbol-light-success">
+                                                    <div class="symbol-label text-md">
+                                                        {{ getNameInitials($bookingItem->item->name) }}
+                                                    </div>
                                                 </div>
-                                            </div>
                                             @endif
                                             <div class="ml-3">
                                                 <a href="{{ route('items.show', $bookingItem->item_id) }}"
-                                                    class="line-height-sm d-block pb-2">
-                                                    {{ $bookingItem->item->name }}
+                                                    class="line-height-sm d-block pb-2 text-sm" data-toggle="tooltip" 
+                                                    data-title="{{ $bookingItem->item->name }}">
+                                                    <span class="item-name">
+                                                        {{ $bookingItem->item->name }}
                                                     </span>
+                                                </a>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <span>
-                                            @if($bookingItem->cartItem)
+                                        @if($bookingItem->cartItem)
                                             {{ $bookingItem->cartItem->quantity }}
-                                            @else
+                                        @else
                                             {{ $bookingItem->item->total_inventory }}
-                                            @endif
-                                        </span>
+                                        @endif
                                     </td>
                                     <td class="text-center">
                                         @if($bookingItem->cartItem)
-                                        @if($bookingItem->quantity == $bookingItem->cartItem->quantity)
-                                        <i class="fa fa-check text-success"></i>
-                                        @endif
+                                            @if($bookingItem->quantity == $bookingItem->cartItem->quantity)
+                                                <i class="fa fa-check text-success"></i>
+                                            @endif
                                         @else
-                                        @if($bookingItem->quantity == $bookingItem->served_quantity)
-                                        <i class="fa fa-check text-success"></i>
-                                        @else
-                                        <span class="text-danger text-nowrap">
-                                            {{ $bookingItem->item->total_inventory }} remaining!
-                                        </span>
-                                        @endif
+                                            @if($bookingItem->quantity == $bookingItem->served_quantity)
+                                                <i class="fa fa-check text-success"></i>
+                                            @else
+                                                <span class="text-danger text-nowrap">
+                                                    {{ $bookingItem->item->total_inventory }} remaining!
+                                                </span>
+                                            @endif
                                         @endif
                                     </td>
                                 </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
     {{-- Cart --}}
 </div>
+
+<style>
+    .item-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+</style>

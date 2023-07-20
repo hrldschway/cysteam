@@ -9,6 +9,7 @@ use App\Exports\SupplierReportExport;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
+use App\Models\CustomerCategory;
 use App\Models\Item;
 use App\Traits\SupplierReportTrait;
 use Carbon\Carbon;
@@ -204,11 +205,7 @@ class SupplierReportController extends Controller
             10,
             null,
             'desc'
-        ); 
-        $popularItems->map(function ($popularItem, $index) {
-            $popularItem->number = $index + 1;
-            return $popularItem;
-        });
+        );
 
         $unpopularItems = $this->getWithdrawalItems(
             $request->start,
@@ -217,11 +214,34 @@ class SupplierReportController extends Controller
             10,
             null,
             'asc'
-        );  
-        $unpopularItems->map(function ($unpopularItem, $index) {
-            $unpopularItem->number = $index + 1;
-            return $unpopularItem;
-        });
+        );
+
+        $customers = $this->getCustomerSales(
+            $request->start,
+            $request->end,
+            $supplierId,
+            10,
+            '',
+            'desc'
+        );
+
+        $categories = $this->getCategorySales(
+            $request->start,
+            $request->end,
+            $supplierId,
+            10,
+            '',
+            'desc'
+        );
+
+        $municipalities = $this->getTotalAmountByMunicipality(
+            $request->start,
+            $request->end,
+            $supplierId,
+            10,
+            '',
+            'desc'
+        );
 
         if (!$request->start && !$request->filter == 'range') {
             $now = Carbon::now();
@@ -230,7 +250,11 @@ class SupplierReportController extends Controller
         }
 
         return view('supplier_report.national_key_accounts',
-            compact('popularItems', 'unpopularItems')
+            compact(
+                'popularItems', 'unpopularItems', 
+                'customers', 'categories',
+                'municipalities'
+            )
         );
     }
 
@@ -284,5 +308,45 @@ class SupplierReportController extends Controller
 		}
 
         return view('supplier_report.inventory_withdrawals', compact('supplierId'));
+    }
+
+    public function customerCategories(Request $request)
+	{
+        $query = CustomerCategory::query();
+
+		$query->select('id')->selectRaw('category as text');
+
+		if ($request->search) {
+			$query->where('category', 'LIKE', '%' . $request->search . '%');
+		}
+
+		$query = $query->paginate(5);
+        $items = collect($query->items())->prepend(['id' => 'All', 'text' => 'All', 'selected' => true]);
+
+        return response()->json([
+            'results' => $items,
+            'hasMorePages' => $query->hasMorePages(),
+        ]);
+	}
+
+    public function nkaViewAllCustomers(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.nka_all_customers', compact('supplierId'));
+    }
+
+    public function nkaViewAllCategories(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.nka_all_categories', compact('supplierId'));
+    }
+
+    public function nkaViewAllAreas(Request $request)
+    {
+        $supplierId = $this->getSuppplierId();
+
+        return view('supplier_report.nka_all_areas', compact('supplierId'));
     }
 }

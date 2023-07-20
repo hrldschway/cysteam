@@ -3,11 +3,13 @@
 namespace App\Http\Livewire\ManualJournals;
 
 use App\Enums\RecurringTypeEnum;
+use App\Models\File;
 use App\Models\ManualJournal;
 use App\Models\ManualJournalEntry;
 use App\Services\Accounting\AccountingTransactionService;
 use App\Traits\CustomWithPagination;
 use Carbon\Carbon;
+use Illuminate\Support\Arr;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
@@ -30,7 +32,8 @@ class Form extends Component
     public $interval, $recurring_type, $recurring_day, $recurring_month, $start_date, $end_date;
     public $displayRecurringForm = false;
     public $manualJournal;
-    public $partnerName, $accountName;
+    public $partnerName, $accountName; 
+    public $files = [];
 
 	protected $listeners = ['newFieldAdded' => 'initializeSelect2'];
 
@@ -273,6 +276,19 @@ class Form extends Component
                     $manualJournalEntry->save();
                 } 
             }
+
+            foreach($this->files as $file) {
+                $newFile = new File([
+                    'user_id' => auth()->user()->id,
+                    'file_id' => $manualJournal->id,
+                    'file_type' => get_class($manualJournal),
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                    'size' => $file['size'],
+                    'data' => $file['data']
+                ]);
+                $newFile->save();
+            }
             
             $this->emitTo('manual-journals.index', 'refresh');
             $this->alert('success', '', [
@@ -293,6 +309,23 @@ class Form extends Component
                 'text' => 'The sum of the \'debit\' values and the sum of the \'credit\' values must be equal to ensure balance.',
             ]);
         }
+    }
+
+    public function uploadFileInfo(array $fileInfo)
+    {   
+        $file = [
+            'name' => Arr::get($fileInfo, 'name'),
+            'url' => Arr::get($fileInfo, 'cdnUrl'),
+            'size' => Arr::get($fileInfo, 'size'),
+            'data' => json_encode($fileInfo)
+        ];
+
+        array_push($this->files, $file);
+    }
+
+    public function removeFile($index)
+    {
+        array_splice($this->files, $index, 1);
     }
 
     public function render()

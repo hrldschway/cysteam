@@ -49,11 +49,11 @@ trait ItemSalesTrait
      * @param  int|null  $perPage
      * @return Illuminate\Support\Collection
      */
-    public function getItemPlacement($startDateRange, $endDateRange, $salespersonId = 'All', $supplierId = null, $itemName, $perPage = null)
+    public function getItemPlacement($startDateRange, $endDateRange, $salespersonId = 'All', $supplierId = null, $itemName, $perPage = null, $customerCategory = 'All')
     {
         $query = DB::table('items')
             ->select('items.id', 'items.name')
-            ->selectRaw('COALESCE(COUNT(carts.id), 0) AS total_customers_placement')
+            ->selectRaw('COALESCE(COUNT(DISTINCT carts.customer_id), 0) AS total_customers_placement')
             ->join('cart_items', function ($join) use ($startDateRange, $endDateRange) {
                 $join->on('items.id', '=', 'cart_items.item_id')
                     ->when($startDateRange && $endDateRange, function ($query) use ($startDateRange, $endDateRange) {
@@ -62,6 +62,7 @@ trait ItemSalesTrait
             })
             ->join('carts', 'cart_items.cart_id', '=', 'carts.id')
             ->join('supplier_items', 'supplier_items.item_id', '=', 'items.id')
+            ->join('customers', 'customers.id', '=', 'carts.customer_id')
             ->where('carts.state', '=', 'Completed')
             ->when(
                 checkIfValidDate($startDateRange) && checkIfValidDate($endDateRange),
@@ -87,11 +88,15 @@ trait ItemSalesTrait
             ->when($itemName, function ($query) use ($itemName) {
                 $query->where('items.name', 'LIKE', '%' . $itemName . '%');
             })
+            ->when($customerCategory != 'All', function ($query) use ($customerCategory) {
+                $query->where('customers.customer_category_id', $customerCategory);
+            })
             ->groupBy(
                 'items.id',
                 'items.name'
             )
-            ->orderBy('total_customers_placement', 'desc');
+            ->orderBy('total_customers_placement', 'desc')
+            ->distinct('carts.customer_id');
 
         if (intval($perPage)) {
             return $query->paginate($perPage);
