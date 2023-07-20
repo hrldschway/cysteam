@@ -35,6 +35,16 @@
                                     </a>
                                 </li>
                             @endforeach
+
+                            <li class="navi-item">
+                                <a wire:click="selectAdjustmentRequest()"
+                                    class="navi-link cursor-pointer d-flex justify-content-between 
+                                    @if (!$selectedAdjustmentRequestId) active @endif">
+                                    <span class="navi-text">
+                                        Latest Receipt
+                                    </span>
+                                </a>
+                            </li>
                         @else
                             <li class="navi-item disabled">
                                 <span class="navi-link disabled">
