@@ -62,7 +62,7 @@ class ReceiptDetail extends Component
         return Cookie::get('selectedFont') ?? 'DefaultClass';
     }
 
-    public function selectAdjustmentRequest(int $adjustmentRequestId)
+    public function selectAdjustmentRequest(?int $adjustmentRequestId = null)
     {
         $this->selectedAdjustmentRequestId = $adjustmentRequestId;
         $this->selectedFontId = $this->getSelectedFont();
