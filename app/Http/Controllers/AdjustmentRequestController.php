@@ -9,12 +9,14 @@ use App\Http\Resources\ItemResourceCollection;
 use App\Models\Item;
 use App\Models\Adjustment;
 use App\Models\AdjustmentRequest;
+use App\Models\File;
 use App\Traits\AdjustmentRequestable;
 use App\Traits\AdjustmentRequestItemable;
 use App\Traits\CollectionTrait;
 use App\Traits\GeneralInventorable;
 use App\Traits\WalletTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdjustmentRequestController extends Controller
 {
@@ -96,18 +98,51 @@ class AdjustmentRequestController extends Controller
         return redirect()->route('adjustments.show', $adjustment->id)->withStatus('Adjustment request completed.');
     }
 
-    public function receipt(Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    public function receipt(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
     {
-        $receipt = $adjustmentRequest->receipt;
-
-        if(!$receipt) {
-            session()->flash('status', "The adjustment request don't have a receipt yet.");
-            return redirect()->back();
+        if (!$receipt = $adjustmentRequest->receipt) {
+            return redirect()->back()->withStatus('The adjustment request don\'t have a receipt yet.');
         }
+
+        $receiptLogo = File::select('url')
+            ->where('file_type', CompanyDetail::class)
+            ->pluck('url')
+            ->first();
+
+        $subquery = DB::table('receipt_items')
+            ->select(
+                DB::raw('
+                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 60) 
+                    AS cumulative_count
+                ')
+            )
+            ->crossJoin(DB::raw('(SELECT @cumulative_count := 0) AS init'))
+            ->join('items', 'items.id', 'receipt_items.item_id')
+            ->where('receipt_items.receipt_id', $receipt->id);
+
+        $totalReceiptItemsCount = (float) DB::table(
+            DB::raw("({$subquery->toSql()}) as subquery")
+        )
+            ->mergeBindings($subquery)
+            ->orderByDesc('cumulative_count')
+            ->pluck('cumulative_count')
+            ->first();
+
+        $perPageChargeReceipt = object_get($request, 'perPageChargeReceipt', 19);
+        $quotient = ceil($totalReceiptItemsCount / $perPageChargeReceipt);
+        $range = range(1, $quotient);
+        $receiptItemPages = collect($range);
+        $receiptItemPages->all();
 
         $cart = $receipt->cart;
 
-        return view('reports.details.receipt_detail', compact('cart', 'receipt'));
+        return view('reports.details.receipt_detail', compact(
+            'cart',
+            'perPageChargeReceipt',
+            'receipt',
+            'receiptItemPages',
+            'receiptLogo'
+        ));
     }
 
     public function getItems(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
@@ -124,7 +159,7 @@ class AdjustmentRequestController extends Controller
                 as text")
             ->leftJoin('brands', 'brands.id', '=', 'items.brand_id')
             ->whereIn('items.id', $remainingTransactionItems)
-            ->where(function($query) use($request) {
+            ->where(function ($query) use ($request) {
                 $query->where('items.name', 'LIKE', '%' . $request->search . '%')
                     ->orWhere('brands.name', 'LIKE', '%' . $request->search . '%');
             })->orderBy('items.name')
@@ -136,7 +171,8 @@ class AdjustmentRequestController extends Controller
         ]);
     }
 
-    public function transactionItemIsAvailable(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest) {
+    public function transactionItemIsAvailable(Request $request, Adjustment $adjustment, AdjustmentRequest $adjustmentRequest)
+    {
         $isAvailable = $this->checkTransactionItemAvailability($adjustment, $adjustmentRequest, $request->selected_item);
         return response()->json($isAvailable);
     }

@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Livewire\Cart;
+
+use App\Models\Adjustment;
+use App\Models\AdjustmentRequest;
+use App\Models\Cart;
+use App\Models\CompanyDetail;
+use App\Models\File;
+use App\Models\Receipt;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+
+class ReceiptDetail extends Component
+{
+    public $cartId, $perPageChargeReceipt;
+    public $selectedAdjustmentRequestId, $selectedFontId;
+    public $availableFonts = [
+        'DefaultClass' => 'Default',
+        'fontSans' => 'Sans-serif',
+        'fontCenturyGothic' => 'Century Gothic',
+        'fontTimes' => 'Times New Roman',
+        'fontCalibri' => 'Calibri',
+        'fontCourier' => 'Courier'
+    ];
+
+    protected function getCart(): Cart
+    {
+        return Cart::find($this->cartId);
+    }
+
+    protected function getSelectedReceipt(): Receipt
+    {
+        if ($adjustmentRequestReceipt = Receipt::where('receipts.receipt_type', AdjustmentRequest::class)
+            ->where('receipts.receipt_id', $this->selectedAdjustmentRequestId)
+            ->where('receipts.receipt_id', '!=', null)
+            ->first()
+        ) {
+            return $adjustmentRequestReceipt;
+        }
+        return Receipt::where('cart_id', $this->cartId)
+            ->orderByDesc('id')->first();
+    }
+
+    protected function getAdjustmentRequests()
+    {
+        return AdjustmentRequest::select('id', 'amount')
+            ->selectRaw("CONCAT(DATE_FORMAT(created_at, '%M %d, %Y'), ' (', document_type, ')') AS label")
+            ->where(
+                'adjustment_id',
+                Adjustment::select('id')
+                    ->where('transaction_type', Cart::class)
+                    ->where('transaction_id', $this->cartId)
+                    ->pluck('id')
+                    ->first()
+            )->where('is_done', true)->get();
+    }
+
+    protected function getSelectedFont()
+    {
+        return Cookie::get('selectedFont') ?? 'DefaultClass';
+    }
+
+    public function selectAdjustmentRequest(?int $adjustmentRequestId = null)
+    {
+        $this->selectedAdjustmentRequestId = $adjustmentRequestId;
+        $this->selectedFontId = $this->getSelectedFont();
+    }
+
+    public function selectFont(string $fontId)
+    {
+        $this->selectedFontId = $fontId;
+        Cookie::queue('selectedFont', $fontId, time() + (10 * 365 * 24 * 60 * 60));
+        $this->dispatchBrowserEvent('set-font-class', ['fontId' => $fontId]);
+    }
+
+    public function mount(int $cartId, int $perPageChargeReceipt)
+    {
+        $this->cartId = $cartId;
+        $this->perPageChargeReceipt = $perPageChargeReceipt ?? 19;
+    }
+
+    public function render()
+    {
+        $cart = $this->getCart();
+        $receipt = $this->getSelectedReceipt();
+        $receiptLogo = File::select('url')
+            ->where('file_type', CompanyDetail::class)
+            ->pluck('url')
+            ->first();
+        $subquery = DB::table('receipt_items')
+            ->select(
+                DB::raw('
+                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 60) 
+                    AS cumulative_count
+                ')
+            )
+            ->crossJoin(DB::raw('(SELECT @cumulative_count := 0) AS init'))
+            ->join('items', 'items.id', 'receipt_items.item_id')
+            ->where('receipt_items.receipt_id', $receipt->id);
+
+        $totalReceiptItemsCount = (float) DB::table(
+            DB::raw("({$subquery->toSql()}) as subquery")
+        )
+            ->mergeBindings($subquery)
+            ->orderByDesc('cumulative_count')
+            ->pluck('cumulative_count')
+            ->first();
+
+        $quotient = ceil($totalReceiptItemsCount / $this->perPageChargeReceipt);
+        $range = range(1, $quotient);
+        $receiptItemPages = collect($range);
+        $receiptItemPages->all();
+        $adjustmentRequests = $this->getAdjustmentRequests();
+        return view('livewire.cart.receipt-detail', compact(
+            'adjustmentRequests',
+            'cart',
+            'receipt',
+            'receiptLogo',
+            'totalReceiptItemsCount',
+            'receiptItemPages'
+        ));
+    }
+}
