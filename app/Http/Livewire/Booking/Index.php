@@ -35,9 +35,7 @@ class Index extends Component
     }
 
     public $search;
-
     public $selectedStatus = 'All';
-
     public $selectedSalesperson = 'All';
 
     public function updateSearch()
@@ -135,6 +133,16 @@ class Index extends Component
                 'text' => $booking->booking_module . ' was successfully duplicated.',
             ]);
         }
+    }
+
+    public function openBookingModal()
+    {
+        return;
+    }
+
+    public function openQuotationModal()
+    {
+        return;
     }
 
     public function confirmDeleteBooking(Booking $booking)
