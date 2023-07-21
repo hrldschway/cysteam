@@ -36,14 +36,28 @@
                 </h3>
             </div>
             <div class="card-toolbar">
-                <button wire:click="$emit('openModal', 'bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::QUOTATION]) }})" class="btn btn-sm btn-primary cursor-pointer ml-5">
-                    <i class="icon-md la la-plus"></i>
-                    Create Quotation
+                <button onclick="openModalEvent('bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::QUOTATION]) }})" wire:loading.attr="disabled" wire:target="openQuotationModal" 
+                    wire:click="openQuotationModal" class="btn btn-sm btn-primary cursor-pointer ml-5">
+                    <div class="d-flex align-items-center">
+                        <span wire:loading wire:target="openQuotationModal" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="openQuotationModal">Opening Modal...</span>
+                    </div>
+                    <div wire:loading.remove wire:target="openQuotationModal">
+                        <i class="icon-md la la-plus"></i>
+                        Create Quotation
+                    </div>
                 </button>
 
-                <button wire:click="$emit('openModal', 'bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::BOOKING]) }})" class="btn btn-sm btn-primary cursor-pointer ml-5">
-                    <i class="icon-md la la-plus"></i>
-                    Create Booking
+                <button onclick="openModalEvent('bookings.forms.create', {{ json_encode(['bookingModule' => App\Enums\BookingModule::BOOKING]) }})" wire:loading.attr="disabled" wire:target="openBookingModal" 
+                    wire:click="openBookingModal" class="btn btn-sm btn-primary cursor-pointer ml-5">
+                    <div class="d-flex align-items-center">
+                        <span wire:loading wire:target="openBookingModal" class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+                        <span wire:loading wire:target="openBookingModal">Opening Modal...</span>
+                    </div>
+                    <div wire:loading.remove wire:target="openBookingModal">
+                        <i class="icon-md la la-plus"></i>
+                        Create Booking
+                    </div>
                 </button>
             </div>
         </div>
@@ -52,7 +66,7 @@
                 <div class="col-md-4">
                     <div class="form-group mb-0">
                         <div class="input-group">
-                            <input wire:model="search" type="text" class="form-control"
+                            <input wire:model="search" type="search" class="form-control"
                                 placeholder="Search for..." />
                             <div class="input-group-append">
                                 <button class="btn btn-secondary" type="submit">Search</button>
@@ -107,13 +121,13 @@
                 </div>
             </div>
             <div class="dataTables_wrapper dt-bootstrap4 no-footer">
-                <div wire:loading class="col-md-12 mt-8">
+                <div wire:loading class="col-md-12 mt-8" wire:target="search">
                     <div class="w-100 d-flex justify-content-center align-items-center">
                         <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
                         <span class="text-dark-75 text-xl">Loading...</span>
                     </div>
                 </div>
-                <div wire:loading.remove>
+                <div wire:loading.remove wire:target="search">
                     @if ($bookings->isNotEmpty())
                         <table
                             class="table table-separate table-head-custom table-checkable dataTable no-footer dtr-inline">
@@ -275,7 +289,7 @@
 
                                                         @if (!$booking->cart)
                                                             <li class="navi-item">
-                                                                <a wire:click="$emit('openModal', 'bookings.forms.create', {{ json_encode(['bookingModule' => $booking->booking_module, 'bookingId' => $booking->id]) }})"
+                                                                <a onclick="openModalEvent('bookings.forms.create', {{ json_encode(['bookingModule' => $booking->booking_module, 'bookingId' => $booking->id]) }})" 
                                                                     class="navi-link cursor-pointer">
                                                                     <span class="navi-icon">
                                                                         <i class="la la-pencil"></i>
@@ -336,7 +350,11 @@
 
 @push('scripts')
     <script>
+        function openModalEvent(modalName, jsonData) {
+            Livewire.emit('openModal', modalName, jsonData);
+        }
         $(document).ready(function(e) {
+
             $('#status').on('change', function(e) {
                 @this.set('selectedStatus', e.target.value);
             });
