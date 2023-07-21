@@ -208,8 +208,9 @@
                         </th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    @foreach ($receipt->receiptItems as $receiptItem)
+                    @foreach ($receiptItems as $receiptItem)
                         <tr>
                             <td class="text-left text-xl py-0 {{ ENV('RECEIPT_FONT_WEIGHT_BOLDER') }}">
                                 {{ object_get($receiptItem->item, 'item_code', null) }}
