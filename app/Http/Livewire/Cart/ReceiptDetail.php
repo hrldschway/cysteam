@@ -43,6 +43,35 @@ class ReceiptDetail extends Component
             ->orderByDesc('id')->first();
     }
 
+    protected function getReceiptItems()
+    {
+        if ($selectedReceipt = $this->getSelectedReceipt()) {
+            return $selectedReceipt->receiptItems()
+                ->selectRaw("
+                    DISTINCT
+                        receipt_id,
+                        booking_item_id,
+                        item_id,
+                        item_variant_id,
+                        size_quantity,
+                        quantity,
+                        unit_of_measurement,
+                        cost,
+                        price,
+                        final_price,
+                        gross_profit,
+                        item_discount,
+                        is_item_discount_percentage,
+                        cost_of_sales,
+                        discount,
+                        total_amount,
+                        state,
+                        receipt_date
+                ")->get();
+        }
+        return collect();
+    }
+
     protected function getAdjustmentRequests()
     {
         return AdjustmentRequest::select('id', 'amount')
@@ -85,6 +114,7 @@ class ReceiptDetail extends Component
     {
         $cart = $this->getCart();
         $receipt = $this->getSelectedReceipt();
+        $receiptItems = $this->getReceiptItems();
         $receiptLogo = File::select('url')
             ->where('file_type', CompanyDetail::class)
             ->pluck('url')
@@ -117,6 +147,7 @@ class ReceiptDetail extends Component
             'adjustmentRequests',
             'cart',
             'receipt',
+            'receiptItems',
             'receiptLogo',
             'totalReceiptItemsCount',
             'receiptItemPages'
