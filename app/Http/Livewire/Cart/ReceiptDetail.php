@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\CompanyDetail;
 use App\Models\File;
 use App\Models\Receipt;
+use App\Models\ReceiptItem;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -119,16 +120,18 @@ class ReceiptDetail extends Component
             ->where('file_type', CompanyDetail::class)
             ->pluck('url')
             ->first();
+
         $subquery = DB::table('receipt_items')
-            ->select(
-                DB::raw('
-                    @cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 60) 
-                    AS cumulative_count
-                ')
-            )
+            ->select(DB::raw('@cumulative_count := @cumulative_count + CEIL(CHAR_LENGTH(name) / 60) AS cumulative_count'))
             ->crossJoin(DB::raw('(SELECT @cumulative_count := 0) AS init'))
             ->join('items', 'items.id', 'receipt_items.item_id')
-            ->where('receipt_items.receipt_id', $receipt->id);
+            ->whereIn(
+                'receipt_items.id',
+                ReceiptItem::selectRaw('MIN(id) AS id')
+                    ->groupBy('item_id', 'size_quantity', 'unit_of_measurement')
+                    ->where('receipt_id', $receipt->id)
+                    ->pluck('id')
+            );
 
         $totalReceiptItemsCount = (float) DB::table(
             DB::raw("({$subquery->toSql()}) as subquery")
@@ -143,6 +146,7 @@ class ReceiptDetail extends Component
         $receiptItemPages = collect($range);
         $receiptItemPages->all();
         $adjustmentRequests = $this->getAdjustmentRequests();
+
         return view('livewire.cart.receipt-detail', compact(
             'adjustmentRequests',
             'cart',
