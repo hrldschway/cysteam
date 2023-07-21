@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Receipt;
 
 use App\Enums\CartState;
 use App\Enums\ModeOfPayment;
+use App\Enums\NetworkFlowOperationType;
 use App\Models\Cart;
 use App\Traits\Receiptable;
 use Illuminate\Support\Arr;
@@ -21,6 +22,7 @@ class Index extends Component
         'selectedReceiptNumber' => ['except' => 'All'],
         'selectedModeOfPayment' => ['except' => 'All'],
         'selectedAccountType' => ['except' => 'All'],
+        'selectedNFOType' => ['except' => 'All'],
         'startDateRange' => ['except' => null],
         'endDateRange' => ['except' => null],
     ];
@@ -29,8 +31,10 @@ class Index extends Component
     public $selectedAccountType = 'All';
     public $selectedReceiptNumber = 'All';
     public $selectedModeOfPayment = 'All';
+    public $selectedNFOType = 'All';
     public $startDateRange;
     public $endDateRange;
+    public $nfoTypes;
 
     protected function getListeners()
     {
@@ -54,6 +58,14 @@ class Index extends Component
 
         if ($this->selectedModeOfPayment !== 'All') {
             $query->where('payment_type', $this->selectedModeOfPayment);
+        }
+
+        if (in_array($this->selectedNFOType, NetworkFlowOperationType::getValues())) {
+            $query->where('nfo_state', $this->selectedNFOType);
+        }
+
+        if ($this->selectedNFOType == 'None') {
+            $query->whereNull('nfo_state');
         }
 
         if ($this->selectedAccountType === 'keyAccount') {
@@ -95,15 +107,19 @@ class Index extends Component
         }
     }
 
+    public function mount()
+    {
+        $this->nfoTypes = array_merge(['None'], NetworkFlowOperationType::getValues());
+    }
+
     public function render()
     {
         $carts = $this->carts()->orderByDesc('id')->paginate();
         $modeOfPayments = ModeOfPayment::getValues();
 
-        return view('livewire.receipt.index', 
-            compact(
-                'carts',
-                'modeOfPayments'
-            ));
+        return view('livewire.receipt.index', compact(
+            'carts',
+            'modeOfPayments'
+        ));
     }
 }
