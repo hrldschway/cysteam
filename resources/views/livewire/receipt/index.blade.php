@@ -39,18 +39,25 @@
                 </div>
             </div>
         </div>
-        <div class="w-100 d-flex justify-content-between align-items-center py-5">
-            <div class="w-100 d-flex align-items-center justify-content-between px-5">
-                <div wire:ignore>
-                    <div class="input-group mr-5">
+
+        <div class="w-100 d-flex justify-content-between align-items-center py-5 px-5">
+            <div class="row">
+                <div class="col-md-6 mb-5" wire:ignore>
+                    <div class="input-group">
                         <select wire:model="selectedAccountType" name="selectedAccountType" id="selectedAccountType"
                             class="form-control searchable-select">
-                            <option value="All">All</option>
-                            <option value="keyAccount">Key Account</option>
-                            <option value="localAccount">Local Account</option>
+                            <option value="All">
+                                All
+                            </option>
+                            <option value="keyAccount">
+                                Key Account
+                            </option>
+                            <option value="localAccount">
+                                Local Account
+                            </option>
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">
+                            <span class="input-group-text">
                                 Customer Type
                                 <i class="la la-filter"></i>
                             </span>
@@ -58,16 +65,22 @@
                     </div>
                 </div>
 
-                <div wire:ignore>
-                    <div class="input-group mr-5">
+                <div class="col-md-6 mb-5" wire:ignore>
+                    <div class="input-group">
                         <select wire:model="selectedReceiptNumber" name="filterReceiptNumber" id="filterReceiptNumber"
                             class="form-control searchable-select">
-                            <option value="All">All</option>
-                            <option value="si_number">SI Number</option>
-                            <option value="dr_number">DR Number</option>
+                            <option value="All">
+                                All
+                            </option>
+                            <option value="si_number">
+                                SI Number
+                            </option>
+                            <option value="dr_number">
+                                DR Number
+                            </option>
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">
+                            <span class="input-group-text">
                                 SI/DR Number
                                 <i class="la la-filter"></i>
                             </span>
@@ -75,7 +88,7 @@
                     </div>
                 </div>
 
-                <div wire:ignore>
+                <div class="col-md-6" wire:ignore>
                     <div class="input-group">
                         <select wire:model="selectedModeOfPayment" name="filterModeOfPayment" id="filterModeOfPayment"
                             class="form-control searchable-select">
@@ -87,8 +100,28 @@
                             @endforeach
                         </select>
                         <div class="input-group-append">
-                            <span class="input-group-text" type="submit">
+                            <span class="input-group-text">
                                 Mode Of Payment
+                                <i class="la la-filter"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6" wire:ignore>
+                    <div class="input-group">
+                        <select wire:model="selectedNFOType" name="filterNFOType" id="filterNFOType"
+                            class="form-control searchable-select">
+                            <option value="All">All</option>
+                            @foreach ($nfoTypes as $nfoType)
+                                <option value="{{ $nfoType }}">
+                                    {{ $nfoType }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <div class="input-group-append">
+                            <span class="input-group-text">
+                                NFO Type
                                 <i class="la la-filter"></i>
                             </span>
                         </div>
@@ -96,6 +129,7 @@
                 </div>
             </div>
         </div>
+
         <div class="card-body pt-0">
             <div class="row justify-content-end">
                 <div class="w-100">
@@ -103,9 +137,10 @@
                         <div class="input-group">
                             <input wire:model="search" type="search" class="form-control"
                                 placeholder="Search for..." />
-
                             <div class="input-group-append">
-                                <button class="btn btn-secondary" type="submit">Search</button>
+                                <button class="btn btn-secondary" type="submit">
+                                    Search
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -113,7 +148,8 @@
             </div>
             <div wire:loading class="col-md-12 mt-8">
                 <div class="w-100 d-flex justify-content-center align-items-center">
-                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status" aria-hidden="true"></span>
+                    <span class="spinner spinner-track spinner-primary spinner-md mr-8" role="status"
+                        aria-hidden="true"></span>
                     <span class="text-dark-75 text-xl">Loading...</span>
                 </div>
             </div>
@@ -150,8 +186,7 @@
                                         </td>
                                         <td>
                                             @if ($cart->customer)
-                                                <a
-                                                    href="{{ route('customers.show', $cart->customer->id) }}">
+                                                <a href="{{ route('customers.show', $cart->customer->id) }}">
                                                     {{ $cart->customer->name }}
                                                 </a>
                                             @endif
@@ -173,7 +208,8 @@
                                         </td>
                                         <td>{{ $cart->payment_type }}</td>
                                         <td>
-                                            <a href="{{ route('networkFlowOperations.index', ['selectedCart' => $cart->id]) }}" target="_blank">
+                                            <a href="{{ route('networkFlowOperations.index', ['selectedCart' => $cart->id]) }}"
+                                                target="_blank">
                                                 {{ $cart->nfo_state ?? '' }}
                                             </a>
                                         </td>
@@ -185,13 +221,12 @@
                                                         title="View receipt details" data-toggle="tooltip">
                                                         <span class="svg-icon svg-icon-primary svg-icon-lg">
                                                             <svg xmlns="http://www.w3.org/2000/svg"
-                                                                xmlns:xlink="http://www.w3.org/1999/xlink"
-                                                                width="24px" height="24px"
-                                                                viewBox="0 0 24 24" version="1.1">
-                                                                <g stroke="none" stroke-width="1"
-                                                                    fill="none" fill-rule="evenodd">
-                                                                    <rect x="0" y="0"
-                                                                        width="24" height="24" />
+                                                                xmlns:xlink="http://www.w3.org/1999/xlink" width="24px"
+                                                                height="24px" viewBox="0 0 24 24" version="1.1">
+                                                                <g stroke="none" stroke-width="1" fill="none"
+                                                                    fill-rule="evenodd">
+                                                                    <rect x="0" y="0" width="24"
+                                                                        height="24" />
                                                                     <path
                                                                         d="M3,12 C3,12 5.45454545,6 12,6 C16.9090909,6 21,12 21,12 C21,12 16.9090909,18 12,18 C5.45454545,18 3,12 3,12 Z"
                                                                         fill="#000000" fill-rule="nonzero"
@@ -220,8 +255,7 @@
                     <div class="w-100 d-flex justify-content-center">
                         <div class="d-flex flex-col align-items-center">
                             <span class="svg-icon svg-icon-primary svg-icon-8x">
-                                <!--begin::Svg Icon | path:C:\wamp64\www\keenthemes\legacy\metronic\theme\html\demo1\dist/../src/media/svg/icons\Files\Deleted-folder.svg--><svg
-                                    xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
                                     width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                                     <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                         <rect x="0" y="0" width="24" height="24" />
@@ -233,13 +267,16 @@
                                             fill="#000000" />
                                     </g>
                                 </svg>
-                                <!--end::Svg Icon-->
                             </span>
                             @if ($search)
-                                <span class="text-lg text-dark mt-5">There are no results for
-                                    <strong>"{{ $search }}"</strong>.</span>
+                                <span class="text-lg text-dark mt-5">
+                                    There are no results for
+                                    <strong>"{{ $search }}"</strong>.
+                                </span>
                             @else
-                                <span class="text-lg text-dark mt-5">There are currently no receipts.</span>
+                                <span class="text-lg text-dark mt-5">
+                                    There are currently no receipts.
+                                </span>
                             @endif
                         </div>
                     </div>
@@ -259,6 +296,9 @@
         });
         $('#selectedAccountType').on('change', function(e) {
             @this.set('selectedAccountType', e.target.value);
+        });
+        $('#filterNFOType').on('change', function(e) {
+            @this.set('selectedNFOType', e.target.value);
         });
     </script>
 
