@@ -720,12 +720,13 @@ class CartController extends Controller
             ->whereBetween('cumulative_count', [$startingPageCount, $endingPageCount])
             ->get();
 
+        $fillableRowCount = object_get($request, 'perPage', 19) - $receiptItems->count();
+
         $totalSales = $cart->total_sales + ($cart->total_item_discount + $cart->discount);
         $salesAfterDiscount = $cart->total_sales - ($cart->total_item_discount + $cart->discount);
 
         $vat = $salesAfterDiscount * env('TAX');
         $vatableSales = (float) bcsub($totalSales, getVatAmount($totalSales), 2);
-        $remainingItemSpace = (int) (19 - object_get($receiptItems->last(), 'cumulative_count', 0));
 
         $options = new Options([
             'isPHPEnabled' => true,
@@ -738,10 +739,10 @@ class CartController extends Controller
         $pdf = PDF::loadView('cart.pdf.index', compact(
             'companyName',
             'companyAddress',
+            'fillableRowCount',
             'latestReceipt',
             'receiptLogo',
             'receiptItems',
-            'remainingItemSpace',
             'vatableSales',
             'totalSales',
             'vat',
