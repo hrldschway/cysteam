@@ -134,55 +134,61 @@ class Checkout extends Component
 
     public function checkout()
     {
-        $this->validate();
-
-        $booking = Booking::find($this->bookingId);
-
-        if ($this->transactionType == CartPaymentType::CASH()) {
-            if (($this->walletAmount == 0 && !$this->cash)) {
-                $this->addError('cash', "The cash field is required.");
-                return;
+        try {
+            $this->validate();
+            $booking = Booking::find($this->bookingId);
+            if ($this->transactionType == CartPaymentType::CASH()) {
+                if (($this->walletAmount == 0 && !$this->cash)) {
+                    $this->addError('cash', "The cash field is required.");
+                    return;
+                }
+                if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
+                    $this->addError('cash', "The cash field is required for the remaining amount.");
+                    return;
+                }
             }
 
-            if ($this->walletAmount < $booking->sales_discount_price && !$this->cash) {
-                $this->addError('cash', "The cash field is required for the remaining amount.");
-                return;
-            }
-        }
-
-        if ($this->isCreditLimitReached === false) {
-            try {
+            if ($this->isCreditLimitReached === false) {
                 DB::beginTransaction();
                 $inputAmount = (float) $this->cash;
                 $cash = $inputAmount + $this->walletAmount;
-
                 if ($this->walletAmount > $booking->sales_discount_price) {
                     $cash = $booking->sales_discount_price + $inputAmount;
                 }
-
-                $cart = $this->convertBookingToCart($booking, $this->transactionType, $cash, $this->bank, $this->cheque, $inputAmount, $this->selectedWalletTransactions);
+                $cart = $this->convertBookingToCart(
+                    $booking,
+                    $this->transactionType,
+                    $cash,
+                    $this->bank,
+                    $this->cheque,
+                    $inputAmount,
+                    $this->selectedWalletTransactions
+                );
                 $this->assignCartItemsInventories($cart);
-
-                $this->generateReceipt($cart, true);
+                if ($cart->receipts()->doesntExist()) {
+                    $this->generateReceipt($cart, true);
+                }
                 DB::commit();
                 session()->flash('message', 'The booking was successfully booked.');
 
                 if ($cart->payment_type == CartPaymentType::CREDIT) {
-                    return redirect()->route('collections.transactions', $cart->customer->id);
+                    redirect()->route('collections.transactions', $cart->customer->id);
+                    return;
                 } else {
-                    return redirect()->route('reports.receiptDetail', $cart->id);
+                    redirect()->route('reports.receiptDetail', $cart->id);
+                    return;
                 }
-            } catch (\Throwable $th) {
-                DB::rollBack();
+            } else {
+                $this->alert('warning', 'Credit Limit Reached', [
+                    'position' => 'center',
+                    'timer' => 3000,
+                    'toast' => false,
+                    'text' => 'The customer has exhausted all of their credit limit.',
+                ]);
             }
+        } catch (\Throwable $th) {
+            DB::rollBack();
         }
-
-        return $this->alert('warning', 'Credit Limit Reached', [
-            'position' => 'center',
-            'timer' => 3000,
-            'toast' => false,
-            'text' => 'The customer has exhausted all of their credit limit.',
-        ]);
     }
 
     public function mount($booking)
