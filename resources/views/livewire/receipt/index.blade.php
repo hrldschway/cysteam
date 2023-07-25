@@ -10,7 +10,8 @@
                     ->first();
             @endphp
             <div class="col-md-2 my-2">
-                <button class="btn btn-warning btn-block font-weight-bold">
+                <button wire:click="filterNFOStats('{{ $nfoType }}')"
+                    class="btn btn-warning btn-block font-weight-bold">
                     {{ $selectedNFOState->nfo_state }}
                     <span class="badge badge-white">
                         {{ number_format($selectedNFOState->count) }}
