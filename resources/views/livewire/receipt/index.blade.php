@@ -1,5 +1,32 @@
 <div>
-    <!--begin::Card-->
+    @php $count = 0; @endphp
+    <div class="row">
+        @foreach ($nfoTypes as $nfoType)
+            @php
+                $selectedNFOState = $nfoStats
+                    ->filter(function ($nfoStat) use ($nfoType) {
+                        return $nfoStat->nfo_state === $nfoType;
+                    })
+                    ->first();
+            @endphp
+            <div class="col-md-2 my-2">
+                <button wire:click="filterNFOStats('{{ $nfoType }}')"
+                    class="btn btn-warning btn-block font-weight-bold">
+                    {{ $selectedNFOState->nfo_state }}
+                    <span class="badge badge-white">
+                        {{ number_format($selectedNFOState->count) }}
+                    </span>
+                </button>
+            </div>
+            @php
+                $count++;
+                if ($count % 6 === 0) {
+                    echo '</div><div class="row">';
+                }
+            @endphp
+        @endforeach
+    </div>
+
     <div class="card card-custom mb-10">
         <div class="card-header flex-wrap">
             <div class="card-title">

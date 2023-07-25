@@ -8,6 +8,7 @@ use App\Enums\NetworkFlowOperationType;
 use App\Models\Cart;
 use App\Traits\Receiptable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -41,6 +42,29 @@ class Index extends Component
         return [
             'generateCartReceipt'
         ];
+    }
+
+    protected function getNFOStats()
+    {
+        $states = array_merge(['None'], NetworkFlowOperationType::getValues());
+        $subquery = DB::table('carts')
+            ->selectRaw("'None' AS state")
+            ->whereNotIn('nfo_state', $states)
+            ->limit(1);
+        foreach ($states as $state) {
+            $subquery->union(DB::table('carts')->selectRaw("'$state' AS state"));
+        }
+        return DB::table(DB::raw("({$subquery->toSql()}) AS all_states"))
+            ->mergeBindings($subquery)
+            ->selectRaw("IFNULL(all_states.state, 'None') AS nfo_state, COUNT(carts.nfo_state) AS count")
+            ->leftJoin('carts', 'all_states.state', '=', 'carts.nfo_state')
+            ->groupBy('all_states.state')
+            ->get();
+    }
+
+    public function filterNFOStats(string $nfoType)
+    {
+        $this->selectedNFOType = $nfoType;
     }
 
     public function carts()
@@ -116,10 +140,12 @@ class Index extends Component
     {
         $carts = $this->carts()->orderByDesc('id')->paginate();
         $modeOfPayments = ModeOfPayment::getValues();
+        $nfoStats = $this->getNFOStats();
 
         return view('livewire.receipt.index', compact(
             'carts',
-            'modeOfPayments'
+            'modeOfPayments',
+            'nfoStats'
         ));
     }
 }
