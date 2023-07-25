@@ -62,6 +62,11 @@ class Index extends Component
             ->get();
     }
 
+    public function filterNFOStats(string $nfoType)
+    {
+        $this->selectedNFOType = $nfoType;
+    }
+
     public function carts()
     {
         $query = Cart::searchCarts($this->search)
