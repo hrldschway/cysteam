@@ -340,4 +340,9 @@ class InventoryController extends Controller
     {
         return view('inventory.split_inventory', compact('inventory'));
     }
+
+    public function stockingLevelMonitoring()
+    {
+        return view('inventory.stocking_level_monitoring');
+    }
 }

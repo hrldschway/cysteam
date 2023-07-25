@@ -364,6 +364,20 @@
                                         </li>
                                     @endcan
                                     {{-- Sales Return --}}
+
+                                     {{-- Stocking Level Monitoring --}}
+                                    <li class="menu-item menu-item-submenu @route('inventories.stockingLevelMonitoring')
+                                        menu-item-active
+                                        @endroute"
+                                        aria-haspopup="true" data-menu-toggle="hover">
+                                        <a href="{{ route('inventories.stockingLevelMonitoring') }}" class="menu-link menu-toggle">
+                                            <i class="menu-bullet menu-bullet-line">
+                                                <span></span>
+                                            </i>
+                                            <span class="menu-text">Stocking Level Monitoring</span>
+                                        </a>
+                                    </li>
+                                    {{-- Stocking Level Monitoring --}}
                                 </ul>
                             </div>
                         </li>
