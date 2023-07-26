@@ -45,7 +45,9 @@ class Customer extends Model
         'tin',
         'payment_terms',
         'is_key_account',
-        'image'
+        'image',
+        'longitude',
+        'latitude'
     ];
 
     protected $attributes = [
