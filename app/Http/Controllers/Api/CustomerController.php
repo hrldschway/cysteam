@@ -83,6 +83,44 @@ class CustomerController extends Controller
         ], 201);
     }
 
+    public function update(Customer $customer, Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'data.id' => ['bail', 'required', 'exists:customers,id'],
+            'data.name' => ['bail', 'required'],
+            'data.contact_number' => ['bail', 'required'],
+            'data.email' => ['bail', 'nullable'],
+            'data.address' => ['bail', 'nullable'],
+            'data.vatable' => ['bail', 'nullable']
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
+
+        try {
+            DB::beginTransaction();
+            $customerData = json_decode($request->data, true);
+            $customer->fill($customerData);
+            $customer->credit_limit = 0;
+            $customer->payment_terms = PaymentTerms::COD;
+            $customer->mode_of_payment = ModeOfPayment::CASH;
+            $customer->save();
+            DB::commit();
+        } catch (\Throwable $th) {
+            return response()->json(['error' => $th], 500);
+            DB::rollback();
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e], 500);
+            DB::rollBack();
+        }
+
+        return response()->json([
+            'data' => $customer,
+            'status' => 'The customer has been updated.'
+        ]);
+    }
+
     /**
      * Show Collection Transaction
      * 

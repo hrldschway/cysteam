@@ -75,6 +75,10 @@ Route::name('api.')->middleware('auth:api')->group(function () {
      */
     Route::name('customers.')->group(function () {
         Route::get('customers', [CustomerController::class, 'index'])->name('index');
+
+        Route::post('customers', [CustomerController::class, 'create'])->name('create');
+
+        Route::put('customers/{customer}', [CustomerController::class, 'update'])->name('update');
     });
 
     /**

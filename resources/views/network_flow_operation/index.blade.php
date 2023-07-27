@@ -9,5 +9,5 @@
 @endsection
 
 @section('content')
-    @livewire('network-flow-operations.index')
+    @livewire('network-flow-operations.nfo-index')
 @endsection
