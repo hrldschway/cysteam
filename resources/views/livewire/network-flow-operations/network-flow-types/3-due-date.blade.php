@@ -20,39 +20,41 @@
     <div class="timeline-content">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div class="w-100 d-flex flex-col">
-                <div class="w-100 d-flex align-items-center justify-content-between">
-                    <div class="d-flex align-items-center flex-nowrap">
-                        <span class="text-dark-75 font-weight-bolder">
-                            Due Date
-                        </span>
-                        @if ($collectionTransaction->due_date_at)
-                            <span class="text-muted mx-2">
-                                &#x25CF;
+                @if ($collectionTransaction)
+                    <div class="w-100 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center flex-nowrap">
+                            <span class="text-dark-75 font-weight-bolder">
+                                Due Date
                             </span>
-                            <span class="text-dark-50 font-weight-bold">
-                                {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
-                            </span>
-                        @endif
-                    </div>
-                    <div class="d-flex align-items-center">
-                        @if ($collectionTransaction->due_date_at)
-                            <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
-                                class="flaticon-edit text-warning cursor-pointer" data-title="Update delivery date"
-                                data-toggle="tooltip"></i>
-                        @else
-                            @if (object_get($aboveNFO, 'state') == App\Enums\NetworkFlowOperationState::COMPLETED)
-                                <button
-                                    wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
-                                    data-title="Update due date" data-toggle="tooltip">
-                                    <i class="flaticon-browser text-warning"></i>
-                                </button>
+                            @if ($collectionTransaction->due_date_at)
+                                <span class="text-muted mx-2">
+                                    &#x25CF;
+                                </span>
+                                <span class="text-dark-50 font-weight-bold">
+                                    {{ date('F j, Y', strtotime($collectionTransaction->due_date_at)) }}
+                                </span>
                             @endif
-                        @endif
-                        <i wire:click.prevent="selectNfoId({{ $networkFlowOperation->id }})"
-                            class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments"
-                            data-toggle="tooltip"></i>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            @if ($collectionTransaction->due_date_at)
+                                <i wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                    class="flaticon-edit text-warning cursor-pointer" data-title="Update delivery date"
+                                    data-toggle="tooltip"></i>
+                            @else
+                                @if (object_get($aboveNFO, 'state') == App\Enums\NetworkFlowOperationState::COMPLETED)
+                                    <button
+                                        wire:click="$emit('openModal', 'network-flow-operations.network-flow-forms.due-date-form', {{ json_encode(['networkFlowOperationId' => $networkFlowOperation->id]) }})"
+                                        data-title="Update due date" data-toggle="tooltip">
+                                        <i class="flaticon-browser text-warning"></i>
+                                    </button>
+                                @endif
+                            @endif
+                            <i wire:click.prevent="selectNfoId({{ $networkFlowOperation->id }})"
+                                class="flaticon-comment text-primary cursor-pointer ml-3"
+                                data-title="Add files or comments" data-toggle="tooltip"></i>
+                        </div>
                     </div>
-                </div>
+                @endif
 
                 <div class="w-100 d-flex justify-content-end mt-5">
                     <div class="d-flex align-items-center">
