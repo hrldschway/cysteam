@@ -39,7 +39,7 @@
                                 </button>
                             @endif
                         @endif
-                        <i wire:click.prevent="changeNetworkFlowOperationDisplay({{ $networkFlowOperation->id }})"
+                        <i wire:click.prevent="selectNfoId({{ $networkFlowOperation->id }})"
                             class="flaticon-comment text-primary cursor-pointer ml-3" data-title="Add files or comments" data-toggle="tooltip"></i>
                     </div>
                 </div>
