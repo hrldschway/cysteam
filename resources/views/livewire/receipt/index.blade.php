@@ -235,7 +235,7 @@
                                         </td>
                                         <td>{{ $cart->payment_type }}</td>
                                         <td>
-                                            <a href="{{ route('networkFlowOperations.index', ['selectedCart' => $cart->id]) }}"
+                                            <a href="{{ route('networkFlowOperations.index', ['cart' => $cart->id]) }}"
                                                 target="_blank">
                                                 {{ $cart->nfo_state ?? '' }}
                                             </a>
