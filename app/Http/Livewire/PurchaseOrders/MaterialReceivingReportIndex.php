@@ -8,20 +8,36 @@ use App\Enums\ReceiptDetailType;
 use App\Models\CompanyDetail;
 use App\Models\Payable;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\ReceiptEntryInventory;
 use App\Models\Supplier;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Component;
 
 class MaterialReceivingReportIndex extends Component
 {
+    use LivewireAlert;
+
     public $purchaseOrderId;
     public $batchNumbers;
     public $selectedBatchNumber;
     public $signatoryTitles;
     public $remarks, $endUser;
     public $preparedBy, $checkedBy, $approvedBy;
+    public $bankName, $checkNumber, $mrrNumber;
+
+    protected function getListeners()
+    {
+        return [
+            'setBankName',
+            'setCheckNumber',
+            'setMRRNumber',
+            'setBatchNumber'
+        ];
+    }
 
     protected function getPurchaseOrder()
     {
@@ -94,11 +110,152 @@ class MaterialReceivingReportIndex extends Component
         $this->selectedBatchNumber = (int) $batchNumber;
     }
 
+    public function showBankForm()
+    {
+        $this->alert('info', '', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'showConfirmButton' => true,
+            'text' => 'Bank Name',
+            'onConfirmed' => 'setBankName',
+            'confirmButtonText' => 'Save',
+            'input' => 'text',
+            'inputValue' => $this->bankName,
+            'allowOutsideClick' => false,
+            'showCancelButton' => true,
+            'onDismissed' => '',
+        ]);
+    }
+
+    public function setBankName($data)
+    {
+
+        $this->bankName = Arr::get($data, 'value');
+        ReceiptEntryInventory::whereIn(
+            'purchase_order_item_id',
+            PurchaseOrderItem::select('id')
+                ->where('purchase_order_id', $this->purchaseOrderId)
+                ->pluck('id')
+        )
+            ->where('batch', $this->selectedBatchNumber)
+            ->update(['bank' => $this->bankName]);
+    }
+
+    public function showCheckNumberForm()
+    {
+        $this->alert('info', '', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'showConfirmButton' => true,
+            'text' => 'Check Number',
+            'onConfirmed' => 'setCheckNumber',
+            'confirmButtonText' => 'Save',
+            'input' => 'text',
+            'inputValue' => $this->checkNumber,
+            'allowOutsideClick' => false,
+            'showCancelButton' => true,
+            'onDismissed' => '',
+        ]);
+    }
+
+    public function setCheckNumber($data)
+    {
+        $this->checkNumber = Arr::get($data, 'value');
+        ReceiptEntryInventory::whereIn(
+            'purchase_order_item_id',
+            PurchaseOrderItem::select('id')
+                ->where('purchase_order_id', $this->purchaseOrderId)
+                ->pluck('id')
+        )
+            ->where('batch', $this->selectedBatchNumber)
+            ->update(['check_number' => $this->checkNumber]);
+    }
+
+    public function showMRRNumberForm()
+    {
+        $this->alert('info', '', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'showConfirmButton' => true,
+            'text' => 'MRR Number',
+            'onConfirmed' => 'setMRRNumber',
+            'confirmButtonText' => 'Save',
+            'input' => 'text',
+            'inputValue' => $this->mrrNumber,
+            'allowOutsideClick' => false,
+            'showCancelButton' => true,
+            'onDismissed' => '',
+        ]);
+    }
+
+    public function setMRRNumber($data)
+    {
+        $this->mrrNumber = Arr::get($data, 'value');
+        ReceiptEntryInventory::whereIn(
+            'purchase_order_item_id',
+            PurchaseOrderItem::select('id')
+                ->where('purchase_order_id', $this->purchaseOrderId)
+                ->pluck('id')
+        )
+            ->where('batch', $this->selectedBatchNumber)
+            ->update(['mrr_number' => $this->mrrNumber]);
+    }
+
+    public function showBatchNumberForm()
+    {
+        $this->alert('info', '', [
+            'position' => 'center',
+            'timer' => '',
+            'toast' => false,
+            'showConfirmButton' => true,
+            'text' => 'Batch Number',
+            'onConfirmed' => 'setBatchNumber',
+            'confirmButtonText' => 'Save',
+            'input' => 'text',
+            'inputValue' => $this->selectedBatchNumber,
+            'allowOutsideClick' => false,
+            'showCancelButton' => true,
+            'onDismissed' => '',
+        ]);
+    }
+
+    public function setBatchNumber($data)
+    {
+        ReceiptEntryInventory::whereIn(
+            'purchase_order_item_id',
+            PurchaseOrderItem::select('id')
+                ->where('purchase_order_id', $this->purchaseOrderId)
+                ->pluck('id')
+        )
+            ->where('batch', $this->selectedBatchNumber)
+            ->update(['batch' => Arr::get($data, 'value')]);
+        $this->selectedBatchNumber = Arr::get($data, 'value');
+        $this->batchNumbers = $this->getBatchNumbers();
+    }
+
     public function mount($purchaseOrderId)
     {
         $this->purchaseOrderId = $purchaseOrderId;
         $this->batchNumbers = $this->getBatchNumbers();
         $this->selectedBatchNumber = $this->batchNumbers->first();
+        if ($this->selectedBatchNumber) {
+            $batchDetails = ReceiptEntryInventory::select('bank', 'check_number', 'mrr_number', 'batch')
+                ->whereIn(
+                    'purchase_order_item_id',
+                    PurchaseOrderItem::select('id')
+                        ->where('purchase_order_id', $this->purchaseOrderId)
+                        ->pluck('id')
+                )
+                ->where('batch', $this->selectedBatchNumber)
+                ->first();
+            $this->bankName = object_get($batchDetails, 'bank');
+            $this->checkNumber = object_get($batchDetails, 'check_number');
+            $this->mrrNumber = object_get($batchDetails, 'mrr_number');
+            $this->selectedBatchNumber = object_get($batchDetails, 'batch');
+        }
         $this->signatoryTitles = collect(PurchaseOrderDetailType::getValues())->filter(function ($value) {
             return in_array($value, [
                 PurchaseOrderDetailType::PREPARED_BY,
