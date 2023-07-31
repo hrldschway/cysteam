@@ -51,7 +51,7 @@ class CounteringForm extends ModalComponent
         $this->networkFlowOperation->save();
 
         $this->closeModal();
-        $this->emitTo('network-flow-operations.index', 'refresh');
+        $this->emitTo('network-flow-operations.nfo-index', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
@@ -81,7 +81,7 @@ class CounteringForm extends ModalComponent
         }
         
         $this->closeModal();
-        $this->emitTo('network-flow-operations.index', 'refresh');
+        $this->emitTo('network-flow-operations.nfo-index', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
