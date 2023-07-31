@@ -34,7 +34,6 @@ class WarehouseForm extends ModalComponent
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
         $this->networkFlowOperationWarehouse = NetworkFlowOperationWarehouse::findOrNew($networkFlowOperationWarehouseId);
         $this->cart = Cart::find($this->networkFlowOperation->source_id);
-        // dd($this->cart);
 
         if ($this->networkFlowOperationWarehouse->employee_id) {
             $this->selectedEmployeeName = $this->networkFlowOperationWarehouse->employee->full_name;
@@ -66,7 +65,7 @@ class WarehouseForm extends ModalComponent
         }
         
         $this->closeModal();
-        $this->emitTo('network-flow-operations.index', 'refresh');
+        $this->emitTo('network-flow-operations.nfo-index', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,

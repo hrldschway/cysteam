@@ -282,7 +282,8 @@
                     Time: {{ Carbon\Carbon::now()->format('h:i A') }}
                 </td>
                 <td class="text-md font-normal text-right no-border">
-                    Receipt Number: {{ Str::padLeft($collectionTransaction->id, 6, 0) }}
+                    Receipt Number:
+                    {{ Str::padLeft($paymentCount, 2, 0) }}-{{ Str::padLeft($collectionTransaction->id, 6, 0) }}
                 </td>
             </tr>
         </tbody>
@@ -473,7 +474,8 @@
                     Time: {{ Carbon\Carbon::now()->format('h:i A') }}
                 </td>
                 <td class="text-md font-normal text-right no-border">
-                    Receipt Number: {{ Str::padLeft($collectionTransaction->id, 6, 0) }}
+                    Receipt Number:
+                    {{ Str::padLeft($paymentCount, 2, 0) }}-{{ Str::padLeft($collectionTransaction->id, 6, 0) }}
                 </td>
             </tr>
         </tbody>
@@ -482,7 +484,8 @@
         <tbody>
             <tr class="no-border">
                 <td class="text-md font-normal text-left no-border">
-                    Loan Number:&nbsp; <span class="font-bold">
+                    Loan Number:&nbsp;
+                    <span class="font-bold">
                         {{ $loan->loan_number }}
                     </span>
                 </td>
