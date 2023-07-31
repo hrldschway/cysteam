@@ -9,15 +9,17 @@
                     })
                     ->first();
             @endphp
-            <div class="col-md-2 my-2">
-                <button wire:click="filterNFOStats('{{ $nfoType }}')"
-                    class="btn btn-warning btn-block font-weight-bold">
-                    {{ $selectedNFOState->nfo_state }}
-                    <span class="badge badge-white">
-                        {{ number_format($selectedNFOState->count) }}
-                    </span>
-                </button>
-            </div>
+            @if ($selectedNFOState)
+                <div class="col-md-2 my-2">
+                    <button wire:click="filterNFOStats('{{ $nfoType }}')"
+                        class="btn btn-warning btn-block font-weight-bold">
+                        {{ $selectedNFOState->nfo_state }}
+                        <span class="badge badge-white">
+                            {{ number_format($selectedNFOState->count) }}
+                        </span>
+                    </button>
+                </div>
+            @endif
             @php
                 $count++;
                 if ($count % 6 === 0) {
@@ -235,7 +237,7 @@
                                         </td>
                                         <td>{{ $cart->payment_type }}</td>
                                         <td>
-                                            <a href="{{ route('networkFlowOperations.index', ['selectedCart' => $cart->id]) }}"
+                                            <a href="{{ route('networkFlowOperations.index', ['cart' => $cart->id]) }}"
                                                 target="_blank">
                                                 {{ $cart->nfo_state ?? '' }}
                                             </a>
