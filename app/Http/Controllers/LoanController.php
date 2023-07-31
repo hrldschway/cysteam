@@ -88,6 +88,15 @@ class LoanController extends Controller
 
     public function printCashReceipt(CollectionTransaction $collectionTransaction, Loan $loan)
     {
+        $paymentCount = (int) CollectionTransaction::selectRaw('COUNT(*) as total_count')
+            ->where('type', CollectionTransactionType::PAYMENT)
+            ->where('loan_id', $loan->id)
+            ->where('id', '<=', $collectionTransaction->id)
+            ->orderBy('id')
+            ->groupBy('loan_id')
+            ->pluck('total_count')
+            ->first();
+
         $amortizationSchedule = AmortizationSchedule::find($collectionTransaction->amortization_schedule_id);
 
         $collectionTransactions = CollectionTransaction::where('transaction_code', $collectionTransaction->transaction_code)->orderBy('id', 'DESC')->get();
@@ -118,6 +127,7 @@ class LoanController extends Controller
             'amortizationSchedule',
             'amortizationSchedules',
             'totalAmortizationPayment',
+            'paymentCount',
             'paidPrincipalAmortizationAmount',
             'paidInterestAmortizationAmount',
             'paidVatAmortizationAmount',
