@@ -23,7 +23,7 @@
                                     @endif
                                 </span>
                                 <span class="navi-text text-left ml-5">
-                                    Batch {{ $batchNumber ?? 1 }}
+                                    {{ $batchNumber ?? 1 }}
                                 </span>
                             </button>
                         </li>
@@ -96,38 +96,6 @@
                                     {{ $purchaseOrder->due_date_at ? Carbon\Carbon::parse($purchaseOrder->due_date_at)->format('F j, Y') : null }}
                                 </span>
                             </div>
-                        </div>
-                        <div class="d-flex flex-col" style="width: 35%">
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
-                                    Batch Number:
-                                </span>
-                                <span class="text-md text-default"></span>
-                            </div>
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
-                                    MRR Date:
-                                </span>
-                                <span class="text-md text-default">
-                                    {{ date('F j, Y') }}
-                                </span>
-                            </div>
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
-                                    Invoice Date:
-                                </span>
-                                <span class="text-md text-default">
-                                    {{ object_get($payableTransaction, 'invoice_date') }}
-                                </span>
-                            </div>
-                            <div class="d-flex mb-2">
-                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
-                                    Invoice Number:
-                                </span>
-                                <span class="text-md text-default">
-                                    {{ object_get($payableTransaction, 'invoice_number') }}
-                                </span>
-                            </div>
                             @if ($purchaseOrder->transaction_number_type)
                                 <div class="d-flex mb-2">
                                     <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
@@ -146,6 +114,83 @@
                                     </span>
                                 </div>
                             @endif
+                        </div>
+                        <div class="d-flex flex-col" style="width: 35%">
+                            <div class="d-flex mb-2">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
+                                    MRR Number:
+                                </span>
+                                @if ($mrrNumber)
+                                    <button wire:click="showMRRNumberForm()" class="text-md text-default">
+                                        {{ $mrrNumber }}
+                                    </button>
+                                @else
+                                    <button class="btn btn-xs btn-icon btn-primary" wire:click="showMRRNumberForm()">
+                                        <i class="la la-pencil"></i>
+                                    </button>
+                                @endif
+                            </div>
+                            <div class="d-flex mb-2">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
+                                    MRR Date:
+                                </span>
+                                <span class="text-md text-default">
+                                    {{ date('F j, Y') }}
+                                </span>
+                            </div>
+                            <div class="d-flex mb-2">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
+                                    Batch Number:
+                                </span>
+                                <button wire:click="showBatchNumberForm()" class="text-md text-default">
+                                    {{ $selectedBatchNumber }}
+                                </button>
+                            </div>
+                            <div class="d-flex mb-2">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
+                                    Invoice Date:
+                                </span>
+                                <span class="text-md text-default">
+                                    {{ object_get($payableTransaction, 'invoice_date') }}
+                                </span>
+                            </div>
+                            <div class="d-flex mb-2">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 50%">
+                                    Invoice Number:
+                                </span>
+                                <span class="text-md text-default">
+                                    {{ object_get($payableTransaction, 'invoice_number') }}
+                                </span>
+                            </div>
+                            <div class="d-flex mb-2" style="line-height: 18px">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 20%">
+                                    Bank:
+                                </span>
+                                @if ($bankName)
+                                    <button wire:click="showBankForm()" class="text-md text-default">
+                                        {{ $bankName }}
+                                    </button>
+                                @else
+                                    <button class="btn btn-xs btn-icon btn-primary" wire:click="showBankForm()">
+                                        <i class="la la-pencil"></i>
+                                    </button>
+                                @endif
+                            </div>
+                            <div class="d-flex mb-2" style="line-height: 18px">
+                                <span class="text-md font-weight-bolder text-dark" style="min-width: 20%">
+                                    Check No:
+                                </span>
+                                @if ($checkNumber)
+                                    <button wire:click="showCheckNumberForm()" class="text-md text-default">
+                                        {{ $checkNumber }}
+                                    </button>
+                                @else
+                                    <button class="btn btn-xs btn-icon btn-primary"
+                                        wire:click="showCheckNumberForm()">
+                                        <i class="la la-pencil"></i>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </div>
                     <div class="border-2 border-dark mt-5 w-100" style="min-height: 500px">
@@ -214,7 +259,9 @@
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
-                            <span class="text-lg text-dark font-weight-bolder mr-2">Vat:</span>
+                            <span class="text-lg text-dark font-weight-bolder mr-2">
+                                Vat:
+                            </span>
                             <div class="d-flex flex-col w-150 text-right" style="min-width: 100px">
                                 <span class="text-lg text-default font-weight-bold">
                                     @money($receiptEntryInventoryWithoutVatAmount, 'PHP')
