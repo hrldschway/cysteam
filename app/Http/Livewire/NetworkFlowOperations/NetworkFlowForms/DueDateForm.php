@@ -30,9 +30,9 @@ class DueDateForm extends ModalComponent
     public function mount($networkFlowOperationId)
     {
         $this->networkFlowOperation = NetworkFlowOperation::find($networkFlowOperationId);
-        $cart = Cart::find($this->networkFlowOperation->source_id);
-        $this->collectionTransaction = CollectionTransaction::where('source_id', $cart->id)
-            ->where('source_type', get_class($cart))->first();
+        $this->cart = Cart::find($this->networkFlowOperation->source_id);
+        $this->collectionTransaction = CollectionTransaction::where('source_id', $this->cart->id)
+            ->where('source_type', get_class($this->cart))->first();
 
         $this->dueDate = Carbon::parse($this->collectionTransaction->due_date_at)->format('F j, Y');
     }
@@ -57,7 +57,7 @@ class DueDateForm extends ModalComponent
         }
         
         $this->closeModal();
-        $this->emitTo('network-flow-operations.index', 'refresh');
+        $this->emitTo('network-flow-operations.nfo-index', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
