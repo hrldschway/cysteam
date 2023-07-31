@@ -25,11 +25,11 @@
                         <img src="{{ Auth::user()->file->url }}" class="rounded mx-auto d-block img-thumbnail text-center" style="height: 35px; width: 35px; object-fit:fill">
                     @else
                         <span class="symbol symbol-lg-35 symbol-25 symbol-light-success">
-                            <span class="symbol-label font-size-h5 font-weight-bold">
+                            <span class="symbol-label font-weight-bold">
                                 <div class="symbol symbol-60 symbol-light-success">
-                                    <div class="symbol-label font-size-h5">
+                                    <div class="text-md">
                                         @auth
-                                        {{ strToUpper(substr(Auth::user()->name, 0, 3)) }}
+                                        {{ getNameInitials(Auth::user()->name) }}
                                         @endauth
                                     </div>
                                 </div>
