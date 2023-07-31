@@ -1,6 +1,6 @@
 <div>
     @php $count = 0; @endphp
-    <div class="row">
+    <div class="w-100 d-flex justify-content-between flex-wrap mb-4">
         @foreach ($nfoTypes as $nfoType)
             @php
                 $selectedNFOState = $nfoStats
@@ -9,27 +9,23 @@
                     })
                     ->first();
             @endphp
-            @if ($selectedNFOState)
-                <div class="col-md-2 my-2">
-                    <button wire:click="filterNFOStats('{{ $nfoType }}')"
-                        class="btn btn-warning btn-block font-weight-bold">
-                        {{ $selectedNFOState->nfo_state }}
-                        <span class="badge badge-white">
+            <div class="d-flex justify-content-center" style="width: 19%">
+                <button wire:click="filterNFOStats('{{ $nfoType }}')"
+                    class="btn btn-info btn-block font-weight-bold gutter-r gutter-l mb-4">
+                    <div class="d-flex flex-col">
+                        <span class="d-flex align-self-start">
+                            {{ $selectedNFOState->nfo_state }}
+                        </span>
+                        <span class="badge badge-white d-flex align-self-end">
                             {{ number_format($selectedNFOState->count) }}
                         </span>
-                    </button>
-                </div>
-            @endif
-            @php
-                $count++;
-                if ($count % 6 === 0) {
-                    echo '</div><div class="row">';
-                }
-            @endphp
+                    </div>
+                </button>
+            </div>
         @endforeach
     </div>
 
-    <div class="card card-custom mb-10">
+    <div class="card card-custom">
         <div class="card-header flex-wrap">
             <div class="card-title">
                 <h3 class="card-label">

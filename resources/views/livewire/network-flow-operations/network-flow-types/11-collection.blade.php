@@ -116,7 +116,7 @@
                                 <div class="d-flex align-items-center">
                                     <span class="text-dark-50 text-xs font-weight-bold mr-2">Updated by:</span>
                                     <span class="text-dark-75 text-xs font-weight-bold">
-                                        {{ $networkFlowOperation->user->name }}
+                                        {{ $networkFlowOperation->user }}
                                     </span>
                                 </div>
                             </div>

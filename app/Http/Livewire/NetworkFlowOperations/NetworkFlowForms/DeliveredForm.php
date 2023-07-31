@@ -64,7 +64,7 @@ class DeliveredForm extends ModalComponent
         }
         
         $this->closeModal();
-        $this->emitTo('network-flow-operations.index', 'refresh');
+        $this->emitTo('network-flow-operations.nfo-index', 'refresh');
         $this->alert('success', '', [
             'position' => 'center',
             'timer' => 3000,
