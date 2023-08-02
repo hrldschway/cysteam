@@ -4,12 +4,17 @@
             <div class="card card-custom bgi-no-repeat gutter-b"
                 style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
                 <div class="card-body">
-                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                        {{ number_format($totalCompleted) }}
-                    </span>
-                    <span class="font-weight-bold text-muted  font-size-sm">
-                        Total Completed
-                    </span>
+                    <div class="d-flex align-items-center">
+                        <span class="bullet bullet-bar bg-success align-self-stretch"></span>
+                        <div class="d-flex flex-col ml-3">
+                            <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                                {{ number_format($totalCompleted) }}
+                            </span>
+                            <span class="font-weight-bold text-muted  font-size-sm">
+                                Total Completed
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -18,12 +23,36 @@
             <div class="card card-custom bgi-no-repeat gutter-b"
                 style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
                 <div class="card-body">
-                    <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
-                        {{ number_format($totalInprogress) }}
-                    </span>
-                    <span class="font-weight-bold text-muted  font-size-sm">
-                        Total In Progress
-                    </span>
+                    <div class="d-flex align-items-center">
+                        <span class="bullet bullet-bar bg-danger align-self-stretch"></span>
+                        <div class="d-flex flex-col ml-3">
+                            <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                                {{ number_format($totalInprogress) }}
+                            </span>
+                            <span class="font-weight-bold text-muted  font-size-sm">
+                                Total In Progress
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card card-custom bgi-no-repeat gutter-b"
+                style="background-position: right top; background-size: 30% auto; background-image: url({{ asset('metronic/media/svg/shapes/abstract-1.svg') }})">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
+                        <div class="d-flex flex-col ml-3">
+                            <span class="card-title font-weight-bolder text-dark-75 font-size-h3 mb-0 mt-0 d-block">
+                                {{ number_format($totalQuotation) }}
+                            </span>
+                            <span class="font-weight-bold text-muted  font-size-sm">
+                                Total Quotation
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -86,7 +115,10 @@
                                     Completed
                                 </option>
                                 <option value="isInprogress">
-                                    In-progress
+                                    In Progress
+                                </option>
+                                <option value="{{ App\Enums\BookingModule::QUOTATION }}">
+                                    {{ App\Enums\BookingModule::QUOTATION }}
                                 </option>
                             </select>
                             <div class="input-group-append">
@@ -134,7 +166,6 @@
                             <thead>
                                 <tr>
                                     <th>Customer</th>
-                                    <th>Status</th>
                                     <th>Salesperson</th>
                                     <th>Trucking</th>
                                     <th>Credit Limit</th>
@@ -147,7 +178,16 @@
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="symbol symbol-50 symbol-light-success">
+                                                @if($booking->booking_module == App\Enums\BookingModule::BOOKING)
+                                                    @if ($booking->is_done == 1)
+                                                        <span class="bullet bullet-bar bg-success align-self-stretch"></span>
+                                                    @else
+                                                        <span class="bullet bullet-bar bg-danger align-self-stretch"></span>
+                                                    @endif
+                                                @else
+                                                    <span class="bullet bullet-bar bg-warning align-self-stretch"></span>
+                                                @endif
+                                                <div class="symbol symbol-50 symbol-light-success ml-4">
                                                     <div class="symbol-label font-size-h5">
                                                         @if($booking->customer)
                                                             @if ($booking->customer->file)
@@ -179,12 +219,6 @@
                                                             {{ $booking->customer->name }}
                                                         </a>
                                                     @endif
-                                                    @if ($booking->booking_module == 'Quotation')
-                                                        <label
-                                                            class="font-weight-bolder label label-sm label-light-success label-inline p-2 min-w-45px">
-                                                            Quotation
-                                                        </label>
-                                                    @endif
                                                     <span class="d-block text-muted font-weight-bold mr-2">
                                                         #{{ $booking->id }}
                                                     </span>
@@ -193,19 +227,6 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </td>
-                                        <td>
-                                            @if ($booking->is_done)
-                                                <span
-                                                    class="font-weight-bolder label label-md label-light-success label-inline p-2 min-w-45px whitespace-no-wrap">
-                                                    Completed
-                                                </span>
-                                            @else
-                                                <span
-                                                    class="font-weight-bolder label label-md label-light-danger label-inline p-2 min-w-45px whitespace-no-wrap">
-                                                    In-progress
-                                                </span>
-                                            @endif
                                         </td>
 
                                         <td>
